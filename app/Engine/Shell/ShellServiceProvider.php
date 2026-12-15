@@ -6,7 +6,7 @@ namespace App\Engine\Shell;
 
 use App\Engine\Shell\Classifying\Contracts;
 use App\Engine\Shell\Classifying\Data\ClassificationRuleSetData;
-use App\Engine\Shell\Classifying\FallbackClassifier;
+use App\Engine\Shell\Classifying\LearnedShapeClassifier;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
 use Override;
@@ -29,7 +29,7 @@ final class ShellServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ClassificationRuleSetData::class, $this->programRules(...));
 
-        $this->app->bind(Contracts\CommandClassifier::class, FallbackClassifier::class);
+        $this->app->bind(Contracts\CommandClassifier::class, LearnedShapeClassifier::class);
     }
 
     /**

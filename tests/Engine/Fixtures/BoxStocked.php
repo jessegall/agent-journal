@@ -9,5 +9,5 @@ namespace Tests\Engine\Fixtures;
  */
 final readonly class BoxStocked implements BoxEvent
 {
-    public function __construct(public string $boxId) {}
+    public function __construct(public string $boxId, public string $label = '') {}
 }

@@ -10,13 +10,13 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackWalk;
 use App\Engine\Testing\Attributes\EngineTest;
 use Override;
 use PhpOption\None;
+use Tests\Engine\Fixtures\BoxPackingState;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
 
@@ -98,7 +98,7 @@ final class StackWalkTest extends TestDomainTestCase
 
     public function test_a_root_that_is_missing_goes_under_the_work_that_runs(): void
     {
-        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.check', []));
+        $this->pushCollectionValidate();
 
         ActorFrame::query()->ofTypes(['boxes.root'])->delete();
 
@@ -111,7 +111,7 @@ final class StackWalkTest extends TestDomainTestCase
     {
         $this->listen('SessionStart');
 
-        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.packing', []));
+        $this->dispatch(new StockBoxCommand(BoxPackingState::LABEL));
 
         $this->assertSame(['boxes.check', 'boxes.note', 'boxes.packing', 'boxes.root'], $this->stackTypes());
     }
@@ -120,7 +120,7 @@ final class StackWalkTest extends TestDomainTestCase
     {
         $this->listen('SessionStart');
 
-        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.packing', []));
+        $this->dispatch(new StockBoxCommand(BoxPackingState::LABEL));
 
         $stack = $this->stackTypes();
 
@@ -156,9 +156,8 @@ final class StackWalkTest extends TestDomainTestCase
     {
         $this->listen('SessionStart');
 
-        $values = ['actorId' => $this->someone->getKey()];
-
-        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'boxes.check', $values));
+        $this->dispatch(new StockBoxCommand('First'));
+        $this->dispatch(new StockBoxCommand('Second'));
     }
 
     /**

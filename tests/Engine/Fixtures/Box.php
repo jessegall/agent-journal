@@ -34,7 +34,7 @@ final class Box extends RootModel
 
         $box->save();
 
-        $box->raise(new BoxStocked($box->id));
+        $box->raise(new BoxStocked($box->id, $box->label));
 
         return $box;
     }

@@ -103,6 +103,20 @@ final class LearnedClassification extends RootModel
         return LearnedClassificationResource::from($this);
     }
 
+    /**
+     * The actions the actor gave for the shape.
+     *
+     * @return list<Action>
+     */
+    public function givenActions(): array
+    {
+        $stored = explode(',', $this->actions);
+        $names = array_filter($stored);
+        $actions = array_map(Action::from(...), $names);
+
+        return array_values($actions);
+    }
+
     // ----------[ Internals ]----------
 
     /**

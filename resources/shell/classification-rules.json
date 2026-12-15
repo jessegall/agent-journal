@@ -13340,6 +13340,62 @@
                 }
             ]
         },
+        "mktemp": {
+            "spellings": [],
+            "rules": [
+                {
+                    "subcommands": [],
+                    "actions": [
+                        "write"
+                    ],
+                    "options": [
+                        {
+                            "names": [
+                                "-d",
+                                "--directory"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-u",
+                                "--dry-run"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-q",
+                                "--quiet"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-t"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-p",
+                                "--tmpdir"
+                            ],
+                            "takesValue": true
+                        },
+                        {
+                            "names": [
+                                "--suffix"
+                            ],
+                            "takesValue": true
+                        }
+                    ],
+                    "operands": {
+                        "slots": 1,
+                        "isLastRepeating": false,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": true,
+                    "acceptsNumericOptions": false
+                }
+            ]
+        },
         "mocha": {
             "spellings": [],
             "rules": [

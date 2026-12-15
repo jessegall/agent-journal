@@ -123,7 +123,6 @@ FROM runtime AS app
 
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
-COPY --from=frontend /app/public/build-sharing ./public/build-sharing
 COPY . .
 
 EXPOSE 54706

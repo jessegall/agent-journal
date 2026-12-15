@@ -18,10 +18,16 @@ final class BoxRootState extends ActorState
 
     /**
      * @param  BoxStocked  $event
-     * @return iterable<BoxValidationState>
+     * @return iterable<BoxValidationState|BoxPackingState>
      */
     public function onBoxStocked(BoxStocked $event): iterable
     {
+        if ($event->label === BoxPackingState::LABEL) {
+            yield new BoxPackingState();
+
+            return;
+        }
+
         $this->boxesSeen++;
 
         if ($this->boxesSeen === 2) {

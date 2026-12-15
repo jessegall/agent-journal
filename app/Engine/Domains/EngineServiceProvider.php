@@ -37,7 +37,6 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
-use App\Engine\Shell\Listeners\LoadClassificationDatabase;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\States\StateEventListener;
@@ -50,7 +49,6 @@ use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
-use Laravel\Octane\Events\WorkerStarting;
 use Override;
 
 /**
@@ -101,9 +99,6 @@ final class EngineServiceProvider extends ServiceProvider
         ],
         Looping::class => [
             RecordWorkerHeartbeat::class,
-        ],
-        WorkerStarting::class => [
-            LoadClassificationDatabase::class,
         ],
         ShellSegmentStopped::class => [
             FinishBackgroundProcess::class,

@@ -48,7 +48,6 @@ use App\Engine\Shell\Commands\StartProcess\StartProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use PhpOption\None;
 use PhpOption\Option;
@@ -105,7 +104,6 @@ final class HandlerRegistry
         LearnShellClassificationCommand::class,
         ListenHookCommand::class,
         ListenEventCommand::class,
-        PushActorStateCommand::class,
         PushRootStatesCommand::class,
     ];
 

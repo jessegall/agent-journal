@@ -16,6 +16,11 @@ use Override;
 final class BoxPackingState extends ActorState
 {
     /**
+     * The label of the box that starts the packing.
+     */
+    public const string LABEL = 'Packing';
+
+    /**
      * @return iterable<ActorState>
      */
     #[Override]

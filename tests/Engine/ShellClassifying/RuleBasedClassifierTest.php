@@ -60,6 +60,24 @@ final class RuleBasedClassifierTest extends EngineTestCase
      */
     public static function familyActions(): iterable
     {
+        yield 'mktemp -d writes' => [
+            'mktemp -d -t build.XXXX',
+            [
+                Action::Write,
+            ],
+        ];
+
+        yield 'git checkout of a path writes' => [
+            'git checkout -- src/a.php',
+            [
+                Action::Read,
+                Action::Write,
+                Action::Edit,
+                Action::Delete,
+                Action::VersionControl,
+            ],
+        ];
+
         yield 'rg reads' => [
             'rg -n pattern src',
             [
