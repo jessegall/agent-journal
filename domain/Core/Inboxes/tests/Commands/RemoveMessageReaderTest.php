@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[Tests(RemoveMessageReaderCommand::class)]
 final class RemoveMessageReaderTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_read_message_becomes_unread(): void
     {
         $writer = $this->newActor();
@@ -36,10 +36,5 @@ final class RemoveMessageReaderTest extends EngineTestCase
 
         $this->assertDatabaseCount('message_readers', 0);
         $this->assertRaised(MessageReaderRemoved::class);
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

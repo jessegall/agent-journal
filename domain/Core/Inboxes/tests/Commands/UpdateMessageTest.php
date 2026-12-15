@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Exceptions\MessageRefused;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[Tests(UpdateMessageCommand::class)]
 final class UpdateMessageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_writer_changes_the_body(): void
     {
         $writer = $this->actor();
@@ -43,10 +43,5 @@ final class UpdateMessageTest extends EngineTestCase
         $this->actor();
 
         $this->assertThrows(fn () => $this->dispatch($command), MessageRefused::class);
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

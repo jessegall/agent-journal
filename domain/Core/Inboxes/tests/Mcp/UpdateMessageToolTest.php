@@ -8,16 +8,18 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[Tests(UpdateMessageTool::class)]
 final class UpdateMessageToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_writer_changes_the_text(): void
     {
         [$inbox, $message] = $this->messageBy($this->actor());
@@ -30,19 +32,6 @@ final class UpdateMessageToolTest extends EngineTestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Changed']);
-    }
-
-    /**
-     * @param  Actor  $creator
-     * @param  Actor  ...$others
-     * @return InboxResource
-     */
-    private function inboxWith(Actor $creator, Actor ...$others): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [
-            $creator,
-            ...$others,
-        ]);
     }
 
     /**

@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadCreated;
-use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PhpOption\None;
@@ -23,6 +20,8 @@ use PhpOption\None;
 #[Tests(CreateUploadCommand::class)]
 final class CreateUploadTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_file_sent_with_a_message_is_stored_as_its_upload(): void
     {
         Storage::fake('uploads');
@@ -59,10 +58,5 @@ final class CreateUploadTest extends EngineTestCase
         $this->assertStringEndsWith('/notes.txt', $storedPath);
 
         Storage::disk('uploads')->assertExists($storedPath);
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

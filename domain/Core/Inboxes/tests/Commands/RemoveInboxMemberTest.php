@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[Tests(RemoveInboxMemberCommand::class)]
 final class RemoveInboxMemberTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_member_is_removed(): void
     {
         $member = $this->newActor();
@@ -38,10 +37,5 @@ final class RemoveInboxMemberTest extends EngineTestCase
             fn () => $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $this->newActor()->getKey())),
             InboxRefused::class,
         );
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

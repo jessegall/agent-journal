@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use PhpOption\None;
 
 #[Tests(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_member_writes_numbered_messages(): void
     {
         $writer = $this->actor();
@@ -46,10 +45,5 @@ final class CreateMessageTest extends EngineTestCase
         );
 
         $this->assertDatabaseCount('messages', 0);
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

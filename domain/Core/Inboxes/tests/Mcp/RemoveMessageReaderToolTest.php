@@ -8,16 +8,18 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[Tests(RemoveMessageReaderTool::class)]
 final class RemoveMessageReaderToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_read_message_becomes_unread(): void
     {
         $actor = $this->actor();
@@ -31,19 +33,6 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
         ])->assertHasNoErrors();
 
         $this->assertDatabaseCount('message_readers', 0);
-    }
-
-    /**
-     * @param  Actor  $creator
-     * @param  Actor  ...$others
-     * @return InboxResource
-     */
-    private function inboxWith(Actor $creator, Actor ...$others): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [
-            $creator,
-            ...$others,
-        ]);
     }
 
     /**

@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 #[Tests(ReadMessageCommand::class)]
 final class ReadMessageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_opening_a_message_records_its_reader_once(): void
     {
         $writer = $this->actor();
@@ -45,10 +45,5 @@ final class ReadMessageTest extends EngineTestCase
             fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)),
             ModelNotFoundException::class,
         );
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

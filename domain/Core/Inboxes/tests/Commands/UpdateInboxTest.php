@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Events\InboxUpdated;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[Tests(UpdateInboxCommand::class)]
 final class UpdateInboxTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_label_changes(): void
     {
         $inbox = $this->inboxWith();
@@ -27,10 +26,5 @@ final class UpdateInboxTest extends EngineTestCase
 
         $this->assertDatabaseHas('inboxes', ['id' => $inbox->id, 'label' => 'Renamed']);
         $this->assertRaised(InboxUpdated::class);
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

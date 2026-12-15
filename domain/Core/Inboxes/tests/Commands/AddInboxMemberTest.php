@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[Tests(AddInboxMemberCommand::class)]
 final class AddInboxMemberTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_an_actor_is_added(): void
     {
         $inbox = $this->inboxWith();
@@ -39,10 +38,5 @@ final class AddInboxMemberTest extends EngineTestCase
             fn () => $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->getKey())),
             InboxRefused::class,
         );
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }

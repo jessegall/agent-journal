@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[Tests(DeleteMessageCommand::class)]
 final class DeleteMessageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_message_goes(): void
     {
         $writer = $this->actor();
@@ -29,10 +29,5 @@ final class DeleteMessageTest extends EngineTestCase
 
         $this->assertDatabaseMissing('messages', ['id' => $message->id]);
         $this->assertRaised(MessageDeleted::class);
-    }
-
-    private function inboxWith(Actor ...$members): InboxResource
-    {
-        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), $members);
     }
 }
