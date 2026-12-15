@@ -21,7 +21,6 @@ use Inertia\OptionalProp;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -95,7 +94,7 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
     #[Override]
     final protected function slotComponent(): Option
     {
-        return new Some(PageComponentData::ofPage(self::class, 'components/reader/AgentReader'));
+        return self::panelRecordReader();
     }
 
     /**

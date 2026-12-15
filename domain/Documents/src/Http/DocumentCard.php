@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
-use App\Http\Pages\Contracts\RecordCard;
+use App\Http\Pages\ModelRecordCard;
 use Domain\Documents\Data\DocumentCardData;
 use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;
+use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
  * The card of a document, read for all given documents at once.
  */
-final readonly class DocumentCard implements RecordCard
+final readonly class DocumentCard extends ModelRecordCard
 {
     #[Override]
     public static function recordClass(): string
@@ -22,15 +23,15 @@ final readonly class DocumentCard implements RecordCard
     }
 
     #[Override]
-    public function cardsOf(array $recordIds): array
+    protected function cardDataClass(): string
     {
-        $cards = [];
+        return DocumentCardData::class;
+    }
 
-        foreach (Document::query()->withRevisionCount()->findMany($recordIds) as $document) {
-            $cards[$document->id] = DocumentCardData::from($document);
-        }
-
-        return $cards;
+    #[Override]
+    protected function query(): Builder
+    {
+        return Document::query()->withRevisionCount();
     }
 
     #[Override]

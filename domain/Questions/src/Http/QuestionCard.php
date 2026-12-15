@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http;
 
-use App\Http\Pages\Contracts\RecordCard;
+use App\Http\Pages\ModelRecordCard;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;
@@ -13,7 +13,7 @@ use Override;
 /**
  * The card of a question, which is answered on the card itself.
  */
-final readonly class QuestionCard implements RecordCard
+final readonly class QuestionCard extends ModelRecordCard
 {
     #[Override]
     public static function recordClass(): string
@@ -22,15 +22,9 @@ final readonly class QuestionCard implements RecordCard
     }
 
     #[Override]
-    public function cardsOf(array $recordIds): array
+    protected function cardDataClass(): string
     {
-        $cards = [];
-
-        foreach (Question::query()->findMany($recordIds) as $question) {
-            $cards[$question->id] = QuestionCardData::from($question);
-        }
-
-        return $cards;
+        return QuestionCardData::class;
     }
 
     #[Override]

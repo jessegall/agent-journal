@@ -17,6 +17,7 @@ use Spatie\LaravelData\Attributes\Validation\RequiredIf;
 final class UpdateDraftData extends JournalData
 {
     /**
+     * @param  DialogDraftStatus  $status
      * @param  list<DraftValueData>  $values
      */
     public function __construct(

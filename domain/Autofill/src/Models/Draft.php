@@ -222,6 +222,7 @@ final class Draft extends RootModel
     /**
      * Why a draft of the status was refused; none for one that was not.
      *
+     * @param  DialogDraftStatus  $status
      * @return Option<string>
      */
     private static function refusalOf(DialogDraftStatus $status): Option

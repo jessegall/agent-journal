@@ -109,7 +109,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[Override]
     final protected function slotComponent(): Option
     {
-        return new Some(PageComponentData::ofPage(self::class, 'components/reader/ProfileReader'));
+        return self::panelRecordReader();
     }
 
     /**

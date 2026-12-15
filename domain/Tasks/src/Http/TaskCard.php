@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http;
 
-use App\Http\Pages\Contracts\RecordCard;
+use App\Http\Pages\ModelRecordCard;
 use Domain\Tasks\Data\TaskCardData;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Models\Task;
@@ -13,7 +13,7 @@ use Override;
 /**
  * The card of a task, read for all given tasks at once.
  */
-final readonly class TaskCard implements RecordCard
+final readonly class TaskCard extends ModelRecordCard
 {
     #[Override]
     public static function recordClass(): string
@@ -22,15 +22,9 @@ final readonly class TaskCard implements RecordCard
     }
 
     #[Override]
-    public function cardsOf(array $recordIds): array
+    protected function cardDataClass(): string
     {
-        $cards = [];
-
-        foreach (Task::query()->findMany($recordIds) as $task) {
-            $cards[$task->id] = TaskCardData::from($task);
-        }
-
-        return $cards;
+        return TaskCardData::class;
     }
 
     #[Override]

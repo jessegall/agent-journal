@@ -2,15 +2,18 @@
 import RecordReader from "@components/reader/RecordReader.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
-import type { ProfileShowPage } from "@generated/types/profiles";
+import type { PagePanelData, RecordReaderData } from "@/generated/types/core";
 
 /**
- * A profile's reader, with the panel any domain adds to a profile beside it.
+ * A record's reader, with the panel any domain adds to the record beside it.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<Required<ProfileShowPage>, "reader" | "panel">>();
+defineProps<{
+    reader: RecordReaderData;
+    panel: PagePanelData;
+}>();
 
 defineOptions({
     inheritAttrs: false,

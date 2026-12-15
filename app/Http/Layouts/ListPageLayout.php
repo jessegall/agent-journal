@@ -82,6 +82,8 @@ abstract class ListPageLayout extends PageObject
 
     private const string RECORD_READER_PATH = 'components/reader/RecordReader';
 
+    private const string PANEL_RECORD_READER_PATH = 'components/reader/PanelRecordReader';
+
     /**
      * The request value that names the record a context menu opened on.
      */
@@ -416,7 +418,28 @@ abstract class ListPageLayout extends PageObject
      */
     final protected static function recordReader(): Option
     {
-        $component = PageComponentData::from(['owner' => null, 'path' => self::RECORD_READER_PATH]);
+        return self::libraryComponent(self::RECORD_READER_PATH);
+    }
+
+    /**
+     * The library's record reader with the page's panel beside it, for a page that sends a reader and a panel prop.
+     *
+     * @return Option<PageComponentData>
+     */
+    final protected static function panelRecordReader(): Option
+    {
+        return self::libraryComponent(self::PANEL_RECORD_READER_PATH);
+    }
+
+    /**
+     * A component of the library, by its path from resources/js.
+     *
+     * @param  string  $path
+     * @return Option<PageComponentData>
+     */
+    private static function libraryComponent(string $path): Option
+    {
+        $component = PageComponentData::from(['owner' => null, 'path' => $path]);
 
         return Some::create($component);
     }

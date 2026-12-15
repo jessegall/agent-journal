@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Http;
 
-use App\Http\Pages\Contracts\RecordCard;
+use App\Http\Pages\ModelRecordCard;
 use Domain\Memory\Data\MemoryCardData;
 use Domain\Memory\Events\MemoryEvent;
 use Domain\Memory\Models\Memory;
@@ -13,7 +13,7 @@ use Override;
 /**
  * The card of a memory, read for all given memories at once.
  */
-final readonly class MemoryCard implements RecordCard
+final readonly class MemoryCard extends ModelRecordCard
 {
     #[Override]
     public static function recordClass(): string
@@ -22,15 +22,9 @@ final readonly class MemoryCard implements RecordCard
     }
 
     #[Override]
-    public function cardsOf(array $recordIds): array
+    protected function cardDataClass(): string
     {
-        $cards = [];
-
-        foreach (Memory::query()->findMany($recordIds) as $memory) {
-            $cards[$memory->id] = MemoryCardData::from($memory);
-        }
-
-        return $cards;
+        return MemoryCardData::class;
     }
 
     #[Override]
