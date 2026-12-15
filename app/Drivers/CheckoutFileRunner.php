@@ -35,11 +35,11 @@ final readonly class CheckoutFileRunner
      */
     public function run(array $mounts, array $environment): CheckoutFileOutput
     {
-        $printed = $this->containers->printed(self::IMAGE, self::DOCKERFILE, [
+        $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, [
             'CHECKOUT' => self::CHECKOUT_FOLDER,
             ...$environment,
         ], $mounts, self::SECONDS_LIMIT);
 
-        return CheckoutFileOutput::fromPrinted($printed);
+        return CheckoutFileOutput::fromPrinted($result->output);
     }
 }

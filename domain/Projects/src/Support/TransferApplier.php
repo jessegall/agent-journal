@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\Mount;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -32,7 +30,6 @@ final readonly class TransferApplier
     private const int WRITABLE_BY_AGENTS = 0666;
 
     public function __construct(
-        private DockerService $docker,
         private ShortLivedContainerRunner $containers,
         private Filesystem $files,
         #[Config('journal.uploads.root')]
@@ -80,7 +77,7 @@ final readonly class TransferApplier
      */
     public function apply(string $transferId, string $volume): bool
     {
-        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
             'MODE' => 'apply',
             'TARGET' => self::TARGET_FOLDER,
             'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
@@ -88,7 +85,7 @@ final readonly class TransferApplier
         ], [
             Mount::writable($volume, self::TARGET_FOLDER),
             Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
-        ], $this->isApplied(...));
+        ], self::SECONDS_LIMIT)->hasExitedWith(0);
     }
 
     /**
@@ -100,7 +97,7 @@ final readonly class TransferApplier
 
         $this->files->chmod($this->archiveOf($transferId), self::WRITABLE_BY_AGENTS);
 
-        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
             'MODE' => 'pack',
             'SOURCE' => self::TARGET_FOLDER,
             'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
@@ -108,7 +105,7 @@ final readonly class TransferApplier
         ], [
             Mount::readOnly($source, self::TARGET_FOLDER),
             Mount::writable($this->stagedFolder(), self::STAGED_FOLDER),
-        ], $this->isApplied(...));
+        ], self::SECONDS_LIMIT)->hasExitedWith(0);
     }
 
     /**
@@ -121,14 +118,14 @@ final readonly class TransferApplier
      */
     public function cloneInto(string $volume, Option $remote, Option $commit): bool
     {
-        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
             'MODE' => 'clone',
             'TARGET' => self::TARGET_FOLDER,
             'REMOTE' => $remote->getOrElse(''),
             'COMMIT' => $commit->getOrElse(''),
         ], [
             Mount::writable($volume, self::TARGET_FOLDER),
-        ], $this->isApplied(...));
+        ], self::SECONDS_LIMIT)->hasExitedWith(0);
     }
 
     /**
@@ -137,14 +134,14 @@ final readonly class TransferApplier
      */
     public function fetchHistory(string $transferId, string $volume): bool
     {
-        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
             'MODE' => 'history',
             'TARGET' => self::TARGET_FOLDER,
             'BUNDLE' => self::STAGED_FOLDER."/{$transferId}.bundle",
         ], [
             Mount::writable($volume, self::TARGET_FOLDER),
             Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
-        ], $this->isApplied(...));
+        ], self::SECONDS_LIMIT)->hasExitedWith(0);
     }
 
     /**
@@ -171,13 +168,5 @@ final readonly class TransferApplier
     private function stagedFolder(): string
     {
         return "{$this->uploadsFolder}/transfers";
-    }
-
-    /**
-     * Whether the container ended without a fault in time.
-     */
-    private function isApplied(Container $container): bool
-    {
-        return $this->docker->waitForExit($container->id, self::SECONDS_LIMIT) === 0;
     }
 }

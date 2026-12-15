@@ -135,7 +135,7 @@ final readonly class ProjectBackupRunner
      */
     private function reportOf(array $environment, array $mounts): ProjectBackupReport
     {
-        $printed = $this->containers->printedWithoutNetwork(
+        $result = $this->containers->resultWithoutNetwork(
             self::IMAGE,
             self::DOCKERFILE,
             $environment,
@@ -143,6 +143,6 @@ final readonly class ProjectBackupRunner
             self::SECONDS_LIMIT,
         );
 
-        return ProjectBackupReport::fromPrinted($printed);
+        return ProjectBackupReport::fromPrinted($result->output);
     }
 }

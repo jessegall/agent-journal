@@ -80,6 +80,18 @@ final class InspectFolderTest extends EngineTestCase
         $this->assertSame(__('projects.folder_check.slow'), $storage->note);
     }
 
+    public function test_a_check_still_running_when_its_time_is_up_is_slow(): void
+    {
+        $project = $this->project();
+
+        $this->docker->isStillRunning = true;
+
+        $storage = $this->inspect($project);
+
+        $this->assertSame(ProjectStorageStatus::NotChecked, $storage->status);
+        $this->assertSame(__('projects.folder_check.slow'), $storage->note);
+    }
+
     public function test_another_folder_at_the_same_path_is_changed_until_confirmed(): void
     {
         $project = $this->project();

@@ -25,72 +25,6 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
     public function __construct(private DockerService $docker) {}
 
     /**
-     * What the report reads of the container, which is removed afterwards.
-     *
-     * @template TReport
-     *
-     * @param  string  $image
-     * @param  string  $dockerfile
-     * @param  array<string, string>  $environment
-     * @param  list<Mount>  $mounts
-     * @param  Closure(Container): TReport  $report
-     * @return TReport
-     */
-    #[Override]
-    public function run(string $image, string $dockerfile, array $environment, array $mounts, Closure $report): mixed
-    {
-        $start = ContainerStart::shortLived($image, $environment, $mounts);
-
-        return $this->runStart($dockerfile, $start, $report);
-    }
-
-    /**
-     * What the container printed once it ended, waiting at most the seconds for it.
-     *
-     * @param  string  $image
-     * @param  string  $dockerfile
-     * @param  array<string, string>  $environment
-     * @param  list<Mount>  $mounts
-     * @param  int  $secondsLimit
-     * @return string
-     */
-    #[Override]
-    public function printed(
-        string $image,
-        string $dockerfile,
-        array $environment,
-        array $mounts,
-        int $secondsLimit,
-    ): string {
-        $start = ContainerStart::shortLived($image, $environment, $mounts);
-
-        return $this->printedFrom($dockerfile, $start, $secondsLimit);
-    }
-
-    /**
-     * The same as printed, by a container that reaches no network, for work that only reads and writes its own folders.
-     *
-     * @param  string  $image
-     * @param  string  $dockerfile
-     * @param  array<string, string>  $environment
-     * @param  list<Mount>  $mounts
-     * @param  int  $secondsLimit
-     * @return string
-     */
-    #[Override]
-    public function printedWithoutNetwork(
-        string $image,
-        string $dockerfile,
-        array $environment,
-        array $mounts,
-        int $secondsLimit,
-    ): string {
-        $start = ContainerStart::shortLived($image, $environment, $mounts)->withoutNetwork();
-
-        return $this->printedFrom($dockerfile, $start, $secondsLimit);
-    }
-
-    /**
      * How a container of the image ended within the seconds, with the values and mounts: its exit code, none when it
      * still ran at the limit, and what it printed.
      *
@@ -115,32 +49,19 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
     }
 
     /**
-     * What the started container printed once it ended or the seconds passed.
+     * {@inheritDoc}
      */
-    private function printedFrom(string $dockerfile, ContainerStart $start, int $secondsLimit): string
-    {
-        return $this->runStart($dockerfile, $start, $this->printedWithin($secondsLimit));
-    }
+    #[Override]
+    public function resultWithoutNetwork(
+        string $image,
+        string $dockerfile,
+        array $environment,
+        array $mounts,
+        int $secondsLimit,
+    ): ContainerResult {
+        $start = ContainerStart::shortLived($image, $environment, $mounts)->withoutNetwork();
 
-    /**
-     * The report that waits at most the seconds for a container and gives what it printed.
-     *
-     * @param  int  $secondsLimit
-     * @return Closure(Container): string
-     */
-    private function printedWithin(int $secondsLimit): Closure
-    {
-        return fn (Container $container): string => $this->printedBy($container, $secondsLimit);
-    }
-
-    /**
-     * What the container printed, once it ended or the seconds passed.
-     */
-    private function printedBy(Container $container, int $secondsLimit): string
-    {
-        $this->docker->waitForExit($container->id, $secondsLimit);
-
-        return $this->docker->outputOf($container->id);
+        return $this->runStart($dockerfile, $start, $this->resultWithin($secondsLimit));
     }
 
     /**

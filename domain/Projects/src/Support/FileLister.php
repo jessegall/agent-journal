@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Dtos\ContainerResult;
 use App\Engine\Docker\Dtos\Mount;
 use Domain\Projects\Dtos\ListedFolder;
 use Domain\Projects\Models\ProjectStorage;
@@ -26,7 +25,6 @@ final readonly class FileLister
     private const int SECONDS_LIMIT = 300;
 
     public function __construct(
-        private DockerService $docker,
         private ShortLivedContainerRunner $containers,
         private FolderSourceResolver $folderSources,
     ) {}
@@ -48,24 +46,23 @@ final readonly class FileLister
 
         $source = $this->folderSources->sourceOf($storage);
 
-        return $this->containers->run(self::IMAGE, self::DOCKERFILE, $environment, [
+        $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [
             Mount::readOnly($source, self::MOUNTED_FOLDER),
-        ], $this->listIn(...));
+        ], self::SECONDS_LIMIT);
+
+        return self::listIn($result);
     }
 
     /**
-     * What the container printed, or none when it did not end in time.
+     * The folder's list the container printed, or none when it did not end well in time.
      *
-     * @param  Container  $container
+     * @param  ContainerResult  $result
      * @return Option<ListedFolder>
      */
-    private function listIn(Container $container): Option
+    private static function listIn(ContainerResult $result): Option
     {
-        $exitCode = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
-        $printed = $this->docker->outputOf($container->id);
-
-        return Option::fromValue($printed)
-            ->filter(static fn (): bool => $exitCode === 0)
+        return Option::fromValue($result->output)
+            ->filter(static fn (): bool => $result->hasExitedWith(0))
             ->map(ListedFolder::fromPrinted(...));
     }
 }

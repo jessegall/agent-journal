@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Dtos\ContainerResult;
 use App\Engine\Docker\Dtos\Mount;
 use Domain\Projects\Dtos\FolderInspection;
 use Domain\Projects\Models\ProjectStorage;
@@ -26,7 +25,6 @@ final readonly class FolderInspector
     private const int SECONDS_LIMIT = 60;
 
     public function __construct(
-        private DockerService $docker,
         private ShortLivedContainerRunner $containers,
         private FolderSourceResolver $folderSources,
     ) {}
@@ -48,23 +46,29 @@ final readonly class FolderInspector
         ];
 
         try {
-            return $this->containers->run(self::IMAGE, self::DOCKERFILE, $environment, $mounts, $this->reportOf(...));
+            $result = $this->containers->result(
+                self::IMAGE,
+                self::DOCKERFILE,
+                $environment,
+                $mounts,
+                self::SECONDS_LIMIT,
+            );
+
+            return self::reportOf($result);
         } catch (RequestException $refusal) {
             return FolderInspection::refusedByDocker($source);
         }
     }
 
     /**
-     * What the container printed, or that it did not end in time.
+     * What the container found in the folder; a folder whose check did not end well in time is slow.
      */
-    private function reportOf(Container $container): FolderInspection
+    private static function reportOf(ContainerResult $result): FolderInspection
     {
-        $exitCode = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
-
-        if ($exitCode !== 0) {
+        if (! $result->hasExitedWith(0)) {
             return FolderInspection::slow();
         }
 
-        return FolderInspection::fromReport($this->docker->outputOf($container->id));
+        return FolderInspection::fromReport($result->output);
     }
 }

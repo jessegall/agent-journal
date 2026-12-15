@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Dtos\ContainerResult;
 use App\Engine\Docker\Dtos\Mount;
-use Closure;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dtos\CheckoutStart;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -34,14 +32,16 @@ final readonly class CheckoutGitRunner
 
     private const string CHANGED = 'changed ';
 
-    public function __construct(private DockerService $docker, private ShortLivedContainerRunner $containers) {}
+    public function __construct(private ShortLivedContainerRunner $containers) {}
 
     /**
      * The commit and branch the folder or volume holds now.
      */
     public function read(string $source): CheckoutStart
     {
-        return $this->run('read', $source, [], [], $this->reportOf(...));
+        $result = $this->run('read', $source, [], []);
+
+        return self::reportOf($result);
     }
 
     /**
@@ -56,9 +56,11 @@ final readonly class CheckoutGitRunner
      */
     public function copy(string $source, string $volume, string $branch): CheckoutStart
     {
-        return $this->run('copy', $source, [
+        $result = $this->run('copy', $source, [
             Mount::writable($volume, self::COPY_FOLDER),
-        ], ['BRANCH' => $branch], $this->reportOf(...));
+        ], ['BRANCH' => $branch]);
+
+        return self::reportOf($result);
     }
 
     /**
@@ -69,7 +71,9 @@ final readonly class CheckoutGitRunner
      */
     public function changedFiles(string $source): array
     {
-        return $this->run('status', $source, [], [], $this->changesOf(...));
+        $result = $this->run('status', $source, [], []);
+
+        return self::changesOf($result);
     }
 
     /**
@@ -78,61 +82,56 @@ final readonly class CheckoutGitRunner
      */
     public function contentsOf(string $source): StorageContentsData
     {
-        return $this->run('contents', $source, [], [], $this->contentsReportOf(...));
+        $result = $this->run('contents', $source, [], []);
+
+        return self::contentsReportOf($result);
     }
 
     /**
      * The contents the script printed; a refusal when Git failed.
      */
-    private function contentsReportOf(Container $container): StorageContentsData
+    private static function contentsReportOf(ContainerResult $result): StorageContentsData
     {
-        $exitCode = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
-
-        if ($exitCode !== 0) {
+        if (! $result->hasExitedWith(0)) {
             throw ProjectRefused::changesUnread();
         }
 
-        return StorageContentsData::fromPrinted($this->docker->outputOf($container->id));
+        return StorageContentsData::fromPrinted($result->output);
     }
 
     /**
-     * What the report reads of the script run in the mode, with the source mounted read only beside the other mounts.
-     *
-     * @template TReport
+     * How the script ended in the mode, with the source mounted read only beside the other mounts.
      *
      * @param  string  $mode
      * @param  string  $source
      * @param  list<Mount>  $mounts
      * @param  array<string, string>  $environment
-     * @param  Closure(Container): TReport  $report
-     * @return TReport
+     * @return ContainerResult
      */
-    private function run(string $mode, string $source, array $mounts, array $environment, Closure $report): mixed
+    private function run(string $mode, string $source, array $mounts, array $environment): ContainerResult
     {
-        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
             'MODE' => $mode,
             ...$environment,
         ], [
             Mount::readOnly($source, self::SOURCE_FOLDER),
             ...$mounts,
-        ], $report);
+        ], self::SECONDS_LIMIT);
     }
 
     /**
      * The changed files the script printed, one per line; a refusal when Git failed.
      *
-     * @param  Container  $container
+     * @param  ContainerResult  $result
      * @return list<string>
      */
-    private function changesOf(Container $container): array
+    private static function changesOf(ContainerResult $result): array
     {
-        $exitCode = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
-
-        if ($exitCode !== 0) {
+        if (! $result->hasExitedWith(0)) {
             throw ProjectRefused::changesUnread();
         }
 
-        $lines = explode("\n", $this->docker->outputOf($container->id));
+        $lines = explode("\n", $result->output);
         $changed = array_filter($lines, static fn (string $line): bool => str_starts_with($line, self::CHANGED));
 
         $files = array_map(static fn (string $line): string => substr($line, strlen(self::CHANGED)), $changed);
@@ -143,14 +142,12 @@ final readonly class CheckoutGitRunner
     /**
      * Where the folder starts, as the script printed it; a refusal when it has no Git, no commit, or Git failed.
      */
-    private function reportOf(Container $container): CheckoutStart
+    private static function reportOf(ContainerResult $result): CheckoutStart
     {
-        $exitCode = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
-
-        return match ($exitCode) {
-            0 => CheckoutStart::fromReport($this->docker->outputOf($container->id)),
-            self::EXIT_NO_GIT => throw ProjectRefused::noGit(),
-            self::EXIT_NO_COMMIT => throw ProjectRefused::emptyRepository(),
+        return match (true) {
+            $result->hasExitedWith(0) => CheckoutStart::fromReport($result->output),
+            $result->hasExitedWith(self::EXIT_NO_GIT) => throw ProjectRefused::noGit(),
+            $result->hasExitedWith(self::EXIT_NO_COMMIT) => throw ProjectRefused::emptyRepository(),
             default => throw ProjectRefused::checkoutNotPrepared(),
         };
     }
