@@ -51,6 +51,10 @@ final class FolderNotConnectedMenu extends TerminalMenu
                     'key' => __('core.terminal_menus.offline.folder_not_connected_menu.enter'),
                     'label' => __('core.terminal_menus.offline.folder_not_connected_menu.close'),
                 ]),
+                MenuKeyData::from([
+                    'key' => __('core.terminal_menus.offline.folder_not_connected_menu.escape'),
+                    'label' => __('core.terminal_menus.offline.folder_not_connected_menu.quit'),
+                ]),
             ]),
         ];
     }

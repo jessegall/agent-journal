@@ -81,11 +81,11 @@ place_value() {
 # again runs the steps once more with the keys, the database and the data kept. Ends with 1 when the user quits.
 install_until_done() {
     local release=$1 folder=$2 failed
-    failed=$(install_with_progress "$release")
+    failed=$(install_with_progress "$release" "$folder")
     while [ -n "$failed" ]; do
         offer_try_again "$release" "$failed" || return 1
         keep_port_free "$folder"
-        failed=$(install_with_progress "$release")
+        failed=$(install_with_progress "$release" "$folder")
     done
 }
 
@@ -95,18 +95,37 @@ install_until_done() {
 install_with_progress() {
     local release=$1 progress worker status=0
     progress=$(install_progress_file)
-    write_findings "$progress" "$(jq -n '{step_preparing: "Waiting", step_downloading: "Waiting", step_starting: "Waiting", step_database: "Waiting", step_finishing: "Waiting", current_step: "Starting the install"}')"
+    write_findings "$progress" "$(jq -n --arg folder "$2" '{folder: $folder, step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", current_step: "Preparing"}')"
     rm -f -- "${INSTALL_FAILURE:-}"
     run_marked_steps "$progress" > "$progress.log" 2>&1 &
     worker=$!
-    # Esc does not hide the build: the screen shows again until the steps end.
-    until screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty > /dev/null 2> /dev/tty; do
-        kill -0 "$worker" 2> /dev/null || break
-    done
+    mkdir -p "$INSTALL_WORK" && printf '%s\n' "$worker" > "$INSTALL_WORK/worker"
+    # Esc and Ctrl+C stop the install and what it runs; the screen ends by itself when the steps end.
+    if ! screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty > /dev/null 2> /dev/tty; then
+        stop_install_worker
+        fail "The install was stopped. Run the install line again to go on."
+    fi
     wait "$worker" || status=$?
+    rm -f -- "$INSTALL_WORK/worker"
     [ "$status" -eq 0 ] || failed_step "$progress"
     rm -f -- "$progress"
     [ "$status" -ne 0 ] || rm -f -- "$progress.log"
+}
+
+# A step still running when the installer is stopped goes with it, and so does every program it started.
+stop_install_worker() {
+    local worker
+    worker=$(cat "$INSTALL_WORK/worker" 2> /dev/null) || return 0
+    stop_process_tree "$worker"
+    rm -f -- "$INSTALL_WORK/worker"
+}
+
+stop_process_tree() {
+    local child
+    for child in $(pgrep -P "$1" 2> /dev/null); do
+        stop_process_tree "$child"
+    done
+    kill "$1" 2> /dev/null || :
 }
 
 install_progress_file() {
@@ -115,7 +134,7 @@ install_progress_file() {
 
 # The step that was running when the steps stopped.
 failed_step() {
-    jq -r 'to_entries | map(select(.key | startswith("step_"))) | map(select(.value == "Stopped")) | (first.key // "step_starting") | ltrimstr("step_")' "$1"
+    jq -r 'to_entries | map(select(.key | startswith("step_"))) | map(select(.value == "Stopped")) | (first.key // "step_installing") | ltrimstr("step_")' "$1"
 }
 
 # Says which step stopped, why and what to do; D shows the last lines the steps printed. Ends with 1 when the user
@@ -142,13 +161,12 @@ failure_values() {
         preparing) failure_of "Preparing stopped" "$2" "Check that you may write in the folder, then try again." ;;
         downloading) failure_of "Downloading stopped" "$2" "Check your internet connection, then try again." ;;
         database) failure_of "Setting up the database stopped" "$2" "Check that Docker is running, then try again." ;;
-        finishing) failure_of "Setting up the journal command stopped" "$2" "Try again; the journal itself is installed." ;;
-        *) failure_of "Starting stopped" "$2" "Check that Docker is running, then try again." ;;
+        *) failure_of "Installing stopped" "$2" "Check that Docker is running, then try again." ;;
     esac
 }
 
 failure_of() {
-    jq -n --arg title "$1" --arg text "${2:-The step stopped without saying why: press D for its details.}" --arg hint "$3" \
+    jq -n --arg title "$1" --arg text "${2:-Press D to see the details.}" --arg hint "$3" \
         '{failed_title: $title, failed_text: $text, failed_hint: $hint}'
 }
 

@@ -101,6 +101,12 @@ screen_run() (
     trap 'exit 129' HUP
     menu_enter || return 1
     screen_loop "$screen" "$scratch" "$values" || status=$?
+    # Ctrl+C stops the script that showed the screen, after the terminal is given back, as it would without a screen.
+    if [ "$status" -eq 130 ]; then
+        menu_restore "$saved_mode" "$scratch"
+        trap - 0
+        kill -INT "$$"
+    fi
     return "$status"
 )
 

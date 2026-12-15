@@ -43,10 +43,10 @@ offer_compose_install() {
     esac
     distribution=$(linux_distribution "$system")
     folder=$(docker_work_folder) || return 1
-    gain_admin_rights "$release" "Docker Compose is installed from Docker's own package source, which needs your password once." ||
+    gain_admin_rights "$release" "Installing Docker Compose needs your password." ||
         return 1
     run_while_waiting "$release" "$folder/compose.json" "Installing Docker Compose" \
-        "Docker Compose is installed from Docker's package source." "Installing" \
+        "Installing Docker Compose from Docker's package repository." "Installing" \
         set_up_compose "$system" "$distribution" "$folder/compose.log" ||
         fail "Docker Compose could not be installed: $(last_lines_of "$folder/compose.log")"
 }
@@ -148,12 +148,12 @@ install_docker_desktop() {
     local release=$1 folder download
     folder=$(docker_work_folder) || return 1
     gain_admin_rights "$release" \
-        "Docker Desktop is downloaded from Docker and copied into your Applications folder, which needs your password." ||
+        "Installing Docker Desktop needs your password." ||
         return 3
     download="$folder/download"
     mkdir -p "$download" || return 1
     run_while_waiting "$release" "$folder/desktop.json" "Installing Docker Desktop" \
-        "It is downloaded from Docker (about 600 MB), checked against Docker's checksum and copied into Applications." \
+        "Downloading Docker Desktop (about 600 MB) and installing it in Applications." \
         "Installing" set_up_docker_desktop "$download" "$folder/desktop.log" ||
         fail "Docker Desktop was not installed: $(last_lines_of "$folder/desktop.log")"
     rm -rf -- "$download"
@@ -166,10 +166,10 @@ install_docker_engine() {
     local release=$1 system=$2 distribution folder
     distribution=$(linux_distribution "$system")
     folder=$(docker_work_folder) || return 1
-    gain_admin_rights "$release" "Docker is installed from Docker's own package source and started, which needs your password once." ||
+    gain_admin_rights "$release" "Installing Docker needs your password." ||
         return 3
     run_while_waiting "$release" "$folder/engine.json" "Installing Docker" \
-        "Docker Engine and Docker Compose are installed from Docker's package source, then started; it starts again with this machine." \
+        "Installing Docker Engine and Docker Compose from Docker's package repository." \
         "Installing" set_up_docker_engine "$system" "$distribution" "$folder/engine.log" ||
         fail "Docker could not be installed: $(last_lines_of "$folder/engine.log")"
     docker_refuses_user && {
@@ -370,10 +370,10 @@ wait_for_docker() {
 
 docker_wait_text() {
     case "$1" in
-        mac) printf 'Docker is starting. If it opens a window with its terms, accept them there.\n' ;;
-        wsl) printf 'Docker Desktop is starting on Windows. Switch this Linux on under Settings, Resources, WSL integration.\n' ;;
+        mac) printf 'Docker is starting. If Docker asks you to accept its terms, accept them in its window.\n' ;;
+        wsl) printf 'Docker Desktop is starting on Windows. Turn on this Linux under Settings, Resources, WSL integration.\n' ;;
         apt | dnf) printf 'Docker is starting.\n' ;;
-        *) printf 'Start Docker, then wait here.\n' ;;
+        *) printf 'Start Docker to continue.\n' ;;
     esac
 }
 

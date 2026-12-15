@@ -5,7 +5,7 @@
         {
             "type": "header",
             "title": "Installing Agent Journal",
-            "line": "This takes a few minutes the first time"
+            "line": "{state.folder}"
         },
         {
             "type": "list",
@@ -34,9 +34,9 @@
                     "actions": []
                 },
                 {
-                    "key": "starting",
-                    "label": "Starting",
-                    "line": "{state.step_starting}",
+                    "key": "installing",
+                    "label": "Installing",
+                    "line": "{state.step_installing}",
                     "href": "",
                     "icon": "term",
                     "mark": null,
@@ -54,17 +54,6 @@
                     "markLabel": null,
                     "contextMenu": null,
                     "actions": []
-                },
-                {
-                    "key": "finishing",
-                    "label": "Setting up the journal command",
-                    "line": "{state.step_finishing}",
-                    "href": "",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": []
                 }
             ],
             "pageSize": 0,
@@ -76,6 +65,15 @@
             "label": "{state.current_step}",
             "done": 0,
             "total": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Esc",
+                    "label": "quit"
+                }
+            ]
         }
     ],
     "refreshAddress": null,

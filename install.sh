@@ -37,7 +37,7 @@ main() {
         INSTALL_FAILURE=$private/failure
         export INSTALL_FAILURE
         # shellcheck disable=SC2064
-        trap "menu_release; [ ! -f '$private/failure' ] || cat '$private/failure' >&2; rm -rf -- '$private'" EXIT
+        trap "stop_install_worker; menu_release; [ ! -f '$private/failure' ] || cat '$private/failure' >&2; rm -rf -- '$private'" EXIT
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
         shown=yes
@@ -241,20 +241,19 @@ place_release() {
     cp -R "$1/." "$2"
 }
 
-# Prepares the folder, downloads and starts the journal, sets up its database and the journal command, saying each step
-# as it begins. The steps work with main's values: the release, the folder, the port, the branch and the commit.
+# Prepares the folder, downloads, installs and sets up the database, saying each step as it begins. The steps work with
+# main's values: the release, the folder, the port, the branch and the commit.
 run_install_steps() {
-    report_step preparing "Copying the journal into its folder"
+    report_step preparing "Copying files"
     prepare_folder
-    report_step downloading "Downloading and building; the first time takes a while"
+    report_step downloading "Downloading"
     download_services
-    report_step starting "Starting the journal's services"
+    report_step installing "Installing"
     start_services
+    finish_install
     report_step database "Setting up the database"
     migrate_database
     wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
-    report_step finishing "Setting up the journal command"
-    finish_install
     report_step finished ""
 }
 
@@ -286,6 +285,36 @@ keep_warning() {
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$1" >> "$INSTALL_WORK/warnings"
 }
 
+# Runs a Docker step and says, while it runs, which image it is downloading or building, such as Downloading postgres;
+# what the step printed stays in the step's output.
+report_while() {
+    local step=$1 log worker shown= current status=0
+    shift
+    log=$(mktemp) || return 1
+    "$@" > "$log" 2>&1 &
+    worker=$!
+    while kill -0 "$worker" 2> /dev/null; do
+        current=$(image_at_work "$log")
+        if [ -n "$current" ] && [ "$current" != "$shown" ]; then
+            report_step "$step" "$current"
+            shown=$current
+        fi
+        sleep 1
+    done
+    wait "$worker" || status=$?
+    cat "$log"
+    rm -f -- "$log"
+    return "$status"
+}
+
+# The image Compose last began to download or build, by its plain name: Downloading postgres, Building app.
+image_at_work() {
+    local project
+    project=$(read_setting COMPOSE_PROJECT_NAME)
+    sed -E -n 's/^ *Image ([^ ]+) (Pulling|Building) *$/\2 \1/p' "$1" | tail -n 1 |
+        sed -E -e 's/^Pulling /Downloading /' -e "s/ $project-/ /" -e 's/:[^ ]*$//' -e 's/ [^ ]*\// /'
+}
+
 # What the install could not set up, under the journal's address.
 print_warnings() {
     [ ! -f "$INSTALL_WORK/warnings" ] || cat "$INSTALL_WORK/warnings"
@@ -294,8 +323,9 @@ print_warnings() {
 # What the journal downloads and builds once.
 download_services() {
     prepare_backups_folder || fail "The backups folder could not be made: check that you may write in this folder."
-    docker compose pull --ignore-buildable || fail "The download did not finish: check your internet connection, then try again."
-    docker compose build || fail "The journal could not be built: read why with docker compose build."
+    report_while downloading docker compose pull --ignore-buildable ||
+        fail "The download did not finish: check your internet connection, then try again."
+    report_while downloading docker compose build || fail "Agent Journal could not be built: press D to see why."
 }
 
 # The journal starts in steps: its database until it is healthy, then the rest.

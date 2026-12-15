@@ -94,7 +94,8 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
     }
 
     /**
-     * A fault for each section of a screen whose type the library does not draw; nothing for a file that is no screen.
+     * A fault for each section of a screen whose type the library does not draw, and one when the screen does not show
+     * that Esc leaves it; nothing for a file that is no screen.
      *
      * @return list<string>
      */
@@ -108,6 +109,7 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
         }
 
         $faults = [];
+        $showsEscape = false;
 
         foreach ($sections as $section) {
             $type = is_array($section) ? (string) ($section['type'] ?? '') : '';
@@ -115,9 +117,28 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
             if (! in_array($type, self::DRAWN_SECTIONS, true)) {
                 $faults[] = "{$path}:the section {$type} is no part of the menu library";
             }
+
+            $showsEscape = $showsEscape || self::namesEscape($section);
+        }
+
+        if (! $showsEscape) {
+            $faults[] = "{$path}:the screen does not show that Esc leaves it";
         }
 
         return $faults;
+    }
+
+    /**
+     * Whether the section is a key line that lists Esc.
+     *
+     * @param  mixed  $section
+     * @return bool
+     */
+    private static function namesEscape(mixed $section): bool
+    {
+        $keys = is_array($section) && ($section['type'] ?? '') === 'keys' ? $section['keys'] ?? [] : [];
+
+        return in_array('Esc', array_column(is_array($keys) ? $keys : [], 'key'), true);
     }
 
     /**
@@ -165,6 +186,15 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
                         ],
                         [
                             "{$folder}/menus/bad.json:the section banner is no part of the menu library",
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a screen whose key line does not list Esc fails',
+                        [
+                            "{$folder}/menus/no-escape.json",
+                        ],
+                        [
+                            "{$folder}/menus/no-escape.json:the screen does not show that Esc leaves it",
                         ],
                     ),
                     new FixtureCase(

@@ -19,6 +19,10 @@
                 {
                     "key": "Enter",
                     "label": "go back"
+                },
+                {
+                    "key": "Esc",
+                    "label": "go back"
                 }
             ]
         }

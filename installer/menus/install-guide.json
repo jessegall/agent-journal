@@ -12,7 +12,7 @@
             "lines": [
                 "{state.guide_text}",
                 "{state.guide_address}",
-                "Choose Go on once Docker runs, or run the install line again later."
+                "When Docker is running, choose Go on."
             ]
         },
         {

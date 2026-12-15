@@ -7,12 +7,13 @@ namespace App\Http\TerminalMenus\Offline;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * The installer installing: its five steps, each with how far it is, filled in by the installer as it runs them.
+ * The installer installing: its four steps, each with how far it is, filled in by the installer as it runs them.
  */
 #[Pregenerated('installer/menus/install-progress.json')]
 final class InstallProgressMenu extends TerminalMenu
@@ -44,15 +45,20 @@ final class InstallProgressMenu extends TerminalMenu
         $steps = [
             self::stepOf('preparing', __('core.terminal_menus.offline.install_progress_menu.preparing')),
             self::stepOf('downloading', __('core.terminal_menus.offline.install_progress_menu.downloading')),
-            self::stepOf('starting', __('core.terminal_menus.offline.install_progress_menu.starting')),
+            self::stepOf('installing', __('core.terminal_menus.offline.install_progress_menu.installing')),
             self::stepOf('database', __('core.terminal_menus.offline.install_progress_menu.database')),
-            self::stepOf('finishing', __('core.terminal_menus.offline.install_progress_menu.finishing')),
         ];
 
         return [
-            Menu::header($this->title(), __('core.terminal_menus.offline.install_progress_menu.line')),
+            Menu::header($this->title(), '{state.folder}'),
             Menu::report('steps', $steps),
             Menu::spinner('current', '{state.current_step}'),
+            Menu::keys([
+                MenuKeyData::from([
+                    'key' => __('core.terminal_menus.offline.install_progress_menu.escape'),
+                    'label' => __('core.terminal_menus.offline.install_progress_menu.quit'),
+                ]),
+            ]),
         ];
     }
 

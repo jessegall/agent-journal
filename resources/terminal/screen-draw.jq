@@ -83,7 +83,7 @@ def gap: row([]; []; false);
 
 def header_rows($section):
     [row([strong($section.title; "title")]; []; false)]
-    + (if $section.line then [row([piece($section.line; "muted")]; []; false)] else [] end);
+    + (if $section.line then [$section.line | clean | wrapped | .[] | row([piece(.; "muted")]; []; false)] else [] end);
 
 def all_list_rows($section; $focus):
     ([$section.items[].label | length] | max // 0) as $longest
@@ -194,8 +194,11 @@ def spinner_frame:
 
 # Progress: its label and how far it is, then its bar; without a known end, a spinner before the label.
 def progress_rows($section):
-    if $section.total == null and $colors == "no" then [row([piece("[>] " + $section.label; "text")]; []; false)]
-    elif $section.total == null then [row([piece(spinner_frame; "accent"), piece(" " + $section.label; "text")]; []; false)]
+    if $section.total == null then
+        (if $colors == "no" then "[>]" else spinner_frame end) as $mark
+        | ($section.label | clean | wrapped(column - ($mark | length) - 1)) as $lines
+        | [row([piece($mark; "accent"), piece(" " + $lines[0]; "text")]; []; false)]
+          + [$lines[1:][] | row([piece(" " * (($mark | length) + 1) + .; "text")]; []; false)]
     else [row([piece($section.label; "text")]; [piece("\($section.done) of \($section.total)"; "muted")]; false),
           row(bar($section.done; $section.total); []; false)] end;
 

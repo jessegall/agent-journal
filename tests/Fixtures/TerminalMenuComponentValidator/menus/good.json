@@ -1,1 +1,1 @@
-{"key": "good", "title": "Good", "sections": [{"type": "header", "title": "Good", "line": "A screen of library parts"}, {"type": "keys", "keys": []}]}
+{"key": "good", "title": "Good", "sections": [{"type": "header", "title": "Good", "line": "A screen of library parts"}, {"type": "keys", "keys": [{"key": "Esc", "label": "quit"}]}]}

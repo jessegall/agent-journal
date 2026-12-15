@@ -57,6 +57,10 @@ final class InstallReadyMenu extends TerminalMenu
                     'key' => __('core.terminal_menus.offline.install_ready_menu.enter'),
                     'label' => __('core.terminal_menus.offline.install_ready_menu.close'),
                 ]),
+                MenuKeyData::from([
+                    'key' => __('core.terminal_menus.offline.install_ready_menu.escape'),
+                    'label' => __('core.terminal_menus.offline.install_ready_menu.quit'),
+                ]),
             ]),
         ];
     }

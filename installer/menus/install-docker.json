@@ -11,7 +11,7 @@
             "type": "text",
             "lines": [
                 "Agent Journal needs Docker to run.",
-                "We ask you before every step."
+                "You are asked before each step."
             ]
         },
         {

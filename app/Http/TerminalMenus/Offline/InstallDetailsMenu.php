@@ -48,6 +48,10 @@ final class InstallDetailsMenu extends TerminalMenu
                     'key' => __('core.terminal_menus.offline.install_details_menu.enter'),
                     'label' => __('core.terminal_menus.offline.install_details_menu.back'),
                 ]),
+                MenuKeyData::from([
+                    'key' => __('core.terminal_menus.offline.install_details_menu.escape'),
+                    'label' => __('core.terminal_menus.offline.install_details_menu.back'),
+                ]),
             ]),
         ];
     }

@@ -11,7 +11,7 @@
             "type": "text",
             "lines": [
                 "{state.permission_step}",
-                "You type it when it is asked for. The installer never keeps it."
+                "The installer does not store it."
             ]
         },
         {

@@ -1,1 +1,1 @@
-{"key": "bad", "title": "Bad", "sections": [{"type": "header", "title": "Bad", "line": "A screen with a part of its own"}, {"type": "banner", "text": "Drawn by hand"}]}
+{"key": "bad", "title": "Bad", "sections": [{"type": "header", "title": "Bad", "line": "A screen with a part of its own"}, {"type": "banner", "text": "Drawn by hand"}, {"type": "keys", "keys": [{"key": "Esc", "label": "quit"}]}]}

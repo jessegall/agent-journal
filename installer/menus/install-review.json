@@ -11,7 +11,7 @@
             "type": "text",
             "lines": [
                 "{state.existing_work}",
-                "This is deleted too, also what was never pushed or backed up."
+                "This work is deleted too, including anything not pushed or backed up."
             ]
         },
         {

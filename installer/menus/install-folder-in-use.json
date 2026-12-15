@@ -11,7 +11,7 @@
             "type": "text",
             "lines": [
                 "{state.existing_folder}",
-                "It holds other files, which the installer leaves alone."
+                "It contains other files. The installer does not change them."
             ]
         },
         {

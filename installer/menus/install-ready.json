@@ -26,6 +26,10 @@
                 {
                     "key": "Enter",
                     "label": "close"
+                },
+                {
+                    "key": "Esc",
+                    "label": "quit"
                 }
             ]
         }
