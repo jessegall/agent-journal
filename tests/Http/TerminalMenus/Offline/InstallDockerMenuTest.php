@@ -6,7 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\InstallDocker;
+use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Actions\ShowDockerGuide;
 use App\Http\TerminalMenus\Menu;
@@ -29,7 +32,7 @@ final class InstallDockerMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
         $this->assertSame($this->selectionsOf([new InstallDocker(), new ShowDockerGuide()]), array_map($this->selectionOf(...), $sections[2]->items));
-        $this->assertEquals(Menu::choiceKeys(), $sections[3]);
+        $this->assertEquals(Menu::keys([new Move(), new Choose(), new Quit()]), $sections[3]);
     }
 
     /**

@@ -48,6 +48,7 @@ docker.guide_wsl	Install Docker Desktop on Windows, then switch this Linux on un
 docker.installing	Installing
 docker.mac_password	Your Mac asks for your password to copy Docker Desktop into Applications.
 docker.no_sudo	This step needs administrator rights and this machine has no sudo: run the install line as root.
+docker.not_installed_yet	Docker is not installed yet.
 docker.not_running	Docker is installed but not running.
 docker.password_refused	The password was not accepted, so nothing was changed: run the install line again to try once more.
 docker.removal_apt	sudo apt-get purge docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
@@ -59,6 +60,7 @@ docker.removal_kept	The installer installed Docker, which stays: remove it with 
 docker.removing	Removing the Docker the installer installed.
 docker.service_password	Docker's service is started, which needs your password.
 docker.start_it	Start Docker to continue.
+docker.starting_linux	Docker is starting.
 docker.starting_mac	Docker is starting. If Docker asks you to accept its terms, accept them in its window.
 docker.starting_wsl	Docker Desktop is starting on Windows. Turn on this Linux under Settings, Resources, WSL integration.
 docker.unstarted	Docker did not start: read why with systemctl status docker.

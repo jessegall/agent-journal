@@ -785,6 +785,8 @@ return [
     'terminal_texts.docker.not_running' => 'Docker is installed but not running.',
     'terminal_texts.docker.starting_mac' => 'Docker is starting. If Docker asks you to accept its terms, accept them in its window.',
     'terminal_texts.docker.starting_wsl' => 'Docker Desktop is starting on Windows. Turn on this Linux under Settings, Resources, WSL integration.',
+    'terminal_texts.docker.not_installed_yet' => 'Docker is not installed yet.',
+    'terminal_texts.docker.starting_linux' => 'Docker is starting.',
     'terminal_texts.docker.start_it' => 'Start Docker to continue.',
     'terminal_texts.install.getting_jq' => 'Getting jq for the installer screens.',
     'terminal_texts.install.no_commit' => 'The download holds no commit: it is not a branch tarball from GitHub.',

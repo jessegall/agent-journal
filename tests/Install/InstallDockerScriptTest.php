@@ -128,6 +128,39 @@ final class InstallDockerScriptTest extends TestCase
         $this->assertFileDoesNotExist("{$docker->home}/work/docker-installed");
     }
 
+    public function test_removing_docker_waits_for_a_package_step_still_running(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work"]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertStringContainsString('DPkg::Lock::Timeout', (string) file_get_contents("{$docker->home}/ran"));
+    }
+
+    public function test_go_on_shows_the_guide_again_while_docker_is_not_installed(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'guide', ['CHOICE' => 'go_on', 'GUIDES_BEFORE_DOCKER' => '3']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(
+            ['install-guide', 'install-guide', 'install-guide'],
+            file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES),
+        );
+    }
+
+    public function test_go_on_with_docker_installed_shows_the_guide_once(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'guide', ['CHOICE' => 'go_on']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-guide'], file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES));
+    }
+
     public function test_a_finished_install_keeps_the_docker_it_installed(): void
     {
         $docker = $this->world();

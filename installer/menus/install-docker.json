@@ -89,9 +89,9 @@
                     "input": [
                         "escape"
                     ],
-                    "label": "back",
+                    "label": "quit",
                     "onSelect": {
-                        "type": "go_back",
+                        "type": "quit",
                         "values": []
                     }
                 }

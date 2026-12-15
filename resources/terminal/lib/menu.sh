@@ -97,6 +97,8 @@ spin_chosen() {
     cp "$5/drawn" "$spin/drawn"
     (
         trap 'rm -rf -- "$spin"' 0
+        # Stopping the spinner sends TERM, which ends the shell without its exit trap unless it is caught.
+        trap 'exit 143' TERM HUP INT
         while :; do
             tick=$((tick + 1))
             draw_changed_rows "$pending" "$2" "$3" "$4" "$spin" "$tick" || exit 0

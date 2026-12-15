@@ -214,8 +214,9 @@ remove_installed_docker() {
         text_of docker.removal_failed reason "$(last_lines_of "$INSTALL_WORK/removal.log")"
 }
 
+# Waits for a package step still running, such as the install that Esc left, to let go of its lock first.
 remove_apt_docker() {
-    as_admin apt-get purge -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
+    as_admin apt-get -o DPkg::Lock::Timeout=600 purge -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
         docker-ce-rootless-extras &&
         remove_docker_files /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc
 }
@@ -227,7 +228,7 @@ remove_dnf_docker() {
 }
 
 remove_apt_compose_docker() {
-    as_admin apt-get purge -y docker-compose-plugin
+    as_admin apt-get -o DPkg::Lock::Timeout=600 purge -y docker-compose-plugin
 }
 
 remove_dnf_compose_docker() {
@@ -434,7 +435,7 @@ docker_wait_text() {
     case "$1" in
         mac) text_of docker.starting_mac ;;
         wsl) text_of docker.starting_wsl ;;
-        apt | dnf) printf 'Docker is starting.\n' ;;
+        apt | dnf) text_of docker.starting_linux ;;
         *) text_of docker.start_it ;;
     esac
 }
@@ -445,24 +446,37 @@ wait_until_docker_answers() {
     done
 }
 
+# Shows the guide until Docker is there: Go on waits for an installed Docker to answer, and shows the guide again, saying
+# so, while Docker is not installed yet.
 show_docker_guide() {
-    local release=$1 system=$2 folder values
+    local release=$1 system=$2 folder notice=""
     folder=$(docker_work_folder) || return 1
-    values=$(docker_guide_values "$folder/guide.json" "$system")
-    screen_act "$release/installer/menus/install-guide.json" "$values" || return 1
+    show_guide_once "$release" "$folder" "$system" "" || return 1
+    notice="$(text_of docker.not_installed_yet) "
+    until docker_installed "$system"; do
+        show_guide_once "$release" "$folder" "$system" "$notice" || return 1
+    done
     docker_answers || wait_for_docker "$release" "$system"
 }
 
+# Shows the guide for the system with the notice before its text; ends with 1 when the user closes it.
+show_guide_once() {
+    local values
+    values=$(docker_guide_values "$2/guide.json" "$3" "$4")
+    screen_act "$1/installer/menus/install-guide.json" "$values"
+}
+
+# Writes the guide's values for the system, its text after the notice, which is empty the first time.
 docker_guide_values() {
     case "$2" in
         mac) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
-            guide_text "$(text_of docker.guide_mac)" \
+            guide_text "$3$(text_of docker.guide_mac)" \
             guide_address "https://docs.docker.com/desktop/" ;;
         wsl) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
-            guide_text "$(text_of docker.guide_wsl)" \
+            guide_text "$3$(text_of docker.guide_wsl)" \
             guide_address "https://docs.docker.com/desktop/features/wsl/" ;;
         *) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
-            guide_text "$(text_of docker.guide_linux)" \
+            guide_text "$3$(text_of docker.guide_linux)" \
             guide_address "https://docs.docker.com/engine/install/" ;;
     esac
 }
@@ -483,9 +497,10 @@ run_while_waiting() {
     shift 5
     ("$@"; mark_waiting_finished "$values") &
     worker=$!
+    # Esc stops the install, which is no failure: what the step installed is removed on the way out.
     if ! screen_run "$release/installer/menus/wait-for-docker.json" "$values" < /dev/tty > /dev/null 2> /dev/tty; then
         kill "$worker" 2> /dev/null
-        return 1
+        quit_install
     fi
     wait "$worker" || status=$?
     [ "$(jq -r '.status // 0' "$values")" -eq 0 ] || status=1

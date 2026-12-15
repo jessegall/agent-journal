@@ -32,6 +32,12 @@ main() {
         engine) set_up_docker_engine apt ubuntu "$HOME/engine.log" ;;
         compose) set_up_compose apt ubuntu "$HOME/compose.log" ;;
         profile) allow_agents_docker "$RELEASE" yes ;;
+        guide)
+            # Docker counts as installed once the guide was shown as often as the test names.
+            docker_installed() { [ "$(wc -l < "$HOME/shown")" -ge "${GUIDES_BEFORE_DOCKER:-1}" ]; }
+            docker_answers() { true; }
+            show_docker_guide "$RELEASE" apt
+            ;;
         remove | keep)
             as_admin() { keep_admin_command "$@"; }
             remember_installed_docker apt

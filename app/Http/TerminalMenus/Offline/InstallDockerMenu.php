@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\InstallDocker;
+use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\ShowDockerGuide;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
@@ -57,7 +60,7 @@ final class InstallDockerMenu extends TerminalMenu
                 $this->item('install')->onSelect(new InstallDocker()),
                 $this->item('guide')->onSelect(new ShowDockerGuide()),
             ]),
-            Menu::choiceKeys(),
+            Menu::keys([new Move(), new Choose(), new Quit()]),
         ];
     }
 }
