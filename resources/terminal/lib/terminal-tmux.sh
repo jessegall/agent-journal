@@ -1,6 +1,9 @@
 #!/bin/sh
 # Shows a program and its settings as two windows of a tmux server of the journal's own; the switch key switches between them.
 # Usage: terminal-tmux.sh <program> [arguments...]
+
+# shellcheck disable=SC1091
+. "$(dirname "$0")/texts.sh"
 set -u
 
 SESSION=journal
@@ -27,7 +30,7 @@ main() {
 # Without tmux the journal says so and the program is not started this way.
 require_tmux() {
     if ! tmux -V > /dev/null 2>&1; then
-        printf 'tmux is not installed. Install it, or open the settings with journal settings in another terminal.\n' >&2
+        text_of tmux.missing >&2
         return 1
     fi
 }

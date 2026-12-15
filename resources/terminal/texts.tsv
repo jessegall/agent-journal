@@ -2,6 +2,12 @@ agents.profile_failed	The rule for agents' Docker could not be added: nothing wa
 agents.profile_password	Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once.
 agents.profile_refused	Nothing was installed: the Docker that agents work in does not start without that rule.
 agents.profile_rights	This system needs a rule for the Docker that agents work in, which takes administrator rights: run the install line in a terminal, or as root.
+connection.in_git	journal: Git keeps the journal connection of this folder:
+connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the program again to replace the login.
+connection.old_logins	journal: earlier chats left logins inside this project:
+connection.out_of_git	Take it out of Git with git rm -r --cached .journal, link the folder again, then run journal.
+connection.remove_question	Remove the folders of those chats now? [y/N]
+connection.removed	journal: removed. Sign in to the program again to replace the login those folders held.
 docker.access_refused	Docker is installed, but it does not let :user in yet: run sudo usermod -aG docker :user, log out and in again, then run the install line once more.
 docker.access_text	Docker is installed, but your user is not in its group. Add it with: sudo usermod -aG docker :user. Then log out and in again, and run the install line once more.
 docker.access_title	Docker does not let you in yet
@@ -79,6 +85,24 @@ install.step_database	Setting up the database
 install.step_downloading	Downloading
 install.step_installing	Installing
 install.step_preparing	Preparing
+launcher.address_unfollowed	the journal named an address this command does not follow
+launcher.continuation_refused	The journal did not let this terminal go on with that conversation.
+launcher.gone	this is no longer there
+launcher.no_program	journal: there is no program called :program. Run journal to choose one.
+launcher.no_run	journal: no conversation runs in this folder; start one with journal.
+launcher.not_https	journal: :address is not an HTTPS address, so the folder key is not sent there.
+launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
+launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
+launcher.program_unknown	journal: this version of the journal command cannot start that program; link the folder again to update it.
+launcher.refusal	:message Press Enter to go back.
+launcher.screen_missing	this version asks for a screen the journal does not have; update the journal
+launcher.screen_unknown	the journal sends a screen this version cannot draw; update the journal command by linking the folder again
+launcher.screen_unsent	the journal did not send its screen
+launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
+launcher.unconfigured	journal: the chat configuration could not be written. No program was started.
+launcher.unlinked	this folder is no longer linked to the journal; link it again from its project page
+launcher.unreached	journal: the journal at :address could not be reached; nothing was started.
+launcher.unregistered	journal: the journal did not register this chat; nothing was started.
 menu.address_elsewhere	The journal answers only on this machine: keep localhost and change the port.
 menu.database_stopped	Setting up the database stopped
 menu.docker_hint	Check that Docker is running, then try again.
@@ -90,9 +114,21 @@ menu.port_in_use	Port :port is in use: type another.
 menu.port_number	Type a port number from 1 to 65535.
 menu.preparing_hint	Check that you may write in the folder, then try again.
 menu.preparing_stopped	Preparing stopped
+menu.press_enter	Press Enter to go on.
 menu.quit	Nothing was installed. What you typed is kept for the next time you run the line.
 menu.see_details	Press D to see the details.
 menu.ssh_tunnel	Over SSH, first run on your own machine: ssh -L :port:localhost::port :user@:server
 menu.stopped	The install was stopped. Run the install line again to go on.
 menu.waiting_for_docker	Waiting for Docker
 menu.wsl_name	:name, Windows Subsystem for Linux
+switch.confirm	Press :key once more to confirm your terminal sends it.
+switch.current	The switch key is :key. Press the function key to use instead, or o to turn switching off.
+switch.enter	Enter and Ctrl-J belong to the program, so they cannot switch.
+switch.kept	That was another key, so the switch key stays :key.
+switch.off	Switching is off: no key is taken from the program. Open the settings with journal settings.
+switch.set	:key now opens the settings over a running program.
+switch.typed	Typed text belongs to the program; choose a function key from F1 to F12.
+switch.unclear	Your terminal sends that key in a way the switch cannot tell apart; choose a function key from F1 to F12.
+tmux.missing	tmux is not installed. Install it, or open the settings with journal settings in another terminal.
+transfer.failed	:message Press Enter to go on.
+transfer.unmoved	Your files could not be moved.

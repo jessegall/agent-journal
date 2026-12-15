@@ -5,8 +5,9 @@ refuse_shared_connection() {
     local shared
     shared=$(git_kept_files "$JOURNAL_SERVER_FOLDER") || return 0
     [ -n "$shared" ] || return 0
-    printf 'journal: Git keeps the journal connection of this folder:\n%s\n' "$shared" >&2
-    printf '%s\n' 'Take it out of Git with git rm -r --cached .journal, link the folder again, then run journal.' >&2
+    text_of connection.in_git >&2
+    printf '%s\n' "$shared" >&2
+    text_of connection.out_of_git >&2
     exit 1
 }
 
@@ -16,12 +17,12 @@ offer_old_logins_removal() {
     folders=$(old_chat_folders)
     kept=$(git_kept_files "$JOURNAL_PROJECT_ROOT/.journal") || kept=
     [ -n "$folders" ] || [ -n "$kept" ] || return 0
-    printf '%s\n' 'journal: earlier chats left logins inside this project:' >&2
+    text_of connection.old_logins >&2
     printf '%s\n' "$folders" "$kept" | sed '/^$/d; s/^/  /' >&2
-    [ -z "$kept" ] || printf '%s\n' 'Take those out of Git with git rm --cached, and sign in to the program again to replace the login.' >&2
+    [ -z "$kept" ] || text_of connection.logins_out_of_git >&2
     [ -n "$folders" ] || return 0
     ( : < /dev/tty ) 2> /dev/null || return 0
-    printf '%s' 'Remove the folders of those chats now? [y/N] ' >&2
+    printf '%s ' "$(text_of connection.remove_question)" >&2
     IFS= read -r answer < /dev/tty || return 0
     case "$answer" in
         y|Y|yes) remove_old_chat_folders "$folders" ;;
@@ -45,7 +46,7 @@ remove_old_chat_folders() {
     printf '%s\n' "$1" | while IFS= read -r folder; do
         [ -n "$folder" ] && rm -rf -- "$folder"
     done
-    printf '%s\n' 'journal: removed. Sign in to the program again to replace the login those folders held.' >&2
+    text_of connection.removed >&2
 }
 
 # Git's own answer decides first: outside a repository nothing is kept.

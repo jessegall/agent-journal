@@ -81,7 +81,7 @@ main() {
 # one line says how to move it to the installed client.
 tell_old_link() {
     [ -f "$JOURNAL_BUNDLE/repository" ] && return 0
-    printf '%s\n' "This folder was linked with an older journal command: link it again from its project page to install the new one." >&2
+    text_of launcher.old_link >&2
 }
 
 # The journal answers before anything is asked of it; while it does not, the offline screen offers to try again.
@@ -89,7 +89,7 @@ wait_for_journal() {
     local values answer
     journal_answers "$1" && return 0
     if ! menu_has_terminal; then
-        printf 'journal: the journal at %s could not be reached; nothing was started.\n' "$1" >&2
+        text_of launcher.unreached address "$1" >&2
         exit 1
     fi
     values=$(mktemp) || exit 1
@@ -272,7 +272,7 @@ continue_latest_chat() {
         refuse_shared_connection
         start_program "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
     fi
-    printf 'journal: no chat of this folder can be continued here, so a new one starts.\n' >&2
+    text_of launcher.nothing_to_continue >&2
 }
 
 # The address of the folder's chats, only those of the program when one is named.
@@ -339,8 +339,8 @@ poll_reconnect() {
 tell_refusal() {
     local message
     message=$(jq -r '.message // empty' "$1" 2> /dev/null) || message=
-    [ -n "$message" ] || message='The journal did not let this terminal go on with that conversation.'
-    printf '\r\n%s Press Enter to go back.' "$message" > /dev/tty
+    [ -n "$message" ] || message=$(text_of launcher.continuation_refused)
+    printf '\r\n%s' "$(text_of launcher.refusal message "$message")" > /dev/tty
     read -r _ < /dev/tty
 }
 
@@ -428,7 +428,7 @@ require_safe_origin() {
     case "$1" in
         https://* | http://127.0.0.1 | http://127.0.0.1:* | http://localhost | http://localhost:* | 'http://[::1]' | 'http://[::1]:'*) ;;
         *)
-            printf 'journal: %s is not an HTTPS address, so the folder key is not sent there.\n' "$1" >&2
+            text_of launcher.not_https address "$1" >&2
             exit 1
             ;;
     esac
@@ -436,18 +436,18 @@ require_safe_origin() {
 
 # The first screen's address missing means the journal is older than this command.
 stop_for_first_screen() {
-    [ "$1" != 3 ] || stop_screen "this version asks for a screen the journal does not have; update the journal"
+    [ "$1" != 3 ] || stop_screen "$(text_of launcher.screen_missing)"
     stop_for_screen "$1"
 }
 
 # Says why a screen cannot be shown, from what fetch_screen ended with.
 stop_for_screen() {
     case "$1" in
-        2) stop_screen "this folder is no longer linked to the journal; link it again from its project page" ;;
-        3) stop_screen "this is no longer there" ;;
-        4) stop_screen "the journal sends a screen this version cannot draw; update the journal command by linking the folder again" ;;
-        6) stop_screen "the journal named an address this command does not follow" ;;
-        *) stop_screen "the journal did not send its screen" ;;
+        2) stop_screen "$(text_of launcher.unlinked)" ;;
+        3) stop_screen "$(text_of launcher.gone)" ;;
+        4) stop_screen "$(text_of launcher.screen_unknown)" ;;
+        6) stop_screen "$(text_of launcher.address_unfollowed)" ;;
+        *) stop_screen "$(text_of launcher.screen_unsent)" ;;
     esac
 }
 
@@ -471,7 +471,7 @@ read_start_values() {
     rm -f -- "$file"
     [ "$status" = 0 ] || stop_for_first_screen "$status"
     if [ -n "$program" ] && [ "$(start_value "$values" program)" != "$program" ]; then
-        printf 'journal: there is no program called %s. Run journal to choose one.\n' "$program" >&2
+        text_of launcher.no_program program "$program" >&2
         return 2
     fi
     # Without a screen nothing else is chosen, so the model and effort given on the command line are used as they are.
@@ -528,7 +528,7 @@ register_chat() {
 }
 
 stop_unregistered() {
-    printf 'journal: the journal did not register this chat; nothing was started.\n' >&2
+    text_of launcher.unregistered >&2
     exit 1
 }
 
@@ -541,7 +541,7 @@ start_program() {
         '' | *[!0-9a-z-]*) program=none ;;
     esac
     if [ ! -f "$JOURNAL_BUNDLE/lib/programs/$program.sh" ]; then
-        printf 'journal: this version of the journal command cannot start that program; link the folder again to update it.\n' >&2
+        text_of launcher.program_unknown >&2
         exit 1
     fi
     . "$JOURNAL_BUNDLE/lib/programs/$program.sh"
@@ -570,7 +570,7 @@ chat_homes_folder() {
 }
 
 stop_unconfigured() {
-    printf 'journal: the chat configuration could not be written. No program was started.\n' >&2
+    text_of launcher.unconfigured >&2
     exit 1
 }
 
@@ -650,7 +650,7 @@ open_settings() {
     runs=$(running_chats)
     case "$(printf '%s' "$runs" | grep -c .)" in
         0)
-            printf 'journal: no conversation runs in this folder; start one with journal.\n' >&2
+            text_of launcher.no_run >&2
             return 1
             ;;
         1) config=$runs ;;
@@ -710,8 +710,7 @@ run_shown() {
             fi
             ;;
     esac
-    printf '%s cannot open the settings in this terminal. Open them with journal settings in another terminal.\n' \
-        "$JOURNAL_SWITCH_KEY" >&2
+    text_of launcher.settings_elsewhere key "$JOURNAL_SWITCH_KEY" >&2
     "$@"
 }
 

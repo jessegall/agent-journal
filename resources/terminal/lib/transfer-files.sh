@@ -89,6 +89,6 @@ run_behind_screen() {
 tell_transfer_fault() {
     local message
     message=$(tail -n 1 "$1" | sed 's/^journal: //')
-    printf '\033[2J\033[H%s Press Enter to go on.' "${message:-Your files could not be moved.}" > /dev/tty
+    printf '\033[2J\033[H%s' "$(text_of transfer.failed message "${message:-$(text_of transfer.unmoved)}")" > /dev/tty
     read -r _ < /dev/tty
 }

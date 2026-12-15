@@ -11,6 +11,7 @@ main() {
         exit 0
     fi
     # shellcheck disable=SC1091
+    JOURNAL_BUNDLE="$RELEASE/resources/terminal"
     . "$RELEASE/resources/terminal/lib/menu.sh"
     case "${STEP:-screens}" in
         screens) run_two_screens ;;

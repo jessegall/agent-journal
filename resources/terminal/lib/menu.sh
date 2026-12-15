@@ -1,6 +1,9 @@
 #!/bin/sh
 # Sourced by the launcher and the installer. Screens draw to the controlling terminal and print what was chosen as JSON.
 
+# shellcheck disable=SC1091
+. "$JOURNAL_BUNDLE/lib/texts.sh"
+
 menu_has_terminal() (
     [ -t 0 ] && [ -t 2 ] && (stty -g < /dev/tty) > /dev/null 2>&1
 )
@@ -213,7 +216,7 @@ answer_plainly() {
     case "$(jq -r -f "$JOURNAL_BUNDLE/screen-plain-input.jq" "$1")" in
         fields) type_fields_plainly "$1" ;;
         enter)
-            printf '%s' 'Press Enter to go on. ' > /dev/tty
+            printf '%s ' "$(text_of menu.press_enter)" > /dev/tty
             IFS= read -r answer < /dev/tty || return 1
             printf '%s\n' '{"action":"choose","key":"","values":{},"choices":{}}'
             ;;
