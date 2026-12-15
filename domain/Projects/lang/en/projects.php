@@ -5,8 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Agents Reader Extension ]----------
 
+    'agents_reader_extension.line' => ':folder :branch · :state',
     'agents_reader_extension.not_writing' => 'Not editing',
-    'agents_reader_extension.note' => ':folder :branch · :state',
     'agents_reader_extension.section' => 'Agents working here',
     'agents_reader_extension.unknown_agent' => 'An agent',
     'agents_reader_extension.writing' => 'Editing files',

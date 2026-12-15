@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\ReaderLineData;
@@ -58,7 +58,7 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
     }
 
     /**
-     * One line per checkout: the agent's name, where it works and what goes on.
+     * One line per checkout: the agent's name, with where it works and what goes on under it.
      *
      * @param  string  $projectId
      * @param  array<int, ProjectCheckout>  $checkouts
@@ -74,11 +74,11 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
 
         foreach ($checkouts as $checkout) {
             $name = $names[$checkout->actor_id] ?? __('projects.agents_reader_extension.unknown_agent');
-            $note = self::noteOf($checkout, in_array($checkout->actor_id, $writerIds, true));
+            $line = self::lineOf($checkout, in_array($checkout->actor_id, $writerIds, true));
 
             $action = CheckoutChangesDialog::openActionOf($checkout->id);
 
-            $lines[] = ReaderLineData::withAction($name, $note, $action);
+            $lines[] = ReaderLineData::withLineAndAction($name, $line, $action);
         }
 
         return $lines;
@@ -87,12 +87,12 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
     /**
      * Where the agent works, on which branch, and whether it writes now; a checkout that is not ready says so instead.
      */
-    private static function noteOf(ProjectCheckout $checkout, bool $isWriting): string
+    private static function lineOf(ProjectCheckout $checkout, bool $isWriting): string
     {
         $folder = ProjectCheckoutCardData::modeLabelOf($checkout->mode);
         $state = self::stateOf($checkout, $isWriting);
 
-        return __('projects.agents_reader_extension.note', [
+        return __('projects.agents_reader_extension.line', [
             'folder' => $folder,
             'branch' => $checkout->branch,
             'state' => $state,

@@ -5,8 +5,8 @@ import type { ReaderLineData } from "@/generated/types/core";
 
 /**
  * The lines of a reader's section, one under the other: each its text with a line under it, and at its right end a
- * value, such as a time or a number, and its action, such as Restore; a line about something that fills up has a bar
- * of how full it is.
+ * value, such as a time or a number, cut short past half the line, and its action, such as Restore; a line about
+ * something that fills up has a bar of how full it is.
  */
 
 // ----------[ Setup ]----------
@@ -30,7 +30,12 @@ defineProps<{
                     </template>
                 </div>
                 <template v-if="line.note">
-                    <span class="flex-none text-small text-text-3" data-line-value>{{ line.note }}</span>
+                    <span
+                        class="max-w-1/2 flex-none truncate text-small text-text-3"
+                        :title="line.note"
+                        data-line-value
+                        v-text="line.note"
+                    />
                 </template>
                 <template v-if="line.action">
                     <PageActionButton :action="line.action" />

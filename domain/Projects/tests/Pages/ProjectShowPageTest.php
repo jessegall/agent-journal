@@ -442,14 +442,14 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = "changed src/A.php\nchanged README.md\n";
 
-        $note = __('projects.agents_reader_extension.note', [
+        $writerLine = __('projects.agents_reader_extension.line', [
             'folder' => __('projects.checkout_card.mode.project_folder'),
             'branch' => 'main',
             'state' => __('projects.agents_reader_extension.writing'),
         ]);
 
         $isWriterLine = static fn (array $line): bool => $line['text'] === 'Ada'
-            && $line['note'] === $note
+            && $line['line'] === $writerLine
             && $line['action']['dialog'] === "projects.changes.{$stored->id}";
 
         $isAgentSection = static fn (array $section): bool => $section['title'] === __('projects.agents_reader_extension.section')
