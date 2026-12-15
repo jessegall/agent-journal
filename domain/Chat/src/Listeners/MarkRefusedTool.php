@@ -6,8 +6,8 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\HookCallRefused;
-use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
-use Domain\Chat\Data\UpdateChatMarkData;
+use Domain\Chat\Commands\RefuseChatMark\RefuseChatMarkCommand;
+use Domain\Chat\Data\RefuseChatMarkData;
 use Domain\Chat\Models\ChatMark;
 use PhpOption\Option;
 
@@ -24,10 +24,10 @@ final readonly class MarkRefusedTool
     public function handle(HookCallRefused $refused): void
     {
         $mark = $refused->toolUseId->flatMap(self::markOfToolCall(...));
-        $data = UpdateChatMarkData::from(['label' => __('chat.mark.refusal_label'), 'value' => $refused->reason]);
+        $data = RefuseChatMarkData::from(['reason' => $refused->reason]);
 
         foreach ($mark as $found) {
-            $this->commands->dispatch(new UpdateChatMarkCommand($found->id, $data));
+            $this->commands->dispatch(new RefuseChatMarkCommand($found->id, $data));
         }
     }
 

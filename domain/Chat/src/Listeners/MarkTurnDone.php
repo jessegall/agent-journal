@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\DriverRunStore;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
@@ -18,7 +19,11 @@ use PhpOption\None;
  */
 final readonly class MarkTurnDone
 {
-    public function __construct(private AgentsApi $agents, private CommandBus $commands) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private CommandBus $commands,
+        private DriverRunStore $runs,
+    ) {}
 
     /**
      * Creates the done mark after an agent's message, unless its turn was stopped; a message of anyone else gets none.
@@ -26,7 +31,7 @@ final readonly class MarkTurnDone
     public function handle(MessageCreated $created): void
     {
         $isAgentReply = $this->agents->isAgent($created->writerId);
-        $isStopped = ChatMark::query()->turnStoppedIn($created->inboxId)->exists();
+        $isStopped = $this->isStoppedTurn($created);
 
         $endsTurn = $isAgentReply && ! $isStopped;
 
@@ -37,5 +42,20 @@ final readonly class MarkTurnDone
                 new CreateChatMarkCommand($created->inboxId, $data, None::create()),
             );
         }
+    }
+
+    /**
+     * Whether the message ends a turn that was stopped: its writer's open run was stopped, or it has none left as the
+     * stopped run ended.
+     */
+    private function isStoppedTurn(MessageCreated $created): bool
+    {
+        foreach (ChatMark::query()->turnStoppedIn($created->inboxId)->option() as $stop) {
+            $run = $this->runs->openRunOfActor($created->writerId);
+
+            return $run->isEmpty() || $stop->stopsRunStartedAt($run->get()->created_at);
+        }
+
+        return false;
     }
 }

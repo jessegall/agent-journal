@@ -904,12 +904,6 @@ readonly icon: Icon,
 readonly url: string,
 readonly group: string,
 };
-export type NearestShape = {
-readonly shape: string,
-readonly program: string,
-readonly actions: Action[],
-readonly similarity: number,
-};
 export type NodeSequence = {
 readonly nodes: unknown[],
 readonly joins: Join[],

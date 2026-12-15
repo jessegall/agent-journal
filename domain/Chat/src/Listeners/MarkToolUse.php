@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\ToolLabelReader;
@@ -27,6 +28,7 @@ final readonly class MarkToolUse
         private CommandBus $commands,
         private ToolLabelReader $labels,
         private InboxesApi $inboxes,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -38,7 +40,7 @@ final readonly class MarkToolUse
 
         $chat = InboxSubject::inboxIdOf($call->subject)
             ->filter($this->inboxes->exists(...))
-            ->filterNot(self::isTurnStoppedIn(...));
+            ->filterNot(fn (string $inboxId): bool => $this->isRunStoppedIn($inboxId, $call->runId));
 
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {
@@ -116,11 +118,15 @@ final readonly class MarkToolUse
     }
 
     /**
-     * Whether the newest mark of the chat says that the turn of its agent was stopped.
+     * Whether the newest mark of the chat stops this run; a run that started after the stop is a new turn.
      */
-    private static function isTurnStoppedIn(string $inboxId): bool
+    private function isRunStoppedIn(string $inboxId, string $runId): bool
     {
-        return ChatMark::query()->turnStoppedIn($inboxId)->exists();
+        foreach (ChatMark::query()->turnStoppedIn($inboxId)->option() as $stop) {
+            return $stop->stopsRunStartedAt($this->runs->startOf($runId));
+        }
+
+        return false;
     }
 
     /**

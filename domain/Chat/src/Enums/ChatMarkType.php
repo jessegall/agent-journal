@@ -19,6 +19,7 @@ enum ChatMarkType: string
     case Failed = 'failed';
     case Activity = 'activity';
     case Stopped = 'stopped';
+    case Refused = 'refused';
     case Record = 'record';
 
     /**
@@ -33,6 +34,7 @@ enum ChatMarkType: string
             self::Failed => Icon::Restart,
             self::Activity => Icon::Activity,
             self::Stopped => Icon::Stop,
+            self::Refused => Icon::Stop,
             self::Record => Icon::Records,
         };
     }

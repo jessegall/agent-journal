@@ -179,7 +179,7 @@ readonly actorId: string,
 readonly type: ChatMarkType,
 readonly subject: string,
 };
-export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'record';
+export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
 export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
@@ -461,6 +461,9 @@ export type ReactToMessageMenuActionData = {
 readonly messageId: string,
 readonly reaction: string,
 type: string,
+};
+export type RefuseChatMarkData = {
+readonly reason: string,
 };
 export type ReplyToMessageMenuActionData = {
 readonly messageId: string,

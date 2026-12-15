@@ -11,8 +11,10 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
+use Carbon\CarbonInterface;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Data\RefuseChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
@@ -113,15 +115,25 @@ final class ChatMark extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Marks the tool call as refused, keeping the reason among its details.
+     */
+    public function refuse(RefuseChatMarkData $data): void
+    {
+        $this->type = ChatMarkType::Refused;
+
+        $this->setDetail(__('chat.mark.refusal_label'), $data->reason);
+
+        $this->save();
+
+        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
+    }
+
+    /**
      * Gives the mark the detail: a new one at the end, or a new value for one of the same label.
      */
     public function updateWith(UpdateChatMarkData $data): void
     {
-        $details = array_column($this->details->toArray(), 'value', 'label');
-
-        $details[$data->label] = $data->value;
-
-        $this->details = ChatMarkDetailData::collect(ChatMarkDetailData::listOf($details), DataCollection::class);
+        $this->setDetail($data->label, $data->value);
 
         $this->save();
 
@@ -155,9 +167,7 @@ final class ChatMark extends RootModel
      */
     public function isRefused(): bool
     {
-        $labels = array_column($this->details->toArray(), 'label');
-
-        return in_array(__('chat.mark.refusal_label'), $labels, true);
+        return $this->type->is(ChatMarkType::Refused);
     }
 
     /**
@@ -171,6 +181,14 @@ final class ChatMark extends RootModel
         $this->raise(new ChatMarkDeleted($this->inbox_id, $this->id));
 
         return $deleted;
+    }
+
+    /**
+     * Whether the mark stops a run that started at that time; a run that started at or after the stop is a new turn.
+     */
+    public function stopsRunStartedAt(CarbonInterface $runStart): bool
+    {
+        return $this->type->is(ChatMarkType::Stopped) && $this->created_at > $runStart;
     }
 
     // ----------[ Getters ]----------
@@ -225,7 +243,7 @@ final class ChatMark extends RootModel
      */
     public function usedTool(): Option
     {
-        $isUse = $this->type->is(ChatMarkType::Using) && ! $this->isRefused();
+        $isUse = $this->type->is(ChatMarkType::Using);
 
         return Option::fromValue($this->subject)->filter(static fn (): bool => $isUse);
     }
@@ -249,6 +267,18 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Gives the mark the detail: a new one at the end, or a new value for one of the same label.
+     */
+    private function setDetail(string $label, string $value): void
+    {
+        $details = array_column($this->details->toArray(), 'value', 'label');
+
+        $details[$label] = $value;
+
+        $this->details = ChatMarkDetailData::collect(ChatMarkDetailData::listOf($details), DataCollection::class);
+    }
 
     /**
      * The value its column holds for a given one: an icon by its name, and the details as a list.
