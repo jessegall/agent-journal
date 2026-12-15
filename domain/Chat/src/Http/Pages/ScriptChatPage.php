@@ -40,13 +40,16 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     public const string ROUTE = '/scripts/{script}/chat/{inbox}';
 
     /**
-     * The messages and marks of the conversation, a page at a time.
-     *
-     * @phpstan-var ScrollProp<ChatEntryListData>|ChatEntryListData
+     * The id of the chat, found only when the chat is about the script the address names.
      */
     #[DataResolver(ScriptChatIdResolver::class)]
     public string $chatId;
 
+    /**
+     * The messages and marks of the conversation, a page at a time.
+     *
+     * @phpstan-var ScrollProp<ChatEntryListData>|ChatEntryListData
+     */
     #[DataResolver(ChatEntriesDataResolver::class)]
     public ScrollProp|ChatEntryListData $entries;
 
