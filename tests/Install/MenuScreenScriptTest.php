@@ -60,6 +60,32 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringNotContainsString('>', $drawn);
     }
 
+    public function test_enter_on_a_screen_that_only_waits_for_work_chooses_nothing(): void
+    {
+        $this->assertSame('null', $this->enterOn('wait-for-docker'));
+    }
+
+    public function test_enter_on_a_screen_whose_keys_offer_it_goes_on(): void
+    {
+        $this->assertStringContainsString('choose', $this->enterOn('install'));
+    }
+
+    /**
+     * What pressing Enter on the installer's screen of that name gives back.
+     */
+    private function enterOn(string $screen): string
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'enter',
+            'SCREEN' => $screen,
+        ]);
+
+        return trim((string) file_get_contents("{$docker->home}/result"));
+    }
+
     /**
      * What the terminal was sent while two screens ran with these values.
      *

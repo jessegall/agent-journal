@@ -50,6 +50,9 @@ def switched($state; $tabs; $step):
 def field_values($screen):
     [$screen.sections[] | select(.type == "field") | {key: .field.name, value: (.field.value // "")}] | from_entries;
 
+# Whether the screen's key hints offer Enter, as a welcome does; a screen that only waits for work does not.
+def offers_enter($screen): [$screen.sections[] | select(.type == "keys") | .keys[] | select(.key == "Enter")] | length > 0;
+
 def is_field($state): $state.values | has($state.focus);
 
 # Typed or pasted text goes into the field the cursor is on, whole, with its control characters taken out.
@@ -97,7 +100,8 @@ elif $key == "down" or $key == "tab" then moved(.; 1)
 elif ($key == "back" or $key == "right") and tabs_at(.) then switched(.; tabs_at(.); (if $key == "back" then -1 else 1 end))
 elif ($key == "enter" or $key == "space") and choice_at(.) then chose(.; choice_at(.))
 elif $key == "enter" and is_field(.) then moved(.; 1)
-elif $key == "enter" then . + {result: {action: "choose", key: .focus, values: .values, choices: .choices}}
+elif $key == "enter" and ((.focus // "") != "" or offers_enter(.screen)) then
+    . + {result: {action: "choose", key: .focus, values: .values, choices: .choices}}
 elif $key == "space" and is_field(.) then typed(.; " ")
 elif $key == "backspace" and is_field(.) then . + {values: (.values + {(.focus): (.values[.focus] | .[:-1])})}
 elif ($key | startswith("paste:")) and is_field(.) then typed(.; $key | .[6:])

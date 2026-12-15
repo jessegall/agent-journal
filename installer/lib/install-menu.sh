@@ -64,7 +64,10 @@ install_with_progress() {
     write_findings "$progress" "$(jq -n '{step_preparing: "Done", step_downloading: "Waiting", step_database: "Waiting", step_starting: "Waiting"}')"
     run_marked_steps "$progress" "$(read_setting APP_PORT)" > "$progress.log" 2>&1 &
     worker=$!
-    screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty > /dev/null 2> /dev/tty || :
+    # Esc does not hide the build: the screen shows again until the steps end.
+    until screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty > /dev/null 2> /dev/tty; do
+        kill -0 "$worker" 2> /dev/null || break
+    done
     wait "$worker" || status=$?
     [ "$status" -eq 0 ] || failed_step "$progress"
     rm -f -- "$progress"
