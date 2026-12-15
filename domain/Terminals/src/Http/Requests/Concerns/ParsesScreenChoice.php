@@ -124,6 +124,9 @@ trait ParsesScreenChoice
             'tabChoices' => StartSelection::tabChoicesIn($this->array('values')),
             'canType' => $this->canType(),
             'skip' => $this->string('values.skip')->value(),
+            'name' => $this->string('values.name')->value(),
+            'folder' => $this->string('values.folder', 'here')->value(),
+            'isGitRepository' => $this->string('values.git')->value() === 'yes',
         ]);
     }
 }

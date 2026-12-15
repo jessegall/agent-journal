@@ -890,6 +890,7 @@ return [
     'terminal_texts.installation.volume' => 'the Docker volume :volume',
     'terminal_texts.launcher.address_unfollowed' => 'the journal named an address this command does not follow',
     'terminal_texts.launcher.continuation_refused' => 'The journal did not let this terminal go on with that conversation.',
+    'terminal_texts.launcher.copy_failed' => 'journal: a separate copy of this folder could not be made. Nothing was started.',
     'terminal_texts.launcher.gone' => 'this is no longer there',
     'terminal_texts.launcher.no_program' => 'journal: there is no program called :program. Run journal to choose one.',
     'terminal_texts.launcher.no_run' => 'journal: no conversation runs in this folder; start one with journal.',

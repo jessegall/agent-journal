@@ -36,6 +36,9 @@ final class StartMenuRequest extends TerminalRequest
             'tabChoices' => StartSelection::tabChoicesIn($this->all()),
             'canType' => $this->canType(),
             'skip' => $this->optionalString('skip')->getOrElse(''),
+            'name' => $this->optionalString('name')->getOrElse(''),
+            'folder' => $this->optionalString('folder')->getOrElse('here'),
+            'isGitRepository' => $this->optionalString('git')->getOrElse('') === 'yes',
         ]);
     }
 

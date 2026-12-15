@@ -31,19 +31,32 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 
         $this->assertSame('start', $response->json('key'));
         $this->assertSame('Journal', $response->json('sections.0.line'));
-        $this->assertSame(['header', 'list', 'list', 'button', 'keys'], array_column($response->json('sections'), 'type'));
+        $this->assertSame(['header', 'list', 'field', 'button', 'keys'], array_column($response->json('sections'), 'type'));
 
         $items = $response->json('sections.1.items');
         $actions = array_column($items, 'onSelect', 'key');
 
         $this->assertSame(['program', 'account', 'model', 'effort'], array_slice(array_keys($actions), 0, 4));
-        $this->assertSame('folder', $response->json('sections.2.items.0.key'));
-        $this->assertSame([], $response->json('sections.2.items.0.onSelect'));
+        $this->assertContains('folder', array_keys($actions));
+        $this->assertSame('name', $response->json('sections.2.field.name'));
 
         $this->assertStringStartsWith('/terminal/menus/v1/connection?program=', $actions['connection']['values']['address']);
         $this->assertStringStartsWith('/terminal/menus/v1/project-files?program=', $actions['project-files']['values']['address']);
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_the_name_in_the_address_opens_in_the_name_field_and_a_copy_is_offered_only_in_a_git_folder(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $plain = $this->withToken($key)->getJson('/terminal/menus/v1/start?name=Work')->assertOk();
+        $git = $this->withToken($key)->getJson('/terminal/menus/v1/start?name=Work&git=yes&folder=copy')->assertOk();
+
+        $this->assertSame('Work', $plain->json('sections.2.field.value'));
+        $this->assertSame('here', $plain->json('values.folder'));
+        $this->assertSame('copy', $git->json('values.folder'));
+        $this->assertSame('yes', $git->json('values.git'));
     }
 
     public function test_permission_questions_are_skipped_by_default_with_the_programs_flag(): void
@@ -139,7 +152,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
             ->getJson('/terminal/menus/v1/start')
             ->assertStatus(406);
 
-        $this->assertSame(['button'], $response->json('missing'));
+        $this->assertSame(['field', 'button'], $response->json('missing'));
     }
 
     public function test_the_journal_command_draws_the_start_screen_it_is_sent(): void
@@ -160,7 +173,8 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 
         $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start')->assertOk()->json();
 
-        $screen['sections'][] = $screen['sections'][2];
+        $lists = array_values(array_filter($screen['sections'], static fn (array $section): bool => $section['type'] === 'list'));
+        $screen['sections'][] = $lists[0];
 
         $result = $this->checkedScreen(json_encode($screen, JSON_THROW_ON_ERROR));
 

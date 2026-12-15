@@ -52,6 +52,7 @@ final readonly class StartMenuReader
         'model',
         'effort',
         'wake',
+        'folder',
     ];
 
     /**
@@ -108,10 +109,8 @@ final readonly class StartMenuReader
             'choiceItems' => [
                 ...$choiceItems,
                 $this->skipItemOf($resolved, $startAddress),
+                self::folderItemOf($resolved, $startAddress),
                 ...$tabItems,
-            ],
-            'folderItems' => [
-                self::folderItem(),
             ],
             'keys' => self::startKeys(),
             'notices' => $notices,
@@ -201,6 +200,9 @@ final readonly class StartMenuReader
             'tabChoices' => $selection->tabChoices,
             'canType' => $selection->canType,
             'skip' => self::offeredOrFirst($selection->skip, self::SKIP_CHOICES),
+            'name' => $selection->name,
+            'folder' => self::offeredOrFirst($selection->folder, self::folderKeysOf($selection->isGitRepository)),
+            'isGitRepository' => $selection->isGitRepository,
         ]);
     }
 
@@ -279,13 +281,60 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The folder the chat starts in, shown beside the choices: the folder the journal command runs in.
+     * The item of the start screen that says whether the chat works in this folder or in a separate copy of it.
      */
-    private static function folderItem(): TerminalMenuItemData
+    private static function folderItemOf(StartSelection $resolved, string $address): TerminalMenuItemData
     {
-        $folder = TerminalMenuItemData::of('folder', __('terminals.menus.start.folder'), Icon::Terminal, '');
+        $choice = new PostChoice($address, 'start', 'folder');
+        $label = self::folderLabelOf($resolved->folder);
 
-        return $folder->withLine(__('terminals.menus.start.this_folder'));
+        return TerminalMenuItemData::choosing('folder', __('terminals.menus.start.folder'), $label, $choice);
+    }
+
+    /**
+     * The folders a chat can work in: this one, and a separate copy of it where the folder is in a git repository.
+     *
+     * @return list<string>
+     */
+    private static function folderKeysOf(bool $isGit): array
+    {
+        if ($isGit) {
+            return ['here', 'copy'];
+        }
+
+        return ['here'];
+    }
+
+    /**
+     * The words for working in this folder or in a separate copy.
+     */
+    private static function folderLabelOf(string $folder): string
+    {
+        return match ($folder) {
+            'copy' => __('terminals.menus.start.folder_copy'),
+            default => __('terminals.menus.start.folder_here'),
+        };
+    }
+
+    /**
+     * The line that says what working in this folder or in a separate copy does.
+     */
+    private static function folderLineOf(string $folder): string
+    {
+        return match ($folder) {
+            'copy' => __('terminals.menus.start.folder_copy_line'),
+            default => __('terminals.menus.start.folder_here_line'),
+        };
+    }
+
+    /**
+     * A folder as an option: its key, its name and what it does.
+     */
+    private static function folderOption(string $folder): TerminalMenuItemData
+    {
+        $option = TerminalMenuItemData::of($folder, self::folderLabelOf($folder), Icon::Terminal, '');
+
+        return $option->withLine(self::folderLineOf($folder));
     }
 
     /**
@@ -336,6 +385,7 @@ final readonly class StartMenuReader
             'model' => array_map(self::modelOption(...), $provider->models()),
             'wake' => array_map(self::wakeWayOption(...), self::wakeWaysOf($provider, $resolved->canType)),
             'skip' => array_map(self::skipOption(...), self::SKIP_CHOICES),
+            'folder' => array_map(self::folderOption(...), self::folderKeysOf($resolved->isGitRepository)),
             default => array_map(self::effortOption(...), $provider->efforts()),
         };
     }
@@ -574,6 +624,7 @@ final readonly class StartMenuReader
             'account' => __('terminals.menus.choice.account.title'),
             'model' => __('terminals.menus.choice.model.title'),
             'wake' => __('terminals.menus.choice.wake.title'),
+            'folder' => __('terminals.menus.choice.folder.title'),
             default => __('terminals.menus.choice.effort.title'),
         };
     }
@@ -588,6 +639,7 @@ final readonly class StartMenuReader
             'account' => __('terminals.menus.choice.account.hint'),
             'model' => __('terminals.menus.choice.model.hint'),
             'wake' => __('terminals.menus.choice.wake.hint'),
+            'folder' => __('terminals.menus.choice.folder.hint'),
             default => __('terminals.menus.choice.effort.hint'),
         };
     }

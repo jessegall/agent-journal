@@ -68,6 +68,20 @@ final class CreateDraftControllerTest extends EngineTestCase
         $this->assertSame(DialogDraftStatus::Refused, Draft::query()->newestFirst()->firstOrFail()->status);
     }
 
+    public function test_a_draft_goes_on_in_the_chat_the_member_is_still_in_without_any_account(): void
+    {
+        $actor = $this->actor();
+        $chatId = $this->chatIdOf($actor);
+        $first = $this->draftIn($chatId);
+
+        $this->from('/tasks')->post('/drafts', self::draftInput());
+
+        $newest = Draft::query()->newestFirst()->firstOrFail();
+
+        $this->assertNotSame($first->id, $newest->id);
+        $this->assertSame($chatId, $newest->inbox_id->get());
+    }
+
     /**
      * What the form sends to draft its fields from a sentence.
      *

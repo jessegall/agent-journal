@@ -82,11 +82,16 @@ retry_after() {
 
 # Sends a choice made on a screen to the address with that screen's values, and writes the journal's answer: a screen,
 # checked as any screen is, or an action. Ends with 7 when what the screen was made from changed, and otherwise as
-# fetch_screen does.
+# fetch_screen does. A file of what was typed, as an eighth argument, adds the values of the screen's own fields.
 post_choice() {
-    local origin=$1 key=$2 address=$3 screen=$4 button=$5 made=$6 file=$7 body status
-    body=$(jq -c --arg screen "$screen" --arg button "$button" \
-        '{version: "1", screen: $screen, button: $button, values: (.values // {})}' "$made") || return 1
+    local origin=$1 key=$2 address=$3 screen=$4 button=$5 made=$6 file=$7 typed=${8:-} body status
+    [ -f "$typed" ] || typed=/dev/null
+    body=$(jq -c --arg screen "$screen" --arg button "$button" --slurpfile typed "$typed" \
+        '[.sections[] | select(.type == "field") | .field.name] as $names
+        | ($typed[0] // {}) as $given
+        | {version: "1", screen: $screen, button: $button,
+            values: ((.values // {}) + ($given | with_entries(select(.key as $name | $names | any(. == $name)))))}' "$made") ||
+        return 1
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
         --max-filesize 65536 --header 'Accept: application/json' --header 'Content-Type: application/json' \
         --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \

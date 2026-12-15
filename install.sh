@@ -42,7 +42,7 @@ main() {
         INSTALL_FAILURE=$private/failure
         export INSTALL_FAILURE
         # shellcheck disable=SC2064
-        trap "stop_install_worker; menu_release; remove_made_folder; remove_installed_docker; [ ! -f '$private/failure' ] || cat '$private/failure' >&2; rm -rf -- '$private'" EXIT
+        trap "clean_up_shown_install '$private'" EXIT
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
         shown=yes
@@ -371,6 +371,19 @@ fail() {
         echo "$1" >&2
     fi
     exit 1
+}
+
+# The exit of an install shown on screens: stops its work, gives the screen back and takes away what a stopped install
+# made. It runs after main ended, so the values main kept are set again from the private folder.
+clean_up_shown_install() {
+    local INSTALL_WORK=$1/work JOURNAL_TEXTS=$1/release/resources/terminal/texts.tsv
+    local JOURNAL_BUNDLE=$1/release/resources/terminal
+    stop_install_worker
+    menu_release
+    remove_made_folder
+    remove_installed_docker
+    [ ! -f "$1/failure" ] || cat "$1/failure" >&2
+    rm -rf -- "$1"
 }
 
 main "$@"

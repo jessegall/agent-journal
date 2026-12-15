@@ -50,7 +50,7 @@ main() {
     fi
     given_model=$(option_value --model "$@")
     given_effort=$(option_value --effort "$@")
-    address=$(start_address "$program" "$given_model" "$given_effort" '' "$(skip_given "$@")")
+    address=$(start_address "$program" "$given_model" "$given_effort" '' "$(skip_given "$@")" "$(default_name)" "$(git_given)")
     if menu_has_terminal; then
         chosen=$(menu_held show_start_screen "$origin" "$key" "$address") || exit $?
     else
@@ -128,7 +128,7 @@ show_start_screen() {
         rm -rf -- "$folder"
         return 0
     fi
-    [ "$status" = 0 ] && post_choice "$origin" "$key" "$START_SCREEN" start start "$folder/screen.json" "$folder/action.json"
+    [ "$status" = 0 ] && post_choice "$origin" "$key" "$START_SCREEN" start start "$folder/screen.json" "$folder/action.json" "$folder/values.json.typed"
     [ "$status" = 0 ] && jq -c '.values' "$folder/action.json"
     rm -rf -- "$folder"
     [ "$status" = 0 ] || stop_for_screen "$status"
@@ -284,7 +284,18 @@ tell_refusal() {
 # it shows, such as a chat that could not be registered.
 start_address() {
     printf '%s\n' "$START_SCREEN" | jq -rR --arg program "$1" --arg model "$2" --arg effort "$3" --arg notice "$4" \
-        --arg skip "${5:-}" -f "$JOURNAL_BUNDLE/screen-address.jq"
+        --arg skip "${5:-}" --arg name "${6:-}" --arg git "${7:-}" -f "$JOURNAL_BUNDLE/screen-address.jq"
+}
+
+# The name a new chat has unless one is typed: this folder's name and the time.
+default_name() {
+    printf '%s %s\n' "$(basename "$PWD")" "$(date '+%d %b %H:%M')"
+}
+
+# yes when this folder lies in a git repository, which offers a separate copy of it.
+git_given() {
+    git rev-parse --is-inside-work-tree > /dev/null 2>&1 || return 0
+    printf 'yes'
 }
 
 # on when a flag that skips the program's permission questions was typed, in the spelling of either program.
@@ -436,8 +447,7 @@ read_start_values() {
 
 # What the chat starts with as JSON: what was chosen, its name, and the options given on the command line, which win.
 chat_values() {
-    printf '%s\n' "$1" | jq -c \
-        --arg name "$(basename "$PWD") $(date '+%d %b %H:%M')" -f "$JOURNAL_BUNDLE/chat-values.jq"
+    printf '%s\n' "$1" | jq -c --arg name "$(default_name)" -f "$JOURNAL_BUNDLE/chat-values.jq"
 }
 
 option_value() {
@@ -489,8 +499,11 @@ stop_unregistered() {
 
 # Starts the program of a registered chat in its own folder, with its model and effort and its run's token.
 start_program() {
-    local origin=$1 values=$2 token=$3 program config
+    local origin=$1 values=$2 token=$3 program config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT
     shift 3
+    JOURNAL_PROJECT_ROOT=$(chosen_folder "$values") || stop_copy_failed
+    export JOURNAL_PROJECT_ROOT
+    cd "$JOURNAL_PROJECT_ROOT" || stop_copy_failed
     program=$(start_value "$values" program)
     case "$program" in
         '' | *[!0-9a-z-]*) program=none ;;
@@ -505,6 +518,30 @@ start_program() {
     start_value "$values" wakeWay > "$config/wake-way"
     run_program "$program" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
         "$(start_value "$values" skipFlag)" "$@"
+}
+
+# The folder the chat runs in: this one, or for a separate copy a git worktree of its own made from the repository's
+# current commit, which leaves this folder as it is.
+chosen_folder() {
+    if [ "$(start_value "$1" folder)" = copy ]; then
+        make_copy_folder
+    else
+        printf '%s\n' "$JOURNAL_PROJECT_ROOT"
+    fi
+}
+
+# Makes the detached worktree named for the project folder and the time, and prints its path.
+make_copy_folder() {
+    local copy
+    copy="$HOME/.local/share/journal/worktrees/$(basename "$JOURNAL_PROJECT_ROOT")-$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$HOME/.local/share/journal/worktrees" || return 1
+    git -C "$JOURNAL_PROJECT_ROOT" worktree add --detach "$copy" HEAD > /dev/null 2>&1 || return 1
+    printf '%s\n' "$copy"
+}
+
+stop_copy_failed() {
+    text_of launcher.copy_failed >&2
+    exit 1
 }
 
 write_chat_config() (

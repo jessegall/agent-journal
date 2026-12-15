@@ -152,6 +152,7 @@ screen_act() {
 # Does what a screen's answer names, by the type of its action; the values are the screen's state file.
 act_on() {
     local action type
+    keep_typed "$1" "${2:-}"
     action=$(printf '%s\n' "$1" | jq -c '.on_select // {type: (if .action == "finished" then "finished" else "choose" end)}')
     type=$(printf '%s\n' "$action" | jq -r '.type')
     if command -v "action_$type" > /dev/null 2>&1; then
@@ -167,20 +168,26 @@ act_on() {
         show_menu) screen_act "$JOURNAL_COMMANDS/$(action_value "$action" menu)" "$2" ;;
         open_in_browser) open_state_address "$action" "$2" ;;
         open_page) open_page "$action" ;;
-        fetch_menu | post_choice) show_answer "$action" ;;
+        fetch_menu | post_choice) show_answer "$action" "$2" ;;
         *) return 3 ;;
     esac
+}
+
+# Keeps what was typed into the fields of the screen beside its values file, to be sent with the next choice.
+keep_typed() {
+    [ -n "$2" ] || return 0
+    printf '%s\n' "$1" | jq -c '.values | if type == "object" then . else {} end' > "$2.typed" 2> /dev/null || :
 }
 
 # Asks the journal for the screen an action names, and shows it where the action's target says: above the open screen,
 # in its place, or in place of the first one, closing every screen above it. Keeps the open screen when the journal
 # does not answer.
 show_answer() {
-    local action=$1 folder status=0
+    local action=$1 typed=${2:+$2.typed} folder status=0
     folder=$(mktemp -d) || return 3
     if [ "$(printf '%s\n' "$action" | jq -r .type)" = post_choice ]; then
         post_choice "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$action" address)" \
-            "$(action_value "$action" screen)" "$(action_value "$action" button)" "$MENU_OPEN" "$folder/screen.json" || status=$?
+            "$(action_value "$action" screen)" "$(action_value "$action" button)" "$MENU_OPEN" "$folder/screen.json" "$typed" || status=$?
     else
         fetch_screen "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$action" address)" "$folder/screen.json" 20 ||
             status=$?

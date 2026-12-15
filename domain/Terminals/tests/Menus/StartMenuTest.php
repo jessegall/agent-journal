@@ -22,10 +22,11 @@ final class StartMenuTest extends EngineTestCase
 
         $this->assertSame('start', $screen->key);
         $this->assertSame('Journal', $screen->title);
-        $this->assertSame(['program' => 'claude'], $screen->values);
-        $this->assertSame(['header', 'list', 'list', 'button', 'keys'], array_column($screen->sections, 'type'));
+        $this->assertSame(['program' => 'claude', 'name' => 'Work'], $screen->values);
+        $this->assertSame(['header', 'list', 'field', 'button', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame(['program'], array_column($screen->sections[1]->items, 'key'));
-        $this->assertSame(['folder'], array_column($screen->sections[2]->items, 'key'));
+        $this->assertSame('name', $screen->sections[2]->field->name);
+        $this->assertSame('Work', $screen->sections[2]->field->value);
         $this->assertSame('start', $screen->sections[3]->key);
         $this->assertSame([new GoBack()->label()], array_column($screen->sections[4]->keys, 'label'));
     }
@@ -44,26 +45,24 @@ final class StartMenuTest extends EngineTestCase
 
         $screen = new StartMenu($settings)->toMenuResponse();
 
-        $this->assertSame(['header', 'notice', 'list', 'list', 'button', 'keys'], array_column($screen->sections, 'type'));
+        $this->assertSame(['header', 'notice', 'list', 'field', 'button', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame('/terminal/menus/v1/start?program=claude&notice=not-registered', $screen->refreshAddress->get());
     }
 
     /**
-     * Settings with one choice, one folder row and a back key.
+     * Settings with one choice, a name and a back key.
      */
     private function settings(): StartSettings
     {
         $choices = [TerminalMenuItemData::of('program', 'Program', Icon::Terminal, '')];
-        $folder = [TerminalMenuItemData::of('folder', 'Folder', Icon::Terminal, '')];
 
         return StartSettings::from([
             'journalName' => 'Journal',
             'projectName' => 'Project',
             'choiceItems' => $choices,
-            'folderItems' => $folder,
             'keys' => [new GoBack()],
             'notices' => [],
-            'values' => ['program' => 'claude'],
+            'values' => ['program' => 'claude', 'name' => 'Work'],
             'refreshValues' => ['program' => 'claude'],
         ]);
     }

@@ -29,6 +29,9 @@ final class StartSelection extends JournalDto
      * @param  array<string, string>  $tabChoices
      * @param  bool  $canType  whether the terminal can type a waiting message into its program
      * @param  string  $skip  on when the program starts without asking permission for each tool, off when it asks
+     * @param  string  $name  what the chat is called, empty when the journal command names it
+     * @param  string  $folder  here to work in this folder, copy to work in a separate git worktree of it
+     * @param  bool  $isGitRepository  whether the folder lies in a git repository
      */
     public function __construct(
         public readonly string $program,
@@ -39,6 +42,9 @@ final class StartSelection extends JournalDto
         public readonly array $tabChoices = [],
         public readonly bool $canType = true,
         public readonly string $skip = '',
+        public readonly string $name = '',
+        public readonly string $folder = 'here',
+        public readonly bool $isGitRepository = false,
     ) {}
 
     /**
@@ -97,6 +103,9 @@ final class StartSelection extends JournalDto
             'effort' => $this->effort,
             'wake' => $this->wake,
             'skip' => $this->skip,
+            'name' => $this->name,
+            'folder' => $this->folder,
+            'git' => $this->isGitRepository ? 'yes' : '',
         ];
 
         foreach ($this->tabChoices as $tab => $choice) {

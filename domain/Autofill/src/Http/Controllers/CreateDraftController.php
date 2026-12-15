@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Http\Controllers;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -12,6 +13,7 @@ use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Http\Requests\CreateDraftRequest;
 use Domain\Autofill\Models\Draft;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Routing\UrlGenerator;
@@ -29,6 +31,7 @@ final readonly class CreateDraftController
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
+        private InboxesApi $inboxes,
         private Redirector $redirect,
         private UrlGenerator $urls,
     ) {}
@@ -39,11 +42,11 @@ final readonly class CreateDraftController
      */
     public function __invoke(CreateDraftRequest $request): RedirectResponse
     {
-        $authenticatedActorId = $this->current->actor()->getKey();
+        $actor = $this->current->actor();
         $data = $request->draft();
-        $drafted = Draft::query()->ownedBy($authenticatedActorId)->withChat()->newestFirst()->option();
-        $chatId = $drafted->flatMap(self::chatOf(...));
-        $newChat = $this->newChat();
+        $drafted = Draft::query()->ownedBy($actor->getKey())->withChat()->newestFirst()->option();
+        $chatId = $drafted->flatMap(self::chatOf(...))->filter(fn (string $id): bool => $this->isMemberChat($actor, $id));
+        $newChat = $chatId->isDefined() ? None::create() : $this->newChat();
         $draft = $this->commands->dispatch(new CreateDraftCommand($data, $chatId, $newChat));
 
         $address = Uri::of($this->urls->previous())->withQuery([DialogDraftResolver::DRAFT => $draft->id]);
@@ -65,6 +68,14 @@ final readonly class CreateDraftController
         }
 
         return new Some(DrafterChatData::from($account->get()));
+    }
+
+    /**
+     * Whether the actor is still a member of the chat, which is gone once it was deleted or left.
+     */
+    private function isMemberChat(Actor $actor, string $chatId): bool
+    {
+        return $this->inboxes->memberInboxOf($actor, $chatId)->isDefined();
     }
 
     /**

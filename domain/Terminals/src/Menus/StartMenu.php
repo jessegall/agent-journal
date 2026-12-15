@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Http\Data\CreationFieldData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Domain\Terminals\Dto\StartSettings;
@@ -56,9 +58,23 @@ final class StartMenu extends TerminalMenu
             Menu::header($this->settings->journalName, $this->settings->projectName),
             ...Menu::notices($this->settings->notices),
             Menu::list('settings', $this->settings->choiceItems),
-            Menu::report('chat-folder', $this->settings->folderItems),
+            Menu::field($this->nameField()),
             Menu::button('start', __('terminals.menus.start.start')),
             Menu::keys($this->settings->keys),
         ];
+    }
+
+    /**
+     * The text field with the chat's name, which opens with the name the chat would get.
+     */
+    private function nameField(): CreationFieldData
+    {
+        return CreationFieldData::from([
+            'name' => 'name',
+            'label' => __('terminals.menus.start.name'),
+            'type' => CreationFieldType::Text,
+            'placeholder' => null,
+            'value' => $this->settings->values['name'],
+        ]);
     }
 }

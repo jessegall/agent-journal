@@ -20,7 +20,6 @@ final class StartSettings extends JournalDto
      * @param  string  $journalName
      * @param  string  $projectName
      * @param  list<ListPageItemData>  $choiceItems
-     * @param  list<ListPageItemData>  $folderItems
      * @param  list<MenuAction>  $keys
      * @param  list<PageNoticeData>  $notices
      * @param  array<string, string>  $values
@@ -31,8 +30,6 @@ final class StartSettings extends JournalDto
         public readonly string $projectName,
         #[DataCollectionOf(ListPageItemData::class)]
         public readonly array $choiceItems,
-        #[DataCollectionOf(ListPageItemData::class)]
-        public readonly array $folderItems,
         public readonly array $keys,
         #[DataCollectionOf(PageNoticeData::class)]
         public readonly array $notices,

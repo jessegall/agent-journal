@@ -43,6 +43,38 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         $this->assertStringStartsWith('gpt-', $chosen->json('values.model'));
     }
 
+    public function test_the_folder_list_offers_a_separate_copy_only_in_a_git_folder(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $plain = $this->withToken($key)->getJson(self::START)->assertOk();
+        $git = $this->withToken($key)->getJson(self::START.'?git=yes')->assertOk();
+
+        $plainList = $this->withToken($key)->postJson(self::START, [
+            'version' => '1',
+            'screen' => 'start',
+            'button' => 'folder',
+            'values' => $plain->json('values'),
+        ])->assertSuccessful();
+        $gitList = $this->withToken($key)->postJson(self::START, [
+            'version' => '1',
+            'screen' => 'start',
+            'button' => 'folder',
+            'values' => $git->json('values'),
+        ])->assertSuccessful();
+
+        $this->assertSame(['here'], array_column($plainList->json('sections.1.items'), 'key'));
+        $this->assertSame(['here', 'copy'], array_column($gitList->json('sections.1.items'), 'key'));
+
+        $chosen = $this->withToken($key)->postJson(self::START, [
+            'version' => '1',
+            'screen' => 'start-choice',
+            'button' => 'copy',
+            'values' => $gitList->json('values'),
+        ])->assertSuccessful();
+
+        $this->assertSame('copy', $chosen->json('values.folder'));
+    }
+
     public function test_an_old_choice_that_is_gone_is_explained_and_replaced(): void
     {
         $key = $this->linkedFolderKey($this->actor());
@@ -107,5 +139,21 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
 
         $this->assertSame('start', $action->json('action'));
         $this->assertSame($start->json('values.model'), $action->json('values.model'));
+    }
+
+    public function test_start_gives_the_name_typed_on_the_screen(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $start = $this->withToken($key)->getJson(self::START.'?name=Work')->assertOk();
+        $values = [...$start->json('values'), 'name' => 'My chat'];
+
+        $action = $this->withToken($key)->postJson(self::START, [
+            'version' => '1',
+            'screen' => 'start',
+            'button' => 'start',
+            'values' => $values,
+        ])->assertSuccessful();
+
+        $this->assertSame('My chat', $action->json('values.name'));
     }
 }
