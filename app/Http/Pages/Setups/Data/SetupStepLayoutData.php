@@ -24,6 +24,7 @@ final class SetupStepLayoutData extends JournalData
      * @param  list<SetupOptionData>  $options
      * @param  bool  $isCentred
      * @param  bool  $isWide
+     * @param  bool  $isFinished
      */
     public function __construct(
         public readonly string $title,
@@ -34,6 +35,7 @@ final class SetupStepLayoutData extends JournalData
         public readonly array $options,
         public readonly bool $isCentred,
         public readonly bool $isWide,
+        public readonly bool $isFinished,
     ) {}
 
     /**
@@ -48,6 +50,7 @@ final class SetupStepLayoutData extends JournalData
             Optional::create(),
             [],
             $isCentred,
+            false,
             false,
         );
     }

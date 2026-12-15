@@ -133,6 +133,14 @@ abstract class SetupStepPageLayout extends PageObject
     }
 
     /**
+     * Whether the step ends the setup and shows the success mark above its heading.
+     */
+    protected function isFinished(): bool
+    {
+        return false;
+    }
+
+    /**
      * Whether the step needs the wider column, for a long command.
      */
     protected function isWide(): bool
@@ -213,6 +221,7 @@ abstract class SetupStepPageLayout extends PageObject
             'options' => $this->options(),
             'isCentred' => $this->isCentred(),
             'isWide' => $this->isWide(),
+            'isFinished' => $this->isFinished(),
         ]);
     }
 }

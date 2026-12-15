@@ -4,6 +4,8 @@ import SetupActions from "@components/layout/SetupActions.vue";
 import CenteredState from "@components/layout/CenteredState.vue";
 import { computed } from "vue";
 import StepBars from "@components/feedback/StepBars.vue";
+import OutcomeMark from "@components/feedback/OutcomeMark.vue";
+import Icon from "@components/icon/Icon.vue";
 import SetupOptions from "@components/layout/SetupOptions.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import { router } from "@inertiajs/vue3";
@@ -79,6 +81,11 @@ function choose(option: SetupOptionData): void {
         </header>
         <CenteredState element="main">
             <SetupColumn :stage="header.stage" :layout="layout" :is-form="isForm" @submit="emit('primary')">
+                <template v-if="layout.isFinished">
+                    <OutcomeMark tone="good" large data-setup-finished-mark>
+                        <Icon name="tick" :size="22" />
+                    </OutcomeMark>
+                </template>
                 <slot name="mark" />
                 <div
                     class="flex flex-col gap-2"

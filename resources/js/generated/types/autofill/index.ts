@@ -26,6 +26,7 @@ readonly accountId: string,
 readonly model: string,
 readonly effort: string,
 };
-export type FillDraftData = {
+export type UpdateDraftData = {
+readonly status: DialogDraftStatus,
 readonly values: DraftValueData[],
 };

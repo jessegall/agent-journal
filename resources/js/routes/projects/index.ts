@@ -167,7 +167,7 @@ linkStatus.head = (args: { code: string | number } | [code: string | number ] | 
 })
 
 /**
-* @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
+* @see \Domain\Projects\Http\Controllers\LinkProjectFolderController::__invoke
 * @route '/projects/link'
 */
 export const linkFolder = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -181,7 +181,7 @@ linkFolder.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
+* @see \Domain\Projects\Http\Controllers\LinkProjectFolderController::__invoke
 * @route '/projects/link'
 */
 linkFolder.url = (options?: RouteQueryOptions) => {
@@ -189,7 +189,7 @@ linkFolder.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
+* @see \Domain\Projects\Http\Controllers\LinkProjectFolderController::__invoke
 * @route '/projects/link'
 */
 linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

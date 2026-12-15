@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
+import { useSingleFieldForm } from "@/composables/useSingleFieldForm";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import type { PasswordSetupPage } from "@generated/types/core";
 
@@ -12,17 +12,9 @@ import type { PasswordSetupPage } from "@generated/types/core";
 
 const props = defineProps<Required<PasswordSetupPage>>();
 
-// ----------[ State ]----------
+// ----------[ Composables ]----------
 
-const form = useForm({
-    password: "",
-});
-
-// ----------[ Methods ]----------
-
-function create(): void {
-    form.post(props.createHref, { onError: () => form.reset("password") });
-}
+const { form, send } = useSingleFieldForm("password", "", props.createHref, true);
 </script>
 
 <template>
@@ -32,7 +24,7 @@ function create(): void {
         is-form
         :is-pending="form.processing"
         :pending-label="creatingLabel"
-        @primary="create"
+        @primary="send"
     >
         <Field
             v-model="form.password"

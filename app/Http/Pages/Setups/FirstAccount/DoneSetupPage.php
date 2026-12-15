@@ -83,6 +83,15 @@ final class DoneSetupPage extends SetupStepPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function isFinished(): bool
+    {
+        return true;
+    }
+
+    /**
      * The first stage of the welcome setup; home while it is not offered.
      */
     private function welcomeHref(): string

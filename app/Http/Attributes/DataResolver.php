@@ -56,11 +56,13 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  class-string<PageResolver<mixed>>  $resolver
      * @param  list<class-string>  $invalidatedBy  the event groups whose changes reload a LiveProp
      * @param  int|null  $throttle  the least milliseconds between two writes of a LiveProp; Inertia's own when null
+     * @param  array<string, mixed>  $parameters  the values the resolver's constructor takes by name beside its services
      */
     public function __construct(
         public string $resolver,
         public array $invalidatedBy = [],
         public int|null $throttle = null,
+        public array $parameters = [],
     ) {}
 
     /**
@@ -152,7 +154,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private function read(): mixed
     {
-        return Container::getInstance()->make($this->resolver)->resolve();
+        return Container::getInstance()->make($this->resolver, $this->parameters)->resolve();
     }
 
     /**

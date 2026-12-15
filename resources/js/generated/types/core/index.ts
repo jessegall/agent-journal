@@ -993,6 +993,10 @@ createHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type PendingCode = {
+readonly digest: string | null,
+readonly expiresAt: string,
+};
 export type PendingSignInData = {
 readonly userId: string,
 readonly shouldRemember: boolean,
@@ -1316,6 +1320,7 @@ readonly primary?: SetupActionData,
 readonly options: SetupOptionData[],
 readonly isCentred: boolean,
 readonly isWide: boolean,
+readonly isFinished: boolean,
 };
 export type SetupStepPageLayout = {
 header?: SetupHeaderData,

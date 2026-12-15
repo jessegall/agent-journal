@@ -12,22 +12,26 @@ use Domain\Chat\Support\ChatActivityReader;
 use Override;
 
 /**
- * Reads the subagents panel of the chat the address names.
+ * Reads the calls of one type of tool that the agents of the chat the address names made.
  *
  * @implements PageResolver<list<ChatActivityData>>
  */
-final readonly class ChatSubagentsDataResolver implements PageResolver
+final readonly class ChatToolCallsDataResolver implements PageResolver
 {
-    public function __construct(private ChatRequest $request, private ChatActivityReader $activity) {}
+    public function __construct(
+        private ChatRequest $request,
+        private ChatActivityReader $activity,
+        private ToolType $type,
+    ) {}
 
     /**
-     * The subagents the chat's agents started, the newest first.
+     * The calls of the tools of the type the chat's agents made, the newest first.
      *
      * @return list<ChatActivityData>
      */
     #[Override]
     public function resolve(): array
     {
-        return $this->activity->callsOf($this->request->runSubject(), ToolType::Subagent);
+        return $this->activity->callsOf($this->request->runSubject(), $this->type);
     }
 }

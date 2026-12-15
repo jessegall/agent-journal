@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
+import { useSingleFieldForm } from "@/composables/useSingleFieldForm";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import type { EmailSetupPage } from "@generated/types/core";
 
@@ -12,21 +12,13 @@ import type { EmailSetupPage } from "@generated/types/core";
 
 const props = defineProps<Required<EmailSetupPage>>();
 
-// ----------[ State ]----------
+// ----------[ Composables ]----------
 
-const form = useForm({
-    email: props.email,
-});
-
-// ----------[ Methods ]----------
-
-function save(): void {
-    form.post(props.saveHref);
-}
+const { form, send } = useSingleFieldForm("email", props.email, props.saveHref, false);
 </script>
 
 <template>
-    <SetupStepPageLayout :header="header" :layout="layout" is-form :is-pending="form.processing" @primary="save">
+    <SetupStepPageLayout :header="header" :layout="layout" is-form :is-pending="form.processing" @primary="send">
         <Field
             v-model="form.email"
             :label="emailLabel"

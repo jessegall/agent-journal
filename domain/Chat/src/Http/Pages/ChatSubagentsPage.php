@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
@@ -11,7 +12,7 @@ use App\Http\Data\PageNoticeData;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
-use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
+use Domain\Chat\Http\Resolvers\ChatToolCallsDataResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -29,7 +30,13 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
      * @var list<ChatActivityData>
      */
     #[DataCollectionOf(ChatActivityData::class)]
-    #[DataResolver(ChatSubagentsDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(
+        ChatToolCallsDataResolver::class,
+        invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS,
+        parameters: [
+            'type' => ToolType::Subagent,
+        ],
+    )]
     public LiveProp|array $items;
 
     #[Override]

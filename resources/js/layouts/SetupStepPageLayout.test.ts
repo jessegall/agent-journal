@@ -16,6 +16,7 @@ const layout = {
     options: [],
     isCentred: false,
     isWide: false,
+    isFinished: false,
 };
 
 describe("the setup frame", () => {

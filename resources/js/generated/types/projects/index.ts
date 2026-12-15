@@ -74,6 +74,10 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
+export type DiskReservation = {
+readonly freeBytes: number,
+readonly keptBytes: number,
+};
 export type FolderInspection = {
 readonly identity: string,
 readonly faults: string[],
@@ -110,6 +114,12 @@ readonly madeAt: string,
 export type LeftoverVolumeData = {
 readonly volume: VolumeInspectionData,
 readonly agreedFingerprint: string,
+};
+export type LinkProjectFolderData = {
+readonly code: string,
+readonly machine: string,
+readonly folder: string,
+readonly remote: string | null,
 };
 export type ListedFile = {
 readonly mode: string,
@@ -210,6 +220,7 @@ readonly projectName: string,
 readonly projectNumber: number,
 readonly isCleaned: boolean,
 };
+export type ProjectLinkChoice = 'confirm' | 'keep_files' | 'cancel';
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
@@ -469,10 +480,8 @@ readonly name?: string,
 readonly folder?: string,
 };
 export type UpdateProjectLinkData = {
-readonly code: string,
-readonly machine: string,
-readonly folder: string,
-readonly remote: string | null,
+readonly choice: ProjectLinkChoice,
+readonly codeExpiresAt: number,
 };
 export type UpdateProjectTransferData = {
 readonly status: ProjectTransferStatus,
