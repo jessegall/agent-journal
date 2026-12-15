@@ -4,13 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * A terminal asking for the earlier conversations of its folder, in the time zone of its machine.
  */
 final class TerminalChatsMenuRequest extends TerminalRequest
 {
+    use ParsesOptionalInput;
+
+    /**
+     * The program whose conversations are asked for; all of them when none is named.
+     *
+     * @return Option<string>
+     */
+    public function program(): Option
+    {
+        return $this->optionalString('program');
+    }
+
     /**
      * The machine's time zone by its name or its difference with UTC, such as Europe/Amsterdam or +0200; the journal's
      * own when the terminal names none that exists.

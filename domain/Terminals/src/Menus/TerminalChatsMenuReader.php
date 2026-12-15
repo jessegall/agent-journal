@@ -10,6 +10,7 @@ use App\Http\Data\ListPageItemData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Carbon;
+use PhpOption\Option;
 
 /**
  * Reads the earlier conversations screen of a folder's owner in its project, and what a conversation runs on.
@@ -19,16 +20,24 @@ final readonly class TerminalChatsMenuReader
     public function __construct(private SettingsMenuReader $settings, private AccountProviderRegistry $providers) {}
 
     /**
-     * The screen of the owner's conversations in the project, newest first, with their times in the zone.
+     * The screen of the owner's conversations in the project, newest first, with their times in the zone; only those on
+     * the program when one is named.
+     *
+     * @param  Project  $project
+     * @param  string  $timeZone
+     * @param  Option<string>  $program
+     * @return TerminalChatsMenu
      */
-    public function chatsMenuOf(Project $project, string $timeZone): TerminalChatsMenu
+    public function chatsMenuOf(Project $project, string $timeZone, Option $program): TerminalChatsMenu
     {
-        $chats = TerminalChat::query()
+        $allChats = TerminalChat::query()
             ->ofProject($project->id)
             ->ofOwner($project->actor_id)
             ->latestUsedFirst()
             ->get()
             ->all();
+
+        $chats = $program->map(fn (string $key): array => $this->chatsOn($allChats, $key))->getOrElse($allChats);
 
         $chatItems = array_map(fn (TerminalChat $chat): ListPageItemData => $this->itemOf($chat, $timeZone), $chats);
         $items = array_values($chatItems);
@@ -47,6 +56,26 @@ final readonly class TerminalChatsMenuReader
         $agent = $this->settings->agentOfChat($chat);
 
         return SettingsMenuReader::selectionOf($agent)->values();
+    }
+
+    /**
+     * The conversations whose agent runs on the program of that key.
+     *
+     * @param  array<int, TerminalChat>  $chats
+     * @param  string  $program
+     * @return array<int, TerminalChat>
+     */
+    private function chatsOn(array $chats, string $program): array
+    {
+        return array_filter($chats, fn (TerminalChat $chat): bool => $this->runsOn($chat, $program));
+    }
+
+    /**
+     * Whether the conversation's agent runs on the program of that key.
+     */
+    private function runsOn(TerminalChat $chat, string $program): bool
+    {
+        return $this->valuesOf($chat)['program'] === $program;
     }
 
     /**

@@ -222,6 +222,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $folder = "{$home}/project";
 
         File::ensureDirectoryExists("{$folder}/.journal");
+
         File::put("{$folder}/.journal/notes.md", 'Notes.');
 
         Process::path($folder)->run(['git', 'init', '--quiet'])->throw();
@@ -258,6 +259,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $client = "{$home}/.local/share/journal";
 
         File::ensureDirectoryExists("{$client}/".self::SAMPLE_COMMIT);
+
         File::put("{$client}/".self::SAMPLE_COMMIT.'/launcher.sh', "#!/bin/sh\n");
         File::put("{$client}/current", self::SAMPLE_COMMIT."\n");
 
@@ -285,6 +287,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             'XDG_DATA_HOME' => "{$home}/.local/share",
             ...$environment,
         ];
+
         $result = Process::path($folder)->env($variables)->run(['sh', "{$home}/link.sh"]);
 
         $journal->stop();

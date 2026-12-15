@@ -38,9 +38,12 @@ main() {
     wait_for_journal "$origin"
     program=
     case "${1:-}" in
-        '' | -*) ;;
+        '' | -* | resume) ;;
         *) program=$1 && shift ;;
     esac
+    if asks_continuation "$@"; then
+        continue_latest_chat "$origin" "$key" "$program" "$@"
+    fi
     given_model=$(option_value --model "$@")
     given_effort=$(option_value --effort "$@")
     address=$(start_address "$program" "$given_model" "$given_effort" '')
@@ -227,13 +230,55 @@ continue_chat() {
         case "$chat" in
             '' | *[!0-9A-Za-z]*) break ;;
         esac
-        request_continuation "$origin" "$key" "$chat" "$folder" || continue
-        wait_for_owner "$origin" "$key" "$chat" "$folder" || continue
-        jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
-            '.values + {session: $run[0].session, programLabel: $run[0].programLabel, token: $token}' "$folder/continue.json"
-        break
+        go_on_with_chat "$origin" "$key" "$chat" "$folder" && break
     done
     rm -rf -- "$folder"
+}
+
+# Goes on with the chat once the journal and its owner allow it; prints its values with the new run's session and token.
+go_on_with_chat() {
+    local origin=$1 key=$2 chat=$3 folder=$4
+    request_continuation "$origin" "$key" "$chat" "$folder" || return 1
+    wait_for_owner "$origin" "$key" "$chat" "$folder" || return 1
+    jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
+        '.values + {session: $run[0].session, programLabel: $run[0].programLabel, token: $token}' "$folder/continue.json"
+}
+
+# journal --continue or journal resume --last, with either program's spelling: the newest chat of this folder, on the
+# program named or else on the one it ran on, goes on at once without the start screen. When none can, one line says
+# so and the start screen opens.
+asks_continuation() {
+    [ "${1:-}" = resume ] && [ "${2:-}" = --last ] && return 0
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --) return 1 ;;
+            --continue | -c) return 0 ;;
+        esac
+        shift
+    done
+    return 1
+}
+
+continue_latest_chat() {
+    local origin=$1 key=$2 program=$3 folder chat chosen=
+    shift 3
+    folder=$(mktemp -d) || return 0
+    if fetch_screen "$origin" "$key" "$(chats_address "$program")" "$folder/screen.json" 20; then
+        chat=$(jq -r '[.sections[] | select(.type == "list") | .items[]][0].key // ""' "$folder/screen.json")
+        [ -z "$chat" ] || chosen=$(go_on_with_chat "$origin" "$key" "$chat" "$folder") || chosen=
+    fi
+    rm -rf -- "$folder"
+    if [ -n "$chosen" ]; then
+        refuse_shared_connection
+        start_program "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
+    fi
+    printf 'journal: no chat of this folder can be continued here, so a new one starts.\n' >&2
+}
+
+# The address of the folder's chats, only those of the program when one is named.
+chats_address() {
+    printf '%s\n' "$CHATS_SCREEN" | jq -rR --arg program "$1" --arg model '' --arg effort '' --arg notice '' \
+        -f "$JOURNAL_BUNDLE/screen-address.jq"
 }
 
 # Asks the journal to let this terminal go on with the chat; a refusal, such as a chat open in another terminal, is
@@ -528,7 +573,7 @@ stop_unconfigured() {
 }
 
 run_program() {
-    local program=$1 config=$2 model=$4 effort=$5 remaining argument status
+    local program=$1 config=$2 model=$4 effort=$5 remaining argument status first
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
@@ -537,10 +582,12 @@ run_program() {
     export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
 
     remaining=$#
+    first=yes
     while [ "$remaining" -gt 0 ]; do
         argument=$1
         shift
         remaining=$((remaining - 1))
+        [ "$argument" = resume ] || first=no
         case "$argument" in
             --model|-m|--effort)
                 [ "$remaining" -gt 0 ] || stop_unconfigured
@@ -548,6 +595,15 @@ run_program() {
                 remaining=$((remaining - 1))
                 ;;
             --model=*|--effort=*) ;;
+            --continue|-c) ;;
+            resume)
+                if [ "$first" = yes ] && [ "$remaining" -gt 0 ] && [ "$1" = --last ]; then
+                    shift
+                    remaining=$((remaining - 1))
+                else
+                    set -- "$@" "$argument"
+                fi
+                ;;
             --)
                 set -- "$@" "$argument"
                 while [ "$remaining" -gt 0 ]; do
