@@ -26,7 +26,7 @@ final class SettingsMenuTest extends EngineTestCase
         $this->assertSame('settings', $screen->key);
         $this->assertSame(__('terminals.menus.settings.title'), $screen->title);
         $this->assertSame($chosen, $screen->values);
-        $this->assertSame(['header', 'text', 'list', 'text', 'keys'], array_column($screen->sections, 'type'));
+        $this->assertSame(['header', 'progress', 'list', 'text', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame(['model'], array_column($screen->sections[2]->items, 'key'));
     }
 

@@ -71,7 +71,7 @@ final class SettingsMenu extends TerminalMenu
 
         return [
             Menu::header($this->title(), $this->line),
-            Menu::text([$working]),
+            Menu::spinner('working', $working),
             Menu::list('settings', $this->items),
             Menu::text([__('terminals.menus.settings.next_start')]),
             Menu::keys($this->keys()),
