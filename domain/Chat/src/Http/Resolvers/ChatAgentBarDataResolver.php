@@ -59,9 +59,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
         $waitingFor = $foundAgent->flatMap($this->waitOf(...))->orElse($this->returnAwaitedIn($inbox));
+
         $isStarting = $foundAgent
             ->filter(fn (Agent $agent): bool => $this->hasUnreadMessagesFor($agent, $inbox))
             ->isDefined();
+
         $isOffline = ! $isStarting && $foundAgent->filterNot($this->isOnline(...))->isDefined();
         $restingLabel = self::restingLabelOf($isStarting, $isOffline);
 

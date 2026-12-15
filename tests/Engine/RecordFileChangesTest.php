@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
@@ -15,6 +16,7 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 
 #[EngineTest(RecordFileChangesCommand::class)]
@@ -48,5 +50,18 @@ final class RecordFileChangesTest extends EngineTestCase
         ]);
 
         $this->assertRaised(FileChangesRecorded::class);
+    }
+
+    public function test_changed_files_start_a_comparison_of_each_agent_with_its_version_in_use(): void
+    {
+        Queue::fake([CompareEachPublication::class]);
+
+        $actorId = $this->actor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
+        $changes = [new FileChangeData('CLAUDE.md', FileChangeType::Update, 1, 1, [])];
+
+        $this->dispatch(new RecordFileChangesCommand($run->id, new RecordFileChangesData($changes)));
+
+        Queue::assertPushed(CompareEachPublication::class);
     }
 }

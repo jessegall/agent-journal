@@ -24,6 +24,7 @@ use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
+use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Queue\RecordWorkerHeartbeat;
@@ -35,6 +36,7 @@ use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
+use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
@@ -97,6 +99,10 @@ final class EngineServiceProvider extends ServiceProvider
         ],
         DriverRunStarted::class => [
             RecordRunStartSign::class,
+        ],
+        FileChangesRecorded::class => [
+            PublishChange::class,
+            CompareChange::class,
         ],
         Looping::class => [
             RecordWorkerHeartbeat::class,
@@ -180,6 +186,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(SetStaleActorsOffline::class)->everyMinute()->name('set-stale-actors-offline');
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
+        $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 
         foreach ($this->app->make(DomainRegistry::class)->providing(ScheduledJobProvider::class) as $domain) {
             foreach ($domain->scheduledJobs() as $job) {
