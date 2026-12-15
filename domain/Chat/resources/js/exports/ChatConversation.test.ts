@@ -1,0 +1,222 @@
+// @vitest-environment happy-dom
+import { shallowMount } from "@vue/test-utils";
+import { defineComponent, h } from "vue";
+import { expect, it, vi } from "vitest";
+import { nextTick, reactive } from "vue";
+import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+
+const submit = vi.fn();
+const visit = vi.fn();
+const post = vi.fn();
+const optimistic = vi.fn((change: () => unknown) => ({ post, change }));
+
+const reload = vi.fn();
+
+vi.mock("@inertiajs/vue3", () => ({
+    InfiniteScroll: { name: "InfiniteScroll", template: "<div><slot /></div>" },
+    Link: { template: "<a><slot /></a>" },
+    router: { visit, reload, post, optimistic, on: () => () => undefined },
+    useForm: (data: Record<string, unknown>) => reactive({ ...data, errors: {}, processing: false, submit }),
+}));
+
+const { default: ChatConversation } = await import("./ChatConversation.vue");
+const { default: ChatComposer } = await import("../components/form/ChatComposer.vue");
+const { default: ChatRefusedMessage } = await import("../components/form/ChatRefusedMessage.vue");
+const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
+const { default: RecordCard } = await import("@components/display/RecordCard.vue");
+
+const conversation = {
+    key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
+    title: "Talk",
+    firstUnreadKey: null,
+    panels: [],
+    reactions: ["👍"],
+    messageControls: [],
+    emptyText: "No messages yet",
+    composerPlaceholder: "Write a message",
+    sendLabel: "Send",
+    markWhenLabel: "When",
+    markSegmentsLabel: "Each part and how long it ran",
+};
+
+function list(items: ChatEntryData[] = []): ChatEntryListData {
+    return { chatKey: conversation.key, items, previousPosition: null, isAtEnd: true };
+}
+
+function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntryData> = {}): ChatEntryData {
+    const base = { id, type, position: id, replyTo: null, card: null, at: "2026-12-12T10:00:00Z", text: id };
+
+    return { ...base, ...given } as ChatEntryData;
+}
+
+function replyingTo(id: string): Partial<ChatEntryData> {
+    return { replyTo: { id } } as Partial<ChatEntryData>;
+}
+
+const COMPOSER = defineComponent({
+    name: "ChatComposer",
+    props: ChatComposer.props,
+    emits: ["update:modelValue", "update:files", "send", "stop", "cancelReply"],
+    setup(_, { expose }) {
+        expose({ focus: () => undefined });
+
+        return () => h("div");
+    },
+});
+
+const global = {
+    renderStubDefaultSlot: true,
+    stubs: { InfiniteScroll: false, ChatTurn: false, SwitchCase: false, ChatComposer: COMPOSER },
+};
+
+it("empties the composer as the message leaves", async () => {
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("");
+});
+
+it("puts a refused message back into the box it left empty", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onError();
+    await nextTick();
+
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Hello");
+    expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
+});
+
+it("keeps a refused message beside what was typed since, and puts it back after it", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    await composer.vm.$emit("update:modelValue", "Meanwhile");
+    submit.mock.calls[0][1].onError();
+    await nextTick();
+
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Meanwhile");
+    expect(page.findComponent(ChatRefusedMessage).props("text")).toBe("Hello");
+
+    await page.findComponent(ChatRefusedMessage).vm.$emit("putBack");
+
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Meanwhile\n\nHello");
+    expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
+});
+
+it("shows the reply line of a message only when it replies to another than the message before it", () => {
+    const entries = [
+        entry("m1", "message"),
+        entry("m2", "message", replyingTo("m1")),
+        entry("x1", "mark"),
+        entry("m3", "message", replyingTo("m2")),
+        entry("m4", "message", replyingTo("m1")),
+    ];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").showsReplyTo);
+
+    expect(shown).toEqual([true, false, true, false, true]);
+});
+
+it("tells the server which messages were shown, in the background, once each and never for a mark", async () => {
+    vi.useFakeTimers();
+    post.mockClear();
+    visit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("a1", "message")]) },
+    });
+
+    await page.setProps({ entries: list([entry("a1", "message"), entry("b1", "mark")]) });
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(visit).not.toHaveBeenCalled();
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0][1]).toEqual({ messages: ["a1"] });
+    expect(post.mock.calls[0][2]).toMatchObject({ async: true });
+    vi.useRealTimers();
+});
+
+it("keeps a message whose send was interrupted for the writer to review", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onFinish();
+    await nextTick();
+
+    expect(page.findComponent(ChatRefusedMessage).props("text")).toBe("Hello");
+});
+
+it("lets go of a message the server took", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onSuccess();
+    submit.mock.calls[0][1].onFinish();
+    await nextTick();
+
+    expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
+});
+
+it("says at once that the turn stops, before the server answers", async () => {
+    const agentBar = {
+        isWorking: true,
+        stop: { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false },
+    };
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(), agentBar: agentBar as never },
+    });
+
+    await page.findComponent(ChatComposer).vm.$emit("stop");
+
+    expect(optimistic.mock.calls[0][0]()).toEqual({
+        agentBar: { ...agentBar, stop: { ...agentBar.stop, isRequested: true } },
+    });
+    expect(post.mock.calls[0][0]).toBe("/actions/StopDriverRunCommand/r1");
+});
+
+it("draws the card of a record and reads its place in the chat again once the card changed the record", async () => {
+    const card = { label: "Question 7", title: "Which database?" } as ChatEntryData["card"];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("a1", "card", { card })]) },
+        global,
+    });
+
+    const shown = page.findComponent(RecordCard);
+    expect(shown.props("card")).toEqual(card);
+    await shown.vm.$emit("changed");
+
+    expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["entries"], data: { entries: "around:a1" } }));
+});

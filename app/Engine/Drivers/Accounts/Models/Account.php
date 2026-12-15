@@ -47,6 +47,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> heldFor(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> labelledLike(string $label)
  * @method static \App\Engine\Domains\ModelQuery<static> localOf(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string $label)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -188,6 +189,16 @@ final class Account extends RootModel
         $this->raise(new AccountDeleted($this->id, $this->provider));
 
         return $deleted;
+    }
+
+    /**
+     * Notes that the account's login was renewed by a new sign-in.
+     */
+    public function renewLogin(): void
+    {
+        $this->touch();
+
+        $this->raise(new AccountUpdated($this->id, $this->provider));
     }
 
     // ----------[ Getters ]----------
@@ -332,6 +343,18 @@ final class Account extends RootModel
     protected function labelledLike(Builder $query, string $label): void
     {
         $query->where('label', $label)->orWhere('label', 'like', $label.' %');
+    }
+
+    /**
+     * Limits the accounts to the one called by exactly the name.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $label
+     */
+    #[Scope]
+    protected function named(Builder $query, string $label): void
+    {
+        $query->where('label', $label);
     }
 
     /**

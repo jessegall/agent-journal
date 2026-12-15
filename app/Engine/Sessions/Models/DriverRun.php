@@ -221,6 +221,15 @@ final class DriverRun extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Whether a turn of the program runs now: its newest hook call is a prompt, a tool or a stop it refused, and no
+     * stop ended it since.
+     */
+    public function isTurnOpen(): bool
+    {
+        return $this->firstNewestHookCall()->map(self::isTurnCall(...))->getOrElse(false);
+    }
+
+    /**
      * The tools of the types the run used, such as the commands it ran, the newest first, at most the limit, each with
      * the hook call made when it finished.
      *
@@ -600,5 +609,16 @@ final class DriverRun extends RootModel
     protected function withToken(Builder $query, string $token): void
     {
         $query->where('token_hash', self::hashOf($token))->where('is_ended', false);
+    }
+
+    /**
+     * Whether the hook call leaves a turn open.
+     */
+    private static function isTurnCall(DriverRunHookCall $call): bool
+    {
+        $event = HookType::from($call->event);
+        $isRefusedStop = $event->is(HookType::StopRequested) && $call->refusal->isDefined();
+
+        return $isRefusedStop || $event->isOneOf(HookType::PromptSubmitted, HookType::ToolRequested, HookType::ToolFinished);
     }
 }

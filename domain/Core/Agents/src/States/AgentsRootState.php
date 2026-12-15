@@ -21,6 +21,7 @@ use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Generator;
 use Override;
@@ -43,6 +44,14 @@ final class AgentsRootState extends ActorState
      * @var array<string, string>
      */
     public array $heldNotices = [];
+
+    /**
+     * The inbox of each held notice that is about a message, by what it is about, so the agent reads the message once
+     * its notice is sent.
+     *
+     * @var array<string, string>
+     */
+    public array $heldInboxIds = [];
 
     /**
      * Whether the line for the work held now went out, so it goes out once.
@@ -82,7 +91,7 @@ final class AgentsRootState extends ActorState
      * gives an agent back from another program what it missed in the chat.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine>
+     * @return Generator<mixed, ContextLine|ReadMessageCommand>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
@@ -102,7 +111,7 @@ final class AgentsRootState extends ActorState
      * for.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|StateResponse>
+     * @return Generator<mixed, ContextLine|StateResponse|ReadMessageCommand>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
@@ -116,7 +125,7 @@ final class AgentsRootState extends ActorState
      * Sends the actor the work held for it with the prompt that starts its turn, such as the line that woke it.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine>
+     * @return Generator<mixed, ContextLine|ReadMessageCommand>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
@@ -171,6 +180,10 @@ final class AgentsRootState extends ActorState
         if ($isForActor) {
             $this->heldNotices[$event->source] = $event->text;
 
+            foreach ($event->inboxId as $inboxId) {
+                $this->heldInboxIds[$event->source] = $inboxId;
+            }
+
             $this->isHeldWorkAnnounced = false;
         }
 
@@ -188,7 +201,7 @@ final class AgentsRootState extends ActorState
         $isActorsRead = $event->readerId === $this->actorId;
 
         if ($isActorsRead) {
-            unset($this->heldNotices["message:{$event->messageId}"]);
+            unset($this->heldNotices["message:{$event->messageId}"], $this->heldInboxIds["message:{$event->messageId}"]);
         }
 
         return [];
@@ -238,19 +251,26 @@ final class AgentsRootState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The work held for the actor as context lines, sent once.
+     * The work held for the actor as context lines, sent once, and the agent as the reader of each message among it.
      *
-     * @return list<ContextLine>
+     * @return Generator<mixed, ContextLine|ReadMessageCommand>
      */
-    private function heldNoticeLines(): array
+    private function heldNoticeLines(): Generator
     {
-        $texts = array_values($this->heldNotices);
-        $lines = array_map(self::contextLineOf(...), $texts);
+        $notices = $this->heldNotices;
+        $inboxIds = $this->heldInboxIds;
 
         $this->heldNotices = [];
+        $this->heldInboxIds = [];
         $this->isHeldWorkAnnounced = false;
 
-        return $lines;
+        foreach ($notices as $source => $text) {
+            yield new ContextLine($text);
+
+            if (isset($inboxIds[$source])) {
+                yield new ReadMessageCommand($inboxIds[$source], substr($source, strlen('message:')));
+            }
+        }
     }
 
     /**
@@ -319,14 +339,6 @@ final class AgentsRootState extends ActorState
         return [
             new ContextLine($text),
         ];
-    }
-
-    /**
-     * The text as a context line.
-     */
-    private static function contextLineOf(string $text): ContextLine
-    {
-        return new ContextLine($text);
     }
 
     /**

@@ -43,6 +43,7 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  list<ReaderSectionData>  $factSections
      * @param  list<ReaderNoticeData>  $notices
      * @param  ReaderOutlineData|Optional  $outline
+     * @param  string|Optional  $emptyText
      */
     public function __construct(
         public readonly string $title,
@@ -68,6 +69,7 @@ class RecordReaderData extends JournalData implements Contextual
         #[DataCollectionOf(ReaderNoticeData::class)]
         public readonly array $notices = [],
         public readonly ReaderOutlineData|Optional $outline = new Optional(),
+        public readonly string|Optional $emptyText = new Optional(),
     ) {}
 
     /**
@@ -165,6 +167,14 @@ class RecordReaderData extends JournalData implements Contextual
         }
 
         return $reader;
+    }
+
+    /**
+     * The reader with the one line its main column shows when it holds nothing else.
+     */
+    public function withEmptyText(string $emptyText): static
+    {
+        return clone ($this, ['emptyText' => $emptyText]);
     }
 
     /**

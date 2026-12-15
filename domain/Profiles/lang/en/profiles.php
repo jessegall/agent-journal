@@ -88,13 +88,13 @@ return [
     'mcp.schema.access.description' => 'What an agent of the profile may use.',
     'mcp.schema.access.folders.description' => 'The folders whose files it may change, from the root of the project; empty for all.',
     'mcp.schema.access.journal_tools.description' => 'Names of the journal\'s tools it may use, such as scripts_update; empty for every one.',
-    'mcp.schema.access.tools.description' => 'What the program\'s own tools may do; empty for everything.',
+    'mcp.schema.access.tools.description' => 'What the driver\'s own tools may do; empty for everything.',
     'mcp.schema.requirements.command.description' => 'One command, without && or a pipe.',
     'mcp.schema.requirements.description' => 'The commands that must pass before an agent that changed files stops.',
     'mcp.schema.requirements.name.description' => 'What it checks in a word or two, such as Tests.',
     'mcp.schema.start.effort_text' => 'How hard the agent thinks. :value.',
     'mcp.schema.start.model_text' => 'The model the agent runs on. :value.',
-    'mcp.schema.start.program.description' => 'The program the agent runs on.',
+    'mcp.schema.start.program.description' => 'The driver the agent runs on.',
     'mcp.tools.add_agent.actor.description' => 'The actor id of the agent.',
     'mcp.tools.add_agent.description' => 'Makes an agent work by a profile, in place of the one it had.',
     'mcp.tools.add_agent.profile.description' => 'The id of the profile.',
@@ -147,7 +147,7 @@ return [
 
     // ----------[ Reader Program ]----------
 
-    'reader_program' => 'Program',
+    'reader_program' => 'Driver',
 
     // ----------[ Reader Requirements ]----------
 
@@ -171,7 +171,7 @@ return [
 
     'start_field.fields.label.effort' => 'Effort',
     'start_field.fields.label.model' => 'Model',
-    'start_field.fields.label.program' => 'Program',
+    'start_field.fields.label.program' => 'Driver',
 
     // ----------[ States ]----------
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmptyState from "@components/feedback/EmptyState.vue";
 import NoticePanel from "@components/feedback/NoticePanel.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
@@ -27,6 +28,13 @@ const bodyCase = computed(() => {
 
     return props.reader.body ? "text" : "none";
 });
+
+const isEmpty = computed(
+    () =>
+        bodyCase.value === "none" &&
+        props.reader.notices.length === 0 &&
+        props.reader.sections.length === 0,
+);
 </script>
 
 <template>
@@ -49,6 +57,9 @@ const bodyCase = computed(() => {
                 <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
             </template>
         </SwitchCase>
+        <template v-if="isEmpty && reader.emptyText">
+            <EmptyState density="panel" :title="reader.emptyText" data-reader-empty />
+        </template>
         <template v-for="section in reader.sections" :key="section.title">
             <TitledSection :title="section.title" :level="3" :count="section.count" compact>
                 <ReaderLines :lines="section.lines" />

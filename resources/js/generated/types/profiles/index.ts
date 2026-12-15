@@ -73,6 +73,7 @@ readonly sections: ReaderSectionData[],
 readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
 };
 export type ProfileRequirementData = {
 readonly name: string,

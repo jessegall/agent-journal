@@ -162,8 +162,6 @@ return [
 
     'listeners.mark_tool_use.detail_label' => 'About',
     'listeners.mark_tool_use.result_label' => 'Result',
-    'listeners.write_question_answer.answer_of' => ':name answered question :number: :answer',
-    'listeners.write_question_answer.message_of' => 'My answer to question :number: :answer',
 
     // ----------[ Mark ]----------
 
@@ -233,8 +231,6 @@ return [
     'pages.new.form_of.start_label' => 'Start chat',
     'pages.new.form_of.title' => 'New chat',
     'pages.new.title' => 'New chat',
-    'pages.script.label' => 'Chat',
-    'pages.script_start.label' => 'Chat',
     'pages.subagents.empty_notice.text' => 'Subagents the agent starts appear here, with their task and result.',
     'pages.subagents.empty_notice.title' => 'No subagents started yet',
     'pages.subagents.label' => 'Subagents',
@@ -246,26 +242,9 @@ return [
 
     'panel_of.label' => 'Panels',
 
-    // ----------[ Script Editor Profile ]----------
-
-    'script_editor_profile.brief' => "You help the user write one script of the journal. The line above each message names it.\n\nRead it first with scripts_read. Change it with scripts_update, which saves a new version the user can look at\nand turn back, and put right every problem that comes back. Then test it with script_test_runs_create on made-up\ncases: one for each thing it must do, and one where it must do nothing. Say in a few words what you changed and\nwhat the test showed. To the user, call your text the script, never a version or a revision.",
-    'script_editor_profile.values.name' => 'Script editor',
-
-    // ----------[ Script Start ]----------
-
-    'script_start.add_account_label' => 'Add an account',
-    'script_start.no_account' => 'Add an account first to run an agent.',
-    'script_start.placeholder' => 'What must this script do?',
-    'script_start.purpose' => 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.',
-    'script_start.send_label' => 'Send',
-    'script_start.title' => 'Write a script',
-
     // ----------[ Scripting ]----------
 
     'scripting.chat_page_input.inbox_id' => 'The id of the chat to open, such as event.inboxId.',
-    'scripting.question_created_payload.inbox_id' => 'The id of the chat the question was asked in; empty outside a chat.',
-    'scripting.question_created_payload.number' => 'The number of the question.',
-    'scripting.question_created_payload.title' => 'The title of the question.',
 
     // ----------[ Stop ]----------
 

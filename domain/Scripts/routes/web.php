@@ -7,8 +7,10 @@ use Domain\Scripts\Http\Controllers\ClearUserStoreController;
 use Domain\Scripts\Http\Controllers\CreateScriptController;
 use Domain\Scripts\Http\Controllers\FormatScriptController;
 use Domain\Scripts\Http\Controllers\NewScriptController;
+use Domain\Scripts\Http\Controllers\OpenScriptChatController;
 use Domain\Scripts\Http\Controllers\RepeatScriptTestRunController;
 use Domain\Scripts\Http\Controllers\ScriptCompilationController;
+use Domain\Scripts\Http\Controllers\StartScriptChatController;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
@@ -24,4 +26,6 @@ Route::post('/settings/store/clear', ClearUserStoreController::class)->name('set
 Route::post('/scripts/{script}', UpdateScriptController::class)
     ->withoutMiddleware([TrimStrings::class, ConvertEmptyStringsToNull::class])
     ->name('scripts.update');
+Route::get('/scripts/{script}/chat', OpenScriptChatController::class)->name('scripts.chat');
+Route::post('/scripts/{script}/chat', StartScriptChatController::class)->name('scripts.chat.store');
 Route::post('/scripts/{script}/test-runs', RepeatScriptTestRunController::class)->name('scripts.test-runs.store');

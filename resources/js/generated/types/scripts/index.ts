@@ -1,4 +1,5 @@
 import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData, SectionLinkGroupData, UpdateBarData, PageComponentData } from '../core';
+import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatDockData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
 readonly id: string,
 readonly name: string,
@@ -232,6 +233,48 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type ScriptChatPage = {
+chatId: string,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+dock?: ChatDockData,
+conversation?: ChatConversationData,
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
+export type ScriptChatStartPage = {
+start?: ChatStartData,
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
 export type ScriptCompilationData = {
 readonly problems: ScriptProblemData[],
 readonly flows: ScriptFlowData[],
@@ -350,6 +393,7 @@ readonly sections: ReaderSectionData[],
 readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
 };
 export type ScriptReadingData = {
 readonly id: string,

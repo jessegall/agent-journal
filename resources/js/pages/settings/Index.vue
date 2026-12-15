@@ -69,11 +69,11 @@ function followWorking(isWorking: boolean): void {
             </template>
             <PageHeader :title="title" />
             <div class="flex min-h-0 flex-1">
-                <aside class="w-75 flex-none overflow-y-auto border-r border-line pb-4" data-settings-sidebar>
+                <aside class="w-75 flex-none overflow-y-auto border-r border-line pb-4" scroll-region data-settings-sidebar>
                     <SectionNavigation :groups="sectionGroups" :label="title" />
                 </aside>
                 <div class="flex min-h-0 min-w-0 flex-1 flex-col">
-                    <SectionHeader :section="section" :tabs="panel.tabs" />
+                    <SectionHeader :section="section" :tabs="panel.tabs" :has-search="section.settings.length > 0" />
                     <template v-if="section.settings.length > 0">
                         <SearchField v-model="words" :label="searchLabel" data-settings-search />
                     </template>

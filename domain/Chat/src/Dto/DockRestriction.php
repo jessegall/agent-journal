@@ -45,6 +45,14 @@ final class DockRestriction extends JournalDto
     }
 
     /**
+     * The same chats and the one the record was made in.
+     */
+    public function including(string $inboxId): self
+    {
+        return new self($this->isLimitedToMarks, [...$this->markInboxIds, $inboxId]);
+    }
+
+    /**
      * Whether the record may be docked in the chat.
      */
     public function allows(string $inboxId): bool

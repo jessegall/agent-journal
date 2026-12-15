@@ -34,6 +34,15 @@ interface LoginLauncher
     public function submitCode(string $loginId, #[\SensitiveParameter] string $code): void;
 
     /**
+     * What the provider's account name file holds, read before the login is finished; none when it wrote none.
+     *
+     * @param  string  $loginId
+     * @param  AccountProvider  $provider
+     * @return Option<string>
+     */
+    public function accountNameSourceOf(string $loginId, AccountProvider $provider): Option;
+
+    /**
      * Keeps the login file the program wrote as the account's, removes the container, and gives the login; none when
      * no login came.
      *

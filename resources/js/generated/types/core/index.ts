@@ -19,6 +19,8 @@ readonly title: string,
 readonly line: string,
 readonly aside: string,
 readonly secretLabel: string | null,
+readonly steps: string[],
+readonly command: string | null,
 };
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';
 export type ActorFrameResource = {
@@ -162,6 +164,9 @@ readonly acceptsUnlistedOptions: boolean,
 export type ClassificationRuleSetData = {
 readonly programs: Record<string, ProgramRuleSetData>,
 readonly wrappers: Record<string, WrapperRuleData>,
+};
+export type ClaudeAccountStatus = {
+readonly email: string | null,
 };
 export type CodeBlockData = {
 readonly key: string,
@@ -1252,6 +1257,7 @@ readonly sections: ReaderSectionData[],
 readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
 };
 export type RecordServedRequestData = {
 readonly method: string,

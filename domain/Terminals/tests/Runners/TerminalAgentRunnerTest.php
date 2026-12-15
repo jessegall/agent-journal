@@ -111,6 +111,45 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->assertStringContainsString($message->body, $context);
     }
 
+    public function test_a_message_handed_to_a_terminal_agent_with_its_prompt_is_read_by_the_agent_afterwards(): void
+    {
+        $this->actor();
+
+        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
+        $data = CreateAgentData::from([
+            'name' => 'Grace',
+            'driver' => TerminalDriver::class,
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
+        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $tokenHash = DriverRun::hashOf('a-terminal-token');
+        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData, None::create());
+
+        $run = $this->dispatch($command);
+        $chat = TerminalChat::query()->ofAgent($run->actorId)->firstOrFail();
+        $inboxes = $this->domain(InboxesApi::class);
+        $message = $inboxes->createMessage($chat->inbox_id, CreateMessageData::from(['body' => 'Hello']));
+
+        $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
+
+        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $prompt = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => __('agents.states.root.wake')], ToolType::Other, None::create());
+
+        $context = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $prompt))->context);
+        $again = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $prompt))->context);
+
+        $this->assertStringContainsString($message->body, $context);
+        $this->assertSame([], $inboxes->unreadMessageIdsOf($chat->inbox_id, $agent));
+        $this->assertStringNotContainsString($message->body, $again);
+    }
+
     public function test_a_waiting_message_the_agent_has_read_already_is_not_handed_to_it_again(): void
     {
         $this->actor();

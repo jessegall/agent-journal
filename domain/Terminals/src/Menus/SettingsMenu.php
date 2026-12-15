@@ -25,6 +25,7 @@ final class SettingsMenu extends TerminalMenu
      * @param  list<TerminalMenuItemData>  $items
      * @param  array<string, string>  $chosen
      * @param  string  $switchKey
+     * @param  bool  $isWorking
      */
     public function __construct(
         public readonly string $line,
@@ -32,6 +33,7 @@ final class SettingsMenu extends TerminalMenu
         public readonly array $items,
         public readonly array $chosen,
         public readonly string $switchKey,
+        public readonly bool $isWorking = false,
     ) {}
 
     /**
@@ -67,11 +69,14 @@ final class SettingsMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $working = __('terminals.menus.settings.working', ['program' => $this->program]);
+        $sections = [Menu::header($this->title(), $this->line)];
+
+        if ($this->isWorking) {
+            $sections[] = Menu::spinner('working', __('terminals.menus.settings.working', ['program' => $this->program]));
+        }
 
         return [
-            Menu::header($this->title(), $this->line),
-            Menu::spinner('working', $working),
+            ...$sections,
             Menu::list('settings', $this->items),
             Menu::text([__('terminals.menus.settings.next_start')]),
             Menu::keys($this->keys()),

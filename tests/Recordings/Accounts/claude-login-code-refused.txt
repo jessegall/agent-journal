@@ -1,0 +1,6 @@
+Opening browser to sign in…
+If the browser did not open, visit:
+https://claude.ai/oauth/authorize?z-FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAK
+Paste code here if prompted > FAKE-CODE
+[31mCouldn't log in: That code wasn't accepted. It may be incomplete, expired, already used, or from an earlier sign-in attempt. Sign in again to get a new code.[0m
+Paste code here if prompted >

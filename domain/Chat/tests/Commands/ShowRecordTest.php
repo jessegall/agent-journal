@@ -8,10 +8,10 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
-use Domain\Chat\Docking\DockableQuestion;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
+use Domain\Questions\Docking\DockableQuestion;
 use Domain\Questions\Models\Question;
 
 #[CommandTest(ShowRecordCommand::class)]

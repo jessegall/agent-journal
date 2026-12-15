@@ -13,6 +13,7 @@ use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use PhpOption\None;
 
 /**
  * Looks at a running provider login once: shows its challenge once printed, looks again shortly while its program
@@ -55,6 +56,12 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
 
         $this->showChallengeIn($login, $commands, $output);
 
+        if ($this->isCodeRefused($login, $output)) {
+            $this->failRefusedCode($login, $launcher, $commands);
+
+            return;
+        }
+
         $isRunning = $launcher->isRunning($this->containerId);
 
         if ($this->isStillWaiting($isRunning)) {
@@ -81,6 +88,26 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     }
 
     /**
+     * Whether the program refused the code the user gave it.
+     */
+    private function isCodeRefused(AccountLogin $login, string $output): bool
+    {
+        return $login->provider->takesLoginCode() && $login->provider->refusesCodeIn($output);
+    }
+
+    /**
+     * Stops the login's program and fails the login, so its page says the code was not accepted.
+     */
+    private function failRefusedCode(AccountLogin $login, LoginLauncher $launcher, CommandBus $commands): void
+    {
+        $launcher->discard($login->id, $this->containerId);
+
+        $reason = __('core.engine.drivers.accounts.jobs.watch_login.code_refused');
+
+        $commands->dispatch(new FinishAccountLoginCommand($login->id, false, $reason, None::create()));
+    }
+
+    /**
      * Keeps the login the program wrote and connects the account, or fails the login with the reason.
      */
     private function finish(
@@ -90,9 +117,10 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         string $output,
         bool $isRunning,
     ): void {
+        $nameSource = $launcher->accountNameSourceOf($login->id, $login->provider);
         $written = $launcher->finish($login->id, $login->provider, $this->containerId);
         $failure = $this->failureOf($output, $isRunning);
-        $accountName = $written->flatMap($login->provider->accountNameIn(...));
+        $accountName = $nameSource->flatMap($login->provider->accountNameIn(...));
 
         $commands->dispatch(new FinishAccountLoginCommand($login->id, $written->isDefined(), $failure, $accountName));
     }

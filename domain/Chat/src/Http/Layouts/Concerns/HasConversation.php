@@ -11,22 +11,31 @@ use App\Http\Attributes\DataResolver;
 use App\Http\RecordCards\RecordCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Data\ChildScreenTabData;
+use Domain\Chat\Broadcasts\ChatAgentActivityShown;
+use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
+use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
+use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
+use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Inertia\LiveProp;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
@@ -34,7 +43,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * A page that holds the conversation of the chat its address names: the chat's own page, or a panel of another page. The
- * page declares its two lists itself, the entries and the agent's activity, so their types reach the frontend.
+ * page holds the entries, the newest of them and the agent's activity.
  */
 trait HasConversation
 {
@@ -63,6 +72,29 @@ trait HasConversation
 
     #[Hidden, FromContainer(RecordCardRegistry::class)]
     public RecordCardRegistry $recordCards;
+
+    /**
+     * The messages and marks of the conversation, a page at a time.
+     *
+     * @phpstan-var ScrollProp<ChatEntryListData>|ChatEntryListData
+     */
+    #[DataResolver(ChatEntriesDataResolver::class)]
+    public ScrollProp|ChatEntryListData $entries;
+
+    /**
+     * The newest of them, read again as something happens in the chat.
+     */
+    #[DataResolver(NewestChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
+    public LiveProp|ChatEntryListData|null $newestEntries;
+
+    /**
+     * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.
+     *
+     * @var list<ChatAgentActivityData>
+     */
+    #[DataCollectionOf(ChatAgentActivityData::class)]
+    #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
+    public LiveProp|array $agentActivity;
 
     /**
      * The cards docked above the message box, read again when a card is docked, pinned or closed, or its record changes.

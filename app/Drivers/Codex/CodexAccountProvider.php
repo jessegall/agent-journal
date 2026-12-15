@@ -184,7 +184,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     {
         return [
             AccountSignInData::byLogin(__('core.drivers.codex.account.sign_ins.title.sign_in_with'), __('core.drivers.codex.account.sign_ins.line.enter_a_short')),
-            AccountSignInData::bySecret(__('core.drivers.codex.account.sign_ins.title.api_key'), __('core.drivers.codex.account.sign_ins.line.paste_an_openai'), 'API', __('core.drivers.codex.account.sign_ins.secret_label')),
+            AccountSignInData::bySecret(__('core.drivers.codex.account.sign_ins.title.api_key'), __('core.drivers.codex.account.sign_ins.line.paste_an_openai'), 'API', __('core.drivers.codex.account.sign_ins.secret_label'), [], None::create()),
         ];
     }
 
@@ -241,6 +241,15 @@ final readonly class CodexAccountProvider extends AccountProvider
      */
     #[Override]
     public function takesLoginCode(): bool
+    {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function refusesCodeIn(string $output): bool
     {
         return false;
     }

@@ -6,16 +6,20 @@ namespace Domain\Questions\Commands\DeleteQuestion;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Questions\Jobs\CloseQuestionDock;
 use Domain\Questions\Models\Question;
+use Generator;
 
 #[Handles(DeleteQuestionCommand::class)]
 final readonly class DeleteQuestionHandler extends CommandHandler
 {
     /**
-     * Deletes the question.
+     * Deletes the question and takes it out of the docks.
      */
-    public function handle(Question $question): void
+    public function handle(Question $question): Generator
     {
         $question->delete();
+
+        yield new CloseQuestionDock($question->id);
     }
 }

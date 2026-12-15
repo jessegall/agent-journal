@@ -4,14 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Events;
 
+use PhpOption\Option;
+
 /**
  * Work waits for an agent that runs in a place of its own, to be sent to its program at its next hook.
  */
 final readonly class AgentNoticeHeld implements AgentNoticeEvent
 {
+    /**
+     * @param  string  $actorId
+     * @param  string  $source
+     * @param  string  $text
+     * @param  Option<string>  $inboxId  the inbox of the message the notice is about; none for other work
+     */
     public function __construct(
         public string $actorId,
         public string $source,
         public string $text,
+        public Option $inboxId,
     ) {}
 }

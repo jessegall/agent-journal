@@ -39,6 +39,28 @@ final class AccountShowPageTest extends EngineTestCase
         $this->assertNotNull($removal['confirm']);
     }
 
+    public function test_an_account_no_agent_uses_shows_one_empty_line(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $this->get("/accounts/{$accountId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.emptyText', __('agents.account.no_agents')));
+    }
+
+    public function test_an_account_with_an_agent_shows_no_empty_line(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $this->agentOn($accountId);
+
+        $this->get("/accounts/{$accountId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('reader.emptyText'));
+    }
+
     public function test_an_account_shows_the_tokens_its_turns_used_in_the_current_week(): void
     {
         $this->actor();

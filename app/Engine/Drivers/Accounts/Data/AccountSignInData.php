@@ -26,6 +26,8 @@ final class AccountSignInData extends JournalData
      * @param  string  $line
      * @param  string  $aside
      * @param  Option<string>  $secretLabel  the label of what is pasted; none for a login
+     * @param  list<string>  $steps  what the user does to get the secret, in order
+     * @param  Option<string>  $command  the command the steps name, shown to copy; none without one
      */
     public function __construct(
         public readonly string $value,
@@ -35,13 +37,25 @@ final class AccountSignInData extends JournalData
         public readonly string $aside,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $secretLabel,
+        public readonly array $steps,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $command,
     ) {}
 
     /**
-     * A sign-in by a pasted secret.
+     * A sign-in by a pasted secret, with the steps that get it and the command they name.
+     *
+     * @param  list<string>  $steps
+     * @param  Option<string>  $command
      */
-    public static function bySecret(string $title, string $line, string $aside, string $secretLabel): self
-    {
+    public static function bySecret(
+        string $title,
+        string $line,
+        string $aside,
+        string $secretLabel,
+        array $steps,
+        Option $command,
+    ): self {
         return new self(
             'secret',
             false,
@@ -49,6 +63,8 @@ final class AccountSignInData extends JournalData
             $line,
             $aside,
             new Some($secretLabel),
+            $steps,
+            $command,
         );
     }
 
@@ -63,6 +79,8 @@ final class AccountSignInData extends JournalData
             $title,
             $line,
             __('core.engine.drivers.accounts.sign_in.by_login.aside'),
+            None::create(),
+            [],
             None::create(),
         );
     }

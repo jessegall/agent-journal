@@ -1,0 +1,4 @@
+---
+description: Open Settings
+---
+/journal

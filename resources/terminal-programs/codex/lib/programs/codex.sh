@@ -7,6 +7,8 @@ prepare_program() {
     copy_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
     write_project_tool_skills "$config/skills" || return 1
     write_project_commands "$config/prompts" || return 1
+    # Codex knows only its own slash commands, so /prompts:journal sends /journal, which the hook answers.
+    cp "$JOURNAL_BUNDLE/codex-journal-prompt.md" "$config/prompts/journal.md" || return 1
     mcp_url="$origin/agent/mcp/v1"
     jq -Rr --arg url "$mcp_url" --arg project "$JOURNAL_PROJECT_ROOT" '
         sub("__MCP_URL__"; ($url | @json)) | sub("__PROJECT_ROOT__"; ($project | @json))

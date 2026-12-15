@@ -9,13 +9,13 @@ return [
 
     // ----------[ Scripting ]----------
 
-    'scripting.session_values.event' => 'The name the program gives the hook.',
-    'scripting.prompt_values.event' => 'The name the program gives the hook.',
+    'scripting.session_values.event' => 'The name the driver gives the hook.',
+    'scripting.prompt_values.event' => 'The name the driver gives the hook.',
     'scripting.prompt_values.prompt' => 'The text the user sent.',
-    'scripting.tool_values.event' => 'The name the program gives the hook.',
+    'scripting.tool_values.event' => 'The name the driver gives the hook.',
     'scripting.tool_values.tool' => 'The name of the tool, such as Bash.',
     'scripting.tool_values.command' => 'The shell command the tool runs; empty when it runs none.',
-    'scripting.stop_values.event' => 'The name the program gives the hook.',
+    'scripting.stop_values.event' => 'The name the driver gives the hook.',
     'scripting.stop_values.changed_files' => 'The files the agent changed in this run, relative to its folder.',
     'scripting.stop_values.closing_words' => 'The last thing the agent wrote before it wanted to stop.',
     'scripting.stop_values.is_after_refused_stop' => 'Whether a stop was refused just before.',
@@ -32,10 +32,11 @@ return [
     'account.used_tokens' => '{0} No tokens yet|{1} 1 token|[2,*] :count tokens',
     'account.login' => 'Login',
     'account.name_label' => 'Name',
+    'account.no_agents' => 'No agents use this account yet.',
     'account.rename' => 'Rename',
     'account.renamed' => 'Account renamed.',
     'account.once_removed' => 'After removal',
-    'account.program' => 'Program',
+    'account.program' => 'Driver',
     'account.removal_of.with_confirm' => 'Remove :label from the journal?',
     'account.remove' => 'Remove',
     'account.removed' => 'Account removed.',
@@ -45,7 +46,7 @@ return [
     'account_form.fields.label.account' => 'Account',
     'account_form.fields.label.effort' => 'Effort',
     'account_form.fields.label.model' => 'Model',
-    'account_form.label' => 'Change program',
+    'account_form.label' => 'Change driver',
 
     // ----------[ Accounts ]----------
 
@@ -110,7 +111,7 @@ return [
     'mcp.tools.delete.agent.description' => 'The id of the agent.',
     'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
     'mcp.tools.start_wait.command.description' => 'The command as you wrote it, such as nohup npm test; its redirections may be left out.',
-    'mcp.tools.start_wait.description' => 'Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own program.',
+    'mcp.tools.start_wait.description' => 'Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own driver.',
     'mcp.tools.start_wait.title.description' => 'A few words on what it does, such as the test suite.',
     'mcp.tools.update.agent.description' => 'The id of the agent.',
     'mcp.tools.update.description' => 'Changes an agent\'s name.',
@@ -119,7 +120,7 @@ return [
     // ----------[ Messages ]----------
 
     'messages.linked_record.line_of' => 'This chat is about :value.',
-    'messages.takeover_text.opening' => 'You worked with another program until now, so this session does not hold what was said last in this chat. You wrote the lines under your own name yourself. Go on from here:',
+    'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this chat. You wrote the lines under your own name yourself. Go on from here:',
     'messages.text.attachment_of.get_or_else' => ':heading (:mime_type): open it from there.',
     'messages.text.attachment_of.heading' => 'Attached file :upload, at :path',
 
@@ -183,7 +184,7 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.body' => 'Send :name a message to give it work. Rename it to tell it apart from other agents, or use Change program to run it on another model.',
+    'reader.body' => 'Send :name a message to give it work. Rename it to tell it apart from other agents, or use Change driver to run it on another model.',
     'reader.delivery' => 'Delivery',
     'reader.delivery_failed' => 'The files could not be delivered. The agent keeps its earlier text.',
     'reader.files' => 'Files',

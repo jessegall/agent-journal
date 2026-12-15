@@ -19,7 +19,7 @@ defineProps<{
     <nav :aria-label="label" data-section-navigation>
         <template v-for="(group, index) in groups" :key="group.label">
             <p
-                class="px-4.5 pb-1.5 text-[10.5px] font-semibold tracking-[0.06em] text-text-3 uppercase"
+                class="px-4.5 pb-1.5 text-[10.5px] font-semibold tracking-[0.06em] text-text-4 uppercase"
                 :class="index === 0 ? 'pt-3.5' : 'pt-4.5'"
             >
                 {{ group.label }}

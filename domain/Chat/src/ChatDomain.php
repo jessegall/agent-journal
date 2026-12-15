@@ -11,7 +11,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Scripting\Contracts\ScriptPageProvider;
-use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -33,7 +32,7 @@ use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Commands\CreateQuestionAnswerMessage\CreateQuestionAnswerMessageCommand;
+use Domain\Chat\Commands\CreateMarkReply\CreateMarkReplyCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\RefuseChatMark\RefuseChatMarkCommand;
@@ -60,49 +59,35 @@ use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
-use Domain\Chat\Http\Pages\ScriptChatPage;
-use Domain\Chat\Http\Pages\ScriptChatStartPage;
 use Domain\Chat\Instructions\ChatInstructionSource;
 use Domain\Chat\Listeners\ClearAgentActivity;
-use Domain\Chat\Listeners\CloseAnsweredQuestion;
-use Domain\Chat\Listeners\CloseCancelledQuestion;
-use Domain\Chat\Listeners\CloseDeletedQuestion;
 use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
-use Domain\Chat\Listeners\MarkCreatedQuestion;
 use Domain\Chat\Listeners\MarkJournalAction;
 use Domain\Chat\Listeners\MarkRefusedTool;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
-use Domain\Chat\Listeners\WriteQuestionAnswer;
 use Domain\Chat\Mcp\Tools\CloseDockItemTool;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Scripting\ChatScriptPage;
-use Domain\Chat\Scripting\QuestionCreatedTrigger;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
-use Domain\Questions\Events\QuestionAnswered;
-use Domain\Questions\Events\QuestionCreated;
-use Domain\Questions\Events\QuestionDeleted;
-use Domain\Questions\Events\QuestionUpdated;
-use Domain\Questions\QuestionsDomain;
-use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, ScriptTriggerProvider, SharedPropsProvider
+final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, SharedPropsProvider
 {
     #[Override]
     public function label(): string
@@ -119,10 +104,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
                 AgentsDomain::class,
                 ActorsDomain::class,
                 ProfilesDomain::class,
-            ],
-            optional: [
-                QuestionsDomain::class,
-                ScriptsDomain::class,
             ],
         );
     }
@@ -149,7 +130,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ShowRecordCommand::class,
             DockRecordCommand::class,
             CloseDockItemsCommand::class,
-            CreateQuestionAnswerMessageCommand::class,
+            CreateMarkReplyCommand::class,
         ];
     }
 
@@ -192,19 +173,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ],
             MessageCreated::class => [
                 MarkTurnDone::class,
-            ],
-            QuestionCreated::class => [
-                MarkCreatedQuestion::class,
-            ],
-            QuestionUpdated::class => [
-                CloseCancelledQuestion::class,
-            ],
-            QuestionDeleted::class => [
-                CloseDeletedQuestion::class,
-            ],
-            QuestionAnswered::class => [
-                WriteQuestionAnswer::class,
-                CloseAnsweredQuestion::class,
             ],
             ProcessCreated::class => [
                 DockProcessOfChat::class,
@@ -315,8 +283,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ChatSubagentsPage::class,
             ChatTerminalPage::class,
             ChatFileEditsPage::class,
-            ScriptChatStartPage::class,
-            ScriptChatPage::class,
         ];
     }
 
@@ -341,14 +307,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
     {
         return [
             ChatScriptPage::class,
-        ];
-    }
-
-    #[Override]
-    public function scriptTriggers(): array
-    {
-        return [
-            QuestionCreatedTrigger::class,
         ];
     }
 }

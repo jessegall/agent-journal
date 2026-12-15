@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Generator;
+use PhpOption\Option;
 
 #[Handles(HoldAgentNoticeCommand::class)]
 final readonly class HoldAgentNoticeHandler extends CommandHandler
@@ -22,6 +23,6 @@ final readonly class HoldAgentNoticeHandler extends CommandHandler
      */
     public function handle(HoldAgentNoticeCommand $command, HoldAgentNoticeData $data): Generator
     {
-        yield new AgentNoticeHeld($command->actorId, $data->source, $data->text);
+        yield new AgentNoticeHeld($command->actorId, $data->source, $data->text, Option::fromValue($data->inboxId));
     }
 }

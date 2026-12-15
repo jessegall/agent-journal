@@ -86,6 +86,7 @@ readonly sections: ReaderSectionData[],
 readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
 };
 export type UserInstructionResource = {
 readonly id: string,

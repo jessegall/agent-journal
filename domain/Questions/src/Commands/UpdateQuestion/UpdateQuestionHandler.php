@@ -7,17 +7,23 @@ namespace Domain\Questions\Commands\UpdateQuestion;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Jobs\CloseQuestionDock;
 use Domain\Questions\Models\Question;
+use Generator;
 
 #[Handles(UpdateQuestionCommand::class)]
 final readonly class UpdateQuestionHandler extends CommandHandler
 {
     /**
-     * Updates the question with the given changes.
+     * Updates the question with the given changes, and takes it out of the docks when it ended.
      */
-    public function handle(Question $question, UpdateQuestionData $data): Question
+    public function handle(Question $question, UpdateQuestionData $data): Generator
     {
         $question->updateWith($data);
+
+        if ($question->status->isEnded()) {
+            yield new CloseQuestionDock($question->id);
+        }
 
         return $question;
     }

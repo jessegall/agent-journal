@@ -39,7 +39,7 @@ const emit = defineEmits<{
         </QuietLine>
         <template v-if="mark.contextMenu">
             <span
-                class="hidden group-focus-within/mark:inline-flex group-hover/mark:inline-flex pointer-coarse:inline-flex"
+                class="absolute top-1/2 left-full hidden -translate-y-1/2 group-focus-within/mark:inline-flex group-hover/mark:inline-flex pointer-coarse:inline-flex"
             >
                 <ItemMenuButton :mark="mark.contextMenu" :subject="mark.text" />
             </span>

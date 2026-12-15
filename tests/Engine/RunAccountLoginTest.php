@@ -81,6 +81,43 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertNull(Account::query()->find($login->id));
     }
 
+    public function test_a_claude_login_names_its_account_by_the_email_of_its_status_output(): void
+    {
+        $root = $this->accountsRoot();
+
+        $this->dockerPlaying('claude-login.txt');
+
+        $login = $this->startedLogin(new ClaudeAccountProvider());
+
+        mkdir("{$root}/logins/{$login->id}/config", 0777, true);
+
+        file_put_contents("{$root}/logins/{$login->id}/config/.credentials.json", '{"claudeAiOauth":{"accessToken":"fake"}}');
+        file_put_contents("{$root}/logins/{$login->id}/config/account-status.json", (string) file_get_contents(base_path('tests/Recordings/Accounts/claude-auth-status.json')));
+
+        $this->runLogin($login);
+
+        $this->assertSame('octo@example.test', Account::query()->findOrFail($login->id)->label);
+    }
+
+    public function test_a_claude_login_whose_code_the_program_refused_fails_with_a_reason_its_page_shows(): void
+    {
+        $this->accountsRoot();
+
+        $docker = $this->dockerPlaying('claude-login-code-refused.txt');
+        $docker->isStillRunning = true;
+
+        $login = $this->startedLogin(new ClaudeAccountProvider());
+
+        $this->runLogin($login);
+
+        $login->refresh();
+
+        $this->assertSame(AccountLoginStatus::Failed, $login->status);
+        $this->assertSame(__('core.engine.drivers.accounts.jobs.watch_login.code_refused'), $login->failure->get());
+        $this->assertCount(1, $docker->removedContainers);
+        $this->assertNull(Account::query()->find($login->id));
+    }
+
     public function test_a_login_whose_job_fails_is_failed_with_a_reason_its_page_shows(): void
     {
         $this->accountsRoot();

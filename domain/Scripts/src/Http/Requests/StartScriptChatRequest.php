@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+
+/**
+ * The first message of a chat about a script.
+ */
+final class StartScriptChatRequest extends FormRequest
+{
+    /**
+     * The rules the message follows.
+     *
+     * @return array<string, list<string>>
+     */
+    public function rules(): array
+    {
+        return [
+            'body' => [
+                'required',
+                'string',
+            ],
+            'files' => [
+                'array',
+                'max:10',
+            ],
+            'files.*' => [
+                'file',
+                'max:20480',
+            ],
+        ];
+    }
+
+    /**
+     * The text of the message.
+     */
+    public function body(): string
+    {
+        return $this->string('body')->toString();
+    }
+
+    /**
+     * The files given with the message; none for a message without files.
+     *
+     * @return list<UploadedFile>
+     */
+    public function files(): array
+    {
+        return array_values(Arr::wrap($this->file('files')));
+    }
+}

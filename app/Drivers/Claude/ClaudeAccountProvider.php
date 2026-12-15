@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Drivers\Claude\Dto\ClaudeAccountStatus;
 use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
@@ -26,6 +27,13 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * The value Claude accounts are stored under.
      */
     public const string KEY = 'claude';
+
+    /**
+     * The file Claude's login command writes its status output to, in the login folder.
+     */
+    private const string SETUP_TOKEN_COMMAND = 'claude setup-token';
+
+    private const string STATUS_FILE = 'account-status.json';
 
     #[Override]
     public function key(): string
@@ -141,14 +149,37 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     {
         return [
             AccountSignInData::byLogin(__('core.drivers.claude.account.sign_ins.title.sign_in_with'), __('core.drivers.claude.account.sign_ins.line.sign_in_on')),
-            AccountSignInData::bySecret(__('core.drivers.claude.account.sign_ins.title.setup_token'), __('core.drivers.claude.account.sign_ins.line.run_claude_setup'), 'Subscription', __('core.drivers.claude.account.sign_ins.secret_label')),
+            AccountSignInData::bySecret(__('core.drivers.claude.account.sign_ins.title.setup_token'), __('core.drivers.claude.account.sign_ins.line.run_claude_setup'), 'Subscription', __('core.drivers.claude.account.sign_ins.secret_label'), $this->setupTokenSteps(), new Some(self::SETUP_TOKEN_COMMAND)),
+        ];
+    }
+
+    /**
+     * What the user does to get a setup token, in order.
+     *
+     * @return list<string>
+     */
+    private function setupTokenSteps(): array
+    {
+        return [
+            __('core.drivers.claude.account.setup_token_steps.open_terminal'),
+            __('core.drivers.claude.account.setup_token_steps.run_command'),
+            __('core.drivers.claude.account.setup_token_steps.sign_in'),
+            __('core.drivers.claude.account.setup_token_steps.paste_token'),
         ];
     }
 
     #[Override]
     public function accountNameIn(string $login): Option
     {
-        return None::create();
+        $status = ClaudeAccountStatus::from(json_decode($login, true));
+
+        return Option::fromValue($status->email);
+    }
+
+    #[Override]
+    public function accountNameFile(): string
+    {
+        return self::STATUS_FILE;
     }
 
     #[Override]
@@ -158,10 +189,13 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         $input = '/tmp/journal-sign-in-input';
         $feed = "until [ -s {$reply} ]; do sleep 1; done; cat {$reply}; printf '\\r'; sleep 60";
 
+        $status = $this->loginFolder().'/'.self::STATUS_FILE;
+        $login = "script -qfec 'claude auth login --claudeai' /dev/null < {$input}";
+
         return [
             'sh',
             '-c',
-            "mkfifo {$input}; { {$feed}; } > {$input} & exec script -qfec 'claude auth login --claudeai' /dev/null < {$input}",
+            "mkfifo {$input}; { {$feed}; } > {$input} & {$login}; claude auth status > {$status}",
         ];
     }
 
@@ -188,6 +222,12 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         }
 
         return new Some(new LoginChallengeData($match[0], None::create()));
+    }
+
+    #[Override]
+    public function refusesCodeIn(string $output): bool
+    {
+        return str_contains(EscapeRemover::plainTextOf($output), "That code wasn't accepted");
     }
 
     #[Override]

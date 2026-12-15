@@ -14,5 +14,6 @@ final class HoldAgentNoticeData extends JournalData
     public function __construct(
         public readonly string $source,
         public readonly string $text,
+        public readonly string|null $inboxId = null,
     ) {}
 }

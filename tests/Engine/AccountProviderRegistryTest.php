@@ -35,6 +35,15 @@ final class AccountProviderRegistryTest extends EngineTestCase
         $this->assertTrue($hooks->hooksFor('unknown')->isEmpty());
     }
 
+    public function test_claudes_setup_token_sign_in_gives_its_steps_and_the_command_to_copy(): void
+    {
+        $signIns = new Claude\ClaudeAccountProvider()->signIns();
+        $setupToken = array_find($signIns, static fn ($signIn): bool => ! $signIn->isLogin);
+
+        $this->assertCount(4, $setupToken->steps);
+        $this->assertSame('claude setup-token', $setupToken->command->get());
+    }
+
     public function test_two_providers_of_one_key_are_refused(): void
     {
         $providers = [

@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Contracts\AgentNotice;
 use Override;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -57,5 +58,14 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
     public function text(): string
     {
         return __('agents.notices.message', ['message' => $this->messageText]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function messageInboxId(): Option
+    {
+        return Option::fromValue($this->inboxId);
     }
 }

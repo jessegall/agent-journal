@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CopyableText from "@components/display/CopyableText.vue";
 import Field from "@components/form/Field.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import AccountLogin from "./AccountLogin.vue";
@@ -40,6 +41,16 @@ const isSending = defineModel<boolean>("isSending", { required: true });
     </div>
     <template v-if="signIn.secretLabel">
         <form :id="formId" class="flex flex-1 flex-col gap-3" @submit.prevent="emit('connect')">
+            <template v-if="signIn.steps.length">
+                <ol class="list-decimal space-y-1 pl-5 text-field text-text-2" data-sign-in-steps>
+                    <template v-for="text in signIn.steps" :key="text">
+                        <li>{{ text }}</li>
+                    </template>
+                </ol>
+            </template>
+            <template v-if="signIn.command">
+                <CopyableText :text="signIn.command" />
+            </template>
             <Field v-model="secret" :label="signIn.secretLabel" :hint="signIn.line" :error="errors.secret" secret />
         </form>
     </template>

@@ -1,5 +1,4 @@
 import { Icon, DriverMarkData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, RecordReaderData, FilePreviewData, CreationOptionData } from '../core';
-import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -10,11 +9,11 @@ readonly output: string | null,
 };
 export type ChatActivityPage = {
 items: ChatActivityData[],
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
-layout?: ChatLayoutData,
-agentBar?: ChatAgentBarData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -133,11 +132,11 @@ readonly contextMenu: string | null,
 };
 export type ChatFileEditsPage = {
 items: ChatFileEditData[],
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
-layout?: ChatLayoutData,
-agentBar?: ChatAgentBarData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -188,11 +187,11 @@ export type ChatPageInput = {
 readonly inboxId: string,
 };
 export type ChatPageLayout = {
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
-layout?: ChatLayoutData,
-agentBar?: ChatAgentBarData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -201,11 +200,11 @@ readonly key: string,
 readonly emptyNotice: PageNoticeData,
 };
 export type ChatPanelPageLayout = {
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
-layout?: ChatLayoutData,
-agentBar?: ChatAgentBarData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -226,13 +225,22 @@ readonly milliseconds: number | null,
 readonly exitCode: number | null,
 };
 export type ChatShowPage = {
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
-layout?: ChatLayoutData,
-agentBar?: ChatAgentBarData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
+};
+export type ChatStartData = {
+readonly notice: PageNoticeData,
+readonly placeholder: string,
+readonly sendLabel: string,
+readonly url: string,
+readonly hasAccount: boolean,
+readonly addAccountLabel: string,
+readonly addAccountHref: string,
 };
 export type ChatStopData = {
 readonly url: string,
@@ -241,11 +249,11 @@ readonly isRequested: boolean,
 };
 export type ChatSubagentsPage = {
 items: ChatActivityData[],
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
-layout?: ChatLayoutData,
-agentBar?: ChatAgentBarData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -269,11 +277,11 @@ readonly contextMenu: string | null,
 };
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
-layout?: ChatLayoutData,
-agentBar?: ChatAgentBarData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -461,11 +469,6 @@ readonly program: string,
 readonly model: string,
 readonly effort: string,
 };
-export type QuestionCreatedPayload = {
-readonly number: number,
-readonly title: string,
-readonly inboxId: string,
-};
 export type QuoteMessageMenuActionData = {
 readonly messageId: string,
 type: string,
@@ -481,57 +484,6 @@ readonly reason: string,
 export type ReplyToMessageMenuActionData = {
 readonly messageId: string,
 type: string,
-};
-export type ScriptChatPage = {
-chatId: string,
-entries?: ChatEntryListData,
-newestEntries?: ChatEntryListData | null,
-agentActivity: ChatAgentActivityData[],
-agentBar?: ChatAgentBarData,
-dock?: ChatDockData,
-conversation?: ChatConversationData,
-reader?: RecordReaderData,
-vocabulary?: ScriptVocabularyData,
-script?: ScriptResource,
-compilation?: ScriptCompilationData,
-panel?: PagePanelData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-openedDialog: string | null,
-selectedKey: string | null,
-};
-export type ScriptChatStartData = {
-readonly notice: PageNoticeData,
-readonly placeholder: string,
-readonly sendLabel: string,
-readonly url: string,
-readonly hasAccount: boolean,
-readonly addAccountLabel: string,
-readonly addAccountHref: string,
-};
-export type ScriptChatStartPage = {
-start?: ScriptChatStartData,
-reader?: RecordReaderData,
-vocabulary?: ScriptVocabularyData,
-script?: ScriptResource,
-compilation?: ScriptCompilationData,
-panel?: PagePanelData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-openedDialog: string | null,
-selectedKey: string | null,
 };
 export type SetExpandedMenuActionData = {
 readonly subject: string,

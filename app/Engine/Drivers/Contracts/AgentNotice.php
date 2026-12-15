@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use PhpOption\Option;
+
 /**
  * Work that waits for an agent, such as a new message in its inbox or a command it waited on that ended.
  */
@@ -23,4 +25,11 @@ interface AgentNotice
      * What the agent is sent.
      */
     public function text(): string;
+
+    /**
+     * The inbox of the message the notice hands over, so the agent reads it once sent; none for other work.
+     *
+     * @return Option<string>
+     */
+    public function messageInboxId(): Option;
 }

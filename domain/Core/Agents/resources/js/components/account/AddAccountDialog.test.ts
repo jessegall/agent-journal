@@ -26,6 +26,8 @@ const dialog = {
                     line: "Enter a code",
                     aside: "Subscription",
                     secretLabel: null,
+                    steps: [],
+                    command: null,
                 },
                 {
                     value: "secret",
@@ -34,6 +36,8 @@ const dialog = {
                     line: "Paste a key",
                     aside: "API",
                     secretLabel: "API key",
+                    steps: [],
+                    command: null,
                 },
             ],
         },

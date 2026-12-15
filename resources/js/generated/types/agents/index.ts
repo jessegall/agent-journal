@@ -21,6 +21,7 @@ readonly sections: ReaderSectionData[],
 readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
 };
 export type AccountShowPage = {
 reader?: RecordReaderData,
@@ -154,6 +155,7 @@ readonly sections: ReaderSectionData[],
 readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
 };
 export type AgentResource = {
 readonly id: string,
@@ -231,6 +233,7 @@ readonly notice: string,
 export type HoldAgentNoticeData = {
 readonly source: string,
 readonly text: string,
+readonly inboxId: string | null,
 };
 export type InboxMessageNotice = {
 readonly agentActorId: string,

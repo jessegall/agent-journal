@@ -68,7 +68,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
     private const string QUESTION_TITLE = 'Which database?';
 
-    private const string QUESTION_SCRIPT = "USE Journal.Chat.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON QuestionCreated\n  REQUIRE event.inboxId IS NOT EMPTY\n  SEND \"{event.title}\"\n  REDIRECT Chat event.inboxId\nEND\n";
+    private const string QUESTION_SCRIPT = "USE Journal.Questions.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON QuestionCreated\n  REQUIRE event.inboxId IS NOT EMPTY\n  SEND \"{event.title}\"\n  REDIRECT Chat event.inboxId\nEND\n";
 
     private const string AUTHOR_LINE = 'Task {event.number} is yours: {event.title}.';
 

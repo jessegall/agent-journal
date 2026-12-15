@@ -92,7 +92,7 @@ return [
     'refused.empty_repository' => 'This repository has no commits yet, so it cannot be copied separately. Make a first commit, or use the project folder.',
     'refused.checkout_not_prepared' => 'Git could not prepare this folder. Try again in a moment.',
     'refused.folder_connected' => 'This folder is already connected to the project.',
-    'refused.folder_linked' => 'This folder is linked on your machine, so agents reach it only through a program in a terminal there.',
+    'refused.folder_linked' => 'This folder is linked on your machine, so agents reach it only through a driver in a terminal there.',
     'refused.access_given' => 'This folder is already shared with the server. Unlink it to remove access.',
     'refused.not_reconnectable' => 'This folder is fine. Only a missing or changed folder can be reconnected.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
@@ -318,7 +318,7 @@ return [
     'reader.on_machine' => 'On :machine',
     'reader.run_on_server' => 'Run this on the server',
     'reader.agents' => 'Agents',
-    'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a program in your terminal there.',
+    'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a driver in your terminal there.',
     'reader.server_needs_files' => 'Agents on the server cannot reach this folder. Connect a repository or upload the files.',
 
     // ----------[ Backup Disk ]----------

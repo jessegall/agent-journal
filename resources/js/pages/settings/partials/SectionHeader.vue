@@ -11,11 +11,12 @@ import type { ChildScreenTabData, SettingGroupData } from "@/generated/types/cor
 defineProps<{
     section: SettingGroupData;
     tabs: ChildScreenTabData[];
+    hasSearch: boolean;
 }>();
 </script>
 
 <template>
-    <header class="flex flex-none items-center gap-2.5 px-5.5 pt-4.5 pb-3">
+    <header class="flex flex-none items-center gap-2.5 px-5.5 pt-4.5 pb-3" :class="{ 'border-b border-line': !hasSearch }">
         <div class="min-w-0">
             <h2 class="truncate text-[15px] font-semibold text-text">{{ section.title }}</h2>
             <p class="truncate text-[12px] text-text-2" data-settings-section-line>{{ section.line }}</p>

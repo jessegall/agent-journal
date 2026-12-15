@@ -64,6 +64,33 @@ final class FinishAccountLoginTest extends EngineTestCase
         $this->assertSame(self::EMAIL, Account::query()->findOrFail($login->id)->label);
     }
 
+    public function test_a_sign_in_of_an_email_already_connected_renews_that_account_and_says_so(): void
+    {
+        $root = storage_path('framework/testing/accounts-'.uniqid());
+
+        config(['journal.accounts.root' => $root]);
+
+        $first = $this->startedLogin(new CodexAccountProvider());
+        $second = $this->startedLogin(new CodexAccountProvider());
+
+        mkdir("{$root}/{$first->id}", 0777, true);
+        mkdir("{$root}/{$second->id}", 0777, true);
+
+        file_put_contents("{$root}/{$first->id}/auth.json", 'old');
+        file_put_contents("{$root}/{$second->id}/auth.json", 'new');
+
+        $this->dispatch(new FinishAccountLoginCommand($first->id, true, '', new Some(self::EMAIL)));
+        $this->dispatch(new FinishAccountLoginCommand($second->id, true, '', new Some(self::EMAIL)));
+
+        $second->refresh();
+
+        $this->assertSame(AccountLoginStatus::Failed, $second->status);
+        $this->assertSame(__('core.engine.drivers.accounts.finish_login.already_connected'), $second->failure->get());
+        $this->assertNull(Account::query()->find($second->id));
+        $this->assertSame('new', file_get_contents("{$root}/{$first->id}/auth.json"));
+        $this->assertDirectoryDoesNotExist("{$root}/{$second->id}");
+    }
+
     /**
      * A login of the provider, started with its job held back.
      */

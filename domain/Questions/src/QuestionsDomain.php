@@ -8,10 +8,14 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -24,12 +28,13 @@ use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Questions\Mcp\Tools\DeleteQuestionTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Scripting\QuestionCreatedTrigger;
 use Override;
 
 /**
  * The Questions domain: a choice only the user can make, asked with its context and answered once.
  */
-final readonly class QuestionsDomain implements Domain, RecordCardProvider, ScreenProvider
+final readonly class QuestionsDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
     public function label(): string
@@ -40,7 +45,15 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider, Scre
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration();
+        return new DependencyDeclaration(
+            required: [
+                AgentsDomain::class,
+                InboxesDomain::class,
+            ],
+            optional: [
+                ChatDomain::class,
+            ],
+        );
     }
 
     #[Override]
@@ -135,6 +148,14 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider, Scre
     {
         return [
             QuestionCard::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptTriggers(): array
+    {
+        return [
+            QuestionCreatedTrigger::class,
         ];
     }
 }

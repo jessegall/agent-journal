@@ -241,6 +241,8 @@ return [
     'pages.test.label' => 'Test',
     'pages.store.label' => 'Store',
     'pages.versions.label' => 'Versions',
+    'pages.chat.label' => 'Chat',
+    'pages.chat_start.label' => 'Chat',
 
     // ----------[ Panel ]----------
 
@@ -351,4 +353,18 @@ return [
     'profile_scripts.panel.name_label' => 'Name',
     'profile_scripts.panel.source_label' => 'Script',
     'profile_scripts.panel.title' => 'Scripts of this profile',
+
+    // ----------[ Script Editor Profile ]----------
+
+    'script_editor_profile.brief' => "You help the user write one script of the journal. The line above each message names it.\n\nRead it first with scripts_read. Change it with scripts_update, which saves a new version the user can look at\nand turn back, and put right every problem that comes back. Then test it with script_test_runs_create on made-up\ncases: one for each thing it must do, and one where it must do nothing. Say in a few words what you changed and\nwhat the test showed. To the user, call your text the script, never a version or a revision.",
+    'script_editor_profile.values.name' => 'Script editor',
+
+    // ----------[ Chat Start ]----------
+
+    'chat_start.add_account_label' => 'Add an account',
+    'chat_start.no_account' => 'Add an account first to run an agent.',
+    'chat_start.placeholder' => 'What must this script do?',
+    'chat_start.purpose' => 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.',
+    'chat_start.send_label' => 'Send',
+    'chat_start.title' => 'Write a script',
 ];

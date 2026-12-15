@@ -48,20 +48,20 @@ final readonly class SettingsMenuReader
         $project = $this->projects->findOrFail($chat->project_id);
         $selection = $this->chatAgents->selectionOf($agent)->withCanType($canType);
 
-        return $this->menuOf($project, $agent, $selection, $switchKey);
+        return $this->menuOf($project, $agent, $selection, $switchKey, $run->isTurnOpen());
     }
 
     /**
      * The settings screen of the project and agent for the selection.
      */
-    private function menuOf(Project $project, Agent $agent, StartSelection $selection, string $switchKey): SettingsMenu
+    private function menuOf(Project $project, Agent $agent, StartSelection $selection, string $switchKey, bool $isWorking): SettingsMenu
     {
         $items = $this->settingsItemsOf($project, $selection);
         $program = $this->providers->of($selection->program)->label();
         $line = "{$project->name} · {$agent->name}";
         $chosen = $this->start->valuesOf($project, $this->start->resolved($project, $selection));
 
-        return new SettingsMenu($line, $program, $items, $chosen, $switchKey);
+        return new SettingsMenu($line, $program, $items, $chosen, $switchKey, $isWorking);
     }
 
     /**

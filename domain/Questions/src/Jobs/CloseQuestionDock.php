@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Questions\Jobs;
+
+use App\Engine\Bus\Contracts\Job;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\RecordReference;
+use Domain\Chat\ChatApi;
+use Domain\Chat\ChatDomain;
+use Domain\Questions\Models\Question;
+
+/**
+ * Closes the cards of a question in every chat.
+ */
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class CloseQuestionDock implements Job
+{
+    public function __construct(public string $questionId) {}
+
+    /**
+     * Closes every card of the question.
+     */
+    public function handle(ChatApi $chat): void
+    {
+        $chat->closeDock(RecordReference::to(Question::class, $this->questionId));
+    }
+}

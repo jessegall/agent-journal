@@ -61,6 +61,18 @@ final readonly class LoginFileWriter
     }
 
     /**
+     * Gives the account the login of a new sign-in and removes the new sign-in's folder.
+     */
+    public function renew(string $accountId, string $loginId, AccountProvider $provider): void
+    {
+        $login = $this->files->get($this->loginPathOf($loginId, $provider));
+
+        $this->write($accountId, $provider, $login);
+
+        $this->files->deleteDirectory("{$this->root}/{$loginId}");
+    }
+
+    /**
      * Erases the account's login; its sessions stay, so agents moved to another account can take them along.
      */
     public function erase(string $accountId, AccountProvider $provider): void

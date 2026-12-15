@@ -25,6 +25,11 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
 };
+export type QuestionCreatedPayload = {
+readonly number: number,
+readonly title: string,
+readonly inboxId: string,
+};
 export type QuestionListItemData = {
 readonly key: string,
 readonly label: string,
@@ -56,6 +61,7 @@ readonly sections: ReaderSectionData[],
 readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
 };
 export type QuestionResource = {
 readonly id: string,

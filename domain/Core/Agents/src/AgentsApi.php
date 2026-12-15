@@ -147,7 +147,11 @@ final readonly class AgentsApi implements DomainApi
      */
     public function holdNotice(AgentNotice $notice): void
     {
-        $data = HoldAgentNoticeData::from(['source' => $notice->source(), 'text' => $notice->text()]);
+        $data = HoldAgentNoticeData::from([
+            'source' => $notice->source(),
+            'text' => $notice->text(),
+            'inboxId' => $notice->messageInboxId()->getOrElse(null),
+        ]);
 
         $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
     }

@@ -23,6 +23,7 @@ export type StartMenuTabFrame = {
 readonly line: string,
 readonly tabItems: ListPageItemData[],
 };
+export type StartNotice = 'not-registered' | 'changed' | 'refused';
 export type StartSelection = {
 readonly program: string,
 readonly account: string,

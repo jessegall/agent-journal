@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ChatConversation from "../../components/conversation/ChatConversation.vue";
+import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import type { ChatShowPage } from "@generated/types/chat";

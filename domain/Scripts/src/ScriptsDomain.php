@@ -15,6 +15,7 @@ use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
@@ -41,6 +42,8 @@ use Domain\Scripts\Comparisons\PrefixComparison;
 use Domain\Scripts\Comparisons\SuffixComparison;
 use Domain\Scripts\Http\Pages\AgentStorePage;
 use Domain\Scripts\Http\Pages\ProfileScriptsPage;
+use Domain\Scripts\Http\Pages\ScriptChatPage;
+use Domain\Scripts\Http\Pages\ScriptChatStartPage;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
@@ -96,6 +99,7 @@ final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, Scre
             ],
             optional: [
                 ProfilesDomain::class,
+                ChatDomain::class,
             ],
         );
     }
@@ -198,6 +202,8 @@ final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, Scre
             ScriptFlowPage::class,
             ScriptTestPage::class,
             ScriptStorePage::class,
+            ScriptChatStartPage::class,
+            ScriptChatPage::class,
             ScriptVersionsPage::class,
             AgentStorePage::class,
             ProfileScriptsPage::class,

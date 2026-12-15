@@ -48,7 +48,7 @@ final class AccountReaderData extends RecordReaderData
             ->withContextMenu(AccountMenu::markOf($account->id), AccountMenu::ofAccount($account));
 
         if ($agents->isEmpty()) {
-            return $reader;
+            return $reader->withEmptyText(__('agents.account.no_agents'));
         }
 
         return $reader

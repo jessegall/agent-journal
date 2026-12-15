@@ -176,6 +176,11 @@ abstract readonly class AccountProvider implements Castable
     abstract public function loginChallengeIn(string $output): Option;
 
     /**
+     * Whether the login's output says the program refused the code the user pasted back.
+     */
+    abstract public function refusesCodeIn(string $output): bool;
+
+    /**
      * The name of the provider's login file in an account's folder.
      */
     abstract public function loginFile(): string;
@@ -193,7 +198,16 @@ abstract readonly class AccountProvider implements Castable
     abstract public function skillFolders(): array;
 
     /**
-     * The name of whoever the login file belongs to, such as their email; none when the file does not say.
+     * The file of the login folder that says whom the login belongs to; the login file itself unless the provider says
+     * otherwise.
+     */
+    public function accountNameFile(): string
+    {
+        return $this->loginFile();
+    }
+
+    /**
+     * The name of whoever the account name file belongs to, such as their email; none when the file does not say.
      *
      * @param  string  $login
      * @return Option<string>

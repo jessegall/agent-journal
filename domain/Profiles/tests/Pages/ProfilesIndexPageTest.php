@@ -7,6 +7,7 @@ namespace Domain\Profiles\Tests\Pages;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\CreationOptionData;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\ProfilesApi;
@@ -60,11 +61,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
 
         foreach ($providers as $provider) {
             foreach ($provider->modelKeys() as $model) {
-                $models[] = [
-                    'value' => $model,
-                    'label' => $model,
-                    'parentValue' => $provider->key(),
-                ];
+                $models[] = CreationOptionData::under($provider->key(), $model)->toArray();
             }
         }
 

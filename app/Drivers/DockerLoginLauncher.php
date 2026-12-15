@@ -95,6 +95,17 @@ final readonly class DockerLoginLauncher implements LoginLauncher
      * {@inheritDoc}
      */
     #[Override]
+    public function accountNameSourceOf(string $loginId, AccountProvider $provider): Option
+    {
+        $path = $this->configFolderOf($loginId).'/'.$provider->accountNameFile();
+
+        return Option::fromValue($path)->filter($this->files->exists(...))->map($this->files->get(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function finish(string $loginId, AccountProvider $provider, string $containerId): Option
     {
         $loginPath = $this->configFolderOf($loginId).'/'.$provider->loginFile();

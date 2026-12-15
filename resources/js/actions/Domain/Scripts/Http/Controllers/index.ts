@@ -5,6 +5,8 @@ import FormatScriptController from './FormatScriptController'
 import ClearAgentStoreController from './ClearAgentStoreController'
 import ClearUserStoreController from './ClearUserStoreController'
 import UpdateScriptController from './UpdateScriptController'
+import OpenScriptChatController from './OpenScriptChatController'
+import StartScriptChatController from './StartScriptChatController'
 import RepeatScriptTestRunController from './RepeatScriptTestRunController'
 
 const Controllers = {
@@ -15,6 +17,8 @@ const Controllers = {
     ClearAgentStoreController: Object.assign(ClearAgentStoreController, ClearAgentStoreController),
     ClearUserStoreController: Object.assign(ClearUserStoreController, ClearUserStoreController),
     UpdateScriptController: Object.assign(UpdateScriptController, UpdateScriptController),
+    OpenScriptChatController: Object.assign(OpenScriptChatController, OpenScriptChatController),
+    StartScriptChatController: Object.assign(StartScriptChatController, StartScriptChatController),
     RepeatScriptTestRunController: Object.assign(RepeatScriptTestRunController, RepeatScriptTestRunController),
 }
 

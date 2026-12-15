@@ -14,17 +14,11 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
-use Domain\Chat\Broadcasts\ChatAgentActivityShown;
-use Domain\Chat\Data\ChatAgentActivityData;
-use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
-use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
-use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
-use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -32,13 +26,11 @@ use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
-use Inertia\ScrollProp;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
@@ -83,29 +75,6 @@ abstract class ChatPageLayout extends PageObject implements Screen
 
     #[Hidden, FromContainer(DriverRunStore::class)]
     public DriverRunStore $runs;
-
-    /**
-     * The messages and marks of the conversation, a page at a time.
-     *
-     * @phpstan-var ScrollProp<ChatEntryListData>|ChatEntryListData
-     */
-    #[DataResolver(ChatEntriesDataResolver::class)]
-    public ScrollProp|ChatEntryListData $entries;
-
-    /**
-     * The newest of them, read again as something happens in the chat.
-     */
-    #[DataResolver(NewestChatEntriesDataResolver::class, invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS)]
-    public LiveProp|ChatEntryListData|null $newestEntries;
-
-    /**
-     * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.
-     *
-     * @var list<ChatAgentActivityData>
-     */
-    #[DataCollectionOf(ChatAgentActivityData::class)]
-    #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
-    public LiveProp|array $agentActivity;
 
     /**
      * What the page shows around the conversation: its tabs, the composer's texts and the panels, reloaded when a

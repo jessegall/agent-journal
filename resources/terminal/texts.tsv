@@ -18,11 +18,11 @@ agents.profile_password	Agents work in a Docker of their own. This system only l
 agents.profile_refused	Nothing was installed: the Docker that agents work in does not start without that rule.
 agents.profile_rights	This system needs a rule for the Docker that agents work in, which takes administrator rights: run the install line in a terminal, or as root.
 connection.in_git	journal: Git keeps the journal connection of this folder:
-connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the program again to replace the login.
+connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.
 connection.old_logins	journal: earlier chats left logins inside this project:
 connection.out_of_git	Take it out of Git with git rm -r --cached .journal, link the folder again, then run journal.
 connection.remove_question	Remove the folders of those chats now? [y/N]
-connection.removed	journal: removed. Sign in to the program again to replace the login those folders held.
+connection.removed	journal: removed. Sign in to the driver again to replace the login those folders held.
 dev.database_created	The test database :database was created.
 dev.database_exists	The test database :database already exists.
 docker.access_refused	Docker is installed, but it does not let :user in yet: run sudo usermod -aG docker :user, log out and in again, then run the install line once more.
@@ -115,18 +115,18 @@ launcher.address_unfollowed	the journal named an address this command does not f
 launcher.continuation_refused	The journal did not let this terminal go on with that conversation.
 launcher.copy_failed	journal: a separate copy of this folder could not be made. Nothing was started.
 launcher.gone	this is no longer there
-launcher.no_program	journal: there is no program called :program. Run journal to choose one.
+launcher.no_program	journal: there is no driver called :program. Run journal to choose one.
 launcher.no_run	journal: no conversation runs in this folder; start one with journal.
 launcher.not_https	journal: :address is not an HTTPS address, so the folder key is not sent there.
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
-launcher.program_unknown	journal: this version of the journal command cannot start that program; link the folder again to update it.
+launcher.program_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
 launcher.refusal	:message Press Enter to go back.
 launcher.screen_missing	this version asks for a screen the journal does not have; update the journal
 launcher.screen_unknown	the journal sends a screen this version cannot draw; update the journal command by linking the folder again
 launcher.screen_unsent	the journal did not send its screen
 launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
-launcher.unconfigured	journal: the chat configuration could not be written. No program was started.
+launcher.unconfigured	journal: the chat configuration could not be written. No driver was started.
 launcher.unlinked	this folder is no longer linked to the journal; link it again from its project page
 launcher.unreached	journal: the journal at :address could not be reached; nothing was started.
 launcher.unregistered	journal: the journal did not register this chat; nothing was started.
@@ -160,11 +160,11 @@ stub.server_name	journal: --server needs a linked server name.
 stub.several_journals	journal: this folder is linked to more than one journal; pass --server followed by its name.
 switch.confirm	Press :key once more to confirm your terminal sends it.
 switch.current	The switch key is :key. Press the function key to use instead, or o to turn switching off.
-switch.enter	Enter and Ctrl-J belong to the program, so they cannot switch.
+switch.enter	Enter and Ctrl-J belong to the driver, so they cannot switch.
 switch.kept	That was another key, so the switch key stays :key.
-switch.off	Switching is off: no key is taken from the program. Open the settings with journal settings.
-switch.set	:key now opens the settings over a running program.
-switch.typed	Typed text belongs to the program; choose a function key from F1 to F12.
+switch.off	Switching is off: no key is taken from the driver. Open the settings with journal settings.
+switch.set	:key now opens the settings over a running driver.
+switch.typed	Typed text belongs to the driver; choose a function key from F1 to F12.
 switch.unclear	Your terminal sends that key in a way the switch cannot tell apart; choose a function key from F1 to F12.
 tools.arrival_not_told	The journal could not be told the files arrived.
 tools.choice_not_taken	The journal did not take the choice. Look again and get.

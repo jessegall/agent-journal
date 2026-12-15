@@ -68,7 +68,11 @@ final class TerminalChatState extends ActorState
     {
         $words = trim((string) $call->closingWords());
 
-        if ($words === '' || $words === $this->lastWrittenWords) {
+        $isEmpty = $words === '';
+        $isRepeated = $words === $this->lastWrittenWords;
+        $isNothingNew = $isEmpty || $isRepeated;
+
+        if ($isNothingNew) {
             return;
         }
 
@@ -82,16 +86,22 @@ final class TerminalChatState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Whether the prompt is empty, a journal notice, the program's feedback or the line the journal typed to wake the
+     * Whether the prompt is empty, a journal notice, the program's feedback or the line the journal typed to prompt the
      * program, so the user did not write it.
      */
     private function isNotTyped(string $prompt): bool
     {
-        if ($prompt === '' || str_contains($prompt, self::REMINDER_MARK)) {
+        $isEmpty = $prompt === '';
+        $isReminder = str_contains($prompt, self::REMINDER_MARK);
+        $isNotice = $isEmpty || $isReminder;
+
+        if ($isNotice) {
             return true;
         }
 
-        if (str_contains($prompt, __('agents.states.root.wake'))) {
+        $typedLine = __('agents.states.root.wake');
+
+        if (str_contains($prompt, $typedLine)) {
             return true;
         }
 

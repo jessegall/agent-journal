@@ -1,0 +1,359 @@
+<script setup lang="ts">
+import { InfiniteScroll, router, useForm } from "@inertiajs/vue3";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { useFollowBottom } from "@shared/useFollowBottom";
+import { useChatEntries } from "../composables/useChatEntries";
+import { useReadReceipts } from "../composables/useReadReceipts";
+import ChatAgentBar from "../components/display/ChatAgentBar.vue";
+import ChatDock from "../components/dock/ChatDock.vue";
+import ChatComposer from "../components/form/ChatComposer.vue";
+import ChatRefusedMessage from "../components/form/ChatRefusedMessage.vue";
+import ChatMarkDialog from "../components/dialog/ChatMarkDialog.vue";
+import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
+import FieldNote from "@components/form/FieldNote.vue";
+import ChatTurn from "../components/conversation/ChatTurn.vue";
+import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
+import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
+
+/**
+ * The conversation of one chat: its messages and marks in order, following the newest, with the box to write in it and
+ * the agent's line under that. It fills the page or the panel that holds it, and knows nothing of either. A message
+ * that was not sent comes back into the box only while the box is as it was left; otherwise it waits beside it.
+ */
+
+// ----------[ Types ]----------
+
+type SentMessage = {
+    body: string;
+    files: File[];
+    replyTo: ChatReplyData | null;
+};
+
+type Turn = {
+    entry: ChatEntryData;
+    marks: ChatEntryData[];
+    continuesRun: boolean;
+    showsReplyTo: boolean;
+};
+
+// ----------[ Setup ]----------
+
+const props = defineProps<
+    Required<Pick<ChatShowPage, "conversation" | "entries">> &
+        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity" | "dock">>
+>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const SCROLL_BUFFER = 600;
+const REPLY_TEXT_LENGTH = 140;
+
+// ----------[ State ]----------
+
+const replyingTo = ref<ChatReplyData | null>(null);
+const openMark = ref<ChatEntryData | null>(null);
+const pendingText = ref<string | null>(null);
+const refused = ref<SentMessage | null>(null);
+const messageLog = useTemplateRef<HTMLElement>("messageLog");
+const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
+
+const form = useForm({
+    body: "",
+    repliesToMessageId: null as string | null,
+    files: [] as File[],
+});
+
+// ----------[ Composables ]----------
+
+const { entries: shownEntries, generation } = useChatEntries(props);
+const { show: showAsRead } = useReadReceipts(() => props.conversation.key);
+
+// ----------[ Computed ]----------
+
+const turns = computed(() => {
+    const folded: Turn[] = [];
+    let previous: ChatEntryData | undefined;
+    let previousMessage: ChatEntryData | undefined;
+
+    for (const entry of shownEntries.value) {
+        const last = folded.at(-1);
+
+        if (last !== undefined && isSameTypeMark(last.entry, entry)) {
+            last.marks.push(entry);
+        } else {
+            folded.push({
+                entry,
+                marks: [entry],
+                continuesRun: isSameAuthorMessage(previous, entry),
+                showsReplyTo: !isReplyTo(previousMessage, entry),
+            });
+        }
+
+        previous = entry;
+        if (entry.type === "message") previousMessage = entry;
+    }
+
+    return folded;
+});
+
+const shownMessageIds = computed(() =>
+    shownEntries.value.filter((entry) => entry.type === "message").map((entry) => entry.id),
+);
+
+const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
+
+// ----------[ Watchers ]----------
+
+watch(() => props.conversation.key, openChat);
+watch(generation, openAtFirstUnread);
+
+watch(
+    () => props.conversation.key,
+    () => composer.value?.focus(),
+);
+
+watch(shownMessageIds, markRead);
+
+// ----------[ Lifecycle ]----------
+
+useFollowBottom(messageLog, () => newestEntryId.value);
+onMounted(openChat);
+
+// ----------[ Methods ]----------
+
+function openPanelOf(key: string): void {
+    const panel = props.conversation.panels.find((candidate) => candidate.key === key);
+
+    if (panel !== undefined) router.visit(panel.href, { preserveScroll: true, preserveState: true });
+}
+
+function writeMessage(): void {
+    const sent: SentMessage = { body: form.body, files: form.files, replyTo: replyingTo.value };
+    let isSettled = false;
+    form.repliesToMessageId = sent.replyTo?.id ?? null;
+    pendingText.value = sent.body;
+    form.submit(writeChatMessage(props.conversation.key), {
+        preserveScroll: true,
+        onSuccess: () => {
+            isSettled = true;
+        },
+        onError: () => {
+            isSettled = true;
+            keepRefused(sent);
+        },
+        onFinish: () => {
+            pendingText.value = null;
+
+            if (!isSettled) refused.value = sent;
+        },
+    });
+    form.body = "";
+    form.files = [];
+    replyingTo.value = null;
+}
+
+function keepRefused(sent: SentMessage): void {
+    if (isUnchangedSince(sent)) {
+        form.body = sent.body;
+        form.files = sent.files;
+        replyingTo.value = sent.replyTo;
+
+        return;
+    }
+
+    refused.value = sent;
+}
+
+function isUnchangedSince(sent: SentMessage): boolean {
+    const isSameBody = form.body === "" || form.body === sent.body;
+
+    return isSameBody && form.files.length === 0 && replyingTo.value === null;
+}
+
+function putBackRefused(): void {
+    const message = refused.value;
+
+    if (message === null) return;
+
+    form.body = form.body === "" ? message.body : `${form.body}\n\n${message.body}`;
+    form.files = [...form.files, ...message.files];
+    replyingTo.value = replyingTo.value ?? message.replyTo;
+    refused.value = null;
+    void nextTick(() => composer.value?.focus());
+}
+
+function stopTurn(): void {
+    const bar = props.agentBar;
+
+    if (!bar?.stop) return;
+
+    const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
+    router
+        .optimistic(() => ({ agentBar: stopping }))
+        .post(bar.stop.url, {}, { preserveScroll: true, preserveState: true });
+}
+
+function react(entry: ChatEntryData, reaction: string): void {
+    const address = reactToMessage({ inbox: props.conversation.key, message: entry.id });
+    const options = { preserveScroll: true, preserveState: true, preserveUrl: true, only: ["entries"] };
+    router.post(address.url, { reaction }, options);
+}
+
+function readAgain(entry: ChatEntryData): void {
+    router.reload({
+        only: ["entries"],
+        data: { entries: `around:${entry.position}` },
+        preserveUrl: true,
+        preserveErrors: true,
+    });
+}
+
+function replyTo(entry: ChatEntryData): void {
+    replyingTo.value = { id: entry.id, authorName: entry.author.name, text: entry.text.slice(0, REPLY_TEXT_LENGTH) };
+    void nextTick(() => composer.value?.focus());
+}
+
+function quote(entry: ChatEntryData): void {
+    const quoted = entry.text
+        .split("\n")
+        .map((line) => `> ${line}`)
+        .join("\n");
+    form.body = form.body === "" ? `${quoted}\n\n` : `${form.body}\n\n${quoted}\n\n`;
+    void nextTick(() => composer.value?.focus());
+}
+
+function isSameTypeMark(previous: ChatEntryData, entry: ChatEntryData): boolean {
+    return (
+        previous.type === "mark" &&
+        entry.type === "mark" &&
+        previous.text === entry.text &&
+        previous.icon === entry.icon
+    );
+}
+
+function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
+    return (
+        previous !== undefined &&
+        previous.type === "message" &&
+        entry.type === "message" &&
+        previous.actorId === entry.actorId
+    );
+}
+
+function isReplyTo(previousMessage: ChatEntryData | undefined, entry: ChatEntryData): boolean {
+    return entry.replyTo !== null && previousMessage?.id === entry.replyTo.id;
+}
+
+function isContinuedAt(index: number): boolean {
+    return turns.value[index + 1]?.continuesRun === true;
+}
+
+function markRead(): void {
+    showAsRead(shownMessageIds.value);
+}
+
+async function openAtFirstUnread(): Promise<void> {
+    await nextTick();
+    const firstUnreadKey = props.conversation.firstUnreadKey;
+    const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
+
+    if (firstUnread !== null) {
+        messageLog.value?.scrollTo({ top: firstUnread.offsetTop, behavior: "instant" });
+
+        return;
+    }
+
+    messageLog.value?.scrollTo({ top: messageLog.value.scrollHeight, behavior: "instant" });
+}
+
+async function openChat(): Promise<void> {
+    await openAtFirstUnread();
+    markRead();
+}
+</script>
+
+<template>
+    <div class="@container flex h-full min-h-0 flex-1 flex-col gap-2 px-[clamp(12px,4%,24px)]" data-chat-conversation>
+        <div
+            ref="messageLog"
+            class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
+            role="log"
+            aria-live="off"
+            :aria-label="conversation.title"
+        >
+            <InfiniteScroll
+                :key="`${conversation.key}:${generation}`"
+                data="entries"
+                preserve-url
+                :buffer="SCROLL_BUFFER"
+                class="flex flex-col pt-[22px] pb-[18px]"
+                :class="{ 'min-h-full': shownEntries.length === 0 }"
+                data-chat-entries
+            >
+                <template v-if="shownEntries.length === 0">
+                    <div class="m-auto flex flex-col items-center gap-1 text-center">
+                        <p class="text-empty text-text-2">{{ conversation.emptyText }}</p>
+                    </div>
+                </template>
+                <template v-for="(turn, index) in turns" :key="turn.entry.id">
+                    <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
+                        <ChatTurn
+                            v-model:open-mark="openMark"
+                            :turn="turn"
+                            :conversation="conversation"
+                            @read-again="readAgain"
+                            @reply-to="replyTo"
+                            @quote="quote"
+                            @react="react"
+                        />
+                    </div>
+                </template>
+                <template v-if="pendingText">
+                    <ChatPendingMessage :text="pendingText" />
+                </template>
+            </InfiniteScroll>
+        </div>
+        <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
+            <template v-if="dock">
+                <ChatDock :dock="dock" @emptied="composer?.focus()" />
+            </template>
+            <template v-if="form.errors.body">
+                <FieldNote tone="error" data-chat-send-refused>{{ form.errors.body }}</FieldNote>
+            </template>
+            <template v-if="refused">
+                <ChatRefusedMessage :text="refused.body" @put-back="putBackRefused" @discard="refused = null" />
+            </template>
+            <ChatComposer
+                ref="composer"
+                v-model="form.body"
+                v-model:files="form.files"
+                :placeholder="conversation.composerPlaceholder"
+                :send-label="conversation.sendLabel"
+                :is-sending="form.processing"
+                :reply-to="replyingTo"
+                :stop="agentBar?.stop ?? null"
+                @send="writeMessage"
+                @cancel-reply="replyingTo = null"
+                @stop="stopTurn"
+            />
+            <template v-if="agentBar">
+                <ChatAgentBar
+                    :bar="agentBar"
+                    :activity="agentActivity"
+                    :panels="conversation.panels"
+                    @panel="openPanelOf"
+                />
+            </template>
+        </div>
+    </div>
+    <template v-if="openMark">
+        <ChatMarkDialog
+            :mark="openMark"
+            :when-label="conversation.markWhenLabel"
+            :segments-label="conversation.markSegmentsLabel"
+            @close="openMark = null"
+        />
+    </template>
+</template>
