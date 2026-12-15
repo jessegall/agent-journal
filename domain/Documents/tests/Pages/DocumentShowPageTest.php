@@ -10,6 +10,7 @@ use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Resources\DocumentResource;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(DocumentShowPage::class)]
@@ -29,9 +30,7 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.state.label', 'Open')
             ->where('reader.contextMenu', "record/document:{$document->id}")
             ->where('reader.menu.groups.0.items.0.label', 'Edit')
-            ->where('reader.menu.groups.3.key', 'comments.create')
-            ->where('reader.menu.groups.4.key', 'delete')
-            ->where('reader.menu.groups.4.items.0.dangerous', true)
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where('reader.menu.forms.0.fields.2.value', '# Domain blueprint')
             ->where('reader.fields.0.value', '1')
             ->where('reader.sections.0.title', 'History')

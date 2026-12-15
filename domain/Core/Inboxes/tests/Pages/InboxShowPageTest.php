@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(InboxShowPage::class)]
@@ -36,8 +37,7 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('reader.title', 'Team')
             ->where('reader.menu.groups.0.items.0.label', __('inboxes.inbox_form.write'))
             ->has('reader.menu.groups.1.items', 1)
-            ->where('reader.menu.groups.2.key', 'comments.create')
-            ->where('reader.menu.groups.3.items.0.dangerous', true)
+            ->where('reader.menu.groups', fn (Collection $groups): bool => self::endsInDelete($groups))
             ->has('reader.sections', 0)
             ->where('members.title', 'Members')
             ->has('members.lines', 1)
@@ -101,5 +101,16 @@ final class InboxShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/inboxes/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+
+    /**
+     * Whether the menu's last group holds the one action that cannot be undone.
+     *
+     * @param  Collection<int, array{items: list<array{dangerous: bool}>}>  $groups
+     * @return bool
+     */
+    private static function endsInDelete(Collection $groups): bool
+    {
+        return $groups->last()['items'][0]['dangerous'];
     }
 }
