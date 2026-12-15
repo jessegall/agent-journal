@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Database\Schema\Blueprint;
@@ -31,7 +32,7 @@ abstract class TestDomainTestCase extends EngineTestCase
     {
         parent::setUp();
 
-        $domains = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class), new NullLogger());
+        $domains = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class), $this->app->make(SwitchedOffDomainReader::class), new NullLogger());
 
         $this->app->instance(DomainRegistry::class, $domains);
         $this->app->instance(HandlerRegistry::class, new HandlerRegistry($domains));

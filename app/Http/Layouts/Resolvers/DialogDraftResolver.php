@@ -7,6 +7,7 @@ namespace App\Http\Layouts\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\DomainRegistry;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\DraftingOffData;
 use App\Http\Pages\Contracts\DialogDraftProvider;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use App\Http\Pages\Contracts\PageResolver;
@@ -56,6 +57,24 @@ final readonly class DialogDraftResolver implements PageResolver
     public function address(): string|null
     {
         return $this->reader()->map(static fn (DialogDraftReader $reader): string => $reader->address())->getOrElse(null);
+    }
+
+    /**
+     * Why no agent can draft now; null while agents can, or when no domain drafts.
+     */
+    public function offReason(): DraftingOffData|null
+    {
+        return $this->reader()->flatMap(self::offReasonOf(...))->getOrElse(null);
+    }
+
+    /**
+     * Why the reader's agents cannot draft now.
+     *
+     * @return Option<DraftingOffData>
+     */
+    private static function offReasonOf(DialogDraftReader $reader): Option
+    {
+        return $reader->offReason();
     }
 
     /**

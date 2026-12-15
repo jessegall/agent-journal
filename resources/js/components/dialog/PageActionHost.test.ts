@@ -74,6 +74,7 @@ function editForm(title: string): CreationFormData {
         cancel: "Cancel",
         url: "/documents/1",
         draftUrl: null,
+        draftingOff: null,
     };
 }
 

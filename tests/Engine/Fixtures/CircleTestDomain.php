@@ -16,6 +16,15 @@ use Override;
 abstract readonly class CircleTestDomain implements Domain
 {
     /**
+     * The class name of the fixture.
+     */
+    #[Override]
+    public function label(): string
+    {
+        return class_basename(static::class);
+    }
+
+    /**
      * No handlers.
      */
     #[Override]

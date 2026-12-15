@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Settings;
@@ -25,16 +27,41 @@ use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * The page object of one section of the settings: a link to every section beside it, and the open section's settings
- * with their labels, values and defaults, with the panels any domain adds to the settings as child screens beside them.
+ * The page object of one section of the settings: a link to every section beside it, the journal's own sections and
+ * every domain, and the open section's settings with their labels, values and defaults, with the panels any domain adds
+ * to the settings as child screens beside them.
  */
 abstract class SettingsPageLayout extends PageObject
 {
+    /**
+     * The sections of the journal's own settings, in the order they show, by the name of their page's route.
+     *
+     * @var array<string, SettingGroup>
+     */
+    private const array JOURNAL_SECTIONS = [
+        'settings' => SettingGroup::Agents,
+        'settings.instructions' => SettingGroup::Instructions,
+        'settings.updates' => SettingGroup::Updates,
+    ];
+
+    /**
+     * The sections that show what the journal is doing, in the order they show, by the name of their page's route.
+     *
+     * @var array<string, SettingGroup>
+     */
+    private const array DIAGNOSTIC_SECTIONS = [
+        'settings.request-log' => SettingGroup::RequestLog,
+        'settings.services' => SettingGroup::Services,
+    ];
+
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
     #[Hidden, FromContainer(Settings::class)]
     public Settings $settings;
+
+    #[Hidden, FromContainer(DomainRegistry::class)]
+    public DomainRegistry $domains;
 
     #[Computed]
     public string $title {
@@ -46,7 +73,7 @@ abstract class SettingsPageLayout extends PageObject
      */
     #[Computed]
     public ClosureLazy|SettingGroupData $section {
-        get => Lazy::closure($this->sectionData(...));
+        get => Lazy::closure($this->openSection(...));
     }
 
     /**
@@ -148,11 +175,6 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * The section of the settings the page shows.
-     */
-    abstract public static function section(): SettingGroup;
-
-    /**
      * The settings page under the app's pages.
      */
     #[Override]
@@ -160,6 +182,16 @@ abstract class SettingsPageLayout extends PageObject
     {
         return 'settings/Index';
     }
+
+    /**
+     * The open section: its key, its title, its line and its settings.
+     */
+    abstract protected function openSection(): SettingGroupData;
+
+    /**
+     * The address of the open section, whose link the sidebar marks.
+     */
+    abstract protected function openHref(): string;
 
     /**
      * The component the open section shows above its settings; none by default.
@@ -182,32 +214,18 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * The open section with its settings.
-     */
-    private function sectionData(): SettingGroupData
-    {
-        $section = static::section();
-
-        return SettingGroupData::from([
-            'key' => $section->value,
-            'title' => $section->label(),
-            'line' => $section->line(),
-            'settings' => $this->sectionSettings(),
-        ]);
-    }
-
-    /**
-     * The groups of links: the journal's own sections with the setups, then the sections of the domains.
+     * The groups of links: the journal's own sections with the setups, then every domain by its name, then the sections
+     * that show what the journal is doing.
      *
      * @return list<SectionLinkGroupData>
      */
     private function sectionGroupsOf(): array
     {
-        $journalLinks = array_map($this->sectionLinkOf(...), self::journalSections());
+        $journalLinks = $this->sectionLinksOf(self::JOURNAL_SECTIONS);
         $setupsLabel = __('core.pages.settings.setups_label');
         $setupsHref = route('settings.setups');
-        $domainLinks = array_map($this->sectionLinkOf(...), self::domainSections());
-        $diagnosticLinks = array_map($this->sectionLinkOf(...), self::diagnosticSections());
+        $domainLinks = collect($this->domains->listed())->map($this->domainLinkOf(...))->sortBy('label');
+        $diagnosticLinks = $this->sectionLinksOf(self::DIAGNOSTIC_SECTIONS);
 
         return [
             SectionLinkGroupData::from([
@@ -216,7 +234,7 @@ abstract class SettingsPageLayout extends PageObject
             ]),
             SectionLinkGroupData::from([
                 'label' => __('core.pages.settings.groups.domains'),
-                'links' => $domainLinks,
+                'links' => $domainLinks->values()->all(),
             ]),
             SectionLinkGroupData::from([
                 'label' => __('core.pages.settings.groups.diagnostics'),
@@ -226,14 +244,36 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * The link to one section, marked when it is the open one.
+     * The links to the sections, the open one marked.
+     *
+     * @param  array<string, SettingGroup>  $sections  each section by the name of its page's route
+     * @return list<SectionLinkData>
      */
-    private function sectionLinkOf(SettingGroup $group): SectionLinkData
+    private function sectionLinksOf(array $sections): array
     {
-        $href = self::hrefOf($group);
-        $isCurrent = $group->is(static::section());
+        return array_map($this->sectionLinkOf(...), array_keys($sections), $sections);
+    }
+
+    /**
+     * The link to one of the journal's own sections, by the name of its page's route, marked when it is the open one.
+     */
+    private function sectionLinkOf(string $routeName, SettingGroup $group): SectionLinkData
+    {
+        $href = route($routeName);
+        $isCurrent = $href === $this->openHref();
 
         return SectionLinkData::of($group->label(), $href, $isCurrent);
+    }
+
+    /**
+     * The link to a domain's page, marked when it is the open one.
+     */
+    private function domainLinkOf(Domain $domain): SectionLinkData
+    {
+        $href = route('settings.domains.show', DomainRegistry::keyOf($domain));
+        $isCurrent = $href === $this->openHref();
+
+        return SectionLinkData::of($domain->label(), $href, $isCurrent);
     }
 
     /**
@@ -253,75 +293,10 @@ abstract class SettingsPageLayout extends PageObject
      */
     private function changedLineOf(): string
     {
-        $changed = array_values(array_filter($this->sectionSettings(), self::isChanged(...)));
+        $changed = array_values(array_filter($this->openSection()->settings, self::isChanged(...)));
         $names = implode(', ', array_column($changed, 'label'));
 
         return trans_choice('core.pages.settings.changed_line', count($changed), ['names' => $names]);
-    }
-
-    /**
-     * Every setting of the open section, in the order they are declared.
-     *
-     * @return list<SettingData>
-     */
-    private function sectionSettings(): array
-    {
-        return array_values(array_filter($this->settings->all(), $this->isInSection(...)));
-    }
-
-    /**
-     * Whether the setting shows in the open section.
-     */
-    private function isInSection(SettingData $setting): bool
-    {
-        return $setting->group->is(static::section());
-    }
-
-    /**
-     * The sections that belong to the journal itself, in the order they show.
-     *
-     * @return list<SettingGroup>
-     */
-    private static function journalSections(): array
-    {
-        return [SettingGroup::Agents, SettingGroup::Instructions, SettingGroup::Updates];
-    }
-
-    /**
-     * The sections that belong to a domain, in the order they show.
-     *
-     * @return list<SettingGroup>
-     */
-    private static function domainSections(): array
-    {
-        return [SettingGroup::Memory, SettingGroup::Skills, SettingGroup::Storage];
-    }
-
-    /**
-     * The sections that show what the journal is doing, in the order they show.
-     *
-     * @return list<SettingGroup>
-     */
-    private static function diagnosticSections(): array
-    {
-        return [SettingGroup::RequestLog, SettingGroup::Services];
-    }
-
-    /**
-     * The address of a section's page.
-     */
-    private static function hrefOf(SettingGroup $group): string
-    {
-        return match ($group) {
-            SettingGroup::Agents => route('settings'),
-            SettingGroup::Memory => route('settings.memory'),
-            SettingGroup::Skills => route('settings.skills'),
-            SettingGroup::Instructions => route('settings.instructions'),
-            SettingGroup::Storage => route('settings.storage'),
-            SettingGroup::Updates => route('settings.updates'),
-            SettingGroup::RequestLog => route('settings.request-log'),
-            SettingGroup::Services => route('settings.services'),
-        };
     }
 
     /**

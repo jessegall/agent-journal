@@ -56,6 +56,12 @@ use Override;
 final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('integrations.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

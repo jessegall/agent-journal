@@ -8,7 +8,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RequestLogData;
-use App\Http\Layouts\Settings\SettingsPageLayout;
+use App\Http\Layouts\Settings\SettingGroupPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
@@ -21,7 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/settings/request-log', 'settings.request-log', ['auth'])]
-final class RequestLogSettingsPage extends SettingsPageLayout
+final class RequestLogSettingsPage extends SettingGroupPageLayout
 {
     #[DataResolver(RequestLogDataResolver::class)]
     public ClosureLazy|RequestLogData $requestLog;

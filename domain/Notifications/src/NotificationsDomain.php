@@ -32,6 +32,12 @@ use Override;
 final readonly class NotificationsDomain implements Domain, ScreenProvider, ScriptRecipientProvider, SharedPropsProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('notifications.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();

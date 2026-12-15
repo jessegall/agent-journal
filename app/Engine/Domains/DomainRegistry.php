@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use App\Engine\Domains\Exceptions\DependencyRefused;
+use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use Closure;
@@ -18,8 +19,8 @@ use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 
 /**
- * The domains the journal runs: every core domain under domain/Core, always, then the domains config/journal.php
- * enables by their class.
+ * The domains the journal lists and runs: every core domain under domain/Core, then the domains config/journal.php
+ * enables by their class, without those a user switched off.
  */
 final class DomainRegistry
 {
@@ -29,6 +30,13 @@ final class DomainRegistry
      * @var list<Domain>|null
      */
     private array|null $domains = null;
+
+    /**
+     * Every listed domain whose code is there, on or off, made once.
+     *
+     * @var list<Domain>|null
+     */
+    private array|null $listed = null;
 
     /**
      * Whether each class asked for can be used, by its name.
@@ -42,6 +50,7 @@ final class DomainRegistry
      * @param  Filesystem  $files
      * @param  string  $coreFolder
      * @param  ReflectorFactory  $reflectors
+     * @param  SwitchedOffDomainReader  $switches
      * @param  LoggerInterface  $log  where a listed domain whose code is gone is written down
      */
     public function __construct(
@@ -49,19 +58,91 @@ final class DomainRegistry
         private readonly Filesystem $files,
         private readonly string $coreFolder,
         private readonly ReflectorFactory $reflectors,
+        private readonly SwitchedOffDomainReader $switches,
         private readonly LoggerInterface $log,
     ) {}
 
     /**
-     * Each enabled domain whose required domains are enabled too, made by the container. A domain that requires a
-     * missing domain is left out, and so is every domain that requires that one; a listed domain whose code is gone is
-     * left out with a line in the log; domains that name each other in a circle are refused.
+     * Each enabled domain that is not switched off and whose required domains run too, made by the container. A domain
+     * that requires a missing or switched-off domain is left out, and so is every domain that requires that one.
      *
      * @return list<Domain>
      */
     public function domains(): array
     {
-        return $this->domains ??= $this->enabledDomains();
+        return $this->domains ??= $this->runningDomains();
+    }
+
+    /**
+     * Every listed domain whose code is there, on or off, made by the container: the core domains, then the enabled
+     * ones. A listed domain whose code is gone is left out with a line in the log; domains that name each other in a
+     * circle are refused.
+     *
+     * @return list<Domain>
+     */
+    public function listed(): array
+    {
+        return $this->listed ??= $this->presentDomains();
+    }
+
+    /**
+     * The listed domain the key names, on or off; none for a key no listed domain has.
+     *
+     * @param  string  $key
+     * @return Option<Domain>
+     */
+    public function listedOf(string $key): Option
+    {
+        $domain = array_find($this->listed(), static fn (Domain $listed): bool => self::keyOf($listed) === $key);
+
+        return Option::fromValue($domain);
+    }
+
+    /**
+     * The key of a domain in an address: its class name without Domain, in kebab case, such as box-labels.
+     */
+    public static function keyOf(Domain $domain): string
+    {
+        $name = Str::beforeLast(class_basename($domain), 'Domain');
+
+        return Str::kebab($name);
+    }
+
+    /**
+     * Every listed domain the domain requires, followed through: those it requires, and those they require in turn.
+     *
+     * @return list<Domain>
+     */
+    public function requirementsOf(Domain $domain): array
+    {
+        $classes = $this->requiredClassesOf($domain, []);
+        $required = [];
+
+        foreach ($this->listed() as $listed) {
+            if (in_array($listed::class, $classes, true)) {
+                $required[] = $listed;
+            }
+        }
+
+        return $required;
+    }
+
+    /**
+     * Every listed domain that requires the domain, followed through: those that go off with it.
+     *
+     * @return list<Domain>
+     */
+    public function dependantsOf(Domain $domain): array
+    {
+        $dependants = [];
+
+        foreach ($this->listed() as $listed) {
+            if ($this->requires($listed, $domain)) {
+                $dependants[] = $listed;
+            }
+        }
+
+        return $dependants;
     }
 
     /**
@@ -123,7 +204,7 @@ final class DomainRegistry
     }
 
     /**
-     * The class of every domain the journal runs: the core domains, then the enabled ones.
+     * The class of every domain the journal lists: the core domains, then the enabled ones, on or off.
      *
      * @return list<string>
      */
@@ -150,7 +231,7 @@ final class DomainRegistry
     /**
      * Whether the domain is one of those that run.
      */
-    private function runs(string $domain): bool
+    public function runs(string $domain): bool
     {
         return array_any($this->domains(), static fn (Domain $running): bool => $running::class === $domain);
     }
@@ -189,11 +270,35 @@ final class DomainRegistry
     }
 
     /**
-     * The enabled domains whose requirements are met, made by the container.
+     * The listed domains that are not switched off and whose requirements are met.
      *
      * @return list<Domain>
      */
-    private function enabledDomains(): array
+    private function runningDomains(): array
+    {
+        $switchedOff = $this->switches->classes();
+        $domains = [];
+
+        foreach ($this->listed() as $listed) {
+            if (! in_array($listed::class, $switchedOff, true)) {
+                $domains[] = $listed;
+            }
+        }
+
+        do {
+            $before = count($domains);
+            $domains = self::withRequirementsMet($domains);
+        } while (count($domains) < $before);
+
+        return $domains;
+    }
+
+    /**
+     * Every listed domain whose code is there, made by the container, checked for circles.
+     *
+     * @return list<Domain>
+     */
+    private function presentDomains(): array
     {
         $container = Container::getInstance();
         $present = array_values(array_filter($this->classes(), $this->isPresent(...)));
@@ -203,12 +308,52 @@ final class DomainRegistry
 
         self::assertNoCircularRequirement($domains);
 
-        do {
-            $before = count($domains);
-            $domains = self::withRequirementsMet($domains);
-        } while (count($domains) < $before);
-
         return $domains;
+    }
+
+    /**
+     * Whether the domain requires the other one, followed through.
+     */
+    private function requires(Domain $domain, Domain $required): bool
+    {
+        return in_array($required::class, $this->requiredClassesOf($domain, []), true);
+    }
+
+    /**
+     * The class of every domain the domain requires, followed through the listed ones, beside those found already.
+     *
+     * @param  Domain  $domain
+     * @param  list<string>  $found
+     * @return list<string>
+     */
+    private function requiredClassesOf(Domain $domain, array $found): array
+    {
+        foreach ($domain->dependencies()->required as $required) {
+            if (in_array($required, $found, true)) {
+                continue;
+            }
+
+            $found[] = $required;
+
+            foreach ($this->listedWithClass($required) as $listed) {
+                $found = $this->requiredClassesOf($listed, $found);
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The listed domain of the class; none when it is not listed or its code is gone.
+     *
+     * @param  string  $class
+     * @return Option<Domain>
+     */
+    private function listedWithClass(string $class): Option
+    {
+        $domain = array_find($this->listed(), static fn (Domain $listed): bool => $listed::class === $class);
+
+        return Option::fromValue($domain);
     }
 
     /**

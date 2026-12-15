@@ -14,6 +14,8 @@ use Illuminate\Validation\Rule;
  */
 trait ParsesScreenChoice
 {
+    use ParsesTypingSupport;
+
     /**
      * The checks of a choice made on one of the screens.
      *
@@ -120,6 +122,8 @@ trait ParsesScreenChoice
             'effort' => $this->string('values.effort')->value(),
             'wake' => $this->string('values.wake')->value(),
             'tabChoices' => StartSelection::tabChoicesIn($this->array('values')),
+            'canType' => $this->canType(),
+            'skip' => $this->string('values.skip')->value(),
         ]);
     }
 }

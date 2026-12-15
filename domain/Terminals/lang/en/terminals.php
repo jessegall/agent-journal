@@ -3,9 +3,16 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Terminals',
+
     // ----------[ Menus ]----------
 
     'menus.start.effort' => 'Effort',
+    'menus.start.skip' => 'Skip permission questions',
+    'menus.start.skip_off' => 'Off',
+    'menus.start.skip_on' => 'On (recommended)',
     'menus.start.wake' => 'Wake',
     'menus.start.model' => 'Model',
     'menus.start.program' => 'Program',

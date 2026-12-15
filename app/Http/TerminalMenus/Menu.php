@@ -12,10 +12,12 @@ use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Enums\MenuTextLook;
 use App\Http\TerminalMenus\Exceptions\MenuSectionRefused;
 use App\Http\TerminalMenus\Sections\MenuButtonData;
+use App\Http\TerminalMenus\Sections\MenuConfirmData;
 use App\Http\TerminalMenus\Sections\MenuDetailsData;
 use App\Http\TerminalMenus\Sections\MenuFieldData;
 use App\Http\TerminalMenus\Sections\MenuHeaderData;
@@ -134,6 +136,18 @@ final class Menu
     public static function report(string $key, array $items): MenuListData
     {
         return MenuListData::reporting($key, $items);
+    }
+
+    /**
+     * A question before a deletion, framed in Danger, with the choice that keeps everything focused first.
+     */
+    public static function confirm(
+        string $question,
+        string $consequence,
+        TerminalMenuItemData $keep,
+        TerminalMenuItemData $delete,
+    ): MenuConfirmData {
+        return MenuConfirmData::of($question, $consequence, $keep, $delete);
     }
 
     /**

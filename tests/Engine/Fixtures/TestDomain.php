@@ -21,6 +21,12 @@ use Override;
 final readonly class TestDomain implements Domain
 {
     #[Override]
+    public function label(): string
+    {
+        return 'Boxes';
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
@@ -98,7 +104,7 @@ final readonly class TestDomain implements Domain
                 'boxes.label_prefix',
                 'Box label prefix',
                 'Comes before every box label.',
-                SettingGroup::Storage,
+                SettingGroup::Domain,
                 'Box',
                 'text',
             ),

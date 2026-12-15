@@ -30,6 +30,8 @@ readonly model: string,
 readonly effort: string,
 readonly wake: string,
 readonly tabChoices: Record<string, string>,
+readonly canType: boolean,
+readonly skip: string,
 };
 export type StartSettings = {
 readonly journalName: string,

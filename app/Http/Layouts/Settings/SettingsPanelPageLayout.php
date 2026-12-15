@@ -18,7 +18,7 @@ use PhpOption\Some;
  * panel by listing its page, which extends this one, among its child screens.
  */
 #[ParentPage(SettingsPage::class)]
-abstract class SettingsPanelPageLayout extends SettingsPageLayout implements ChildScreen
+abstract class SettingsPanelPageLayout extends SettingGroupPageLayout implements ChildScreen
 {
     /**
      * The component that draws the panel.
@@ -32,6 +32,17 @@ abstract class SettingsPanelPageLayout extends SettingsPageLayout implements Chi
     final public static function section(): SettingGroup
     {
         return SettingsPage::section();
+    }
+
+    /**
+     * The address of the page the panel opens beside, whose link the sidebar marks.
+     */
+    #[Override]
+    final protected function openHref(): string
+    {
+        $routeName = $this->pageRoutes->routeOf(SettingsPage::class)->name;
+
+        return route($routeName);
     }
 
     /**

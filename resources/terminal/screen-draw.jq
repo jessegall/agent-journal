@@ -37,6 +37,8 @@ def track_background:
 
 def background($filled):
     if $filled == "track" then track_background
+    elif $filled == "accent" then (if $colors == "256" then ";48;5;\(roles.accent[$theme])" elif $colors == "16" then ";44" else "" end)
+    elif $filled == "fill" then (if $colors == "256" then ";48;5;\(fill_colour)" elif $colors == "16" then ";100" else "" end)
     elif $filled | not then ""
     elif $colors == "256" then ";48;5;\(fill_colour)"
     elif $colors == "16" and $theme == "light" then ";47"
@@ -78,6 +80,18 @@ def strong($text; $role): {text: ($text | clean), role: $role, bold: true};
 
 def length_of($pieces): [$pieces[].text | length] | add // 0;
 
+# The pieces cut to the cells they may fill, the last one ending in an ellipsis when something was cut.
+def clipped($cells):
+    . as $pieces
+    | reduce $pieces[] as $piece ({pieces: [], room: $cells};
+        .room as $room
+        | if $room <= 0 then .
+          else .pieces += [$piece + {text: ($piece.text | .[:$room])}] | .room -= ($piece.text | length) end)
+    | if .room < 0 and (.pieces | length) > 0 then
+        .pieces[-1].text |= (.[:-1] + (if $colors == "no" then "~" else "…" end))
+      else . end
+    | .pieces;
+
 # A row of the column: its pieces from the left, its pieces at the right edge, and whether the cursor stands on it.
 def spinner_frame:
     if $colors == "no" then ["|", "/", "-", "\\"][$tick % 4]
@@ -103,6 +117,11 @@ def check_row($item):
         (if $item.line then [(if $strong then strong($item.line; $wordRole) else piece($item.line; $wordRole) end)] else [] end);
         false);
 
+# Under 60 columns a detail at the right edge moves to a row of its own under its label.
+def narrowed($rows):
+    if $width >= 60 then $rows
+    else [$rows[] | if (.right | length) > 0 then (. + {right: []}), row(.right; []; false) else . end] end;
+
 def is_check: .mark == "done" or .mark == "running" or .mark == "waiting" or .mark == "failed";
 
 def all_list_rows($section; $focus):
@@ -116,17 +135,54 @@ def all_list_rows($section; $focus):
             (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
             ($focus == $item.key)) end];
 
-# A list longer than the room it has shows the rows around the cursor, and how many stand above and below.
+# A list longer than the room it has shows the items around the cursor, each with the rows a narrow window gives it,
+# and how many items stand above and below.
 def list_rows($section; $focus; $room):
-    all_list_rows($section; $focus) as $rows
-    | if ($rows | length) <= $room then $rows
-      else ([$rows | to_entries[] | select(.value.cursor) | .key][0] // 0) as $at
-        | ($room - 1) as $shown
-        | ([[$at - ($shown / 2 | floor), 0] | max, ($rows | length) - $shown] | min) as $start
-        | $rows[$start:$start + $shown]
+    [all_list_rows($section; $focus)[] | narrowed([.])] as $groups
+    | if ([$groups[] | length] | add // 0) <= $room then [$groups[][]]
+      else ([$groups[] | length] | max) as $tallest
+        | ([($room - 1) / $tallest | floor, 1] | max) as $shown
+        | ([$groups | to_entries[] | select(.value[0].cursor) | .key][0] // 0) as $at
+        | ([[$at - ($shown / 2 | floor), 0] | max, ($groups | length) - $shown] | min) as $start
+        | [$groups[$start:$start + $shown][][]]
           + [row([piece((if $colors == "no" then "^ " else "↑ " end) + "\($start) above   "
-                + (if $colors == "no" then "v " else "↓ " end) + "\(($rows | length) - $start - $shown) below"; "muted")]; []; false)]
+                + (if $colors == "no" then "v " else "↓ " end) + "\(($groups | length) - $start - $shown) below"; "muted")]; []; false)]
       end;
+
+# A question before a deletion: a rounded frame in Danger around the question in bold, what it deletes in Muted, the
+# two choices side by side four cells apart with the focused one filled, and the screen's keys; without colour the
+# frame is drawn in plain characters.
+def framed($inner):
+    (if $colors == "no" then ["+", "+", "+", "+", "-", "|"] else ["╭", "╮", "╰", "╯", "─", "│"] end)
+        as [$topLeft, $topRight, $bottomLeft, $bottomRight, $across, $side]
+    | (column - 2) as $inside
+    | [row([piece($topLeft + ($across * $inside) + $topRight; "danger")]; []; false)]
+      + [$inner[] | row([piece($side + "   "; "danger")] + .left; [piece($side; "danger")]; false)]
+      + [row([piece($bottomLeft + ($across * $inside) + $bottomRight; "danger")]; []; false)];
+
+def choice_mark($focused):
+    piece((if $focused | not then " " elif $colors == "no" then ">" else "›" end); "accent") + {bold: true};
+
+def choice_piece($item; $focused; $danger):
+    {text: (" " + ($item.label | clean) + "  "), role: (if $danger then "danger" else "text" end), bold: $focused,
+        fill: (if $focused then "accent" else "fill" end)};
+
+def confirm_rows($section; $focus; $keys):
+    ($section.items[0]) as $keep
+    | ($section.items[1]) as $delete
+    | ($focus == $keep.key) as $keepFocused
+    | ($focus == $delete.key) as $deleteFocused
+    | framed([
+        gap,
+        ($section.question | clean | wrapped(column - 8) | .[] | row([strong(.; "title")]; []; false)),
+        ($section.consequence | clean | wrapped(column - 8) | .[] | row([piece(.; "muted")]; []; false)),
+        gap,
+        row([choice_mark($keepFocused), piece(" "; "text"), choice_piece($keep; $keepFocused; false), piece("  "; "text"),
+            choice_mark($deleteFocused), piece(" "; "text"), choice_piece($delete; $deleteFocused; true)]; []; false),
+        gap,
+        ($keys // row([]; []; false)),
+        gap
+    ]);
 
 def button_rows($section; $focus):
     [row([strong($section.label; "text")]; []; ($focus == $section.key))];
@@ -278,6 +334,7 @@ def section_rows($section; $focus; $state):
     elif $section.type == "header" then header_rows($section)
     elif $section.type == "list" then list_rows($section; $focus; $state.room)
     elif $section.type == "button" then button_rows($section; $focus)
+    elif $section.type == "confirm" then confirm_rows($section; $focus; $state.keys_inside)
     elif $section.type == "notice" then notice_rows($section)
     elif $section.type == "text" then text_rows($section)
     elif $section.type == "field" and ($section.field.type == "choice" or $section.field.type == "choices") then choice_rows($section; $state)
@@ -287,20 +344,18 @@ def section_rows($section; $focus; $state):
     else [] end;
 
 # The rows of the screen: one empty row between sections, two before the keys, which stand apart and centred.
-# Under 60 columns a detail at the right edge moves to a row of its own under its label.
-def narrowed($rows):
-    if $width >= 60 then $rows
-    else [$rows[] | if (.right | length) > 0 then (. + {right: []}), row(.right; []; false) else . end] end;
 
 def screen_rows($screen; $focus; $state):
     ([$screen.sections[] | select(.type == "field") | .field.label | length] | max // 0) as $labelCells
-    | ($state + {label_cells: $labelCells}) as $fieldState
+    | ([$screen.sections[] | select(.type == "keys") | keys_row(.)] | first) as $keysInside
+    | ($state + {label_cells: $labelCells, keys_inside: $keysInside}) as $fieldState
     | [$screen.sections[] | select(.type != "keys") | {field: (.type == "field"), rows: narrowed(section_rows(.; $focus; $fieldState))}
         | select(.rows | length > 0)] as $groups
     # Fields follow each other without an empty row: the line under a field is the separation.
     | ([$groups[0].rows] + [range(1; $groups | length) as $at
         | (if $groups[$at].field and $groups[$at - 1].field then [] else [gap] end) + $groups[$at].rows] | add // [])
-    + ([$screen.sections[] | select(.type == "keys") | [gap, gap, keys_row(.)]] | add // []);
+    + (if any($screen.sections[]; .type == "confirm") then []
+       else ([$screen.sections[] | select(.type == "keys") | [gap, gap, keys_row(.)]] | add // []) end);
 
 def draw_row($row; $x; $cells; $centred):
     (length_of($row.left)) as $used
@@ -313,7 +368,8 @@ def draw_row($row; $x; $cells; $centred):
         + (if $row.cursor == "pending" then spinner_frame elif $colors == "no" then ">" else "›" end)
       else "" end)
     + esc + "\($x + $indent)G"
-    + ([$row.left[] | paint(.role; .bold; (if .track then "track" elif $row.cursor == "bare" then false else $row.cursor end)) + (.text | .[:$cells])] | add // "")
+    + ((if ($row.right | length) > 0 then $cells - length_of($row.right) - 2 else $cells end) as $room
+        | [$row.left | clipped($room)[] | paint(.role; .bold; (if .fill then .fill elif .track then "track" elif $row.cursor == "bare" then false else $row.cursor end)) + .text] | add // "")
     + (if ($row.right | length) > 0 then
         (length_of($row.right)) as $size
         | esc + "\($x + $cells - $size)G"
@@ -324,7 +380,7 @@ def draw_row($row; $x; $cells; $centred):
 . as $given
 | .screen as $screen
 | ($given + {room: 1000}) as $measure
-| ([$screen.sections[] | select(.type != "list" and .type != "keys") | section_rows(.; ($given.focus // ""); $measure) | length] | add // 0) as $others
+| ([$screen.sections[] | select(.type != "list" and .type != "keys") | narrowed(section_rows(.; ($given.focus // ""); $measure)) | length] | add // 0) as $others
 | ([$screen.sections[] | select(.type == "list")] | length) as $lists
 | ([$screen.sections[] | select(.type != "keys")] | length) as $groups
 | ([$screen.sections[] | select(.type == "keys")] | length * 3) as $keyRows

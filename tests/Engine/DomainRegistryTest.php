@@ -5,16 +5,22 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
+use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use App\Engine\Domains\Exceptions\DependencyRefused;
+use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
+use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
+use App\Engine\DomainSwitches\Jobs\ReloadServer;
+use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsDomain;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Bus;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\BookendsDomain;
 use Tests\Engine\Fixtures\BookendTool;
@@ -176,9 +182,31 @@ final class DomainRegistryTest extends EngineTestCase
         return array_map(static fn (Domain $domain): string => $domain::class, $registry->domains());
     }
 
+    public function test_a_switched_off_domain_is_left_out_with_every_domain_that_requires_it(): void
+    {
+        Bus::fake([ReloadServer::class]);
+
+        $this->app->forgetInstance(CommandBus::class);
+
+        $this->actor();
+
+        $this->app->instance(DomainRegistry::class, $this->registryOf(TestDomain::class, BoxLabelsDomain::class));
+
+        $data = UpdateDomainSwitchData::from(['isOn' => false]);
+
+        $this->dispatch(new UpdateDomainSwitchCommand('test', $data));
+
+        $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
+
+        $this->assertSame([], $this->classesOf($registry));
+        $this->assertSame([TestDomain::class, BoxLabelsDomain::class], array_map(get_class(...), $registry->listed()));
+    }
+
     public function test_every_core_domain_runs_without_being_listed(): void
     {
-        $registry = new DomainRegistry([], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class), new NullLogger());
+        $reflectors = $this->app->make(ReflectorFactory::class);
+        $switches = $this->app->make(SwitchedOffDomainReader::class);
+        $registry = new DomainRegistry([], new Filesystem(), base_path('domain/Core'), $reflectors, $switches, new NullLogger());
 
         $classes = array_map(get_class(...), $registry->domains());
 
@@ -194,7 +222,8 @@ final class DomainRegistryTest extends EngineTestCase
     private function registryOf(string ...$domains): DomainRegistry
     {
         $reflectors = $this->app->make(ReflectorFactory::class);
+        $switches = $this->app->make(SwitchedOffDomainReader::class);
 
-        return new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, new NullLogger());
+        return new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, $switches, new NullLogger());
     }
 }

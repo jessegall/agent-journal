@@ -27,6 +27,8 @@ final class StartSelection extends JournalDto
      * @param  string  $effort
      * @param  string  $wake
      * @param  array<string, string>  $tabChoices
+     * @param  bool  $canType  whether the terminal can type a waiting message into its program
+     * @param  string  $skip  on when the program starts without asking permission for each tool, off when it asks
      */
     public function __construct(
         public readonly string $program,
@@ -35,6 +37,8 @@ final class StartSelection extends JournalDto
         public readonly string $effort,
         public readonly string $wake = '',
         public readonly array $tabChoices = [],
+        public readonly bool $canType = true,
+        public readonly string $skip = '',
     ) {}
 
     /**
@@ -56,6 +60,14 @@ final class StartSelection extends JournalDto
         }
 
         return $tabChoices;
+    }
+
+    /**
+     * The same choices made in a terminal that can or cannot type into its program.
+     */
+    public function withCanType(bool $canType): self
+    {
+        return clone ($this, ['canType' => $canType]);
     }
 
     /**
@@ -84,6 +96,7 @@ final class StartSelection extends JournalDto
             'model' => $this->model,
             'effort' => $this->effort,
             'wake' => $this->wake,
+            'skip' => $this->skip,
         ];
 
         foreach ($this->tabChoices as $tab => $choice) {

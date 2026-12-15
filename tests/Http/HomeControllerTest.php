@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -50,6 +51,6 @@ final class HomeControllerTest extends EngineTestCase
 
         $reflectors = $this->app->make(ReflectorFactory::class);
 
-        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $coreFolder, $reflectors, new NullLogger()));
+        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $coreFolder, $reflectors, $this->app->make(SwitchedOffDomainReader::class), new NullLogger()));
     }
 }

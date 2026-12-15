@@ -8,6 +8,7 @@ import Field from "@components/form/Field.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import DraftingOffNote from "@components/dialog/DraftingOffNote.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
@@ -48,6 +49,7 @@ const values = useForm(Object.fromEntries(props.form.fields.map((field) => [fiel
 // ----------[ Computed ]----------
 
 const isDraftOffered = computed(() => props.isDrafted && props.form.draftUrl !== null);
+const isDraftingOff = computed(() => Boolean(props.form.draftingOff));
 
 // ----------[ Watchers ]----------
 
@@ -134,6 +136,7 @@ function stopDrafting(): void {
                     <form class="mb-3 flex items-end gap-2" data-creation-draft @submit.prevent="requestDraft">
                         <Field
                             v-model="sentence"
+                            :disabled="isDraftingOff"
                             class="flex-1"
                             :label="translate('core.frontend.dialog.creation.describe_it_in_a')"
                             :placeholder="translate('core.frontend.dialog.creation.an_agent_fills_the')"
@@ -142,13 +145,16 @@ function stopDrafting(): void {
                         />
                         <SecondaryButton
                             :pending="isDrafting"
-                            :disabled="sentence.trim() === ''"
+                            :disabled="isDraftingOff || sentence.trim() === ''"
                             data-creation-draft-send
                             @click="requestDraft"
                         >
                             {{ isDrafting ? "Drafting…" : "Draft" }}
                         </SecondaryButton>
                     </form>
+                    <template v-if="form.draftingOff">
+                        <DraftingOffNote :drafting-off="form.draftingOff" />
+                    </template>
                     <template v-if="refusal">
                         <p class="mb-3 text-small text-danger" role="alert" data-creation-draft-refusal>
                             {{ refusal }}

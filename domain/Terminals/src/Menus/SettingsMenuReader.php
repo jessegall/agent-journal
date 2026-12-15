@@ -41,13 +41,14 @@ final readonly class SettingsMenuReader
     ) {}
 
     /**
-     * The settings screen of the run's conversation, naming the key its terminal switches back with.
+     * The settings screen of the run's conversation, naming the key its terminal switches back with and offering typing
+     * only when that terminal can type.
      */
-    public function settingsMenuOf(DriverRun $run, string $switchKey): SettingsMenu
+    public function settingsMenuOf(DriverRun $run, string $switchKey, bool $canType): SettingsMenu
     {
         $agent = $this->agentOfRun($run);
         $project = $this->projectOf($run);
-        $selection = self::selectionOf($agent);
+        $selection = self::selectionOf($agent)->withCanType($canType);
         $items = $this->settingsItemsOf($project, $selection);
         $program = $this->providers->of($selection->program)->label();
         $line = "{$project->name} · {$agent->name}";

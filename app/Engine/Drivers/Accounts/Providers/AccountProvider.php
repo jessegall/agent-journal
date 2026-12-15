@@ -163,6 +163,11 @@ abstract readonly class AccountProvider implements Castable
     abstract public function takesLoginCode(): bool;
 
     /**
+     * The flag that starts the program without asking permission for each tool, as a terminal on a user's machine gives it.
+     */
+    abstract public function skipPermissionsFlag(): string;
+
+    /**
      * What the login asks the user to do, read from what it printed without its colours; none until it printed it.
      *
      * @param  string  $output

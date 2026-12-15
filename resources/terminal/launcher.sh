@@ -50,16 +50,9 @@ main() {
     fi
     given_model=$(option_value --model "$@")
     given_effort=$(option_value --effort "$@")
-    address=$(start_address "$program" "$given_model" "$given_effort" '')
+    address=$(start_address "$program" "$given_model" "$given_effort" '' "$(skip_given "$@")")
     if menu_has_terminal; then
-        # The start screens follow each other on one held screen, given back before the program starts.
-        menu_hold
-        chosen=$(show_start_screen "$origin" "$key" "$address") || {
-            status=$?
-            menu_release
-            exit "$status"
-        }
-        menu_release
+        chosen=$(menu_held show_start_screen "$origin" "$key" "$address") || exit $?
     else
         chosen=$(read_start_values "$origin" "$key" "$address" "$program" "$given_model" "$given_effort") || exit $?
     fi
@@ -75,7 +68,7 @@ main() {
         token=$(make_secret)
         reply=$(register_chat "$origin" "$key" "$token" "$start" "$values") && break
         menu_has_terminal || stop_unregistered
-        chosen=$(show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
+        chosen=$(menu_held show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
     done
     values=$(printf '%s\n' "$values" "$reply" | jq -sc '.[0] + .[1]') || stop_unregistered
     start_program "$origin" "$values" "$token" "$@"
@@ -99,12 +92,18 @@ wait_for_journal() {
     values=$(mktemp) || exit 1
     jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{journal: $journal, project: $project}' > "$values"
-    until journal_answers "$1"; do
-        screen_act "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" && continue
+    if ! menu_held offer_retry "$1" "$values"; then
         rm -f -- "$values"
         exit 1
-    done
+    fi
     rm -f -- "$values"
+}
+
+# The offline screen until the journal answers; ends with 1 when it is left.
+offer_retry() {
+    until journal_answers "$1"; do
+        screen_act "$JOURNAL_BUNDLE/offline/journal-offline.json" "$2" || return 1
+    done
 }
 
 # The start screen the journal sends for this folder, checked before it is drawn and read again while it is open; a row
@@ -285,7 +284,21 @@ tell_refusal() {
 # it shows, such as a chat that could not be registered.
 start_address() {
     printf '%s\n' "$START_SCREEN" | jq -rR --arg program "$1" --arg model "$2" --arg effort "$3" --arg notice "$4" \
-        -f "$JOURNAL_BUNDLE/screen-address.jq"
+        --arg skip "${5:-}" -f "$JOURNAL_BUNDLE/screen-address.jq"
+}
+
+# on when a flag that skips the program's permission questions was typed, in the spelling of either program.
+skip_given() {
+    local argument
+    for argument in "$@"; do
+        case "$argument" in
+            --) return ;;
+            --dangerously-skip-permissions | --dangerously-bypass-approvals-and-sandbox)
+                printf 'on'
+                return
+                ;;
+        esac
+    done
 }
 
 # The start screen again with everything chosen before, saying that the journal did not register the chat.
@@ -490,7 +503,8 @@ start_program() {
     config=$(write_chat_config "$origin" "$(start_value "$values" session)") || stop_unconfigured
     remember_run "$config" "$token" "$(start_value "$values" programLabel)"
     start_value "$values" wakeWay > "$config/wake-way"
-    run_program "$program" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" "$@"
+    run_program "$program" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
+        "$(start_value "$values" skipFlag)" "$@"
 }
 
 write_chat_config() (
@@ -517,12 +531,12 @@ stop_unconfigured() {
 }
 
 run_program() {
-    local program=$1 config=$2 model=$4 effort=$5 remaining argument status first
+    local program=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
     JOURNAL_CONTEXT_USAGE_READER="$JOURNAL_BUNDLE/$program-context-usage.jq"
-    shift 5
+    shift 6
     export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
 
     remaining=$#
@@ -539,6 +553,7 @@ run_program() {
                 remaining=$((remaining - 1))
                 ;;
             --model=*|--effort=*) ;;
+            --dangerously-skip-permissions|--dangerously-bypass-approvals-and-sandbox) ;;
             --continue|-c) ;;
             resume)
                 if [ "$first" = yes ] && [ "$remaining" -gt 0 ] && [ "$1" = --last ]; then
@@ -561,6 +576,8 @@ run_program() {
         esac
     done
 
+    # The start screen's switch decides, and the program gets its own spelling of the flag once.
+    [ -z "$skip_flag" ] || set -- "$skip_flag" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured
     # Ctrl-C belongs to the program; a closed terminal or a stop still ends the chat's run.
     trap ':' INT

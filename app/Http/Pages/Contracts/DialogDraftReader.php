@@ -6,6 +6,7 @@ namespace App\Http\Pages\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\DraftingOffData;
 use PhpOption\Option;
 
 /**
@@ -26,4 +27,11 @@ interface DialogDraftReader
      * The address a form sends the sentence to that it is drafted from.
      */
     public function address(): string;
+
+    /**
+     * Why no agent can draft now, with the link that turns drafting on again; none while agents can draft.
+     *
+     * @return Option<DraftingOffData>
+     */
+    public function offReason(): Option;
 }

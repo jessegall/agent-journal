@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Bus\CommandBus;
+use App\Engine\Domains\DomainRegistry;
+use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
+use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
+use App\Engine\DomainSwitches\Jobs\ReloadServer;
+use App\Engine\Settings\SettingDeclaration;
+use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Pages\Settings\DomainSettingsPage;
+use Domain\Memory\MemoryDomain;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Bus;
+use Inertia\Testing\AssertableInertia;
+
+#[PageTest(DomainSettingsPage::class)]
+final class DomainSettingsPageTest extends EngineTestCase
+{
+    public function test_a_domain_that_is_on_shows_its_switch_and_its_settings(): void
+    {
+        $this->actor();
+
+        $values = ['domain' => 'memory'];
+        $href = ReaderActionAddress::withoutRecord(UpdateDomainSwitchCommand::class, $values);
+        $notice = __('core.pages.settings.domain_switch.switched_off', ['label' => __('memory.domain.label')]);
+
+        $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/Index')
+            ->where('section.key', 'memory')
+            ->where('section.title', __('memory.domain.label'))
+            ->where('section.line', __('core.pages.settings.domain.line'))
+            ->where('section.settings', self::holdsMemorySettings(...))
+            ->where('sectionComponent.path', 'pages/settings/partials/DomainSwitch')
+            ->where('domainSwitch.isCore', false)
+            ->where('domainSwitch.isOn', true)
+            ->where('domainSwitch.line', trans_choice('core.pages.settings.domain_switch.off_line', 0, ['names' => '']))
+            ->where('domainSwitch.href', $href)
+            ->where('domainSwitch.notice', $notice)
+            ->where('sectionGroups.1.links', self::marksMemory(...))
+            ->etc());
+    }
+
+    public function test_the_domains_group_lists_every_domain_by_its_name(): void
+    {
+        $this->actor();
+
+        $count = count($this->app->make(DomainRegistry::class)->listed());
+
+        $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sectionGroups.1.label', __('core.pages.settings.groups.domains'))
+            ->has('sectionGroups.1.links', $count)
+            ->where('sectionGroups.1.links', self::isSortedByLabel(...))
+            ->etc());
+    }
+
+    public function test_switching_off_a_domain_names_the_domains_that_go_off_with_it(): void
+    {
+        $this->actor();
+
+        $names = implode(', ', [
+            __('autofill.domain.label'),
+            __('chat.domain.label'),
+            __('profiles.domain.label'),
+        ]);
+
+        $line = trans_choice('core.pages.settings.domain_switch.off_line', 3, ['names' => $names]);
+        $title = __('core.pages.settings.domain_switch.confirm_title', ['label' => __('notifications.domain.label')]);
+
+        $this->get(route('settings.domains.show', 'notifications'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('domainSwitch.isOn', true)
+            ->where('domainSwitch.line', $line)
+            ->where('domainSwitch.confirmTitle', $title)
+            ->etc());
+    }
+
+    public function test_a_core_domain_has_no_switch_and_is_always_on(): void
+    {
+        $this->actor();
+
+        $this->get(route('settings.domains.show', 'agents'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('section.title', __('agents.domain.label'))
+            ->where('section.line', __('core.pages.settings.domain.core_line'))
+            ->where('domainSwitch.isCore', true)
+            ->where('domainSwitch.line', __('core.pages.settings.domain_switch.always_on'))
+            ->etc());
+    }
+
+    public function test_a_switched_off_domain_still_opens_and_names_the_domains_that_come_on_with_it(): void
+    {
+        $this->actor();
+
+        $this->switchOff('notifications');
+
+        $names = implode(', ', [
+            __('chat.domain.label'),
+            __('notifications.domain.label'),
+            __('profiles.domain.label'),
+        ]);
+
+        $line = trans_choice('core.pages.settings.domain_switch.on_line', 3, ['names' => $names]);
+        $notice = __('core.pages.settings.domain_switch.switched_on', ['label' => __('autofill.domain.label')]);
+
+        $this->get(route('settings.domains.show', 'autofill'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('section.title', __('autofill.domain.label'))
+            ->where('domainSwitch.isOn', false)
+            ->where('domainSwitch.line', $line)
+            ->where('domainSwitch.notice', $notice)
+            ->etc());
+    }
+
+    public function test_a_switched_off_domain_shows_no_settings(): void
+    {
+        $this->actor();
+
+        $this->switchOff('memory');
+
+        $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('domainSwitch.isOn', false)
+            ->where('section.settings', [])
+            ->etc());
+    }
+
+    public function test_an_unknown_domain_is_not_found(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get('/settings/domains/nothing-here')->assertNotFound();
+    }
+
+    /**
+     * Switches the domain off, and has the journal read its domains again as a new worker would.
+     */
+    private function switchOff(string $domain): void
+    {
+        Bus::fake([ReloadServer::class]);
+
+        $this->app->forgetInstance(CommandBus::class);
+
+        $data = UpdateDomainSwitchData::from(['isOn' => false]);
+
+        $this->dispatch(new UpdateDomainSwitchCommand($domain, $data));
+
+        $this->app->forgetInstance(DomainRegistry::class);
+    }
+
+    /**
+     * Whether the section holds the Memory domain's settings, in the order it declares them.
+     *
+     * @param  Collection<int, array<string, mixed>>  $settings
+     * @return bool
+     */
+    private static function holdsMemorySettings(Collection $settings): bool
+    {
+        $keys = array_map(self::keyOf(...), new MemoryDomain()->settings());
+
+        return $settings->pluck('key')->all() === $keys;
+    }
+
+    /**
+     * The key of a declared setting.
+     */
+    private static function keyOf(SettingDeclaration $declaration): string
+    {
+        return $declaration->key;
+    }
+
+    /**
+     * Whether the Memory domain's link is the one marked open.
+     *
+     * @param  Collection<int, array<string, mixed>>  $links
+     * @return bool
+     */
+    private static function marksMemory(Collection $links): bool
+    {
+        $current = $links->where('isCurrent', true)->pluck('href')->values()->all();
+
+        return $current === [route('settings.domains.show', 'memory')];
+    }
+
+    /**
+     * Whether the links stand in the order of their labels.
+     *
+     * @param  Collection<int, array<string, mixed>>  $links
+     * @return bool
+     */
+    private static function isSortedByLabel(Collection $links): bool
+    {
+        $labels = $links->pluck('label')->all();
+        $sorted = $labels;
+
+        sort($sorted);
+
+        return $labels === $sorted;
+    }
+}

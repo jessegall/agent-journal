@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\TerminalMenus\Offline;
+
+use App\Http\TerminalMenus\Attributes\Pregenerated;
+use Override;
+
+/**
+ * Asks on this machine before the journal's files replace the folder's.
+ */
+#[Pregenerated('resources/terminal/transfer/confirm-get.json')]
+final class ConfirmGetMenu extends TransferConfirmMenu
+{
+    #[Override]
+    public static function key(): string
+    {
+        return 'confirm-get';
+    }
+
+    #[Override]
+    protected function textPrefix(): string
+    {
+        return 'core.terminal_menus.offline.confirm_get_menu';
+    }
+}

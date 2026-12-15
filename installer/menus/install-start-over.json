@@ -3,26 +3,21 @@
     "title": "Start over here?",
     "sections": [
         {
-            "type": "header",
-            "title": "Start over here?",
-            "line": "Installing Agent Journal",
-            "isDone": false
-        },
-        {
             "type": "text",
             "lines": [
-                "{state.existing_folder}",
-                "This deletes the unfinished install in this folder, with its settings and data."
+                "{state.existing_folder}"
             ],
             "look": "plain"
         },
         {
-            "type": "list",
-            "key": "choices",
+            "type": "confirm",
+            "key": "confirm",
+            "question": "Start over here?",
+            "consequence": "This deletes the unfinished install in this folder, with its settings and data.",
             "items": [
                 {
                     "onSelect": {
-                        "type": "go_back",
+                        "type": "cancel",
                         "values": []
                     },
                     "key": "keep",
@@ -50,9 +45,7 @@
                     "contextMenu": null,
                     "actions": []
                 }
-            ],
-            "pageSize": 0,
-            "isChoosable": true
+            ]
         },
         {
             "type": "keys",
@@ -69,13 +62,24 @@
                     }
                 },
                 {
+                    "key": "Tab",
+                    "input": [
+                        "tab"
+                    ],
+                    "label": "next",
+                    "onSelect": {
+                        "type": "next",
+                        "values": []
+                    }
+                },
+                {
                     "key": "Esc",
                     "input": [
                         "escape"
                     ],
-                    "label": "back",
+                    "label": "keep it",
                     "onSelect": {
-                        "type": "go_back",
+                        "type": "cancel",
                         "values": []
                     }
                 }

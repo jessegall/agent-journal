@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Chat',
+
     // ----------[ Actions ]----------
 
     'actions.label' => 'New chat',
@@ -136,7 +140,6 @@ return [
     'frontend.form.refused_message.not_sent' => 'Not sent',
     'frontend.form.refused_message.put_back' => 'Put back',
     'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
-    'frontend.reader.file_reader.loading' => 'Loading preview',
 
     // ----------[ Has Conversation ]----------
 

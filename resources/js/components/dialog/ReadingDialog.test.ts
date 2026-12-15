@@ -93,7 +93,9 @@ describe("ReadingDialog", () => {
         lastRead().onError({ form: "Git could not read the folder." });
         await nextTick();
 
-        expect(document.body.querySelector("[data-reading-failure]")?.textContent).toContain("Git could not read the folder.");
+        expect(document.body.querySelector("[data-reading-failure]")?.textContent).toContain(
+            "Git could not read the folder.",
+        );
         view.unmount();
     });
 

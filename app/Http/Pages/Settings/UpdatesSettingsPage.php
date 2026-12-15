@@ -8,7 +8,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\VersionData;
-use App\Http\Layouts\Settings\SettingsPageLayout;
+use App\Http\Layouts\Settings\SettingGroupPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
@@ -22,7 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/settings/updates', 'settings.updates', ['auth'])]
-final class UpdatesSettingsPage extends SettingsPageLayout
+final class UpdatesSettingsPage extends SettingGroupPageLayout
 {
     /**
      * @var ClosureLazy|VersionData

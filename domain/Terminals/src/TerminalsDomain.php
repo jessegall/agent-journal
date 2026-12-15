@@ -47,6 +47,12 @@ use Override;
 final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, MenuExtensionProvider, PregeneratedFileProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('terminals.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

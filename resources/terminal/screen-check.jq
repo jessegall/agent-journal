@@ -7,7 +7,7 @@ def refuse($reason): error("the screen " + $reason);
 def clean: walk(if type == "string" then gsub("[\u0000-\u001f\u007f-\u009f]"; "") else . end);
 
 # The keys a user can choose by: the keyed sections and the rows of every list.
-def chosen_keys: [.sections[] | (.key // empty), (if .type == "list" then .items[].key else empty end)];
+def chosen_keys: [.sections[] | (.key // empty), (if .type == "list" or .type == "confirm" then .items[].key else empty end)];
 
 if (.sections | type) != "array" then refuse("has no sections")
 elif (.sections | length) > 64 then refuse("has more than 64 sections")

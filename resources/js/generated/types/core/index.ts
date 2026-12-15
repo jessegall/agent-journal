@@ -266,6 +266,9 @@ export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
 };
+export type CreateDomainSwitch = {
+readonly domain: string,
+};
 export type CreateDriverRun = {
 readonly subject: string,
 readonly tokenHash: string,
@@ -331,6 +334,7 @@ readonly submit: string,
 readonly cancel: string,
 readonly url: string,
 readonly draftUrl: string | null,
+readonly draftingOff: DraftingOffData | null,
 };
 export type CreationOptionData = {
 readonly value: string,
@@ -382,10 +386,47 @@ readonly totalBytes: number,
 readonly freeBytes: number,
 };
 export type DockerImage = object;
+export type DomainSettingsPage = {
+domainSwitch?: DomainSwitchData,
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+emptyText: string,
+panel?: PagePanelData,
+};
+export type DomainSwitchData = {
+readonly label: string,
+readonly isCore: boolean,
+readonly isOn: boolean,
+readonly line: string,
+readonly confirmTitle: string,
+readonly confirmLabel: string,
+readonly cancelLabel: string,
+readonly notice: string,
+readonly href: string,
+};
+export type DomainSwitchResource = {
+readonly id: string,
+readonly domain: string,
+readonly isOn: boolean,
+};
 export type DoneSetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type DraftingOffData = {
+readonly text: string,
+readonly link: PageLinkData,
 };
 export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverMarkData = {
@@ -800,22 +841,6 @@ export type MarkdownBlock = {
 readonly html: string | null,
 readonly code: string | null,
 };
-export type MemorySettingsPage = {
-title: string,
-section?: SettingGroupData,
-sectionGroups: SectionLinkGroupData[],
-sectionComponent: PageComponentData | null,
-saveLabel: string,
-resetLabel: string,
-changedLine: string,
-changedLabel: string,
-defaultLabel: string,
-cancelLabel: string,
-searchLabel: string,
-noMatchText: string,
-emptyText: string,
-panel?: PagePanelData,
-};
 export type MenuActionData = {
 type: string,
 };
@@ -824,6 +849,13 @@ type: string,
 onSelect: Record<string, any>,
 readonly key: string,
 readonly label: string,
+};
+export type MenuConfirmData = {
+type: string,
+readonly key: string,
+readonly question: string,
+readonly consequence: string,
+readonly items: TerminalMenuItemData[],
 };
 export type MenuData = {
 readonly key: string,
@@ -1420,12 +1452,28 @@ readonly defaultText: string,
 readonly unit: string | null,
 readonly isChanged: boolean,
 };
-export type SettingGroup = 'agents' | 'memory' | 'skills' | 'instructions' | 'storage' | 'updates' | 'request-log' | 'services';
+export type SettingGroup = 'agents' | 'instructions' | 'updates' | 'request-log' | 'services' | 'domain';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
 readonly line: string,
 readonly settings: SettingData[],
+};
+export type SettingGroupPageLayout = {
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+emptyText: string,
+panel?: PagePanelData,
 };
 export type SettingType = 'text' | 'number' | 'switch';
 export type SettingValueResource = {
@@ -1594,48 +1642,21 @@ export type SimpleCommandNode = {
 readonly segment: CommandSegment,
 readonly substitutions: CommandListNode[],
 };
-export type SkillsSettingsPage = {
-title: string,
-section?: SettingGroupData,
-sectionGroups: SectionLinkGroupData[],
-sectionComponent: PageComponentData | null,
-saveLabel: string,
-resetLabel: string,
-changedLine: string,
-changedLabel: string,
-defaultLabel: string,
-cancelLabel: string,
-searchLabel: string,
-noMatchText: string,
-emptyText: string,
-panel?: PagePanelData,
-};
 export type StartAccountLoginData = {
 readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
-export type StorageSettingsPage = {
-title: string,
-section?: SettingGroupData,
-sectionGroups: SectionLinkGroupData[],
-sectionComponent: PageComponentData | null,
-saveLabel: string,
-resetLabel: string,
-changedLine: string,
-changedLabel: string,
-defaultLabel: string,
-cancelLabel: string,
-searchLabel: string,
-noMatchText: string,
-emptyText: string,
-panel?: PagePanelData,
-};
 export type StoredChoiceMenuActionData = {
 readonly name: string,
 readonly choice: string,
 type: string,
 };
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
+export type SwitchedDomain = {
+readonly label: string,
+readonly isCore: boolean,
+readonly required: string[],
+};
 export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else' | 'new_name' | 'assigned_value' | 'list' | 'alias' | 'choice';
 export type TerminalMenuItemData = {
 onSelect: Record<string, any>,
@@ -1690,6 +1711,9 @@ readonly wakeWay?: WakeWay,
 export type UpdateAgentPublicationData = {
 readonly requestNumber: number,
 readonly deliveryFailure: string,
+};
+export type UpdateDomainSwitchData = {
+readonly isOn: boolean,
 };
 export type UpdateResult = 'updated' | 'failed' | 'running';
 export type UpdateStatus = {

@@ -12,6 +12,7 @@ vi.mock("@inertiajs/vue3", async () => {
     const { reactive } = await import("vue");
 
     return {
+        Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
         router: { post: (url: string, data: Record<string, unknown>) => draftPosts.push({ url, data }) },
         useForm: (data: Record<string, string>) => {
             const form: Record<string, unknown> = {
@@ -71,6 +72,7 @@ const form: CreationFormData = {
     cancel: "Cancel",
     url: "/notes",
     draftUrl: "/drafts",
+    draftingOff: null,
 };
 
 afterEach(() => {
@@ -178,6 +180,24 @@ describe("CreationDialog", () => {
 
         expect(document.body.querySelector("[data-creation-draft]")).toBeNull();
         expect(document.body.querySelector("[data-creation-form]")).not.toBeNull();
+    });
+
+    it("shows drafting as off with its reason and link while no agent can draft", () => {
+        const draftingOff = {
+            text: "No account connected.",
+            link: { label: "Connect an account", href: "/accounts", isCurrent: false },
+        };
+
+        mount(CreationDialog, {
+            attachTo: document.body,
+            props: { form: { ...form, draftingOff }, isDrafted: true, draft: null },
+        });
+
+        const notice = document.body.querySelector("[data-creation-drafting-off]");
+
+        expect(notice?.textContent).toContain(draftingOff.text);
+        expect(notice?.querySelector("a")?.getAttribute("href")).toBe("/accounts");
+        expect(document.body.querySelector<HTMLInputElement>("[data-creation-sentence] input")?.disabled).toBe(true);
     });
 
     it("offers the options of what the parent field has chosen, and gives way when they change", async () => {

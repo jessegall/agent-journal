@@ -3,33 +3,85 @@
     "title": "Send your files?",
     "sections": [
         {
-            "type": "header",
-            "title": "Send your files?",
-            "line": ""
-        },
-        {
             "type": "text",
             "lines": [
-                "{state.folder}",
-                "They replace the files your journal has."
-            ]
+                "{state.folder}"
+            ],
+            "look": "plain"
         },
         {
-            "type": "button",
-            "key": "yes",
-            "label": "{state.question}",
-            "confirm": null
+            "type": "confirm",
+            "key": "confirm",
+            "question": "Send your files?",
+            "consequence": "They replace the files your journal has.",
+            "items": [
+                {
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    },
+                    "key": "keep",
+                    "label": "Keep the journal's",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    },
+                    "key": "move",
+                    "label": "Send my files",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ]
         },
         {
             "type": "keys",
             "keys": [
                 {
                     "key": "Enter",
-                    "label": "yes"
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "choose",
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Tab",
+                    "input": [
+                        "tab"
+                    ],
+                    "label": "next",
+                    "onSelect": {
+                        "type": "next",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
-                    "label": "no"
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "keep it",
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    }
                 }
             ]
         }

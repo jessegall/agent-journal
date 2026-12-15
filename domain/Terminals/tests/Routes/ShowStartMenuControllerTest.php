@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
@@ -43,6 +44,28 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertStringStartsWith('/terminal/menus/v1/project-files?program=', $actions['project-files']['values']['address']);
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_permission_questions_are_skipped_by_default_with_the_programs_flag(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $response = $this->withToken($key)->getJson('/terminal/menus/v1/start?program=codex')->assertOk();
+        $skip = collect($response->json('sections.1.items'))->firstWhere('key', 'skip');
+
+        $this->assertSame(__('terminals.menus.start.skip_on'), $skip['line']);
+        $this->assertSame('on', $response->json('values.skip'));
+        $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag(), $response->json('values.skipFlag'));
+    }
+
+    public function test_switched_off_the_program_gets_no_flag(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $response = $this->withToken($key)->getJson('/terminal/menus/v1/start?skip=off')->assertOk();
+
+        $this->assertSame('off', $response->json('values.skip'));
+        $this->assertSame('', $response->json('values.skipFlag'));
     }
 
     public function test_a_program_that_is_gone_is_explained_also_when_the_screen_is_read_again(): void

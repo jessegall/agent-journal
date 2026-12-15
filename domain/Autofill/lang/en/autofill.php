@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Autofill',
+
     // ----------[ Commands ]----------
 
     'commands.create_draft.drafter' => 'Drafter',
@@ -24,4 +28,9 @@ return [
     'mcp.tools.update_draft.description' => 'Fills the form you were asked to fill in this chat.',
     'mcp.tools.update_draft.draft.description' => 'The id of the form, as the request names it.',
     'mcp.tools.update_draft.values.description' => 'The text of each field, by the name of the field. Leave out a field you know nothing for.',
+
+    // ----------[ Drafting Off ]----------
+
+    'drafting_off.link_label' => 'Connect an account',
+    'drafting_off.text' => 'No account connected. Connect an account first.',
 ];

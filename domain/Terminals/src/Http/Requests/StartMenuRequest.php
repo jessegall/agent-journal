@@ -6,6 +6,7 @@ namespace Domain\Terminals\Http\Requests;
 
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Terminals\Dto\StartSelection;
+use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
 
 /**
  * The start screen asked for again with what it showed: the program, the account, the model and the effort, each left
@@ -14,6 +15,7 @@ use Domain\Terminals\Dto\StartSelection;
 final class StartMenuRequest extends TerminalRequest
 {
     use ParsesOptionalInput;
+    use ParsesTypingSupport;
 
     /**
      * The notice a terminal asks for after the journal did not register its chat.
@@ -32,6 +34,8 @@ final class StartMenuRequest extends TerminalRequest
             'effort' => $this->optionalString('effort')->getOrElse(''),
             'wake' => $this->optionalString('wake')->getOrElse(''),
             'tabChoices' => StartSelection::tabChoicesIn($this->all()),
+            'canType' => $this->canType(),
+            'skip' => $this->optionalString('skip')->getOrElse(''),
         ]);
     }
 

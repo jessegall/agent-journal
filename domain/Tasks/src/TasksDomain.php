@@ -40,6 +40,12 @@ use Override;
 final readonly class TasksDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('tasks.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

@@ -89,9 +89,18 @@ final readonly class Settings
      */
     public function all(): array
     {
-        $settings = array_map($this->dataOf(...), $this->declarations->all());
+        return $this->of(array_values($this->declarations->all()));
+    }
 
-        return array_values($settings);
+    /**
+     * Each of the declared settings with its value, in the order given.
+     *
+     * @param  list<SettingDeclaration>  $declarations
+     * @return list<SettingData>
+     */
+    public function of(array $declarations): array
+    {
+        return array_map($this->dataOf(...), $declarations);
     }
 
     /**

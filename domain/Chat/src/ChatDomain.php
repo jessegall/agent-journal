@@ -105,6 +105,12 @@ use Override;
 final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, ScriptTriggerProvider, SharedPropsProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('chat.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

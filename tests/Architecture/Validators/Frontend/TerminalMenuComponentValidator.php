@@ -28,6 +28,7 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
         'text',
         'list',
         'button',
+        'confirm',
         'notice',
         'field',
         'tabs',

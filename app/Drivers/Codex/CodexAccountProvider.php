@@ -249,6 +249,15 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function skipPermissionsFlag(): string
+    {
+        return '--dangerously-bypass-approvals-and-sandbox';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function loginChallengeIn(string $output): Option
     {
         $plain = EscapeRemover::plainTextOf($output);

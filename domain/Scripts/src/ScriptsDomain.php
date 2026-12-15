@@ -82,6 +82,12 @@ use Override;
 final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, ScreenProvider, ScriptComparisonProvider, ScriptKeywordProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('scripts.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

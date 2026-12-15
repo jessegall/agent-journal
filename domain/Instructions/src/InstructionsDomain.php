@@ -36,6 +36,12 @@ use Override;
 final readonly class InstructionsDomain implements Domain, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('instructions.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

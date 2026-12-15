@@ -59,6 +59,12 @@ use Override;
 final readonly class InboxesDomain implements CoreDomain, ScreenProvider, ScriptCommandProvider, ScriptTriggerProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('inboxes.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

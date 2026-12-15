@@ -20,6 +20,12 @@ use Override;
 final readonly class BookmarksDomain implements Domain, RecordCardProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return 'Bookmarks';
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(required: [AgentsDomain::class], optional: [ChatDomain::class]);

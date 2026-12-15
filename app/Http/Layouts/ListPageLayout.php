@@ -606,9 +606,10 @@ abstract class ListPageLayout extends PageObject
     private function draftedForms(): array
     {
         $address = $this->dialogDrafts->address();
+        $draftingOff = $this->dialogDrafts->offReason();
 
         return array_map(
-            static fn (CreationFormData $form): CreationFormData => $form->draftedAt($address),
+            static fn (CreationFormData $form): CreationFormData => $form->draftedAt($address, $draftingOff),
             $this->creationForms(),
         );
     }

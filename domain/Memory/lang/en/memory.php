@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Memory',
+
     // ----------[ Card ]----------
 
     'card.from_memory.faded' => 'Faded',

@@ -18,6 +18,12 @@ use Override;
 final readonly class PinsDomain implements Domain, MenuExtensionProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return 'Pins';
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(required: []);

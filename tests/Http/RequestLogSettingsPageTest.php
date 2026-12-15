@@ -18,7 +18,7 @@ final class RequestLogSettingsPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('settings'));
-        $this->get(route('settings.memory'));
+        $this->get(route('settings.instructions'));
 
         $this->get(route('settings.request-log'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
@@ -26,7 +26,7 @@ final class RequestLogSettingsPageTest extends EngineTestCase
             ->where('section.settings', [])
             ->where('sectionComponent.path', 'pages/settings/partials/RequestLog')
             ->has('requestLog.entries', 2)
-            ->where('requestLog.entries.0.path', '/settings/memory')
+            ->where('requestLog.entries.0.path', '/settings/instructions')
             ->where('requestLog.entries.0.method', 'GET')
             ->where('requestLog.entries.0.status', 200)
             ->where('requestLog.entries.1.path', '/settings')

@@ -83,6 +83,7 @@ final class EngineServiceProvider extends ServiceProvider
         'Publishing/migrations',
         'Setups/migrations',
         'RequestLog/migrations',
+        'DomainSwitches/migrations',
         'Records/migrations',
         'Sessions/migrations',
         'Drivers/Accounts/migrations',
@@ -133,11 +134,16 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Loads the migrations, routes and pages, wires the listeners and maps the record types.
+     * Loads the texts of every listed domain, the migrations, routes and pages of those that run, wires the listeners and
+     * maps the record types.
      */
     public function boot(DomainRegistry $domains, Dispatcher $events): void
     {
         $this->bootEngine($events);
+
+        foreach ($domains->listed() as $listed) {
+            $this->loadTextsOf($listed);
+        }
 
         $recordTypes = [];
 
@@ -214,15 +220,21 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
+     * Loads the texts of a listed domain, also while it is switched off, so the settings can name it.
+     */
+    private function loadTextsOf(Domain $domain): void
+    {
+        $this->callAfterResolving('translation.loader', static function (FileLoader $loader) use ($domain): void {
+            $loader->addPath(self::folderOf($domain).'/lang');
+        });
+    }
+
+    /**
      * Loads the domain's migrations, routes and pages and wires its listeners.
      */
     private function bootDomain(Domain $domain, Dispatcher $events): void
     {
         $this->loadMigrationsFrom($domain->migrations());
-
-        $this->callAfterResolving('translation.loader', static function (FileLoader $loader) use ($domain): void {
-            $loader->addPath(self::folderOf($domain).'/lang');
-        });
 
         foreach ($domain->routes() as $routes) {
             Route::middleware(['web', 'auth'])->group($routes);

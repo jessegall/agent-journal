@@ -159,22 +159,6 @@ final class AccountLogin extends RootModel
         return $this;
     }
 
-    // ----------[ Internals ]----------
-
-    /**
-     * Ends the live login with the status, and says so.
-     */
-    private function endAs(AccountLoginStatus $status): void
-    {
-        $this->assertLive();
-
-        $this->status = $status;
-
-        $this->save();
-
-        $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -197,6 +181,22 @@ final class AccountLogin extends RootModel
         if (! $this->status->isLive()) {
             throw AccountRefused::loginEnded($this->id);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Ends the live login with the status, and says so.
+     */
+    private function endAs(AccountLoginStatus $status): void
+    {
+        $this->assertLive();
+
+        $this->status = $status;
+
+        $this->save();
+
+        $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
     }
 
     // ----------[ Scopes ]----------

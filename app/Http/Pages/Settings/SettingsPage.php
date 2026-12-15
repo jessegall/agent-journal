@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Http\Layouts\Settings\SettingsPageLayout;
+use App\Http\Layouts\Settings\SettingGroupPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/settings', 'settings', ['auth'])]
-final class SettingsPage extends SettingsPageLayout
+final class SettingsPage extends SettingGroupPageLayout
 {
     #[Override]
     public static function section(): SettingGroup

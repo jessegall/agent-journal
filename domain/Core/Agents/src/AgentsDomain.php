@@ -65,6 +65,12 @@ use Override;
 final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('agents.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

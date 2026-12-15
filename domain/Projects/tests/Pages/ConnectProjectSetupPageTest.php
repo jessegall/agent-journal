@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
@@ -35,7 +36,7 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $domains = new DomainRegistry([ProjectsDomain::class], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class), new NullLogger());
+        $domains = new DomainRegistry([ProjectsDomain::class], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class), $this->app->make(SwitchedOffDomainReader::class), new NullLogger());
 
         $this->app->instance(DomainRegistry::class, $domains);
 

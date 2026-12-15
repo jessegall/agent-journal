@@ -32,6 +32,12 @@ use Override;
 final readonly class CommentsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ScreenProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('comments.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();

@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Profiles',
+
     // ----------[ Access ]----------
 
     'access.refusal_of_files' => 'Your profile lets you change files in :folders only, not :file.',

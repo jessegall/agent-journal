@@ -99,6 +99,59 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         ])->assertUnprocessable();
     }
 
+    public function test_typing_is_refused_from_a_terminal_that_cannot_type(): void
+    {
+        $this->actor();
+
+        $this->startedChat('first-token', 'first');
+
+        $cannotType = ['Journal-Typing' => 'no'];
+        $settings = $this->withToken('first-token')->withHeaders($cannotType)->getJson(self::SETTINGS)->assertOk();
+
+        $list = $this->withToken('first-token')->withHeaders($cannotType)->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'settings',
+            'button' => 'wake',
+            'values' => $settings->json('values'),
+        ])->assertSuccessful();
+
+        $this->withExceptionHandling();
+
+        $this->withToken('first-token')->withHeaders($cannotType)->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'start-choice',
+            'button' => WakeWay::Typing->value,
+            'values' => $list->json('values'),
+        ])->assertUnprocessable();
+    }
+
+    public function test_a_kept_typing_shows_the_way_that_works_on_a_terminal_that_cannot_type(): void
+    {
+        $this->actor();
+
+        $this->startedChat('first-token', 'first');
+
+        $settings = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
+
+        $list = $this->withToken('first-token')->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'settings',
+            'button' => 'wake',
+            'values' => $settings->json('values'),
+        ])->assertSuccessful();
+
+        $this->withToken('first-token')->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'start-choice',
+            'button' => WakeWay::Typing->value,
+            'values' => $list->json('values'),
+        ])->assertSuccessful();
+
+        $elsewhere = $this->withToken('first-token')->withHeaders(['Journal-Typing' => 'no'])->getJson(self::SETTINGS)->assertOk();
+
+        $this->assertSame(WakeWay::Queue->value, $elsewhere->json('values.wake'));
+    }
+
     public function test_a_change_is_kept_only_for_the_conversation_of_the_run(): void
     {
         $this->actor();

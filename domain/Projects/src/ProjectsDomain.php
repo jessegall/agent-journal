@@ -109,6 +109,12 @@ use Override;
 final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('projects.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
@@ -255,7 +261,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
                 RemakeableVolumeCleanup::WAITING_DAYS,
                 __('projects.settings.label.remakeable_volume_days'),
                 __('projects.settings.description.remakeable_volume_days'),
-                SettingGroup::Storage,
+                SettingGroup::Domain,
                 7,
                 __('projects.settings.unit.days'),
             ),

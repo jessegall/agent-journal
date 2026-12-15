@@ -20,6 +20,11 @@ use Laravel\Mcp\Server\Tool;
 interface Domain
 {
     /**
+     * The domain's name as people read it, such as Memory.
+     */
+    public function label(): string;
+
+    /**
      * The domains this one cannot work without, and those it has something extra for.
      */
     public function dependencies(): DependencyDeclaration;

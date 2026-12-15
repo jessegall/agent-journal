@@ -9,6 +9,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Engine\Fixtures\TestDomain;
 use Tests\Engine\TestDomainTestCase;
 
 #[PageTest(SettingsPage::class)]
@@ -31,7 +32,7 @@ final class SettingsPageTest extends TestDomainTestCase
             ->where('emptyText', __('core.pages.settings.empty_text')));
     }
 
-    public function test_the_sidebar_groups_the_journal_sections_with_the_setups_and_the_domain_sections_with_the_open_one_marked(): void
+    public function test_the_sidebar_groups_the_journal_sections_with_the_setups_and_lists_every_domain_with_the_open_one_marked(): void
     {
         $this->actor();
 
@@ -48,9 +49,9 @@ final class SettingsPageTest extends TestDomainTestCase
             ->where('sectionGroups.0.links.3.href', route('settings.setups'))
             ->where('sectionGroups.0.links.3.isCurrent', false)
             ->where('sectionGroups.1.label', __('core.pages.settings.groups.domains'))
-            ->has('sectionGroups.1.links', 3)
-            ->where('sectionGroups.1.links.0.label', SettingGroup::Memory->label())
-            ->where('sectionGroups.1.links.0.href', route('settings.memory'))
+            ->has('sectionGroups.1.links', 1)
+            ->where('sectionGroups.1.links.0.label', new TestDomain()->label())
+            ->where('sectionGroups.1.links.0.href', route('settings.domains.show', 'test'))
             ->where('sectionGroups.1.links.0.isCurrent', false)
             ->etc());
     }

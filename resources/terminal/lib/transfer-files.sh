@@ -32,19 +32,18 @@ show_transfer() {
 
 # Move on the transfer: asks on this machine, moves the files and shows the transfer as it is then.
 action_run_transfer() {
-    confirm_transfer "$TRANSFER_DIRECTION" "$TRANSFER_FOLDER/screen.json" || return 3
+    confirm_transfer "$TRANSFER_DIRECTION" || return 3
     run_transfer "$TRANSFER_DIRECTION" "$TRANSFER_ID" "$TRANSFER_FOLDER" || return 0
     fetch_screen "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$TRANSFER_ADDRESS" "$TRANSFER_FOLDER/screen.json" 20 || return 1
     return 3
 }
 
-# Asks on this machine before any file moves: the button's own words, this folder and the journal.
+# Asks on this machine before any file moves: this folder and what the move replaces, with keeping the files first.
 confirm_transfer() {
-    local direction=$1 screen=$2 values status=0
+    local direction=$1 values status=0
     values=$(mktemp) || return 1
-    jq --arg folder "$JOURNAL_PROJECT_ROOT" '{question: first(.sections[] | select(.type == "button") | .label), folder: $folder}' \
-        "$screen" > "$values"
-    screen_run "$JOURNAL_BUNDLE/transfer/confirm-$direction.json" "$values" < /dev/tty > /dev/null 2> /dev/tty || status=1
+    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" '{folder: $folder}' > "$values"
+    screen_act "$JOURNAL_BUNDLE/transfer/confirm-$direction.json" "$values" > /dev/null || status=1
     rm -f -- "$values"
     return "$status"
 }
@@ -61,21 +60,41 @@ run_transfer() {
 }
 
 # Runs a step of project-tools.sh in the background behind the screen of that name, which closes once it is done: what it
-# printed stands in result, and why it failed in fault. Esc ends with 1 and lets the step go on.
+# printed stands in result, and why it failed in fault. Esc stops the step and ends with 1 once it has ended, its
+# cancellation written in cancelled, so nothing changes files after the screen closes.
 run_behind_screen() {
-    local screen=$1 folder=$2
+    local screen=$1 folder=$2 worker
     shift 2
     printf '{"running":"yes"}\n' > "$folder/step.json"
-    rm -f -- "$folder/fault"
-    (
-        sh "$JOURNAL_BUNDLE/project-tools.sh" "$@" > "$folder/result" 2> "$folder/fault.new" ||
-            mv "$folder/fault.new" "$folder/fault"
-        printf '{"finished":"yes"}\n' > "$folder/step.new" && mv "$folder/step.new" "$folder/step.json"
-    ) &
+    rm -f -- "$folder/fault" "$folder/cancelled"
+    run_step_worker "$folder" "$@" &
+    worker=$!
     while :; do
-        screen_run "$JOURNAL_BUNDLE/transfer/$screen.json" "$folder/step.json" < /dev/tty > /dev/null 2> /dev/tty || return 1
+        if ! screen_run "$JOURNAL_BUNDLE/transfer/$screen.json" "$folder/step.json" < /dev/tty > /dev/null 2> /dev/tty; then
+            stop_step_worker "$worker" "$folder"
+            return 1
+        fi
         tell_finished "$folder/step.json" > /dev/null && return 0
     done
+}
+
+# The step itself: project-tools.sh with what it printed and why it failed kept, stopped with its tool when told to.
+run_step_worker() {
+    local folder=$1 tool
+    shift
+    sh "$JOURNAL_BUNDLE/project-tools.sh" "$@" > "$folder/result" 2> "$folder/fault.new" &
+    tool=$!
+    trap 'kill "$tool" 2> /dev/null; wait "$tool" 2> /dev/null; exit 143' TERM
+    wait "$tool" || mv "$folder/fault.new" "$folder/fault"
+    printf '{"finished":"yes"}\n' > "$folder/step.new" && mv "$folder/step.new" "$folder/step.json"
+}
+
+# Stops the step behind the screen and waits until it has ended, saying so while it does.
+stop_step_worker() {
+    : > "$2/cancelled"
+    printf '\033[2J\033[H%s' "$(text_of transfer.stopping)" > /dev/tty 2> /dev/null || :
+    kill "$1" 2> /dev/null
+    wait "$1" 2> /dev/null || :
 }
 
 # Says why the files did not move, until Enter.

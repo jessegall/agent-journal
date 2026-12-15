@@ -48,6 +48,12 @@ use Override;
 final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('plans.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

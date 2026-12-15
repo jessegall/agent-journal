@@ -27,6 +27,12 @@ use Override;
 final readonly class AutofillDomain implements DialogDraftProvider, Domain
 {
     #[Override]
+    public function label(): string
+    {
+        return __('autofill.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

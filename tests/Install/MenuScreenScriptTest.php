@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use App\Engine\Testing\RecordedDocker;
+use App\Http\TerminalMenus\Actions\Cancel;
 use Override;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +39,46 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertSame([1, 1], [substr_count($sent, self::ENTER), substr_count($sent, self::LEAVE)]);
     }
 
+    public function test_a_held_interaction_keeps_one_screen_through_a_slow_reply(): void
+    {
+        $sent = $this->sentFor(['STEP' => 'held']);
+
+        $this->assertSame([1, 1], [substr_count($sent, self::ENTER), substr_count($sent, self::LEAVE)]);
+    }
+
+    public function test_a_held_interaction_gives_the_screen_back_when_it_stops_the_script(): void
+    {
+        $sent = $this->sentFor(['STEP' => 'stopped']);
+
+        $this->assertSame([1, 1], [substr_count($sent, self::ENTER), substr_count($sent, self::LEAVE)]);
+        $this->assertGreaterThan(strrpos($sent, self::ENTER), strrpos($sent, self::LEAVE));
+    }
+
+    public function test_a_long_item_is_cut_within_its_column_before_its_detail(): void
+    {
+        $drawn = $this->drawnAt(80, 6, [self::item('a', str_repeat('label ', 20), 'Running')], 'a');
+
+        $longLine = array_values(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'Running')))[0];
+
+        $this->assertStringContainsString('~', $longLine);
+        $this->assertLessThan(strpos($longLine, 'Running'), strrpos($longLine, '~'));
+    }
+
+    public function test_a_short_small_window_keeps_the_focused_item_its_detail_and_the_keys(): void
+    {
+        $items = array_map(static fn (int $at): array => self::item("i{$at}", "Item {$at}", 'On'), range(0, 9));
+
+        $drawn = implode("\n", $this->drawnAt(50, 14, $items, 'i9'));
+
+        $focused = $items[9]['label'];
+        $above = $items[8]['label'];
+
+        $this->assertStringContainsString($focused, $drawn);
+        $this->assertStringContainsString('above', $drawn);
+        $this->assertStringContainsString('Back', $drawn);
+        $this->assertStringNotContainsString($above, $drawn);
+    }
+
     public function test_screens_that_are_not_held_each_enter_and_leave_the_screen(): void
     {
         $sent = $this->sentFor(['HELD' => 'no']);
@@ -65,6 +106,14 @@ final class MenuScreenScriptTest extends TestCase
     public function test_enter_on_a_screen_whose_keys_offer_it_goes_on(): void
     {
         $this->assertStringContainsString('choose', $this->enterOn('install'));
+    }
+
+    public function test_enter_on_a_question_before_a_deletion_keeps_everything(): void
+    {
+        $result = json_decode($this->enterOn('install-start-over'), true);
+
+        $this->assertSame('keep', $result['key']);
+        $this->assertSame(new Cancel()->name(), $result['on_select']['type']);
     }
 
     public function test_plain_mode_takes_the_input_each_screen_needs(): void
@@ -162,6 +211,57 @@ final class MenuScreenScriptTest extends TestCase
         $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'enter', 'SCREEN' => $screen]);
 
         return trim((string) file_get_contents("{$docker->home}/result"));
+    }
+
+    /**
+     * The lines of a screen with a header, the list of items and Back, drawn at the width and height with the focus.
+     *
+     * @param  int  $width
+     * @param  int  $height
+     * @param  list<array<string, string|null>>  $items
+     * @param  string  $focus
+     * @return list<string>
+     */
+    private function drawnAt(int $width, int $height, array $items, string $focus): array
+    {
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    ['type' => 'header', 'title' => 'Chats', 'line' => null],
+                    ['type' => 'list', 'key' => 'list', 'items' => $items],
+                    ['type' => 'keys', 'keys' => [['key' => 'Esc', 'label' => 'Back']]],
+                ],
+            ],
+            'focus' => $focus,
+        ];
+
+        $docker = $this->world();
+        $screenJson = (string) json_encode($screen);
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'sized',
+            'WIDTH' => (string) $width,
+            'HEIGHT' => (string) $height,
+            'SCREEN_JSON' => $screenJson,
+        ]);
+
+        return explode("\n", (string) file_get_contents("{$docker->home}/result"));
+    }
+
+    /**
+     * An item of a list with its label and the detail at its right edge.
+     *
+     * @return array<string, string|null>
+     */
+    private static function item(string $key, string $label, string $detail): array
+    {
+        return [
+            'key' => $key,
+            'label' => $label,
+            'line' => null,
+            'markLabel' => $detail,
+        ];
     }
 
     /**

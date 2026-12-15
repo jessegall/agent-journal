@@ -18,6 +18,8 @@ import type {
 } from "@/generated/types/core";
 import { offerPageDialogs, provideActionScope } from "@/composables/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
+import { usePageVisit } from "@shared/usePageVisit";
+import LoadingFade from "@components/feedback/LoadingFade.vue";
 import { provideRecordNavigation, type RecordNavigation } from "@components/reader/recordNavigation";
 import { pageComponent, UndeclaredDialog } from "./pageComponents";
 
@@ -65,6 +67,8 @@ const shownDialog = shallowRef<ShownDialog | null>(null);
 const searchWords = ref(props.filters.search?.words ?? "");
 
 // ----------[ Composables ]----------
+
+const isVisiting = usePageVisit();
 
 const pageTarget = useMenuTarget(() => ({
     key: "page",
@@ -208,7 +212,9 @@ function search(words: string): void {
         </template>
         <template v-if="hasReader" #reader>
             <template v-if="slotComponent">
-                <component :is="slotComponent" v-bind="pageProps" />
+                <LoadingFade :loading="isVisiting">
+                    <component :is="slotComponent" v-bind="pageProps" />
+                </LoadingFade>
             </template>
             <template v-else-if="landing">
                 <ListLanding :landing="landing" />

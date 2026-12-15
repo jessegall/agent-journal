@@ -9,7 +9,7 @@ function setting(key: string, label: string): SettingData {
         key,
         label,
         description: "What it does.",
-        group: "memory",
+        group: "agents",
         type: "number",
         value: 5,
         default: 5,
@@ -20,7 +20,7 @@ function setting(key: string, label: string): SettingData {
 }
 
 const memory: SettingGroupData = {
-    key: "memory",
+    key: "agents",
     title: "Memory",
     line: "What agents keep.",
     settings: [

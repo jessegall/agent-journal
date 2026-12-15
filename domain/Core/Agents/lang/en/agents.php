@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Agents',
+
     // ----------[ Scripting ]----------
 
     'scripting.session_values.event' => 'The name the program gives the hook.',

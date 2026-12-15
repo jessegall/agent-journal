@@ -58,7 +58,10 @@ it("tries a failed channel sign-in again with growing pauses, then reloads the l
     expect(await result).toEqual({ auth: "key" });
     await vi.advanceTimersByTimeAsync(0);
     expect(channelsWaiting.value).toBe(0);
-    expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["messages"] });
+    expect(reload).toHaveBeenCalledExactlyOnceWith({
+        only: ["messages"],
+        headers: { "Journal-Request-Cause": "automatic" },
+    });
 });
 
 it("tries again when the server gives no answer", async () => {

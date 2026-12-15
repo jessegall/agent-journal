@@ -3,33 +3,85 @@
     "title": "Get the files?",
     "sections": [
         {
-            "type": "header",
-            "title": "Get the files?",
-            "line": ""
-        },
-        {
             "type": "text",
             "lines": [
-                "{state.folder}",
-                "They replace the files in this folder. The ones they replace are kept outside it."
-            ]
+                "{state.folder}"
+            ],
+            "look": "plain"
         },
         {
-            "type": "button",
-            "key": "yes",
-            "label": "{state.question}",
-            "confirm": null
+            "type": "confirm",
+            "key": "confirm",
+            "question": "Get the files?",
+            "consequence": "They replace the files in this folder. The ones they replace are kept outside it.",
+            "items": [
+                {
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    },
+                    "key": "keep",
+                    "label": "Keep mine",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    },
+                    "key": "move",
+                    "label": "Get the files",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ]
         },
         {
             "type": "keys",
             "keys": [
                 {
                     "key": "Enter",
-                    "label": "yes"
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "choose",
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Tab",
+                    "input": [
+                        "tab"
+                    ],
+                    "label": "next",
+                    "onSelect": {
+                        "type": "next",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
-                    "label": "no"
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "keep it",
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    }
                 }
             ]
         }

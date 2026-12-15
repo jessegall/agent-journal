@@ -9,6 +9,7 @@ use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
@@ -105,6 +106,7 @@ final class HandlerRegistry
         MarkActorOfflineCommand::class,
         RecordSetupProgressCommand::class,
         RecordServedRequestCommand::class,
+        UpdateDomainSwitchCommand::class,
         LearnShellClassificationCommand::class,
         ListenHookCommand::class,
         ListenEventCommand::class,

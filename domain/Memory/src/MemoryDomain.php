@@ -38,6 +38,12 @@ use Override;
 final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('memory.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
@@ -126,7 +132,7 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenP
                 MemoryRootState::SESSION_START_MEMORY_LIMIT,
                 __('memory.settings.label.memories_shown_to'),
                 __('memory.settings.description.memories_shown_to'),
-                SettingGroup::Memory,
+                SettingGroup::Domain,
                 20,
                 __('memory.settings.unit.memories'),
             ),
@@ -134,7 +140,7 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenP
                 MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED,
                 __('memory.settings.label.tool_uses_before'),
                 __('memory.settings.description.tool_uses_before'),
-                SettingGroup::Memory,
+                SettingGroup::Domain,
                 10,
                 __('memory.settings.unit.steps'),
             ),
@@ -142,7 +148,7 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenP
                 MemoryRootState::WEIGH_AT_CONTEXT_PERCENTS,
                 __('memory.settings.label.context_percents_at'),
                 __('memory.settings.description.context_percents_at'),
-                SettingGroup::Memory,
+                SettingGroup::Domain,
                 '50, 80, 90',
                 __('memory.settings.unit.percent_full'),
             ),

@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Plans',
+
     // ----------[ Card ]----------
 
     'card.from_plan.badge' => ':status · :progress',

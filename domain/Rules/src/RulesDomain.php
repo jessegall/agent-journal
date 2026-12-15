@@ -31,6 +31,12 @@ use Override;
 final readonly class RulesDomain implements Domain, ScreenProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('rules.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(

@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Inboxes',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'An inbox holds the messages between you and your agents.',

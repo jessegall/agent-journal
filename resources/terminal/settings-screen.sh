@@ -32,11 +32,16 @@ show_again() {
 # The settings screen the journal sends for this run, until it is left.
 show_settings() {
     local origin=$1 folder=$2 JOURNAL_ORIGIN=$1 JOURNAL_SCREEN_KEY=$JOURNAL_TOKEN
-    if ! fetch_screen "$origin" "$JOURNAL_TOKEN" "$SETTINGS_SCREEN" "$folder/screen.json" 20; then
+    menu_held show_fetched_settings "$origin" "$folder" || :
+}
+
+# Reads the settings screen and shows it, or the offline screen when the journal does not answer.
+show_fetched_settings() {
+    if ! fetch_screen "$1" "$JOURNAL_TOKEN" "$SETTINGS_SCREEN" "$2/screen.json" 20; then
         tell_unreachable
         return 0
     fi
-    screen_act "$folder/screen.json" || :
+    screen_act "$2/screen.json" || :
 }
 
 

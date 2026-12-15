@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Instructions',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a piece of instructions every agent reads.',

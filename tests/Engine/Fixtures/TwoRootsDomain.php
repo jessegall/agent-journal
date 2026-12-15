@@ -17,6 +17,12 @@ use Override;
 final readonly class TwoRootsDomain implements Domain
 {
     #[Override]
+    public function label(): string
+    {
+        return 'Two roots';
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();

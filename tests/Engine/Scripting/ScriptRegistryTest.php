@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Scripting;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Scripting\Exceptions\ScriptKeywordRefused;
 use App\Engine\Scripting\ScriptRegistry;
@@ -48,7 +49,7 @@ final class ScriptRegistryTest extends EngineTestCase
     private function registryOf(string ...$domains): ScriptRegistry
     {
         $reflectors = $this->app->make(ReflectorFactory::class);
-        $registry = new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, new NullLogger());
+        $registry = new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, $this->app->make(SwitchedOffDomainReader::class), new NullLogger());
 
         return new ScriptRegistry($registry, $this->app);
     }

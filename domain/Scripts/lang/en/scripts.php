@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Scripts',
+
     // ----------[ Language ]----------
 
     'language.evaluation.command_of.failure' => 'The command :name could not be built: :reason',

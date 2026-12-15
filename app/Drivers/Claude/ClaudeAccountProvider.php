@@ -171,6 +171,15 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function skipPermissionsFlag(): string
+    {
+        return '--dangerously-skip-permissions';
+    }
+
     #[Override]
     public function loginChallengeIn(string $output): Option
     {

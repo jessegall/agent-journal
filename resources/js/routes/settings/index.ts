@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import domains from './domains'
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
 * @route '/settings/{setting}'
@@ -99,86 +100,6 @@ reset.post = (args: { setting: string | number } | [setting: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/memory'
-*/
-export const memory = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: memory.url(options),
-    method: 'get',
-})
-
-memory.definition = {
-    methods: ["get","head"],
-    url: '/settings/memory',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/memory'
-*/
-memory.url = (options?: RouteQueryOptions) => {
-    return memory.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/memory'
-*/
-memory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: memory.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/memory'
-*/
-memory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: memory.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/skills'
-*/
-export const skills = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: skills.url(options),
-    method: 'get',
-})
-
-skills.definition = {
-    methods: ["get","head"],
-    url: '/settings/skills',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/skills'
-*/
-skills.url = (options?: RouteQueryOptions) => {
-    return skills.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/skills'
-*/
-skills.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: skills.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/skills'
-*/
-skills.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: skills.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/instructions'
 */
 export const instructions = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -214,46 +135,6 @@ instructions.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 */
 instructions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: instructions.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/storage'
-*/
-export const storage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: storage.url(options),
-    method: 'get',
-})
-
-storage.definition = {
-    methods: ["get","head"],
-    url: '/settings/storage',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/storage'
-*/
-storage.url = (options?: RouteQueryOptions) => {
-    return storage.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/storage'
-*/
-storage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: storage.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/storage'
-*/
-storage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: storage.url(options),
     method: 'head',
 })
 
@@ -458,13 +339,11 @@ store.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 const settings = {
-    memory: Object.assign(memory, memory),
-    skills: Object.assign(skills, skills),
     instructions: Object.assign(instructions, instructions),
-    storage: Object.assign(storage, storage),
     updates: Object.assign(updates, updates),
     requestLog: Object.assign(requestLog, requestLog),
     services: Object.assign(services, services),
+    domains: Object.assign(domains, domains),
     setups: Object.assign(setups, setups),
     store: Object.assign(store, store),
 }

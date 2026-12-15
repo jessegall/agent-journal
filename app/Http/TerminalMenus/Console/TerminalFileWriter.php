@@ -12,6 +12,8 @@ use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\ChooseServerMenu;
+use App\Http\TerminalMenus\Offline\ConfirmGetMenu;
+use App\Http\TerminalMenus\Offline\ConfirmSendMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
 use App\Http\TerminalMenus\Offline\FolderNotConnectedMenu;
@@ -75,6 +77,8 @@ final class TerminalFileWriter extends Command
         JournalOfflineMenu::class,
         LinkWaitingMenu::class,
         ChooseServerMenu::class,
+        ConfirmGetMenu::class,
+        ConfirmSendMenu::class,
         FolderNotConnectedMenu::class,
     ];
 

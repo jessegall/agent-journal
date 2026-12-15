@@ -9,7 +9,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ServiceLogData;
 use App\Http\Data\ServicesData;
-use App\Http\Layouts\Settings\SettingsPageLayout;
+use App\Http\Layouts\Settings\SettingGroupPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Inertia\OptionalProp;
 use Override;
@@ -24,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/settings/services', 'settings.services', ['auth'])]
-final class ServicesSettingsPage extends SettingsPageLayout
+final class ServicesSettingsPage extends SettingGroupPageLayout
 {
     #[DataResolver(ServicesDataResolver::class)]
     public ClosureLazy|ServicesData $services;

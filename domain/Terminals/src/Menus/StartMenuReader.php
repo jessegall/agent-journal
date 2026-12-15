@@ -36,6 +36,14 @@ use PhpOption\Option;
 final readonly class StartMenuReader
 {
     /**
+     * Whether the program skips its permission questions: on first, as on is recommended and starts every chat.
+     */
+    private const array SKIP_CHOICES = [
+        'on',
+        'off',
+    ];
+
+    /**
      * The items of the start screen that are chosen from a list.
      */
     public const array CHOSEN_ITEMS = [
@@ -99,6 +107,7 @@ final readonly class StartMenuReader
             'projectName' => $project->name,
             'choiceItems' => [
                 ...$choiceItems,
+                $this->skipItemOf($resolved, $startAddress),
                 ...$tabItems,
             ],
             'folderItems' => [
@@ -190,6 +199,8 @@ final readonly class StartMenuReader
             'effort' => self::offeredOrFirst($selection->effort, $efforts),
             'wake' => $this->wakeWayOf($project, $provider, $selection),
             'tabChoices' => $selection->tabChoices,
+            'canType' => $selection->canType,
+            'skip' => self::offeredOrFirst($selection->skip, self::SKIP_CHOICES),
         ]);
     }
 
@@ -216,8 +227,11 @@ final readonly class StartMenuReader
      */
     public function valuesOf(Project $project, StartSelection $resolved): array
     {
+        $skipFlag = $this->providers->of($resolved->program)->skipPermissionsFlag();
+
         return [
             ...$resolved->values(),
+            'skipFlag' => $resolved->skip === 'on' ? $skipFlag : '',
             'revision' => $this->revisionOf($project, $resolved),
         ];
     }
@@ -320,7 +334,8 @@ final readonly class StartMenuReader
             'program' => array_map(self::programOption(...), $this->providers->all()),
             'account' => array_map(self::accountOption(...), $this->accountOptionsOf($project, $provider)),
             'model' => array_map(self::modelOption(...), $provider->models()),
-            'wake' => array_map(self::wakeWayOption(...), $provider->wakeWays()),
+            'wake' => array_map(self::wakeWayOption(...), self::wakeWaysOf($provider, $resolved->canType)),
+            'skip' => array_map(self::skipOption(...), self::SKIP_CHOICES),
             default => array_map(self::effortOption(...), $provider->efforts()),
         };
     }
@@ -383,7 +398,8 @@ final readonly class StartMenuReader
      */
     private function wakeWayOf(Project $project, AccountProvider $provider, StartSelection $selection): string
     {
-        $offered = array_map(static fn (WakeWay $wakeWay): string => $wakeWay->value, $provider->wakeWays());
+        $wakeWays = self::wakeWaysOf($provider, $selection->canType);
+        $offered = array_map(static fn (WakeWay $wakeWay): string => $wakeWay->value, $wakeWays);
         $local = Account::query()->localOf($project->actor_id, $provider)->option();
         $keptWakeWay = $local->flatMap(static fn (Account $account): Option => $account->wake_way);
         $kept = $keptWakeWay->map(static fn (WakeWay $wakeWay): string => $wakeWay->value);
@@ -391,6 +407,22 @@ final readonly class StartMenuReader
         $wake = $given->orElse($kept)->getOrElse($offered[0]);
 
         return self::offeredOrFirst($wake, $offered);
+    }
+
+    /**
+     * The ways the program can be woken in this terminal: typing only where the terminal can type.
+     *
+     * @param  AccountProvider  $provider
+     * @param  bool  $canType
+     * @return list<WakeWay>
+     */
+    private static function wakeWaysOf(AccountProvider $provider, bool $canType): array
+    {
+        if ($canType) {
+            return $provider->wakeWays();
+        }
+
+        return array_values(array_filter($provider->wakeWays(), WakeWay::Typing->isNot(...)));
     }
 
     /**
@@ -484,6 +516,36 @@ final readonly class StartMenuReader
     private static function modelOption(DriverModel $model): TerminalMenuItemData
     {
         return TerminalMenuItemData::of($model->key(), $model->key(), Icon::Terminal, '');
+    }
+
+    /**
+     * The item of the start screen that says whether the program asks permission for each tool.
+     */
+    private function skipItemOf(StartSelection $resolved, string $address): TerminalMenuItemData
+    {
+        $choice = new PostChoice($address, 'start', 'skip');
+        $label = self::skipLabelOf($resolved->skip);
+
+        return TerminalMenuItemData::choosing('skip', __('terminals.menus.start.skip'), $label, $choice);
+    }
+
+    /**
+     * Whether permission questions are skipped, as an option: on or off, and its words.
+     */
+    private static function skipOption(string $choice): TerminalMenuItemData
+    {
+        return TerminalMenuItemData::of($choice, self::skipLabelOf($choice), Icon::Terminal, '');
+    }
+
+    /**
+     * The words for skipping permission questions or not: on is the recommended one.
+     */
+    private static function skipLabelOf(string $choice): string
+    {
+        return match ($choice) {
+            'on' => __('terminals.menus.start.skip_on'),
+            default => __('terminals.menus.start.skip_off'),
+        };
     }
 
     /**

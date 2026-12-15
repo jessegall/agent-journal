@@ -11,6 +11,7 @@ def focusable($screen):
     [$screen.sections[]
         | if .type == "list" and .isChoosable != false then .items[].key
           elif .type == "button" then .key
+          elif .type == "confirm" then .items[].key
           elif .type == "tabs" then .key
           elif .type == "field" and is_choice(.field) then .field as $field | $field.options[] | "\($field.name)=\(.value)"
           elif .type == "field" then .field.name
@@ -65,6 +66,7 @@ def typed($state; $text):
 # tabs when it has none, or on the tabs.
 def first_focus($screen):
     ([focusable($screen)[] | select(. == $screen.focus)] | first)
+        // ([$screen.sections[] | select(.type == "confirm") | .items[0].key] | first)
         // ([$screen.sections[] | select(.type == "button") | .key] | first)
         // ([$screen.sections[] | select(.type == "tabs") | .key] as $tabs | focusable($screen) - $tabs | first)
         // (focusable($screen) | first)
@@ -104,7 +106,8 @@ elif ($key == "enter" or $key == "space") and choice_at(.) then chose(.; choice_
 elif $key == "enter" and is_field(.) and (offers_enter(.screen) | not) then moved(.; 1)
 elif $key == "enter" and ((.focus // "") != "" or offers_enter(.screen)) then
     (.focus) as $focus
-    | ([.screen.sections[] | (select(.type == "list") | .items[]?), select(.type == "button") | select(.key == $focus)
+    | ([.screen.sections[] | (select(.type == "list" or .type == "confirm") | .items[]?), select(.type == "button")
+        | select(.key == $focus)
         | .onSelect // empty
         | select(length > 0)] | first // null) as $selected
     | . + {result: ({action: "choose", key: .focus, values: .values, choices: .choices}

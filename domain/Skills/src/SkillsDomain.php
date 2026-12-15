@@ -45,6 +45,12 @@ use Override;
 final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, InstructionPreviewExtensionProvider, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('skills.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
@@ -132,7 +138,7 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
                 SkillsRootState::TOOL_USES_BEFORE_READING,
                 __('skills.settings.label'),
                 __('skills.settings.description'),
-                SettingGroup::Skills,
+                SettingGroup::Domain,
                 3,
                 __('skills.settings.unit'),
             ),

@@ -37,6 +37,22 @@ menu_hold() {
     printf '\033[?1049h\033[?25l' > /dev/tty
 }
 
+# Runs the command on one held screen, from its first screen to its last, and gives the screen back however it ends,
+# also when it stops the script; the command's status is kept.
+menu_held() {
+    local status=0
+    menu_has_terminal || {
+        "$@"
+        return
+    }
+    menu_hold
+    trap menu_release 0
+    "$@" || status=$?
+    trap - 0
+    menu_release
+    return "$status"
+}
+
 # Gives the terminal back after a held screen: the spinner stops and the user's own screen returns.
 menu_release() {
     menu_stop_spinner
@@ -142,7 +158,7 @@ act_on() {
     fi
     case "$type" in
         choose | go_on | start | next | try_again | finished) return 0 ;;
-        go_back | close) return 1 ;;
+        go_back | close | cancel) return 1 ;;
         quit) return 130 ;;
         run_step) run_step "$action" ;;
         set_value) set_state_value "$action" "$2" ;;

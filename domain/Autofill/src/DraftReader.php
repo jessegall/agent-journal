@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Domain\Autofill;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\DraftingOffData;
+use App\Http\Data\PageLinkData;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use Domain\Autofill\Models\Draft;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Reads the actor's newest draft of a creation dialog for the core list pages.
@@ -32,6 +37,22 @@ final readonly class DraftReader implements DialogDraftReader
     public function address(): string
     {
         return route('drafts.store');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function offReason(): Option
+    {
+        if (Account::query()->held()->exists()) {
+            return None::create();
+        }
+
+        $linkLabel = __('autofill.drafting_off.link_label');
+        $link = PageLinkData::of($linkLabel, route('accounts.index'), false);
+
+        return new Some(DraftingOffData::from(['text' => __('autofill.drafting_off.text'), 'link' => $link]));
     }
 
     /**

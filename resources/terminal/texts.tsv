@@ -189,4 +189,5 @@ tools.usage_journal_tools_preview	Usage: journal tools preview send|get.
 tools.usage_journal_tools_send	Usage: journal tools send TRANSFER [--copy] [--history] [PATH...].
 tools.usage_journal_tools_start	Usage: journal tools start send|get.
 transfer.failed	:message Press Enter to go on.
+transfer.stopping	Stopping the transfer.
 transfer.unmoved	Your files could not be moved.

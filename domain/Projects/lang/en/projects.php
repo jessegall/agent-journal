@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Projects',
+
     // ----------[ Agents Reader Extension ]----------
 
     'agents_reader_extension.line' => ':folder :branch · :state',

@@ -2,7 +2,7 @@
 # Reads the journal's screens and sends the choices made on them, with a folder's key or a run's token.
 
 # The section types this command draws, which it names to the journal with each screen it asks for.
-DRAWN_SECTIONS=mark,details,header,text,list,button,notice,field,tabs,progress,keys
+DRAWN_SECTIONS=mark,details,header,text,list,button,confirm,notice,field,tabs,progress,keys
 
 # Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq; a sixth argument of automatic
 # says no user asked for it. Ends with 0 when read, 2 for a refused key, 3 for a screen that is gone, 4 for one it
@@ -19,7 +19,7 @@ fetch_screen() {
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time "$deadline" \
         --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
         --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --header "Journal-Time-Zone: $(time_zone)" \
-        --header "Journal-Request-Cause: $cause" \
+        --header "Journal-Request-Cause: $cause" --header "Journal-Typing: $(typing_support)" \
         --dump-header "$file.headers" --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") ||
         status='000 none'
     case "$status" in
@@ -37,6 +37,16 @@ fetch_screen() {
     jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
         "$file.raw" > "$file" 2> /dev/null || return 1
     rm -f -- "$file.raw" "$file.headers"
+}
+
+# Whether the terminal can type a waiting message into the program: yes where the display runs it under script, as on
+# Linux; no on macOS, where the program runs in tmux or plainly.
+typing_support() {
+    if [ "$(uname -s)" = Linux ] && command -v script > /dev/null 2>&1; then
+        printf 'yes'
+    else
+        printf 'no'
+    fi
 }
 
 # This machine's time zone by its name, such as Europe/Amsterdam, or else its difference with UTC, such as +0200.
@@ -69,7 +79,8 @@ post_choice() {
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
         --max-filesize 65536 --header 'Accept: application/json' --header 'Content-Type: application/json' \
         --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
-        --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --header "Journal-Time-Zone: $(time_zone)" --data "$body" --output "$file.raw" \
+        --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --header "Journal-Time-Zone: $(time_zone)" \
+        --header "Journal-Typing: $(typing_support)" --data "$body" --output "$file.raw" \
         --write-out '%{http_code}' "$origin$address") || status=000
     case "$status" in
         200 | 201) ;;

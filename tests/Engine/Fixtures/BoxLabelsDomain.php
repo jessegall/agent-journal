@@ -18,6 +18,15 @@ use Override;
 final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
 {
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function label(): string
+    {
+        return 'Box labels';
+    }
+
+    /**
      * The labels need the boxes they name.
      */
     #[Override]

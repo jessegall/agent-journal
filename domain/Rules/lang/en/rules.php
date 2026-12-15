@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Rules',
+
     // ----------[ Action ]----------
 
     'action.deny_question' => 'Deny this rule? No agent will follow it.',

@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Skills',
+
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this skill?',

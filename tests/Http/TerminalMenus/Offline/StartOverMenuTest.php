@@ -6,9 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\TerminalMenus\Actions\Cancel;
 use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Offline\StartOverMenu;
 
 #[TerminalMenuTest(StartOverMenu::class)]
@@ -21,22 +22,23 @@ final class StartOverMenuTest extends EngineTestCase
         $this->assertSame('install-start-over', $response->key);
     }
 
-    public function test_the_choices_run_their_actions_with_the_safe_one_first(): void
+    public function test_the_question_keeps_everything_first_and_deletes_second(): void
     {
-        $list = $this->app->make(StartOverMenu::class)->toMenuResponse()->sections[2];
+        $confirm = $this->app->make(StartOverMenu::class)->toMenuResponse()->sections[1];
 
+        $this->assertSame('confirm', $confirm->type);
         $this->assertSame(
-            [['keep', new GoBack()->selection()], ['delete', new GoOn()->selection()]],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            [['keep', new Cancel()->selection()], ['delete', new GoOn()->selection()]],
+            array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items),
         );
     }
 
-    public function test_the_keys_choose_and_go_back(): void
+    public function test_the_keys_choose_move_on_and_cancel(): void
     {
-        $keys = $this->app->make(StartOverMenu::class)->toMenuResponse()->sections[3];
+        $keys = $this->app->make(StartOverMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [new Choose()->selection(), new GoBack()->selection()],
+            [new Choose()->selection(), new Next()->selection(), new Cancel()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Integrations',
+
     // ----------[ Account ]----------
 
     'account.from_integration_account.with_field_when_set.connected_as' => 'Connected as',

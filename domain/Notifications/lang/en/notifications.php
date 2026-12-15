@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Domain ]----------
+
+    'domain.label' => 'Notifications',
+
     // ----------[ Action ]----------
 
     'action.label.mark_read' => 'Mark as read',

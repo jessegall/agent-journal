@@ -32,6 +32,12 @@ use Override;
 final readonly class QuestionsDomain implements Domain, RecordCardProvider, ScreenProvider
 {
     #[Override]
+    public function label(): string
+    {
+        return __('questions.domain.label');
+    }
+
+    #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
