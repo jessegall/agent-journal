@@ -70,6 +70,18 @@ final class InstallScriptTest extends TestCase
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents($this->folder($docker).'/.installed-commit')));
     }
 
+    public function test_a_machine_without_jq_still_installs_the_journal(): void
+    {
+        $docker = $this->installedDocker();
+
+        $docker->removeTool('jq');
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertFileExists($this->folder($docker).'/compose.yaml');
+    }
+
     #[TimeLimit(seconds: 10, reason: 'It installs into two folders and then replaces one of them.')]
     public function test_two_folders_of_one_name_install_side_by_side_and_replacing_the_second_keeps_the_first(): void
     {

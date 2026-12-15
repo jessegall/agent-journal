@@ -123,6 +123,14 @@ final class RecordedDocker
     }
 
     /**
+     * Takes a tool off this world's PATH, as on a machine that lacks it.
+     */
+    public function removeTool(string $tool): void
+    {
+        $this->files->delete($this->bin.'/'.$tool);
+    }
+
+    /**
      * Runs the shell script with this world's PATH, a home folder of its own and the given environment.
      *
      * @param  string  $script

@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers commit shown=no JOURNAL_BUNDLE
+    local repository branch private folder port answers commit tools shown=no JOURNAL_BUNDLE
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -16,6 +16,8 @@ main() {
     trap 'exit 130' INT
     trap 'exit 143' TERM
     trap 'exit 129' HUP
+    tools=$(provide_jq "$private")
+    [ -z "$tools" ] || PATH=$tools:$PATH
     download_branch "$repository" "$branch" "$private/branch.tar.gz"
     unpack_branch "$private/branch.tar.gz" "$private/release"
     load_libraries "$private/release"
@@ -68,6 +70,49 @@ require_tools() {
         command -v "$tool" >/dev/null 2>&1 || fail "$tool is needed to install the journal: install it first."
     done
     [ -r /dev/urandom ] || fail "This machine gives no random bytes in /dev/urandom."
+}
+
+# The screens need jq; a machine without it gets the pinned release for its system, checked by its sum, for this run.
+provide_jq() {
+    local asset sum
+    command -v jq >/dev/null 2>&1 && return 0
+    asset=$(jq_asset) || return 0
+    sum=$(jq_sum "$asset")
+    mkdir -p "$1/bin"
+    curl -fsSL "https://github.com/jqlang/jq/releases/download/jq-1.7.1/$asset" -o "$1/bin/jq" || return 0
+    if [ "$(sha256_of "$1/bin/jq")" != "$sum" ]; then
+        rm -f "$1/bin/jq"
+        return 0
+    fi
+    chmod 700 "$1/bin/jq"
+    echo "$1/bin"
+}
+
+# The name of jq's release file for this system; none for a system it has no file for.
+jq_asset() {
+    local system machine
+    case "$(uname -s)" in Linux) system=linux ;; Darwin) system=macos ;; *) return 1 ;; esac
+    case "$(uname -m)" in x86_64 | amd64) machine=amd64 ;; aarch64 | arm64) machine=arm64 ;; *) return 1 ;; esac
+    echo "jq-$system-$machine"
+}
+
+# The SHA-256 sum jq 1.7.1 publishes for the release file.
+jq_sum() {
+    case "$1" in
+    jq-linux-amd64) echo 5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5 ;;
+    jq-linux-arm64) echo 4dd2d8a0661df0b22f1bb9a1f9830f06b6f3b8f7d91211a1ef5d7c4f06a8b4a5 ;;
+    jq-macos-amd64) echo 4155822bbf5ea90f5c79cf254665975eb4274d426d0709770c21774de5407443 ;;
+    jq-macos-arm64) echo 0bbe619e663e0de2c550be2fe0d240d076799d6f8a652b70fa04aea8a8362e8a ;;
+    esac
+}
+
+# The SHA-256 sum of a file, with the tool this system has.
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -d ' ' -f 1
+    else
+        shasum -a 256 "$1" | cut -d ' ' -f 1
+    fi
 }
 
 # Without a user at the screen Docker is checked here; with one, the check screen shows each check as it runs.
