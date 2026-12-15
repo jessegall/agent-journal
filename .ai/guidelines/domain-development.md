@@ -257,7 +257,8 @@ code. Read it before writing or changing a domain.
 ## Terminal screens
 
 - A domain gives a terminal screen as a `TerminalMenu` built from the menu library's parts, its texts in its language file
-  and its choices naming what they run; the shell only draws it. See "Terminal menus are made by the backend".
+  and its choices naming what they run: its key hints are action objects on key classes, such as `new GoBack()`, which a
+  domain adds to with classes of its own; the shell only draws it. See "Terminal menus are made by the backend".
 
 ## Pages, tools and tests
 

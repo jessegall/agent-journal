@@ -12,6 +12,11 @@ made by the backend. The shell only draws it.
   reasons a step failed and the last lines included. A script looks a text up by its key, never writes one.
 - What a choice does is named by the backend on the row, button or key; the scripts run it through one dispatcher and
   never branch on a screen's answer or pick the next screen themselves.
+- A key hint is an action on a key, never two texts: the action is an object that knows what it does and holds its
+  verb, such as `new GoBack()`, `new Quit()`, `new Choose()`, `new Continue()` or `new ShowDetails()`, reused on every
+  screen (`Menu::keys([new Choose(), new GoBack()])`); the key is a small class, such as `EscapeKey`, `EnterKey` or
+  `LetterKey`, which each action names as its usual one and a screen may replace. A key's name, such as Esc, is no text
+  and never stands in a language file. Neither keys nor actions are an enum: a new one is a new class.
 
 ## The shell only draws
 
