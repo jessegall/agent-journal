@@ -83,6 +83,8 @@ install_until_done() {
     local release=$1 folder=$2 failed
     failed=$(install_with_progress "$release" "$folder")
     while [ -n "$failed" ]; do
+        # Esc on the progress screen stops the install; the installer ends with a line that says so.
+        [ "$failed" != quit ] || fail "The install was stopped. Run the install line again to go on."
         offer_try_again "$release" "$failed" || return 1
         keep_port_free "$folder"
         failed=$(install_with_progress "$release" "$folder")
@@ -93,18 +95,27 @@ install_until_done() {
 # when they end. Prints the step that stopped, and keeps what the steps printed for its details; prints nothing when
 # every step finished.
 install_with_progress() {
-    local release=$1 progress worker status=0
+    local release=$1 progress worker answer status=0
     progress=$(install_progress_file)
-    write_findings "$progress" "$(jq -n --arg folder "$2" '{folder: $folder, step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", current_step: "Preparing"}')"
+    write_findings "$progress" "$(jq -n --argjson now "$(date +%s)" '{step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", steps_done: 0, steps_total: 4, current_step: "Preparing", current_done: 0, current_total: null, current_started: $now}')"
     rm -f -- "${INSTALL_FAILURE:-}"
     run_marked_steps "$progress" > "$progress.log" 2>&1 &
     worker=$!
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$worker" > "$INSTALL_WORK/worker"
-    # Esc and Ctrl+C stop the install and what it runs; the screen ends by itself when the steps end.
-    if ! screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty > /dev/null 2> /dev/tty; then
-        stop_install_worker
-        fail "The install was stopped. Run the install line again to go on."
-    fi
+    # Esc and Ctrl+C stop the install and what it runs; D shows its last lines; the screen ends by itself when the steps
+    # end.
+    while :; do
+        answer=$(screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty 2> /dev/tty) || {
+            stop_install_worker
+            rm -f -- "$progress" "$progress.log"
+            printf 'quit\n'
+            return 0
+        }
+        case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
+            D | d) show_install_details "$1" "$(jq -r '.title // "Installing Agent Journal"' "$1/installer/menus/install-progress.json")" ;;
+            *) break ;;
+        esac
+    done
     wait "$worker" || status=$?
     rm -f -- "$INSTALL_WORK/worker"
     [ "$status" -eq 0 ] || failed_step "$progress"
@@ -146,7 +157,7 @@ offer_try_again() {
     while :; do
         answer=$(screen_run "$release/installer/menus/install-failure.json" "$values" < /dev/tty 2> /dev/tty) || return 1
         case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
-            D | d) show_failure_details "$release" "$values" ;;
+            D | d) show_install_details "$release" "$(jq -r '.failed_title' "$values")" ;;
             *)
                 rm -f -- "$values"
                 return 0
@@ -175,14 +186,13 @@ failure_reason() {
     [ ! -f "${INSTALL_FAILURE:-}" ] || head -n 1 "$INSTALL_FAILURE"
 }
 
-# The last 20 lines the steps printed, on the details screen, without the codes a program uses to colour or move the
-# cursor.
-show_failure_details() {
+# The last 20 lines the steps printed, on the details screen under the title given, without the codes a program uses to
+# colour or move the cursor.
+show_install_details() {
     local values
     values="$(install_progress_file).details"
-    tail -n 20 "$(install_progress_file).log" | tr -cd '\11\12\40-\176' |
-        jq -R -s --slurpfile failure "$2" '{failed_title: $failure[0].failed_title, details: (split("\n") | map(select(. != "")))}' \
-            > "$values" || return 0
+    tail -n 20 "$(install_progress_file).log" 2> /dev/null | tr -cd '\11\12\40-\176' |
+        jq -R -s --arg title "$2" '{failed_title: $title, details: (split("\n") | map(select(. != "")))}' > "$values" || return 0
     screen_run "$1/installer/menus/install-details.json" "$values" < /dev/tty > /dev/null 2> /dev/tty || :
     rm -f -- "$values"
 }
@@ -253,12 +263,23 @@ run_marked_steps() {
 # with the running step marked as the one that stopped.
 mark_install_step() {
     local found
-    found=$(jq -c --arg step "$2" --arg label "${3:-}" '
+    found=$(jq -c --arg step "$2" --arg label "${3:-}" --argjson now "$(date +%s)" '
         (to_entries | map(select(.value == "Running") | .key)) as $running
         | if $step == "stopped" then reduce $running[] as $key (.; .[$key] = "Stopped") + {finished: "yes"}
           else reduce $running[] as $key (.; .[$key] = "Done")
-            | if $step == "finished" then . + {finished: "yes"} else .["step_" + $step] = "Running" | .current_step = $label end
+            | if $step == "finished" then . + {finished: "yes", steps_done: .steps_total}
+              else .["step_" + $step] = "Running"
+                | . + {current_step: $label, current_done: 0, current_total: null, current_started: $now,
+                    steps_done: (["preparing", "downloading", "installing", "database"] | index($step) // 0)}
+              end
           end' "$1")
+    write_findings "$1" "$found"
+}
+
+# How far the step in hand is: done of its total, which its bar shows as a percent.
+mark_install_amount() {
+    local found
+    found=$(jq -c --argjson done "$2" --argjson total "$3" '. + {current_done: $done, current_total: $total}' "$1")
     write_findings "$1" "$found"
 }
 

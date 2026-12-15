@@ -239,7 +239,7 @@ FIELDS
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
 draw_changed_rows() {
     printf '%s\n' "$1" | jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
-        --argjson tick "$6" -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
+        --argjson tick "$6" --argjson now "$(date +%s)" -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
     awk 'FILENAME == ARGV[1] { drawn[FNR] = $0; next } $0 != drawn[FNR] { printf "%s", $0 }' "$5/drawn" "$5/drawing" > /dev/tty
     mv "$5/drawing" "$5/drawn"
 }

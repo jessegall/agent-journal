@@ -18,7 +18,9 @@
             "key": "docker",
             "label": "{state.wait_doing}",
             "done": 0,
-            "total": null
+            "total": null,
+            "showsPercent": false,
+            "started": null
         },
         {
             "type": "keys",

@@ -172,35 +172,52 @@ def tab_rows($section; $state):
     else tab_rows_drawn($section; $state) end;
 
 
-# A bar of the column's width: whole cells and an eighth block in Accent on the bar track; without colour [####....].
-def bar($done; $total):
-    (if $total > 0 then $done / $total else 0 end) as $part
+# A bar of the cells given: whole cells and an eighth block in Accent on the bar track; without colour [####....].
+def bar($done; $total; $cells):
+    (if $total > 0 then ([$done / $total, 1] | min) else 0 end) as $part
     | if $colors == "no" then
-        ((column - 2) * $part | floor) as $full
-        | [piece("[" + ("#" * $full) + ("." * (column - 2 - $full)) + "]"; "text")]
+        (($cells - 2) * $part | floor) as $full
+        | [piece("[" + ("#" * $full) + ("." * ($cells - 2 - $full)) + "]"; "text")]
       else
-        (column * 8 * $part | floor) as $eighths
+        ($cells * 8 * $part | floor) as $eighths
         | ($eighths / 8 | floor) as $full
         | ($eighths % 8) as $rest
         | ([" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉"][$rest]) as $partial
         | [piece("█" * $full; "accent")]
-          + (if $full < column then [{text: $partial, role: "accent", bold: false, track: true},
-                {text: (" " * (column - $full - 1)), role: "track", bold: false, track: true}] else [] end)
+          + (if $full < $cells then [{text: $partial, role: "accent", bold: false, track: true},
+                {text: (" " * ($cells - $full - 1)), role: "track", bold: false, track: true}] else [] end)
       end;
 
 def spinner_frame:
     if $colors == "no" then ["|", "/", "-", "\\"][$tick % 4]
     else ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"][$tick % 10] end;
 
-# Progress: its label and how far it is, then its bar; without a known end, a spinner before the label.
+# The time since a moment in seconds, such as 12 s, 1 min 12 s or 1 h 4 min.
+def time_since($started):
+    ((($ARGS.named.now // 0) - $started) | if . < 0 then 0 else floor end) as $seconds
+    | if $seconds < 60 then "\($seconds) s"
+      elif $seconds < 3600 then "\($seconds / 60 | floor) min \($seconds % 60) s"
+      else "\($seconds / 3600 | floor) h \(($seconds % 3600) / 60 | floor) min" end;
+
+# Progress on one row: its label in the first sixteen cells, a spinner before it for the work in hand, then its bar
+# and on the right its count or percent; without a known end, no bar and the time so far on the right.
 def progress_rows($section):
-    if $section.total == null then
-        (if $colors == "no" then "[>]" else spinner_frame end) as $mark
-        | ($section.label | clean | wrapped(column - ($mark | length) - 1)) as $lines
-        | [row([piece($mark; "accent"), piece(" " + $lines[0]; "text")]; []; false)]
-          + [$lines[1:][] | row([piece(" " * (($mark | length) + 1) + .; "text")]; []; false)]
-    else [row([piece($section.label; "text")]; [piece("\($section.done) of \($section.total)"; "muted")]; false),
-          row(bar($section.done; $section.total); []; false)] end;
+    16 as $labelCells
+    | 10 as $valueCells
+    | (($section.total | type) == "number") as $known
+    | ($section.showsPercent or ($known | not)) as $turning
+    | (if $colors == "no" then "[>]" else spinner_frame end) as $frame
+    | (if $turning then [piece($frame; "accent"), piece(" "; "text")] else [] end) as $mark
+    | ((if ($section.done | type) == "number" then $section.done else 0 end)) as $done
+    | (if $known then (if $section.showsPercent then "\($done * 100 / $section.total | floor)%" else "\($done) of \($section.total)" end)
+       elif ($section.started | type) == "number" and ($ARGS.named.now // 0) > 0 then time_since($section.started)
+       else "" end) as $value
+    | (if $known then $labelCells - length_of($mark) else column - length_of($mark) - $valueCells end) as $labelRoom
+    | ($section.label | clean | wrapped($labelRoom)) as $lines
+    | [row($mark + [piece($lines[0] + (" " * ($labelRoom - ($lines[0] | length))); "text")]
+          + (if $known then bar($done; $section.total; column - $labelCells - $valueCells) else [] end);
+          (if $value == "" then [] else [piece($value; "muted")] end); false)]
+      + [$lines[1:][] | row([piece(" " * length_of($mark) + .; "text")]; []; false)];
 
 def section_rows($section; $focus; $state):
     if $section.type == "header" then header_rows($section)

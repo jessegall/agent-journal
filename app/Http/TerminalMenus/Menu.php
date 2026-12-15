@@ -138,19 +138,33 @@ final class Menu
     }
 
     /**
-     * A spinner with the time so far, for work whose end is not known.
+     * A spinner, for work whose end is not known.
      */
     public static function spinner(string $key, string $label): MenuProgressData
     {
-        return MenuProgressData::of($key, $label, 0, None::create());
+        return MenuProgressData::spinner($key, $label);
     }
 
     /**
-     * A bar of the work done of its total.
+     * A bar of the work done of its total, with the count beside it, such as Steps 2 of 4.
      */
-    public static function progress(string $key, string $label, int $done, int $total): MenuProgressData
+    public static function progress(string $key, string $label, int|string $done, int|string $total): MenuProgressData
     {
-        return MenuProgressData::of($key, $label, $done, new Some($total));
+        return MenuProgressData::bar($key, $label, $done, $total);
+    }
+
+    /**
+     * The work in hand: a spinner and its label, then its bar and percent when its total is known, or the time since it
+     * started when not.
+     */
+    public static function work(
+        string $key,
+        string $label,
+        string $done,
+        string $total,
+        string $started,
+    ): MenuProgressData {
+        return MenuProgressData::work($key, $label, $done, $total, $started);
     }
 
     /**

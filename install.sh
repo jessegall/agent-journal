@@ -244,7 +244,7 @@ place_release() {
 # Prepares the folder, downloads, installs and sets up the database, saying each step as it begins. The steps work with
 # main's values: the release, the folder, the port, the branch and the commit.
 run_install_steps() {
-    report_step preparing "Copying files"
+    report_step preparing "Preparing"
     prepare_folder
     report_step downloading "Downloading"
     download_services
@@ -288,16 +288,16 @@ keep_warning() {
 # Runs a Docker step and says, while it runs, which image it is downloading or building, such as Downloading postgres;
 # what the step printed stays in the step's output.
 report_while() {
-    local step=$1 log worker shown= current status=0
-    shift
+    local log worker total done shown= status=0
     log=$(mktemp) || return 1
     "$@" > "$log" 2>&1 &
     worker=$!
+    total=$(image_count)
     while kill -0 "$worker" 2> /dev/null; do
-        current=$(image_at_work "$log")
-        if [ -n "$current" ] && [ "$current" != "$shown" ]; then
-            report_step "$step" "$current"
-            shown=$current
+        done=$(images_ready "$log")
+        if [ "$done" != "$shown" ]; then
+            report_amount "$done" "$total"
+            shown=$done
         fi
         sleep 1
     done
@@ -307,12 +307,19 @@ report_while() {
     return "$status"
 }
 
-# The image Compose last began to download or build, by its plain name: Downloading postgres, Building app.
-image_at_work() {
-    local project
-    project=$(read_setting COMPOSE_PROJECT_NAME)
-    sed -E -n 's/^ *Image ([^ ]+) (Pulling|Building) *$/\2 \1/p' "$1" | tail -n 1 |
-        sed -E -e 's/^Pulling /Downloading /' -e "s/ $project-/ /" -e 's/:[^ ]*$//' -e 's/ [^ ]*\// /'
+# How many images the journal runs on, each downloaded or built once.
+image_count() {
+    sed -n 's/^ *image: *//p' compose.yaml | sort -u | wc -l | tr -d ' '
+}
+
+# How many images Compose has downloaded or built so far.
+images_ready() {
+    sed -E -n 's/^ *Image ([^ ]+) (Pulled|Built) *$/\1/p' "$1" | sort -u | wc -l | tr -d ' '
+}
+
+# Downloads the images and builds the journal's own, as one run the bar follows.
+fetch_images() {
+    docker compose pull --ignore-buildable && docker compose build
 }
 
 # What the install could not set up, under the journal's address.
@@ -323,9 +330,7 @@ print_warnings() {
 # What the journal downloads and builds once.
 download_services() {
     prepare_backups_folder || fail "The backups folder could not be made: check that you may write in this folder."
-    report_while downloading docker compose pull --ignore-buildable ||
-        fail "The download did not finish: check your internet connection, then try again."
-    report_while downloading docker compose build || fail "Agent Journal could not be built: press D to see why."
+    report_while fetch_images || fail "The download did not finish: press D to see why."
 }
 
 # The journal starts in steps: its database until it is healthy, then the rest.
@@ -335,6 +340,11 @@ start_services() {
 }
 
 # A step that begins is said on its own line, or marked on the progress screen when one shows the steps.
+# How far the step in hand is, for its bar: nothing without the progress screen.
+report_amount() {
+    [ -z "${INSTALL_PROGRESS_FILE:-}" ] || mark_install_amount "$INSTALL_PROGRESS_FILE" "$1" "$2"
+}
+
 report_step() {
     if [ -n "${INSTALL_PROGRESS_FILE:-}" ]; then
         mark_install_step "$INSTALL_PROGRESS_FILE" "$1" "$2"

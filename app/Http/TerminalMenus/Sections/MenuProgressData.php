@@ -7,12 +7,15 @@ namespace App\Http\TerminalMenus\Sections;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
- * How far some work is: a bar when its end is known, a spinner with the time so far when it is not.
+ * How far some work is: a bar with its count or percent when its end is known, a spinner with the time so far when it
+ * is not. A value may be a {state.name} mark the screen's values fill in.
  */
 final class MenuProgressData extends JournalData implements MenuSection
 {
@@ -24,28 +27,64 @@ final class MenuProgressData extends JournalData implements MenuSection
     /**
      * @param  string  $key
      * @param  string  $label
-     * @param  int  $done
-     * @param  Option<int>  $total
+     * @param  int|string  $done
+     * @param  Option<int|string>  $total
+     * @param  bool  $showsPercent  whether it is the work in hand, drawn with a spinner and its percent
+     * @param  Option<string>  $started  when the work began, for the time so far
      */
     public function __construct(
         public readonly string $key,
         public readonly string $label,
-        public readonly int $done,
+        public readonly int|string $done,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $total,
+        public readonly bool $showsPercent,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $started,
     ) {}
 
     /**
-     * The work done of its total, when the total is known.
-     *
-     * @param  string  $key
-     * @param  string  $label
-     * @param  int  $done
-     * @param  Option<int>  $total
-     * @return self
+     * Work whose end is not known: a spinner.
      */
-    public static function of(string $key, string $label, int $done, Option $total): self
+    public static function spinner(string $key, string $label): self
     {
-        return new self($key, $label, $done, $total);
+        return new self(
+            $key,
+            $label,
+            0,
+            None::create(),
+            false,
+            None::create(),
+        );
+    }
+
+    /**
+     * Work done of its total, drawn as a bar with the count beside it.
+     */
+    public static function bar(string $key, string $label, int|string $done, int|string $total): self
+    {
+        return new self(
+            $key,
+            $label,
+            $done,
+            new Some($total),
+            false,
+            None::create(),
+        );
+    }
+
+    /**
+     * The work in hand: a spinner, its bar and percent when its total is known, else the time since it started.
+     */
+    public static function work(string $key, string $label, string $done, string $total, string $started): self
+    {
+        return new self(
+            $key,
+            $label,
+            $done,
+            new Some($total),
+            true,
+            new Some($started),
+        );
     }
 }
