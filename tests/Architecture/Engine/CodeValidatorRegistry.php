@@ -174,6 +174,7 @@ use Tests\Architecture\Validators\Frontend\PageTabsValidator;
 use Tests\Architecture\Validators\Frontend\PreservedTextValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
+use Tests\Architecture\Validators\Frontend\TerminalMenuComponentValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeCredentialValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeEnvironmentValidator;
@@ -446,6 +447,7 @@ final class CodeValidatorRegistry
         TemplateDepthValidator::class,
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
+        TerminalMenuComponentValidator::class,
         SourceShapedValueScan::class,
         StateBehaviourScan::class,
         SwallowedFailureScan::class,

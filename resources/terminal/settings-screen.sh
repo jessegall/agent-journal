@@ -57,10 +57,15 @@ choose_setting() {
     mv "$folder/next.json" "$folder/screen.json"
 }
 
-# Without an answer from the journal the settings cannot be shown; Enter goes back to the program.
+# Without an answer from the journal the settings cannot be shown: the library's offline screen says so, and any key
+# goes back to the program.
 tell_unreachable() {
-    printf '\033[2J\033[HThe journal could not be reached, so the settings cannot be shown. Press Enter to go back.' > /dev/tty
-    read -r _ < /dev/tty
+    local values
+    values=$(mktemp) || return 0
+    jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+        '{journal: $journal, project: $project}' > "$values"
+    screen_run "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" < /dev/tty > /dev/null 2> /dev/tty || :
+    rm -f -- "$values"
 }
 
 main "$@"
