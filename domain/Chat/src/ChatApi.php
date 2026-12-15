@@ -14,7 +14,6 @@ use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use PhpOption\Option;
 
 /**
@@ -48,14 +47,14 @@ final readonly class ChatApi implements DomainApi
     }
 
     /**
-     * Creates a chat with a new agent on the account, and gives back its inbox.
+     * Creates a chat with a new agent on the account, and gives back the id of its inbox.
      *
      * @param  string  $accountId
      * @param  CreateChatData  $data
      * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
-     * @return InboxResource
+     * @return string
      */
     public function createChat(
         string $accountId,
@@ -63,7 +62,9 @@ final readonly class ChatApi implements DomainApi
         Option $projectId,
         Option $profileId,
         Option $subject,
-    ): InboxResource {
-        return $this->commands->dispatch(new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject));
+    ): string {
+        $command = new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject);
+
+        return $this->commands->dispatch($command)->id;
     }
 }

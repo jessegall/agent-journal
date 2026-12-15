@@ -13,7 +13,6 @@ use Domain\Chat\ChatApi;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -51,7 +50,7 @@ final readonly class CreateDraftHandler extends CommandHandler
         }
 
         foreach ($command->newChat as $drafterChat) {
-            return new Some($this->startChat($drafterChat)->id);
+            return new Some($this->startChat($drafterChat));
         }
 
         return None::create();
@@ -68,9 +67,9 @@ final readonly class CreateDraftHandler extends CommandHandler
     }
 
     /**
-     * Starts the drafter's chat, working in no project, and gives back its inbox.
+     * Starts the drafter's chat, working in no project, and gives back the id of its inbox.
      */
-    private function startChat(DrafterChatData $newChat): InboxResource
+    private function startChat(DrafterChatData $newChat): string
     {
         $data = CreateChatData::from([
             'label' => __('autofill.commands.create_draft.drafter'),
