@@ -112,6 +112,18 @@ final class AgentsRootState extends ActorState
     }
 
     /**
+     * Sends the actor the work held for it with the prompt that starts its turn, such as the line that woke it.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, ContextLine>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    public function onPromptSubmitted(HookCall $call): Generator
+    {
+        yield from $this->heldNoticeLines();
+    }
+
+    /**
      * Ends the turn as a tool finishes, once a stop was asked for.
      *
      * @param  HookCall  $call

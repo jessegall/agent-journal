@@ -32,6 +32,40 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function unusableFor(Actor $actor): array
+    {
+        $note = __('projects.choices.local_note');
+        $unusable = [];
+
+        foreach (Project::query()->linkedWithoutReadySource()->get() as $project) {
+            $unusable[] = CreationOptionData::from([
+                'value' => $project->id,
+                'label' => $project->name,
+                'note' => $note,
+                'isUnavailable' => true,
+            ]);
+        }
+
+        return $unusable;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function connectOption(): CreationOptionData
+    {
+        return CreationOptionData::from([
+            'value' => 'connect',
+            'label' => __('projects.choices.connect_label'),
+            'href' => route('projects.add'),
+        ]);
+    }
+
+    /**
      * The projects another agent writes in now, by the same folders a checkout checks: the project's ready copy, a folder
      * around or inside it, or the same folder by another path.
      *

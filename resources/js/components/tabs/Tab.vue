@@ -94,6 +94,39 @@ const linkOptions = computed(() =>
 
 // ----------[ Methods ]----------
 
+function startDrag(event: DragEvent): void {
+    if (group === undefined || !group.isReorderable.value) {
+        event.preventDefault();
+
+        return;
+    }
+
+    group.dragged.value = props.value;
+    event.dataTransfer?.setData("text/plain", props.value);
+}
+
+function allowDrop(event: DragEvent): void {
+    if (group?.dragged.value !== null && group?.dragged.value !== undefined) {
+        event.preventDefault();
+    }
+}
+
+function dropOn(event: DragEvent): void {
+    const tab = event.currentTarget as HTMLElement;
+    const bounds = tab.getBoundingClientRect();
+    const isLeftHalf = event.clientX < bounds.left + bounds.width / 2;
+    const next = tab.nextElementSibling?.getAttribute("data-tab-key") ?? null;
+
+    event.preventDefault();
+    group?.drop(isLeftHalf ? props.value : next);
+}
+
+function endDrag(): void {
+    if (group !== undefined) {
+        group.dragged.value = null;
+    }
+}
+
 function press(event: KeyboardEvent): void {
     if (props.closable && (event.key === "Delete" || event.key === "Backspace")) {
         event.preventDefault();
@@ -124,7 +157,16 @@ function middleClick(event: MouseEvent): void {
 </script>
 
 <template>
-    <div class="group/tab inline-flex" :class="strip ? stripLook : 'items-center'">
+    <div
+        class="group/tab inline-flex"
+        :class="strip ? stripLook : 'items-center'"
+        :data-tab-key="value"
+        :draggable="group?.isReorderable.value ? 'true' : undefined"
+        @dragstart="startDrag"
+        @dragover="allowDrop"
+        @drop="dropOn"
+        @dragend="endDrag"
+    >
         <component
             :is="href === undefined ? 'div' : Link"
             v-bind="{ ...linkOptions, ...$attrs }"

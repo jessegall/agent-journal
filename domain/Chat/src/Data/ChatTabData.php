@@ -25,6 +25,7 @@ final class ChatTabData extends JournalData
      * @param  string  $label
      * @param  string  $href
      * @param  string  $closeUrl
+     * @param  string  $moveUrl
      * @param  Option<int>  $count  the messages the viewer has not read; none when every one is read
      * @param  Option<DriverMarkData>  $mark  the driver's mark of the chat's agent; none for a chat without one
      * @param  bool  $isWorking
@@ -35,6 +36,7 @@ final class ChatTabData extends JournalData
         public readonly string $label,
         public readonly string $href,
         public readonly string $closeUrl,
+        public readonly string $moveUrl,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $count,
         #[WithCastAndTransformer(OptionCast::class)]
@@ -54,6 +56,7 @@ final class ChatTabData extends JournalData
     {
         $href = route('chats.show', $inbox->id);
         $closeUrl = route('chats.close', $inbox->id);
+        $moveUrl = route('chats.move', $inbox->id);
         $count = Option::fromValue($inbox->unread_count, 0);
 
         return new self(
@@ -61,6 +64,7 @@ final class ChatTabData extends JournalData
             $inbox->label,
             $href,
             $closeUrl,
+            $moveUrl,
             $count,
             $mark,
             $isWorking,

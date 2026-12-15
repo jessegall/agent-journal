@@ -203,13 +203,13 @@ describe("CreationDialog", () => {
     it("offers the options of what the parent field has chosen, and gives way when they change", async () => {
         const blank = { placeholder: "", chosen: [], hint: "", columns: [], entries: [], addLabel: "" };
         const programs = [
-            { value: "claude", label: "Claude", parentValue: null },
-            { value: "codex", label: "Codex", parentValue: null },
+            { value: "claude", label: "Claude", parentValue: null, note: null, isUnavailable: false, href: null },
+            { value: "codex", label: "Codex", parentValue: null, note: null, isUnavailable: false, href: null },
         ];
         const models = [
-            { value: "sonnet", label: "sonnet", parentValue: "claude" },
-            { value: "luna", label: "luna", parentValue: "codex" },
-            { value: "sol", label: "sol", parentValue: "codex" },
+            { value: "sonnet", label: "sonnet", parentValue: "claude", note: null, isUnavailable: false, href: null },
+            { value: "luna", label: "luna", parentValue: "codex", note: null, isUnavailable: false, href: null },
+            { value: "sol", label: "sol", parentValue: "codex", note: null, isUnavailable: false, href: null },
         ];
         const fields: CreationFormData["fields"] = [
             {
@@ -279,7 +279,9 @@ describe("CreationDialog", () => {
         buttonLabelled("Draft").click();
         await flushPromises();
         draftPosts[0]?.options.onSuccess({ props: { dialogDraft: waitingDraft } });
-        await view.setProps({ draft: { ...waitingDraft, id: "other", status: "filled", values: { title: "Not mine" } } });
+        await view.setProps({
+            draft: { ...waitingDraft, id: "other", status: "filled", values: { title: "Not mine" } },
+        });
 
         const title = document.body.querySelector("[data-creation-form] input") as HTMLInputElement;
         expect(title.value).not.toBe("Not mine");

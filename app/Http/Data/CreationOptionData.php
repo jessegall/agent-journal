@@ -9,7 +9,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One option of a choice field: the value the form sends, the label it shows, and the choice of another field it belongs to,
- * null when it is always offered.
+ * null when it is always offered. An unavailable option shows its note and cannot be chosen; one with an address opens it.
  */
 #[TypeScript]
 final class CreationOptionData extends JournalData
@@ -18,6 +18,9 @@ final class CreationOptionData extends JournalData
         public readonly string $value,
         public readonly string $label,
         public readonly string|null $parentValue = null,
+        public readonly string|null $note = null,
+        public readonly bool $isUnavailable = false,
+        public readonly string|null $href = null,
     ) {}
 
     /**

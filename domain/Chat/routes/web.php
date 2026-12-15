@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Domain\Chat\Http\Controllers\CloseChatTabController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
+use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Chat\Http\Controllers\OpenScriptChatController;
 use Domain\Chat\Http\Controllers\ReadChatController;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
@@ -18,6 +19,7 @@ Route::get('/files/{upload}/content', ShowFileContentController::class)->name('f
 Route::post('/chats', CreateChatController::class)->name('chats.store');
 Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
 Route::post('/chats/{inbox}/read', ReadChatController::class)->name('chats.read');
+Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');
 Route::post('/chats/{inbox}/close', CloseChatTabController::class)->name('chats.close');
 
 Route::post('/chats/{inbox}/messages/{message}/reactions', ToggleChatReactionController::class)

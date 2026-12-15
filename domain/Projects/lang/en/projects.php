@@ -364,6 +364,11 @@ return [
     'card.from_project.badge' => 'Project',
     'card.from_project.label' => 'Project :number',
 
+    // ----------[ Choices ]----------
+
+    'choices.connect_label' => 'Connect a project',
+    'choices.local_note' => 'Start it from its folder with the journal command.',
+
     // ----------[ Controllers ]----------
 
     'controllers.start_local_setup.new_project_name' => 'New project',

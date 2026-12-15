@@ -56,7 +56,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         Factory $queues,
     ): void {
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
-            $this->deliverWaiting($claimingRunner, $inboxes, $actors);
+            $this->deliverWaiting($claimingRunner, $inboxes, $actors, $writer);
 
             return;
         }
@@ -67,14 +67,30 @@ final readonly class ReplyToMessage implements ShouldQueue
     /**
      * Hands the message to the runner that claims the agent, while it still waits for the agent.
      */
-    private function deliverWaiting(AgentRunner $runner, InboxesApi $inboxes, ActorResolver $actors): void
-    {
+    private function deliverWaiting(
+        AgentRunner $runner,
+        InboxesApi $inboxes,
+        ActorResolver $actors,
+        MessageTextWriter $writer,
+    ): void {
         $actor = $actors->actorOf($this->actorId);
         $waitingIds = $inboxes->waitingMessageIdsOf($this->inboxId, $actor);
 
         if (in_array($this->messageId, $waitingIds, true)) {
-            $runner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId));
+            $runner->deliver($this->noticeOf($inboxes, $writer));
         }
+    }
+
+    /**
+     * The notice of this job's message, carrying the message as the agent reads it.
+     */
+    private function noticeOf(InboxesApi $inboxes, MessageTextWriter $writer): InboxMessageNotice
+    {
+        $messages = $inboxes->messagesOf($this->inboxId, [$this->messageId]);
+        $texts = array_map($writer->textOf(...), $messages);
+        $messageText = implode("\n\n", $texts);
+
+        return InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId, $messageText);
     }
 
     /**

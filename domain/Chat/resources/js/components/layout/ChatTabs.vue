@@ -9,7 +9,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatLayoutData } from "@generated/types/chat";
 
 /**
- * The open chats, each a tab that can be closed.
+ * The open chats, each a tab that can be closed or dragged to another place.
  */
 
 // ----------[ Setup ]----------
@@ -20,6 +20,7 @@ defineProps<{
 
 const emit = defineEmits<{
     closeTab: [key: string];
+    moveTab: [key: string, before: string | null];
 }>();
 </script>
 
@@ -30,8 +31,10 @@ const emit = defineEmits<{
         :model-value="layout.currentKey"
         :has-panels="false"
         keeps-page-state
+        reorderable
         class="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]"
         @close="emit('closeTab', $event)"
+        @move="(key, before) => emit('moveTab', key, before)"
     >
         <template #tabs>
             <template v-for="tab in layout.tabs" :key="tab.key">

@@ -13,8 +13,8 @@ const { default: InstructionPreviewDialog } = await import("./InstructionPreview
 
 const preview = {
     agents: [
-        { value: "01JA", label: "Ada", parentValue: null },
-        { value: "01JB", label: "Grace", parentValue: null },
+        { value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, href: null },
+        { value: "01JB", label: "Grace", parentValue: null, note: null, isUnavailable: false, href: null },
     ],
     agentId: "01JA",
     access: "Shown with the access of Ada.",

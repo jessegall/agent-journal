@@ -25,6 +25,23 @@ function closeTab(key: string): void {
         router.post(tab.closeUrl, {}, { preserveScroll: true, preserveState: true, only: ["layout"] });
     }
 }
+
+function moveTab(key: string, before: string | null): void {
+    const tab = props.layout.tabs.find((candidate) => candidate.key === key);
+
+    if (tab === undefined) {
+        return;
+    }
+
+    const others = props.layout.tabs.filter((candidate) => candidate.key !== key);
+    const index = before === null ? others.length : others.findIndex((candidate) => candidate.key === before);
+
+    router.post(
+        tab.moveUrl,
+        { after: others[index - 1]?.key ?? null, before: others[index]?.key ?? null },
+        { preserveScroll: true, preserveState: true, only: ["layout"] },
+    );
+}
 </script>
 
 <template>
@@ -36,7 +53,7 @@ function closeTab(key: string): void {
             data-chat-bar
         >
             <div class="flex h-full w-full min-w-0 items-stretch" data-chat-tabs>
-                <ChatTabs :layout="layout" @close-tab="closeTab" />
+                <ChatTabs :layout="layout" @close-tab="closeTab" @move-tab="moveTab" />
             </div>
         </div>
         <PagePanelLayout :panel="layout.panel">

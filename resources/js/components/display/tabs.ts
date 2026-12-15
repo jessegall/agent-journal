@@ -27,6 +27,12 @@ export interface TabsGroup {
     hasLeastWidth: Ref<boolean>;
     /** Whether a tab that is a page of its own keeps the page's state when it is visited. */
     keepsPageState: Ref<boolean>;
+    /** Whether a tab can be dragged to another place in the list. */
+    isReorderable: Ref<boolean>;
+    /** The key of the tab being dragged, or null when none is. */
+    dragged: Ref<string | null>;
+    /** Puts the dragged tab before the tab of the key, or at the end when the key is null. */
+    drop: (before: string | null) => void;
 }
 
 export const tabsKey: InjectionKey<TabsGroup> = Symbol("tabs");

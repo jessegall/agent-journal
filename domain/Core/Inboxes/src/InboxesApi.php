@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -135,8 +136,8 @@ final readonly class InboxesApi implements DomainApi
 
     /**
      * The actor's inboxes it has not hidden that it opened last, at most the limit, and the open inbox when the actor is
-     * its member, hidden or not: the open inbox first, then the one opened last; each with its members and how many of its
-     * messages the actor has not read.
+     * its member, hidden or not: the open inbox first, then the one opened last; each with its members, how many of its
+     * messages the actor has not read and where the actor's tab of it stands.
      *
      * @param  Actor  $actor
      * @param  string  $openInboxId
@@ -145,17 +146,36 @@ final readonly class InboxesApi implements DomainApi
      */
     public function lastOpenedWithUnreadCounts(Actor $actor, string $openInboxId, int $limit): Collection
     {
-        $open = Inbox::query()->withMember($actor)->whereKey($openInboxId)->withUnreadCount($actor)->get();
+        $open = Inbox::query()
+            ->withMember($actor)
+            ->whereKey($openInboxId)
+            ->withUnreadCount($actor)
+            ->withTabPosition($actor)
+            ->get();
 
         $others = Inbox::query()
             ->shownTo($actor)
             ->whereKeyNot($openInboxId)
             ->lastOpenedFirst($actor)
             ->withUnreadCount($actor)
+            ->withTabPosition($actor)
             ->limit($limit - 1)
             ->get();
 
         return $open->concat($others)->load('members');
+    }
+
+    /**
+     * Moves the actor's tab of the inbox between the tabs of the two inboxes; none for an end.
+     *
+     * @param  string  $inboxId
+     * @param  Option<string>  $afterInboxId
+     * @param  Option<string>  $beforeInboxId
+     * @return InboxResource
+     */
+    public function moveMember(string $inboxId, Option $afterInboxId, Option $beforeInboxId): InboxResource
+    {
+        return $this->commands->dispatch(new MoveInboxMemberCommand($inboxId, $afterInboxId, $beforeInboxId));
     }
 
     /**

@@ -82,6 +82,55 @@ read.post = (args: { inbox: string | number } | [inbox: string | number ] | stri
 })
 
 /**
+* @see \Domain\Chat\Http\Controllers\MoveChatTabController::__invoke
+* @route '/chats/{inbox}/move'
+*/
+export const move = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: move.url(args, options),
+    method: 'post',
+})
+
+move.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/move',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\MoveChatTabController::__invoke
+* @route '/chats/{inbox}/move'
+*/
+move.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return move.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\MoveChatTabController::__invoke
+* @route '/chats/{inbox}/move'
+*/
+move.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: move.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
 * @route '/chats/{inbox}/close'
 */
@@ -504,6 +553,7 @@ const chats = {
     store: Object.assign(store, store),
     messages: Object.assign(messages, messages),
     read: Object.assign(read, read),
+    move: Object.assign(move, move),
     close: Object.assign(close, close),
     uploads: Object.assign(uploads, uploads),
     index: Object.assign(index, index),

@@ -169,4 +169,33 @@ describe("Tabs", () => {
         expect(band.scrollLeft).toBe(160);
         vi.restoreAllMocks();
     });
+    it("tells which tab went before which when a reorderable tab is dropped on the left half of another", async () => {
+        const view = mountTabs({ reorderable: true });
+        const [brief, , proofs] = view.findAll("[data-tab-key]");
+
+        vi.spyOn(brief.element, "getBoundingClientRect").mockReturnValue({ left: 0, width: 100 } as DOMRect);
+
+        await proofs.trigger("dragstart");
+        await brief.trigger("drop", { clientX: 10 });
+
+        expect(view.emitted("move")).toEqual([["proofs", "brief"]]);
+    });
+
+    it("tells the tab went last when it is dropped on the right half of the last tab", async () => {
+        const view = mountTabs({ reorderable: true });
+        const [brief, , proofs] = view.findAll("[data-tab-key]");
+
+        vi.spyOn(proofs.element, "getBoundingClientRect").mockReturnValue({ left: 0, width: 100 } as DOMRect);
+
+        await brief.trigger("dragstart");
+        await proofs.trigger("drop", { clientX: 90 });
+
+        expect(view.emitted("move")).toEqual([["brief", null]]);
+    });
+
+    it("does not drag a tab when the tabs are not reorderable", () => {
+        const view = mountTabs();
+
+        expect(view.find("[data-tab-key]").attributes("draggable")).toBeUndefined();
+    });
 });

@@ -85,6 +85,24 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
+     * The projects to choose from, those that cannot be chosen after them, and the way to connect one while none can be chosen.
+     *
+     * @return list<CreationOptionData>
+     */
+    private function projectOptions(): array
+    {
+        $actor = $this->current->actor();
+        $choices = $this->projectChoices->choicesFor($actor);
+        $connect = $choices === [] ? $this->projectChoices->connectOptions() : [];
+
+        return [
+            ...$choices,
+            ...$this->projectChoices->unusableFor($actor),
+            ...$connect,
+        ];
+    }
+
+    /**
      * Builds the new chat form.
      */
     private function formOf(): NewChatFormData
@@ -92,7 +110,7 @@ final class ChatNewPage extends PageObject implements Screen
         $profileModels = $this->profiles->all();
         $profiles = $profileModels->all();
         $defaultProfile = $this->profiles->shippedDefault()->map(static fn (Profile $profile): string => $profile->id);
-        $projects = $this->projectChoices->choicesFor($this->current->actor());
+        $projects = $this->projectOptions();
         $accounts = Account::query()->held()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');
         $url = route('chats.store');

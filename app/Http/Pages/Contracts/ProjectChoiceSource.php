@@ -21,6 +21,19 @@ interface ProjectChoiceSource
     public function choicesFor(Actor $actor): array;
 
     /**
+     * The projects shown in the list that the actor cannot choose, each as a disabled option that says why.
+     *
+     * @param  Actor  $actor
+     * @return list<CreationOptionData>
+     */
+    public function unusableFor(Actor $actor): array;
+
+    /**
+     * The option that opens the way to connect a project, offered while there is none to choose.
+     */
+    public function connectOption(): CreationOptionData;
+
+    /**
      * The ids of the projects whose own folder an agent writes in now, so a new agent there gets a separate copy.
      *
      * @param  Actor  $actor

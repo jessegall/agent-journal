@@ -44,6 +44,52 @@ final readonly class ProjectChoiceReader
     }
 
     /**
+     * The projects the actor sees but cannot choose, from every domain that offers projects.
+     *
+     * @param  Actor  $actor
+     * @return list<CreationOptionData>
+     */
+    public function unusableFor(Actor $actor): array
+    {
+        $unusable = [];
+
+        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
+            /**
+             * @var ProjectChoiceSource $source
+             */
+            $source = $this->container->make($domain->projectChoiceSource());
+
+            $unusable = [
+                ...$unusable,
+                ...$source->unusableFor($actor),
+            ];
+        }
+
+        return $unusable;
+    }
+
+    /**
+     * The options that connect a project, one from each domain that offers projects.
+     *
+     * @return list<CreationOptionData>
+     */
+    public function connectOptions(): array
+    {
+        $options = [];
+
+        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
+            /**
+             * @var ProjectChoiceSource $source
+             */
+            $source = $this->container->make($domain->projectChoiceSource());
+
+            $options[] = $source->connectOption();
+        }
+
+        return $options;
+    }
+
+    /**
      * The ids of the projects whose own folder an agent writes in now, from every domain that offers projects.
      *
      * @param  Actor  $actor

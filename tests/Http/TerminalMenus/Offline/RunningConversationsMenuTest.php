@@ -8,16 +8,16 @@ use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Offline\RunningChatsMenu;
+use App\Http\TerminalMenus\Offline\RunningConversationsMenu;
 
-#[TerminalMenuTest(RunningChatsMenu::class)]
-final class RunningChatsMenuTest extends EngineTestCase
+#[TerminalMenuTest(RunningConversationsMenu::class)]
+final class RunningConversationsMenuTest extends EngineTestCase
 {
     public function test_the_screen_repeats_one_item_for_each_running_conversation_the_launcher_names(): void
     {
-        $response = $this->app->make(RunningChatsMenu::class)->toMenuResponse();
+        $response = $this->app->make(RunningConversationsMenu::class)->toMenuResponse();
 
-        $this->assertSame('running-chats', $response->key);
+        $this->assertSame('running-conversations', $response->key);
         $this->assertSame(['header', 'list', 'text', 'keys'], array_column($response->sections, 'type'));
 
         $list = $response->sections[1];

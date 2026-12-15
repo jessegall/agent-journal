@@ -340,6 +340,9 @@ export type CreationOptionData = {
 readonly value: string,
 readonly label: string,
 readonly parentValue: string | null,
+readonly note: string | null,
+readonly isUnavailable: boolean,
+readonly href: string | null,
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
@@ -870,6 +873,7 @@ type: string,
 readonly key: string,
 readonly title: string,
 readonly lines: string,
+readonly height: number,
 };
 export type MenuFieldData = {
 type: string,

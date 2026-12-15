@@ -118,6 +118,7 @@ use PhpOption\Some;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> linkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> listable()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -1672,6 +1673,19 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     protected function withReadySource(Builder $query): void
     {
         $query->whereHas('readySources');
+    }
+
+    /**
+     * Keeps the projects linked to a folder on a user's machine that have no ready copy on the server.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function linkedWithoutReadySource(Builder $query): void
+    {
+        $query->whereDoesntHave('readySources')->whereHas('link', static function (Builder $link): void {
+            $link->where('status', ProjectLinkStatus::Linked);
+        });
     }
 
     /**

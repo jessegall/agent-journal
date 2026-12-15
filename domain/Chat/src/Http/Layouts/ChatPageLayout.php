@@ -196,7 +196,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
 
     /**
      * The chats the actor is in, as the chat page's tabs: the few it opened last whose tab it did not close, in the order
-     * it opened them, with the open chat always among them as the last tab.
+     * of their tab positions, which only moving a tab changes, with the open chat always among them.
      *
      * @param  Actor  $actor
      * @param  string  $openInboxId
@@ -216,7 +216,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
         $tabs = [];
 
-        foreach (array_reverse($inboxes->all()) as $inbox) {
+        foreach ($inboxes->sortBy('tab_position')->all() as $inbox) {
             $agent = self::agentOf($memberIdsByInbox[$inbox->id] ?? [], $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);

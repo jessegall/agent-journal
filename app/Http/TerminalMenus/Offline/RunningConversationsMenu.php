@@ -17,8 +17,8 @@ use Override;
  * The conversations running in a folder, to choose the one whose settings show; the launcher fills in the project and
  * a row for each conversation.
  */
-#[Pregenerated('resources/terminal/offline/running-chats.json')]
-final class RunningChatsMenu extends TerminalMenu
+#[Pregenerated('resources/terminal/offline/running-conversations.json')]
+final class RunningConversationsMenu extends TerminalMenu
 {
     /**
      * {@inheritDoc}
@@ -26,7 +26,7 @@ final class RunningChatsMenu extends TerminalMenu
     #[Override]
     public static function key(): string
     {
-        return 'running-chats';
+        return 'running-conversations';
     }
 
     /**
@@ -44,7 +44,7 @@ final class RunningChatsMenu extends TerminalMenu
     #[Override]
     protected function textPrefix(): string
     {
-        return 'core.terminal_menus.offline.running_chats_menu';
+        return 'core.terminal_menus.offline.running_conversations_menu';
     }
 
     /**
@@ -55,7 +55,7 @@ final class RunningChatsMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), '{state.project}'),
-            Menu::repeatedList('running', 'running', $this->chatItem()),
+            Menu::repeatedList('running', 'running', $this->conversationItem()),
             Menu::text([
                 $this->text('hint'),
             ]),
@@ -66,9 +66,9 @@ final class RunningChatsMenu extends TerminalMenu
     /**
      * The row of one running conversation: its program, and when it started.
      */
-    private function chatItem(): TerminalMenuItemData
+    private function conversationItem(): TerminalMenuItemData
     {
-        $started = __('core.terminal_menus.offline.running_chats_menu.started', ['time' => '{row.started}']);
+        $started = __('core.terminal_menus.offline.running_conversations_menu.started', ['time' => '{row.started}']);
 
         return TerminalMenuItemData::of('{row.key}', '{row.program}', Icon::Terminal, '')->withLine($started);
     }

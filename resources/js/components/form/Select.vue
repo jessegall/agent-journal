@@ -18,7 +18,7 @@ import { translate } from "@shared/translate";
 
 const props = withDefaults(
     defineProps<{
-        options: readonly { value: Value; label: string; disabled?: boolean }[];
+        options: readonly { value: Value; label: string; disabled?: boolean; note?: string | null; href?: string | null }[];
         placeholder?: string;
         invalid?: boolean;
         searchLabel?: string;
@@ -172,9 +172,15 @@ function passOrOpen(event: KeyboardEvent): void {
                             :id="optionId(option)"
                             :checked="option.value === value"
                             :disabled="option.disabled"
-                            @click="choose(option.value)"
+                            :href="option.href ?? undefined"
+                            @click="option.href ? popover?.close() : choose(option.value)"
                         >
                             {{ option.label }}
+                            <template v-if="option.note">
+                                <span class="block text-small text-text-3" data-select-option-note>
+                                    {{ option.note }}
+                                </span>
+                            </template>
                         </MenuItem>
                     </template>
                 </ListBox>

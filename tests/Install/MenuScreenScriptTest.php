@@ -334,7 +334,7 @@ final class MenuScreenScriptTest extends TestCase
 
         $values = json_encode(['project' => 'atlas', 'running' => $running], JSON_THROW_ON_ERROR);
 
-        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'repeat', 'SCREEN' => 'running-chats', 'VALUES' => $values]);
+        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'repeat', 'SCREEN' => 'running-conversations', 'VALUES' => $values]);
 
         $items = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
 

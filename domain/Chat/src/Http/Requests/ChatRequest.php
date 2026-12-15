@@ -25,6 +25,10 @@ final class ChatRequest extends RecordRequest
 
     private const string MESSAGES_FIELD = 'messages';
 
+    private const string AFTER_FIELD = 'after';
+
+    private const string BEFORE_FIELD = 'before';
+
     /**
      * The inbox the chat is; not found when it does not exist or the viewer is not its member.
      */
@@ -55,6 +59,26 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
+     * The chat whose tab comes before a moved tab; none for the first place.
+     *
+     * @return Option<string>
+     */
+    public function afterInboxId(): Option
+    {
+        return $this->optionalString(self::AFTER_FIELD);
+    }
+
+    /**
+     * The chat whose tab comes after a moved tab; none for the last place.
+     *
+     * @return Option<string>
+     */
+    public function beforeInboxId(): Option
+    {
+        return $this->optionalString(self::BEFORE_FIELD);
+    }
+
+    /**
      * A cursor that is not whole is refused, and so is a list of messages that holds anything but ids.
      */
     #[Override]
@@ -67,6 +91,8 @@ final class ChatRequest extends RecordRequest
             ],
             self::MESSAGES_FIELD => ['nullable', 'array'],
             self::MESSAGES_FIELD.'.*' => ['string'],
+            self::AFTER_FIELD => ['nullable', 'ulid'],
+            self::BEFORE_FIELD => ['nullable', 'ulid'],
         ];
     }
 

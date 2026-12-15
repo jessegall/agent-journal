@@ -23,6 +23,7 @@ const layout: ChatLayoutData = {
             label: "Talk",
             href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
             closeUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/close",
+            moveUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/move",
             count: null,
             mark: null,
             isWorking: false,

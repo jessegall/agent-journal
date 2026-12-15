@@ -19,6 +19,7 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -89,6 +90,7 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider, Script
             DeleteInboxCommand::class,
             AddInboxMemberCommand::class,
             UpdateInboxMemberCommand::class,
+            MoveInboxMemberCommand::class,
             RemoveInboxMemberCommand::class,
             CreateMessageCommand::class,
             ReadInboxCommand::class,

@@ -64,6 +64,7 @@ use PhpOption\Some;
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
  * @property-read int $unread_count
+ * @property-read float $tab_position
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingMessage(string $messageId)
@@ -75,6 +76,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTabPosition(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  *
  * @mixin \Eloquent
@@ -95,6 +97,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     {
         return [
             'unread_count' => 'integer',
+            'tab_position' => 'float',
         ];
     }
 
@@ -197,6 +200,25 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         $member = $this->firstMembershipsOf($actor)->get();
 
         $member->updateWith($data);
+    }
+
+    /**
+     * Moves the actor's tab of the inbox between its tabs of the two inboxes.
+     *
+     * @param  Actor  $actor
+     * @param  Option<self>  $after
+     * @param  Option<self>  $before
+     */
+    public function moveMember(Actor $actor, Option $after, Option $before): void
+    {
+        $this->assertMember($actor);
+
+        $member = $this->firstMembershipsOf($actor)->get();
+
+        $member->moveBetween(
+            $after->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get()),
+            $before->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get()),
+        );
     }
 
     /**
@@ -659,6 +681,20 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     private static function unreadMessagesOf(Builder $messages, Actor $actor): Builder
     {
         return $messages->unreadBy($actor);
+    }
+
+    /**
+     * Adds to each inbox where the actor's tab of it stands, as tab_position.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function withTabPosition(Builder $query, Actor $actor): void
+    {
+        $query->withMax([
+            'members as tab_position' => static fn (Builder $members) => self::membershipOfActor($members, $actor),
+        ], 'tab_position');
     }
 
     /**

@@ -42,7 +42,13 @@ const profileOptions = computed(() => [
 ]);
 
 const projectOptions = computed(() =>
-    props.form.projects.map((choice) => ({ value: choice.value, label: choice.label })),
+    props.form.projects.map((choice) => ({
+        value: choice.value,
+        label: choice.label,
+        disabled: choice.isUnavailable,
+        note: choice.note,
+        href: choice.href,
+    })),
 );
 
 const refusal = computed(() => Object.values(values.errors)[0]);
@@ -129,7 +135,6 @@ function start(): void {
                         />
                     </SettingItem>
                     <SettingItem
-                        v-if="form.projects.length"
                         v-slot="{ titleId }"
                         compact
                         width="medium"

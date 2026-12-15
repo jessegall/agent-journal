@@ -16,7 +16,10 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\ProjectsDomain;
+use Domain\Projects\Tests\Support\ChoosesLinkActions;
+use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
@@ -25,6 +28,8 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
 {
+    use ChoosesLinkActions;
+    use SeedsLinks;
     use SeedsStorage;
 
     public function test_the_form_offers_each_account_with_its_models_and_efforts(): void
@@ -101,5 +106,45 @@ final class ChatNewPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->where('form.projects', []));
+    }
+
+    public function test_without_a_project_to_choose_the_field_offers_to_connect_one(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.projectLabel', __('chat.pages.new.form_of.project_label'))
+            ->has('form.projects', 1)
+            ->where('form.projects.0.label', __('projects.choices.connect_label'))
+            ->where('form.projects.0.href', route('projects.add')));
+    }
+
+    public function test_a_project_that_can_be_chosen_leaves_out_the_connect_item(): void
+    {
+        $this->actor();
+
+        $ready = $this->readyProject();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('form.projects', 1)
+            ->where('form.projects.0.value', $ready->id)
+            ->where('form.projects.0.isUnavailable', false)
+            ->where('form.projects.0.href', null));
+    }
+
+    public function test_a_local_project_is_listed_but_cannot_be_chosen(): void
+    {
+        $actor = $this->actor();
+
+        [$project, $code] = $this->waitingProject($actor);
+
+        $this->sendReport($project, $code);
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.projects.0.value', $project->id)
+            ->where('form.projects.0.isUnavailable', true)
+            ->where('form.projects.0.note', __('projects.choices.local_note'))
+            ->where('form.projects.1.href', route('projects.add')));
     }
 }

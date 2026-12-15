@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\Option;
 
 /**
  * An actor in an inbox.
@@ -24,6 +25,7 @@ use Override;
  * @property Carbon $created_at
  * @property bool $is_hidden
  * @property Carbon $opened_at
+ * @property float $tab_position
  * @property-read Inbox $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -57,6 +59,7 @@ final class InboxMember extends ChildModel
         return [
             'is_hidden' => 'boolean',
             'opened_at' => 'datetime',
+            'tab_position' => 'float',
         ];
     }
 
@@ -72,6 +75,7 @@ final class InboxMember extends ChildModel
         $member->inbox_id = $inbox->id;
         $member->actor_id = $actor->getKey();
         $member->opened_at = now();
+        $member->tab_position = (float) now()->format('U.u');
 
         $member->save();
 
@@ -97,6 +101,29 @@ final class InboxMember extends ChildModel
     {
         $this->is_hidden = false;
         $this->opened_at = now();
+
+        $this->save();
+
+        $this->raise(new InboxMemberUpdated($this->inbox_id, $this->actor_id));
+    }
+
+    /**
+     * Puts the member's tab between the tabs of the two members: after the first, before the second.
+     *
+     * @param  Option<self>  $after
+     * @param  Option<self>  $before
+     */
+    public function moveBetween(Option $after, Option $before): void
+    {
+        $positionAfter = $after->map(static fn (self $member): float => $member->tab_position);
+        $positionBefore = $before->map(static fn (self $member): float => $member->tab_position);
+
+        $this->tab_position = match (true) {
+            $positionAfter->isDefined() && $positionBefore->isDefined() => ($positionAfter->get() + $positionBefore->get()) / 2,
+            $positionAfter->isDefined() => $positionAfter->get() + 1,
+            $positionBefore->isDefined() => $positionBefore->get() - 1,
+            default => $this->tab_position,
+        };
 
         $this->save();
 

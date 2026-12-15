@@ -74,8 +74,41 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($chat->inbox_id, $agent));
         $this->assertSame(1, DriverRun::query()->count());
-        $this->assertSame(1, substr_count($firstContext, __('agents.notices.message')));
-        $this->assertStringNotContainsString(__('agents.notices.message'), $nextContext);
+        $this->assertSame(1, substr_count($firstContext, $message->body));
+        $this->assertStringNotContainsString($message->body, $nextContext);
+    }
+
+    public function test_a_waiting_message_reaches_a_terminal_agent_with_the_prompt_that_wakes_it(): void
+    {
+        $this->actor();
+
+        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
+        $data = CreateAgentData::from([
+            'name' => 'Grace',
+            'driver' => TerminalDriver::class,
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
+        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $tokenHash = DriverRun::hashOf('a-terminal-token');
+        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData, None::create());
+
+        $run = $this->dispatch($command);
+        $chat = TerminalChat::query()->ofAgent($run->actorId)->firstOrFail();
+        $message = $this->domain(InboxesApi::class)->createMessage($chat->inbox_id, CreateMessageData::from(['body' => 'Hello']));
+
+        $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
+
+        $prompt = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => __('agents.states.root.wake')], ToolType::Other, None::create());
+        $context = $this->dispatch(new ListenHookCommand($run->actorId, $prompt))->context;
+
+        $this->assertStringContainsString($message->body, $context);
     }
 
     public function test_a_terminal_agent_is_given_the_journals_text_when_its_session_starts(): void

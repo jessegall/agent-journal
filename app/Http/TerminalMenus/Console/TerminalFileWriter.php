@@ -34,7 +34,7 @@ use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
 use App\Http\TerminalMenus\Offline\LinkWaitingMenu;
 use App\Http\TerminalMenus\Offline\OpenPageMenu;
 use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
-use App\Http\TerminalMenus\Offline\RunningChatsMenu;
+use App\Http\TerminalMenus\Offline\RunningConversationsMenu;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
 use App\Http\TerminalMenus\Offline\StartOverMenu;
 use App\Http\TerminalMenus\Offline\TransferComparingMenu;
@@ -89,7 +89,7 @@ final class TerminalFileWriter extends Command
         FolderNotConnectedMenu::class,
         OpenPageMenu::class,
         WaitingForOwnerMenu::class,
-        RunningChatsMenu::class,
+        RunningConversationsMenu::class,
         TransferComparingMenu::class,
         TransferMovingMenu::class,
     ];

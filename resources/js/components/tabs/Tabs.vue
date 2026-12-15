@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, provide, useId } from "vue";
+import { computed, provide, ref, useId } from "vue";
 import TabList from "@components/tabs/TabList.vue";
 import TabPanel from "@components/tabs/TabPanel.vue";
 import Tab from "@components/tabs/Tab.vue";
 import { tabsKey } from "@components/display/tabs";
 import type { TabItem } from "@components/display/tabs";
 
-/** Whether the tabs hold their own panels; a strip of tabs that are pages of their own holds none. */
+/**
+ * Whether the tabs hold their own panels; a strip of tabs that are pages of their own holds none. Reorderable tabs are
+ * dragged, and the list says which tab went before which.
+ */
 
 // ----------[ Setup ]----------
 
@@ -19,6 +22,7 @@ const props = withDefaults(
         line?: "brand" | "quiet";
         keepsPageState?: boolean;
         hasPanels?: boolean;
+        reorderable?: boolean;
     }>(),
     {
         tabs: () => [],
@@ -27,18 +31,37 @@ const props = withDefaults(
         line: "brand",
         keepsPageState: false,
         hasPanels: true,
+        reorderable: false,
     },
 );
 
 const emit = defineEmits<{
     close: [key: string];
+    move: [key: string, before: string | null];
 }>();
 
 const active = defineModel<string>({ required: true });
 
+// ----------[ State ]----------
+
+const dragged = ref<string | null>(null);
+
 // ----------[ Composables ]----------
 
 const idPrefix = useId();
+
+
+// ----------[ Methods ]----------
+
+function drop(before: string | null): void {
+    const key = dragged.value;
+
+    dragged.value = null;
+
+    if (key !== null && key !== before) {
+        emit("move", key, before);
+    }
+}
 
 // ----------[ Lifecycle ]----------
 
@@ -51,6 +74,9 @@ provide(tabsKey, {
     line: computed(() => props.line),
     hasLeastWidth: computed(() => props.variant === "toolbar"),
     keepsPageState: computed(() => props.keepsPageState),
+    isReorderable: computed(() => props.reorderable),
+    dragged,
+    drop,
 });
 </script>
 

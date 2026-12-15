@@ -10,6 +10,6 @@ describe("sectionsFor", () => {
 
     it("names the owner of a domain path, core domains included", () => {
         expect(domainOwnerOf("../../../domain/Core/Inboxes/resources/js/layouts/FrameSection.vue")).toBe("Core/Inboxes");
-        expect(domainOwnerOf("../../../domain/Chat/resources/js/menuActions.ts")).toBe("Chat");
+        expect(domainOwnerOf("../../../domain/Notes/resources/js/menuActions.ts")).toBe("Notes");
     });
 });

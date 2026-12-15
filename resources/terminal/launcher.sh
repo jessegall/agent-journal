@@ -686,7 +686,7 @@ write_running_chats() {
     for config in $1; do
         jq -c --arg key "$config" '{key: $key, program, started}' "$config/running.json"
     done | jq -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{project: $project, running: .}' > "$2/values.json" &&
-        cp "$JOURNAL_BUNDLE/offline/running-chats.json" "$2/screen.json"
+        cp "$JOURNAL_BUNDLE/offline/running-conversations.json" "$2/screen.json"
 }
 
 # Runs the program where the switch key shows its settings over it: under script, which Linux and macOS both have, and

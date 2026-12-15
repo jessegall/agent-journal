@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Commands\MoveInboxMember;
+
+use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use Domain\Core\Inboxes\Commands\InboxCommand;
+use Domain\Core\Inboxes\Models\Inbox;
+use PhpOption\Option;
+
+/**
+ * Moves the actor's tab of an inbox between the tabs of two other inboxes.
+ */
+final readonly class MoveInboxMemberCommand extends InboxCommand implements AuthenticatedCommand
+{
+    use HasAuthenticatedActor;
+
+    /**
+     * @param  string  $inboxId
+     * @param  Option<string>  $afterInboxId  the inbox whose tab comes before the moved one; none for the first tab
+     * @param  Option<string>  $beforeInboxId  the inbox whose tab comes after the moved one; none for the last tab
+     */
+    public function __construct(
+        #[Target(Inbox::class)]
+        public string $inboxId,
+        #[Target(Inbox::class)]
+        public Option $afterInboxId,
+        #[Target(Inbox::class)]
+        public Option $beforeInboxId,
+    ) {}
+}

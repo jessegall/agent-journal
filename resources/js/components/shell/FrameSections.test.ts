@@ -6,7 +6,7 @@ import { defineComponent, h } from "vue";
 const asked: (readonly string[])[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { shell: { menuOwners: ["Chat"] } } }),
+    usePage: () => ({ props: { shell: { menuOwners: ["Notes"] } } }),
 }));
 
 vi.mock("@layouts/domainSections", () => ({
@@ -22,6 +22,6 @@ const { default: FrameSections } = await import("./FrameSections.vue");
 describe("FrameSections", () => {
     it("draws each part the running domains add to the frame", () => {
         expect(mount(FrameSections).find("[data-frame-part]").exists()).toBe(true);
-        expect(asked.at(-1)).toEqual(["Chat"]);
+        expect(asked.at(-1)).toEqual(["Notes"]);
     });
 });

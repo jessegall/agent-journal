@@ -35,7 +35,7 @@ offline/choose-server.json	resources/terminal/offline/choose-server.json
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
 offline/link-waiting.json	resources/terminal/offline/link-waiting.json
-offline/running-chats.json	resources/terminal/offline/running-chats.json
+offline/running-conversations.json	resources/terminal/offline/running-conversations.json
 project-tools.sh	resources/terminal/project-tools.sh
 run-provider.sh	resources/terminal/run-provider.sh
 screen-address.jq	resources/terminal/screen-address.jq

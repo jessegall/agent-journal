@@ -236,6 +236,7 @@ export type InboxMessageNotice = {
 readonly agentActorId: string,
 readonly inboxId: string,
 readonly messageId: string,
+readonly messageText: string,
 };
 export type PromptPayload = {
 readonly event: string,

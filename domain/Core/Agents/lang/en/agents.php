@@ -195,7 +195,7 @@ return [
 
     // ----------[ Notices ]----------
 
-    'notices.message' => 'A new message waits for you in your chat. Read your messages and reply there.',
+    'notices.message' => "A new message came in from your chat:\n\n:message\n\nAnswer it in this conversation: your answer shows in the chat.",
 
     // ----------[ Panel Of ]----------
 
