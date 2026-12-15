@@ -21,6 +21,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\ApplyProjectTransferData;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateProjectTransferData;
 use Domain\Projects\Data\DeleteProjectData;
@@ -29,6 +30,7 @@ use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
+use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageStepResultData;
@@ -403,31 +405,39 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The work that prepares the actor's checkout: on the project's own folder, refused while another actor writes in it,
-     * or on a separate copy in a new volume that keeps the room it needs on a disk with that space.
+     * The actor's new checkout and the work that prepares it, after its checkouts in the projects it works in end: on the
+     * project's own folder, refused while another actor writes in it, or on a separate copy in a new volume.
      *
-     * @param  string  $actorId
-     * @param  FolderMode  $mode
-     * @param  ProjectStorage  $source
+     * @param  Actor  $actor
+     * @param  CreateProjectCheckoutData  $data
+     * @param  list<Project>  $workingProjects  the projects where the actor has a checkout now
      * @param  array<int, StorageLock>  $heldLocks  the locks on the source, a folder around it or one inside it
      * @param  string  $installationId
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
-     * @return StorageOperation
+     * @return ProjectCheckout
      */
-    public function prepareCheckoutFor(
-        string $actorId,
-        FolderMode $mode,
-        ProjectStorage $source,
+    public function startCheckoutFor(
+        Actor $actor,
+        CreateProjectCheckoutData $data,
+        array $workingProjects,
         array $heldLocks,
         string $installationId,
         DiskSpace $space,
         int $neededBytes,
-    ): StorageOperation {
-        return match ($mode) {
-            FolderMode::ProjectFolder => $this->folderCheckoutFor($actorId, $source, $heldLocks),
+    ): ProjectCheckout {
+        foreach ($workingProjects as $working) {
+            $working->endCheckoutsOf($actor->getKey());
+        }
+
+        $source = $this->checkoutSource();
+
+        $operation = match ($data->mode) {
+            FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source, $heldLocks),
             FolderMode::SeparateCopy => $this->copyCheckoutFor($installationId, $space, $neededBytes),
         };
+
+        return ProjectCheckout::create($this, $actor, $source, $operation, $data);
     }
 
     /**
@@ -586,13 +596,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Takes the folder again after it went missing or changed: the same folder, or the one at its new path, inspected anew.
      */
-    public function reconnectStorage(string $storageId, string $folder): ProjectStorage
+    public function reconnectStorage(ProjectStorage $storage, ReconnectProjectStorageData $data): void
     {
-        $storage = $this->getStorage($storageId);
-
-        $storage->reconnect($this, $folder);
-
-        return $storage;
+        $storage->reconnect($this, $data->folder);
     }
 
     /**
@@ -889,12 +895,10 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The folder of the project to delete, refused when it cannot be deleted, such as a folder of the machine.
+     * The storage, refused unless it is a separate copy that may be deleted.
      */
-    public function deletableStorage(string $storageId): ProjectStorage
+    public function deletableStorage(ProjectStorage $storage): ProjectStorage
     {
-        $storage = $this->getStorage($storageId);
-
         $storage->assertDeletable();
 
         return $storage;

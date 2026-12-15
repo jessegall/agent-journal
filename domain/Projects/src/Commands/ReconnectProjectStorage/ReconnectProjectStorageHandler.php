@@ -32,7 +32,9 @@ final readonly class ReconnectProjectStorageHandler extends CommandHandler
      */
     public function handle(ReconnectProjectStorageCommand $command, Project $project, ReconnectProjectStorageData $data): Generator
     {
-        $storage = $project->reconnectStorage($command->storageId, $data->folder);
+        $storage = $project->getStorage($command->storageId);
+
+        $project->reconnectStorage($storage, $data);
 
         if ($this->sharedFolder->contains($data->folder)) {
             yield new InspectFolder($command->projectId, $storage->id);

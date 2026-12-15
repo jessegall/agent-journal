@@ -59,6 +59,7 @@ final readonly class AgentFileInstaller
      * Puts in use the version the agent's publication holds as chosen now, which a newer delivery may have changed, and
      * gives back its digest; none before any was chosen.
      *
+     * @param  string  $actorId
      * @return Option<string>
      */
     private function selectChosenVersion(string $actorId): Option
