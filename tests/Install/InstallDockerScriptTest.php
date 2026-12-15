@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\RecordedDocker;
+use App\Engine\Testing\ShellRun;
+use Override;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The installer's steps that install Docker Engine, run for real in a shell with mocks of the screens, the user's id,
+ * sudo and the package commands.
+ */
+final class InstallDockerScriptTest extends TestCase
+{
+    private RecordedDocker|null $docker = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    public function test_root_gets_the_rights_without_a_password_screen(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'rights', ['USER_ID' => '0']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/shown");
+    }
+
+    public function test_a_user_whose_sudo_remembers_the_password_sees_no_password_screen(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'rights', ['USER_ID' => '1000', 'SUDO_REMEMBERS' => 'yes']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/shown");
+    }
+
+    public function test_a_user_without_a_remembered_password_sees_the_password_screen_once_and_types_it_for_sudo(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'rights', ['USER_ID' => '1000']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-permission'], file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES));
+        $this->assertSame(['password-typed'], file("{$docker->home}/ran", FILE_IGNORE_NEW_LINES));
+    }
+
+    public function test_the_engine_is_set_up_in_one_go_with_what_it_prints_in_the_log(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'engine', []);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame('', $run->output);
+        $this->assertSame([
+            'source-added-for-ubuntu',
+            'packages-installed',
+            'docker-enable',
+        ], file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES));
+    }
+
+    public function test_a_step_that_fails_stops_the_engine_before_docker_is_started(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'engine', ['FAIL_AT' => 'packages']);
+
+        $this->assertNotSame(0, $run->exitCode);
+        $this->assertSame([
+            'source-added-for-ubuntu',
+            'packages-installed',
+        ], file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES));
+    }
+
+    /**
+     * Runs one Docker step of the installer in the world, with the given values for its mocks.
+     *
+     * @param  RecordedDocker  $docker
+     * @param  string  $step
+     * @param  array<string, string>  $environment
+     * @return ShellRun
+     */
+    private function step(RecordedDocker $docker, string $step, array $environment): ShellRun
+    {
+        return $docker->run(dirname(__DIR__).'/Fixtures/Install/docker-steps.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => $step,
+            ...$environment,
+        ]);
+    }
+
+    /**
+     * A shell world without docker, as on a machine where Docker is about to be installed.
+     */
+    private function world(): RecordedDocker
+    {
+        $this->docker = RecordedDocker::missing();
+
+        return $this->docker;
+    }
+}

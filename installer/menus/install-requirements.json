@@ -1,10 +1,10 @@
 {
     "key": "install-requirements",
-    "title": "Checking this computer",
+    "title": "Checking this machine",
     "sections": [
         {
             "type": "header",
-            "title": "Checking this computer",
+            "title": "Checking this machine",
             "line": "Installing Agent Journal"
         },
         {
@@ -13,7 +13,7 @@
             "items": [
                 {
                     "key": "system",
-                    "label": "This computer",
+                    "label": "This machine",
                     "line": "{state.found_system}",
                     "href": "",
                     "icon": "term",

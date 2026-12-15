@@ -102,7 +102,7 @@ offer_docker_install() {
 install_docker_desktop() {
     local release=$1 folder download
     folder=$(docker_work_folder) || return 1
-    ask_permission "$release" \
+    gain_admin_rights "$release" \
         "Docker Desktop is downloaded from Docker and copied into your Applications folder, which needs your password." ||
         return 3
     # The download lies in a temporary folder of its own, which the system clears when the installer is stopped.
@@ -119,22 +119,40 @@ install_docker_desktop() {
     wait_for_docker "$release" mac
 }
 
-# Adds Docker's own package source, installs Docker Engine with Compose from it and starts it, asking before each step.
+# Installs Docker Engine with Compose from Docker's own package source and starts it, under one waiting screen.
 install_docker_engine() {
-    local release=$1 system=$2 distribution
+    local release=$1 system=$2 distribution folder
     distribution=$(linux_distribution "$system")
-    ask_permission "$release" "Docker's own package source is added to this system, so its packages can be installed." ||
+    folder=$(docker_work_folder) || return 1
+    gain_admin_rights "$release" "Docker is installed from Docker's own package source and started, which needs your password once." ||
         return 3
-    "add_${system}_docker_source" "$distribution" || fail "Docker's package source could not be added: nothing was installed."
-    ask_permission "$release" "Docker Engine and Docker Compose are installed from Docker's package source." || return 3
-    "install_${system}_docker_packages" || fail "Docker's packages could not be installed: read why in the lines above."
-    ask_permission "$release" "Docker is started, and starts again whenever this computer starts." || return 3
-    as_admin systemctl enable --now docker || fail "Docker did not start: read why with systemctl status docker."
+    run_while_waiting "$release" "$folder/engine.json" "Installing Docker" \
+        "Docker Engine and Docker Compose are installed from Docker's package source, then started; it starts again with this machine." \
+        "Installing" set_up_docker_engine "$system" "$distribution" "$folder/engine.log" ||
+        fail "Docker could not be installed: read why in $folder/engine.log."
     docker_refuses_user && {
         show_docker_access_guide "$release"
         return
     }
     wait_for_docker "$release" "$system"
+}
+
+# Adds Docker's package source, installs its packages and starts Docker, writing what they print to the log.
+set_up_docker_engine() {
+    {
+        "add_$1_docker_source" "$2" &&
+            "install_$1_docker_packages" &&
+            as_admin systemctl enable --now docker
+    } > "$3" 2>&1
+}
+
+# Gets administrator rights for the steps ahead: root has them, and a remembered sudo needs nothing; otherwise the user
+# is asked once, then types the password for sudo, which keeps it for the steps.
+gain_admin_rights() {
+    [ "$(id -u)" -eq 0 ] && return 0
+    sudo -n true 2> /dev/null && return 0
+    ask_permission "$1" "$2" || return 1
+    sudo -v < /dev/tty
 }
 
 # Asks before a step that needs the user's password; Back, the first choice, ends with 1.
@@ -240,7 +258,7 @@ offer_docker_start() {
     case "$system" in
         mac | wsl) start_docker "$system" ;;
         *)
-            ask_permission "$release" "Docker's service is started, which needs your password." || return 1
+            gain_admin_rights "$release" "Docker's service is started, which needs your password." || return 1
             as_admin systemctl start docker || fail "Docker did not start: read why with systemctl status docker."
             ;;
     esac

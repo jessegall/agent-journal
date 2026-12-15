@@ -1,4 +1,4 @@
-# Installs the journal's client, the files the journal command runs on this computer, from an unpacked release of the
+# Installs the journal's client, the files the journal command runs on this machine, from an unpacked release of the
 # journal's repository into ~/.local/share/journal/<commit>, and makes it the one the command runs.
 # Sourced by install.sh and by a folder's link script.
 
