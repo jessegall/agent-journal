@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Contracts\RunningWorkSource;
 use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Sessions\DriverRunStore;

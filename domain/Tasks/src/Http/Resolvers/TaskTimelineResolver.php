@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Resolvers;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Http\Data\TimelineData;
 use App\Http\Data\TimelineDayData;
 use App\Http\Data\TimelineEntryData;

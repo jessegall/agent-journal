@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptTestPanelData;
 use Domain\Scripts\Http\Requests\ScriptTestRunRequest;

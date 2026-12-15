@@ -95,6 +95,7 @@ use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
 use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\UnreadLoadRemover;
 use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
+use Tools\Refactoring\PHP\Tools\Moves\ContractTypeWriter;
 use Tools\Refactoring\PHP\Tools\Moves\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\Moves\ReplacePath;
 use Tools\Refactoring\PHP\Tools\Names\DataKeyRenamer;
@@ -174,6 +175,7 @@ final class RefactorToolRegistry
 
         'move-classes' => ClassMover::class,
         'replace-path' => ReplacePath::class,
+        'contract-types' => ContractTypeWriter::class,
         'move-frontend' => MoveFrontend::class,
         'derived-properties' => DerivedPropertyMover::class,
         'constant-names' => ConstantRenamer::class,

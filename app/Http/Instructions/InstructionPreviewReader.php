@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Instructions;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;

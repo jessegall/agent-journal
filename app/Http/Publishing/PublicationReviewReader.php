@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Publishing;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Publishing\AgentFileGatherer;
 use App\Engine\Publishing\BehindAgentReader;

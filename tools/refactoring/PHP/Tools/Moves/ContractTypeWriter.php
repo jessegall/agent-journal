@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Tools\Moves;
+
+use Override;
+use PhpParser\Node;
+use PhpParser\Node\Name;
+use PhpParser\Node\UseItem;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
+use Tools\Refactoring\PHP\Support\ClassNameText;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\TreeFile;
+
+/**
+ * Points every file that uses a class only as a type, in a parameter, a property or a return, at a contract of the same
+ * short name the class fills in, by importing the contract in its place. A file that uses the class any other way, such
+ * as with new or ::class, is left as it is. Takes the class and the contract: contract-types <Class> <Contract>.
+ */
+final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
+{
+    /**
+     * The nodes a name stands in when it names a type.
+     */
+    private const array TYPE_HOLDERS = [
+        Node\Param::class,
+        Node\Stmt\Property::class,
+        Node\Stmt\ClassMethod::class,
+        Node\Stmt\Function_::class,
+        Node\NullableType::class,
+        Node\UnionType::class,
+        Node\IntersectionType::class,
+    ];
+
+    public function __construct(private readonly string $class, private readonly string $contract) {}
+
+    // ----------[ Steps ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function fromArguments(array $arguments): static
+    {
+        $class = ltrim($arguments[0] ?? '', '\\');
+        $contract = ltrim($arguments[1] ?? '', '\\');
+
+        return new static($class, $contract);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function steps(): array
+    {
+        return [
+            $this->importContract(...),
+        ];
+    }
+
+    /**
+     * Imports the contract in place of the class in each file that uses the class only as a type.
+     */
+    private function importContract(CodebaseTree $tree): void
+    {
+        $shortName = ClassNameText::shortName($this->class);
+
+        foreach ($tree->files([$shortName]) as $file) {
+            $imports = $file->find($this->isImportOfClass(...));
+
+            if ($imports === [] || ! $this->usesClassOnlyAsType($file)) {
+                continue;
+            }
+
+            foreach ($imports as $import) {
+                $file->replace($import->name, new Name($this->contract));
+            }
+        }
+    }
+
+    /**
+     * Whether every name of the class in the file, apart from its import, names a type.
+     */
+    private function usesClassOnlyAsType(TreeFile $file): bool
+    {
+        $names = $file->find($this->isNameOfClass(...));
+
+        return array_all($names, self::namesType(...));
+    }
+
+    /**
+     * Whether the node is the import of the class.
+     */
+    private function isImportOfClass(Node $node): bool
+    {
+        return $node instanceof UseItem && $node->name->toString() === $this->class;
+    }
+
+    /**
+     * Whether the node is a name of the class outside its import.
+     */
+    private function isNameOfClass(Node $node): bool
+    {
+        $isName = $node instanceof Name && ! $node->getAttribute('parent') instanceof UseItem;
+
+        return $isName && CodebaseTree::resolvedNameOf($node) === $this->class;
+    }
+
+    /**
+     * Whether the name stands in a parameter, a property or a return as its type.
+     */
+    private static function namesType(Name $name): bool
+    {
+        $holder = $name->getAttribute('parent');
+
+        return array_any(self::TYPE_HOLDERS, static fn (string $type): bool => $holder instanceof $type);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'A file that takes the class only as a type imports its contract; one that makes the class is left.',
+                        new ContractTypeWriter('Tests\Fixtures\RefactorTools\ContractTypes\Shelf', 'Tests\Fixtures\RefactorTools\ContractTypes\Contracts\Shelf'),
+                        [
+                            'tests/Fixtures/RefactorTools/ContractTypes/Reader.php',
+                            'tests/Fixtures/RefactorTools/ContractTypes/Maker.php',
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

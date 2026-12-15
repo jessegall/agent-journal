@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Docker\Enums\VolumePurpose;

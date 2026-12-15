@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Listeners;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunStarted;

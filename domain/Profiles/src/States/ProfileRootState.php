@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\States;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
