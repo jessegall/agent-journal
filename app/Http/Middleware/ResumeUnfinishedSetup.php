@@ -51,6 +51,7 @@ final readonly class ResumeUnfinishedSetup
      * The address of the first setup page the actor stopped at; none when every setup was finished, skipped, never
      * started or reached its last stage.
      *
+     * @param  Actor  $actor
      * @return Option<string>
      */
     private function stoppedPageOf(Actor $actor): Option

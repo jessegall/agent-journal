@@ -8,41 +8,44 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What a setting changes, the group it shows in on the settings page, in the order the groups show.
+ * What a setting changes: the section of the settings page it shows in, in the order the sections show.
  */
 #[TypeScript]
 enum SettingGroup: string
 {
     use ComparesSelf;
-    case AgentsAtWork = 'agents_at_work';
+    case Agents = 'agents';
     case Memory = 'memory';
-    case InstructionsAndSkills = 'instructions_and_skills';
+    case Skills = 'skills';
+    case Instructions = 'instructions';
     case Storage = 'storage';
     case Updates = 'updates';
 
     /**
-     * The group's name as the user reads it.
+     * The section's name as the user reads it.
      */
     public function label(): string
     {
         return match ($this) {
-            self::AgentsAtWork => __('core.engine.settings.group.agents_at_work.label'),
+            self::Agents => __('core.engine.settings.group.agents.label'),
             self::Memory => __('core.engine.settings.group.memory.label'),
-            self::InstructionsAndSkills => __('core.engine.settings.group.instructions_and_skills.label'),
+            self::Skills => __('core.engine.settings.group.skills.label'),
+            self::Instructions => __('core.engine.settings.group.instructions.label'),
             self::Storage => __('core.engine.settings.group.storage.label'),
             self::Updates => __('core.engine.settings.group.updates.label'),
         };
     }
 
     /**
-     * One line on what the group's settings change.
+     * One line on what the section's settings change.
      */
     public function line(): string
     {
         return match ($this) {
-            self::AgentsAtWork => __('core.engine.settings.group.agents_at_work.line'),
+            self::Agents => __('core.engine.settings.group.agents.line'),
             self::Memory => __('core.engine.settings.group.memory.line'),
-            self::InstructionsAndSkills => __('core.engine.settings.group.instructions_and_skills.line'),
+            self::Skills => __('core.engine.settings.group.skills.line'),
+            self::Instructions => __('core.engine.settings.group.instructions.line'),
             self::Storage => __('core.engine.settings.group.storage.line'),
             self::Updates => __('core.engine.settings.group.updates.line'),
         };

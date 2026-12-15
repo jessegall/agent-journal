@@ -36,6 +36,13 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     public function handle(LoginLauncher $launcher, CommandBus $commands, Queue $queue): void
     {
         $login = AccountLogin::query()->findOrFail($this->loginId);
+
+        if ($login->status->isLive() === false) {
+            $launcher->discard($login->id, $this->containerId);
+
+            return;
+        }
+
         $output = $launcher->outputOf($this->containerId);
 
         $this->showChallengeIn($login, $commands, $output);

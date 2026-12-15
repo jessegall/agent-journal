@@ -43,7 +43,6 @@ use Domain\Scripts\Http\Pages\AgentStorePage;
 use Domain\Scripts\Http\Pages\ProfileScriptsPage;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
-use Domain\Scripts\Http\Pages\ScriptNewPage;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
@@ -189,7 +188,6 @@ final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, Scre
     {
         return [
             ScriptsIndexPage::class,
-            ScriptNewPage::class,
             ScriptCompilationPage::class,
             ScriptFlowPage::class,
             ScriptTestPage::class,

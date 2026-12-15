@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { router } from "@inertiajs/vue3";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const post = vi.fn();
 vi.mock("@inertiajs/vue3", async (original) => ({
@@ -77,9 +77,14 @@ async function chooseSignIn(index: number): Promise<void> {
 }
 
 describe("AddAccountDialog", () => {
+    beforeEach(() => post.mockReset());
+
     it("posts a pasted login, asking no name", async () => {
         post.mockClear();
-        const view = mount(AddAccountDialog, { props: { addAccount: dialog, accountLogins: [] }, attachTo: document.body });
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: dialog, accountLogins: [] },
+            attachTo: document.body,
+        });
 
         await chooseSignIn(1);
         const form = [...document.body.querySelectorAll("form")].at(-1);
@@ -96,7 +101,10 @@ describe("AddAccountDialog", () => {
     it("reads only the accounts again once the account is connected", async () => {
         const reload = vi.spyOn(router, "reload").mockImplementation(() => undefined);
         post.mockImplementation((_url: string, options: { onSuccess?: () => void }) => options.onSuccess?.());
-        const view = mount(AddAccountDialog, { props: { addAccount: dialog, accountLogins: [] }, attachTo: document.body });
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: dialog, accountLogins: [] },
+            attachTo: document.body,
+        });
 
         await chooseSignIn(1);
         [...document.body.querySelectorAll("form")].at(-1)?.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -113,7 +121,9 @@ describe("AddAccountDialog", () => {
             props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[] },
             attachTo: document.body,
         });
-        post.mockImplementation(async (_url: string, options: { onSuccess?: () => void }) => {
+        post.mockImplementation(async (url: string, options: { onSuccess?: () => void }) => {
+            if (url !== dialog.loginUrl) return;
+
             await view.setProps({ accountLogins: [waitingLogin] });
             options.onSuccess?.();
         });
@@ -127,7 +137,10 @@ describe("AddAccountDialog", () => {
     });
 
     it("goes on with the sign-in its address names, and starts again after one that failed", async () => {
-        const view = mount(AddAccountDialog, { props: { addAccount: dialog, accountLogins: [waitingLogin] }, attachTo: document.body });
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: dialog, accountLogins: [waitingLogin] },
+            attachTo: document.body,
+        });
 
         expect(document.body.querySelector("[data-device-code]")?.textContent?.trim()).toBe("FAKE-CODE1");
 
@@ -137,5 +150,29 @@ describe("AddAccountDialog", () => {
 
         expect(document.body.querySelectorAll("[role='radio']").length).toBeGreaterThan(0);
         view.unmount();
+    });
+
+    it("cancels the running sign-in when Back leaves it", async () => {
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: dialog, accountLogins: [waitingLogin] },
+            attachTo: document.body,
+        });
+
+        document.body.querySelector<HTMLElement>(`[aria-label='${dialog.backLabel}']`)?.click();
+        await flushPromises();
+
+        expect(post).toHaveBeenCalledWith(`/accounts/logins/${waitingLogin.id}/cancel`, expect.anything());
+        view.unmount();
+    });
+
+    it("cancels the running sign-in when the dialog closes", () => {
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: dialog, accountLogins: [waitingLogin] },
+            attachTo: document.body,
+        });
+
+        view.unmount();
+
+        expect(post).toHaveBeenCalledWith(`/accounts/logins/${waitingLogin.id}/cancel`, expect.anything());
     });
 });

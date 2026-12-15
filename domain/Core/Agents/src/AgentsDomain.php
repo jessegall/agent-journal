@@ -169,7 +169,7 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
                 ShellLineState::TOOL_USES_BEFORE_CLASSIFYING,
                 __('agents.settings.label'),
                 __('agents.settings.description'),
-                SettingGroup::AgentsAtWork,
+                SettingGroup::Agents,
                 5,
                 __('agents.settings.unit'),
             ),

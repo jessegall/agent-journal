@@ -81,6 +81,7 @@ install.folder_foreign	:folder is not a journal this installer made, so it is le
 install.folder_is	The folder is :folder.
 install.folder_link	:folder is a link: name a real folder.
 install.folder_unopened	The folder :folder could not be opened.
+install.getting_jq	Getting jq for the installer screens.
 install.journal_silent	The journal does not answer at :address yet: read why with docker compose logs.
 install.journal_unstarted	The journal did not start: read why with docker compose logs.
 install.jq_not_kept	The jq this installer brought could not be kept for the journal command.

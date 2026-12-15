@@ -112,13 +112,15 @@ final class AccountLogin extends RootModel
      */
     public function markConnected(): void
     {
-        $this->assertLive();
+        $this->endAs(AccountLoginStatus::Connected);
+    }
 
-        $this->status = AccountLoginStatus::Connected;
-
-        $this->save();
-
-        $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
+    /**
+     * Ends the login the user left, without an account; its program is stopped at its next look.
+     */
+    public function cancel(): void
+    {
+        $this->endAs(AccountLoginStatus::Cancelled);
     }
 
     /**
@@ -155,6 +157,22 @@ final class AccountLogin extends RootModel
         $this->assertTakesCode();
 
         return $this;
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Ends the live login with the status, and says so.
+     */
+    private function endAs(AccountLoginStatus $status): void
+    {
+        $this->assertLive();
+
+        $this->status = $status;
+
+        $this->save();
+
+        $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
     }
 
     // ----------[ Asserts ]----------

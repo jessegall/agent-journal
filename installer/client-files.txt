@@ -35,6 +35,7 @@ menu-state.jq	resources/terminal/menu-state.jq
 offline/choose-server.json	resources/terminal/offline/choose-server.json
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
+offline/link-waiting.json	resources/terminal/offline/link-waiting.json
 project-tools.sh	resources/terminal/project-tools.sh
 run-in-tmux.sh	resources/terminal/run-in-tmux.sh
 run-provider.sh	resources/terminal/run-provider.sh

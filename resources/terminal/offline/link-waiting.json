@@ -1,0 +1,47 @@
+{
+    "key": "link-waiting",
+    "title": "Linking this folder",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Linking this folder",
+            "line": "{state.journal}",
+            "isDone": false
+        },
+        {
+            "type": "text",
+            "lines": [
+                "Confirm this folder on the project page.",
+                "{state.folder}"
+            ],
+            "look": "plain"
+        },
+        {
+            "type": "progress",
+            "key": "waiting",
+            "label": "Waiting for you to confirm",
+            "done": 0,
+            "total": null,
+            "showsPercent": false,
+            "started": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "quit",
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One group of the settings page: the settings of one subject, under its name and a line on what they change.
+ * One section of the settings page: the settings of one subject, under its name and a line on what they change.
  */
 #[TypeScript]
 final class SettingGroupData extends JournalData

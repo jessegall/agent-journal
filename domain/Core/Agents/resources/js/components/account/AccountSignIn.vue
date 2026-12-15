@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import AccountChoice from "./AccountChoice.vue";
 import AccountLoginStep from "./AccountLoginStep.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import { cancel as cancelLoginRoute } from "@generated/routes/accounts/logins";
 import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
 
 /**
@@ -48,6 +49,8 @@ const loginForm = useForm({
     provider: provider.value,
 });
 
+const cancelForm = useForm({});
+
 // ----------[ Computed ]----------
 
 const chosen = computed(() => props.dialog.providers.find((choice) => choice.value === provider.value));
@@ -76,6 +79,10 @@ watch(
 watch(isConnected, (connected) => {
     if (connected) router.reload({ only: ["accounts"] });
 });
+
+// ----------[ Lifecycle ]----------
+
+onBeforeUnmount(cancelRunningLogin);
 
 // ----------[ Methods ]----------
 
@@ -109,8 +116,17 @@ function startLogin(): void {
 }
 
 function chooseAgain(): void {
+    cancelRunningLogin();
     followedLoginId.value = null;
     step.value = "choose";
+}
+
+function cancelRunningLogin(): void {
+    const running = login.value;
+
+    if (running === undefined || (running.status !== "starting" && running.status !== "waiting")) return;
+
+    cancelForm.post(cancelLoginRoute(running.id).url, { preserveState: true, preserveScroll: true });
 }
 </script>
 

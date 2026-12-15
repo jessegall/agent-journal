@@ -126,8 +126,6 @@ export const texts = {
     "scripts.frontend.draft_continue.unnamed": "A script without a name",
     "scripts.frontend.flow.no": "no",
     "scripts.frontend.flow.yes": "yes",
-    "scripts.frontend.new_script.name": "Name",
-    "scripts.frontend.new_script.name_placeholder": "What the script does",
     "scripts.frontend.reader.checks_as_you_type": "Checks as you type",
     "scripts.frontend.reader.colours": "Colours",
     "scripts.frontend.reader.colours_of_the_editor": "Editor colours",

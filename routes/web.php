@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Accounts\CancelAccountLoginController;
 use App\Http\Controllers\Accounts\StartAccountLoginController;
 use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
 use App\Http\Controllers\HomeController;
@@ -66,6 +67,7 @@ Route::post('/setups/{setup}', RecordSetupProgressController::class)->middleware
 Route::post('/setup/accounts', CreateAccountController::class)->middleware('auth')->name('setup.accounts.store');
 Route::post('/accounts/logins', StartAccountLoginController::class)->middleware('auth')->name('accounts.logins.store');
 Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::class)->middleware('auth')->name('accounts.logins.code');
+Route::post('/accounts/logins/{login}/cancel', CancelAccountLoginController::class)->middleware('auth')->name('accounts.logins.cancel');
 
 // A program calls these, with no form and no session; its text is read exactly as it was sent.
 Route::withoutMiddleware([PreventRequestForgery::class, TrimStrings::class, ConvertEmptyStringsToNull::class])

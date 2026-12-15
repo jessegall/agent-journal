@@ -1,4 +1,4 @@
-import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData } from '../core';
+import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData, PageLinkData, PageComponentData } from '../core';
 export type ActorPayload = {
 readonly id: string,
 readonly name: string,
@@ -308,21 +308,6 @@ readonly key: string,
 readonly valuesName: string,
 readonly values: ScriptValueData[],
 };
-export type ScriptNewPage = {
-vocabulary?: ScriptVocabularyData,
-createHref: string,
-compileHref: string,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-openedDialog: string | null,
-selectedKey: string | null,
-};
 export type ScriptPanelPageLayout = {
 reader?: RecordReaderData,
 vocabulary?: ScriptVocabularyData,
@@ -630,7 +615,9 @@ type: string,
 export type UserStorePage = {
 store?: ScriptStorePanelData,
 title: string,
-groups: SettingGroupData[],
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
 changedLine: string,
@@ -639,8 +626,7 @@ defaultLabel: string,
 cancelLabel: string,
 searchLabel: string,
 noMatchText: string,
-setupsLabel: string,
-setupsHref: string,
+emptyText: string,
 panel?: PagePanelData,
 };
 export type VarNode = {

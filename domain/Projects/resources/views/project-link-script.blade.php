@@ -13,20 +13,49 @@ REPOSITORY='{{ $repository }}'
 BRANCH='{{ $branch }}'
 
 main() {
-    local folder remote answer key
+    local folder remote answer key private bundle jq_tools=
     require_tools
     folder=$(pwd -P)
     remote=$(git_remote)
+    private=$(mktemp -d)
+    # shellcheck disable=SC2064
+    trap "rm -rf -- '$private'" EXIT
     report_folder "$folder" "$remote"
-    printf 'Confirm this folder on the project page at %s.\n' "$JOURNAL_ADDRESS"
-    answer=$(wait_for_confirmation)
+    if ! command -v jq > /dev/null 2>&1; then
+        jq_tools=$(fetch_jq "$private")
+        [ -z "$jq_tools" ] || PATH=$jq_tools:$PATH
+    fi
+    bundle=$(screen_bundle "$private")
+    answer=$(wait_for_confirmation "$bundle" "$private" "$folder")
     key=$(value_of key "$answer")
     exclude_journal_files
     keep_journal_files "$key"
     install_project_command
     install_journal_command
-    has_client || install_client_from_release
+    has_client || install_client_from_release "$private" "$jq_tools"
     printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
+}
+
+# Brings jq from the journal's release for a machine without it, for the waiting screen and the journal command; prints
+# the folder that holds it, or nothing when it could not be had.
+fetch_jq() {
+    download_release "$1" > /dev/null 2>&1 || return 0
+    . "$1/release/scripts/lib/jq.sh"
+    provide_jq "$1" 2> /dev/null
+}
+
+# The terminal screens to wait on: the installed client's, or else those of the journal's release, downloaded into the
+# private folder and only installed once the folder is confirmed; nothing without a terminal or jq.
+screen_bundle() {
+    local clients
+    [ -t 0 ] && [ -t 2 ] && command -v jq > /dev/null 2>&1 || return 0
+    clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
+    if has_client; then
+        printf '%s/%s\n' "$clients" "$(cat "$clients/current")"
+        return 0
+    fi
+    download_release "$1" > /dev/null 2>&1 || return 0
+    printf '%s/release/resources/terminal\n' "$1"
 }
 
 # curl reaches the journal.
@@ -50,8 +79,40 @@ report_folder() {
     fi
 }
 
-# Asks every two seconds until the owner confirmed the folder; prints the journal's answer with the key.
+# Waits until the owner confirms the folder: on the journal's waiting screen when there is one to draw, which ends by
+# itself once the journal answers and stops the link on Esc, or else with one line. Prints the journal's answer.
 wait_for_confirmation() {
+    local status=0 poller watcher
+    if [ -z "$1" ]; then
+        printf 'Confirm this folder on the project page at %s.\n' "$JOURNAL_ADDRESS" >&2
+        poll_confirmation
+        return
+    fi
+    jq -n --arg journal "$JOURNAL_ADDRESS" --arg folder "$3" '{journal: $journal, folder: $folder}' > "$2/screen.json"
+    poll_confirmation > "$2/answer" 2> "$2/fault" &
+    poller=$!
+    watch_confirmation "$2" "$poller" &
+    watcher=$!
+    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && screen_run "$1/offline/link-waiting.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
+        status=$?
+    if [ "$status" -ne 0 ]; then
+        kill "$poller" "$watcher" 2> /dev/null || :
+        fail "the link was stopped: run the line again to link this folder"
+    fi
+    [ ! -s "$2/fault" ] || { cat "$2/fault" >&2; exit 1; }
+    cat "$2/answer"
+}
+
+# Tells the waiting screen to end once the poll that asks the journal is over.
+watch_confirmation() {
+    while kill -0 "$2" 2> /dev/null; do
+        sleep 1
+    done
+    jq '. + {finished: "yes"}' "$1/screen.json" > "$1/screen.json.new" && mv "$1/screen.json.new" "$1/screen.json"
+}
+
+# Asks every two seconds until the owner confirmed the folder; prints the journal's answer with the key.
+poll_confirmation() {
     local answer tries=0
     while [ "$tries" -lt "${JOURNAL_LINK_TRIES:-300}" ]; do
         answer=$(curl -fsS "$STATUS_ADDRESS") || fail "the folder was cancelled on the project page, or its link line ran out"
@@ -164,22 +225,28 @@ has_client() {
     [ -f "$clients/$commit/launcher.sh" ]
 }
 
-# Downloads the release the journal was installed from and installs its client; the release brings its own installer.
-install_client_from_release() (
-    local private commit
+# Downloads and unpacks the release the journal was installed from into the private folder, once.
+download_release() {
+    [ ! -d "$1/release" ] || return 0
     command -v tar > /dev/null 2>&1 || fail "tar is missing"
-    private=$(mktemp -d)
-    trap 'rm -rf -- "$private"' EXIT
-    printf 'Installing the journal command on this machine.\n'
-    curl -fsSL "$REPOSITORY/archive/refs/heads/$BRANCH.tar.gz" -o "$private/release.tar.gz" ||
+    curl -fsSL "$REPOSITORY/archive/refs/heads/$BRANCH.tar.gz" -o "$1/release.tar.gz" ||
         fail "the journal's release could not be downloaded: check your internet connection and run the line again"
-    mkdir "$private/release"
-    tar -xzf "$private/release.tar.gz" --strip-components=1 -C "$private/release" || fail "the journal's release could not be unpacked"
+    mkdir "$1/release"
+    tar -xzf "$1/release.tar.gz" --strip-components=1 -C "$1/release" || fail "the journal's release could not be unpacked"
+}
+
+# Installs the journal's client from its release, downloaded into the private folder; the release brings its own
+# installer.
+install_client_from_release() (
+    local private=$1 jq_tools=$2 commit
+    printf 'Installing the journal command on this machine.\n'
+    download_release "$private"
     . "$private/release/scripts/lib/release.sh"
     . "$private/release/installer/lib/client.sh"
     commit=$(commit_of_release "$private/release.tar.gz")
     [ -n "$commit" ] || fail "the journal's release holds no commit"
     install_client "$private/release" "$commit" "$REPOSITORY" "$BRANCH" || fail "the journal command could not be installed"
+    keep_client_jq "$jq_tools" || :
 )
 
 fail() {

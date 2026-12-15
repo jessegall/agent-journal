@@ -18,6 +18,7 @@ enum AccountLoginStatus: string
     case Waiting = 'waiting';
     case Connected = 'connected';
     case Failed = 'failed';
+    case Cancelled = 'cancelled';
 
     /**
      * Whether the login still runs.

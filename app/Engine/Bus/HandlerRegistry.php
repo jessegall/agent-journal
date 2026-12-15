@@ -9,6 +9,7 @@ use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
@@ -78,6 +79,7 @@ final class HandlerRegistry
         ShowAccountLoginChallengeCommand::class,
         FinishAccountLoginCommand::class,
         SubmitAccountLoginCodeCommand::class,
+        CancelAccountLoginCommand::class,
         UpdateSettingCommand::class,
         ResetSettingCommand::class,
         CreateDriverRunCommand::class,

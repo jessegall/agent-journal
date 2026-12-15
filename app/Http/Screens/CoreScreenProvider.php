@@ -7,9 +7,13 @@ namespace App\Http\Screens;
 use App\Http\Pages\Login\AppCodeChallengePage;
 use App\Http\Pages\Login\BackupCodeChallengePage;
 use App\Http\Pages\Login\LoginPage;
+use App\Http\Pages\Settings\InstructionsSettingsPage;
+use App\Http\Pages\Settings\MemorySettingsPage;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SetupsIndexPage;
-use App\Http\Pages\Settings\VersionPage;
+use App\Http\Pages\Settings\SkillsSettingsPage;
+use App\Http\Pages\Settings\StorageSettingsPage;
+use App\Http\Pages\Settings\UpdatesSettingsPage;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
 use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
 use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
@@ -35,8 +39,12 @@ final readonly class CoreScreenProvider implements ScreenProvider
             AppCodeChallengePage::class,
             BackupCodeChallengePage::class,
             SettingsPage::class,
+            MemorySettingsPage::class,
+            SkillsSettingsPage::class,
+            InstructionsSettingsPage::class,
+            StorageSettingsPage::class,
+            UpdatesSettingsPage::class,
             SetupsIndexPage::class,
-            VersionPage::class,
             WelcomeSetupPage::class,
             NameSetupPage::class,
             EmailSetupPage::class,

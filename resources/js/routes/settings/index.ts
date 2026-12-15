@@ -99,41 +99,161 @@ reset.post = (args: { setting: string | number } | [setting: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/memory'
 */
-export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: setups.url(options),
+export const memory = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: memory.url(options),
     method: 'get',
 })
 
-setups.definition = {
+memory.definition = {
     methods: ["get","head"],
-    url: '/settings/setups',
+    url: '/settings/memory',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/memory'
 */
-setups.url = (options?: RouteQueryOptions) => {
-    return setups.definition.url + queryParams(options)
+memory.url = (options?: RouteQueryOptions) => {
+    return memory.definition.url + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/memory'
 */
-setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: setups.url(options),
+memory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: memory.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/memory'
 */
-setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: setups.url(options),
+memory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: memory.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/skills'
+*/
+export const skills = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: skills.url(options),
+    method: 'get',
+})
+
+skills.definition = {
+    methods: ["get","head"],
+    url: '/settings/skills',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/skills'
+*/
+skills.url = (options?: RouteQueryOptions) => {
+    return skills.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/skills'
+*/
+skills.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: skills.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/skills'
+*/
+skills.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: skills.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/instructions'
+*/
+export const instructions = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: instructions.url(options),
+    method: 'get',
+})
+
+instructions.definition = {
+    methods: ["get","head"],
+    url: '/settings/instructions',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/instructions'
+*/
+instructions.url = (options?: RouteQueryOptions) => {
+    return instructions.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/instructions'
+*/
+instructions.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: instructions.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/instructions'
+*/
+instructions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: instructions.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+export const storage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: storage.url(options),
+    method: 'get',
+})
+
+storage.definition = {
+    methods: ["get","head"],
+    url: '/settings/storage',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+storage.url = (options?: RouteQueryOptions) => {
+    return storage.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+storage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: storage.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+storage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: storage.url(options),
     method: 'head',
 })
 
@@ -179,6 +299,46 @@ updates.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: setups.url(options),
+    method: 'get',
+})
+
+setups.definition = {
+    methods: ["get","head"],
+    url: '/settings/setups',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+setups.url = (options?: RouteQueryOptions) => {
+    return setups.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: setups.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: setups.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/store'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -218,8 +378,12 @@ store.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 const settings = {
-    setups: Object.assign(setups, setups),
+    memory: Object.assign(memory, memory),
+    skills: Object.assign(skills, skills),
+    instructions: Object.assign(instructions, instructions),
+    storage: Object.assign(storage, storage),
     updates: Object.assign(updates, updates),
+    setups: Object.assign(setups, setups),
     store: Object.assign(store, store),
 }
 

@@ -43,4 +43,9 @@ interface LoginLauncher
      * @return Option<string>
      */
     public function finish(string $loginId, AccountProvider $provider, string $containerId): Option;
+
+    /**
+     * Stops and removes the program of a login the user left, keeping nothing it wrote.
+     */
+    public function discard(string $loginId, string $containerId): void;
 }

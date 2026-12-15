@@ -100,6 +100,10 @@ return [
     'keywords.global_store_keyword.help' => 'GLOBAL STORE reviews = 0 keeps one value for every script that names it; AS gives it another name in this script.',
     'keywords.clear_keyword.help' => 'CLEAR ACTOR STORE stops makes a store start at its first value again; an actor store only for the actor the block runs for.',
 
+    // ----------[ New Script ]----------
+
+    'new_script.untitled' => 'Untitled script',
+
     // ----------[ Nodes ]----------
 
     'nodes.stop_node.reason' => 'A script ended the turn.',
@@ -199,8 +203,6 @@ return [
     'frontend.reader.undo' => 'Undo',
     'frontend.draft_continue.title' => 'Continue your script',
     'frontend.draft_continue.unnamed' => 'A script without a name',
-    'frontend.new_script.name' => 'Name',
-    'frontend.new_script.name_placeholder' => 'What the script does',
     'frontend.versions_panel.version' => 'Version :number',
 
     // ----------[ Mcp ]----------

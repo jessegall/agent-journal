@@ -161,41 +161,161 @@ RenderPageController4b87d2df7e3aa853f6720faea796e36c.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/memory'
 */
-const RenderPageController100be6cc1b726aab22a24f2b4aba2d27 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+const RenderPageController69be6e7fb2511d642a9fad0c7401558b = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController69be6e7fb2511d642a9fad0c7401558b.url(options),
     method: 'get',
 })
 
-RenderPageController100be6cc1b726aab22a24f2b4aba2d27.definition = {
+RenderPageController69be6e7fb2511d642a9fad0c7401558b.definition = {
     methods: ["get","head"],
-    url: '/settings/setups',
+    url: '/settings/memory',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/memory'
 */
-RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url = (options?: RouteQueryOptions) => {
-    return RenderPageController100be6cc1b726aab22a24f2b4aba2d27.definition.url + queryParams(options)
+RenderPageController69be6e7fb2511d642a9fad0c7401558b.url = (options?: RouteQueryOptions) => {
+    return RenderPageController69be6e7fb2511d642a9fad0c7401558b.definition.url + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/memory'
 */
-RenderPageController100be6cc1b726aab22a24f2b4aba2d27.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+RenderPageController69be6e7fb2511d642a9fad0c7401558b.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController69be6e7fb2511d642a9fad0c7401558b.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/memory'
 */
-RenderPageController100be6cc1b726aab22a24f2b4aba2d27.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+RenderPageController69be6e7fb2511d642a9fad0c7401558b.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController69be6e7fb2511d642a9fad0c7401558b.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/skills'
+*/
+const RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34.url(options),
+    method: 'get',
+})
+
+RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34.definition = {
+    methods: ["get","head"],
+    url: '/settings/skills',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/skills'
+*/
+RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34.url = (options?: RouteQueryOptions) => {
+    return RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/skills'
+*/
+RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/skills'
+*/
+RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/instructions'
+*/
+const RenderPageControllera3a5400b849823139cb878ae1599f2a9 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera3a5400b849823139cb878ae1599f2a9.url(options),
+    method: 'get',
+})
+
+RenderPageControllera3a5400b849823139cb878ae1599f2a9.definition = {
+    methods: ["get","head"],
+    url: '/settings/instructions',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/instructions'
+*/
+RenderPageControllera3a5400b849823139cb878ae1599f2a9.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllera3a5400b849823139cb878ae1599f2a9.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/instructions'
+*/
+RenderPageControllera3a5400b849823139cb878ae1599f2a9.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera3a5400b849823139cb878ae1599f2a9.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/instructions'
+*/
+RenderPageControllera3a5400b849823139cb878ae1599f2a9.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllera3a5400b849823139cb878ae1599f2a9.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+const RenderPageController981d2c3b59a61c896a52577bec230f7a = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController981d2c3b59a61c896a52577bec230f7a.url(options),
+    method: 'get',
+})
+
+RenderPageController981d2c3b59a61c896a52577bec230f7a.definition = {
+    methods: ["get","head"],
+    url: '/settings/storage',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+RenderPageController981d2c3b59a61c896a52577bec230f7a.url = (options?: RouteQueryOptions) => {
+    return RenderPageController981d2c3b59a61c896a52577bec230f7a.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+RenderPageController981d2c3b59a61c896a52577bec230f7a.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController981d2c3b59a61c896a52577bec230f7a.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+RenderPageController981d2c3b59a61c896a52577bec230f7a.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController981d2c3b59a61c896a52577bec230f7a.url(options),
     method: 'head',
 })
 
@@ -236,6 +356,46 @@ RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.get = (options?: RouteQuery
 */
 RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+const RenderPageController100be6cc1b726aab22a24f2b4aba2d27 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+    method: 'get',
+})
+
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.definition = {
+    methods: ["get","head"],
+    url: '/settings/setups',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url = (options?: RouteQueryOptions) => {
+    return RenderPageController100be6cc1b726aab22a24f2b4aba2d27.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+RenderPageController100be6cc1b726aab22a24f2b4aba2d27.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url(options),
     method: 'head',
 })
 
@@ -3868,46 +4028,6 @@ RenderPageControllere01f7fa0166704d728762cc90ac64200.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/scripts/new'
-*/
-const RenderPageController4e8f1718082eafb5d64409b441a0b8ac = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController4e8f1718082eafb5d64409b441a0b8ac.url(options),
-    method: 'get',
-})
-
-RenderPageController4e8f1718082eafb5d64409b441a0b8ac.definition = {
-    methods: ["get","head"],
-    url: '/scripts/new',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/scripts/new'
-*/
-RenderPageController4e8f1718082eafb5d64409b441a0b8ac.url = (options?: RouteQueryOptions) => {
-    return RenderPageController4e8f1718082eafb5d64409b441a0b8ac.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/scripts/new'
-*/
-RenderPageController4e8f1718082eafb5d64409b441a0b8ac.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController4e8f1718082eafb5d64409b441a0b8ac.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/scripts/new'
-*/
-RenderPageController4e8f1718082eafb5d64409b441a0b8ac.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageController4e8f1718082eafb5d64409b441a0b8ac.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/scripts/{script}'
 */
 const RenderPageController0ad67968511ca3af21ee49a65d71d031 = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -4363,8 +4483,12 @@ const RenderPageController = {
     '/login/code': RenderPageController9e779959ab583f8eda7eff35e243b367,
     '/login/backup-code': RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff,
     '/settings': RenderPageController4b87d2df7e3aa853f6720faea796e36c,
-    '/settings/setups': RenderPageController100be6cc1b726aab22a24f2b4aba2d27,
+    '/settings/memory': RenderPageController69be6e7fb2511d642a9fad0c7401558b,
+    '/settings/skills': RenderPageControlleraa9f6d384ad50761eb6cb85dc6517f34,
+    '/settings/instructions': RenderPageControllera3a5400b849823139cb878ae1599f2a9,
+    '/settings/storage': RenderPageController981d2c3b59a61c896a52577bec230f7a,
     '/settings/updates': RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd,
+    '/settings/setups': RenderPageController100be6cc1b726aab22a24f2b4aba2d27,
     '/setup': RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90,
     '/setup/name': RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6,
     '/setup/email': RenderPageControllera55846d5f1003aa669ae414d7c4b0097,
@@ -4444,7 +4568,6 @@ const RenderPageController = {
     '/memories': RenderPageController9209cc78390ad987cdf09ddefca567f3,
     '/memories/{memory}': RenderPageControllerad0526064a106252f744c24040219d8b,
     '/scripts': RenderPageControllere01f7fa0166704d728762cc90ac64200,
-    '/scripts/new': RenderPageController4e8f1718082eafb5d64409b441a0b8ac,
     '/scripts/{script}': RenderPageController0ad67968511ca3af21ee49a65d71d031,
     '/scripts/{script}/flow': RenderPageController890da67d8425b1d323bdc349d5d69e33,
     '/scripts/{script}/test': RenderPageController6bae3b6f446a228a511880f38855677c,

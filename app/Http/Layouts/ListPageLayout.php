@@ -748,7 +748,7 @@ abstract class ListPageLayout extends PageObject
 
         $isCurrent = $this->chosenFilter()->getOrElse(null) === $filter;
 
-        return PageLinkData::from(['label' => $filter->label(), 'href' => $href, 'isCurrent' => $isCurrent]);
+        return PageLinkData::of($filter->label(), $href, $isCurrent);
     }
 
     /**

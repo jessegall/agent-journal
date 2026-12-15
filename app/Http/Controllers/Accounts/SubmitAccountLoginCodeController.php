@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Accounts;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
-use App\Http\Requests\AccountLoginRequest;
+use App\Http\Requests\AccountLoginCodeRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -25,7 +25,7 @@ final readonly class SubmitAccountLoginCodeController
     /**
      * Hands the login the code and goes back.
      */
-    public function __invoke(AccountLoginRequest $request): RedirectResponse
+    public function __invoke(AccountLoginCodeRequest $request): RedirectResponse
     {
         $loginId = $request->recordId();
         $actorId = $this->current->actor()->getKey();

@@ -8,6 +8,7 @@ use Domain\Scripts\Http\Controllers\ClearSharedStoreValueController;
 use Domain\Scripts\Http\Controllers\ClearUserStoreController;
 use Domain\Scripts\Http\Controllers\CreateScriptController;
 use Domain\Scripts\Http\Controllers\FormatScriptController;
+use Domain\Scripts\Http\Controllers\NewScriptController;
 use Domain\Scripts\Http\Controllers\RepeatScriptTestRunController;
 use Domain\Scripts\Http\Controllers\ScriptCompilationController;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
@@ -16,6 +17,7 @@ use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/scripts', CreateScriptController::class)->name('scripts.create');
+Route::post('/scripts/new', NewScriptController::class)->name('scripts.new');
 Route::post('/scripts/compile', ScriptCompilationController::class)->name('scripts.compile');
 Route::post('/scripts/{script}/format', FormatScriptController::class)->name('scripts.format');
 Route::post('/scripts/{script}/store/clear', ClearScriptStoreController::class)->name('scripts.store.clear');

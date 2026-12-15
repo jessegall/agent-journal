@@ -132,7 +132,7 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
                 SkillsRootState::TOOL_USES_BEFORE_READING,
                 __('skills.settings.label'),
                 __('skills.settings.description'),
-                SettingGroup::InstructionsAndSkills,
+                SettingGroup::Skills,
                 3,
                 __('skills.settings.unit'),
             ),

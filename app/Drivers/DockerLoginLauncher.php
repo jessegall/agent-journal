@@ -112,6 +112,17 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function discard(string $loginId, string $containerId): void
+    {
+        $this->docker->removeContainer($containerId);
+
+        $this->files->deleteDirectory($this->folderOf($loginId));
+    }
+
+    /**
      * The login's container: the provider's login command in its image, with its own config and reply folders.
      */
     private function containerStartOf(string $loginId, AccountProvider $provider, string $image): ContainerStart

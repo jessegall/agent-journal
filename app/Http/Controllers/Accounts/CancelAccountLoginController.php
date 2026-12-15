@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Accounts;
+
+use App\Engine\Bus\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
+use App\Http\Requests\AccountLoginRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+
+/**
+ * Ends a running sign-in the user left in the Add an account dialog.
+ */
+final readonly class CancelAccountLoginController
+{
+    public function __construct(
+        private CommandBus $commands,
+        private Redirector $redirect,
+    ) {}
+
+    /**
+     * Ends the sign-in and goes back.
+     */
+    public function __invoke(AccountLoginRequest $request): RedirectResponse
+    {
+        $this->commands->dispatch(new CancelAccountLoginCommand($request->recordId()));
+
+        return $this->redirect->back();
+    }
+}

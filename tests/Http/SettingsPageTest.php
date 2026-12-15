@@ -7,7 +7,6 @@ namespace Tests\Http;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Testing\Attributes\Tests;
 use App\Http\Pages\Settings\SettingsPage;
-use App\Models\User;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Engine\TestDomainTestCase;
@@ -15,50 +14,49 @@ use Tests\Engine\TestDomainTestCase;
 #[Tests(SettingsPage::class)]
 final class SettingsPageTest extends TestDomainTestCase
 {
-    public function test_every_declared_setting_shows_in_its_group_with_its_value(): void
+    public function test_the_settings_open_on_the_agents_section_with_only_its_settings(): void
     {
-        $this->actingAs($this->user())->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
-            ->where('groups.0.key', SettingGroup::AgentsAtWork->value)
-            ->where('groups.0.title', SettingGroup::AgentsAtWork->label())
-            ->where('groups.0.line', SettingGroup::AgentsAtWork->line())
-            ->where('groups', fn (Collection $groups): bool => $groups->contains(self::holdsBoxes(...)))
+            ->where('section.key', SettingGroup::Agents->value)
+            ->where('section.title', SettingGroup::Agents->label())
+            ->where('section.line', SettingGroup::Agents->line())
+            ->where('section.settings', self::holdsOnlyAgents(...))
+            ->where('sectionComponent', null)
             ->where('changedLine', trans_choice('core.pages.settings.changed_line', 0))
             ->where('searchLabel', __('core.pages.settings.search_label'))
-            ->where('noMatchText', __('core.pages.settings.no_match_text')));
+            ->where('noMatchText', __('core.pages.settings.no_match_text'))
+            ->where('emptyText', __('core.pages.settings.empty_text')));
     }
 
-    /**
-     * @return User
-     */
-    private function user(): User
+    public function test_the_sidebar_links_every_section_in_its_order_then_the_setups_with_the_open_one_marked(): void
     {
-        $user = new User();
+        $this->actor();
 
-        $user->name = 'Ada';
-        $user->email = 'ada@example.com';
-        $user->password = 'secret-words';
-
-        $user->save();
-
-        return $user;
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('sectionLinks', count(SettingGroup::cases()) + 1)
+            ->where('sectionLinks.0.label', SettingGroup::Agents->label())
+            ->where('sectionLinks.0.href', route('settings'))
+            ->where('sectionLinks.0.isCurrent', true)
+            ->where('sectionLinks.1.label', SettingGroup::Memory->label())
+            ->where('sectionLinks.1.href', route('settings.memory'))
+            ->where('sectionLinks.1.isCurrent', false)
+            ->where('sectionLinks.6.label', __('core.pages.settings.setups_label'))
+            ->where('sectionLinks.6.href', route('settings.setups'))
+            ->where('sectionLinks.6.isCurrent', false)
+            ->etc());
     }
 
     /**
-     * Whether the group is storage, with the box label prefix, its line, its unit and its default in words.
+     * Whether the section holds settings, every one of them an agents setting.
      *
-     * @param  array<string, mixed>  $group
+     * @param  Collection<int, array<string, mixed>>  $settings
      * @return bool
      */
-    private static function holdsBoxes(array $group): bool
+    private static function holdsOnlyAgents(Collection $settings): bool
     {
-        $setting = $group['settings'][0];
-
-        return $group['key'] === SettingGroup::Storage->value
-            && $setting['key'] === 'boxes.label_prefix'
-            && $setting['value'] === 'Box'
-            && $setting['description'] === 'Comes before every box label.'
-            && $setting['unit'] === 'text'
-            && $setting['defaultText'] === 'Box text';
+        return $settings->pluck('group')->unique()->values()->all() === [SettingGroup::Agents->value];
     }
 }

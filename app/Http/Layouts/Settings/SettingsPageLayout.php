@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Settings;
 
 use App\Engine\Settings\Data\SettingData;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Settings;
-use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\PageLinkData;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\SettingGroupData;
-use App\Http\Pages\Settings\SettingsDataResolver;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Override;
@@ -23,8 +24,8 @@ use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * The page object of the settings: every declared setting with its label, its value and its default, with the panels
- * any domain adds to the settings as child screens beside them; the settings alone open none.
+ * The page object of one section of the settings: a link to every section beside it, and the open section's settings
+ * with their labels, values and defaults, with the panels any domain adds to the settings as child screens beside them.
  */
 abstract class SettingsPageLayout extends PageObject
 {
@@ -40,10 +41,30 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * @var list<SettingGroupData>
+     * The open section: its title, its line and its settings.
      */
-    #[DataResolver(SettingsDataResolver::class), DataCollectionOf(SettingGroupData::class)]
-    public ClosureLazy|array $groups;
+    #[Computed]
+    public ClosureLazy|SettingGroupData $section {
+        get => Lazy::closure($this->sectionData(...));
+    }
+
+    /**
+     * A link to every section, the open one marked, and to the setups.
+     *
+     * @var list<PageLinkData>
+     */
+    #[Computed, DataCollectionOf(PageLinkData::class)]
+    public ClosureLazy|array $sectionLinks {
+        get => Lazy::closure($this->sectionLinksOf(...));
+    }
+
+    /**
+     * What the open section shows above its settings; none for a section with only its settings.
+     */
+    #[Computed]
+    public PageComponentData|null $sectionComponent {
+        get => $this->sectionContent()->getOrElse(null);
+    }
 
     /**
      * The word on a setting's save button.
@@ -62,7 +83,7 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * The line at the top that says which settings differ from their default.
+     * The line at the top that says which settings of the open section differ from their default.
      */
     #[Computed]
     public string $changedLine {
@@ -94,7 +115,7 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * The label of the search that filters the settings.
+     * The label of the search that filters the open section's settings.
      */
     #[Computed]
     public string $searchLabel {
@@ -109,17 +130,12 @@ abstract class SettingsPageLayout extends PageObject
         get => __('core.pages.settings.no_match_text');
     }
 
-    #[Computed]
-    public string $setupsLabel {
-        get => __('core.pages.settings.setups_label');
-    }
-
     /**
-     * Where the setups list is.
+     * What the page says when the open section has no settings.
      */
     #[Computed]
-    public string $setupsHref {
-        get => route('settings.setups');
+    public string $emptyText {
+        get => __('core.pages.settings.empty_text');
     }
 
     /**
@@ -131,12 +147,27 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
+     * The section of the settings the page shows.
+     */
+    abstract public static function section(): SettingGroup;
+
+    /**
      * The settings page under the app's pages.
      */
     #[Override]
     final public function component(): string
     {
         return 'settings/Index';
+    }
+
+    /**
+     * The component the open section shows above its settings; none by default.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function sectionContent(): Option
+    {
+        return None::create();
     }
 
     /**
@@ -147,6 +178,49 @@ abstract class SettingsPageLayout extends PageObject
     protected function openPanelPage(): Option
     {
         return None::create();
+    }
+
+    /**
+     * The open section with its settings.
+     */
+    private function sectionData(): SettingGroupData
+    {
+        $section = static::section();
+
+        return SettingGroupData::from([
+            'key' => $section->value,
+            'title' => $section->label(),
+            'line' => $section->line(),
+            'settings' => $this->sectionSettings(),
+        ]);
+    }
+
+    /**
+     * A link to each section in its order, then the link to the setups.
+     *
+     * @return list<PageLinkData>
+     */
+    private function sectionLinksOf(): array
+    {
+        $links = array_map($this->sectionLinkOf(...), SettingGroup::cases());
+        $setupsLabel = __('core.pages.settings.setups_label');
+        $setupsHref = route('settings.setups');
+
+        return [
+            ...$links,
+            PageLinkData::of($setupsLabel, $setupsHref, false),
+        ];
+    }
+
+    /**
+     * The link to one section, marked when it is the open one.
+     */
+    private function sectionLinkOf(SettingGroup $group): PageLinkData
+    {
+        $href = self::hrefOf($group);
+        $isCurrent = $group->is(static::section());
+
+        return PageLinkData::of($group->label(), $href, $isCurrent);
     }
 
     /**
@@ -162,14 +236,47 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * How many settings differ from their default, with their names.
+     * How many settings of the open section differ from their default, with their names.
      */
     private function changedLineOf(): string
     {
-        $changed = array_values(array_filter($this->settings->all(), self::isChanged(...)));
+        $changed = array_values(array_filter($this->sectionSettings(), self::isChanged(...)));
         $names = implode(', ', array_column($changed, 'label'));
 
         return trans_choice('core.pages.settings.changed_line', count($changed), ['names' => $names]);
+    }
+
+    /**
+     * Every setting of the open section, in the order they are declared.
+     *
+     * @return list<SettingData>
+     */
+    private function sectionSettings(): array
+    {
+        return array_values(array_filter($this->settings->all(), $this->isInSection(...)));
+    }
+
+    /**
+     * Whether the setting shows in the open section.
+     */
+    private function isInSection(SettingData $setting): bool
+    {
+        return $setting->group->is(static::section());
+    }
+
+    /**
+     * The address of a section's page.
+     */
+    private static function hrefOf(SettingGroup $group): string
+    {
+        return match ($group) {
+            SettingGroup::Agents => route('settings'),
+            SettingGroup::Memory => route('settings.memory'),
+            SettingGroup::Skills => route('settings.skills'),
+            SettingGroup::Instructions => route('settings.instructions'),
+            SettingGroup::Storage => route('settings.storage'),
+            SettingGroup::Updates => route('settings.updates'),
+        };
     }
 
     /**

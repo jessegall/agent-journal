@@ -55,6 +55,7 @@ final readonly class SetupRegistry
     /**
      * The setup whose last page the request shows; none for any other page.
      *
+     * @param  Request  $request
      * @return Option<Setup>
      */
     public function endedBy(Request $request): Option

@@ -91,6 +91,37 @@ create.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \Domain\Scripts\Http\Controllers\NewScriptController::__invoke
+* @route '/scripts/new'
+*/
+export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: newMethod.url(options),
+    method: 'post',
+})
+
+newMethod.definition = {
+    methods: ["post"],
+    url: '/scripts/new',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\NewScriptController::__invoke
+* @route '/scripts/new'
+*/
+newMethod.url = (options?: RouteQueryOptions) => {
+    return newMethod.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\NewScriptController::__invoke
+* @route '/scripts/new'
+*/
+newMethod.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: newMethod.url(options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
 * @route '/scripts/compile'
 */
@@ -256,46 +287,6 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/scripts/new'
-*/
-export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: newMethod.url(options),
-    method: 'get',
-})
-
-newMethod.definition = {
-    methods: ["get","head"],
-    url: '/scripts/new',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/scripts/new'
-*/
-newMethod.url = (options?: RouteQueryOptions) => {
-    return newMethod.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/scripts/new'
-*/
-newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: newMethod.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/scripts/new'
-*/
-newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: newMethod.url(options),
     method: 'head',
 })
 
@@ -592,13 +583,13 @@ versions.head = (args: { script: string | number } | [script: string | number ] 
 const scripts = {
     chat: Object.assign(chat, chatB2e4da),
     create: Object.assign(create, create),
+    new: Object.assign(newMethod, newMethod),
     compile: Object.assign(compile, compile),
     format: Object.assign(format, format),
     store: Object.assign(store, store),
     update: Object.assign(update, update),
     testRuns: Object.assign(testRuns, testRuns),
     index: Object.assign(index, index),
-    new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),
     flow: Object.assign(flow, flow),
     test: Object.assign(test, test),

@@ -6,7 +6,7 @@ readonly challengeUrl: string | null,
 readonly challengeCode: string | null,
 readonly failure: string | null,
 };
-export type AccountLoginStatus = 'starting' | 'waiting' | 'connected' | 'failed';
+export type AccountLoginStatus = 'starting' | 'waiting' | 'connected' | 'failed' | 'cancelled';
 export type AccountResource = {
 readonly id: string,
 readonly provider: string,
@@ -603,6 +603,22 @@ readonly text: string,
 readonly isProjectFile: boolean,
 };
 export type InstructionSection = 1 | 2 | 3 | 4 | 5;
+export type InstructionsSettingsPage = {
+title: string,
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+emptyText: string,
+panel?: PagePanelData,
+};
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
 export type JournalData = object;
 export type JournalDto = object;
@@ -761,6 +777,22 @@ readonly memoryBytes: number,
 export type MarkdownBlock = {
 readonly html: string | null,
 readonly code: string | null,
+};
+export type MemorySettingsPage = {
+title: string,
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+emptyText: string,
+panel?: PagePanelData,
 };
 export type MenuActionData = {
 type: string,
@@ -1261,7 +1293,7 @@ readonly defaultText: string,
 readonly unit: string | null,
 readonly isChanged: boolean,
 };
-export type SettingGroup = 'agents_at_work' | 'memory' | 'instructions_and_skills' | 'storage' | 'updates';
+export type SettingGroup = 'agents' | 'memory' | 'skills' | 'instructions' | 'storage' | 'updates';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -1275,7 +1307,9 @@ readonly value: string | number | boolean,
 };
 export type SettingsPage = {
 title: string,
-groups: SettingGroupData[],
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
 changedLine: string,
@@ -1284,13 +1318,14 @@ defaultLabel: string,
 cancelLabel: string,
 searchLabel: string,
 noMatchText: string,
-setupsLabel: string,
-setupsHref: string,
+emptyText: string,
 panel?: PagePanelData,
 };
 export type SettingsPageLayout = {
 title: string,
-groups: SettingGroupData[],
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
 changedLine: string,
@@ -1299,13 +1334,14 @@ defaultLabel: string,
 cancelLabel: string,
 searchLabel: string,
 noMatchText: string,
-setupsLabel: string,
-setupsHref: string,
+emptyText: string,
 panel?: PagePanelData,
 };
 export type SettingsPanelPageLayout = {
 title: string,
-groups: SettingGroupData[],
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
 changedLine: string,
@@ -1314,8 +1350,7 @@ defaultLabel: string,
 cancelLabel: string,
 searchLabel: string,
 noMatchText: string,
-setupsLabel: string,
-setupsHref: string,
+emptyText: string,
 panel?: PagePanelData,
 };
 export type SetupActionData = {
@@ -1432,10 +1467,42 @@ export type SimpleCommandNode = {
 readonly segment: CommandSegment,
 readonly substitutions: CommandListNode[],
 };
+export type SkillsSettingsPage = {
+title: string,
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+emptyText: string,
+panel?: PagePanelData,
+};
 export type StartAccountLoginData = {
 readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
+export type StorageSettingsPage = {
+title: string,
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+emptyText: string,
+panel?: PagePanelData,
+};
 export type StoredChoiceMenuActionData = {
 readonly name: string,
 readonly choice: string,
@@ -1504,14 +1571,12 @@ readonly newest: string | null,
 readonly isRunning: boolean,
 readonly result: UpdateResult | null,
 };
-export type UsageData = {
-readonly fraction: number,
-readonly label: string,
-};
-export type VersionPage = {
-updates?: VersionPanelData,
+export type UpdatesSettingsPage = {
+version?: VersionData,
 title: string,
-groups: SettingGroupData[],
+section?: SettingGroupData,
+sectionLinks: PageLinkData[],
+sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
 changedLine: string,
@@ -1520,12 +1585,14 @@ defaultLabel: string,
 cancelLabel: string,
 searchLabel: string,
 noMatchText: string,
-setupsLabel: string,
-setupsHref: string,
+emptyText: string,
 panel?: PagePanelData,
 };
-export type VersionPanelData = {
-readonly title: string,
+export type UsageData = {
+readonly fraction: number,
+readonly label: string,
+};
+export type VersionData = {
 readonly fields: ReaderFieldData[],
 readonly updateAction: PageActionData,
 };

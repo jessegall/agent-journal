@@ -6,52 +6,51 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\PageActionData;
-use App\Http\Data\VersionPanelData;
+use App\Http\Data\VersionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Override;
 use PhpOption\Option;
 
 /**
- * The Updates panel's content, from the status the host updater last wrote.
+ * The version of the journal in the Updates section, from the status the host updater last wrote.
  *
- * @implements PageResolver<VersionPanelData>
+ * @implements PageResolver<VersionData>
  */
-final readonly class VersionPanelDataResolver implements PageResolver
+final readonly class VersionDataResolver implements PageResolver
 {
     /**
-     * How many characters of a commit the panel shows.
+     * How many characters of a commit the section shows.
      */
     private const int SHORT_COMMIT_LENGTH = 7;
 
     public function __construct(private UpdateFolder $folder) {}
 
     /**
-     * The panel with where the version stands, the version that runs, the newest one and Update now.
+     * The version with where it stands, the version that runs, the newest one and Update now.
      */
     #[Override]
-    public function resolve(): VersionPanelData
+    public function resolve(): VersionData
     {
         $status = $this->folder->status();
-        $updateLabel = __('core.pages.settings.updates_panel.update_label');
+        $updateLabel = __('core.pages.settings.version.update_label');
         $requestHref = route('settings.updates.request');
 
-        return VersionPanelData::from([
-            'title' => __('core.pages.settings.updates_panel.title'),
+        return VersionData::from([
             'fields' => [
                 [
-                    'label' => __('core.pages.settings.updates_panel.state_label'),
+                    'label' => __('core.pages.settings.version.state_label'),
                     'value' => $status->state()->label(),
                 ],
                 [
-                    'label' => __('core.pages.settings.updates_panel.installed_label'),
+                    'label' => __('core.pages.settings.version.installed_label'),
                     'value' => self::commitText($status->installed),
                 ],
                 [
-                    'label' => __('core.pages.settings.updates_panel.newest_label'),
+                    'label' => __('core.pages.settings.version.newest_label'),
                     'value' => self::commitText($status->newest),
                 ],
             ],
-            'updateAction' => PageActionData::post($updateLabel, $requestHref, ['updates']),
+            'updateAction' => PageActionData::post($updateLabel, $requestHref, ['version']),
         ]);
     }
 
@@ -63,7 +62,7 @@ final readonly class VersionPanelDataResolver implements PageResolver
      */
     private static function commitText(Option $commit): string
     {
-        $unknownText = __('core.pages.settings.updates_panel.unknown_commit');
+        $unknownText = __('core.pages.settings.version.unknown_commit');
 
         return $commit->map(self::shortCommitOf(...))->getOrElse($unknownText);
     }

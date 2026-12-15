@@ -9,7 +9,7 @@ use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * The Update now of the Updates panel in the settings.
+ * The Update now of the Updates section in the settings.
  */
 final readonly class RequestUpdateController
 {
@@ -19,7 +19,7 @@ final readonly class RequestUpdateController
     ) {}
 
     /**
-     * Asks the host updater for an update and goes back to the panel.
+     * Asks the host updater for an update and goes back to the page.
      */
     public function __invoke(): RedirectResponse
     {

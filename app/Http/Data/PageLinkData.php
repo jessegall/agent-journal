@@ -20,6 +20,14 @@ final class PageLinkData extends JournalData
     ) {}
 
     /**
+     * A link with its label and address, marked when it is the page open.
+     */
+    public static function of(string $label, string $href, bool $isCurrent): self
+    {
+        return self::from(['label' => $label, 'href' => $href, 'isCurrent' => $isCurrent]);
+    }
+
+    /**
      * The action that goes where the link goes, for a menu.
      */
     public function asAction(): PageActionData

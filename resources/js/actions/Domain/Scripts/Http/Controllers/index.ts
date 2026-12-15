@@ -1,4 +1,5 @@
 import CreateScriptController from './CreateScriptController'
+import NewScriptController from './NewScriptController'
 import ScriptCompilationController from './ScriptCompilationController'
 import FormatScriptController from './FormatScriptController'
 import ClearScriptStoreController from './ClearScriptStoreController'
@@ -10,6 +11,7 @@ import RepeatScriptTestRunController from './RepeatScriptTestRunController'
 
 const Controllers = {
     CreateScriptController: Object.assign(CreateScriptController, CreateScriptController),
+    NewScriptController: Object.assign(NewScriptController, NewScriptController),
     ScriptCompilationController: Object.assign(ScriptCompilationController, ScriptCompilationController),
     FormatScriptController: Object.assign(FormatScriptController, FormatScriptController),
     ClearScriptStoreController: Object.assign(ClearScriptStoreController, ClearScriptStoreController),

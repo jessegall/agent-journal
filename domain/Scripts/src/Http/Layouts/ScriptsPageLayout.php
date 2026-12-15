@@ -46,7 +46,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::visit(__('scripts.actions.label'), route('scripts.new'));
+        $primary = PageActionData::post(__('scripts.actions.label'), route('scripts.new'));
 
         return PageActionSetData::withPrimary($primary);
     }

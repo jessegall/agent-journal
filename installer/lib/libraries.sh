@@ -3,7 +3,7 @@
 # Loads the release's libraries, the texts and, while the installer shows its screens, the menu library.
 load_installer_libraries() {
     local library
-    for library in settings random ports networks lock installation release templates; do
+    for library in settings random ports networks lock installation release templates jq; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
