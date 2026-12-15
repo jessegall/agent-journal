@@ -51,6 +51,9 @@ services:
             - ./storage/installation/reset:/app/storage/installation/reset
             - ./storage/installation/resources:/app/storage/installation/resources
             - ./storage/installation/github-cli:/app/storage/installation/github-cli
+            # The host updater's folder: the journal writes its Update now and Update automatically there and reads
+            # what the updater found (scripts/updater.sh).
+            - ./storage/installation/updates:/app/storage/installation/updates
             # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
             # Every run's committed output bytes, one private volume the web and the workers share.

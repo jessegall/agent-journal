@@ -67,6 +67,7 @@ final class InstallDockerScriptTest extends TestCase
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame('', $run->output);
+
         $this->assertSame([
             'source-added-for-ubuntu',
             'packages-installed',
@@ -81,6 +82,7 @@ final class InstallDockerScriptTest extends TestCase
         $run = $this->step($docker, 'engine', ['FAIL_AT' => 'packages']);
 
         $this->assertNotSame(0, $run->exitCode);
+
         $this->assertSame([
             'source-added-for-ubuntu',
             'packages-installed',
@@ -94,6 +96,7 @@ final class InstallDockerScriptTest extends TestCase
         $run = $this->step($docker, 'compose', []);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
         $this->assertSame([
             'source-added-for-ubuntu',
             'compose-installed',

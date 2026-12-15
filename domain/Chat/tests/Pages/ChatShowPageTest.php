@@ -259,6 +259,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer, $this->newActor()]);
 
         $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+
         $inboxes->removeMember($chat->id, $viewer);
 
         $this->withExceptionHandling();

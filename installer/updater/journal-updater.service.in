@@ -1,0 +1,12 @@
+[Unit]
+Description=Agent Journal updater for {{folder}}
+
+[Service]
+Type=simple
+ExecStart=/bin/sh "{{folder}}/scripts/updater.sh"
+Restart=on-failure
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy={{target}}

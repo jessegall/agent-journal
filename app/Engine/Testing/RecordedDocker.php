@@ -125,6 +125,16 @@ final class RecordedDocker
     }
 
     /**
+     * Puts a program of the test's own on this world's PATH, such as a systemctl that only notes its calls.
+     */
+    public function addProgram(string $name, string $script): void
+    {
+        $this->files->put($this->bin.'/'.$name, $script);
+
+        $this->files->chmod($this->bin.'/'.$name, 0755);
+    }
+
+    /**
      * Takes a tool off this world's PATH, as on a machine that lacks it.
      */
     public function removeTool(string $tool): void

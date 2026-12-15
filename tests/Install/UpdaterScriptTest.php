@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\RecordedDocker;
+use App\Engine\Testing\ShellRun;
+use Override;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The host updater, run for one round for real in a shell against an installation whose update.sh only notes that it
+ * ran and moves the installed commit.
+ */
+final class UpdaterScriptTest extends TestCase
+{
+    private const string INSTALLED = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    private const string NEWEST = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+    private RecordedDocker|null $docker = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    public function test_an_update_request_from_the_journal_runs_once_and_is_recorded(): void
+    {
+        $folder = $this->installation();
+
+        touch("{$folder}/storage/installation/updates/request");
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileExists("{$folder}/ran");
+        $this->assertFileDoesNotExist("{$folder}/storage/installation/updates/request");
+        $this->assertStringContainsString('result=updated', (string) file_get_contents("{$folder}/storage/installation/updates/status"));
+    }
+
+    public function test_a_newer_commit_is_installed_by_itself_when_updating_automatically_is_on(): void
+    {
+        $folder = $this->installation();
+
+        $this->knowNewest($folder);
+
+        file_put_contents("{$folder}/storage/installation/updates/auto", "on\n");
+
+        $this->round();
+
+        $this->assertFileExists("{$folder}/ran");
+        $this->assertSame(self::NEWEST, trim((string) file_get_contents("{$folder}/.installed-commit")));
+    }
+
+    public function test_a_newer_commit_only_shows_while_updating_automatically_is_off(): void
+    {
+        $folder = $this->installation();
+
+        $this->knowNewest($folder);
+
+        $this->round();
+
+        $this->assertFileDoesNotExist("{$folder}/ran");
+        $this->assertStringContainsString('newest='.self::NEWEST, (string) file_get_contents("{$folder}/storage/installation/updates/status"));
+    }
+
+    /**
+     * Runs one round of the updater of the installation.
+     */
+    private function round(): ShellRun
+    {
+        $docker = $this->world();
+
+        return $docker->run("{$docker->home}/journal/scripts/updater.sh", [
+            'JOURNAL_UPDATES_API' => 'http://127.0.0.1:1',
+            'UPDATER_ROUND' => 'once',
+        ]);
+    }
+
+    /**
+     * An installation with the updater, an installed commit and an update.sh that notes it ran.
+     */
+    private function installation(): string
+    {
+        $folder = "{$this->world()->home}/journal";
+
+        mkdir("{$folder}/scripts", 0777, true);
+        mkdir("{$folder}/storage/installation/updates", 0777, true);
+
+        copy(dirname(__DIR__, 2).'/scripts/updater.sh', "{$folder}/scripts/updater.sh");
+
+        file_put_contents("{$folder}/.installed-commit", self::INSTALLED."\n");
+        file_put_contents("{$folder}/update.sh", ": > ran\necho ".self::NEWEST." > .installed-commit\n");
+
+        return $folder;
+    }
+
+    /**
+     * The updater looked for a newer commit a moment ago and found one.
+     */
+    private function knowNewest(string $folder): void
+    {
+        file_put_contents("{$folder}/storage/installation/updates/newest", self::NEWEST."\n");
+        file_put_contents("{$folder}/storage/installation/updates/checked", time()."\n");
+    }
+
+    /**
+     * A shell world for the installation.
+     */
+    private function world(): RecordedDocker
+    {
+        $this->docker ??= RecordedDocker::missing();
+
+        return $this->docker;
+    }
+}

@@ -67,6 +67,7 @@ main() {
     install_client "$private/release" "$commit" "$repository" "$branch" ||
         echo "The journal command could not be installed on this machine; linking a folder installs it."
     keep_client_jq "$tools" || echo "The jq this installer brought could not be kept for the journal command."
+    install_updater "$folder" || echo "The journal cannot update itself on this machine yet: run ./update.sh in $folder to update."
     forget_install_place
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
@@ -159,7 +160,7 @@ unpack_branch() {
 # The shell code the installer shares with the rest of the project comes from the downloaded branch.
 load_libraries() {
     local library
-    for library in settings random ports networks lock installation release; do
+    for library in settings random ports networks lock installation release templates; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -173,6 +174,8 @@ load_libraries() {
     . "$1/installer/lib/agents-docker.sh"
     # shellcheck disable=SC1091
     . "$1/installer/lib/client.sh"
+    # shellcheck disable=SC1091
+    . "$1/installer/lib/updater-service.sh"
 }
 
 # The journal keeps where it was installed from, so a machine that links a folder installs its client from there too.

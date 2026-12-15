@@ -82,6 +82,26 @@ final class InstallScriptTest extends TestCase
         $this->assertStringContainsString('@198.51.100.2', $run->output);
     }
 
+    public function test_a_fresh_install_sets_up_the_updater_as_a_service_of_the_machine(): void
+    {
+        $docker = $this->installedDocker();
+
+        $docker->addProgram('systemctl', "#!/bin/sh\necho \"\$*\" >> \"\$HOME/systemctl-calls\"\n");
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_SYSTEMD_SYSTEM' => "{$docker->home}/units",
+            'XDG_CONFIG_HOME' => "{$docker->home}/config",
+        ]);
+
+        $calls = (string) file_get_contents("{$docker->home}/systemctl-calls");
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('--now', $calls);
+        $this->assertStringContainsString('journal-updater-', $calls);
+        $this->assertDirectoryExists($this->folder($docker).'/storage/installation/updates');
+    }
+
     public function test_a_machine_without_jq_still_installs_the_journal(): void
     {
         $docker = $this->installedDocker();
