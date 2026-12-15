@@ -4,39 +4,22 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Listeners;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Publishing\AgentFileGatherer;
-use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
-use App\Engine\Publishing\Data\CreatePublicationVersionData;
-use App\Engine\Publishing\Data\PublishedFileData;
-use App\Engine\Publishing\Dtos\PublicationRequest;
-use App\Engine\Publishing\PublishedFileReader;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use App\Engine\Publishing\Jobs\CompareEachPublication;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Compares, in the background after a change of what agents get, the files each agent would get with the ones it has.
+ * Queues the comparison of each agent's files with its version in use after a change of what agents get.
  */
-final readonly class CompareChange implements ShouldQueue
+final readonly class CompareChange
 {
-    public function __construct(
-        private PublishedFileReader $published,
-        private AgentFileGatherer $gatherer,
-        private ActorResolver $actors,
-        private CommandBus $commands,
-    ) {}
+    public function __construct(private Dispatcher $jobs) {}
 
     /**
-     * Gathers the files of every agent that has a version in use.
+     * Queues the job, so the request that changed something does not wait for it.
      */
     public function handle(BusMessage $event): void
     {
-        foreach ($this->published->actorIdsWithVersionInUse() as $actorId) {
-            $files = $this->gatherer->filesFor(PublicationRequest::of($this->actors->actorOf($actorId)));
-            $data = CreatePublicationVersionData::from(['files' => PublishedFileData::collect($files)]);
-
-            $this->commands->dispatch(new ComparePublicationCommand($actorId, $data->digest()));
-        }
+        $this->jobs->dispatch(new CompareEachPublication());
     }
 }

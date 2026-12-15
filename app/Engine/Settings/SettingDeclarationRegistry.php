@@ -7,7 +7,7 @@ namespace App\Engine\Settings;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
-use App\Engine\Publishing\Listeners\PublishChange;
+use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Settings\Enums\SettingGroup;
 use PhpOption\Option;
 
@@ -65,7 +65,7 @@ final readonly class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.minutes'),
             ),
             SettingDeclaration::switch(
-                PublishChange::AUTOMATIC,
+                PublishAgentFilesAutomatically::AUTOMATIC,
                 __('core.engine.settings.declaration_registry.engine_settings.publish_automatically'),
                 __('core.engine.settings.declaration_registry.engine_settings.publish_description'),
                 SettingGroup::InstructionsAndSkills,

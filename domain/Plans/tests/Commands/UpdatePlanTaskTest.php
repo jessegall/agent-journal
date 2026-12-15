@@ -30,6 +30,7 @@ final class UpdatePlanTaskTest extends EngineTestCase
         $phase = $plans->createPhase($plan->id, CreatePhaseData::from(['title' => 'Build', 'goal' => 'It parses.']));
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Completed]));
 

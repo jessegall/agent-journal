@@ -151,6 +151,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->volumeCommit = str_repeat('b', 40);
 
         $this->runJob($failed);
+
         $this->agentsDisk();
 
         $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
@@ -163,6 +164,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->started = [];
 
         $this->app->instance(DockerService::class, $this->dockerEndingWith(0, false));
+
         $this->runJob($again);
 
         $volumes = $this->domain(ProjectsApi::class)->findOrFail($project->id)->allVolumeStorages()->sortBy('id')->values();

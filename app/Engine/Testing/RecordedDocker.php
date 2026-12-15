@@ -134,6 +134,7 @@ final class RecordedDocker
         $process = new Process(['sh', $script], $this->home, $this->environmentWith($environment));
 
         $process->setTimeout(60);
+
         $process->start();
 
         file_put_contents($this->state.'/script.pid', (string) $process->getPid());

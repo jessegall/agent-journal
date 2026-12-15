@@ -7,6 +7,7 @@ namespace Tests\Engine\Publishing;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
+use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -30,7 +31,7 @@ final class PublishChangeTest extends EngineTestCase
 
         $deliveriesWhileOff = count(Bus::dispatched(InstallAgentPublication::class));
 
-        $this->dispatch(new UpdateSettingCommand(PublishChange::AUTOMATIC, true));
+        $this->dispatch(new UpdateSettingCommand(PublishAgentFilesAutomatically::AUTOMATIC, true));
         $this->skill('Review');
 
         $this->assertSame(0, $deliveriesWhileOff);

@@ -20,6 +20,7 @@ use Tests\Architecture\Validators\Architecture\JournalCallScan;
 use Tests\Architecture\Validators\Architecture\MenuActionParityValidator;
 use Tests\Architecture\Validators\Architecture\MethodEffectScan;
 use Tests\Architecture\Validators\Architecture\ParserMakingScan;
+use Tests\Architecture\Validators\Architecture\QueuedListenerValidator;
 use Tests\Architecture\Validators\Architecture\RawNavigationScan;
 use Tests\Architecture\Validators\Architecture\RawReflectionScan;
 use Tests\Architecture\Validators\Architecture\RawSqlScan;
@@ -476,6 +477,7 @@ final class CodeValidatorRegistry
         CoreDomainRequirementValidator::class,
         OptionalCoreDomainValidator::class,
         ChildPageRouteValidator::class,
+        QueuedListenerValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
         ForeignMessageValidator::class,
