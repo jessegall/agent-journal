@@ -144,7 +144,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertSame(ProjectStorageStatus::WaitingForFiles, $project->allVolumeStorages()->sole()->status);
     }
 
-    public function test_a_retry_after_a_failed_checkout_clones_into_a_volume_of_its_own(): void
+    public function test_a_retry_after_a_failed_checkout_clones_into_a_new_volume(): void
     {
         $failed = $this->waitingImport(exitCode: 0);
 

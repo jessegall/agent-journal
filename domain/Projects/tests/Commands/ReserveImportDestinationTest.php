@@ -53,7 +53,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
         $this->assertSame(ProjectStorageStatus::Ready, $project->allVolumeStorages()->sole()->status);
     }
 
-    public function test_each_try_gets_a_volume_of_its_own_and_the_earlier_one_is_left_as_it_is(): void
+    public function test_each_try_gets_a_new_volume_and_the_earlier_one_stays(): void
     {
         $project = $this->project();
 

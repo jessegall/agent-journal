@@ -9,6 +9,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
+use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandInput;
 use App\Http\Pages\Contracts\ActionNotice;
@@ -44,6 +45,7 @@ final readonly class RunReaderActionController
         private CommandBuilder $builder,
         private CommandBus $commands,
         private PageActionResponder $responder,
+        private DataValidator $validator,
     ) {}
 
     /**
@@ -52,7 +54,7 @@ final readonly class RunReaderActionController
     public function __invoke(Request $request, string $command): RedirectResponse
     {
         $class = $this->handlers->commandNamed($command)->getOrThrow(new NotFoundHttpException());
-        $built = $this->builder->build($class, new PageCommandInput($request));
+        $built = $this->builder->build($class, new PageCommandInput($request, $this->validator));
         $result = $this->commands->dispatch($built);
         $notice = $this->noticeOf($command, $result, $request);
 

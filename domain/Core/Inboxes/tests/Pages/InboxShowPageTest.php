@@ -6,6 +6,8 @@ namespace Domain\Core\Inboxes\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
@@ -66,6 +68,29 @@ final class InboxShowPageTest extends EngineTestCase
         $this->assertSame(1, $nextPage->viewData('page')['scrollProps']['messages']['previousPage']);
         $this->assertNull($nextPage->viewData('page')['scrollProps']['messages']['nextPage']);
         $this->assertContains('messages.items', $nextPage->viewData('page')['mergeProps']);
+    }
+
+    public function test_the_write_form_makes_the_message(): void
+    {
+        $actor = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
+
+        $this->from(route('inboxes.show', $inbox->id))->post($address, ['body' => 'Hello team'])->assertRedirect();
+
+        $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'body' => 'Hello team']);
+    }
+
+    public function test_an_empty_message_is_refused_at_its_field(): void
+    {
+        $actor = $this->actor();
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
+
+        $this->withExceptionHandling();
+
+        $this->from(route('inboxes.show', $inbox->id))->post($address, ['body' => ''])->assertSessionHasErrors('body');
     }
 
     public function test_an_unknown_inbox_is_not_found(): void

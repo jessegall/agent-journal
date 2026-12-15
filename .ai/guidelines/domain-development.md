@@ -269,6 +269,9 @@ code. Read it before writing or changing a domain.
 
 ## Running tests
 
+- The default way to test a change is Affected Tests, `composer test:affected`: it runs the tests the changed files can
+  break, and nothing more. Run a test by name only to rerun a failure, or while another agent's unfinished work lies in
+  the same checkout, when Affected Tests would reach it.
 - Each domain has a test suite of its own in phpunit.xml, named after it (`Scripts`, `Agents`), and runs only when it
   is named: `php artisan test --testsuite=Scripts`. A new domain gets its suite with `php tools/refactor
   domain-test-suites --apply` (`DomainTestSuiteValidator`).

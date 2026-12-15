@@ -50,6 +50,26 @@ final readonly class DataValidator
     }
 
     /**
+     * The Data made from values sent from outside, checked against its rules once: the bus does not check it again.
+     *
+     * @template TData of Data
+     *
+     * @param  class-string<TData>  $class
+     * @param  array<string, mixed>  $values
+     * @return TData
+     *
+     * @throws ValidationException
+     */
+    public function create(string $class, array $values): Data
+    {
+        $data = $class::validateAndCreate($values);
+
+        $this->passed->offsetSet($data, true);
+
+        return $data;
+    }
+
+    /**
      * The values the Data was given, by the names its rules read them by.
      *
      * @param  Data|Dto  $data

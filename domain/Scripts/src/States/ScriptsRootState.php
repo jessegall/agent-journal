@@ -358,6 +358,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      * @param  Contracts\Actor  $actor
      * @param  RegisteredScope  $type
      * @param  ScriptDelivery  $delivery
+     * @param  StoreChangeRecorder  $changes
      * @return iterable<mixed>
      */
     private function runBlock(

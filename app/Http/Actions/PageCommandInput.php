@@ -6,6 +6,7 @@ namespace App\Http\Actions;
 
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\CommandInput;
+use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Mcp\ToolCommandInput;
 use Illuminate\Http\Request;
@@ -19,11 +20,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class PageCommandInput implements CommandInput
 {
-    public function __construct(private Request $request) {}
+    public function __construct(private Request $request, private DataValidator $validator) {}
 
     /**
-     * The record for the command's target, which is a choice of the form or the one the address names, the value an Option
-     * takes, or the id of another record the action names.
+     * The record for the command's target, which is a choice of the form or the one the address names; the value an
+     * Option takes; for any other value what the form sent under its name, or nothing, so the command's default applies.
      */
     #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
@@ -32,25 +33,15 @@ final readonly class PageCommandInput implements CommandInput
             return $this->request->string($parameter->name())->toString();
         }
 
+        $name = ToolCommandInput::argumentOf($parameter->name());
+
         if (! $parameter->hasAttribute(Target::class)) {
-            return $this->sentIdOf($parameter);
+            return $this->request->all()[$name] ?? null;
         }
 
-        $chosen = $this->request->string(ToolCommandInput::argumentOf($parameter->name()))->toString();
+        $chosen = $this->request->string($name)->toString();
 
         return Option::fromValue($chosen, '')->getOrCall($this->addressedId(...));
-    }
-
-    /**
-     * The id of another record the action names by the value of that name, such as storage for storageId; an action that
-     * names none is not found.
-     */
-    private function sentIdOf(ReflectedParameter $parameter): string
-    {
-        $name = ToolCommandInput::argumentOf($parameter->name());
-        $sent = $this->request->string($name)->toString();
-
-        return Option::fromValue($sent, '')->getOrThrow(new NotFoundHttpException());
     }
 
     /**
@@ -62,15 +53,15 @@ final readonly class PageCommandInput implements CommandInput
     }
 
     /**
-     * The Data made from the form. Laravel makes null of a field left empty, which is an empty text here: the Data says
-     * itself whether a text may be empty.
+     * The Data made from the form, checked once. Laravel makes null of a field left empty, which is an empty
+     * text here: the Data says itself whether a text may be empty.
      */
     #[Override]
     public function dataOf(string $class): Data
     {
         $values = array_map(self::sentValueOf(...), $this->request->all());
 
-        return $class::validateAndCreate($values);
+        return $this->validator->create($class, $values);
     }
 
     /**
