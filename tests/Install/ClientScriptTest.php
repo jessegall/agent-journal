@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\RecordedDocker;
+use App\Engine\Testing\ShellRun;
+use Override;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The journal command's client on a machine without jq, run for real in a shell: the jq the installer brought is kept
+ * beside the client, and the journal command finds it there.
+ */
+final class ClientScriptTest extends TestCase
+{
+    private RecordedDocker|null $docker = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    public function test_the_jq_the_installer_brought_is_kept_beside_the_client(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'keep');
+
+        $kept = "{$docker->home}/.local/share/journal/bin/jq";
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileExists($kept);
+        $this->assertTrue(is_executable($kept));
+    }
+
+    public function test_the_journal_command_finds_the_kept_jq_on_a_machine_without_one(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'run');
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame("{$docker->home}/.local/share/journal/bin/jq", trim($run->output));
+    }
+
+    /**
+     * Runs one client step in the world.
+     */
+    private function step(RecordedDocker $docker, string $step): ShellRun
+    {
+        return $docker->run(dirname(__DIR__).'/Fixtures/Install/client-steps.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => $step,
+        ]);
+    }
+
+    /**
+     * A shell world without jq, as on a bare machine.
+     */
+    private function world(): RecordedDocker
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $this->docker->removeTool('jq');
+
+        return $this->docker;
+    }
+}

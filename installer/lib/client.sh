@@ -27,6 +27,14 @@ install_client() {
     printf '%s\n' "$commit" > "$clients/current.new" && mv "$clients/current.new" "$clients/current"
 }
 
+# Keeps the jq the installer brought beside the client, so the journal command finds it on a machine without one.
+keep_client_jq() {
+    local clients
+    [ -n "$1" ] || return 0
+    clients=$(client_folder)
+    mkdir -p "$clients/bin" && cp "$1/jq" "$clients/bin/jq" && chmod 700 "$clients/bin/jq"
+}
+
 # Each line of the list holds the file's place in the client and its path in the release, apart by a tab.
 copy_client_files() {
     local release=$1 client=$2 target source tab

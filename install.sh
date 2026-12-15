@@ -55,6 +55,7 @@ main() {
     write_installed_commit "$commit"
     install_client "$private/release" "$commit" "$repository" "$branch" ||
         echo "The journal command could not be installed on this machine; linking a folder installs it."
+    keep_client_jq "$tools" || echo "The jq this installer brought could not be kept for the journal command."
     forget_install_place
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then

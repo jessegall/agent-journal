@@ -1,6 +1,6 @@
 #!/bin/sh
-# Links the folder it runs in to a journal project: reports the computer and folder, waits until the owner confirms them on
-# the project page, keeps the journal's key, installs the journal's client from its release when this computer has none,
+# Links the folder it runs in to a journal project: reports the machine and folder, waits until the owner confirms them on
+# the project page, keeps the journal's key, installs the journal's client from its release when this machine has none,
 # and adds the journal command that starts a chat here.
 set -eu
 
@@ -39,7 +39,7 @@ git_remote() {
     git remote get-url origin 2> /dev/null || true
 }
 
-# Tells the journal which computer and folder ran the script; nothing is linked before the owner confirms them.
+# Tells the journal which machine and folder ran the script; nothing is linked before the owner confirms them.
 report_folder() {
     local machine
     machine=$(hostname)
@@ -109,7 +109,7 @@ install_journal_command() {
     chmod 755 "$bin/journal"
 }
 
-# A client another link or the installer put on this computer is used as it is.
+# A client another link or the installer put on this machine is used as it is.
 has_client() {
     local clients commit
     clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"

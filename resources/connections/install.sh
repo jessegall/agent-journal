@@ -22,12 +22,12 @@ platform_name() {
     case "$(uname -s)" in
         Darwin) os=darwin ;;
         Linux) os=linux ;;
-        *) echo "journal: this computer's system is not supported." >&2; return 1 ;;
+        *) echo "journal: this machine's system is not supported." >&2; return 1 ;;
     esac
     case "$(uname -m)" in
         arm64 | aarch64) arch=arm64 ;;
         x86_64 | amd64) arch=amd64 ;;
-        *) echo "journal: this computer's processor is not supported." >&2; return 1 ;;
+        *) echo "journal: this machine's processor is not supported." >&2; return 1 ;;
     esac
     echo "$os-$arch"
 }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Journal linked project script. Selects a server in .journal and runs the journal's client installed on this computer.
+# Journal linked project script. Selects a server in .journal and runs the journal's client installed on this machine.
 set +x
 set -u
 
@@ -20,11 +20,11 @@ main() {
     case "$key" in *[!0-9a-f]*) exit 1 ;; esac
     [ "${#key}" -eq 64 ] || exit 1
     client=$(installed_client) || stop_uninstalled
-    JOURNAL_PROJECT_ROOT=$project JOURNAL_SERVER_FOLDER=$server JOURNAL_BUNDLE=$client \
+    PATH="${client%/*}/bin:$PATH" JOURNAL_PROJECT_ROOT=$project JOURNAL_SERVER_FOLDER=$server JOURNAL_BUNDLE=$client \
         exec sh "$client/launcher.sh" "$@"
 }
 
-# The client the installer or a folder's link put on this computer, which current names.
+# The client the installer or a folder's link put on this machine, which current names.
 installed_client() {
     local clients commit
     clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
@@ -35,7 +35,7 @@ installed_client() {
 }
 
 stop_uninstalled() {
-    printf '%s\n' "journal: the journal's files are not installed on this computer; run the folder's link line from the project page again." >&2
+    printf '%s\n' "journal: the journal's files are not installed on this machine; run the folder's link line from the project page again." >&2
     exit 1
 }
 
