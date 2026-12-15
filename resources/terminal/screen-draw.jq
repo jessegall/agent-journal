@@ -355,9 +355,10 @@ def section_rows($section; $focus; $state):
 
 # The rows of the screen: one empty row between sections, two before the keys, which stand apart and centred.
 
-# The longest label of the screen's lists, so the values of every list on the screen start in one column.
+# The longest label of the screen's list items that have a value beside them, so those values start in one column.
 def list_label_cells($screen):
-    [$screen.sections[] | select(.type == "list") | .items[] | select(is_check | not) | .label | length] | max // 0;
+    [$screen.sections[] | select(.type == "list") | .items[] | select((is_check | not) and (.line // "") != "") | .label
+        | length] | max // 0;
 
 def screen_rows($screen; $focus; $state):
     ([$screen.sections[] | select(.type == "field") | .field.label | length] | max // 0) as $labelCells
