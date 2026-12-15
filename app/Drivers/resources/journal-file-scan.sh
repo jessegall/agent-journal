@@ -3,8 +3,8 @@
 #   journal-file-scan <folder> <first-scan cutoff in epoch seconds>   (JOURNAL_TOKEN in the environment)
 set -eu
 
-# A scan that finds more changed files than this (a checkout, an install) reports nothing; a larger file keeps no text.
-CHANGED_FILES_MOST=32
+# A scan sends at most this many changed files at once and the rest in further batches; a larger file keeps no text.
+CHANGES_PER_BATCH=32
 FILE_BYTES_MOST=1048576
 LOCK_SECONDS=120
 SKIPPED_FOLDERS='node_modules vendor dist venv __pycache__'
@@ -60,24 +60,36 @@ scan_until_settled() {
     done
 }
 
+# Reports every change in batches; the starting point moves on only once the journal has them all, so none is lost.
 scan_once() {
-    local folder state cutoff changed count
+    local folder state cutoff
     folder=$1
     state=$2
     cutoff=$3
-    list_fingerprints "$folder" > "$state/current"
-    changed=$(list_changed_paths "$state" "$cutoff")
-    count=$(printf '%s' "$changed" | grep -c . || true)
-    if [ "$count" -gt "$CHANGED_FILES_MOST" ]; then
-        keep_texts "$folder" "$state" "$changed"
-    elif [ "$count" -gt 0 ]; then
-        send_changes "$folder" "$state" "$changed"
-    fi
+    list_fingerprints "$folder" "$state" > "$state/current"
+    list_changed_paths "$state" "$cutoff" > "$state/changed"
+    send_in_batches "$folder" "$state" || return 0
     keep_unseen_texts "$folder" "$state"
     mv "$state/current" "$state/previous"
 }
 
-# Each file's size, modified time and path, tab separated; hidden and generated folders are skipped.
+# Sends the changed paths a batch at a time; a batch the journal did not take stops the scan until the next one.
+send_in_batches() {
+    local folder state batch
+    folder=$1
+    state=$2
+    rm -f "$state"/batch-*
+    split -l "$CHANGES_PER_BATCH" "$state/changed" "$state/batch-"
+    for batch in "$state"/batch-*; do
+        [ -e "$batch" ] || continue
+        send_changes "$folder" "$state" "$batch" || return 1
+        keep_texts "$folder" "$state" "$batch"
+        rm -f "$batch"
+    done
+}
+
+# Each file's size, modified time and path, tab separated; hidden and generated folders are skipped, and what could
+# not be read is named on the scan's error output.
 list_fingerprints() {
     local prune name
     prune=""
@@ -85,7 +97,16 @@ list_fingerprints() {
         prune="$prune -o -name $name"
     done
     # shellcheck disable=SC2086
-    (cd "$1" && find . \( -name '.?*' $prune \) -prune -o -type f -printf '%s\t%T@\t%P\n') | sort -t "$(printf '\t')" -k 3
+    (cd "$1" && find . \( -name '.?*' $prune \) -prune -o -type f -printf '%s\t%T@\t%P\n' 2> "$2/unlisted") \
+        | sort -t "$(printf '\t')" -k 3
+    notify_unlisted "$2/unlisted"
+}
+
+# Says which folders and files the scan could not list, so a change there is known to be missing.
+notify_unlisted() {
+    [ -s "$1" ] || return 0
+    printf 'journal-file-scan: could not list, so their changes are not reported:\n' >&2
+    cat "$1" >&2
 }
 
 # The paths whose fingerprint differs from the last scan's; a first scan counts what was modified at the cutoff or later.
@@ -106,18 +127,17 @@ diff_fingerprints() {
         END { for (path in seen) if (!(path in now)) print path }' "$1" "$2" | sort -u
 }
 
-# Builds the report of every changed path and posts it to the journal.
+# Builds the report of the batch's changed paths against the texts kept so far and posts it to the journal.
 send_changes() {
-    local folder state changed path report
+    local folder state batch path report
     folder=$1
     state=$2
-    changed=$3
+    batch=$3
     report="$state/report.jsonl"
     : > "$report"
-    printf '%s\n' "$changed" | while IFS= read -r path; do
+    while IFS= read -r path; do
         [ -n "$path" ] && describe_change "$folder" "$state" "$path" >> "$report"
-        keep_text "$folder" "$state" "$path"
-    done
+    done < "$batch"
     [ -s "$report" ] || return 0
     jq -s --arg folder "$folder" '{folder: $folder, changes: .}' "$report" > "$state/report.json"
     post_report "$state/report.json"
@@ -179,11 +199,12 @@ keep_text() {
     fi
 }
 
+# Keeps the texts of every path the batch names, once the journal has them.
 keep_texts() {
     local path
-    printf '%s\n' "$3" | while IFS= read -r path; do
+    while IFS= read -r path; do
         [ -n "$path" ] && keep_text "$1" "$2" "$path"
-    done
+    done < "$3"
 }
 
 # The first time a file is seen it keeps its text, so a later change counts against what it had.
@@ -194,13 +215,14 @@ keep_unseen_texts() {
     done
 }
 
-# The journal's address comes from the image's origin file; the token reaches curl on its standard input.
+# Posts the report and fails unless the journal took it. The address comes from the image's origin file; the token
+# reaches curl on its standard input.
 post_report() {
     local origin
-    origin=$(head -n 1 "${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}") || return 0
+    origin=$(head -n 1 "${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}") || return 1
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" \
-        | curl -q -sS -o /dev/null --max-time 30 -K - -H 'Content-Type: application/json' \
-            --data-binary "@$1" "$origin/file-changes" || true
+        | curl -q -sS --fail -o /dev/null --max-time 30 -K - -H 'Content-Type: application/json' \
+            --data-binary "@$1" "$origin/file-changes"
 }
 
 main "$@"

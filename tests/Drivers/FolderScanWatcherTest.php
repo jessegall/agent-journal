@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\StandInServer;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -87,6 +88,78 @@ final class FolderScanWatcherTest extends EngineTestCase
         $report = $this->scan(time() + 60);
 
         $this->assertSame([], $report['changes'] ?? []);
+    }
+
+    public function test_many_changed_files_are_all_reported_in_batches(): void
+    {
+        $this->scan(time() + 60);
+
+        foreach (range(1, 40) as $number) {
+            File::put("{$this->root}/work/src/file-{$number}.txt", "line {$number}\n");
+        }
+
+        $reported = $this->scanWithJournal();
+
+        $this->assertCount(2, $reported);
+        $this->assertCount(40, array_merge(...array_column($reported, 'changes')));
+    }
+
+    public function test_changes_a_journal_refused_are_reported_once_it_takes_them(): void
+    {
+        $this->scan(time() + 60);
+
+        File::put("{$this->root}/work/fresh.txt", "hello\n");
+        File::put("{$this->root}/refuse", '');
+
+        $refused = $this->scanWithJournal();
+
+        File::delete("{$this->root}/refuse");
+
+        $reported = $this->scanWithJournal();
+
+        $this->assertSame([], $refused);
+        $this->assertSame('fresh.txt', $reported[0]['changes'][0]['path']);
+        $this->assertSame('create', $reported[0]['changes'][0]['type']);
+    }
+
+    /**
+     * Scans again with a stand-in journal that answers, and gives back the reports it took, in order.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function scanWithJournal(): array
+    {
+        $reports = "{$this->root}/reports";
+
+        File::ensureDirectoryExists($reports);
+        File::cleanDirectory($reports);
+
+        $router = base_path('tests/Fixtures/FileScan/file-changes-journal.php');
+        $journal = StandInServer::start($router, ['REPORT_FOLDER' => $reports, 'REFUSE_FILE' => "{$this->root}/refuse"]);
+
+        File::put("{$this->root}/origin", $journal->address()."\n");
+
+        try {
+            $this->scan(0);
+        } finally {
+            $journal->stop();
+        }
+
+        $files = File::glob("{$reports}/*.json");
+
+        sort($files);
+
+        return array_map(self::reportIn(...), $files);
+    }
+
+    /**
+     * The report a file the stand-in journal kept holds.
+     *
+     * @return array<string, mixed>
+     */
+    private static function reportIn(string $file): array
+    {
+        return json_decode(File::get($file), true, flags: JSON_THROW_ON_ERROR);
     }
 
     /**
