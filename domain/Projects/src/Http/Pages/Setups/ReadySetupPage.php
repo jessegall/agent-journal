@@ -59,9 +59,6 @@ final class ReadySetupPage extends SetupStepPageLayout
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     protected function isFinished(): bool
     {

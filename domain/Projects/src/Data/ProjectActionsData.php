@@ -23,9 +23,8 @@ use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\TransferDirection;
-use Domain\Projects\Http\GetFilesDialog;
 use Domain\Projects\Http\ProjectDeleteDialog;
-use Domain\Projects\Http\SendFilesDialog;
+use Domain\Projects\Http\TransferDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
@@ -76,8 +75,8 @@ final class ProjectActionsData extends RecordActionsData
             return $actions->withDeleteAction($delete);
         }
 
-        $send = SendFilesDialog::openActionOf(TransferDirection::Send->value)->onPage($page);
-        $get = GetFilesDialog::openActionOf(TransferDirection::Get->value)->onPage($page);
+        $send = TransferDialog::openActionOf(TransferDirection::Send->value)->onPage($page);
+        $get = TransferDialog::openActionOf(TransferDirection::Get->value)->onPage($page);
 
         return $actions->withAction($send)->withAction($get)->withDeleteAction($delete);
     }

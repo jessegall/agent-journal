@@ -199,7 +199,7 @@ get_files() {
     header=$(key_header)
     preview=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail 'The journal could not be reached.'
     paths=$(mktemp)
-    choose_got_paths "$preview" "$@" > "$paths"
+    choose_paths "$preview" "$@" > "$paths"
     [ -s "$paths" ] || fail 'Nothing to get.'
     list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail 'The files of this folder could not be listed.'
     digest=$(printf '%s' "$list" | sha256_of)
@@ -213,17 +213,6 @@ get_files() {
     curl -fsS -H "@$header" -X POST "$origin/projects/transfers/$transfer/done" > /dev/null || fail 'The journal could not be told the files arrived.'
     rm -f "$header" "$paths" "$archive"
     printf 'Done. Replaced files are kept in %s.\n' "$keep"
-}
-
-# The paths named after the transfer, or else the ones chosen on the project page or by default.
-choose_got_paths() {
-    local preview=$1
-    shift
-    if [ "$#" -gt 0 ]; then
-        printf '%s\n' "$@"
-        return 0
-    fi
-    printf '%s\n' "$preview" | awk -F '\t' '$1 == "chosen" {print $2}'
 }
 
 # Asks until the journal packed the files, for five minutes at most, and prints its answer.
@@ -243,13 +232,14 @@ wait_until_ready() {
 # Places each expected file: one edited here since the preview is left alone; any other is kept first, then replaced
 # from the archive or deleted when the journal no longer has it. Each placed path is logged, so a second run goes on.
 place_files() {
-    local answer=$1 archive=$2 keep=$3 kind path expected current
+    local answer=$1 archive=$2 keep=$3 kind path expected current list
+    list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail 'The files of this folder could not be listed.'
     mkdir -p "$keep"
     touch "$keep/log"
     printf '%s\n' "$answer" | awk -F '\t' '$1 == "expect"' | while IFS='	' read -r kind path expected; do
         grep -qxF -- "$path" "$keep/log" && continue
         refuse_unsafe_path "$path"
-        current=$(identity_of "$path")
+        current=$(identity_in "$list" "$path")
         if [ "$current" != "$expected" ]; then
             printf 'Left alone, changed here since you looked: %s\n' "$path"
             continue
@@ -260,10 +250,10 @@ place_files() {
     done
 }
 
-# The file's mode and Git id as the list script gives them, or none.
-identity_of() {
-    env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh" |
-        awk -F '\t' -v path="$1" '$1 == "file" && $6 == path {print $3 " " $4; found = 1} END {if (!found) print "none"}'
+# The file's mode and Git id in the folder's list, or none.
+identity_in() {
+    printf '%s\n' "$1" |
+        awk -F '\t' -v path="$2" '$1 == "file" && $6 == path {print $3 " " $4; found = 1} END {if (!found) print "none"}'
 }
 
 keep_original() {

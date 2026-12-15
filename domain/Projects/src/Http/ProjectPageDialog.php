@@ -35,11 +35,13 @@ abstract readonly class ProjectPageDialog
      */
     public static function openActionOf(string $recordId): PageActionData
     {
-        return PageActionData::dialog(static::label(), static::NAME.$recordId);
+        $label = static::label($recordId);
+
+        return PageActionData::dialog($label, static::NAME.$recordId);
     }
 
     /**
-     * What the action that opens the dialog is called.
+     * What the action that opens the record's dialog is called.
      */
-    abstract protected static function label(): string;
+    abstract protected static function label(string $recordId): string;
 }

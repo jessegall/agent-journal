@@ -37,4 +37,15 @@ enum TransferDirection: string
             self::Get => new Some(new PackProjectTransfer($project->id, $transfer->id)),
         };
     }
+
+    /**
+     * What the action that opens the dialog of this direction is called.
+     */
+    public function dialogLabel(): string
+    {
+        return match ($this) {
+            self::Send => __('projects.send_files_dialog.open'),
+            self::Get => __('projects.get_files_dialog.open'),
+        };
+    }
 }

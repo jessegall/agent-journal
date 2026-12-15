@@ -21,7 +21,7 @@ final readonly class CheckoutChangesDialog extends ProjectPageDialog
      * {@inheritDoc}
      */
     #[Override]
-    protected static function label(): string
+    protected static function label(string $recordId): string
     {
         return __('projects.checkout_changes_dialog.review');
     }

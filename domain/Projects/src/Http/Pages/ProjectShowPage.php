@@ -14,15 +14,14 @@ use Domain\Projects\Data\ProjectChangesData;
 use Domain\Projects\Data\ProjectTransfersData;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\CheckoutChangesDialog;
-use Domain\Projects\Http\GetFilesDialog;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\ProjectDeleteDialog;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Http\Resolvers\ProjectChangesResolver;
 use Domain\Projects\Http\Resolvers\ProjectDeletionsResolver;
 use Domain\Projects\Http\Resolvers\ProjectTransfersResolver;
-use Domain\Projects\Http\SendFilesDialog;
 use Domain\Projects\Http\StorageDeleteDialog;
+use Domain\Projects\Http\TransferDialog;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
@@ -81,8 +80,8 @@ final class ProjectShowPage extends ProjectsPageLayout
         }
 
         if ($project->isLinked()) {
-            $dialogs[] = SendFilesDialog::of(TransferDirection::Send->value);
-            $dialogs[] = GetFilesDialog::of(TransferDirection::Get->value);
+            $dialogs[] = TransferDialog::of(TransferDirection::Send->value);
+            $dialogs[] = TransferDialog::of(TransferDirection::Get->value);
         }
 
         $dialogs[] = ProjectDeleteDialog::of($project->id);
