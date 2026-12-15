@@ -110,7 +110,7 @@ function save(): void {
         props.createHref,
         { name: name.value, source: text.value },
         {
-            onSuccess: () => dropDrafts(NEW_SCRIPT),
+            onSuccess: () => dropDrafts(NEW_SCRIPT, text.value),
             onFinish: () => (isSaving.value = false),
         },
     );

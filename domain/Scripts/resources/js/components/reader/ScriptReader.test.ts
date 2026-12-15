@@ -71,7 +71,17 @@ async function editor(problems: { line: number; message: string }[] = [], opened
         attachTo: document.body,
         attrs: { test: opened.test ?? null },
         props: {
-            reader: { title: "Review", fields: [], sections: [], contextMenu: null, menu: null },
+            reader: {
+                title: "Review",
+                facts: [],
+                fields: [],
+                textBlocks: [],
+                sections: [],
+                factSections: [],
+                notices: [],
+                contextMenu: null,
+                menu: null,
+            },
             vocabulary: {
                 keywords: [
                     { words: "ON", help: "Starts a handler." },

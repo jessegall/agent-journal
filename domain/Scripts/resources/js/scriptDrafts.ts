@@ -70,8 +70,10 @@ export function keepDraft(scriptId: string, text: string, base: string, name = "
 }
 
 /**
- * Drops every text kept for the script, once it is saved.
+ * Drops the texts kept for the script that hold what was saved; a tab's different text stays.
  */
-export function dropDrafts(scriptId: string): void {
-    draftKeysOf(scriptId).forEach((key) => localStorage.removeItem(key));
+export function dropDrafts(scriptId: string, savedText: string): void {
+    draftKeysOf(scriptId)
+        .filter((key) => draftAt(key)?.text === savedText)
+        .forEach((key) => localStorage.removeItem(key));
 }

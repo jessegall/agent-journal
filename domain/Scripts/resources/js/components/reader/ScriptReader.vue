@@ -258,15 +258,17 @@ function save(): boolean {
 function store(): void {
     if (problemCount.value > 0 || !isChanged.value || isEmpty.value) return;
 
+    const source = view?.state.doc.toString() ?? typedText.value;
+
     isSaving.value = true;
     router.post(
         update.url(PROPS.script.id),
-        { source: view?.state.doc.toString() ?? typedText.value, baseSource: baseSource.value },
+        { source, baseSource: baseSource.value },
         {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
-                dropDrafts(PROPS.script.id);
+                dropDrafts(PROPS.script.id, source);
                 baseSource.value = PROPS.script.source;
                 checked.value = null;
                 replaceText(PROPS.script.source);
