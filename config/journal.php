@@ -178,12 +178,6 @@ return [
         'container_root' => '/uploads',
     ],
 
-    'owner' => [
-        'name' => env('JOURNAL_OWNER_NAME', 'Owner'),
-        'email' => env('JOURNAL_OWNER_EMAIL', 'owner@journal.local'),
-        'password' => env('JOURNAL_OWNER_PASSWORD', 'password'),
-    ],
-
     'secrets' => [
 
         /*
@@ -272,6 +266,7 @@ return [
         */
 
         'local_sign_in' => [
+            'name' => env('LOCAL_SIGN_IN_NAME', 'Owner'),
             'email' => env('LOCAL_SIGN_IN_EMAIL', ''),
             'password' => env('LOCAL_SIGN_IN_PASSWORD', ''),
         ],
