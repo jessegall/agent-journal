@@ -35,7 +35,7 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame('chats', $screen->json('key'));
         $this->assertSame(['Ada', 'Grace'], array_column($items, 'label'));
         $this->assertSame($openChat->id, $items[0]['key']);
-        $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['line']);
+        $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['markLabel']);
     }
 
     public function test_the_time_of_a_conversation_is_that_of_the_terminals_machine(): void
@@ -96,6 +96,6 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
     {
         $screen = $this->withToken($key)->getJson(self::CHATS_ADDRESS, ['Journal-Time-Zone' => $timeZone])->assertOk();
 
-        return $screen->json('sections.1.items.0.line');
+        return $screen->json('sections.1.items.0.markLabel');
     }
 }

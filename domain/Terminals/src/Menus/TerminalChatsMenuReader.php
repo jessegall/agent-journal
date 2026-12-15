@@ -99,7 +99,7 @@ final readonly class TerminalChatsMenuReader
         $name = $this->settings->agentOfChat($chat)->name;
         $line = self::lineOf($chat, $timeZone);
 
-        $item = TerminalMenuItemData::of($chat->id, $name, Icon::Terminal, '')->withLine($line);
+        $item = TerminalMenuItemData::of($chat->id, $name, Icon::Terminal, '')->withDetail($line);
 
         return $item->onSelect(new ContinueChat($chat->id));
     }

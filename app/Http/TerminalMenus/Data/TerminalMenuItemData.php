@@ -29,6 +29,14 @@ final class TerminalMenuItemData extends ListPageItemData
     }
 
     /**
+     * The item with a detail at its right edge, such as when it was last used.
+     */
+    public function withDetail(string $detail): static
+    {
+        return clone ($this, ['markLabel' => $detail]);
+    }
+
+    /**
      * The row with what choosing it does.
      */
     public function onSelect(MenuAction $action): static
