@@ -9,9 +9,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Dtos\LoginFilePresence;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
+use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
@@ -126,6 +128,18 @@ final class Account extends RootModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Gives the account the name it shows under.
+     */
+    public function updateWith(UpdateAccountData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->save();
+
+        $this->raise(new AccountUpdated($this->id, $this->provider));
+    }
 
     /**
      * Removes the account; the agents that run on it are moved by the Agents domain.

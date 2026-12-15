@@ -16,6 +16,7 @@ use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCo
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
@@ -69,6 +70,7 @@ final class HandlerRegistry
         CreateAccountCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
+        UpdateAccountCommand::class,
         StartAccountLoginCommand::class,
         ShowAccountLoginChallengeCommand::class,
         FinishAccountLoginCommand::class,

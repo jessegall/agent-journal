@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Menus;
 
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -23,6 +26,11 @@ use PhpOption\Option;
 final readonly class AccountMenu implements ContextMenu, LazyMenu
 {
     public const string KEY = 'agents.account';
+
+    /**
+     * The dialog of the rename form.
+     */
+    private const string RENAME_DIALOG = 'agents.account.rename';
 
     /**
      * {@inheritDoc}
@@ -55,7 +63,21 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
      */
     public static function ofAccount(Account $account): MenuData
     {
-        return MenuData::forSubject(self::KEY, $account->id, [MenuGroupData::ofDelete(self::removalOf($account))]);
+        $menu = MenuData::forSubject(self::KEY, $account->id, [MenuGroupData::ofDelete(self::removalOf($account))]);
+
+        return $menu->withForm(__('agents.account.rename'), self::renameFormOf($account));
+    }
+
+    /**
+     * The form that gives the account another name, filled with the one it has.
+     */
+    private static function renameFormOf(Account $account): CreationFormData
+    {
+        $url = ReaderActionAddress::of(UpdateAccountCommand::class, $account->id, ['notice' => __('agents.account.renamed')]);
+        $label = __('agents.account.rename');
+        $fields = [CreationFieldData::text('label', __('agents.account.name_label'), '', $account->label)];
+
+        return CreationFormData::of(self::RENAME_DIALOG, $label, $fields, $label, $url);
     }
 
     /**

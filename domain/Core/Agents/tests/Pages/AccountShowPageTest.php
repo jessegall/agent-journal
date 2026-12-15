@@ -23,13 +23,18 @@ final class AccountShowPageTest extends EngineTestCase
         $accountId = $this->codexAccount('Work');
         $agent = $this->agentOn($accountId);
 
-        $this->get("/accounts/{$accountId}")->assertInertia(fn (AssertableInertia $page) => $page
+        $response = $this->get("/accounts/{$accountId}");
+        $groups = $response->inertiaProps('reader.menu.groups');
+        $removal = end($groups)['items'][0]['action']['page'];
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('selectedKey', $accountId)
             ->where('reader.title', 'Work')
             ->where('reader.contextMenu', AccountMenu::markOf($accountId))
-            ->where('reader.menu.groups.0.items.0.action.page.method', 'post')
-            ->whereNot('reader.menu.groups.0.items.0.action.page.confirm', null)
             ->where('reader.sections.0.lines.0.text', $agent->name));
+
+        $this->assertSame('post', $removal['method']);
+        $this->assertNotNull($removal['confirm']);
     }
 
     public function test_an_unknown_account_is_not_found(): void

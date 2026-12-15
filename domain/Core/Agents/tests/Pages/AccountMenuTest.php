@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
@@ -28,6 +29,18 @@ final class AccountMenuTest extends EngineTestCase
 
         $this->assertSame('post', $removal['method']);
         $this->assertNotNull($removal['confirm']);
+    }
+
+    public function test_the_rename_form_gives_the_account_the_name_it_was_sent(): void
+    {
+        $actor = $this->actor();
+        $accountId = $this->codexAccount('Work');
+
+        $form = $this->open($accountId, $actor)->get()->forms[0];
+
+        $this->from('/accounts')->post($form->url, ['label' => 'Home'])->assertRedirect('/accounts');
+
+        $this->assertSame('Home', Account::query()->findOrFail($accountId)->label);
     }
 
     public function test_an_unknown_account_is_unavailable(): void
