@@ -6,13 +6,14 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
-use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
-#[Tests(CancelProjectLinkCommand::class)]
+#[Tests(UpdateProjectLinkCommand::class)]
 final class CancelProjectLinkTest extends EngineTestCase
 {
     use SeedsLinks;
@@ -25,13 +26,13 @@ final class CancelProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
 
         $key = $this->linkOf($project)->key()->get();
 
         $this->asActor($actor, fn () => $projects->createLink($project->id));
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get(), '/Users/someone/elsewhere');
-        $this->dispatch(new CancelProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Cancel])));
 
         $link = $this->linkOf($project);
 
@@ -47,7 +48,7 @@ final class CancelProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch(new CancelProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Cancel])));
 
         $link = $this->linkOf($project);
 
@@ -61,7 +62,7 @@ final class CancelProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch(new CancelProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Cancel])));
 
         $link = $this->linkOf($project);
 

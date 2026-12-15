@@ -6,12 +6,15 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Enums\ProjectLinkChoice;
+use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
-#[Tests(ConfirmProjectLinkCommand::class)]
+#[Tests(UpdateProjectLinkCommand::class)]
 final class ConfirmProjectLinkTest extends EngineTestCase
 {
     use SeedsLinks;
@@ -22,7 +25,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
 
         $link = $this->linkOf($project);
         $found = $this->domain(ProjectsApi::class)->findByLinkKey($link->key()->get());
@@ -38,7 +41,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code, '/Users/someone/site');
 
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
 
         $linked = $project->fresh();
 
@@ -53,7 +56,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
 
         $oldKey = $this->linkOf($project)->key()->get();
 
@@ -63,7 +66,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->travel(2)->seconds();
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get(), '/Users/someone/moved');
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
 
         $newKey = $this->linkOf($project)->key()->get();
 
@@ -77,6 +80,21 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::nothingReported());
 
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+    }
+
+    public function test_a_press_on_a_link_the_page_no_longer_shows_changes_nothing(): void
+    {
+        $actor = $this->actor();
+        [$project, $code] = $this->waitingProject($actor);
+
+        $this->sendReport($project, $code);
+
+        $shown = $this->linkOf($project)->code_expires_at->getTimestamp();
+        $data = UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm, 'codeExpiresAt' => $shown - 60]);
+
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
+
+        $this->assertSame(ProjectLinkStatus::Reported, $this->linkOf($project)->status);
     }
 }

@@ -25,6 +25,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateProjectTransferData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\DeleteProjectStorageData;
+use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
@@ -38,6 +39,7 @@ use Domain\Projects\Dtos\CreateProjectLeftover;
 use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Dtos\CreateStorageOperation;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -218,7 +220,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Keeps the machine and folder the project's link script reported, for the owner to confirm.
      */
-    public function linkFolder(UpdateProjectLinkData $data): void
+    public function linkFolder(LinkProjectFolderData $data): void
     {
         $this->assertHasLink();
 
@@ -226,9 +228,38 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * When the code of the project's link ends, as a page shows it to the user; 0 for a project without a link.
+     */
+    public function linkCodeExpiresAt(): int
+    {
+        return $this->findLink()->map(ProjectLink::codeEndOf(...))->getOrElse(0);
+    }
+
+    /**
+     * Applies the user's choice to what the project's link reported; a press for a link the page no longer shows changes
+     * nothing.
+     */
+    public function updateLink(UpdateProjectLinkData $data): void
+    {
+        $this->assertHasLink();
+
+        $isShownLink = $this->getLink()->isShownAs($data);
+
+        if (! $isShownLink) {
+            return;
+        }
+
+        match ($data->choice) {
+            ProjectLinkChoice::Confirm => $this->confirmLink(),
+            ProjectLinkChoice::KeepFiles => $this->keepLinkedFiles(),
+            ProjectLinkChoice::Cancel => $this->cancelLink(),
+        };
+    }
+
+    /**
      * Cancels the folder the link script reported; the project keeps the folder it had.
      */
-    public function cancelLink(): void
+    private function cancelLink(): void
     {
         $this->assertHasLink();
 
@@ -238,7 +269,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Links the project to the folder its link script reported, and takes it as the project's folder when it has none.
      */
-    public function confirmLink(): void
+    private function confirmLink(): void
     {
         $this->assertHasLink();
 
@@ -612,7 +643,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Keeps the linked folder's files on the machine of the link, where agents work through a program in a terminal there.
      */
-    public function keepLinkedFiles(): void
+    private function keepLinkedFiles(): void
     {
         $this->assertHasLink();
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\ProjectsApi;
@@ -48,14 +48,14 @@ trait SeedsLinks
      */
     private function sendReport(Project $project, string $code, string $folder = '/Users/someone/journal'): void
     {
-        $data = UpdateProjectLinkData::from([
+        $data = LinkProjectFolderData::from([
             'code' => $code,
             'machine' => 'laptop',
             'folder' => $folder,
             'remote' => 'git@example.com:someone/journal.git',
         ]);
 
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
+        $this->dispatch(new LinkProjectFolderCommand($project->id, $data));
     }
 
     /**

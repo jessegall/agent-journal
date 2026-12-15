@@ -10,7 +10,7 @@ use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Models\Project;
 
 /**
- * Links a project to the folder its link script reported, with the one-time code the script was started with.
+ * Confirms the folder a project's link reported, keeps its files, or cancels the report.
  */
 final readonly class UpdateProjectLinkCommand extends ProjectCommand
 {

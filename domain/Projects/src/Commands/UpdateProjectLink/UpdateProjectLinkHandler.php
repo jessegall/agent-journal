@@ -13,11 +13,11 @@ use Domain\Projects\Models\Project;
 final readonly class UpdateProjectLinkHandler extends CommandHandler
 {
     /**
-     * Links the project to the reported folder once its code holds.
+     * Applies the user's choice to the project's link.
      */
     public function handle(Project $project, UpdateProjectLinkData $data): Project
     {
-        $project->linkFolder($data);
+        $project->updateLink($data);
 
         return $project;
     }

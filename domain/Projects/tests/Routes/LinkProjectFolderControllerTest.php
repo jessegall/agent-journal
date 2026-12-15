@@ -7,12 +7,12 @@ namespace Domain\Projects\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Http\Controllers\UpdateProjectLinkController;
+use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 
-#[Tests(UpdateProjectLinkController::class)]
-final class UpdateProjectLinkControllerTest extends EngineTestCase
+#[Tests(LinkProjectFolderController::class)]
+final class LinkProjectFolderControllerTest extends EngineTestCase
 {
     public function test_the_report_waits_for_the_owner(): void
     {

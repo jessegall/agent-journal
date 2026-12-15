@@ -7,6 +7,7 @@ namespace Domain\Projects\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
+use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkCreated;
@@ -20,6 +21,7 @@ use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Optional;
 
 /**
  * A project's link to a folder on the user's machine. It waits on a one-time code, made from its id and its time with
@@ -139,7 +141,7 @@ final class ProjectLink extends ChildModel
      * Keeps the machine and folder the script reported, once the code it came with holds, until the owner confirms them; the
      * code proves this one report. Raises the event for it.
      */
-    public function updateWith(Project $project, UpdateProjectLinkData $data): void
+    public function updateWith(Project $project, LinkProjectFolderData $data): void
     {
         $this->assertAcceptsCode($data->code);
 
@@ -155,6 +157,26 @@ final class ProjectLink extends ChildModel
 
     /**
      * Links to the reported folder with a new key, which the script fetches with its code. Raises the event for it.
+     */
+    public function isShownAs(UpdateProjectLinkData $data): bool
+    {
+        if ($data->codeExpiresAt instanceof Optional) {
+            return true;
+        }
+
+        return $data->codeExpiresAt === self::codeEndOf($this);
+    }
+
+    /**
+     * When the link's code ends, in seconds since the epoch.
+     */
+    public static function codeEndOf(self $link): int
+    {
+        return $link->code_expires_at->getTimestamp();
+    }
+
+    /**
+     * Links the reported folder.
      */
     public function confirm(Project $project): void
     {

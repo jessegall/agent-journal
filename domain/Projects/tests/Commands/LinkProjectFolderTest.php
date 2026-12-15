@@ -6,14 +6,14 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
-#[Tests(UpdateProjectLinkCommand::class)]
-final class UpdateProjectLinkTest extends EngineTestCase
+#[Tests(LinkProjectFolderCommand::class)]
+final class LinkProjectFolderTest extends EngineTestCase
 {
     use SeedsLinks;
 

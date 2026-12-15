@@ -10,13 +10,15 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
@@ -165,7 +167,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $this->domain(ProjectsApi::class)->createLink($project->id);
 
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
     }
 
     /**

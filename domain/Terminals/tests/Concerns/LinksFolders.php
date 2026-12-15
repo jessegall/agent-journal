@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 
@@ -33,13 +35,13 @@ trait LinksFolders
         $project = Project::query()->findOrFail($created->id);
         $code = $project->findLink()->get()->oneTimeCode()->get();
 
-        $projects->linkFolder($project->id, UpdateProjectLinkData::from([
+        $projects->linkFolder($project->id, LinkProjectFolderData::from([
             'code' => $code,
             'machine' => 'laptop',
             'folder' => '/Users/someone/journal',
         ]));
 
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
 
         return $project->fresh()->findLink()->get()->key()->get();
     }

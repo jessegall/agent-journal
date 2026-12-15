@@ -6,13 +6,13 @@ use Domain\Projects\Http\Controllers\CompleteProjectTransferController;
 use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\CreateProjectTransferController;
+use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkStatusController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferFilesController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
-use Domain\Projects\Http\Controllers\UpdateProjectLinkController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +34,7 @@ Route::get('/projects/link/{code}/status', ShowProjectLinkStatusController::clas
     ->middleware('throttle:120,1')
     ->name('projects.link-status');
 
-Route::post('/projects/link', UpdateProjectLinkController::class)
+Route::post('/projects/link', LinkProjectFolderController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1')
     ->name('projects.link-folder');

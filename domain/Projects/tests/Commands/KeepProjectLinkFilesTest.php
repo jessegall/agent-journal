@@ -6,12 +6,13 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
-use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
-#[Tests(KeepProjectLinkFilesCommand::class)]
+#[Tests(UpdateProjectLinkCommand::class)]
 final class KeepProjectLinkFilesTest extends EngineTestCase
 {
     use SeedsLinks;
@@ -22,8 +23,8 @@ final class KeepProjectLinkFilesTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
-        $this->dispatch(new KeepProjectLinkFilesCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::KeepFiles])));
 
         $link = $this->linkOf($project);
 
@@ -37,6 +38,6 @@ final class KeepProjectLinkFilesTest extends EngineTestCase
 
         $this->expectException(ProjectRefused::class);
 
-        $this->dispatch(new KeepProjectLinkFilesCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::KeepFiles])));
     }
 }

@@ -10,15 +10,15 @@ use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\DeleteProjectData;
+use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectData;
-use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dtos\TransferState;
 use Domain\Projects\Models\Project;
@@ -157,9 +157,9 @@ final readonly class ProjectsApi implements DomainApi
     /**
      * Links the project to the folder its link script reported.
      */
-    public function linkFolder(string $projectId, UpdateProjectLinkData $data): ProjectResource
+    public function linkFolder(string $projectId, LinkProjectFolderData $data): ProjectResource
     {
-        $command = new UpdateProjectLinkCommand($projectId, $data);
+        $command = new LinkProjectFolderCommand($projectId, $data);
 
         return $this->commands->dispatch($command);
     }

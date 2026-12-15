@@ -33,10 +33,8 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
-use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
-use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
@@ -48,7 +46,7 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
-use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
+use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
@@ -135,9 +133,8 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             DeleteProjectCommand::class,
             CleanProjectLeftoverCommand::class,
             CreateProjectLinkCommand::class,
+            LinkProjectFolderCommand::class,
             UpdateProjectLinkCommand::class,
-            ConfirmProjectLinkCommand::class,
-            CancelProjectLinkCommand::class,
             StartStorageInspectionCommand::class,
             RecordStorageInspectionCommand::class,
             StartInstallationInspectionCommand::class,
@@ -147,7 +144,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             RequestFolderAccessCommand::class,
             CancelFolderAccessCommand::class,
             ReconnectProjectStorageCommand::class,
-            KeepProjectLinkFilesCommand::class,
             UnlinkProjectStorageCommand::class,
             CreateProjectCheckoutCommand::class,
             ReserveImportDestinationCommand::class,

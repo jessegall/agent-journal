@@ -6,8 +6,9 @@ namespace Domain\Projects\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
-use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Http\Controllers\ShowProjectLinkStatusController;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
@@ -26,7 +27,7 @@ final class ShowProjectLinkStatusControllerTest extends EngineTestCase
 
         $this->get(route('projects.link-status', $code))->assertOk()->assertSeeText('status=waiting');
 
-        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
 
         $key = $this->linkOf($project)->key()->get();
 
@@ -40,7 +41,7 @@ final class ShowProjectLinkStatusControllerTest extends EngineTestCase
         [$project, $code] = $this->waitingProject($this->actor());
 
         $this->sendReport($project, $code);
-        $this->dispatch(new CancelProjectLinkCommand($project->id));
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Cancel])));
         $this->withExceptionHandling();
 
         $this->get(route('projects.link-status', $code))->assertNotFound();

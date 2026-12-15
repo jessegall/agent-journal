@@ -10,18 +10,17 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
-use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
-use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
-use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
+use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\GetFilesDialog;
@@ -273,12 +272,8 @@ final class ProjectActionsData extends RecordActionsData
 
         if ($isReported) {
             return [
-                PageActionData::ofCommand(__('projects.actions.confirm_folder'), ConfirmProjectLinkCommand::class, $project->id, [
-                    'notice' => __('projects.actions.folder_confirmed'),
-                ]),
-                PageActionData::ofCommand(__('projects.actions.cancel_folder'), CancelProjectLinkCommand::class, $project->id, [
-                    'notice' => __('projects.actions.folder_cancelled'),
-                ]),
+                self::linkChoiceOf($project, ProjectLinkChoice::Confirm, __('projects.actions.confirm_folder'), __('projects.actions.folder_confirmed')),
+                self::linkChoiceOf($project, ProjectLinkChoice::Cancel, __('projects.actions.cancel_folder'), __('projects.actions.folder_cancelled')),
                 $inspection,
             ];
         }
@@ -288,9 +283,7 @@ final class ProjectActionsData extends RecordActionsData
         if ($isLinkedHere) {
             return [
                 $inspection,
-                PageActionData::ofCommand(__('projects.actions.keep_files'), KeepProjectLinkFilesCommand::class, $project->id, [
-                    'notice' => __('projects.actions.files_kept'),
-                ]),
+                self::linkChoiceOf($project, ProjectLinkChoice::KeepFiles, __('projects.actions.keep_files'), __('projects.actions.files_kept')),
             ];
         }
 
@@ -312,5 +305,23 @@ final class ProjectActionsData extends RecordActionsData
     private static function isLinkedWithoutKeptFiles(ProjectLink $link): bool
     {
         return $link->status->is(ProjectLinkStatus::Linked) && ! $link->keeps_files;
+    }
+
+    /**
+     * The button that applies the choice to the link the page shows, and says the notice once it did.
+     */
+    private static function linkChoiceOf(
+        Project $project,
+        ProjectLinkChoice $choice,
+        string $label,
+        string $notice,
+    ): PageActionData {
+        $values = [
+            'choice' => $choice->value,
+            'codeExpiresAt' => $project->linkCodeExpiresAt(),
+            'notice' => $notice,
+        ];
+
+        return PageActionData::ofCommand($label, UpdateProjectLinkCommand::class, $project->id, $values);
     }
 }
