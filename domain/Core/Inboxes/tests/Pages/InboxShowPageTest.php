@@ -84,6 +84,18 @@ final class InboxShowPageTest extends EngineTestCase
         $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'body' => self::GREETING]);
     }
 
+    public function test_the_rename_form_gives_the_inbox_the_name_it_sends(): void
+    {
+        $actor = $this->actor();
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
+        $forms = $this->get(route('inboxes.show', $inbox->id))->inertiaProps('reader.menu.forms');
+        $rename = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'inboxes.rename');
+
+        $this->from(route('inboxes.show', $inbox->id))->post($rename['url'], ['label' => 'Crew'])->assertRedirect();
+
+        $this->assertSame('Crew', $this->domain(InboxesApi::class)->findOrFail($inbox->id)->label);
+    }
+
     public function test_an_empty_message_is_refused_at_its_field(): void
     {
         $actor = $this->actor();
