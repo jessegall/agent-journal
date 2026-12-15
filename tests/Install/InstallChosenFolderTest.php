@@ -113,7 +113,7 @@ final class InstallChosenFolderTest extends TestCase
         $this->assertFileExists("{$folder}/.env");
     }
 
-    public function test_two_users_journals_in_folders_of_one_name_get_names_of_their_own(): void
+    public function test_two_users_journals_in_folders_of_one_name_get_names_apart(): void
     {
         $docker = $this->recordedDocker();
         $folder = "{$docker->home}/agent-journal";

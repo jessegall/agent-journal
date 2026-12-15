@@ -29,14 +29,14 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
      */
     public function handle(ReconnectTerminalChatCommand $command, TerminalChat $terminalChat): DriverRun
     {
-        $place = $this->projects->runPlaceOf($command->projectId);
+        $runLocation = $this->projects->runLocationOf($command->projectId);
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $terminalChat->agent_actor_id,
-            $place->subject,
+            $runLocation->subject,
             $command->tokenHash,
             $command->driver,
-            $place->workingFolder,
+            $runLocation->workingFolder,
             DriverRunType::Terminal,
         ));
 

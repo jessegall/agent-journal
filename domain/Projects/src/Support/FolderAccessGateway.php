@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use Domain\Projects\Dto\FolderAccessOutcomes;
+use Domain\Projects\Dto\FolderAccessReading;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 
@@ -63,7 +63,7 @@ final readonly class FolderAccessGateway
      * What the script did with every folder, each file read once: the grants given, those refused with why, and whether
      * it waits while agents run.
      */
-    public function outcomes(): FolderAccessOutcomes
+    public function outcomes(): FolderAccessReading
     {
         $givenIds = array_map(self::grantIdOf(...), $this->linesOf($this->bound));
         $refusals = [];
@@ -74,7 +74,7 @@ final readonly class FolderAccessGateway
             $refusals[$grantId] = substr($line, strlen($grantId) + 1);
         }
 
-        return FolderAccessOutcomes::from([
+        return FolderAccessReading::from([
             'givenIds' => $givenIds,
             'refusals' => $refusals,
             'isWaitingForAgents' => $this->isWaitingForAgents(),

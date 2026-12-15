@@ -12,7 +12,7 @@ use PhpOption\Option;
 /**
  * Where a run in a project works: the subject that names the project, and the project's folder once it has one.
  */
-final class ProjectRunPlace extends JournalDto
+final class ProjectRunLocation extends JournalDto
 {
     /**
      * @param  string  $subject

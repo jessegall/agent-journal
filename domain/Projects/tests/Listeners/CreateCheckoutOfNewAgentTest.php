@@ -13,7 +13,10 @@ use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
@@ -44,6 +47,30 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->status);
     }
 
+    public function test_a_folder_another_agent_writes_in_keeps_the_chat_and_says_why_in_it(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $holderData = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $storageId = $project->getFolderStorage()->id;
+
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $holderData));
+
+        $agent = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chatId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
+        $event = new ChatStartedInProject($chatId, $agent->getKey(), $project->id, FolderMode::ProjectFolder);
+
+        $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
+
+        $written = $inboxes->messagesBefore($chatId, None::create(), 1)->sole();
+
+        $this->assertSame(ProjectRefused::folderLockedBy('Ada')->getMessage(), $written->body);
+        $this->assertSame($agent->getKey(), $written->actor_id);
+        $this->assertSame(0, $project->countCheckouts());
+    }
+
     public function test_the_new_agent_s_folder_is_docked_only_in_the_chat_that_was_started(): void
     {
         $this->actor();
@@ -52,13 +79,13 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $agent = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
         $chatId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
-        $otherChatId = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$agent])->id;
+        $secondChatId = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$agent])->id;
         $event = new ChatStartedInProject($chatId, $agent->getKey(), $project->id, FolderMode::SeparateCopy);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
-        $this->assertSame(0, DockItem::query()->openIn($otherChatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
     }
 
     public function test_the_agent_of_a_chat_started_in_a_project_has_its_checkout_before_any_queued_work_ran(): void

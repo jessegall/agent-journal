@@ -33,12 +33,12 @@ final class DockNewCheckoutTest extends EngineTestCase
 
         $project = $this->readyProject();
         $chatId = $this->workingChat();
-        $otherChatId = $this->otherChat();
+        $secondChatId = $this->secondChat();
 
         $this->dispatch(new CreateProjectCheckoutCommand($project->id, self::separateCopy(), None::create()));
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
-        $this->assertSame(0, DockItem::query()->openIn($otherChatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
     }
 
     public function test_a_folder_made_for_a_chat_is_docked_only_in_that_chat(): void
@@ -47,12 +47,12 @@ final class DockNewCheckoutTest extends EngineTestCase
 
         $project = $this->readyProject();
         $chatId = $this->dockChat();
-        $otherChatId = $this->otherChat();
+        $secondChatId = $this->secondChat();
 
         $this->dispatch(new CreateProjectCheckoutCommand($project->id, self::separateCopy(), new Some($chatId)));
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
-        $this->assertSame(0, DockItem::query()->openIn($otherChatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
     }
 
     public function test_a_folder_made_outside_a_chat_is_docked_nowhere(): void
@@ -86,7 +86,7 @@ final class DockNewCheckoutTest extends EngineTestCase
     /**
      * A second chat of the signed-in actor, by its id.
      */
-    private function otherChat(): string
+    private function secondChat(): string
     {
         $data = CreateInboxData::from(['label' => 'Other']);
 

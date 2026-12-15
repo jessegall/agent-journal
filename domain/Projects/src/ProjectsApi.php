@@ -22,7 +22,7 @@ use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\ProjectConnection;
-use Domain\Projects\Dto\ProjectRunPlace;
+use Domain\Projects\Dto\ProjectRunLocation;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
@@ -103,9 +103,9 @@ final readonly class ProjectsApi implements DomainApi
     /**
      * Where a run in the project works, its subject and its folder, read with the project locked until the command ends.
      */
-    public function runPlaceOf(string $projectId): ProjectRunPlace
+    public function runLocationOf(string $projectId): ProjectRunLocation
     {
-        return ProjectRunPlace::from(Project::findLockedOrFail($projectId));
+        return ProjectRunLocation::from(Project::findLockedOrFail($projectId));
     }
 
     /**

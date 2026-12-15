@@ -39,7 +39,7 @@ defineOptions({
 const PROPS =
     defineProps<Pick<Required<ScriptCompilationPage>, "reader" | "vocabulary" | "script" | "compilation" | "panel">>();
 
-const CHECK_AFTER_MS = 600;
+const COMPILE_AFTER_MS = 600;
 
 const EXAMPLE = `USE Journal.Agents.Hooks
 
@@ -64,7 +64,7 @@ const checked = ref<ScriptCompilationData | null>(null);
 const isKeptHere = ref(true);
 const isEmpty = ref(typedText.value === "");
 let view: EditorView | null = null;
-let checkTimer: ReturnType<typeof setTimeout> | null = null;
+let compileTimer: ReturnType<typeof setTimeout> | null = null;
 let keptText = typedText.value;
 const offeredText = ref<string | null>(null);
 const taken = ref<{ textBefore: string; baseBefore: string; from: number; to: number } | null>(null);
@@ -151,7 +151,7 @@ onMounted(() => {
                 if (change.docChanged && change.state.doc.toString() !== keptText) {
                     taken.value = null;
                     keepHere();
-                    checkSoon();
+                    compileSoon();
                 }
             }),
         ],
@@ -164,7 +164,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-    if (checkTimer !== null) clearTimeout(checkTimer);
+    if (compileTimer !== null) clearTimeout(compileTimer);
     view?.destroy();
 });
 
@@ -221,7 +221,7 @@ function undoTaken(): void {
     taken.value = null;
     offeredText.value = PROPS.script.source === baseBefore ? null : PROPS.script.source;
     keepHere();
-    check();
+    compileText();
 }
 
 function keepHere(): void {
@@ -231,11 +231,11 @@ function keepHere(): void {
     isKeptHere.value = keepDraft(viewerScope.value, PROPS.script.id, keptText, baseSource.value);
 }
 
-function check(onSuccess?: () => void): void {
+function compileText(onSuccess?: () => void): void {
     if (view === null) return;
 
-    if (checkTimer !== null) clearTimeout(checkTimer);
-    checkTimer = null;
+    if (compileTimer !== null) clearTimeout(compileTimer);
+    compileTimer = null;
     keepHere();
 
     router.post(
@@ -253,9 +253,9 @@ function check(onSuccess?: () => void): void {
     );
 }
 
-function checkSoon(): void {
-    if (checkTimer !== null) clearTimeout(checkTimer);
-    checkTimer = setTimeout(() => check(), CHECK_AFTER_MS);
+function compileSoon(): void {
+    if (compileTimer !== null) clearTimeout(compileTimer);
+    compileTimer = setTimeout(() => compileText(), COMPILE_AFTER_MS);
 }
 
 function problemCountText(): string {
@@ -273,8 +273,8 @@ function save(): boolean {
         return true;
     }
 
-    if (checkTimer !== null) {
-        check(store);
+    if (compileTimer !== null) {
+        compileText(store);
 
         return true;
     }

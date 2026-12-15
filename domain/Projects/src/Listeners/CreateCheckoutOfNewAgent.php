@@ -6,9 +6,12 @@ namespace Domain\Projects\Listeners;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use PhpOption\Some;
@@ -23,17 +26,37 @@ final readonly class CreateCheckoutOfNewAgent
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
-     * Creates the new agent's checkout on the project, in the folder chosen for it.
+     * Creates the new agent's checkout on the project, in the folder chosen for it; a refused checkout, such as a folder
+     * another agent writes in, becomes the agent's first message in the new chat, so the chat itself is kept.
      */
     public function handle(ChatStartedInProject $event): void
+    {
+        $this->current->actingAs($event->agentActorId, fn (): bool => $this->createCheckout($event));
+    }
+
+    /**
+     * Creates the checkout, or writes in the chat why it was refused; whether the checkout was made.
+     */
+    private function createCheckout(ChatStartedInProject $event): bool
     {
         $data = CreateProjectCheckoutData::from(['mode' => $event->folderMode]);
         $inboxId = new Some($event->inboxId);
         $command = new CreateProjectCheckoutCommand($event->projectId, $data, $inboxId);
 
-        $this->current->actingAs($event->agentActorId, fn (): mixed => $this->commands->dispatch($command));
+        try {
+            $this->commands->dispatch($command);
+        } catch (DomainRefusal $refusal) {
+            $message = CreateMessageData::from(['body' => $refusal->getMessage()]);
+
+            $this->inboxes->createMessage($event->inboxId, $message);
+
+            return false;
+        }
+
+        return true;
     }
 }

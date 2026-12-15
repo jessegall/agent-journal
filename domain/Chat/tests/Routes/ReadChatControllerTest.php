@@ -24,13 +24,13 @@ final class ReadChatControllerTest extends EngineTestCase
 
         $first = $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'First'])));
         $second = $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Second'])));
-        $mine = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Mine']));
+        $viewersMessage = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Mine']));
 
         $shown = [
             'messages' => [
                 $first->id,
                 $second->id,
-                $mine->id,
+                $viewersMessage->id,
             ],
         ];
 
@@ -40,7 +40,7 @@ final class ReadChatControllerTest extends EngineTestCase
         $this->assertDatabaseCount('message_readers', 2);
     }
 
-    public function test_naming_messages_reads_only_those_and_no_other(): void
+    public function test_naming_messages_reads_only_those(): void
     {
         $different = $this->actor();
         $viewer = $this->actor();

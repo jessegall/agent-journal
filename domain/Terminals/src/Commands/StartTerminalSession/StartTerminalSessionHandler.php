@@ -80,7 +80,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         Option $local,
         Option $chosen,
     ): Generator {
-        $place = $this->projects->runPlaceOf($command->projectId);
+        $runLocation = $this->projects->runLocationOf($command->projectId);
         $isLocalNeeded = $local->isEmpty();
 
         if ($isLocalNeeded) {
@@ -97,10 +97,10 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $conversation->agentActorId,
-            $place->subject,
+            $runLocation->subject,
             $command->tokenHash,
             $command->data->driver,
-            $place->workingFolder,
+            $runLocation->workingFolder,
             DriverRunType::Terminal,
         ));
 

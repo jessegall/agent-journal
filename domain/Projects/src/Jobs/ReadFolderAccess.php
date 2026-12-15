@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\RecordStorageInspectionData;
-use Domain\Projects\Dto\FolderAccessOutcomes;
+use Domain\Projects\Dto\FolderAccessReading;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\FolderAccessGateway;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -38,7 +38,7 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
      */
     private static function recordOutcomesOf(
         Project $project,
-        FolderAccessOutcomes $outcomes,
+        FolderAccessReading $outcomes,
         CommandBus $commands,
         Dispatcher $jobs,
     ): void {

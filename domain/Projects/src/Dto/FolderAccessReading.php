@@ -16,7 +16,7 @@ use PhpOption\Some;
  * What scripts/folder-access.sh on the server did with the folders, read once: the grants it gave, the grants it
  * refused with why, and whether it waits while agents run.
  */
-final class FolderAccessOutcomes extends JournalDto
+final class FolderAccessReading extends JournalDto
 {
     /**
      * @param  list<string>  $givenIds  the grants whose folder the agents' Docker is given

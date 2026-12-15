@@ -80,13 +80,13 @@ read_project_name() {
     if [ "$(id -u)" -eq 0 ]; then
         echo "journal-$name"
     else
-        echo "journal-$(user_name_part)-$name"
+        echo "journal-$(print_user_name)-$name"
     fi
 }
 
 # The user's name as it may stand in a Compose name. Users share one Docker, and each keeps its own list of names, so
 # the user's name keeps two users' journals in folders of one name apart.
-user_name_part() {
+print_user_name() {
     id -un | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_\n-' '-'
 }
 
