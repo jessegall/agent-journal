@@ -114,13 +114,9 @@ final readonly class AgentActivityFeed
     private function viewerIdsOf(string $actorId): array
     {
         $agent = $this->actors->actorOf($actorId);
-        $memberIds = [];
+        $memberIds = $this->inboxes->fellowMemberIdsOf($agent);
 
-        foreach ($this->inboxes->forActor($agent) as $inbox) {
-            array_push($memberIds, ...$this->inboxes->memberIdsOf($inbox->id));
-        }
-
-        return array_values(array_diff(array_unique($memberIds), [$actorId]));
+        return array_values(array_diff($memberIds, [$actorId]));
     }
 
     /**

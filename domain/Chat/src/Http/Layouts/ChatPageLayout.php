@@ -210,15 +210,13 @@ abstract class ChatPageLayout extends PageObject
         $inboxIds = $inboxes->modelKeys();
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
         $workingSubjects = $this->runs->workingSubjectsOf($subjects);
-        /**
-         * @var list<string> $memberIds
-         */
-        $memberIds = $inboxes->flatMap->memberActorIds()->unique()->values()->all();
+        $memberIdsByInbox = $this->inboxes->memberIdsByInbox($inboxIds);
+        $memberIds = array_values(array_unique(array_merge(...array_values($memberIdsByInbox))));
         $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
         $tabs = [];
 
         foreach (array_reverse($inboxes->all()) as $inbox) {
-            $agent = self::agentOf($inbox, $agentsByActorId);
+            $agent = self::agentOf($memberIdsByInbox[$inbox->id] ?? [], $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
 
@@ -229,15 +227,15 @@ abstract class ChatPageLayout extends PageObject
     }
 
     /**
-     * The first agent among the inbox's members; none for an inbox without one.
+     * The first agent among an inbox's members; none for an inbox without one.
      *
-     * @param  Inbox  $inbox
+     * @param  list<string>  $inboxMemberIds
      * @param  array<string, Agent>  $agentsByActorId
      * @return Option<Agent>
      */
-    private static function agentOf(Inbox $inbox, array $agentsByActorId): Option
+    private static function agentOf(array $inboxMemberIds, array $agentsByActorId): Option
     {
-        $memberIds = array_flip($inbox->memberActorIds());
+        $memberIds = array_flip($inboxMemberIds);
         $memberAgents = array_values(array_intersect_key($agentsByActorId, $memberIds));
 
         return Option::fromArraysValue($memberAgents, 0);

@@ -288,6 +288,45 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The member ids of each of these inboxes, keyed by the inbox's id, read at once.
+     *
+     * @param  list<string>  $inboxIds
+     * @return array<string, list<string>>
+     */
+    public function memberIdsByInbox(array $inboxIds): array
+    {
+        $inboxes = Inbox::query()->whereKey($inboxIds)->get()->load('members');
+
+        return $inboxes->mapWithKeys(self::memberIdsEntryOf(...))->all();
+    }
+
+    /**
+     * The inbox's member ids under the inbox's id.
+     *
+     * @param  Inbox  $inbox
+     * @return array<string, list<string>>
+     */
+    private static function memberIdsEntryOf(Inbox $inbox): array
+    {
+        return [
+            $inbox->id => $inbox->memberActorIds(),
+        ];
+    }
+
+    /**
+     * Everyone who shares an inbox with the actor, the actor included, read at once.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    public function fellowMemberIdsOf(Actor $actor): array
+    {
+        $inboxes = Inbox::query()->withMember($actor)->get()->load('members');
+
+        return $inboxes->flatMap->memberActorIds()->unique()->values()->all();
+    }
+
+    /**
      * One message of the inbox, read through its inbox.
      */
     public function messageOf(string $inboxId, string $messageId): Message
