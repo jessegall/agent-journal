@@ -6,6 +6,7 @@ namespace Domain\Projects\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use Illuminate\Support\Number;
+use PhpOption\Option;
 use Throwable;
 
 /**
@@ -245,6 +246,19 @@ final class ProjectRefused extends DomainRefusal
     public static function emptyRepository(): self
     {
         return new self('project.empty_repository', __('projects.refused.empty_repository'));
+    }
+
+    /**
+     * The refusal of a copy that could not be prepared, with the reason the work that prepared it gave.
+     *
+     * @param  Option<string>  $reason
+     * @return self
+     */
+    public static function checkoutFailed(Option $reason): self
+    {
+        $message = $reason->getOrElse(__('projects.refused.checkout_not_prepared'));
+
+        return new self('project.checkout_failed', $message);
     }
 
     /**

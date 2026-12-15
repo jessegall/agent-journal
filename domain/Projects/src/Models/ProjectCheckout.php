@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\Option;
 
 /**
  * What one actor works in for a project: the project's own folder or a separate copy, the commit it started from and its
@@ -172,6 +173,18 @@ final class ProjectCheckout extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Why the work that prepared the checkout failed, as it ended; none while it gave no reason.
+     *
+     * @return Option<string>
+     */
+    public function failureReason(): Option
+    {
+        $outcome = $this->project->getOperation($this->operation_id)->outcome;
+
+        return Option::fromValue($outcome, '');
+    }
 
     /**
      * The checkout for the actor to write in, refused while another actor writes in its folder or one around or inside it.

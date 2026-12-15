@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -18,6 +20,8 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
 #[Tests(ReplyToMessage::class)]
@@ -25,23 +29,16 @@ final class ReplyToMessageTest extends EngineTestCase
 {
     use SeedsStorage;
 
+    /**
+     * The separate copy the agent asked for.
+     */
+    private string $checkoutId = '';
+
     public function test_an_agent_whose_folder_is_being_prepared_replies_with_the_refusal_and_keeps_the_message_unread(): void
     {
         $user = $this->actor();
         $project = $this->readyProject();
-        $actors = $this->domain(ActorsApi::class);
-        $agentActor = $actors->findOrFail($actors->create()->id);
-
-        $this->domain(AgentsApi::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
-
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
-
-        $this->asActor($agentActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
+        $agentActor = $this->agentWithCopyOf($project);
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
@@ -55,5 +52,54 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
         $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->getKey()]);
+    }
+
+    public function test_an_agent_whose_copy_failed_replies_with_why_it_failed(): void
+    {
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agentActor = $this->agentWithCopyOf($project);
+        $checkout = $project->getCheckout($this->checkoutId);
+
+        $this->agentsDocker()->exitCode = 4;
+
+        $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
+
+        $job->handle($this->app->make(CommandBus::class));
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
+
+        $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inbox->id,
+            'actor_id' => $agentActor->getKey(),
+            'body' => ProjectRefused::emptyRepository()->getMessage(),
+        ]);
+    }
+
+    /**
+     * An agent that asked for a separate copy of the project, which is being prepared.
+     */
+    private function agentWithCopyOf(Project $project): Actor
+    {
+        $actors = $this->domain(ActorsApi::class);
+        $agentActor = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($agentActor, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
+
+        $created = $this->asActor($agentActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
+
+        $this->checkoutId = $created->id;
+
+        return $agentActor;
     }
 }

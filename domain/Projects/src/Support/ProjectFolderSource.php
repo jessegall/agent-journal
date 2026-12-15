@@ -198,7 +198,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         match ($checkout->status) {
             ProjectCheckoutStatus::Ready, ProjectCheckoutStatus::Ended => null,
             ProjectCheckoutStatus::Preparing => throw ProjectRefused::folderPreparing(),
-            ProjectCheckoutStatus::Failed => throw ProjectRefused::checkoutNotPrepared(),
+            ProjectCheckoutStatus::Failed => throw ProjectRefused::checkoutFailed($checkout->failureReason()),
         };
     }
 }

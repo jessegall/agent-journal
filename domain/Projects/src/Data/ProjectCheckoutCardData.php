@@ -43,7 +43,7 @@ final class ProjectCheckoutCardData extends RecordCardData
         ]);
 
         $label = __('projects.checkout_card.label', ['name' => $project->name]);
-        $title = self::modeLabelOf($checkout->mode);
+        $title = self::titleOf($checkout);
         $status = self::statusOf($checkout->status);
         $href = route('projects.show', $project->id);
 
@@ -59,6 +59,21 @@ final class ProjectCheckoutCardData extends RecordCardData
             FolderMode::ProjectFolder => __('projects.checkout_card.mode.project_folder'),
             FolderMode::SeparateCopy => __('projects.checkout_card.mode.separate_copy'),
         };
+    }
+
+    /**
+     * The folder the agent chose, or why it could not be prepared.
+     */
+    private static function titleOf(ProjectCheckout $checkout): string
+    {
+        $mode = self::modeLabelOf($checkout->mode);
+        $isFailed = $checkout->status->is(ProjectCheckoutStatus::Failed);
+
+        if ($isFailed) {
+            return $checkout->failureReason()->getOrElse($mode);
+        }
+
+        return $mode;
     }
 
     /**
