@@ -80,6 +80,11 @@ final class TerminalFileWriter extends Command
     ];
 
     /**
+     * The folder the client installs on a user's machine: a step its screens run must lie in it.
+     */
+    private const string CLIENT_FOLDER = 'resources/terminal/';
+
+    /**
      * {@inheritDoc}
      */
     protected $name = 'terminal:files';
@@ -105,6 +110,12 @@ final class TerminalFileWriter extends Command
 
         if ($this->option('paths')) {
             return $this->printPaths($contents);
+        }
+
+        $missing = self::missingTargetsOf($files, $contents);
+
+        if ($missing !== []) {
+            return $this->reportMissing($missing);
         }
 
         if ($this->option('check')) {
@@ -149,6 +160,104 @@ final class TerminalFileWriter extends Command
         }
 
         return $contents;
+    }
+
+    /**
+     * Each step or screen a screen names that the release would not hold where it is run from: a step that is not
+     * there, a screen that is not written, or, for a screen the client installs, a step outside the client's folder.
+     *
+     * @param  Filesystem  $files
+     * @param  array<string, string>  $contents
+     * @return list<string>
+     */
+    private static function missingTargetsOf(Filesystem $files, array $contents): array
+    {
+        $missing = [];
+
+        foreach (self::MENUS as $menu) {
+            $path = self::pathOf($menu);
+            $isClientScreen = str_starts_with($path, self::CLIENT_FOLDER);
+            $screen = json_decode($contents[$path], true, flags: JSON_THROW_ON_ERROR);
+
+            foreach (self::stepsOf($screen) as $step) {
+                $isShipped = $isClientScreen === false || str_starts_with($step, self::CLIENT_FOLDER);
+
+                if ($files->missing(base_path($step)) || $isShipped === false) {
+                    $missing[] = "{$path}: {$step}";
+                }
+            }
+
+            foreach (self::screensOf($screen) as $shown) {
+                if (array_key_exists($shown, $contents) === false) {
+                    $missing[] = "{$path}: {$shown}";
+                }
+            }
+        }
+
+        return $missing;
+    }
+
+    /**
+     * The steps a screen runs from its rows, buttons and keys.
+     *
+     * @param  array<array-key, mixed>  $screen
+     * @return list<string>
+     */
+    private static function stepsOf(array $screen): array
+    {
+        return self::actionValuesOf($screen, 'run_step', 'step');
+    }
+
+    /**
+     * The screens a screen shows from its rows, buttons and keys.
+     *
+     * @param  array<array-key, mixed>  $screen
+     * @return list<string>
+     */
+    private static function screensOf(array $screen): array
+    {
+        return self::actionValuesOf($screen, 'show_menu', 'menu');
+    }
+
+    /**
+     * The value of the name in every action of the type a screen names, at any depth.
+     *
+     * @param  array<array-key, mixed>  $screen
+     * @param  string  $type
+     * @param  string  $name
+     * @return list<string>
+     */
+    private static function actionValuesOf(array $screen, string $type, string $name): array
+    {
+        $found = [];
+
+        foreach ($screen as $key => $value) {
+            $isAction = $key === 'onSelect' && is_array($value) && ($value['type'] ?? '') === $type;
+            $actionValue = $isAction && is_array($value['values'] ?? null) ? $value['values'][$name] ?? null : null;
+
+            if (is_string($actionValue)) {
+                $found[] = $actionValue;
+            } elseif (is_array($value)) {
+                array_push($found, ...self::actionValuesOf($value, $type, $name));
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Names each step or screen that is not there; ends with 1.
+     *
+     * @param  list<string>  $missing
+     * @return int
+     */
+    private function reportMissing(array $missing): int
+    {
+        foreach ($missing as $target) {
+            $this->error(__('core.terminal_menus.console.terminal_file_writer.missing', ['target' => $target]));
+        }
+
+        return self::FAILURE;
     }
 
     /**

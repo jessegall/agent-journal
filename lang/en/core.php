@@ -754,6 +754,7 @@ return [
     'terminal_menus.console.terminal_file_writer.check' => 'List the files that differ, and write nothing',
     'terminal_menus.console.terminal_file_writer.description' => 'Write the files made ahead of time: the terminal screens used before a journal exists, and the files the domains give',
     'terminal_menus.console.terminal_file_writer.differs' => ':path differs from what it should hold: run php artisan terminal:files',
+    'terminal_menus.console.terminal_file_writer.missing' => 'A screen names a step or screen the release does not hold where it runs: :target',
     'terminal_menus.console.terminal_file_writer.paths' => 'Print the path of every file, and write nothing',
     'terminal_menus.offline.choose_server_menu.title' => 'Which journal?',
     'terminal_menus.offline.existing_install_menu.another' => 'Choose another folder',
