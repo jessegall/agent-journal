@@ -40,6 +40,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
@@ -150,6 +151,34 @@ final class ChatShowPageTest extends EngineTestCase
         $offline->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Offline'));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Idle'));
+    }
+
+    public function test_the_bar_says_the_agent_is_starting_while_your_message_waits_for_its_turn(): void
+    {
+        Queue::fake();
+
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [
+            $actor,
+            $participant,
+        ]);
+
+        $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Run the tests']));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentBar.restingLabel', __('chat.agent_bar.starting'))
+            ->where('agentBar.isOffline', false));
     }
 
     public function test_your_message_is_read_once_every_different_member_reads_it(): void

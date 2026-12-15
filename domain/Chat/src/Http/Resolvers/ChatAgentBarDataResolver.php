@@ -59,8 +59,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
         $waitingFor = $foundAgent->flatMap($this->waitOf(...))->orElse($this->returnAwaitedIn($inbox));
-        $isOffline = $foundAgent->filterNot($this->isOnline(...))->isDefined();
-        $restingLabel = self::restingLabelOf($isOffline);
+        $isStarting = $foundAgent
+            ->filter(fn (Agent $agent): bool => $this->hasUnreadMessagesFor($agent, $inbox))
+            ->isDefined();
+        $isOffline = ! $isStarting && $foundAgent->filterNot($this->isOnline(...))->isDefined();
+        $restingLabel = self::restingLabelOf($isStarting, $isOffline);
 
         return new ChatAgentBarData(
             $stop->isDefined(),
@@ -79,10 +82,15 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * What the bar says of an agent that does nothing now.
+     * What the bar says of an agent that runs no turn now: that it is starting on a message it has not read yet, that
+     * it is offline, or that it is idle.
      */
-    private static function restingLabelOf(bool $isOffline): string
+    private static function restingLabelOf(bool $isStarting, bool $isOffline): string
     {
+        if ($isStarting) {
+            return __('chat.agent_bar.starting');
+        }
+
         if ($isOffline) {
             return __('chat.agent_bar.offline');
         }

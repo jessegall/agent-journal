@@ -14,6 +14,7 @@ return [
     'agent_bar.menu_label' => 'Agent menu',
     'agent_bar.model_label' => 'Model',
     'agent_bar.offline' => 'Offline',
+    'agent_bar.starting' => 'Starting',
     'agent_bar.open_agent_label' => 'Open agent',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',
