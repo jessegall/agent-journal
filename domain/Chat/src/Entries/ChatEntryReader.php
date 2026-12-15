@@ -18,6 +18,7 @@ use Domain\Chat\Entries\Dtos\ChatEntryPage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\AwayAgentReader;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
@@ -38,6 +39,7 @@ final readonly class ChatEntryReader
         private DriverRegistry $drivers,
         private ShellSegmentCache $segments,
         private AwayAgentReader $awayAgents,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -59,19 +61,19 @@ final readonly class ChatEntryReader
         $viewer = $this->current->actor();
         $messages = $page->messages();
         $marks = $page->marks();
-        $messageIds = self::idsOf($messages);
-        $replied = $inbox->getMessages(self::repliedIdsOf($messages));
+        $window = $this->inboxes->windowOf($inbox->id, $viewer, $messages->values()->all());
+        $replied = $window->repliedMessages;
         $actorIds = $page->records->concat($replied)->pluck('actor_id')->unique()->values()->all();
         $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record()])->values()->all();
 
         $authorsByActorId = $this->authorsOf($actorIds);
         $messagesById = $replied->keyBy('id')->all();
-        $unreadIds = $inbox->messagesAwaitingReaderIds($viewer, $messageIds);
-        $repliedIds = self::repliedIdsOf($inbox->getReceivedReplies($viewer, $messageIds));
+        $unreadIds = $window->unreadIds;
+        $repliedIds = $window->repliedIds;
         $isAgentAway = $this->awayAgents->agentOf($inbox)->isDefined();
-        $uploadsByMessage = self::uploadsByMessage($inbox->getUploadsOfMessages($messageIds));
+        $uploadsByMessage = self::uploadsByMessage($window->uploads);
         $cardsByRecord = $this->cards->cardsOf($records);
-        $reactionsByMessage = self::reactionsByMessage($inbox->getReactionsOfMessages($messageIds));
+        $reactionsByMessage = self::reactionsByMessage($window->reactions);
         $segmentsByToolCall = $this->segmentsOfMarks($marks);
 
         return new ChatEntryFactory(
@@ -130,30 +132,6 @@ final readonly class ChatEntryReader
         }
 
         return $authors;
-    }
-
-    /**
-     * The ids of the messages that messages of the page reply to.
-     *
-     * @param  Collection<int, Message>  $messages
-     * @return list<string>
-     */
-    private static function repliedIdsOf(Collection $messages): array
-    {
-        $repliedIds = $messages->flatMap(static fn (Message $message): array => [...$message->replies_to_message_id]);
-
-        return $repliedIds->unique()->values()->all();
-    }
-
-    /**
-     * The ids of the messages, in their order.
-     *
-     * @param  Collection<int, Message>  $messages
-     * @return list<string>
-     */
-    private static function idsOf(Collection $messages): array
-    {
-        return $messages->map(static fn (Message $message): string => $message->id)->values()->all();
     }
 
     /**

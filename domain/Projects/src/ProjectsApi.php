@@ -21,7 +21,6 @@ use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dtos\TransferState;
-use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
@@ -96,7 +95,9 @@ final readonly class ProjectsApi implements DomainApi
         $project = Project::query()->findOrFail($projectId);
         $storage = $project->getStorage($project->getOperation($operationId)->storage_id);
 
-        return Option::fromValue($storage)->filter(self::waitsForFiles(...))->map(self::locationOf(...));
+        return Option::fromValue($storage)
+            ->filter(static fn (ProjectStorage $storage): bool => $storage->isWaitingForFiles())
+            ->map(static fn (ProjectStorage $storage): string => $storage->location);
     }
 
     /**
@@ -188,21 +189,5 @@ final readonly class ProjectsApi implements DomainApi
         UpdateStorageOperationData $data,
     ): ProjectResource {
         return $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
-    }
-
-    /**
-     * Whether the volume is made and waits for its files.
-     */
-    private static function waitsForFiles(ProjectStorage $storage): bool
-    {
-        return $storage->status->is(ProjectStorageStatus::WaitingForFiles);
-    }
-
-    /**
-     * Where the storage is.
-     */
-    private static function locationOf(ProjectStorage $storage): string
-    {
-        return $storage->location;
     }
 }

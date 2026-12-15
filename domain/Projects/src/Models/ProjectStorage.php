@@ -169,6 +169,14 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
+     * Whether the volume is made and waits for its files.
+     */
+    public function isWaitingForFiles(): bool
+    {
+        return $this->status->is(ProjectStorageStatus::WaitingForFiles);
+    }
+
+    /**
      * Whether the folder can be unlinked: a folder, not a volume, whose unlink has not started.
      */
     public function isUnlinkable(): bool

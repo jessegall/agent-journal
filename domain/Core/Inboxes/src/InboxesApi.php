@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Http\Filters\Contracts\ListFilter;
 use Carbon\CarbonInterface;
@@ -29,6 +30,7 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\Dtos\MessageWindow;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -309,6 +311,93 @@ final readonly class InboxesApi implements DomainApi
         $inbox->assertMember($viewer);
 
         return $inbox->getUpload($uploadId);
+    }
+
+    /**
+     * The messages just before the position, or the last ones for none, the last first, at most the limit.
+     *
+     * @param  string  $inboxId
+     * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
+     * @return Collection<int, Message>
+     */
+    public function messagesBefore(string $inboxId, Option $position, int $limit): Collection
+    {
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        foreach ($position as $before) {
+            return $inbox->getMessagesBefore($before, $limit);
+        }
+
+        return $inbox->getLastMessages($limit);
+    }
+
+    /**
+     * The messages just after the position, or the first ones for none, the first first, at most the limit.
+     *
+     * @param  string  $inboxId
+     * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
+     * @return Collection<int, Message>
+     */
+    public function messagesAfter(string $inboxId, Option $position, int $limit): Collection
+    {
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        foreach ($position as $after) {
+            return $inbox->getMessagesAfter($after, $limit);
+        }
+
+        return $inbox->getFirstMessages($limit);
+    }
+
+    /**
+     * What belongs to the messages of the inbox for the viewer, read at once.
+     *
+     * @param  string  $inboxId
+     * @param  Actor  $viewer
+     * @param  list<Message>  $messages
+     * @return MessageWindow
+     */
+    public function windowOf(string $inboxId, Actor $viewer, array $messages): MessageWindow
+    {
+        $inbox = Inbox::query()->findOrFail($inboxId);
+        $window = new Collection($messages);
+        $messageIds = $window->pluck('id')->map(strval(...))->values()->all();
+        $repliedMessageIds = $window->flatMap->repliedMessageIds()->unique()->values()->all();
+        $replies = $inbox->getReceivedReplies($viewer, $messageIds);
+
+        return MessageWindow::from([
+            'repliedMessages' => $inbox->getMessages($repliedMessageIds),
+            'unreadIds' => $inbox->messagesAwaitingReaderIds($viewer, $messageIds),
+            'repliedIds' => $replies->flatMap->repliedMessageIds()->unique()->values()->all(),
+            'uploads' => $inbox->getUploadsOfMessages($messageIds),
+            'reactions' => $inbox->getReactionsOfMessages($messageIds),
+        ]);
+    }
+
+    /**
+     * The first message of the inbox the actor has not read; none when it read them all.
+     *
+     * @param  string  $inboxId
+     * @param  Actor  $actor
+     * @return Option<Message>
+     */
+    public function firstUnreadMessageOf(string $inboxId, Actor $actor): Option
+    {
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->firstUnreadMessage($actor);
+    }
+
+    /**
+     * Whether the inbox holds a message the actor has not read.
+     */
+    public function hasUnreadMessages(string $inboxId, Actor $actor): bool
+    {
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->hasUnreadMessages($actor);
     }
 
     // ----------[ Writes ]----------

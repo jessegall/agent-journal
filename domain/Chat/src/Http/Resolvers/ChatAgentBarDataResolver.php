@@ -23,6 +23,7 @@ use Domain\Chat\Support\AwayAgentReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 use PhpOption\Option;
@@ -44,6 +45,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private PresenceReader $presence,
         private ActorResolver $actors,
         private AwayAgentReader $awayAgents,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -123,8 +125,18 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         return $this->awayAgents
             ->agentOf($inbox)
-            ->filter(fn (Agent $agent): bool => $inbox->hasUnreadMessages($this->actors->actorOf($agent->actor_id)))
+            ->filter(fn (Agent $agent): bool => $this->hasUnreadMessagesFor($agent, $inbox))
             ->map(static fn (): string => __('chat.agent_bar.until_back'));
+    }
+
+    /**
+     * Whether the chat holds a message the agent has not read.
+     */
+    private function hasUnreadMessagesFor(Agent $agent, Inbox $inbox): bool
+    {
+        $actor = $this->actors->actorOf($agent->actor_id);
+
+        return $this->inboxes->hasUnreadMessages($inbox->id, $actor);
     }
 
     /**

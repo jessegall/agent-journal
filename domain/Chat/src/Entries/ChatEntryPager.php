@@ -8,6 +8,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use Domain\Chat\Entries\Dtos\ChatEntryPage;
 use Domain\Chat\Enums\ChatEntryDirection;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
@@ -20,6 +21,8 @@ use PhpOption\Some;
  */
 final readonly class ChatEntryPager
 {
+    public function __construct(private InboxesApi $inboxes) {}
+
     /**
      * How many entries a page holds.
      */
@@ -79,7 +82,7 @@ final readonly class ChatEntryPager
      */
     private function olderThan(Inbox $inbox, Option $position, int $size, bool $hasNewer): ChatEntryPage
     {
-        $messages = self::messagesBefore($inbox, $position, $size + 1);
+        $messages = $this->inboxes->messagesBefore($inbox->id, $position, $size + 1);
         $marks = self::marksBefore($inbox, $position, $size + 1);
         $nearest = self::inOrder($messages, $marks)->reverse()->values();
 
@@ -99,7 +102,7 @@ final readonly class ChatEntryPager
      */
     private function newerThan(Inbox $inbox, Option $position): ChatEntryPage
     {
-        $messages = self::messagesAfter($inbox, $position, self::PAGE_SIZE + 1);
+        $messages = $this->inboxes->messagesAfter($inbox->id, $position, self::PAGE_SIZE + 1);
         $marks = self::marksAfter($inbox, $position, self::PAGE_SIZE + 1);
         $nearest = self::inOrder($messages, $marks);
 
@@ -108,23 +111,6 @@ final readonly class ChatEntryPager
             'previous' => $position,
             'hasNewer' => $nearest->count() > self::PAGE_SIZE,
         ]);
-    }
-
-    /**
-     * The messages just before the position, or the last ones for none, the last first.
-     *
-     * @param  Inbox  $inbox
-     * @param  Option<ChronologicalPosition>  $position
-     * @param  int  $limit
-     * @return Collection<int, Message>
-     */
-    private static function messagesBefore(Inbox $inbox, Option $position, int $limit): Collection
-    {
-        foreach ($position as $before) {
-            return $inbox->getMessagesBefore($before, $limit);
-        }
-
-        return $inbox->getLastMessages($limit);
     }
 
     /**
@@ -144,23 +130,6 @@ final readonly class ChatEntryPager
         }
 
         return $marks->lastUpTo($limit)->get();
-    }
-
-    /**
-     * The messages just after the position, or the first ones for none, the first first.
-     *
-     * @param  Inbox  $inbox
-     * @param  Option<ChronologicalPosition>  $position
-     * @param  int  $limit
-     * @return Collection<int, Message>
-     */
-    private static function messagesAfter(Inbox $inbox, Option $position, int $limit): Collection
-    {
-        foreach ($position as $after) {
-            return $inbox->getMessagesAfter($after, $limit);
-        }
-
-        return $inbox->getFirstMessages($limit);
     }
 
     /**

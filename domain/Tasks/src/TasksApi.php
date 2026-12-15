@@ -57,7 +57,7 @@ final readonly class TasksApi implements DomainApi
     {
         $tasks = Task::query()->notEnded()->lowestNumbersFirst($count)->get();
 
-        return array_values($tasks->map(self::summaryFromTask(...))->all());
+        return array_values($tasks->map(TaskSummary::fromTask(...))->all());
     }
 
     /**
@@ -80,7 +80,7 @@ final readonly class TasksApi implements DomainApi
     {
         $tasks = Task::query()->findMany($taskIds);
 
-        return $tasks->mapWithKeys(self::summaryEntryOf(...))->all();
+        return $tasks->keyBy('id')->map(TaskSummary::fromTask(...))->all();
     }
 
     // ----------[ Writes ]----------
@@ -115,26 +115,5 @@ final readonly class TasksApi implements DomainApi
     public function createLog(string $taskId, CreateTaskLogData $data): TaskLogResource
     {
         return $this->commands->dispatch(new CreateTaskLogCommand($taskId, $data));
-    }
-
-    /**
-     * The task's summary under its id.
-     *
-     * @param  Task  $task
-     * @return array<string, TaskSummary>
-     */
-    private static function summaryEntryOf(Task $task): array
-    {
-        return [
-            $task->id => self::summaryFromTask($task),
-        ];
-    }
-
-    /**
-     * The summary of one task.
-     */
-    private static function summaryFromTask(Task $task): TaskSummary
-    {
-        return TaskSummary::fromTask($task);
     }
 }

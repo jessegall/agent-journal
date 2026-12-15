@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -40,7 +41,7 @@ final class FileShowPageTest extends EngineTestCase
             ->missing('preview')
             ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                 ->where('preview.type', 'markdown')
-                ->where('preview.html', fn (string $html): bool => str_contains($html, '<h1>Notes</h1>'))
+                ->where('preview.html', SafeMarkdown::htmlOf("# Notes\n\nHello"))
                 ->where('preview.download.href', $download)));
     }
 

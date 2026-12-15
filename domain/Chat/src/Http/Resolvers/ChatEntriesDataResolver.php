@@ -13,6 +13,7 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dtos\ChatEntryPage;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
@@ -29,6 +30,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private CurrentActor $current,
         private ChatEntryPager $pager,
         private ChatEntryReader $reader,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -51,7 +53,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
      */
     private function firstPageOf(Inbox $inbox): ChatEntryPage
     {
-        return $inbox->firstUnreadMessage($this->current->actor())
+        return $this->inboxes->firstUnreadMessageOf($inbox->id, $this->current->actor())
             ->map(ChronologicalPosition::of(...))
             ->map(fn (ChronologicalPosition $position): ChatEntryPage => $this->pager->around($inbox, $position))
             ->getOrCall(fn (): ChatEntryPage => $this->pager->newest($inbox));
