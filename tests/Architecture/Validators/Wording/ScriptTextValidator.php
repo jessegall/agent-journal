@@ -1,0 +1,192 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Wording;
+
+use Override;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * The installer's and the terminal's scripts write no text a person reads: every sentence stands in a language file and
+ * a script looks it up by its key. A quoted text of three words or more, most of it words, is such a sentence. Each
+ * fault is "<path>:<line>".
+ *
+ * @extends CodeValidator<string>
+ */
+final readonly class ScriptTextValidator extends CodeValidator
+{
+    /**
+     * The fewest words a quoted text has to hold to be a sentence.
+     */
+    private const int SENTENCE_MIN_WORDS = 3;
+
+    /**
+     * The smallest share of a quoted text's tokens that are words, for it to be a sentence and not code.
+     */
+    private const float SENTENCE_MIN_WORD_SHARE = 0.6;
+
+    // ----------[ Rule ]----------
+
+    #[Override]
+    public function key(): string
+    {
+        return 'script-texts:1';
+    }
+
+    #[Override]
+    public function fileNames(): array
+    {
+        return [
+            '*.sh',
+        ];
+    }
+
+    #[Override]
+    public function paths(): array
+    {
+        return [
+            base_path('install.sh'),
+            base_path('installer'),
+            base_path('resources/terminal'),
+            base_path('resources/host-scripts'),
+            base_path('scripts'),
+        ];
+    }
+
+    #[Override]
+    public function collect(ParsedFile $file): array
+    {
+        $path = substr($file->path, strlen(base_path()) + 1);
+        $faults = [];
+
+        foreach (explode("\n", $file->code) as $index => $line) {
+            $hasSentence = self::holdsSentence($line);
+
+            if ($hasSentence) {
+                $lineNumber = $index + 1;
+                $faults[] = "{$path}:{$lineNumber}";
+            }
+        }
+
+        return $faults;
+    }
+
+    #[Override]
+    public function message(): string
+    {
+        return 'Give each text a person reads a key in the language file and look it up with text_of; a script writes no sentence itself.';
+    }
+
+    /**
+     * Whether a line of a script, not a comment, quotes a sentence.
+     */
+    private static function holdsSentence(string $line): bool
+    {
+        if (str_starts_with(ltrim($line), '#')) {
+            return false;
+        }
+
+        foreach (self::quotedTexts($line) as $text) {
+            if (self::isSentence($text)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The texts the line quotes, in single or double quotes.
+     *
+     * @return list<string>
+     */
+    private static function quotedTexts(string $line): array
+    {
+        $texts = [];
+        $quote = '';
+        $text = '';
+        $length = strlen($line);
+
+        for ($at = 0; $at < $length; $at++) {
+            $character = $line[$at];
+
+            if ($quote === '' && ($character === '"' || $character === "'")) {
+                $quote = $character;
+                $text = '';
+            } elseif ($quote !== '' && $character === $quote) {
+                $texts[] = $text;
+                $quote = '';
+            } elseif ($quote === '"' && $character === '\\') {
+                $at++;
+            } elseif ($quote !== '') {
+                $text .= $character;
+            }
+        }
+
+        return $texts;
+    }
+
+    /**
+     * Whether a quoted text reads as a sentence: enough words, and mostly words.
+     */
+    private static function isSentence(string $text): bool
+    {
+        $tokens = array_values(array_filter(explode(' ', trim($text)), static fn (string $token): bool => $token !== ''));
+        $words = array_filter($tokens, self::isWord(...));
+        $wordCount = count($words);
+
+        return $wordCount >= self::SENTENCE_MIN_WORDS && $wordCount >= count($tokens) * self::SENTENCE_MIN_WORD_SHARE;
+    }
+
+    /**
+     * Whether a token of a text is a word, with the marks that may stand around one left out.
+     */
+    private static function isWord(string $token): bool
+    {
+        $bare = trim($token, '.,:;?!()');
+
+        return $bare !== '' && ctype_alpha($bare);
+    }
+
+    // ----------[ Tests ]----------
+
+    #[Override]
+    public function tests(): CodeValidatorTestCase
+    {
+        return new class($this) extends CodeValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                $folder = 'tests/Fixtures/ScriptTextValidator';
+
+                return [
+                    new FixtureCase(
+                        'a script that writes a sentence itself fails',
+                        [
+                            "{$folder}/bad.sh",
+                        ],
+                        [
+                            "{$folder}/bad.sh:5",
+                            "{$folder}/bad.sh:9",
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a script that looks its texts up, with code and comments in quotes, passes',
+                        [
+                            "{$folder}/good.sh",
+                        ],
+                        [],
+                    ),
+                ];
+            }
+        };
+    }
+}

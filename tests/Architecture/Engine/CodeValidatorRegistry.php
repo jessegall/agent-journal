@@ -281,6 +281,7 @@ use Tests\Architecture\Validators\Wording\RemovedAuthorizationNameValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
 use Tests\Architecture\Validators\Wording\ScreenTextValidator;
 use Tests\Architecture\Validators\Wording\ScriptCommentValidator;
+use Tests\Architecture\Validators\Wording\ScriptTextValidator;
 use Tests\Architecture\Validators\Wording\ServiceNamesValidator;
 use Tests\Architecture\Validators\Wording\SharedPrefixNamesValidator;
 use Tests\Architecture\Validators\Wording\SingleImplementationValidator;
@@ -448,6 +449,7 @@ final class CodeValidatorRegistry
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
         TerminalMenuComponentValidator::class,
+        ScriptTextValidator::class,
         SourceShapedValueScan::class,
         StateBehaviourScan::class,
         SwallowedFailureScan::class,
