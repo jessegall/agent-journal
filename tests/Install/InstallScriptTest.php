@@ -213,7 +213,7 @@ final class InstallScriptTest extends TestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertNotContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
         $this->assertStringContainsString('KEPT=yes', (string) file_get_contents("{$folder}/.env"));
-        $this->assertStringNotContainsString('services: {}', (string) file_get_contents("{$folder}/compose.yaml"));
+        $this->assertFileEquals(dirname(__DIR__, 2).'/compose.yaml', "{$folder}/compose.yaml");
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents("{$folder}/.installed-commit")));
     }
 

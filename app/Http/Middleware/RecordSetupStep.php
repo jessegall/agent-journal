@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
+use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\SetupRegistry;
@@ -39,9 +40,20 @@ final readonly class RecordSetupStep
 
         if ($isStepShown) {
             $this->setups->positionOf($request)->forAll($this->recordStage(...));
+            $this->setups->endedBy($request)->forAll($this->recordEnd(...));
         }
 
         return $response;
+    }
+
+    /**
+     * Records that the signed-in actor reached the setup's last page, which completes it.
+     */
+    private function recordEnd(Setup $setup): void
+    {
+        $data = RecordSetupProgressData::from(['change' => SetupRunChange::Complete, 'stage' => $setup->stageCount()]);
+
+        $this->commands->dispatch(new RecordSetupProgressCommand($setup->key, $data));
     }
 
     /**

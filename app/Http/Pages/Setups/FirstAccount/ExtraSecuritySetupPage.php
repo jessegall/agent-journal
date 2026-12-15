@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
@@ -17,7 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's fourth stage: the offer of two-step sign-in, which the user may turn on now or later.
  */
 #[TypeScript]
-#[Route('/setup/security', 'setup.security', ['auth'])]
+#[Route('/setup/security', 'setup.security', ['auth', RecordSetupStep::class])]
 final class ExtraSecuritySetupPage extends SetupStepPageLayout
 {
     #[Computed]

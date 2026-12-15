@@ -25,4 +25,18 @@ final class RecordSetupStepTest extends EngineTestCase
             'stage' => 4,
         ]);
     }
+
+    public function test_opening_the_last_page_of_a_setup_completes_it(): void
+    {
+        $user = $this->actor();
+
+        $this->get(route('setup.security'));
+        $this->get(route('setup.done'))->assertOk();
+
+        $this->assertDatabaseHas('setup_runs', [
+            'actor_id' => $user->getKey(),
+            'setup' => 'first-account',
+            'status' => SetupRunStatus::Completed->value,
+        ]);
+    }
 }

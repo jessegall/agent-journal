@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use App\Models\User;
@@ -23,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's last step: the account exists, and the user goes on to connect a project.
  */
 #[TypeScript]
-#[Route('/setup/done', 'setup.done', ['auth'])]
+#[Route('/setup/done', 'setup.done', ['auth', RecordSetupStep::class])]
 final class DoneSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

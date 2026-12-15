@@ -43,6 +43,30 @@ final readonly class SetupRegistry
     }
 
     /**
+     * Every setup the journal serves, in the order a new journal goes through them.
+     *
+     * @return list<Setup>
+     */
+    public function inOrder(): array
+    {
+        return $this->served();
+    }
+
+    /**
+     * The setup whose last page the request shows; none for any other page.
+     *
+     * @return Option<Setup>
+     */
+    public function endedBy(Request $request): Option
+    {
+        $matched = $request->route();
+        $route = (string) $matched?->getName();
+        $ended = array_find($this->served(), static fn (Setup $setup): bool => $setup->endRoute === $route);
+
+        return Option::fromValue($ended);
+    }
+
+    /**
      * The setup of the key a user can start; none for a key the journal does not offer.
      *
      * @param  string  $key
