@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Screens;
 
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\ChildScreen;
@@ -49,11 +50,30 @@ final readonly class PageRouteReader
         foreach ($reflector->classAndParents() as $layout) {
             foreach ($layout->findAttribute(ParentPage::class) as $parent) {
                 $route = $this->routeOf($parent->page);
+                $address = $reflector->findAttribute(ChildAddress::class);
+                $path = $address->map(self::pathOf(...))->getOrCall($page::key(...));
+                $name = $address->map(self::nameOf(...))->getOrCall($page::route(...));
 
-                return new Route("{$route->path}/{$page::key()}", $page::route(), $route->middleware);
+                return new Route("{$route->path}/{$path}", $name, $route->middleware);
             }
         }
 
         throw ScreenRefused::withoutRoute($page);
+    }
+
+    /**
+     * The path the attribute names behind the parent's address.
+     */
+    private static function pathOf(ChildAddress $address): string
+    {
+        return $address->path;
+    }
+
+    /**
+     * The name of the route the attribute gives.
+     */
+    private static function nameOf(ChildAddress $address): string
+    {
+        return $address->name;
     }
 }

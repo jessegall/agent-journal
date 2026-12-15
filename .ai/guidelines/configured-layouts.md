@@ -159,8 +159,9 @@ values.
   in third place when it has any. A domain's pages are always behind a sign-in; a page of the journal itself names `auth`.
 - A child screen carries no `#[Route]`: its address is that of its parent page and its own `key()`. The layout it extends
   names that page with `#[ParentPage(ChatShowPage::class)]`, so nothing else names the parent, and no child writes an
-  address of its own (`ChildPageRouteValidator`). A child whose address holds a record of its own gives that part in its
-  `key()`, such as `chat/{inbox}`. A child that opens under a sibling's tab implements `SharedTab`. Any domain may add a child to another domain's page that way; the parent never
+  address of its own (`ChildPageRouteValidator`). A child whose address is not its tab's key, as it shares a tab with a
+  sibling or holds a record of its own, names its path and its route with `#[ChildAddress('chat/{inbox}', 'scripts.chat.show')]`. A
+  page that its own layout names as the parent keeps its `#[Route]`, also when it is a tab itself. A child that opens under a sibling's tab implements `SharedTab`. Any domain may add a child to another domain's page that way; the parent never
   names its children, and reads them from `ChildScreenRegistry::childrenOf()`, by their position.
 - Child pages that show beside a page are drawn by the one shared `PagePanelLayout`: the page, a splitter, and the panel
   with a tab per child screen, the place for the open page's view options (`PanelViewMenu`) and a close. The server sends it

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use App\Engine\Reflection\Reflector;
+use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\ChildScreen;
 use Override;
@@ -48,7 +50,8 @@ final readonly class ChildPageRouteValidator extends CodeValidator
                 continue;
             }
 
-            $hasRoute = ParsedFile::reflectionOf($name)->hasAttribute(Route::class);
+            $reflection = ParsedFile::reflectionOf($name);
+            $hasRoute = $reflection->hasAttribute(Route::class) && ! self::isNamedParent($reflection, $name);
 
             if ($hasRoute && ParsedFile::matchesType($name, ChildScreen::class)) {
                 $faults[] = "{$class->getStartLine()}\t{$class->name}";
@@ -65,13 +68,31 @@ final readonly class ChildPageRouteValidator extends CodeValidator
     public function message(): string
     {
         return 'A child page has no #[Route]: name its parent page with #[ParentPage(...)] on its layout and give its own part '
-            .'of the address as its key().';
+            .'of the address as its key(), or with #[ChildAddress(...)] where that is not its key.';
+    }
+
+    /**
+     * Whether the page is the parent its own layout names: the page whose address its siblings stand behind.
+     *
+     * @param  Reflector<object>  $reflection
+     * @param  string  $name
+     * @return bool
+     */
+    private static function isNamedParent(Reflector $reflection, string $name): bool
+    {
+        foreach ($reflection->classAndParents() as $layout) {
+            foreach ($layout->findAttribute(ParentPage::class) as $parent) {
+                return $parent->page === $name;
+            }
+        }
+
+        return false;
     }
 
     // ----------[ Tests ]----------
 
     /**
-     * A child page with an address of its own is found; one with a key alone and its parent page are not.
+     * A child page with an address of its own is found; one with a key alone and the parent page, also when it is a tab, are not.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -86,7 +107,7 @@ final readonly class ChildPageRouteValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a child page that writes its own address is found; one with a key alone and the parent page are not',
+                        'a child page that writes its own address is found; one with a key alone and the parent page that is also a tab are not',
                         [
                             'tests/Fixtures/ChildPageRoutes',
                         ],

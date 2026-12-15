@@ -8,7 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
-use App\Http\Screens\Attributes\Route;
+use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -31,7 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ScriptsDomain::class)]
-#[Route('/scripts/{script}/chat/{inbox}', 'scripts.chat.show')]
+#[ChildAddress('chat/{inbox}', 'scripts.chat.show')]
 final class ScriptChatPage extends ScriptPanelPageLayout
 {
     use HasConversation;
