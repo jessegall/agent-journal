@@ -134,6 +134,14 @@ final class ReflectedParameter
     }
 
     /**
+     * Whether the parameter is declared as an array, such as a list of ids.
+     */
+    public function isArray(): bool
+    {
+        return $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->getOrElse('') === 'array';
+    }
+
+    /**
      * The declared type's name when it is the given class or one of its subclasses; none for any other or no type.
      *
      * @template TClass of object

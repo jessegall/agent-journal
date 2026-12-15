@@ -13,12 +13,18 @@ use Domain\Notifications\Models\Notification;
 final readonly class UpdateNotificationHandler extends CommandHandler
 {
     /**
-     * Updates the notification with the given changes.
+     * Updates each chosen notification with the given changes, each raising its own event.
+     *
+     * @param  list<Notification>  $notifications
+     * @param  UpdateNotificationData  $data
+     * @return list<Notification>
      */
-    public function handle(Notification $notification, UpdateNotificationData $data): Notification
+    public function handle(array $notifications, UpdateNotificationData $data): array
     {
-        $notification->updateWith($data);
+        foreach ($notifications as $notification) {
+            $notification->updateWith($data);
+        }
 
-        return $notification;
+        return $notifications;
     }
 }

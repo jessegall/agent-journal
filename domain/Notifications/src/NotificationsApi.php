@@ -58,7 +58,9 @@ final readonly class NotificationsApi implements DomainApi
      */
     public function update(string $notificationId, UpdateNotificationData $data): NotificationResource
     {
-        return $this->commands->dispatch(new UpdateNotificationCommand($notificationId, $data));
+        $updated = $this->commands->dispatch(new UpdateNotificationCommand([$notificationId], $data));
+
+        return $updated[0];
     }
 
     /**

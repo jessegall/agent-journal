@@ -52,7 +52,7 @@ return [
     'mcp.tools.delete.description' => 'Deletes a notification.',
     'mcp.tools.delete.notification.description' => 'The id of the notification.',
     'mcp.tools.update.description' => 'Changes a notification; what is left out stays.',
-    'mcp.tools.update.notification.description' => 'The id of the notification.',
+    'mcp.tools.update.notifications.description' => 'The notifications to change, by id.',
     'mcp.tools.update.recipient.description' => 'The id of the actor it is for.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.text.description' => 'More about it, in plain words.',

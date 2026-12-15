@@ -40,8 +40,9 @@ final readonly class PageCommandInput implements CommandInput
         }
 
         $chosen = $this->request->string($name)->toString();
+        $recordId = Option::fromValue($chosen, '')->getOrCall($this->addressedId(...));
 
-        return Option::fromValue($chosen, '')->getOrCall($this->addressedId(...));
+        return $parameter->isArray() ? [$recordId] : $recordId;
     }
 
     /**

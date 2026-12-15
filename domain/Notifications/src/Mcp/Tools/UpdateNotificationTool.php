@@ -25,7 +25,7 @@ final class UpdateNotificationTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'notification' => $schema->string()->description(__('notifications.mcp.tools.update.notification.description'))->required(),
+            'notifications' => $schema->array()->items($schema->string())->description(__('notifications.mcp.tools.update.notifications.description'))->required(),
             'title' => $schema->string()->description(__('notifications.mcp.tools.update.title.description')),
             'text' => $schema->string()->description(__('notifications.mcp.tools.update.text.description')),
             'recipient' => $schema->string()->description(__('notifications.mcp.tools.update.recipient.description')),

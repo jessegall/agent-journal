@@ -91,12 +91,17 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * What a command gives back for its handler's result: a model as its resource, anything else as it is.
+     * What a command gives back for its handler's result: a model as its resource, a list item by item, anything else as
+     * it is.
      */
     private static function receiptOf(mixed $result): mixed
     {
         if ($result instanceof DomainModel) {
             return $result->asResource();
+        }
+
+        if (is_array($result)) {
+            return array_map(self::receiptOf(...), $result);
         }
 
         return $result;

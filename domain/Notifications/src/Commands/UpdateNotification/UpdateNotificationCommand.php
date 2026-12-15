@@ -14,9 +14,13 @@ use Domain\Notifications\Models\Notification;
  */
 final readonly class UpdateNotificationCommand extends NotificationCommand
 {
+    /**
+     * @param  list<string>  $notificationIds
+     * @param  UpdateNotificationData  $data
+     */
     public function __construct(
         #[Target(Notification::class)]
-        public string $notificationId,
+        public array $notificationIds,
         public UpdateNotificationData $data,
     ) {}
 }
