@@ -41,8 +41,8 @@ final readonly class SystemBridge
     ];
 
     /**
-     * Folders of the machine the journal never shows or reads: the system's and the apps' own data, photos, films and
-     * music, which hold no projects.
+     * Folders of the machine the journal never shows or reads: the system's and the apps' own data, the containers'
+     * data, photos, films and music, which hold no projects.
      *
      * @var list<string>
      */
@@ -53,6 +53,7 @@ final readonly class SystemBridge
         'Movies',
         'Music',
         'Public',
+        'OrbStack',
     ];
 
     public function __construct(
