@@ -8,7 +8,8 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentActivityFeed;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Chat\Support\ChatAgentReader;
+use Domain\Core\Agents\Models\Agent;
 use Override;
 
 /**
@@ -21,7 +22,7 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
 {
     public function __construct(
         private ChatRequest $request,
-        private AgentsApi $agents,
+        private ChatAgentReader $chatAgents,
         private AgentActivityFeed $feed,
     ) {}
 
@@ -32,12 +33,8 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
     public function resolve(): array
     {
         $inbox = $this->request->record();
-        $agent = $this->agents->forActorIds($inbox->memberActorIds())->first();
+        $agent = $this->chatAgents->agentOf($inbox);
 
-        if ($agent === null) {
-            return [];
-        }
-
-        return $this->feed->recentOf($agent->actor_id);
+        return $agent->map(fn (Agent $found): array => $this->feed->recentOf($found->actor_id))->getOrElse([]);
     }
 }

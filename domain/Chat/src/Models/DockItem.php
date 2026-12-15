@@ -90,6 +90,7 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * Docks the record in the inbox for a member of it; anyone else is refused.
      *
@@ -361,6 +362,7 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Queries ]----------
+
     /**
      * Whether an offered record is docked quietly: never when it was docked in the inbox before, belongs to another chat
      * or would push out a pinned or waiting card.

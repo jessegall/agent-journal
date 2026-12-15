@@ -65,6 +65,17 @@ final readonly class AgentsApi implements DomainApi
     }
 
     /**
+     * The newest agent among these actors, the one a chat with several agents shows; none when no actor is an agent.
+     *
+     * @param  list<string>  $actorIds
+     * @return Option<Agent>
+     */
+    public function newestOfActorIds(array $actorIds): Option
+    {
+        return Agent::query()->ofActorIds($actorIds)->newestNumberFirst()->option();
+    }
+
+    /**
      * The agents that are the profiles of these actors.
      *
      * @param  list<string>  $actorIds

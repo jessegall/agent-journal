@@ -55,7 +55,7 @@ final class CreateDraftControllerTest extends EngineTestCase
         $this->assertSame(DialogDraftStatus::Refused, Draft::query()->firstOrFail()->status);
     }
 
-    public function test_a_draft_whose_earlier_chat_is_gone_is_not_written_to_that_chat(): void
+    public function test_a_draft_is_not_written_to_a_chat_that_is_gone(): void
     {
         $actor = $this->actor();
         $chatId = $this->chatIdOf($actor);

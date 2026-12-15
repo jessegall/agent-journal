@@ -12,10 +12,9 @@ use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 
 /**
- * Finds the agent of a chat that is away: it runs in a place of its own, not in the journal's containers,
- * and gives no sign from there.
+ * Reads the one agent a chat shows, so every part of the chat page names the same agent.
  */
-final readonly class AwayAgentReader
+final readonly class ChatAgentReader
 {
     public function __construct(
         private AgentsApi $agents,
@@ -24,22 +23,31 @@ final readonly class AwayAgentReader
     ) {}
 
     /**
-     * The chat's agent that is away; none when the chat has no such agent.
+     * The chat's agent, the newest when it has several; none for a chat without one.
      *
      * @param  Inbox  $inbox
      * @return Option<Agent>
      */
     public function agentOf(Inbox $inbox): Option
     {
-        $agents = $this->agents->forActorIds($inbox->memberActorIds());
+        return $this->agents->newestOfActorIds($inbox->memberActorIds());
+    }
 
-        return Option::fromValue($agents->first($this->isAway(...)));
+    /**
+     * The chat's agent while it is away; none when it is here or the chat has none.
+     *
+     * @param  Inbox  $inbox
+     * @return Option<Agent>
+     */
+    public function awayAgentOf(Inbox $inbox): Option
+    {
+        return $this->agentOf($inbox)->filter($this->isAway(...));
     }
 
     /**
      * Whether the agent runs in a place of its own and is offline.
      */
-    private function isAway(Agent $agent): bool
+    public function isAway(Agent $agent): bool
     {
         $isElsewhere = $this->runners->claimingRunnerOf($agent->actor_id)->isDefined();
 

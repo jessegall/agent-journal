@@ -16,7 +16,7 @@ use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\AwayAgentReader;
+use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -37,7 +37,7 @@ final readonly class ChatEntryReader
         private ToolLabelReader $labels,
         private DriverRegistry $drivers,
         private ShellSegmentCache $segments,
-        private AwayAgentReader $awayAgents,
+        private ChatAgentReader $chatAgents,
         private InboxesApi $inboxes,
     ) {}
 
@@ -69,7 +69,7 @@ final readonly class ChatEntryReader
         $messagesById = $replied->keyBy('id')->all();
         $unreadIds = $window->unreadIds;
         $repliedIds = $window->repliedIds;
-        $isAgentAway = $this->awayAgents->agentOf($inbox)->isDefined();
+        $isAgentAway = $this->chatAgents->awayAgentOf($inbox)->isDefined();
         $uploadsByMessage = self::uploadsByMessage($window->uploads);
         $cardsByRecord = $this->cards->cardsOf($records);
         $reactionsByMessage = self::reactionsByMessage($window->reactions);
