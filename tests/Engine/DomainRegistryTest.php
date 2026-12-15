@@ -15,6 +15,7 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsDomain;
 use Illuminate\Filesystem\Filesystem;
+use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\BookendsDomain;
 use Tests\Engine\Fixtures\BookendTool;
 use Tests\Engine\Fixtures\BoxedBookendTool;
@@ -22,6 +23,8 @@ use Tests\Engine\Fixtures\BoxLabelsDomain;
 use Tests\Engine\Fixtures\CircleFirstDomain;
 use Tests\Engine\Fixtures\CircleSecondDomain;
 use Tests\Engine\Fixtures\CircleThirdDomain;
+use Tests\Engine\Fixtures\OptionalCircleFirstDomain;
+use Tests\Engine\Fixtures\OptionalCircleSecondDomain;
 use Tests\Engine\Fixtures\SelfOptionalDomain;
 use Tests\Engine\Fixtures\SelfRequiringDomain;
 use Tests\Engine\Fixtures\TestDomain;
@@ -62,6 +65,31 @@ final class DomainRegistryTest extends EngineTestCase
         $this->expectExceptionObject(CircularDomainRequirement::of($circle));
 
         $registry->domains();
+    }
+
+    public function test_a_circle_through_an_optional_domain_is_refused(): void
+    {
+        $registry = $this->registryOf(OptionalCircleFirstDomain::class, OptionalCircleSecondDomain::class);
+
+        $circle = [
+            OptionalCircleFirstDomain::class,
+            OptionalCircleSecondDomain::class,
+            OptionalCircleFirstDomain::class,
+        ];
+
+        $this->expectExceptionObject(CircularDomainRequirement::of($circle));
+
+        $registry->domains();
+    }
+
+    public function test_the_journal_starts_without_a_listed_domain_whose_code_is_gone(): void
+    {
+        $gone = 'Domain\\Reminders\\GoneRemindersDomain';
+
+        /** @var class-string<Domain> $gone */
+        $registry = $this->registryOf(TestDomain::class, $gone);
+
+        $this->assertSame([TestDomain::class], $this->classesOf($registry));
     }
 
     public function test_a_domain_that_requires_itself_is_refused(): void
@@ -150,7 +178,7 @@ final class DomainRegistryTest extends EngineTestCase
 
     public function test_every_core_domain_runs_without_being_listed(): void
     {
-        $registry = new DomainRegistry([], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class));
+        $registry = new DomainRegistry([], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class), new NullLogger());
 
         $classes = array_map(get_class(...), $registry->domains());
 
@@ -167,6 +195,6 @@ final class DomainRegistryTest extends EngineTestCase
     {
         $reflectors = $this->app->make(ReflectorFactory::class);
 
-        return new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors);
+        return new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, new NullLogger());
     }
 }

@@ -70,13 +70,10 @@ final class StoreChangeRecorder
     private function valueOf(StoreNode $store, string $scriptId, Actor $actor): mixed
     {
         $key = self::keyOf($store, $scriptId, $actor);
-        $changed = $this->changes[$key] ?? null;
 
-        if ($changed === null) {
-            return $this->kept[$key]->value();
-        }
-
-        return $changed->change->valueAfter($store);
+        return Option::fromArraysValue($this->changes, $key)
+            ->map(static fn (StoreChange $changed): mixed => $changed->change->valueAfter($store))
+            ->getOrCall(fn (): mixed => $this->kept[$key]->value());
     }
 
     /**

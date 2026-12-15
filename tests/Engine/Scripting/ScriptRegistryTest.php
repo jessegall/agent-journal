@@ -11,6 +11,7 @@ use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Filesystem\Filesystem;
+use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\EchoKeyword;
 use Tests\Engine\Fixtures\EchoWordsDomain;
 use Tests\Engine\Fixtures\SecondEchoKeyword;
@@ -47,7 +48,7 @@ final class ScriptRegistryTest extends EngineTestCase
     private function registryOf(string ...$domains): ScriptRegistry
     {
         $reflectors = $this->app->make(ReflectorFactory::class);
-        $registry = new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors);
+        $registry = new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, new NullLogger());
 
         return new ScriptRegistry($registry, $this->app);
     }

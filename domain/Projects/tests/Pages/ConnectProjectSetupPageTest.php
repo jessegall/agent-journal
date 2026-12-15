@@ -12,6 +12,7 @@ use Domain\Projects\Http\Pages\Setups\ConnectProjectSetupPage;
 use Domain\Projects\ProjectsDomain;
 use Illuminate\Filesystem\Filesystem;
 use Inertia\Testing\AssertableInertia;
+use Psr\Log\NullLogger;
 
 #[Tests(ConnectProjectSetupPage::class)]
 final class ConnectProjectSetupPageTest extends EngineTestCase
@@ -34,7 +35,7 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $domains = new DomainRegistry([ProjectsDomain::class], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class));
+        $domains = new DomainRegistry([ProjectsDomain::class], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class), new NullLogger());
 
         $this->app->instance(DomainRegistry::class, $domains);
 

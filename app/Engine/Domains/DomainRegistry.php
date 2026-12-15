@@ -15,6 +15,7 @@ use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use PhpOption\Option;
+use Psr\Log\LoggerInterface;
 
 /**
  * The domains the journal runs: every core domain under domain/Core, always, then the domains config/journal.php
@@ -41,18 +42,20 @@ final class DomainRegistry
      * @param  Filesystem  $files
      * @param  string  $coreFolder
      * @param  ReflectorFactory  $reflectors
+     * @param  LoggerInterface  $log  where a listed domain whose code is gone is written down
      */
     public function __construct(
         private readonly array $classes,
         private readonly Filesystem $files,
         private readonly string $coreFolder,
         private readonly ReflectorFactory $reflectors,
+        private readonly LoggerInterface $log,
     ) {}
 
     /**
      * Each enabled domain whose required domains are enabled too, made by the container. A domain that requires a
-     * missing domain is left out, and so is every domain that requires that one; domains that require each other in a
-     * circle are refused.
+     * missing domain is left out, and so is every domain that requires that one; a listed domain whose code is gone is
+     * left out with a line in the log; domains that name each other in a circle are refused.
      *
      * @return list<Domain>
      */
@@ -193,7 +196,8 @@ final class DomainRegistry
     private function enabledDomains(): array
     {
         $container = Container::getInstance();
-        $domains = array_map(static fn (string $class) => $container->make($class), $this->classes());
+        $present = array_values(array_filter($this->classes(), $this->isPresent(...)));
+        $domains = array_map(static fn (string $class) => $container->make($class), $present);
 
         array_walk($domains, self::assertNotOptionalToItself(...));
 
@@ -205,6 +209,20 @@ final class DomainRegistry
         } while (count($domains) < $before);
 
         return $domains;
+    }
+
+    /**
+     * Whether the domain's code is there; a listed domain whose code is gone is written down in the log.
+     */
+    private function isPresent(string $class): bool
+    {
+        if (Reflector::exists($class)) {
+            return true;
+        }
+
+        $this->log->warning("The domain {$class} is listed but its code is gone; the journal starts without it.");
+
+        return false;
     }
 
     /**
@@ -267,7 +285,7 @@ final class DomainRegistry
     }
 
     /**
-     * Refuses domains that require each other in a circle, naming the domains of the circle in order.
+     * Refuses domains that name each other in a circle, required or optional, naming the domains of the circle in order.
      *
      * @param  list<Domain>  $domains
      */
@@ -276,7 +294,12 @@ final class DomainRegistry
         $requirementsByClass = [];
 
         foreach ($domains as $domain) {
-            $requirementsByClass[$domain::class] = $domain->dependencies()->required;
+            $dependencies = $domain->dependencies();
+
+            $requirementsByClass[$domain::class] = [
+                ...$dependencies->required,
+                ...$dependencies->optional,
+            ];
         }
 
         foreach (array_keys($requirementsByClass) as $class) {
@@ -285,7 +308,7 @@ final class DomainRegistry
     }
 
     /**
-     * Follows every requirement of the path's last domain, and refuses one that leads back into the path.
+     * Follows every domain the path's last domain names, and refuses one that leads back into the path.
      *
      * @param  non-empty-list<string>  $path
      * @param  array<string, list<string>>  $requirementsByClass

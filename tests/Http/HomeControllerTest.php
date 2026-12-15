@@ -10,6 +10,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\HomeController;
 use Illuminate\Filesystem\Filesystem;
+use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\TestDomain;
 
 #[Tests(HomeController::class)]
@@ -49,6 +50,6 @@ final class HomeControllerTest extends EngineTestCase
 
         $reflectors = $this->app->make(ReflectorFactory::class);
 
-        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $coreFolder, $reflectors));
+        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $coreFolder, $reflectors, new NullLogger()));
     }
 }

@@ -12,6 +12,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Schema;
 use Override;
+use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\TestDomain;
 
 /**
@@ -30,7 +31,7 @@ abstract class TestDomainTestCase extends EngineTestCase
     {
         parent::setUp();
 
-        $domains = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class));
+        $domains = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class), new NullLogger());
 
         $this->app->instance(DomainRegistry::class, $domains);
         $this->app->instance(HandlerRegistry::class, new HandlerRegistry($domains));
