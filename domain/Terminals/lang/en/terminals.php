@@ -10,9 +10,9 @@ return [
     // ----------[ Menus ]----------
 
     'menus.start.effort' => 'Effort',
-    'menus.start.skip' => 'Skip permission questions',
-    'menus.start.skip_off' => 'Off',
-    'menus.start.skip_on' => 'On (recommended)',
+    'menus.start.skip' => 'Permissions',
+    'menus.start.skip_off' => 'Ask each time',
+    'menus.start.skip_on' => 'Skip (recommended)',
     'menus.start.wake' => 'Wake',
     'menus.start.model' => 'Model',
     'menus.start.program' => 'Program',

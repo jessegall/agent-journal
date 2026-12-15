@@ -124,9 +124,8 @@ def narrowed($rows):
 
 def is_check: .mark == "done" or .mark == "running" or .mark == "waiting" or .mark == "failed";
 
-def all_list_rows($section; $focus):
-    ([$section.items[].label | length] | max // 0) as $longest
-    | [$section.items[]
+def all_list_rows($section; $focus; $longest):
+    [$section.items[]
         | . as $item
         | if ($item | is_check) then check_row($item) else row(
             [piece($item.label; "text")]
@@ -137,8 +136,8 @@ def all_list_rows($section; $focus):
 
 # A list longer than the room it has shows the items around the cursor, each with the rows a narrow window gives it,
 # and how many items stand above and below.
-def list_rows($section; $focus; $room):
-    [all_list_rows($section; $focus)[] | narrowed([.])] as $groups
+def list_rows($section; $focus; $room; $longest):
+    [all_list_rows($section; $focus; $longest)[] | narrowed([.])] as $groups
     | if ([$groups[] | length] | add // 0) <= $room then [$groups[][]]
       else ([$groups[] | length] | max) as $tallest
         | ([($room - 1) / $tallest | floor, 1] | max) as $shown
@@ -332,7 +331,7 @@ def section_rows($section; $focus; $state):
     if $section.type == "mark" then mark_rows
     elif $section.type == "details" then details_rows($section)
     elif $section.type == "header" then header_rows($section)
-    elif $section.type == "list" then list_rows($section; $focus; $state.room)
+    elif $section.type == "list" then list_rows($section; $focus; $state.room; $state.list_label_cells)
     elif $section.type == "button" then button_rows($section; $focus)
     elif $section.type == "confirm" then confirm_rows($section; $focus; $state.keys_inside)
     elif $section.type == "notice" then notice_rows($section)
@@ -345,10 +344,15 @@ def section_rows($section; $focus; $state):
 
 # The rows of the screen: one empty row between sections, two before the keys, which stand apart and centred.
 
+# The longest label of the screen's lists, so the values of every list on the screen start in one column.
+def list_label_cells($screen):
+    [$screen.sections[] | select(.type == "list") | .items[] | select(is_check | not) | .label | length] | max // 0;
+
 def screen_rows($screen; $focus; $state):
     ([$screen.sections[] | select(.type == "field") | .field.label | length] | max // 0) as $labelCells
     | ([$screen.sections[] | select(.type == "keys") | keys_row(.)] | first) as $keysInside
-    | ($state + {label_cells: $labelCells, keys_inside: $keysInside}) as $fieldState
+    | ($state + {label_cells: $labelCells, keys_inside: $keysInside, list_label_cells: list_label_cells($screen)})
+        as $fieldState
     | [$screen.sections[] | select(.type != "keys") | {field: (.type == "field"), rows: narrowed(section_rows(.; $focus; $fieldState))}
         | select(.rows | length > 0)] as $groups
     # Fields follow each other without an empty row: the line under a field is the separation.
@@ -384,7 +388,11 @@ def draw_row($row; $x; $cells; $centred):
 | ([$screen.sections[] | select(.type == "list")] | length) as $lists
 | ([$screen.sections[] | select(.type != "keys")] | length) as $groups
 | ([$screen.sections[] | select(.type == "keys")] | length * 3) as $keyRows
-| ($given + {room: (if $lists > 0 then ([($height - 8 - $others - ($groups - 1) - $keyRows) / $lists | floor, 3] | max) else 1000 end)}) as $state
+| ($height - 4 - $others - ($groups - 1) - $keyRows) as $listRoom
+| ([$screen.sections[] | select(.type == "list") | narrowed(all_list_rows(.; ""; list_label_cells($screen))) | length] | add // 0)
+    as $listRows
+| ($given + {room: (if $lists == 0 or $listRows <= $listRoom then 1000 else ([$listRoom / $lists | floor, 3] | max) end)})
+    as $state
 | (.focus // "") as $focus
 | screen_rows($screen; $focus; $state) as $shown
 # After Enter the chosen row waits for the next screen with the progress spinner in front of it.

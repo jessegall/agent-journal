@@ -71,7 +71,7 @@ final class MenuScreenScriptTest extends TestCase
         $drawn = implode("\n", $this->drawnAt(50, 14, $items, 'i9'));
 
         $focused = $items[9]['label'];
-        $above = $items[8]['label'];
+        $above = $items[7]['label'];
 
         $this->assertStringContainsString($focused, $drawn);
         $this->assertStringContainsString('above', $drawn);
