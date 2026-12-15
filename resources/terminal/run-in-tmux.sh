@@ -6,15 +6,16 @@ set -u
 main() {
     local folder=$1 session=$2 status
     shift 2
-    status=$(run_program "$@")
+    run_program "$@"
+    status=$?
     printf '%s' "$status" > "$folder/status"
     tmux kill-session -t "$session"
 }
 
-# A program a signal ended reports the status the shell gives it for that signal.
+# The program keeps the window's own terminal: a reopened /dev/tty cannot be watched on macOS. A program a signal
+# ended reports the status the shell gives it for that signal.
 run_program() {
-    "$@" > /dev/tty 2>&1 < /dev/tty
-    printf '%s' "$?"
+    "$@"
 }
 
 main "$@"

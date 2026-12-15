@@ -49,6 +49,7 @@ start_server() {
     tmux -S "$socket" -f /dev/null new-session -d -s "$SESSION" -n program -x "${size#* }" -y "${size% *}" sh "$wrapper" "$folder" "$SESSION" "$@"
     tmux -S "$socket" set-option -g status off
     tmux -S "$socket" set-option -g mouse off
+    tmux -S "$socket" set-option -g focus-events on
     printf '%s' "$socket" > "$folder/socket"
 }
 
