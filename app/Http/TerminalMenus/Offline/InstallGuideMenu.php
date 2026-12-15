@@ -6,8 +6,10 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -53,20 +55,7 @@ final class InstallGuideMenu extends TerminalMenu
                 ListPageItemData::of('go_on', __('core.terminal_menus.offline.install_guide_menu.go_on'), Icon::Terminal, ''),
                 ListPageItemData::of('close', __('core.terminal_menus.offline.install_guide_menu.close'), Icon::Terminal, ''),
             ]),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_guide_menu.move_keys'),
-                    'label' => __('core.terminal_menus.offline.install_guide_menu.move'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_guide_menu.enter'),
-                    'label' => __('core.terminal_menus.offline.install_guide_menu.choose'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_guide_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_guide_menu.quit_key'),
-                ]),
-            ]),
+            Menu::keys([new Move(), new Choose(), new Quit()]),
         ];
     }
 }

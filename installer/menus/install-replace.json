@@ -51,11 +51,13 @@
             "keys": [
                 {
                     "key": "Enter",
-                    "label": "choose"
+                    "label": "choose",
+                    "action": "choose"
                 },
                 {
                     "key": "Esc",
-                    "label": "back"
+                    "label": "back",
+                    "action": "go_back"
                 }
             ]
         }

@@ -35,15 +35,18 @@
             "keys": [
                 {
                     "key": "O",
-                    "label": "open in browser"
+                    "label": "open in browser",
+                    "action": "open_in_browser"
                 },
                 {
                     "key": "Enter",
-                    "label": "close"
+                    "label": "close",
+                    "action": "close"
                 },
                 {
                     "key": "Esc",
-                    "label": "quit"
+                    "label": "quit",
+                    "action": "quit"
                 }
             ]
         }

@@ -50,11 +50,13 @@
             "keys": [
                 {
                     "key": "Enter",
-                    "label": "try again"
+                    "label": "try again",
+                    "action": "try_again"
                 },
                 {
                     "key": "Esc",
-                    "label": "quit"
+                    "label": "quit",
+                    "action": "quit"
                 }
             ]
         }

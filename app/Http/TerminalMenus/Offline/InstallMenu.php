@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\Start;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -47,16 +48,7 @@ final class InstallMenu extends TerminalMenu
                 __('core.terminal_menus.offline.install_menu.where'),
                 __('core.terminal_menus.offline.install_menu.browser'),
             ]),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_menu.enter'),
-                    'label' => __('core.terminal_menus.offline.install_menu.start'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_menu.quit'),
-                ]),
-            ]),
+            Menu::keys([new Start(), new Quit()]),
         ];
     }
 }

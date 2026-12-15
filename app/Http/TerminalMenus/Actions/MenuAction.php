@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\TerminalMenus\Actions;
+
+use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Keys\MenuKey;
+
+/**
+ * What a key does on a terminal screen: its name, which the shell runs, its verb in the key line and the key it is
+ * usually on. A new action is a new class.
+ */
+abstract readonly class MenuAction
+{
+    /**
+     * The action's name, which the shell runs when its key is pressed.
+     */
+    abstract public function name(): string;
+
+    /**
+     * The verb the key line shows beside the key.
+     */
+    abstract public function verb(): string;
+
+    /**
+     * The key the action is usually on.
+     */
+    abstract public function key(): MenuKey;
+
+    /**
+     * The same action on another key.
+     */
+    final public function on(MenuKey $key): MenuAction
+    {
+        return new KeyedAction($this, $key);
+    }
+
+    /**
+     * The key line's hint of the action.
+     */
+    final public function hint(): MenuKeyData
+    {
+        return MenuKeyData::from(['key' => $this->key()->name(), 'label' => $this->verb(), 'action' => $this->name()]);
+    }
+}

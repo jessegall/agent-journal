@@ -6,8 +6,10 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -49,20 +51,7 @@ final class InstallPermissionMenu extends TerminalMenu
                 ListPageItemData::of('back', __('core.terminal_menus.offline.install_permission_menu.back'), Icon::Terminal, ''),
                 ListPageItemData::of('continue', __('core.terminal_menus.offline.install_permission_menu.continue'), Icon::Terminal, ''),
             ]),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_permission_menu.move_keys'),
-                    'label' => __('core.terminal_menus.offline.install_permission_menu.move'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_permission_menu.enter'),
-                    'label' => __('core.terminal_menus.offline.install_permission_menu.choose'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_permission_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_permission_menu.back_key'),
-                ]),
-            ]),
+            Menu::keys([new Move(), new Choose(), new GoBack()]),
         ];
     }
 }

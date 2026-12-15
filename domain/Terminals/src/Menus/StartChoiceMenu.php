@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Http\Data\ListPageItemData;
-use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -22,7 +22,7 @@ final class StartChoiceMenu extends TerminalMenu
      * @param  string  $line
      * @param  list<ListPageItemData>  $options
      * @param  string  $hint
-     * @param  list<MenuKeyData>  $keys
+     * @param  list<MenuAction>  $keys
      * @param  array<string, string>  $chosen
      */
     public function __construct(

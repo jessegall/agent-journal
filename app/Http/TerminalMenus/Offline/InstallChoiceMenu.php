@@ -6,7 +6,8 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -43,16 +44,7 @@ abstract class InstallChoiceMenu extends TerminalMenu
             Menu::header($this->title(), __('core.terminal_menus.offline.install_choice_menu.line')),
             Menu::text($this->lines()),
             Menu::list('choices', $choiceItems),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_choice_menu.enter'),
-                    'label' => __('core.terminal_menus.offline.install_choice_menu.choose'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_choice_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_choice_menu.back'),
-                ]),
-            ]),
+            Menu::keys([new Choose(), new GoBack()]),
         ];
     }
 

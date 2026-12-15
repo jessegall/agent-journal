@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Contracts\MenuSection;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\Sections\MenuButtonData;
 use App\Http\TerminalMenus\Sections\MenuListData;
@@ -79,20 +81,14 @@ final class TransferMenu extends TerminalMenu
         return [
             Menu::header($this->heading, $this->line),
             ...$this->steps,
-            Menu::keys([
-                ...$this->chooseKeys(),
-                MenuKeyData::from([
-                    'key' => __('terminals.menus.start.escape'),
-                    'label' => __('terminals.menus.choice.back'),
-                ]),
-            ]),
+            Menu::keys([...$this->chooseKeys(), new GoBack()]),
         ];
     }
 
     /**
      * Enter, which chooses the marked row; nothing while the screen has no row to choose.
      *
-     * @return list<MenuKeyData>
+     * @return list<MenuAction>
      */
     private function chooseKeys(): array
     {
@@ -103,10 +99,7 @@ final class TransferMenu extends TerminalMenu
         }
 
         return [
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.enter'),
-                'label' => __('terminals.menus.transfer.enter'),
-            ]),
+            new Choose(),
         ];
     }
 

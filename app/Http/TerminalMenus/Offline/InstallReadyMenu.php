@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Actions\Close;
+use App\Http\TerminalMenus\Actions\OpenInBrowser;
+use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -45,20 +47,7 @@ final class InstallReadyMenu extends TerminalMenu
             Menu::text([__('core.terminal_menus.offline.install_ready_menu.open_it')]),
             Menu::strong('{state.setup_address}'),
             Menu::note(['{state.reach}', '{state.installed_in}']),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_ready_menu.open_key'),
-                    'label' => __('core.terminal_menus.offline.install_ready_menu.open'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_ready_menu.enter'),
-                    'label' => __('core.terminal_menus.offline.install_ready_menu.close'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_ready_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_ready_menu.quit'),
-                ]),
-            ]),
+            Menu::keys([new OpenInBrowser(), new Close(), new Quit()]),
         ];
     }
 }

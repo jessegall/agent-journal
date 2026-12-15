@@ -37,11 +37,13 @@
             "keys": [
                 {
                     "key": "D",
-                    "label": "{state.details_label}"
+                    "label": "{state.details_label}",
+                    "action": "toggle_details"
                 },
                 {
                     "key": "Esc",
-                    "label": "quit"
+                    "label": "quit",
+                    "action": "quit"
                 }
             ]
         }

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\ToggleLog;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -46,16 +47,7 @@ final class InstallProgressMenu extends TerminalMenu
             Menu::progress('steps', __('core.terminal_menus.offline.install_progress_menu.steps'), '{state.steps_done}', '{state.steps_total}'),
             Menu::work('current', '{state.current_step}', '{state.current_done}', '{state.current_total}', '{state.current_started}'),
             Menu::details('details', __('core.terminal_menus.offline.install_progress_menu.details_title'), '{state.details}'),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_progress_menu.details_key'),
-                    'label' => '{state.details_label}',
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_progress_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_progress_menu.quit'),
-                ]),
-            ]),
+            Menu::keys([new ToggleLog(), new Quit()]),
         ];
     }
 }

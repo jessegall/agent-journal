@@ -87,11 +87,13 @@
             "keys": [
                 {
                     "key": "Enter",
-                    "label": "continue"
+                    "label": "continue",
+                    "action": "go_on"
                 },
                 {
                     "key": "Esc",
-                    "label": "quit"
+                    "label": "quit",
+                    "action": "quit"
                 }
             ]
         }

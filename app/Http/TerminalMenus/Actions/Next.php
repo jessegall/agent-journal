@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\TerminalMenus\Actions;
+
+use App\Http\TerminalMenus\Keys\MenuKey;
+use App\Http\TerminalMenus\Keys\TabKey;
+use Override;
+
+/**
+ * Moves to the next field.
+ */
+final readonly class Next extends MenuAction
+{
+    #[Override]
+    public function name(): string
+    {
+        return 'next';
+    }
+
+    #[Override]
+    public function verb(): string
+    {
+        return __('core.terminal_menus.actions.next');
+    }
+
+    #[Override]
+    public function key(): MenuKey
+    {
+        return new TabKey();
+    }
+}

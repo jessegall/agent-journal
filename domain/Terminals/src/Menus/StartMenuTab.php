@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Contracts\MenuSection;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Domain\Projects\Models\Project;
@@ -77,20 +80,14 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
     /**
      * The keys of every tab.
      *
-     * @return list<MenuKeyData>
+     * @return list<MenuAction>
      */
     private static function tabKeys(): array
     {
         return [
-            MenuKeyData::from(['key' => __('terminals.menus.tab.next_key'), 'label' => __('terminals.menus.tab.next')]),
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.enter'),
-                'label' => __('terminals.menus.tab.continue'),
-            ]),
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.escape'),
-                'label' => __('terminals.menus.choice.back'),
-            ]),
+            new Next(),
+            new GoOn(),
+            new GoBack(),
         ];
     }
 }

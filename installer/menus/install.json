@@ -24,11 +24,13 @@
             "keys": [
                 {
                     "key": "Enter",
-                    "label": "start"
+                    "label": "start",
+                    "action": "start"
                 },
                 {
                     "key": "Esc",
-                    "label": "quit"
+                    "label": "quit",
+                    "action": "quit"
                 }
             ]
         }

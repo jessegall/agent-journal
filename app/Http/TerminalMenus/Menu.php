@@ -7,6 +7,7 @@ namespace App\Http\TerminalMenus;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Enums\MenuTextLook;
@@ -263,14 +264,16 @@ final class Menu
     }
 
     /**
-     * The keys of the screen and what each does.
+     * The key line: each action on its key, such as Menu::keys([new Choose(), new GoBack()]).
      *
-     * @param  list<MenuKeyData>  $keys
+     * @param  list<MenuAction>  $actions
      * @return MenuKeysData
      */
-    public static function keys(array $keys): MenuKeysData
+    public static function keys(array $actions): MenuKeysData
     {
-        return MenuKeysData::of($keys);
+        $hints = array_map(static fn (MenuAction $action): MenuKeyData => $action->hint(), $actions);
+
+        return MenuKeysData::of($hints);
     }
 
     /**

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Http\Data\ListPageItemData;
-use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Actions\Edit;
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
+use Domain\Terminals\Menus\Actions\ReturnToProgram;
 use Override;
 
 /**
@@ -78,19 +81,13 @@ final class SettingsMenu extends TerminalMenu
     /**
      * Enter to edit, the switch key back to the program when the terminal has one, and Esc back.
      *
-     * @return list<MenuKeyData>
+     * @return list<MenuAction>
      */
     private function keys(): array
     {
-        $edit = MenuKeyData::from([
-            'key' => __('terminals.menus.start.enter'),
-            'label' => __('terminals.menus.start.edit'),
-        ]);
+        $edit = new Edit();
 
-        $back = MenuKeyData::from([
-            'key' => __('terminals.menus.start.escape'),
-            'label' => __('terminals.menus.choice.back'),
-        ]);
+        $back = new GoBack();
 
         if ($this->switchKey === 'off') {
             return [
@@ -99,8 +96,7 @@ final class SettingsMenu extends TerminalMenu
             ];
         }
 
-        $backTo = __('terminals.menus.settings.back_to', ['program' => $this->program]);
-        $switch = MenuKeyData::from(['key' => $this->switchKey, 'label' => $backTo]);
+        $switch = new ReturnToProgram($this->program, $this->switchKey);
 
         return [
             $edit,

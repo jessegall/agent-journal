@@ -7,7 +7,7 @@ namespace Domain\Terminals\Dto;
 use App\Engine\Data\JournalDto;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -20,7 +20,7 @@ final class StartSettings extends JournalDto
      * @param  string  $journalName
      * @param  string  $projectName
      * @param  list<ListPageItemData>  $choiceItems
-     * @param  list<MenuKeyData>  $keys
+     * @param  list<MenuAction>  $keys
      * @param  list<PageNoticeData>  $notices
      * @param  array<string, string>  $values
      * @param  array<string, string>  $refreshValues
@@ -30,7 +30,6 @@ final class StartSettings extends JournalDto
         public readonly string $projectName,
         #[DataCollectionOf(ListPageItemData::class)]
         public readonly array $choiceItems,
-        #[DataCollectionOf(MenuKeyData::class)]
         public readonly array $keys,
         #[DataCollectionOf(PageNoticeData::class)]
         public readonly array $notices,

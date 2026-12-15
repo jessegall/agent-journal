@@ -166,6 +166,7 @@ use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
 use Tests\Architecture\Validators\Frontend\FrontendInventedValueValidator;
 use Tests\Architecture\Validators\Frontend\InlineValueValidator;
 use Tests\Architecture\Validators\Frontend\LibraryReuseValidator;
+use Tests\Architecture\Validators\Frontend\MenuKeyActionValidator;
 use Tests\Architecture\Validators\Frontend\NullComparisonValidator;
 use Tests\Architecture\Validators\Frontend\PaddedSlotValidator;
 use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
@@ -449,6 +450,7 @@ final class CodeValidatorRegistry
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
         TerminalMenuComponentValidator::class,
+        MenuKeyActionValidator::class,
         ScriptTextValidator::class,
         SourceShapedValueScan::class,
         StateBehaviourScan::class,

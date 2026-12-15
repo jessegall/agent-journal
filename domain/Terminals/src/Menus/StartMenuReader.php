@@ -13,7 +13,16 @@ use App\Engine\Drivers\Enums\WakeWay;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\ContinueConversation;
+use App\Http\TerminalMenus\Actions\Edit;
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\OpenSettings;
+use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\Start;
+use App\Http\TerminalMenus\Keys\LetterKey;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
@@ -510,54 +519,30 @@ final readonly class StartMenuReader
     /**
      * The keys of the start screen.
      *
-     * @return list<MenuKeyData>
+     * @return list<MenuAction>
      */
     private static function startKeys(): array
     {
         return [
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.enter'),
-                'label' => __('terminals.menus.start.start_key'),
-            ]),
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.edit_key'),
-                'label' => __('terminals.menus.start.edit'),
-            ]),
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.continue_key'),
-                'label' => __('terminals.menus.start.continue'),
-            ]),
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.settings_key'),
-                'label' => __('terminals.menus.start.settings'),
-            ]),
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.escape'),
-                'label' => __('terminals.menus.start.quit'),
-            ]),
+            new Start(),
+            new Edit()->on(new LetterKey('e')),
+            new ContinueConversation(),
+            new OpenSettings(),
+            new Quit(),
         ];
     }
 
     /**
      * The keys of a choice screen.
      *
-     * @return list<MenuKeyData>
+     * @return list<MenuAction>
      */
     private static function choiceKeys(): array
     {
         return [
-            MenuKeyData::from([
-                'key' => __('terminals.menus.choice.move_keys'),
-                'label' => __('terminals.menus.choice.move'),
-            ]),
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.enter'),
-                'label' => __('terminals.menus.choice.choose'),
-            ]),
-            MenuKeyData::from([
-                'key' => __('terminals.menus.start.escape'),
-                'label' => __('terminals.menus.choice.back'),
-            ]),
+            new Move(),
+            new Choose(),
+            new GoBack(),
         ];
     }
 }

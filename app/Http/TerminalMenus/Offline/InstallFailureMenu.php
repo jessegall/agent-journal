@@ -7,8 +7,10 @@ namespace App\Http\TerminalMenus\Offline;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
+use App\Http\TerminalMenus\Actions\OpenLog;
+use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\TryAgain;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -51,20 +53,7 @@ final class InstallFailureMenu extends TerminalMenu
             Menu::list('failure', [
                 ListPageItemData::of('retry', __('core.terminal_menus.offline.install_failure_menu.retry'), Icon::Terminal, ''),
             ]),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_failure_menu.enter'),
-                    'label' => __('core.terminal_menus.offline.install_failure_menu.try_again'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_failure_menu.details_key'),
-                    'label' => __('core.terminal_menus.offline.install_failure_menu.details'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_failure_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_failure_menu.quit'),
-                ]),
-            ]),
+            Menu::keys([new TryAgain(), new OpenLog(), new Quit()]),
         ];
     }
 }

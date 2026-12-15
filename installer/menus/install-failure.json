@@ -50,15 +50,18 @@
             "keys": [
                 {
                     "key": "Enter",
-                    "label": "try again"
+                    "label": "try again",
+                    "action": "try_again"
                 },
                 {
                     "key": "D",
-                    "label": "show details"
+                    "label": "show details",
+                    "action": "show_details"
                 },
                 {
                     "key": "Esc",
-                    "label": "quit"
+                    "label": "quit",
+                    "action": "quit"
                 }
             ]
         }

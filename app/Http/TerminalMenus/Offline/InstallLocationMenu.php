@@ -6,8 +6,10 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\Data\CreationFieldData;
 use App\Http\Enums\CreationFieldType;
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\Sections\MenuFieldData;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -47,20 +49,7 @@ final class InstallLocationMenu extends TerminalMenu
             Menu::header($this->title(), __('core.terminal_menus.offline.install_location_menu.line')),
             self::stateField('folder', __('core.terminal_menus.offline.install_location_menu.folder')),
             self::stateField('address', __('core.terminal_menus.offline.install_location_menu.address')),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_location_menu.tab'),
-                    'label' => __('core.terminal_menus.offline.install_location_menu.next'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_location_menu.enter'),
-                    'label' => __('core.terminal_menus.offline.install_location_menu.continue_key'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_location_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_location_menu.back'),
-                ]),
-            ]),
+            Menu::keys([new Next(), new GoOn(), new GoBack()]),
         ];
     }
 

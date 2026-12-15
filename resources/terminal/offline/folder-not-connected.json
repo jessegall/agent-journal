@@ -21,11 +21,13 @@
             "keys": [
                 {
                     "key": "Enter",
-                    "label": "close"
+                    "label": "close",
+                    "action": "close"
                 },
                 {
                     "key": "Esc",
-                    "label": "quit"
+                    "label": "quit",
+                    "action": "quit"
                 }
             ]
         }

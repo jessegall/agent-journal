@@ -49,15 +49,18 @@
             "keys": [
                 {
                     "key": "Tab",
-                    "label": "next"
+                    "label": "next",
+                    "action": "next"
                 },
                 {
                     "key": "Enter",
-                    "label": "continue"
+                    "label": "continue",
+                    "action": "go_on"
                 },
                 {
                     "key": "Esc",
-                    "label": "back"
+                    "label": "back",
+                    "action": "go_back"
                 }
             ]
         }

@@ -19,12 +19,14 @@
             "type": "keys",
             "keys": [
                 {
-                    "key": "Enter",
-                    "label": "go back"
+                    "key": "Esc",
+                    "label": "back",
+                    "action": "go_back"
                 },
                 {
                     "key": "Esc",
-                    "label": "go back"
+                    "label": "back",
+                    "action": "go_back"
                 }
             ]
         }

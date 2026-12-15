@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -43,16 +43,7 @@ final class InstallDetailsMenu extends TerminalMenu
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_details_menu.line')),
             Menu::text(['{state.details}']),
-            Menu::keys([
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_details_menu.enter'),
-                    'label' => __('core.terminal_menus.offline.install_details_menu.back'),
-                ]),
-                MenuKeyData::from([
-                    'key' => __('core.terminal_menus.offline.install_details_menu.escape'),
-                    'label' => __('core.terminal_menus.offline.install_details_menu.back'),
-                ]),
-            ]),
+            Menu::keys([new GoBack(), new GoBack()]),
         ];
     }
 }
