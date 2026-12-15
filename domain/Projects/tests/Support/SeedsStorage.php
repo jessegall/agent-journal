@@ -103,6 +103,7 @@ trait SeedsStorage
     {
         $ready = StorageInspectionData::from([
             'storageId' => $storage->id,
+            'generation' => $storage->generation,
             'status' => ProjectStorageStatus::Ready,
             'freeBytes' => None::create(),
             'totalBytes' => None::create(),

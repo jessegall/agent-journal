@@ -8,7 +8,6 @@ it("shows the command's line, the waiting line and when it stops working", async
         props: {
             line: "Run this in your project's folder:",
             command: "curl -fsSL https://example.test/link.sh | sh",
-            showLabel: "Show",
             copyLabel: "Copy",
             copiedLabel: "Copied",
             waitingLabel: "Waiting for you to run the command",

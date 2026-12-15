@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Actors\Data\UpdateActorData;
@@ -72,7 +73,10 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.meta', "Project {$project->number}")
             ->where('reader.title', 'Agent journal')
             ->where('reader.sections.0.lines.0.text', '/Users/someone/projects/agent-journal')
-            ->where('reader.sections.0.lines.0.note', fn (string $note): bool => str_starts_with($note, __('projects.reader.on_server')))
+            ->where('reader.icon', Icon::Project->value)
+            ->where('reader.sections.0.title', __('projects.reader.files'))
+            ->where('reader.sections.0.count', 1)
+            ->where('reader.sections.0.lines.0.line', fn (string $line): bool => str_starts_with($line, __('projects.reader.on_server')))
             ->where('reader.menu.groups.1.items.0.label', __('projects.actions.check_files'))
             ->where('reader.menu.groups.1.items.1.action.page.dialog', 'projects.connect')
             ->where('reader.menu.groups.1.items.2.action.page.dialog', 'projects.link')
@@ -132,7 +136,9 @@ final class ProjectShowPageTest extends EngineTestCase
         $note = __('projects.reader.backup_not_tested').' '.BackupDisk::Other->label();
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['note'] === $note
+            ->where('reader.sections.1.title', __('projects.reader.backups'))
+            ->has('reader.facts', 1)
+            ->where('reader.sections.1.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['line'] === $note
                 && $line['action']['label'] === __('projects.actions.restore')
                 && $line['action']['confirm'] === __('projects.actions.restore_question')
                 && str_contains($line['action']['href'], $backup->id)))
@@ -262,6 +268,8 @@ final class ProjectShowPageTest extends EngineTestCase
 
     public function test_the_project_offers_move_until_its_files_are_in_a_volume_and_using_restored_files(): void
     {
+        $this->freezeTime();
+
         $this->actor();
 
         $project = $this->readyProject();
@@ -310,7 +318,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict($useLabel))
             ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $used->location
-                && str_contains($line['note'], $inUse))));
+                && str_contains($line['line'], $inUse))));
 
         $this->dispatch(new SwitchProjectStorageCommand($project->id, $folder->id));
 
@@ -326,7 +334,10 @@ final class ProjectShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from(['name' => 'Empty', 'folder' => '']));
+        $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Empty',
+            'folder' => '',
+        ]));
 
         $this->dispatch(new CreateProjectLinkCommand($empty->id));
 
@@ -355,8 +366,8 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->dispatch(new CreateProjectBackupCommand($project->id));
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === __('projects.reader.backup_running')
-                && $line['note'] === __('projects.reader.backup_writing'))));
+            ->where('reader.sections.1.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === __('projects.reader.backup_running')
+                && $line['line'] === __('projects.reader.backup_writing'))));
     }
 
     public function test_work_on_the_files_that_failed_shows_with_its_reason_until_newer_work_starts(): void
@@ -384,17 +395,17 @@ final class ProjectShowPageTest extends EngineTestCase
         $noBackup = trans_choice('projects.project_delete_dialog.backups', 0);
 
         $isFailure = static fn (array $line): bool => $line['text'] === StorageOperationType::Backup->failedLabel()
-            && $line['note'] === $reason;
+            && $line['line'] === $reason;
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains($isFailure))
+            ->where('reader.sections.1.lines', fn (Collection $lines): bool => $lines->contains($isFailure))
             ->reloadOnly('deletions', fn (AssertableInertia $reload) => $reload
                 ->where('deletions.deletions', fn (Collection $deletions): bool => $deletions->flatten()->containsStrict($noBackup))));
 
         $this->dispatch(new CreateProjectBackupCommand($project->id));
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->doesntContain($isFailure)));
+            ->where('reader.sections.1.lines', fn (Collection $lines): bool => $lines->doesntContain($isFailure)));
     }
 
     public function test_the_agents_working_here_show_their_folder_and_whether_they_write_and_review_reads_their_changes(): void
@@ -428,7 +439,7 @@ final class ProjectShowPageTest extends EngineTestCase
         ]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections', fn (Collection $sections): bool => $sections->contains(static fn (array $section): bool => $section['title'] === __('projects.agents_reader_extension.section')
+            ->where('reader.factSections', fn (Collection $sections): bool => $sections->contains(static fn (array $section): bool => $section['title'] === __('projects.agents_reader_extension.section')
                 && $section['lines'][0]['text'] === 'Ada'
                 && $section['lines'][0]['note'] === $note
                 && $section['lines'][0]['action']['dialog'] === "projects.changes.{$stored->id}"))

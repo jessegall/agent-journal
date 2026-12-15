@@ -6,6 +6,7 @@ namespace Domain\Instructions\Data;
 
 use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
+use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 
@@ -27,6 +28,7 @@ final class ShippedInstructionsReaderData extends RecordReaderData
         $lines = array_map(static fn (Instruction $piece): ReaderLineData => self::lineOf($piece, $reach[$piece->key]), $pieces);
 
         return self::titled(__('instructions.shipped.title'))
+            ->withIcon(Icon::Book)
             ->withSubtitle(__('instructions.shipped.subtitle'))
             ->withSection(__('instructions.shipped.section'), $lines);
     }

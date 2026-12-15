@@ -17,10 +17,13 @@ trait InboxRelationApi
     use InboxMembersApi;
     use InboxMembershipsOfApi;
     use InboxMessagesApi;
+    use InboxLastMessagesApi;
     use InboxMessagesBeforeApi;
+    use InboxFirstMessagesApi;
     use InboxMessagesAfterApi;
     use InboxNewestMessagesApi;
     use InboxMessagesReadByApi;
+    use InboxMessagesReadBySinceApi;
     use InboxUnreadMessagesApi;
     use InboxWaitingMessagesApi;
     use InboxMessagesAwaitingReadersApi;

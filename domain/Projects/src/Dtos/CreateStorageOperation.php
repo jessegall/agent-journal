@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Data;
+namespace Domain\Projects\Dtos;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use Domain\Projects\Enums\StorageOperationType;
 
 /**
  * The kind of work on a storage, such as filling a new volume with a clone, and the room on its disk it keeps while it
  * runs.
  */
-final class CreateStorageOperationData extends JournalData
+final class CreateStorageOperation extends JournalDto
 {
     public function __construct(
         public readonly StorageOperationType $type,

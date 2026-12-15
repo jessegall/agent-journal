@@ -512,6 +512,7 @@ readonly digest: string,
 export type GalleryPageLayout<TModel> = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -586,7 +587,6 @@ readonly access: string,
 readonly pieces: InstructionPreviewPieceData[],
 readonly size: string,
 readonly tooLongNote: string | null,
-readonly forms: CreationFormData[],
 readonly notes: string[],
 };
 export type InstructionPreviewPieceData = {
@@ -596,7 +596,6 @@ readonly source: string,
 readonly size: string,
 readonly text: string,
 readonly isProjectFile: boolean,
-readonly action?: PageActionData,
 };
 export type InstructionSection = 1 | 2 | 3 | 4 | 5;
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
@@ -668,7 +667,6 @@ readonly actions: PageActionSetData,
 readonly views: PageLinkData[],
 readonly note: string | null,
 readonly empty: PageNoticeData,
-readonly start?: PageNoticeData,
 readonly itemComponent?: PageComponentData,
 readonly slotComponent?: PageComponentData,
 readonly topComponent?: PageComponentData,
@@ -676,6 +674,15 @@ readonly forms: CreationFormData[],
 readonly dialogs: PageDialogData[],
 readonly isListHidden: boolean,
 readonly menu: MenuData | null,
+};
+export type ListLandingData = {
+readonly icon: Icon,
+readonly title: string,
+readonly line?: string,
+readonly startTitle: string,
+readonly startLine: string,
+readonly ways: WayData[],
+readonly sections: ReaderSectionData[],
 };
 export type ListPageItemData = {
 readonly key: string,
@@ -691,6 +698,7 @@ readonly actions: PageActionData[],
 export type ListPageLayout<TModel> = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -918,6 +926,11 @@ export type OperatorToken = {
 readonly operator: Operator,
 readonly sourceSpan: undefined,
 };
+export type OutlineEntryData = {
+readonly level: number,
+readonly text: string,
+readonly anchor: string,
+};
 export type PageActionData = {
 readonly label: string,
 readonly icon: Icon | null,
@@ -1059,10 +1072,23 @@ export type ReaderLineData = {
 readonly text: string,
 readonly note?: string,
 readonly action?: PageActionData,
+readonly line?: string,
+readonly usage?: UsageData,
+};
+export type ReaderNoticeData = {
+readonly isDanger: boolean,
+readonly title: string,
+readonly text: string,
+readonly action?: PageActionData,
+};
+export type ReaderOutlineData = {
+readonly title: string,
+readonly entries: OutlineEntryData[],
 };
 export type ReaderSectionData = {
 readonly title: string,
 readonly lines: ReaderLineData[],
+readonly count?: number,
 };
 export type ReaderStateData = {
 readonly label: string,
@@ -1090,9 +1116,11 @@ readonly changes: FileChangeData[],
 };
 export type RecordReaderData = {
 readonly title: string,
+readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
+readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
@@ -1100,6 +1128,9 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
 };
 export type RecordSetupProgressData = {
 readonly change: SetupRunChange,
@@ -1213,6 +1244,8 @@ title: string,
 groups: SettingGroupData[],
 saveLabel: string,
 resetLabel: string,
+searchLabel: string,
+noMatchText: string,
 setupsLabel: string,
 setupsHref: string,
 panel?: PagePanelData,
@@ -1222,6 +1255,8 @@ title: string,
 groups: SettingGroupData[],
 saveLabel: string,
 resetLabel: string,
+searchLabel: string,
+noMatchText: string,
 setupsLabel: string,
 setupsHref: string,
 panel?: PagePanelData,
@@ -1231,6 +1266,8 @@ title: string,
 groups: SettingGroupData[],
 saveLabel: string,
 resetLabel: string,
+searchLabel: string,
+noMatchText: string,
 setupsLabel: string,
 setupsHref: string,
 panel?: PagePanelData,
@@ -1276,6 +1313,7 @@ layout?: SetupStepLayoutData,
 export type SetupsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -1360,6 +1398,23 @@ export type TextBlockData = {
 readonly html: string | null,
 readonly code: CodeBlockData | null,
 };
+export type TimelineData = {
+readonly title: string,
+readonly days: TimelineDayData[],
+readonly importantLabel: string,
+readonly importantOnlyLabel: string,
+readonly emptyText: string,
+};
+export type TimelineDayData = {
+readonly label: string,
+readonly entries: TimelineEntryData[],
+};
+export type TimelineEntryData = {
+readonly time: string | null,
+readonly writer: string,
+readonly text: string,
+readonly isImportant: boolean,
+};
 export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'other';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UnresolvedReason = 'unknown_program' | 'unknown_subcommand' | 'unknown_option' | 'unknown_wrapper_option' | 'interpreted_source' | 'dynamic_argument' | 'unresolved_executable' | 'unsupported_syntax' | 'uncertain_option';
@@ -1371,6 +1426,10 @@ export type UnsupportedConstructType = 'loop' | 'conditional' | 'case' | 'arithm
 export type UpdateAgentPublicationData = {
 readonly requestNumber: number,
 readonly deliveryFailure: string,
+};
+export type UsageData = {
+readonly fraction: number,
+readonly label: string,
 };
 export type ViewerData = {
 readonly type: string,
@@ -1402,6 +1461,12 @@ readonly purpose: VolumePurpose,
 export type WaitingHereDocument = {
 readonly hereDocument: HereDocument,
 readonly redirectPosition: number,
+};
+export type WayData = {
+readonly icon: Icon,
+readonly title: string,
+readonly line?: string,
+readonly action: PageActionData,
 };
 export type WelcomeSetupPage = {
 nextHref: string,

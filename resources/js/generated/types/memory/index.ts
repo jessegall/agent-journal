@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
@@ -23,6 +23,7 @@ readonly contextMenu: string | null,
 export type MemoryIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -44,6 +45,7 @@ readonly actions: PageActionData[],
 export type MemoryPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -53,9 +55,11 @@ selectedKey: string | null,
 };
 export type MemoryReaderData = {
 readonly title: string,
+readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
+readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
@@ -63,6 +67,9 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
 };
 export type MemoryResource = {
 readonly id: string,
@@ -76,6 +83,7 @@ export type MemoryShowPage = {
 reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,

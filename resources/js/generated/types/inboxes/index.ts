@@ -1,9 +1,10 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreateInboxData = {
 readonly label: string,
 };
 export type CreateMessageData = {
 readonly body: string,
+readonly files: undefined[],
 };
 export type CreateMessageInput = {
 readonly inboxId: string,
@@ -41,9 +42,11 @@ readonly actorId: string,
 };
 export type InboxReaderData = {
 readonly title: string,
+readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
+readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
@@ -51,6 +54,9 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
 };
 export type InboxResource = {
 readonly id: string,
@@ -62,6 +68,7 @@ members?: ReaderSectionData,
 messages?: ScrollListData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -72,6 +79,7 @@ selectedKey: string | null,
 export type InboxesIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -82,6 +90,7 @@ selectedKey: string | null,
 export type InboxesPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,

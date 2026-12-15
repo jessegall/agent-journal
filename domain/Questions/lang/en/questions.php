@@ -23,6 +23,7 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.exports.card_body.answer' => 'Answer',
     'frontend.exports.card_body.write_your_answer' => 'Write your answer',
 
     // ----------[ Mcp ]----------
@@ -45,10 +46,6 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Questions',
-
-    // ----------[ Reader Answer ]----------
-
-    'reader_answer' => 'Answer',
 
     // ----------[ Refused ]----------
 

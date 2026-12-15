@@ -47,6 +47,11 @@ final class Shelf extends RootModel
         return ! self::query()->withName($name)->exists();
     }
 
+    public function booksSince(Option $since): HasMany
+    {
+        return $this->books();
+    }
+
     public function asResource(): Resource
     {
         return ShelfResource::from($this);

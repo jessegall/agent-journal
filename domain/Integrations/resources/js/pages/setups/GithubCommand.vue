@@ -26,7 +26,6 @@ visitWhen(
         <WaitingCommand
             :line="commandLine"
             :command="command"
-            :show-label="showLabel"
             :copy-label="copyLabel"
             :copied-label="copiedLabel"
             :waiting-label="waitingLabel"

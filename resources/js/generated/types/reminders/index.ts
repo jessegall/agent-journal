@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreateReminderData = {
 readonly title: string,
 readonly dueAt: string,
@@ -24,9 +24,11 @@ readonly actions: PageActionData[],
 };
 export type ReminderReaderData = {
 readonly title: string,
+readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
+readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
@@ -34,6 +36,9 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
 };
 export type ReminderResource = {
 readonly id: string,
@@ -47,6 +52,7 @@ export type ReminderShowPage = {
 reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -58,6 +64,7 @@ export type ReminderStatus = 'waiting' | 'done' | 'cancelled';
 export type RemindersIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -68,6 +75,7 @@ selectedKey: string | null,
 export type RemindersPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,

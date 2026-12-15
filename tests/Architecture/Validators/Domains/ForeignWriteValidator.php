@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use Override;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -23,7 +24,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * may pass its request on as one such write alone, or make something new out of several new records. Each fault is
  * "Handler<TAB>the other domains' writes".
  *
- * @extends CodeValidator<array{name: string, writes: list<string>, commands: int, calls: list<string>}>
+ * @extends CodeValidator<array{name: string, writes: list<string>, commands: int, calls: list<string>, handles: string, isAtomic: bool}>
  */
 final readonly class ForeignWriteValidator extends CodeValidator
 {
@@ -41,6 +42,11 @@ final readonly class ForeignWriteValidator extends CodeValidator
      * A write that creates a record or adds one to another.
      */
     private const string CREATING_WRITE = '/::(create|add|start)/';
+
+    /**
+     * The attribute of a command whose handler may write through other domains' APIs in its own transaction.
+     */
+    private const string ATOMIC = 'Atomic';
 
     // ----------[ Rule ]----------
 
@@ -66,13 +72,16 @@ final readonly class ForeignWriteValidator extends CodeValidator
 
             $isApi = self::regexMatch(self::API_CLASS, $name) === 1;
             $isHandler = HandlerAssertValidator::isHandler($class);
+            $isAtomic = self::hasAttribute($class, self::ATOMIC);
 
-            if ($isApi || $isHandler) {
+            if ($isApi || $isHandler || $isAtomic) {
                 $facts[] = [
                     'name' => $name,
                     'writes' => $isApi ? self::writesOf($class) : [],
                     'commands' => self::commandCountOf($class),
                     'calls' => $isHandler ? self::apiCallsOf($class) : [],
+                    'handles' => $isHandler ? self::handledCommandOf($class) : '',
+                    'isAtomic' => $isAtomic,
                 ];
             }
         }
@@ -95,12 +104,14 @@ final readonly class ForeignWriteValidator extends CodeValidator
             }
         }
 
+        $atomicCommands = array_column(array_filter($all, self::isAtomicCommand(...)), 'name');
         $faults = [];
 
         foreach ($all as $fact) {
             $calls = array_filter($fact['calls'], static fn (string $call): bool => isset($writes[$call]));
+            $isAtomic = in_array($fact['handles'], $atomicCommands, true);
 
-            if ($calls !== [] && ! self::isAllowed($fact['name'], $fact['commands'], $calls)) {
+            if ($calls !== [] && ! $isAtomic && ! self::isAllowed($fact['name'], $fact['commands'], $calls)) {
                 $faults[] = "{$fact['name']}\t".implode(', ', $calls);
             }
         }
@@ -116,6 +127,52 @@ final readonly class ForeignWriteValidator extends CodeValidator
     {
         return 'Pass the request on as one write of the API of the domain that owns it, and let what follows from it be a '
             .'listener on that domain\'s event.';
+    }
+
+    /**
+     * Whether the fact is of a command marked Atomic, whose handler may write through other domains' APIs.
+     *
+     * @param  array{name: string, isAtomic: bool}  $fact
+     * @return bool
+     */
+    private static function isAtomicCommand(array $fact): bool
+    {
+        return $fact['isAtomic'];
+    }
+
+    /**
+     * The short name of the command the handler's Handles attribute names; empty when it names none.
+     */
+    private static function handledCommandOf(Class_ $class): string
+    {
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $value = $attribute->args[0]->value ?? null;
+                $isHandles = $attribute->name->getLast() === 'Handles';
+
+                if ($isHandles && $value instanceof ClassConstFetch && $value->class instanceof Name) {
+                    return $value->class->getLast();
+                }
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Whether the class carries the attribute of the short name.
+     */
+    private static function hasAttribute(Class_ $class, string $attribute): bool
+    {
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $found) {
+                if ($found->name->getLast() === $attribute) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -235,7 +292,7 @@ final readonly class ForeignWriteValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a change that also writes elsewhere is found; passing on, creating a library and reading are not',
+                        'a change that also writes elsewhere is found; passing on, creating a library, an Atomic command and reading are not',
                         [
                             'tests/Fixtures/ForeignWrites',
                         ],

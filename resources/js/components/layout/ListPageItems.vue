@@ -3,10 +3,11 @@ import { computed } from "vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import ListPager from "@components/list/ListPager.vue";
-import type { ListFrameData, ListResultsData } from "@/generated/types/core";
+import type { ListFrameData, ListPageItemData, ListResultsData } from "@/generated/types/core";
 
 /**
- * The items of a list page, with its note above them and its pager under them.
+ * The items of a list page, with its note above them and its pager under them. The chosen item leads back to the list,
+ * so clicking it again closes it.
  */
 
 // ----------[ Setup ]----------
@@ -15,6 +16,7 @@ const props = defineProps<{
     frame: ListFrameData;
     results: ListResultsData;
     selectedKey: string | null;
+    listHref: string;
 }>();
 
 const PAGING_ONLY = ["results"];
@@ -28,6 +30,14 @@ const itemComponent = computed(() => {
 
     return named === undefined ? ListPageItem : pageComponent(named);
 });
+
+// ----------[ Methods ]----------
+
+function shownItemOf(item: ListPageItemData): ListPageItemData {
+    if (item.key !== props.selectedKey || item.href === null) return item;
+
+    return { ...item, href: props.listHref };
+}
 </script>
 
 <template>
@@ -37,7 +47,7 @@ const itemComponent = computed(() => {
     <ul role="list" data-list-page-items>
         <template v-for="row in results.items" :key="row.key">
             <li>
-                <component :is="itemComponent" :item="row" :selected="row.key === selectedKey" />
+                <component :is="itemComponent" :item="shownItemOf(row)" :selected="row.key === selectedKey" />
             </li>
         </template>
     </ul>

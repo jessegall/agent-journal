@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use PhpOption\None;
+use PhpOption\Option;
 use PhpOption\Some;
 
 #[Handles(CreateDraftCommand::class)]
@@ -27,25 +28,43 @@ final readonly class CreateDraftHandler extends CommandHandler
      */
     public function handle(CreateDraftCommand $command, Actor $actor): Draft
     {
-        $chatId = $command->chatId;
-
-        $newChat = $chatId->isEmpty() ? $command->newChat : None::create();
-
-        foreach ($newChat as $drafterChat) {
-            $chat = $this->startChat($drafterChat);
-
-            $chatId = new Some($chat->id);
-        }
-
+        $chatId = $this->chatOf($command);
         $draft = Draft::create($actor, $chatId, $command->data);
 
         foreach ($chatId as $inboxId) {
-            $data = CreateMessageData::from(['body' => $draft->prompt()]);
-
-            $this->inboxes->createMessage($inboxId, $data);
+            $this->writeDrafter($inboxId, $draft);
         }
 
         return $draft;
+    }
+
+    /**
+     * The chat the draft is written in: the one the command names, or a new chat of the drafter when it asks for one.
+     *
+     * @param  CreateDraftCommand  $command
+     * @return Option<string>
+     */
+    private function chatOf(CreateDraftCommand $command): Option
+    {
+        if ($command->chatId->isDefined()) {
+            return $command->chatId;
+        }
+
+        foreach ($command->newChat as $drafterChat) {
+            return new Some($this->startChat($drafterChat)->id);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Writes the drafter its prompt in the chat.
+     */
+    private function writeDrafter(string $inboxId, Draft $draft): void
+    {
+        $data = CreateMessageData::from(['body' => $draft->prompt()]);
+
+        $this->inboxes->createMessage($inboxId, $data);
     }
 
     /**
@@ -59,12 +78,6 @@ final readonly class CreateDraftHandler extends CommandHandler
             'effort' => $newChat->effort,
         ]);
 
-        return $this->chat->createChat(
-            $newChat->accountId,
-            $data,
-            None::create(),
-            None::create(),
-            None::create(),
-        );
+        return $this->chat->createChat($newChat->accountId, $data, None::create(), None::create(), None::create());
     }
 }

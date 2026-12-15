@@ -61,11 +61,13 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingTask(string $taskId)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Plans\Enums\PlanStatus $statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> withTaskProgress()
  *
  * @mixin \Eloquent
@@ -349,6 +351,30 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     protected function holdingTask(Builder $query, string $taskId): void
     {
         $query->whereHas('phaseTasks', static fn (Builder $locations) => $locations->where('task_id', $taskId));
+    }
+
+    /**
+     * Keeps the plans in one of the statuses.
+     *
+     * @param  Builder<self>  $query
+     * @param  PlanStatus  ...$statuses
+     */
+    #[Scope]
+    protected function withStatuses(Builder $query, PlanStatus ...$statuses): void
+    {
+        $query->whereIn('status', $statuses);
+    }
+
+    /**
+     * Keeps the few plans changed last, the last first.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $count
+     */
+    #[Scope]
+    protected function lastChangedFirst(Builder $query, int $count): void
+    {
+        $query->latest('updated_at')->limit($count);
     }
 
     /**

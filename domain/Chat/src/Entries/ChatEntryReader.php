@@ -66,7 +66,7 @@ final readonly class ChatEntryReader
 
         $authorsByActorId = $this->authorsOf($actorIds);
         $messagesById = $replied->keyBy('id')->all();
-        $unreadIds = self::idsOf($inbox->getMessagesAwaitingReaders($viewer, $messageIds));
+        $unreadIds = $inbox->messagesAwaitingReaderIds($viewer, $messageIds);
         $repliedIds = self::repliedIdsOf($inbox->getReceivedReplies($viewer, $messageIds));
         $isAgentAway = $this->awayAgents->agentOf($inbox)->isDefined();
         $uploadsByMessage = self::uploadsByMessage($inbox->getUploadsOfMessages($messageIds));

@@ -15,6 +15,7 @@ use App\Http\Data\FolderListingData;
 use App\Http\Data\FolderMatchesData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
+use App\Http\Data\ListLandingData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
@@ -25,6 +26,8 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageDialogData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\ReaderSectionData;
+use App\Http\Data\WayData;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
@@ -112,6 +115,17 @@ abstract class ListPageLayout extends PageObject
     #[Computed]
     public LiveProp|ClosureLazy|ListFrameData $frame {
         get => $this->withEvents($this->buildFrame(...));
+    }
+
+    /**
+     * What the list shows in its place while it has no records and beside it while none is chosen, read again with the
+     * items; none for a page whose items open elsewhere.
+     *
+     * @var LiveProp|ClosureLazy|ListLandingData|null
+     */
+    #[Computed]
+    public LiveProp|ClosureLazy|ListLandingData|null $landing {
+        get => $this->withEvents($this->readLanding(...));
     }
 
     /**
@@ -209,22 +223,75 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
-     * What the page says while it lists nothing.
+     * What the page says while a filter or a search leaves its list empty, and the mark, title and line of its start page.
      */
     abstract protected function emptyNotice(): PageNoticeData;
 
     /**
-     * What the reader beside the list shows while nothing is chosen: the page's mark, its name, what it is for and
-     * that a row opens; none for a page whose rows open elsewhere.
+     * The start page the list shows while it has no records and the landing page beside it while none is chosen: the
+     * page's mark and title, its empty notice, its ways to add and its sections; none for a page whose items open
+     * elsewhere.
      *
-     * @return Option<PageNoticeData>
+     * @return Option<ListLandingData>
      */
-    protected function startNotice(): Option
+    protected function landing(): Option
     {
         $empty = $this->emptyNotice();
-        $text = "{$empty->text} ".__('core.list.choose_one');
+        $line = $this->landingLine()->getOrCall(Optional::create(...));
 
-        return new Some(PageNoticeData::from(['icon' => $empty->icon, 'title' => $this->title(), 'text' => $text]));
+        $landing = ListLandingData::from([
+            'icon' => $empty->icon,
+            'title' => $this->title(),
+            'line' => $line,
+            'startTitle' => $empty->title,
+            'startLine' => $empty->text,
+            'ways' => $this->ways(),
+            'sections' => array_values(array_filter($this->landingSections(), self::hasLines(...))),
+        ]);
+
+        return new Some($landing);
+    }
+
+    /**
+     * The ways to add a record, each a card on the start and landing pages: the page's primary action unless the page
+     * names its own.
+     *
+     * @return list<WayData>
+     */
+    protected function ways(): array
+    {
+        $primary = $this->actions()->primary;
+
+        if ($primary instanceof Optional) {
+            return [];
+        }
+
+        $icon = $primary->icon ?? $this->emptyNotice()->icon;
+
+        return [
+            WayData::from(['icon' => $icon, 'title' => $primary->label, 'action' => $primary]),
+        ];
+    }
+
+    /**
+     * A line under the landing page's title, such as how many records wait in each state; none unless the page names it.
+     *
+     * @return Option<string>
+     */
+    protected function landingLine(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The sections of the landing page under its ways: what needs you, what runs now and what changed; a section without
+     * lines is left out, and there are none unless the page names them.
+     *
+     * @return list<ReaderSectionData>
+     */
+    protected function landingSections(): array
+    {
+        return [];
     }
 
     /**
@@ -485,6 +552,22 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
+     * Whether the landing page's section holds any line, as one without is left out.
+     */
+    private static function hasLines(ReaderSectionData $section): bool
+    {
+        return $section->hasLines();
+    }
+
+    /**
+     * Gives the start and landing pages of the list, or nothing for a page without them.
+     */
+    private function readLanding(): ListLandingData|null
+    {
+        return $this->landing()->getOrElse(null);
+    }
+
+    /**
      * Gives the frame of the list: its title, notices and slot.
      */
     private function buildFrame(): ListFrameData
@@ -492,7 +575,6 @@ abstract class ListPageLayout extends PageObject
         $slotComponent = $this->slotComponent()->getOrCall(Optional::create(...));
         $topComponent = $this->topComponent()->getOrCall(Optional::create(...));
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
-        $start = $this->startNotice()->getOrCall(Optional::create(...));
         $forms = $this->draftedForms();
         $actions = $this->actions();
         $menu = PageMenu::ofActions($this->listHref(), $actions, $forms)->map($this->withMenuExtensions(...));
@@ -503,7 +585,6 @@ abstract class ListPageLayout extends PageObject
             ->views($this->views())
             ->note($this->note()->getOrElse(null))
             ->empty($this->emptyNotice())
-            ->start($start)
             ->itemComponent($itemComponent)
             ->slotComponent($slotComponent)
             ->topComponent($topComponent)

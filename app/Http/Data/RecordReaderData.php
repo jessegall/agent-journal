@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Enums\Icon;
 use App\Http\Enums\StateTone;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Support\SafeMarkdown;
@@ -17,32 +18,39 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One record as the reader beside its list shows it: its title, the lines around it, its state, its menu, fields, body
- * and sections. Built from its title with the `with` methods, each giving a new reader, in a domain subclass's
- * from<Model>() method.
+ * One record as the reader beside its list shows it: its icon, its title, the lines around it, its state with up to two
+ * facts, its menu, notices, fields, body and sections, each section in the main column or the facts column beside it.
+ * Built from its title with the `with` methods, each giving a new reader, in a domain subclass's from<Model>() method.
  */
 #[TypeScript]
 class RecordReaderData extends JournalData implements Contextual
 {
     /**
      * @param  string  $title
+     * @param  Icon|Optional  $icon
      * @param  string|Optional  $meta
      * @param  string|Optional  $subtitle
      * @param  ReaderStateData|Optional  $state
+     * @param  list<string>  $facts
      * @param  string|null  $contextMenu
      * @param  MenuData|null  $menu
      * @param  string|null  $bodyMarkdown
      * @param  list<ReaderFieldData>  $fields
      * @param  string|Optional  $body
      * @param  string|Optional  $bodyHtml
-     * @param  list<ReaderSectionData>  $sections
      * @param  list<TextBlockData>  $textBlocks
+     * @param  list<ReaderSectionData>  $sections
+     * @param  list<ReaderSectionData>  $factSections
+     * @param  list<ReaderNoticeData>  $notices
+     * @param  ReaderOutlineData|Optional  $outline
      */
     public function __construct(
         public readonly string $title,
+        public readonly Icon|Optional $icon = new Optional(),
         public readonly string|Optional $meta = new Optional(),
         public readonly string|Optional $subtitle = new Optional(),
         public readonly ReaderStateData|Optional $state = new Optional(),
+        public readonly array $facts = [],
         public readonly string|null $contextMenu = null,
         public readonly MenuData|null $menu = null,
         #[Hidden]
@@ -55,6 +63,11 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly array $textBlocks = [],
         #[DataCollectionOf(ReaderSectionData::class)]
         public readonly array $sections = [],
+        #[DataCollectionOf(ReaderSectionData::class)]
+        public readonly array $factSections = [],
+        #[DataCollectionOf(ReaderNoticeData::class)]
+        public readonly array $notices = [],
+        public readonly ReaderOutlineData|Optional $outline = new Optional(),
     ) {}
 
     /**
@@ -63,6 +76,14 @@ class RecordReaderData extends JournalData implements Contextual
     public static function titled(string $title): static
     {
         return static::from(['title' => $title]);
+    }
+
+    /**
+     * The reader with the icon of its kind of record, shown in a tile before its title.
+     */
+    public function withIcon(Icon $icon): static
+    {
+        return clone ($this, ['icon' => $icon]);
     }
 
     /**
@@ -81,6 +102,14 @@ class RecordReaderData extends JournalData implements Contextual
         $state = ReaderStateData::from(['label' => $label, 'tone' => $tone]);
 
         return clone ($this, ['state' => $state]);
+    }
+
+    /**
+     * The reader with one more short fact beside its state, such as who works on it; the header shows up to two.
+     */
+    public function withFact(string $fact): static
+    {
+        return clone ($this, ['facts' => [...$this->facts, $fact]]);
     }
 
     /**
@@ -157,6 +186,25 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
+     * The reader with the headings of its Markdown body under the title, each a link to its place; unchanged for a
+     * body without headings.
+     */
+    public function withOutline(string $title): static
+    {
+        if ($this->bodyMarkdown === null) {
+            return $this;
+        }
+
+        $entries = SafeMarkdown::outlineOf($this->bodyMarkdown);
+
+        if ($entries === []) {
+            return $this;
+        }
+
+        return clone ($this, ['outline' => ReaderOutlineData::from(['title' => $title, 'entries' => $entries])]);
+    }
+
+    /**
      * The reader with its body in parts, each code block of it named by the record the reference text names.
      */
     public function withTextBlocksOf(string $reference): static
@@ -169,7 +217,7 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
-     * The reader with one more titled section of lines.
+     * The reader with one more titled section of lines in its main column.
      *
      * @param  string  $title
      * @param  list<ReaderLineData>  $lines
@@ -180,6 +228,43 @@ class RecordReaderData extends JournalData implements Contextual
         $section = ReaderSectionData::from(['title' => $title, 'lines' => $lines]);
 
         return $this->withAppended('sections', $section);
+    }
+
+    /**
+     * The reader with one more titled section of lines in its main column, with how many lines it holds beside its title.
+     *
+     * @param  string  $title
+     * @param  list<ReaderLineData>  $lines
+     * @return static
+     */
+    public function withCountedSection(string $title, array $lines): static
+    {
+        return $this->withAppended('sections', ReaderSectionData::counted($title, $lines));
+    }
+
+    /**
+     * The reader with one more titled section of lines in the facts column beside the main one.
+     *
+     * @param  string  $title
+     * @param  list<ReaderLineData>  $lines
+     * @return static
+     */
+    public function withFactSection(string $title, array $lines): static
+    {
+        $section = ReaderSectionData::from(['title' => $title, 'lines' => $lines]);
+
+        return $this->withAppended('factSections', $section);
+    }
+
+    /**
+     * The reader with notices at the top of its main column: what is wrong and what to do.
+     *
+     * @param  list<ReaderNoticeData>  $notices
+     * @return static
+     */
+    public function withNotices(array $notices): static
+    {
+        return clone ($this, ['notices' => [...$this->notices, ...$notices]]);
     }
 
     /**

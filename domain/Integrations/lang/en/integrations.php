@@ -31,7 +31,7 @@ return [
 
     // ----------[ Actions ]----------
 
-    'actions.label' => 'Connect GitHub',
+    'actions.label' => 'Add integration',
 
     // ----------[ Attributes ]----------
 
@@ -45,8 +45,22 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Connect GitHub to clone repositories into projects.',
+    'empty_notice.text' => 'An integration connects the journal to a service you already use.',
     'empty_notice.title' => 'No integrations yet',
+
+    // ----------[ Landing ]----------
+
+    'landing.account_line' => ':provider · :status',
+    'landing.add_another' => 'Add another',
+    'landing.connect' => 'Connect',
+    'landing.connected' => 'Connected',
+    'landing.line' => ':connected connected · :waiting waiting',
+    'landing.needs_you' => 'Needs you',
+    'landing.open' => 'Open',
+
+    // ----------[ Provider ]----------
+
+    'provider.github.line' => 'Clone repositories into projects. You run one line to hand over a token.',
 
     // ----------[ Form ]----------
 
@@ -93,7 +107,6 @@ return [
     'pages.setups.github_command.copy_label' => 'Copy',
     'pages.setups.github_command.expires_label' => 'Expires at',
     'pages.setups.github_command.line' => 'Run one command where the GitHub CLI is signed in.',
-    'pages.setups.github_command.show_label' => 'Show',
     'pages.setups.github_command.title' => 'GitHub CLI on your machine',
     'pages.setups.github_command.waiting_label' => 'Waiting for you to run the command',
     'pages.setups.github_connecting.continue_label' => 'Continue',

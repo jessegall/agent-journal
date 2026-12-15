@@ -46,6 +46,17 @@ final readonly class TasksApi implements DomainApi
         return Task::query()->findOrFail($id);
     }
 
+    /**
+     * The first few tasks that have not ended, lowest number first.
+     *
+     * @param  int  $count
+     * @return list<Task>
+     */
+    public function firstOpen(int $count): array
+    {
+        return array_values(Task::query()->notEnded()->lowestNumbersFirst($count)->get()->all());
+    }
+
     // ----------[ Writes ]----------
 
     /**

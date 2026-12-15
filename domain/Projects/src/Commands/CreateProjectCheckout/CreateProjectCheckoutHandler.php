@@ -30,7 +30,8 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
     ) {}
 
     /**
-     * The actor's new checkout, being prepared by its job after the commit.
+     * The actor's new checkout, being prepared by its job after the commit; its checkout in any project ends first, as an
+     * agent works in one project at a time.
      */
     public function handle(
         CreateProjectCheckoutCommand $command,
@@ -40,8 +41,8 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
     ): Generator {
         $actorId = $actor->getKey();
 
-        foreach ($project->getActiveCheckoutsOf($actorId) as $ended) {
-            $ended->end($project);
+        foreach (Project::query()->withActiveCheckoutOf($actorId)->get() as $working) {
+            $working->endCheckoutsOf($actorId);
         }
 
         $source = $project->checkoutSource();

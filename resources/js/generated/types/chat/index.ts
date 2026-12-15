@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, RecordReaderData, FilePreviewData, CreationOptionData } from '../core';
+import { Icon, DriverMarkData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, RecordReaderData, FilePreviewData, CreationOptionData } from '../core';
 import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
@@ -280,6 +280,7 @@ export type ChatTerminalPrompt = '$' | '#' | '>';
 export type ChatsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -290,6 +291,7 @@ selectedKey: string | null,
 export type ChatsPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -327,10 +329,6 @@ readonly type: ChatMarkType,
 readonly subject: string,
 readonly icon?: Icon,
 readonly details?: Record<string, string>,
-};
-export type CreateChatMessageData = {
-readonly body: string,
-readonly files: undefined[],
 };
 export type CreateDockItemData = {
 readonly record: string,
@@ -372,6 +370,7 @@ reader?: RecordReaderData,
 preview?: FilePreviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -382,6 +381,7 @@ selectedKey: string | null,
 export type FilesIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -392,6 +392,7 @@ selectedKey: string | null,
 export type FilesPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -479,6 +480,7 @@ compilation?: ScriptCompilationData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -504,6 +506,7 @@ compilation?: ScriptCompilationData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,

@@ -27,13 +27,15 @@ const emit = defineEmits<{
 
 const READING = translate("projects.frontend.transfer.transfer_dialog.reading");
 const CLOSE = translate("projects.frontend.transfer.transfer_dialog.close");
-const SHOW = translate("projects.frontend.transfer.transfer_dialog.show");
 const COPY = translate("projects.frontend.transfer.transfer_dialog.copy");
 const COPIED = translate("projects.frontend.transfer.transfer_dialog.copied");
 
 // ----------[ Computed ]----------
 
-const transfer = computed(() => props.transfers?.transfers.find((candidate) => candidate.direction === props.direction));
+const transfer = computed(() =>
+    props.transfers?.transfers.find((candidate) => candidate.direction === props.direction),
+);
+
 const title = computed(() => transfer.value?.title ?? READING);
 
 // ----------[ Lifecycle ]----------
@@ -46,7 +48,7 @@ onMounted(() => router.reload({ only: ["transfers"], preserveErrors: true }));
         <div class="space-y-4 px-5 py-4" data-transfer>
             <template v-if="transfer">
                 <p class="text-body text-text-3" v-text="transfer.line" />
-                <OneTimeCommand :command="transfer.command" :show-label="SHOW" :copy-label="COPY" :copied-label="COPIED" />
+                <OneTimeCommand :command="transfer.command" :copy-label="COPY" :copied-label="COPIED" />
                 <TransferFileList :choices="transfer.choices" :unsupported="transfer.unsupported" />
             </template>
             <template v-else><LoadingText :text="READING" /></template>

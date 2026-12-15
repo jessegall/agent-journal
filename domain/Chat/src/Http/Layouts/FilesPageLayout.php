@@ -10,6 +10,7 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\FilePreviewData;
 use App\Http\Data\GalleryTileData;
+use App\Http\Data\ListLandingData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\GalleryPageLayout;
 use Domain\Chat\Http\Menus\FileMenu;
@@ -141,12 +142,12 @@ abstract class FilesPageLayout extends GalleryPageLayout
     }
 
     /**
-     * No notice beside the grid while no file is open, so the grid takes the whole width.
+     * No start or landing page: the grid takes the whole width while no file is open.
      *
-     * @return Option<PageNoticeData>
+     * @return Option<ListLandingData>
      */
     #[Override]
-    final protected function startNotice(): Option
+    final protected function landing(): Option
     {
         return None::create();
     }

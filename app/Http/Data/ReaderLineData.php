@@ -11,8 +11,9 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One line of a reader's section, such as a record's log line, with an optional note beside it, such as its time, and an
- * optional action on it, such as Review.
+ * One line of a reader's section, such as a record's log line: its text with an optional line under it, and at its right
+ * end an optional value, such as its time, and an optional action on it, such as Review; a line about something that
+ * fills up, such as a disk, has a bar of how full it is.
  */
 #[TypeScript]
 final class ReaderLineData extends JournalData
@@ -21,6 +22,8 @@ final class ReaderLineData extends JournalData
         public readonly string $text,
         public readonly string|Optional $note,
         public readonly PageActionData|Optional $action = new Optional(),
+        public readonly string|Optional $line = new Optional(),
+        public readonly UsageData|Optional $usage = new Optional(),
     ) {}
 
     /**
@@ -29,6 +32,22 @@ final class ReaderLineData extends JournalData
     public static function fromFolderEntry(FolderEntry $entry): self
     {
         return self::from(['text' => $entry->name, 'note' => Number::fileSize($entry->bytes)]);
+    }
+
+    /**
+     * A line with a line under it and an action on it, such as a record with its state and Open.
+     */
+    public static function withLineAndAction(string $text, string $line, PageActionData $action): self
+    {
+        return self::from(['text' => $text, 'line' => $line, 'action' => $action]);
+    }
+
+    /**
+     * A line with an action on it and nothing else, such as a page to open.
+     */
+    public static function ofAction(string $text, PageActionData $action): self
+    {
+        return self::from(['text' => $text, 'action' => $action]);
     }
 
     /**

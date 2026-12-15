@@ -34,6 +34,10 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
 
                 $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
             }
+
+            foreach (self::givenStoragesOf($project, $requests) as $storage) {
+                dispatch(new InspectFolder($storage->project_id, $storage->id));
+            }
         }
     }
 
@@ -60,6 +64,30 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
     }
 
     /**
+     * The folders of the project the server gave access to, which are checked once their waiting state is written.
+     *
+     * @param  Project  $project
+     * @param  FolderAccessGateway  $requests
+     * @return list<ProjectStorage>
+     */
+    private static function givenStoragesOf(Project $project, FolderAccessGateway $requests): array
+    {
+        $given = [];
+
+        foreach ($project->storages->filter(self::awaitsAccess(...)) as $storage) {
+            $outcome = $requests->outcomeOf($storage->id);
+
+            $isGiven = $outcome !== null && $outcome[0]->is(ProjectStorageStatus::Ready);
+
+            if ($isGiven) {
+                $given[] = $storage;
+            }
+        }
+
+        return $given;
+    }
+
+    /**
      * Whether the folder still waits for access.
      */
     private static function awaitsAccess(ProjectStorage $storage): bool
@@ -77,8 +105,6 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
         $isGiven = $outcome !== null && $outcome[0]->is(ProjectStorageStatus::Ready);
 
         if ($isGiven) {
-            dispatch(new InspectFolder($storage->project_id, $storage->id));
-
             return StorageInspectionData::of($storage, ProjectStorageStatus::NotChecked, None::create(), __('projects.access.checking'));
         }
 

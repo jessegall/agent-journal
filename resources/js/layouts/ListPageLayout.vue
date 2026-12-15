@@ -4,19 +4,22 @@ import { computed, ref, shallowRef, watch, type Component } from "vue";
 import ListReaderLayout from "@layouts/ListReaderLayout.vue";
 import PageFilters from "@components/list/PageFilters.vue";
 import ListPageEmpty from "@components/list/ListPageEmpty.vue";
-import ReaderStart from "@components/reader/ReaderStart.vue";
+import ListLanding from "@components/list/ListLanding.vue";
+import ListStart from "@components/list/ListStart.vue";
 import ListPageHeader from "@components/layout/ListPageHeader.vue";
 import ListPageNoMatch from "@components/layout/ListPageNoMatch.vue";
 import ListPageItems from "@components/layout/ListPageItems.vue";
 import type {
     ListFiltersData,
     ListFrameData,
+    ListLandingData,
     ListPageItemData,
     ListResultsData,
     PageActionData,
 } from "@/generated/types/core";
 import { offerPageDialogs, provideActionScope } from "@/composables/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
+import { provideRecordNavigation, type RecordNavigation } from "@components/reader/recordNavigation";
 import { pageComponent, UndeclaredDialog } from "./pageComponents";
 
 /**
@@ -39,10 +42,10 @@ const props = defineProps<{
     frame: ListFrameData;
     filters: ListFiltersData;
     selectedKey: string | null;
-    readerWidth?: "settings" | "unrestricted";
     listWidth?: number;
     pageProps?: Record<string, unknown>;
     pendingAction?: PageActionData | null;
+    landing?: ListLandingData | null;
 }>();
 
 defineOptions({
@@ -74,7 +77,6 @@ const pageTarget = useMenuTarget(() => ({
 
 const listSearch = computed(() => props.filters.search);
 const isSearched = computed(() => listSearch.value !== null && listSearch.value.words !== "");
-const start = computed(() => props.frame.start);
 const primary = computed(() => props.frame.actions.primary);
 
 const slotComponent = computed(() => {
@@ -87,7 +89,7 @@ const back = computed(() => ({ href: props.filters.listHref, label: props.frame.
 const isReaderShown = computed(() => slotComponent.value !== null);
 const topComponent = computed(() => (props.frame.topComponent ? pageComponent(props.frame.topComponent) : null));
 const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
-const hasReader = computed(() => isReaderShown.value || start.value !== undefined);
+const hasReader = computed(() => isReaderShown.value || Boolean(props.landing));
 
 // ----------[ Watchers ]----------
 
@@ -100,8 +102,15 @@ watch(
 
 provideActionScope({ forms: () => props.frame.forms, openOther: openDialog });
 offerPageDialogs({ declares: declaresDialog, open: openDialog });
+provideRecordNavigation(recordNavigation);
 
 // ----------[ Methods ]----------
+
+function recordNavigation(): RecordNavigation {
+    const listBack = isListHidden.value ? back.value : undefined;
+
+    return { back: listBack, close: { href: props.filters.listHref } };
+}
 
 function openDialog(action: PageActionData): void {
     shownDialog.value = dialogNamed(action.dialog);
@@ -148,14 +157,27 @@ function search(words: string): void {
             data-list-page
             data-list-page-blank
         >
-            <ListPageEmpty class="h-full" :notice="frame.empty" :action="primary" :note="frame.note" />
+            <template v-if="landing">
+                <div class="flex h-full flex-col">
+                    <ListPageHeader
+                        v-model:search-words="searchWords"
+                        :frame="frame"
+                        :results="results"
+                        :list-search="null"
+                        :pending-action="pendingAction"
+                    />
+                    <ListStart :landing="landing" />
+                </div>
+            </template>
+            <template v-else>
+                <ListPageEmpty class="h-full" :notice="frame.empty" :action="primary" :note="frame.note" />
+            </template>
         </div>
     </template>
     <template v-else>
         <ListReaderLayout
             :narrow-shows="isReaderShown ? 'reader' : 'list'"
             :back="back"
-            :reader-width="readerWidth"
             :list-width="listWidth"
             :list-hidden="isListHidden"
             v-bind="$attrs"
@@ -194,16 +216,21 @@ function search(words: string): void {
                         <ListPageEmpty :notice="frame.empty" :action="primary" :note="frame.note" />
                     </template>
                     <slot v-else name="items">
-                        <ListPageItems :frame="frame" :results="results" :selected-key="selectedKey" />
+                        <ListPageItems
+                            :frame="frame"
+                            :results="results"
+                            :selected-key="selectedKey"
+                            :list-href="filters.listHref"
+                        />
                     </slot>
                 </div>
             </template>
             <template v-if="hasReader" #reader>
                 <template v-if="slotComponent">
-                    <component :is="slotComponent" v-bind="pageProps" :back="isListHidden ? back : undefined" />
+                    <component :is="slotComponent" v-bind="pageProps" />
                 </template>
-                <template v-else-if="start">
-                    <ReaderStart v-bind="start" :action="primary" />
+                <template v-else-if="landing">
+                    <ListLanding :landing="landing" />
                 </template>
             </template>
         </ListReaderLayout>

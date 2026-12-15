@@ -46,10 +46,12 @@ use Spatie\LaravelData\DataCollection;
  * @property Option<string> $tool_call_id
  * @property Option<string> $answer_message_id
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
- * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestPerInbox(list<string> $inboxIds)

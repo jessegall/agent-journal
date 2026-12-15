@@ -92,9 +92,7 @@ final readonly class ShellSegmentCache
      */
     public function awaitableSegmentOf(string $actorId, string $command): Option
     {
-        $recentIds = $this->cache->get($this->actorKey($actorId), []);
-        $runningIds = $this->cache->get($this->runningKey($actorId), []);
-        $ids = array_values(array_unique([...array_reverse($runningIds), ...array_reverse($recentIds)]));
+        $ids = $this->searchedIdsOf($actorId);
         $times = array_map($this->timeOf(...), $ids);
         $kept = array_filter($times);
 
@@ -193,8 +191,7 @@ final readonly class ShellSegmentCache
         $this->change($segmentId, ['stoppedAt' => $at, 'exitCode' => $exitCode]);
 
         foreach ($this->actorOf($segmentId) as $actorId) {
-            $running = $this->cache->get($this->runningKey($actorId), []);
-            $left = array_values(array_diff($running, [$segmentId]));
+            $left = $this->runningIdsWithout($actorId, $segmentId);
 
             $this->cache->put($this->runningKey($actorId), $left, self::KEPT_SECONDS_LIMIT);
         }
@@ -275,6 +272,39 @@ final readonly class ShellSegmentCache
     private function actorKey(string $actorId): string
     {
         return "shell-actor-segments:{$actorId}";
+    }
+
+    /**
+     * The ids of the actor's segments a wait may name, newest first: those still running, then the last fifty shown.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function searchedIdsOf(string $actorId): array
+    {
+        $runningIds = array_reverse($this->cache->get($this->runningKey($actorId), []));
+        $recentIds = array_reverse($this->cache->get($this->actorKey($actorId), []));
+
+        $ids = [
+            ...$runningIds,
+            ...$recentIds, ];
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * The ids of the actor's running segments without the one that stopped.
+     *
+     * @param  string  $actorId
+     * @param  string  $segmentId
+     * @return list<string>
+     */
+    private function runningIdsWithout(string $actorId, string $segmentId): array
+    {
+        $running = $this->cache->get($this->runningKey($actorId), []);
+        $left = array_diff($running, [$segmentId]);
+
+        return array_values($left);
     }
 
     /**

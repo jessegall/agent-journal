@@ -21,6 +21,7 @@ final class StorageInspectionData extends JournalData
 {
     /**
      * @param  string  $storageId
+     * @param  string  $generation  the generation of the place the inspection looked at
      * @param  ProjectStorageStatus  $status
      * @param  Option<int>  $freeBytes
      * @param  Option<int>  $totalBytes
@@ -30,6 +31,7 @@ final class StorageInspectionData extends JournalData
     public function __construct(
         #[Ulid]
         public readonly string $storageId,
+        public readonly string $generation,
         public readonly ProjectStorageStatus $status,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $freeBytes,
@@ -55,7 +57,7 @@ final class StorageInspectionData extends JournalData
         $freeBytes = $space->map(static fn (DiskSpace $disk): int => $disk->freeBytes);
         $totalBytes = $space->map(static fn (DiskSpace $disk): int => $disk->totalBytes);
 
-        return new self($storage->id, $status, $freeBytes, $totalBytes, $note);
+        return new self($storage->id, $storage->generation, $status, $freeBytes, $totalBytes, $note);
     }
 
     /**

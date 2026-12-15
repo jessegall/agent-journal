@@ -7,7 +7,8 @@ import { folderNameOf } from "@components/dialog/folderTree";
 import type { FolderTreeEntry } from "@components/dialog/folderTree";
 
 /**
- * One line of a tree of folders, further in the deeper it stands.
+ * One line of a tree of folders, further in the deeper it stands; the chosen folder stays marked until another is
+ * chosen.
  */
 
 // ----------[ Setup ]----------
@@ -31,8 +32,8 @@ const emit = defineEmits<{
                 role="treeitem"
                 :aria-expanded="entry.isOpen"
                 :aria-selected="isPicked"
-                class="flex w-full items-center gap-1.5 py-1.5 pr-3 text-left text-field text-text hover:bg-hover"
-                :class="{ 'bg-selected': isPicked }"
+                class="flex w-full items-center gap-1.5 py-1.5 pr-3 text-left text-field text-text"
+                :class="isPicked ? 'bg-sel font-medium' : 'hover:bg-hover'"
                 :style="{ paddingLeft: `${12 + entry.depth * 16}px` }"
                 :title="entry.path"
                 data-path-picker-folder

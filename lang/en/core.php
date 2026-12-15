@@ -305,6 +305,7 @@ return [
     'frontend.reader.pdf_preview.next' => 'Next page',
     'frontend.reader.pdf_preview.page' => 'Page :page',
     'frontend.reader.pdf_preview.previous' => 'Previous page',
+    'frontend.reader.record_close.close' => 'Close',
     'frontend.shared.format.minutes' => ':minutes min :seconds s',
     'frontend.shared.shortcuts.menus_and_lists' => 'Menus and lists',
     'frontend.shared.use_copy.could_not_copy_try' => 'Could not copy. Try again.',
@@ -343,7 +344,6 @@ return [
 
     // ----------[ List ]----------
 
-    'list.choose_one' => 'Select an item to read it.',
     'list.list_search.clear_label' => 'Clear search',
     'list.list_search.label' => 'Search :lower_title',
     'list.list_search.no_match' => 'No :lower_title match',
@@ -409,9 +409,11 @@ return [
     'pages.login.throttled_note' => 'Too many tries. Please wait a minute and try again.',
     'pages.login.title' => 'Welcome back',
     'pages.login.wrong_note' => 'That email and password don\'t match. Please try again.',
+    'pages.settings.no_match_text' => 'No setting holds these words.',
     'pages.settings.panel_label' => 'Settings panels',
     'pages.settings.reset_label' => 'Reset to default',
     'pages.settings.save_label' => 'Save',
+    'pages.settings.search_label' => 'Search settings',
     'pages.settings.setups_index.actions_of.label.continue' => 'Continue',
     'pages.settings.setups_index.actions_of.label.restart' => 'Restart',
     'pages.settings.setups_index.actions_of.label.start' => 'Start',

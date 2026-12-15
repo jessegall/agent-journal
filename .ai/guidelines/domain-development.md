@@ -27,9 +27,11 @@ code. Read it before writing or changing a domain.
   has a life of its own beside it, such as a card in a chat that other domains add and close by its own id, is a second
   root and never a child reached around its parent. A child is reached only through its root; its static reads throw `ChildModelReadRefused`.
 - A model never reads records in a method of its own. It declares which records belong to it as a **relation**, also when
-  that is a part of them or takes a value (`messagesBefore(Option $position, int $limit): HasMany`), and the generator
+  that is a part of them or takes a value (`messagesBefore(ChronologicalPosition $position, int $limit): HasMany`), and the generator
   writes every read of it with the same values: `get`, `first`, `has`, `count` and the ids
-  (`getMessagesBefore($position, $limit)`). A model that needs a record to change itself or to check a rule uses those
+  (`getMessagesBefore($position, $limit)`). A relation always gets its values: one that would take an Option is two relations, such as
+  `lastMessages($limit)` and `messagesBefore($position, $limit)`, and the caller chooses (`ModelReadValidator`). Ids of a relation come from its generated ids read (`messagesAwaitingReaderIds(...)`), never from its records
+  turned into ids (`RelationIdsValidator`). A model that needs a record to change itself or to check a rule uses those
   reads too. A record of the model itself is found by its scopes where it is needed, never by a static finder
   (`ModelReadValidator`, `php tools/refactor model-reads relation-api --apply`).
 - Only a parent creates its children. Each relation to a child gives the parent a generated, protected `create<Child>`; the

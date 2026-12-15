@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Deferred, router } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted } from "vue";
-import IconButton from "@components/button/IconButton.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import FilePreview, { type FilePreviewData } from "@components/reader/FilePreview.vue";
 import RecordReader, { type RecordReaderData } from "@components/reader/RecordReader.vue";
+import { useRecordNavigation } from "@components/reader/recordNavigation";
 import { translate } from "@shared/translate";
 
 /**
@@ -14,12 +14,14 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     reader: RecordReaderData;
     preview?: FilePreviewData;
-    close: { href: string; label: string };
-    back?: { href: string; label: string };
 }>();
+
+// ----------[ Composables ]----------
+
+const navigation = useRecordNavigation();
 
 // ----------[ Lifecycle ]----------
 
@@ -29,22 +31,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", closeOnEscape));
 // ----------[ Methods ]----------
 
 function closeOnEscape(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    const close = navigation.value.close;
 
-    router.visit(props.close.href, { preserveScroll: true, preserveState: true });
+    if (event.key !== "Escape" || event.defaultPrevented || close === undefined) return;
+
+    router.visit(close.href, { preserveScroll: true, preserveState: true });
 }
 </script>
 
 <template>
-    <RecordReader :reader="reader" :back="back" fills>
-        <template #actions>
-            <IconButton
-                icon="close"
-                :label="translate('chat.frontend.reader.file_reader.close')"
-                :href="close.href"
-                data-file-reader-close
-            />
-        </template>
+    <RecordReader :reader="reader" fills>
         <div class="min-h-0 flex-1 overflow-y-auto border-t border-line bg-bg" data-file-reader-preview>
             <Deferred data="preview">
                 <template #fallback>

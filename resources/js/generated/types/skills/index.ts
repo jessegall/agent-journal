@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, PublicationReviewData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, PublicationReviewData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
@@ -24,9 +24,11 @@ readonly actions: PageActionData[],
 };
 export type SkillReaderData = {
 readonly title: string,
+readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
+readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
@@ -34,6 +36,9 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
 };
 export type SkillReaderResource = {
 readonly id: string,
@@ -61,6 +66,7 @@ reader?: RecordReaderData,
 review?: PublicationReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -72,6 +78,7 @@ export type SkillsIndexPage = {
 review?: PublicationReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -83,6 +90,7 @@ export type SkillsPageLayout = {
 review?: PublicationReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,

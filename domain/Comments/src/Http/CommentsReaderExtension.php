@@ -42,7 +42,7 @@ final readonly class CommentsReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        return $reader->withSection(__('comments.reader_extension.section'), $lines);
+        return $reader->withFactSection(__('comments.reader_extension.section'), $lines);
     }
 
     /**

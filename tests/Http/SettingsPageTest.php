@@ -19,7 +19,9 @@ final class SettingsPageTest extends TestDomainTestCase
             ->component('settings/Index')
             ->where('groups.0.title', 'Boxes')
             ->where('groups.0.settings.0.key', 'boxes.label_prefix')
-            ->where('groups.0.settings.0.value', 'Box'));
+            ->where('groups.0.settings.0.value', 'Box')
+            ->where('searchLabel', __('core.pages.settings.search_label'))
+            ->where('noMatchText', __('core.pages.settings.no_match_text')));
     }
 
     private function user(): User

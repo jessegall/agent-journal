@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Str;
@@ -23,6 +24,7 @@ final class ProfileReaderData extends RecordReaderData
         $tools = array_map(static fn (ToolType $type): string => $type->label(), $access->tools);
 
         return self::titled($profile->name)
+            ->withIcon(Icon::IdCard)
             ->withMeta(__('profiles.from_profile.with_meta', ['number' => $profile->number]))
             ->withField(__('profiles.reader_program'), $profile->program->label())
             ->withField(__('profiles.reader_model'), $profile->model)

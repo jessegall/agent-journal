@@ -56,6 +56,22 @@ abstract class SettingsPageLayout extends PageObject
         get => __('core.pages.settings.reset_label');
     }
 
+    /**
+     * The label of the search that filters the settings.
+     */
+    #[Computed]
+    public string $searchLabel {
+        get => __('core.pages.settings.search_label');
+    }
+
+    /**
+     * What the page says when no setting holds the words searched for.
+     */
+    #[Computed]
+    public string $noMatchText {
+        get => __('core.pages.settings.no_match_text');
+    }
+
     #[Computed]
     public string $setupsLabel {
         get => __('core.pages.settings.setups_label');

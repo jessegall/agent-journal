@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Data;
+
+use App\Engine\Data\Attributes\Buildable;
+use App\Engine\Data\JournalData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderLineData;
+use Domain\Plans\Data\Builders\PhaseViewDataBuilder;
+use Domain\Plans\Models\Phase;
+use Domain\Plans\Models\PhaseTask;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One phase of a plan as its page shows it: its number, title and goal, how many of its tasks are done, whether it is
+ * the phase now or finished, its tasks with their state, and Add task.
+ */
+#[TypeScript]
+#[Buildable]
+final class PhaseViewData extends JournalData
+{
+    use PhaseViewDataBuilder;
+
+    /**
+     * @param  string  $label
+     * @param  string  $title
+     * @param  string  $goal
+     * @param  string  $progress
+     * @param  int  $done
+     * @param  int  $total
+     * @param  bool  $isCurrent
+     * @param  bool  $isFinished
+     * @param  list<ReaderLineData>  $tasks
+     * @param  PageActionData  $addTask
+     */
+    public function __construct(
+        public readonly string $label,
+        public readonly string $title,
+        public readonly string $goal,
+        public readonly string $progress,
+        public readonly int $done,
+        public readonly int $total,
+        public readonly bool $isCurrent,
+        public readonly bool $isFinished,
+        #[DataCollectionOf(ReaderLineData::class)]
+        public readonly array $tasks,
+        public readonly PageActionData $addTask,
+    ) {}
+
+    /**
+     * The name of the dialog that adds a task to the phase.
+     */
+    public static function addTaskDialogOf(Phase $phase): string
+    {
+        return "plans.phase-task.{$phase->id}";
+    }
+
+    /**
+     * The phase with its tasks in order, marked when it is the phase now.
+     */
+    public static function fromPhase(Phase $phase, bool $isCurrent): self
+    {
+        $locations = $phase->phaseTasks->sortBy('position')->values();
+        $done = $locations->filter(self::isDone(...))->count();
+        $total = $locations->count();
+
+        return self::builder()
+            ->label(self::labelOf($phase, $isCurrent))
+            ->title($phase->title)
+            ->goal($phase->goal)
+            ->progress(__('plans.phase.progress', ['done' => $done, 'total' => $total]))
+            ->done($done)
+            ->total($total)
+            ->isCurrent($isCurrent)
+            ->isFinished(self::isFinished($phase))
+            ->tasks($locations->map(self::taskLineOf(...))->all())
+            ->addTask(self::addTaskActionOf($phase))
+            ->build();
+    }
+
+    /**
+     * Whether every task of the phase has ended; a phase without tasks is not finished.
+     */
+    public static function isFinished(Phase $phase): bool
+    {
+        $locations = $phase->phaseTasks;
+
+        return $locations->isNotEmpty() && $locations->every(self::isDone(...));
+    }
+
+    /**
+     * Add task, which opens the dialog that adds a task to the phase.
+     */
+    private static function addTaskActionOf(Phase $phase): PageActionData
+    {
+        return PageActionData::dialog(__('plans.phase.add_task'), self::addTaskDialogOf($phase));
+    }
+
+    /**
+     * The phase's number, with now beside it when it is the phase now.
+     */
+    private static function labelOf(Phase $phase, bool $isCurrent): string
+    {
+        if ($isCurrent) {
+            return __('plans.phase.label_now', ['position' => $phase->position]);
+        }
+
+        return __('plans.phase.label', ['position' => $phase->position]);
+    }
+
+    /**
+     * Whether the task in the place has ended.
+     */
+    private static function isDone(PhaseTask $location): bool
+    {
+        return $location->hasEndedTask();
+    }
+
+    /**
+     * The task in the place with its number and title, its state at the end, and Open.
+     */
+    private static function taskLineOf(PhaseTask $location): ReaderLineData
+    {
+        $task = $location->task;
+
+        return ReaderLineData::from([
+            'text' => __('plans.phase.task_line_of.text', ['number' => $task->number, 'title' => $task->title]),
+            'note' => $task->status->label(),
+        ]);
+    }
+}

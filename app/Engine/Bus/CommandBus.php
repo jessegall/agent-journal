@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
-use App\Engine\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Generator;
 use Illuminate\Contracts\Bus;
 use Illuminate\Contracts\Container\Container;
@@ -35,6 +35,7 @@ final class CommandBus implements Contracts\CommandBus
      * @param  ConnectionInterface  $database
      * @param  Events\Dispatcher  $events
      * @param  Bus\Dispatcher  $jobs
+     * @param  ReflectorFactory  $reflectors
      * @param  list<class-string<CommandMiddleware>>  $middleware  the steps every command passes, in order; each is
      *                                                             made for the request that runs the command
      */
@@ -45,6 +46,7 @@ final class CommandBus implements Contracts\CommandBus
         private readonly ConnectionInterface $database,
         private readonly Events\Dispatcher $events,
         private readonly Bus\Dispatcher $jobs,
+        private readonly ReflectorFactory $reflectors,
         private readonly array $middleware,
     ) {}
 
@@ -194,7 +196,7 @@ final class CommandBus implements Contracts\CommandBus
      */
     private function runInside(Command $running, Command $command): mixed
     {
-        if (! Reflector::of($running)->hasAttribute(Atomic::class)) {
+        if (! $this->reflectors->make($running)->hasAttribute(Atomic::class)) {
             throw NestedCommandRefused::for($command::class, $running::class);
         }
 

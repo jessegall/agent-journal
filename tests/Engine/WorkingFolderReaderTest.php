@@ -101,6 +101,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
 
         $inspection = StorageInspectionData::from([
             'storageId' => $checkout->storage_id,
+            'generation' => $this->generationOf($checkout),
             'status' => ProjectStorageStatus::Missing,
             'freeBytes' => None::create(),
             'totalBytes' => None::create(),
@@ -132,6 +133,16 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $project = Project::query()->findOrFail($checkout->project_id);
 
         $this->assertSame(ProjectStorageStatus::Missing, $project->getStorage($checkout->storage_id)->status);
+    }
+
+    /**
+     * The generation of the place the checkout works in.
+     */
+    private function generationOf(ProjectCheckout $checkout): string
+    {
+        $project = $this->domain(ProjectsApi::class)->findOrFail($checkout->project_id);
+
+        return $project->getStorage($checkout->storage_id)->generation;
     }
 
     /**

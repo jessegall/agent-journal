@@ -43,6 +43,19 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.primary.href', route('setup.connect.github')));
+            ->where('frame.actions.primary.href', route('setup.connect.github'))
+            ->where('landing.startTitle', __('integrations.empty_notice.title'))
+            ->where('landing.ways.0.title', __('integrations.label'))
+            ->where('landing.ways.0.action.href', route('setup.connect.github')));
+    }
+
+    public function test_the_landing_page_offers_each_service_to_add(): void
+    {
+        $this->actor();
+
+        $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.label', __('integrations.actions.label'))
+            ->where('landing.sections.0.title', __('integrations.landing.add_another'))
+            ->where('landing.sections.0.lines.0.action.href', route('setup.connect.github')));
     }
 }

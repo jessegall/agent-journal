@@ -19,11 +19,11 @@ trait InboxMessagesBeforeApi
     /**
      * The records of messagesBefore(), in its order.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return Collection<int, Message>
      */
-    public function getMessagesBefore(Option $position, int $limit): Collection
+    public function getMessagesBefore(ChronologicalPosition $position, int $limit): Collection
     {
         return $this->messagesBefore($position, $limit)->get();
     }
@@ -31,11 +31,11 @@ trait InboxMessagesBeforeApi
     /**
      * The first record of messagesBefore(); none when it holds none.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return Option<Message>
      */
-    public function firstMessagesBefore(Option $position, int $limit): Option
+    public function firstMessagesBefore(ChronologicalPosition $position, int $limit): Option
     {
         return $this->messagesBefore($position, $limit)->option();
     }
@@ -43,11 +43,11 @@ trait InboxMessagesBeforeApi
     /**
      * The ids of the records of messagesBefore(), in its order.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return list<string>
      */
-    public function messagesBeforeIds(Option $position, int $limit): array
+    public function messagesBeforeIds(ChronologicalPosition $position, int $limit): array
     {
         return $this->messagesBefore($position, $limit)->pluck('id')->values()->all();
     }
@@ -55,11 +55,11 @@ trait InboxMessagesBeforeApi
     /**
      * Whether messagesBefore() holds any record.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return bool
      */
-    public function hasMessagesBefore(Option $position, int $limit): bool
+    public function hasMessagesBefore(ChronologicalPosition $position, int $limit): bool
     {
         return $this->messagesBefore($position, $limit)->exists();
     }
@@ -67,11 +67,11 @@ trait InboxMessagesBeforeApi
     /**
      * How many records messagesBefore() holds.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return int
      */
-    public function countMessagesBefore(Option $position, int $limit): int
+    public function countMessagesBefore(ChronologicalPosition $position, int $limit): int
     {
         return $this->messagesBefore($position, $limit)->count();
     }

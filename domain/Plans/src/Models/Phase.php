@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Models;
 
 use App\Engine\Domains\ChildModel;
-use App\Http\Data\ReaderLineData;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Events\PhaseCreated;
 use Domain\Plans\Events\PhaseDeleted;
@@ -22,7 +21,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * A step of a plan, holding tasks in order.
@@ -126,31 +124,6 @@ final class Phase extends ChildModel
         ]);
     }
 
-    /**
-     * The phase's heading in its plan's reader, such as Phase 1 · Build.
-     */
-    public function heading(): string
-    {
-        return __('plans.phase.heading', ['position' => $this->position, 'title' => $this->title]);
-    }
-
-    /**
-     * The phase's goal, then each of its tasks in order with its standing.
-     *
-     * @return list<ReaderLineData>
-     */
-    public function readerLines(): array
-    {
-        $goal = ReaderLineData::from(['text' => $this->goal, 'note' => Optional::create()]);
-        $locations = $this->phaseTasks->sortBy('position')->all();
-        $tasks = array_map(self::taskLineOf(...), $locations);
-
-        return [
-            $goal,
-            ...array_values($tasks),
-        ];
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -205,22 +178,6 @@ final class Phase extends ChildModel
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * One task of the phase as a line: its number and title, with its standing.
-     */
-    private static function taskLineOf(PhaseTask $location): ReaderLineData
-    {
-        $task = $location->task;
-        $note = $task->status->label();
-
-        return ReaderLineData::from([
-            'text' => __('plans.phase.task_line_of.text', ['number' => $task->number, 'title' => $task->title]),
-            'note' => $note,
-        ]);
-    }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Orders the phases by position.

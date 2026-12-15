@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TextPiece from "@components/display/TextPiece.vue";
 import type { InstructionPreviewPieceData } from "@/generated/types/core";
 
 /**
@@ -13,12 +14,11 @@ defineProps<{
 </script>
 
 <template>
-    <li class="rounded-field border border-line" data-instruction-piece>
-        <p class="flex items-center gap-3 border-b border-line px-3 py-2 text-small">
-            <span class="flex-1 text-text" :class="{ 'font-mono': piece.isProjectFile }" v-text="piece.label" />
-            <span class="text-text-3">{{ piece.source }}</span>
-            <span class="text-text-3">{{ piece.size }}</span>
-        </p>
-        <pre class="max-h-64 overflow-auto px-3 py-2 text-small whitespace-pre-wrap text-text-2" v-text="piece.text" />
-    </li>
+    <TextPiece
+        :label="piece.label"
+        :notes="[piece.source, piece.size]"
+        :text="piece.text"
+        :is-mono="piece.isProjectFile"
+        data-instruction-piece
+    />
 </template>

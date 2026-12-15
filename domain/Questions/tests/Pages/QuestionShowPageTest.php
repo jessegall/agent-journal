@@ -6,7 +6,10 @@ namespace Domain\Questions\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
@@ -22,9 +25,24 @@ final class QuestionShowPageTest extends EngineTestCase
         $this->get("/questions/{$question->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $question->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('frame.slotComponent.path', 'components/reader/QuestionReader')
             ->where('reader.subtitle', 'Which database?')
-            ->where('reader.body', 'Postgres or SQLite.'));
+            ->where('card.context', 'Postgres or SQLite.')
+            ->where('card.answerUrl', ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id)));
+    }
+
+    public function test_a_question_answered_on_its_page_is_answered_everywhere(): void
+    {
+        $question = $this->question();
+        $address = ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id);
+
+        $this->post($address, ['answer' => 'Postgres.']);
+
+        $this->assertSame('Postgres.', $this->domain(QuestionsApi::class)->findOrFail($question->id)->answer->get());
+
+        $this->get("/questions/{$question->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('card.answer', 'Postgres.')
+            ->where('reader.state.label', QuestionStatus::Answered->label()));
     }
 
     public function test_an_unknown_question_is_not_found(): void

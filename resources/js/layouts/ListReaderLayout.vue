@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import BackToList from "@components/layout/BackToList.vue";
+import ListLink from "@components/layout/ListLink.vue";
 
 /**
  * The frame of the domain pages: a top slot, then a list beside a reader that scrolls alone. In a small container they
  * stack, or only the one the page names shows, with a Back to the list. Without a reader, or with the list hidden, the
- * other takes the whole width.
+ * other takes the whole width; the reader always fills the width it has.
  */
 
 // ----------[ Setup ]----------
@@ -14,14 +14,12 @@ withDefaults(
         listWidth?: number;
         narrowShows?: "both" | "list" | "reader";
         back?: { href: string; label: string };
-        readerWidth?: "standard" | "settings" | "unrestricted";
         listHidden?: boolean;
     }>(),
     {
         listWidth: 460,
         narrowShows: "both",
         back: undefined,
-        readerWidth: "unrestricted",
         listHidden: false,
     },
 );
@@ -53,15 +51,9 @@ withDefaults(
                     :class="{ '@max-2xl:hidden': narrowShows === 'list' }"
                 >
                     <template v-if="back && narrowShows === 'reader' && !listHidden">
-                        <BackToList :back="back" />
+                        <ListLink :back="back" />
                     </template>
-                    <div
-                        class="mx-auto min-h-0 w-full flex-1"
-                        :class="{
-                            'max-w-190': readerWidth === 'standard',
-                            'max-w-180': readerWidth === 'settings',
-                        }"
-                    >
+                    <div class="min-h-0 w-full flex-1">
                         <slot name="reader" />
                     </div>
                 </section>

@@ -61,6 +61,16 @@ final class PhaseTask extends ChildModel
         return $location;
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the task in this place has ended.
+     */
+    public function hasEndedTask(): bool
+    {
+        return $this->task->hasEnded();
+    }
+
     // ----------[ Getters ]----------
 
     /**

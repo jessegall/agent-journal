@@ -3,17 +3,16 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import OneTimeCommand from "./OneTimeCommand.vue";
 
-it("hides the command until Show", async () => {
-    const box = mount(OneTimeCommand, {
-        props: { command: "curl x | sh", showLabel: "Show", copyLabel: "Copy", copiedLabel: "Copied" },
-    });
+const props = { command: "curl x | sh", copyLabel: "Copy", copiedLabel: "Copied" };
 
-    expect(box.get("[data-command-text]").text()).not.toContain("curl");
-    await box.get("[data-command-show]").trigger("click");
-    expect(box.get("[data-command-text]").text()).toBe("curl x | sh");
+it("shows the whole command, wrapped, never masked or cut", () => {
+    const long = `curl -fsSL https://journal.test/link/${"a".repeat(120)} | sh`;
+    const box = mount(OneTimeCommand, { props: { ...props, command: long } });
+
+    expect(box.get("[data-command-text]").text()).toBe(long);
+    expect(box.get("[data-command-text]").classes()).toContain("whitespace-pre-wrap");
+    expect(box.find("[data-command-show]").exists()).toBe(false);
 });
-
-const props = { command: "curl x | sh", showLabel: "Show", copyLabel: "Copy", copiedLabel: "Copied" };
 
 function stubClipboard(writeText: () => Promise<void>): void {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });

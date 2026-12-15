@@ -43,8 +43,6 @@ const view = useStoredChoice("gallery-view", VIEWS);
 
 // ----------[ Computed ]----------
 
-const close = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
-const readerProps = computed(() => ({ ...props.pageProps, close: close.value }));
 const pager = computed(() => props.results.pager);
 </script>
 
@@ -55,7 +53,7 @@ const pager = computed(() => props.results.pager);
         :filters="filters"
         :selected-key="selectedKey"
         :list-width="LIST_WIDTH"
-        :page-props="readerProps"
+        :page-props="pageProps"
         v-bind="$attrs"
         data-gallery-page
     >
@@ -71,7 +69,12 @@ const pager = computed(() => props.results.pager);
                     </template>
                 </template>
                 <template #list>
-                    <ListPageItems :frame="frame" :results="results" :selected-key="selectedKey" />
+                    <ListPageItems
+                        :frame="frame"
+                        :results="results"
+                        :selected-key="selectedKey"
+                        :list-href="filters.listHref"
+                    />
                 </template>
             </SwitchCase>
         </template>

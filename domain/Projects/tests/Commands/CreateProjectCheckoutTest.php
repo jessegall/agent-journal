@@ -56,6 +56,21 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         $this->assertSame(ProjectCheckoutStatus::Ended, $folder->fresh()->status);
     }
 
+    public function test_an_agent_given_a_second_project_leaves_the_first(): void
+    {
+        $this->actor();
+
+        $first = $this->readyProject('/projects/atlas');
+        $second = $this->readyProject('/projects/hermes');
+
+        $before = $this->createCheckoutFor($first, FolderMode::ProjectFolder);
+        $after = $this->createCheckoutFor($second, FolderMode::ProjectFolder);
+
+        $this->assertSame(ProjectCheckoutStatus::Ended, $before->fresh()->status);
+        $this->assertSame(ProjectCheckoutStatus::Preparing, $after->status);
+        $this->assertFalse($first->fresh()->hasActiveCheckoutsOf($after->actor_id));
+    }
+
     public function test_two_agents_share_the_project_folder_while_neither_writes_in_it(): void
     {
         $this->actor();

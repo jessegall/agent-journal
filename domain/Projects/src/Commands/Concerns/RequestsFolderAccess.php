@@ -6,6 +6,7 @@ namespace Domain\Projects\Commands\Concerns;
 
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectStorage;
 use Generator;
 
 /**
@@ -25,6 +26,19 @@ trait RequestsFolderAccess
     {
         $storage = $project->connectFolder($folder);
 
+        yield from $this->requestAccessTo($project, $storage, $folder);
+    }
+
+    /**
+     * Inspects a folder in the shared projects folder at once and asks the server for any other.
+     *
+     * @param  Project  $project
+     * @param  ProjectStorage  $storage
+     * @param  string  $folder
+     * @return Generator<int, InspectFolder, mixed, void>
+     */
+    private function requestAccessTo(Project $project, ProjectStorage $storage, string $folder): Generator
+    {
         if ($this->sharedFolder->contains($folder)) {
             yield new InspectFolder($project->id, $storage->id);
 

@@ -25,8 +25,9 @@ final class RecordStorageInspectionTest extends EngineTestCase
         $this->actor();
 
         $project = $this->projectIn('/projects/atlas');
-        $known = $this->inspectionOf($project->getFolderStorage()->id, new Some(10), new Some(20));
-        $gone = $this->inspectionOf((string) Str::ulid(), None::create(), None::create());
+        $folder = $project->getFolderStorage();
+        $known = $this->inspectionOf($folder->id, $folder->generation, new Some(10), new Some(20));
+        $gone = $this->inspectionOf((string) Str::ulid(), (string) Str::ulid(), None::create(), None::create());
         $data = RecordStorageInspectionData::from(['inspections' => [$known, $gone]]);
 
         $this->dispatch(new RecordStorageInspectionCommand($project->id, $data));
@@ -40,10 +41,11 @@ final class RecordStorageInspectionTest extends EngineTestCase
         ]);
     }
 
-    private function inspectionOf(string $storageId, Some|None $free, Some|None $total): StorageInspectionData
+    private function inspectionOf(string $storageId, string $generation, Some|None $free, Some|None $total): StorageInspectionData
     {
         return StorageInspectionData::from([
             'storageId' => $storageId,
+            'generation' => $generation,
             'status' => ProjectStorageStatus::Ready,
             'freeBytes' => $free,
             'totalBytes' => $total,

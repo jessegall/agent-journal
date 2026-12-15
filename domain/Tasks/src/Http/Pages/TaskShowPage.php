@@ -4,19 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages;
 
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Data\TimelineData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
+use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
 use Domain\Tasks\Http\Requests\TaskRequest;
+use Domain\Tasks\Http\Resolvers\TaskTimelineResolver;
 use Inertia\LiveProp;
+use Override;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One task beside the list, with its brief, its outcome and its log. Opening it changes nothing.
+ * One task beside the list, with its outcome, its brief and its log by day. Opening it changes nothing.
  */
 #[TypeScript]
 #[Route('/tasks/{task}', 'tasks.show')]
@@ -29,4 +36,21 @@ final class TaskShowPage extends TasksPageLayout
 
     #[RecordReader(TaskRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * The task's log grouped by day, read again after each event of a task.
+     */
+    #[DataResolver(TaskTimelineResolver::class, invalidatedBy: [TaskEvent::class])]
+    public LiveProp|TimelineData $timeline;
+
+    /**
+     * The task's own reader, with its log as a timeline in the main column.
+     *
+     * @return Option<PageComponentData>
+     */
+    #[Override]
+    protected function slotComponent(): Option
+    {
+        return self::relativeComponent('components/reader/TaskReader');
+    }
 }

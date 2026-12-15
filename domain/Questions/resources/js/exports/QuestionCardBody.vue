@@ -22,7 +22,7 @@ const emit = defineEmits<{
 }>();
 
 const ANSWER_PLACEHOLDER = translate("questions.frontend.exports.card_body.write_your_answer");
-const ANSWER_LABEL = "Answer";
+const ANSWER_LABEL = translate("questions.frontend.exports.card_body.answer");
 
 // ----------[ State ]----------
 

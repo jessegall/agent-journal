@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\Data;
 
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Skills\Http\SkillRequirement;
 use Domain\Skills\Models\Skill;
@@ -25,6 +26,7 @@ final class SkillReaderData extends RecordReaderData
         $holders = AgentPublication::query()->inUse()->holdingFile($destination)->count();
 
         return self::titled($skill->name)
+            ->withIcon(Icon::Book)
             ->withMeta(__('skills.from_skill.with_meta', ['number' => $skill->number, 'folder' => $skill->folder_name]))
             ->withSubtitle($skill->description)
             ->withState($toggle->stateLabel(), $toggle->tone())

@@ -10,11 +10,18 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\ReaderLineData;
+use App\Http\Data\ReaderSectionData;
+use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Pages\Setups\Data\SetupOptionData;
+use App\Http\Support\SetupOptionReader;
 use Domain\Projects\Data\AddProjectDialogData;
 use Domain\Projects\Http\Resolvers\AddProjectDialogDataResolver;
 use Domain\Projects\Models\Project;
 use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
@@ -29,6 +36,9 @@ abstract class ProjectsPageLayout extends ListPageLayout
      */
     #[DataResolver(AddProjectDialogDataResolver::class)]
     public ClosureLazy|AddProjectDialogData $addProject;
+
+    #[Hidden, FromContainer(SetupOptionReader::class)]
+    public SetupOptionReader $setupOptions;
 
     /**
      * The heading of the projects page.
@@ -76,6 +86,36 @@ abstract class ProjectsPageLayout extends ListPageLayout
     }
 
     /**
+     * Each way a domain offers to connect a project, on the start and landing pages.
+     */
+    #[Override]
+    final protected function ways(): array
+    {
+        $options = array_filter($this->setupOptions->options(), self::hasAddress(...));
+
+        return array_values(array_map(self::wayOf(...), $options));
+    }
+
+    /**
+     * The other pages of the projects: the files no project uses and the backups of deleted projects.
+     */
+    #[Override]
+    final protected function landingSections(): array
+    {
+        $openUnused = PageActionData::visit(__('projects.landing.open'), route('projects.unused-files'));
+        $openDeleted = PageActionData::visit(__('projects.landing.open'), route('projects.deleted'));
+
+        $lines = [
+            ReaderLineData::ofAction(__('projects.pages.unused_files.title'), $openUnused),
+            ReaderLineData::ofAction(__('projects.pages.deleted_projects.title'), $openDeleted),
+        ];
+
+        return [
+            ReaderSectionData::from(['title' => __('projects.landing.more'), 'lines' => $lines]),
+        ];
+    }
+
+    /**
      * The dialog that asks where the new project is.
      */
     #[Override]
@@ -93,5 +133,23 @@ abstract class ProjectsPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('projects.index');
+    }
+
+    /**
+     * Whether the way to connect a project goes to an address of its own.
+     */
+    private static function hasAddress(SetupOptionData $option): bool
+    {
+        return $option->href !== null;
+    }
+
+    /**
+     * A way to connect a project as a card that goes to where it starts.
+     */
+    private static function wayOf(SetupOptionData $option): WayData
+    {
+        $action = PageActionData::visit($option->title, (string) $option->href);
+
+        return WayData::of($option->icon, $action, $option->line);
     }
 }

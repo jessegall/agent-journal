@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Comments\Models\Comment;
 use PhpOption\Option;
@@ -21,6 +22,7 @@ final class CommentReaderData extends RecordReaderData
         $replied = self::repliedNumber($comment)->map(self::commentLabel(...));
 
         return self::titled($comment->text)
+            ->withIcon(Icon::Speech)
             ->withMeta(__('comments.from_comment.with_meta', ['number' => $comment->number]))
             ->withField(__('comments.reader_record'), $comment->record)
             ->withFieldWhenSet(__('comments.reader_replies_to'), $replied);

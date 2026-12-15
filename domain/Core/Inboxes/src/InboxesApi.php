@@ -180,7 +180,11 @@ final readonly class InboxesApi implements DomainApi
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
-        return $inbox->getMessagesReadBy($reader, $since, $limit)->reverse()->values();
+        foreach ($since as $time) {
+            return $inbox->getMessagesReadBySince($reader, $time, $limit)->reverse()->values();
+        }
+
+        return $inbox->getMessagesReadBy($reader, $limit)->reverse()->values();
     }
 
     /**

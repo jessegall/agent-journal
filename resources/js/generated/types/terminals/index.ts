@@ -1,4 +1,7 @@
 import { ListPageItemData, MenuKeyData, PageNoticeData } from '../core';
+export type AllowTerminalChatContinuationData = {
+readonly continueCode: string,
+};
 export type ContinuationProofData = {
 readonly secretDigest: string,
 readonly version: number,

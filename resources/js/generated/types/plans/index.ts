@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreatePhaseData = {
 readonly title: string,
 readonly goal: string,
@@ -20,6 +20,18 @@ readonly id: string,
 readonly phaseId: string,
 readonly taskId: string,
 readonly position: number,
+};
+export type PhaseViewData = {
+readonly label: string,
+readonly title: string,
+readonly goal: string,
+readonly progress: string,
+readonly done: number,
+readonly total: number,
+readonly isCurrent: boolean,
+readonly isFinished: boolean,
+readonly tasks: ReaderLineData[],
+readonly addTask: PageActionData,
 };
 export type PlanActionsData = {
 readonly actions: PageActionData[],
@@ -52,11 +64,19 @@ readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
+export type PlanPhasesData = {
+readonly title: string,
+readonly showTasksLabel: string,
+readonly phases: PhaseViewData[],
+readonly forms: CreationFormData[],
+};
 export type PlanReaderData = {
 readonly title: string,
+readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
+readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
@@ -64,6 +84,9 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
 };
 export type PlanResource = {
 readonly id: string,
@@ -75,8 +98,10 @@ readonly status: PlanStatus,
 };
 export type PlanShowPage = {
 reader?: RecordReaderData,
+phases?: PlanPhasesData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -89,6 +114,7 @@ export type PlanStatusAction = 'start' | 'finish' | 'cancel';
 export type PlansIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -99,6 +125,7 @@ selectedKey: string | null,
 export type PlansPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,

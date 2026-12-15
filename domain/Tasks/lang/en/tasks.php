@@ -24,7 +24,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A task is a piece of work for you or an agent.',
+    'empty_notice.text' => 'A task is a piece of work for you or an agent. Each keeps its brief, its log and its result.',
     'empty_notice.title' => 'No tasks yet',
 
     // ----------[ Filters ]----------
@@ -36,6 +36,23 @@ return [
     // ----------[ From Task ]----------
 
     'from_task.with_meta' => 'Task :number',
+
+    // ----------[ Landing ]----------
+
+    'landing.ask.label' => 'Ask an agent',
+    'landing.ask.line' => 'Say what you want; an agent writes the task for you to check.',
+    'landing.finished' => 'Finished last',
+    'landing.line.blocked' => ':count blocked',
+    'landing.line.open' => ':count open',
+    'landing.line.testing' => ':count to try',
+    'landing.line.working' => ':count working',
+    'landing.next' => 'Next',
+    'landing.open' => 'Open',
+    'landing.task_line' => 'Task :number · :detail',
+    'landing.waiting' => 'Waiting for you',
+    'landing.working' => 'Working now',
+    'landing.write.label' => 'Write a task',
+    'landing.write.line' => 'Give it a title and say when it is done.',
 
     // ----------[ List Item ]----------
 
@@ -63,6 +80,19 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Tasks',
+
+    // ----------[ Reader ]----------
+
+    'reader.added' => 'Added',
+    'reader.brief' => 'Brief',
+    'reader.changed' => 'Last change',
+    'reader.empty_log' => 'Nothing logged yet.',
+    'reader.important' => 'Important',
+    'reader.important_only' => 'Important only',
+    'reader.last_log' => 'Last log :time',
+    'reader.today' => 'Today',
+    'reader.yesterday' => 'Yesterday',
+    'reader.time_format' => 'D MMMM, HH:mm',
 
     // ----------[ Reader Cancel Reason ]----------
 
@@ -120,4 +150,8 @@ return [
     'scripting.task_created_payload.number' => 'The number of the task.',
     'scripting.task_created_payload.status' => 'The status of the task, such as Journal.Tasks.Enums.Status.Open.',
     'scripting.task_created_payload.title' => 'The title of the task.',
+
+    // ----------[ Timeline ]----------
+
+    'timeline.day_format' => 'D MMMM',
 ];

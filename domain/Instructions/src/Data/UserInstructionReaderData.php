@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Data;
 
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Instructions\Models\UserInstruction;
 
@@ -17,6 +18,9 @@ final class UserInstructionReaderData extends RecordReaderData
      */
     public static function fromUserInstruction(UserInstruction $instruction): RecordReaderData
     {
-        return self::titled($instruction->name)->withSubtitle($instruction->stateLabel())->withMarkdownBody($instruction->body);
+        return self::titled($instruction->name)
+            ->withIcon(Icon::Book)
+            ->withSubtitle($instruction->stateLabel())
+            ->withMarkdownBody($instruction->body);
     }
 }

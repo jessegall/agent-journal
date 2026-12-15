@@ -77,6 +77,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Integrations\Enums\IntegrationAccountStatus $status)
  *
  * @mixin \Eloquent
  */
@@ -372,6 +373,18 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     protected function ofProvider(Builder $query, IntegrationProvider $provider): void
     {
         $query->where('provider', $provider->value);
+    }
+
+    /**
+     * Limits the query to the accounts in the status.
+     *
+     * @param  Builder<self>  $query
+     * @param  IntegrationAccountStatus  $status
+     */
+    #[Scope]
+    protected function withStatus(Builder $query, IntegrationAccountStatus $status): void
+    {
+        $query->where('status', $status->value);
     }
 
     /**

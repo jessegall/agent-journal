@@ -2,6 +2,7 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
+import { navigated } from "@shared/testing/recordNavigation";
 import { filePreview } from "@components/reader/filePreview.fixture";
 
 const visits: string[] = [];
@@ -22,12 +23,15 @@ const READER = {
     title: "notes.txt",
     fields: [{ label: "Size", value: "Text · 2 KB" }],
     sections: [],
+    factSections: [],
+    notices: [],
+    facts: [],
     contextMenu: null,
     menu: null,
     textBlocks: [],
 };
 
-const CLOSE = { href: "/files", label: "Files" };
+const CLOSE = { href: "/files" };
 
 afterEach(() => {
     visits.length = 0;
@@ -37,16 +41,19 @@ afterEach(() => {
 describe("FileReader", () => {
     it("draws the file's name, its facts and its preview, with a close back to the grid", () => {
         const preview = filePreview({ type: "text", text: "First line" });
-        const view = mount(hosted(FileReader), { props: { reader: READER, preview, close: CLOSE } });
+        const view = mount(hosted(navigated(FileReader, { close: CLOSE })), { props: { reader: READER, preview } });
 
         expect(view.get("[data-reader] h2").text()).toBe("notes.txt");
         expect(view.text()).toContain("Text · 2 KB");
         expect(view.get("[data-file-preview-text]").text()).toBe("First line");
-        expect(view.get("[data-file-reader-close]").attributes("href")).toBe("/files");
+        expect(view.get("[data-record-close] a").attributes("href")).toBe("/files");
     });
 
     it("closes with Escape", () => {
-        const view = mount(hosted(FileReader), { attachTo: document.body, props: { reader: READER, close: CLOSE } });
+        const view = mount(hosted(navigated(FileReader, { close: CLOSE })), {
+            attachTo: document.body,
+            props: { reader: READER },
+        });
 
         window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
 

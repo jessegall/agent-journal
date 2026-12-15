@@ -17,6 +17,8 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(InboxShowPage::class)]
 final class InboxShowPageTest extends EngineTestCase
 {
+    private const string GREETING = 'Hello team';
+
     public function test_the_inbox_shows_beside_the_list_with_its_messages(): void
     {
         $actor = $this->actor();
@@ -77,9 +79,9 @@ final class InboxShowPageTest extends EngineTestCase
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$actor]);
         $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
 
-        $this->from(route('inboxes.show', $inbox->id))->post($address, ['body' => 'Hello team'])->assertRedirect();
+        $this->from(route('inboxes.show', $inbox->id))->post($address, ['body' => self::GREETING])->assertRedirect();
 
-        $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'body' => 'Hello team']);
+        $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'body' => self::GREETING]);
     }
 
     public function test_an_empty_message_is_refused_at_its_field(): void

@@ -21,19 +21,11 @@ return [
     'frontend.transfer.transfer_dialog.copied' => 'Copied',
     'frontend.transfer.transfer_dialog.copy' => 'Copy',
     'frontend.transfer.transfer_dialog.reading' => 'Reading the files…',
-    'frontend.transfer.transfer_dialog.show' => 'Show',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
 
     // ----------[ Checkout Changes Dialog ]----------
 
     'checkout_changes_dialog.review' => 'Review',
-
-    // ----------[ Instructions Preview ]----------
-
-    'instructions_preview.edit' => 'Edit',
-    'instructions_preview.save' => 'Save',
-    'instructions_preview.saved' => 'Saved.',
-    'instructions_preview.title' => 'Edit :path',
 
     // ----------[ Instructions ]----------
 
@@ -89,7 +81,6 @@ return [
     'refused.transfer_remote_unreachable' => 'The journal could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
     'refused.transfer_path_unknown' => ':path is not among the files to send. Look again and choose from the list.',
     'refused.transfer_server_changed' => 'The files on the journal changed since you looked. Look again before you send.',
-    'refused.no_checkout' => 'This agent does not work in this project.',
     'refused.folder_changed' => 'This agent\'s folder is missing or has changed, so it cannot start. Reconnect or restore it on the project page.',
     'refused.folder_locked_by' => ':name is working in this folder. Use a separate copy, or wait until it is done.',
     'refused.no_git' => 'This folder is not a Git repository, so it cannot be copied separately. Run git init and make a first commit, or use the project folder.',
@@ -165,7 +156,6 @@ return [
     'pages.setups.local.copy_label' => 'Copy',
     'pages.setups.local.expires_label' => 'Expires at',
     'pages.setups.local.line' => 'Agents work directly in your folder. Nothing is copied.',
-    'pages.setups.local.show_label' => 'Show',
     'pages.setups.local.step_lines.agents_run_in' => 'Agents run in your project\'s folder.',
     'pages.setups.local.step_lines.they_use_your' => 'They use your Claude Code or Codex login.',
     'pages.setups.local.step_lines.your_machine_must' => 'Your machine must be on while they work.',
@@ -298,9 +288,12 @@ return [
     'reader.backup_running' => 'Backing up',
     'reader.backup_writing' => 'Creating backup…',
     'reader.backup_testing' => 'Verifying backup…',
+    'reader.backups' => 'Backups',
     'reader.files' => 'Files',
     'reader.in_use' => 'In use',
     'reader.space' => ':free of :total free',
+    'reader.notice.reconnect' => 'Reconnect it, or choose another folder.',
+    'reader.notice.storage' => ':storage: :status',
     'reader.reported_machine' => 'Computer',
     'reader.reported_folder' => 'Folder',
     'reader.reported_journal' => 'Journal',
@@ -363,6 +356,11 @@ return [
     'add_project_dialog.cancel_label' => 'Cancel',
     'add_project_dialog.line' => 'Where is your project?',
     'add_project_dialog.title' => 'Add project',
+
+    // ----------[ Landing ]----------
+
+    'landing.more' => 'More',
+    'landing.open' => 'Open',
 
     // ----------[ Empty Notice ]----------
 

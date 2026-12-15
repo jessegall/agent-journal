@@ -19,11 +19,11 @@ trait InboxMessagesAfterApi
     /**
      * The records of messagesAfter(), in its order.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return Collection<int, Message>
      */
-    public function getMessagesAfter(Option $position, int $limit): Collection
+    public function getMessagesAfter(ChronologicalPosition $position, int $limit): Collection
     {
         return $this->messagesAfter($position, $limit)->get();
     }
@@ -31,11 +31,11 @@ trait InboxMessagesAfterApi
     /**
      * The first record of messagesAfter(); none when it holds none.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return Option<Message>
      */
-    public function firstMessagesAfter(Option $position, int $limit): Option
+    public function firstMessagesAfter(ChronologicalPosition $position, int $limit): Option
     {
         return $this->messagesAfter($position, $limit)->option();
     }
@@ -43,11 +43,11 @@ trait InboxMessagesAfterApi
     /**
      * The ids of the records of messagesAfter(), in its order.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return list<string>
      */
-    public function messagesAfterIds(Option $position, int $limit): array
+    public function messagesAfterIds(ChronologicalPosition $position, int $limit): array
     {
         return $this->messagesAfter($position, $limit)->pluck('id')->values()->all();
     }
@@ -55,11 +55,11 @@ trait InboxMessagesAfterApi
     /**
      * Whether messagesAfter() holds any record.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return bool
      */
-    public function hasMessagesAfter(Option $position, int $limit): bool
+    public function hasMessagesAfter(ChronologicalPosition $position, int $limit): bool
     {
         return $this->messagesAfter($position, $limit)->exists();
     }
@@ -67,11 +67,11 @@ trait InboxMessagesAfterApi
     /**
      * How many records messagesAfter() holds.
      *
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition  $position
      * @param  int  $limit
      * @return int
      */
-    public function countMessagesAfter(Option $position, int $limit): int
+    public function countMessagesAfter(ChronologicalPosition $position, int $limit): int
     {
         return $this->messagesAfter($position, $limit)->count();
     }

@@ -6,9 +6,9 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
-use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dtos\CreateStorageOperation;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Events\StorageOperationUpdated;
@@ -81,7 +81,7 @@ final class StorageOperation extends ChildModel
     /**
      * Made only by its project, for one storage, with the room on its disk it keeps while it runs.
      */
-    public static function create(Project $project, ProjectStorage $storage, CreateStorageOperationData $data): self
+    public static function create(Project $project, ProjectStorage $storage, CreateStorageOperation $data): self
     {
         $operation = new self();
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Scripts\Models\Script;
 
@@ -17,7 +18,7 @@ final class ScriptReaderData extends RecordReaderData
      */
     public static function fromScript(Script $script): RecordReaderData
     {
-        $reader = self::titled($script->name)->withMeta(__('scripts.reader_meta'));
+        $reader = self::titled($script->name)->withIcon(Icon::Command)->withMeta(__('scripts.reader_meta'));
 
         if ($script->missing === []) {
             return $reader;

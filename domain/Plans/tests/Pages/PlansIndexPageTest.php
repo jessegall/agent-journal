@@ -36,6 +36,30 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
+    public function test_the_page_offers_a_new_plan_and_sends_its_form(): void
+    {
+        $this->actor();
+
+        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.dialog', 'plans.create')
+            ->where('frame.forms.0.dialog', 'plans.create')
+            ->where('landing.startTitle', __('plans.empty_notice.title'))
+            ->where('landing.ways.0.action.dialog', 'plans.create')
+            ->where('landing.ways.1.title', __('plans.landing.ask.label'))
+            ->where('landing.ways.1.action.isDrafted', true));
+    }
+
+    public function test_the_landing_page_lists_the_drafts(): void
+    {
+        $plan = $this->plan();
+
+        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.sections.0.title', __('plans.landing.drafts'))
+            ->where('landing.sections.0.count', 1)
+            ->where('landing.sections.0.lines.0.text', 'Ship it')
+            ->where('landing.sections.0.lines.0.action.href', route('plans.show', $plan->id)));
+    }
+
     public function test_a_plan_item_shows_how_many_of_its_tasks_are_done(): void
     {
         $plan = $this->plan();

@@ -55,8 +55,10 @@ use PhpOption\Option;
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
  *
- * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
- * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\PhpOption\Option<\App\Engine\Domains\ChronologicalPosition> $position, int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -70,7 +72,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> unreadByOthersThan(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenFrom(\Carbon\CarbonInterface $from)
- * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\PhpOption\Option<\Carbon\CarbonInterface> $since)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\Carbon\CarbonInterface $since)
  *
  * @mixin \Eloquent
  */
@@ -363,17 +365,15 @@ final class Message extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the messages written after the time, or every message without one.
+     * Keeps the messages written after the time.
      *
      * @param  Builder<self>  $query
-     * @param  Option<CarbonInterface>  $since
+     * @param  CarbonInterface  $since
      */
     #[Scope]
-    protected function writtenSince(Builder $query, Option $since): void
+    protected function writtenSince(Builder $query, CarbonInterface $since): void
     {
-        foreach ($since as $time) {
-            $query->where($this->qualifyColumn('created_at'), '>', $time);
-        }
+        $query->where($this->qualifyColumn('created_at'), '>', $since);
     }
 
     /**

@@ -40,11 +40,6 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     }
 
     #[Computed]
-    public string $showLabel {
-        get => __('integrations.pages.setups.github_command.show_label');
-    }
-
-    #[Computed]
     public string $copyLabel {
         get => __('integrations.pages.setups.github_command.copy_label');
     }

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\ReaderNoticeData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Data\UsageData;
 use Domain\Projects\Dtos\ProjectConnection;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\StorageDeleteDialog;
@@ -19,6 +22,7 @@ use Illuminate\Support\Number;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Optional;
 
 /**
  * A project as the reader beside its list shows it, built from the model.
@@ -33,23 +37,85 @@ final class ProjectReaderData extends RecordReaderData
      */
     public static function fromProject(Project $project): RecordReaderData
     {
-        $line = $project->linkCommand();
-        $linkedFolder = $project->linkedFolder();
-
         $reader = self::titled($project->name)
-            ->withMeta(__('projects.from_project.with_meta', ['number' => $project->number]))
-            ->withFieldWhenSet(__('projects.reader_link_line'), $line)
-            ->withFieldWhenSet(__('projects.reader_linked_folder'), $linkedFolder);
+            ->withIcon(Icon::Project)
+            ->withMeta(__('projects.from_project.with_meta', ['number' => $project->number]));
+
+        $reader = self::withLinkOf($project, $reader);
+
+        $reader = self::withNoticesOf($project, $reader);
 
         $reader = self::withOpenLineOf($project, $reader);
 
-        $reader = self::withFoldersOf($project, $reader);
+        return self::withFoldersOf($project, $reader);
+    }
+
+    /**
+     * The reader with the line that links a folder of the user's machine while its link waits, the folder it is linked
+     * to, and the link's state.
+     */
+    private static function withLinkOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        $linked = $reader
+            ->withFieldWhenSet(__('projects.reader_link_line'), $project->linkCommand())
+            ->withFieldWhenSet(__('projects.reader_linked_folder'), $project->linkedFolder());
 
         foreach ($project->linkStatus() as $status) {
-            $reader = $reader->withState($status->label(), $status->tone());
+            return $linked->withState($status->label(), $status->tone());
         }
 
-        return $reader;
+        return $linked;
+    }
+
+    /**
+     * The reader with a notice at the top for each copy of the files that went missing, changed or was refused, with
+     * Reconnect, and for the last work on the files when it failed.
+     */
+    private static function withNoticesOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        $missing = $project->allStorages()->filter(self::isReconnectable(...))->map(self::reconnectNoticeOf(...));
+        $failed = $project->findLastOperation()->filter(self::hasFailed(...))->map(self::failureNoticeOf(...));
+
+        $notices = [
+            ...$missing->values()->all(),
+            ...$failed,
+        ];
+
+        return $reader->withNotices(array_values($notices));
+    }
+
+    /**
+     * The notice of a copy of the files that went missing, changed or was refused, with Reconnect.
+     */
+    private static function reconnectNoticeOf(ProjectStorage $storage): ReaderNoticeData
+    {
+        $names = [
+            'storage' => $storage->label(),
+            'status' => $storage->status->label(),
+        ];
+
+        $title = __('projects.reader.notice.storage', $names);
+        $reconnect = ProjectActionsData::reconnectActionOf($storage);
+
+        return ReaderNoticeData::danger($title, __('projects.reader.notice.reconnect'), $reconnect);
+    }
+
+    /**
+     * The notice of work on the files that failed, with why.
+     */
+    private static function failureNoticeOf(StorageOperation $operation): ReaderNoticeData
+    {
+        $title = $operation->type->failedLabel();
+
+        return ReaderNoticeData::danger($title, $operation->outcome, Optional::create());
+    }
+
+    /**
+     * Whether the copy of the files went missing, changed or was refused.
+     */
+    private static function isReconnectable(ProjectStorage $storage): bool
+    {
+        return $storage->status->isReconnectable();
     }
 
     /**
@@ -79,7 +145,8 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * The reader with a section of the folders and volumes that hold the project's files, when it has any.
+     * The reader with a section of the folders and volumes that hold the project's files and a section of its backups,
+     * each when it has any, and when the last backup was made beside its state.
      */
     private static function withFilesOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
@@ -98,15 +165,32 @@ final class ProjectReaderData extends RecordReaderData
             $lines[] = self::lineOf($storage, $link, $usedId);
         }
 
-        $backupLines = [
+        $backupLines = array_values([
             ...$project->findLastOperation()->filter(self::hasFailed(...))->map(self::failedWorkLineOf(...)),
             ...$project->findRunningBackup()->map(self::runningBackupLineOf(...)),
             ...$project->findLastBackup()->map(self::lastBackupLineOf(...)),
-        ];
+        ]);
 
-        $allLines = array_values([...$lines, ...$backupLines]);
+        $withFiles = $reader->withCountedSection(__('projects.reader.files'), $lines);
+        $withLastBackup = self::withLastBackupOf($project, $withFiles);
 
-        return $reader->withSection(__('projects.reader.files'), $allLines);
+        if ($backupLines === []) {
+            return $withLastBackup;
+        }
+
+        return $withLastBackup->withSection(__('projects.reader.backups'), $backupLines);
+    }
+
+    /**
+     * The reader with when the last backup was made beside its state, once there is one.
+     */
+    private static function withLastBackupOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        foreach ($project->findLastBackup() as $backup) {
+            return $reader->withFact(__('projects.reader.last_backup', ['time' => $backup->created_at?->ago()]));
+        }
+
+        return $reader;
     }
 
     /**
@@ -134,7 +218,7 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function failedWorkLineOf(StorageOperation $operation): ReaderLineData
     {
-        return ReaderLineData::from(['text' => $operation->type->failedLabel(), 'note' => $operation->outcome]);
+        return ReaderLineData::from(['text' => $operation->type->failedLabel(), 'line' => $operation->outcome]);
     }
 
     /**
@@ -144,7 +228,7 @@ final class ProjectReaderData extends RecordReaderData
     {
         return ReaderLineData::from([
             'text' => __('projects.reader.backup_running'),
-            'note' => self::backupProgressOf($operation),
+            'line' => self::backupProgressOf($operation),
         ]);
     }
 
@@ -165,16 +249,16 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * When the newest backup was made, whether a restore of it was tested and where it lies, with Restore.
+     * When the newest backup was made, with whether a restore of it was tested and where it lies under it, and Restore.
      */
     private static function lastBackupLineOf(ProjectBackup $backup): ReaderLineData
     {
         $testedNote = self::restoreTestOf($backup);
         $text = __('projects.reader.last_backup', ['time' => $backup->created_at?->ago()]);
-        $note = "{$testedNote} {$backup->disk->label()}";
+        $line = "{$testedNote} {$backup->disk->label()}";
         $action = ProjectActionsData::restoreActionOf($backup);
 
-        return ReaderLineData::withAction($text, $note, $action);
+        return ReaderLineData::withLineAndAction($text, $line, $action);
     }
 
     /**
@@ -191,14 +275,14 @@ final class ProjectReaderData extends RecordReaderData
         $facts = [
             self::machineNameOf($storage, $link),
             self::stateOf($storage, $usedId),
-            ...self::spaceOf($storage),
         ];
 
         $note = implode(' · ', $facts);
 
         $values = [
             'text' => $storage->label(),
-            'note' => trim("{$note} {$storage->note}"),
+            'line' => trim("{$note} {$storage->note}"),
+            'usage' => self::spaceOf($storage)->getOrCall(Optional::create(...)),
         ];
 
         if ($storage->status->isReconnectable()) {
@@ -284,25 +368,25 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * The free space of the storage's disk; none while it is not measured.
+     * How full the storage's disk is, with its free space; none while it is not measured.
      *
      * @param  ProjectStorage  $storage
-     * @return Option<string>
+     * @return Option<UsageData>
      */
     private static function spaceOf(ProjectStorage $storage): Option
     {
-        $isMeasured = $storage->free_bytes->isDefined() && $storage->total_bytes->isDefined();
+        $isMeasured = $storage->free_bytes->isDefined() && $storage->total_bytes->getOrElse(0) > 0;
 
         if (! $isMeasured) {
             return None::create();
         }
 
-        $space = __('projects.reader.space', [
-            'free' => Number::fileSize($storage->free_bytes->get()),
-            'total' => Number::fileSize($storage->total_bytes->get()),
-        ]);
+        $free = $storage->free_bytes->get();
+        $total = $storage->total_bytes->get();
 
-        return new Some($space);
+        $space = __('projects.reader.space', ['free' => Number::fileSize($free), 'total' => Number::fileSize($total)]);
+
+        return new Some(UsageData::from(['fraction' => ($total - $free) / $total, 'label' => $space]));
     }
 
     /**

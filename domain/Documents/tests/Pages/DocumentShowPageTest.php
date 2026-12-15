@@ -6,7 +6,6 @@ namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Support\SafeMarkdown;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentShowPage;
@@ -28,7 +27,6 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.title', $document->title)
             ->where('reader.subtitle', $document->abstract)
             ->where('reader.state.label', 'Open')
-            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Domain blueprint'))
             ->where('reader.contextMenu', "record/document:{$document->id}")
             ->where('reader.menu.groups.0.items.0.label', 'Edit')
             ->where('reader.menu.groups.3.key', 'comments.create')
@@ -37,7 +35,11 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.menu.forms.0.fields.2.value', '# Domain blueprint')
             ->where('reader.fields.0.value', '1')
             ->where('reader.sections.0.title', 'History')
-            ->where('reader.sections.0.lines.0.text', 'Revision 1'));
+            ->where('reader.sections.0.lines.0.text', 'Revision 1')
+            ->where('reader.outline.title', __('documents.reader_outline'))
+            ->where('reader.outline.entries.0.text', 'Domain blueprint')
+            ->where('reader.outline.entries.0.level', 1)
+            ->where('reader.bodyHtml', fn (string $html): bool => str_contains($html, 'id="heading-domain-blueprint"')));
     }
 
     public function test_an_unknown_document_is_not_found(): void

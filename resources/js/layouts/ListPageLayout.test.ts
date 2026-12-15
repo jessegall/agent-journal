@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
-import type { CreationFormData, ListPageItemData } from "@/generated/types/core";
+import type { CreationFormData, ListLandingData, ListPageItemData } from "@/generated/types/core";
 import { listPageLayout } from "./listPage.fixture";
 
 const visits: string[] = [];
@@ -52,8 +52,16 @@ const rows: ListPageItemData[] = [
 
 const notices = {
     empty: { icon: "agents", title: "No agents", text: "Agents show here." },
-    start: { icon: "agents", title: "Agents", text: "Choose one." },
 } as const;
+
+const landing: ListLandingData = {
+    icon: "agents",
+    title: "Agents",
+    startTitle: "No agents yet",
+    startLine: "An agent works for you.",
+    ways: [],
+    sections: [{ title: "Working now", lines: [{ text: "Ada" }], count: 1 }],
+};
 
 describe("ListPageLayout", () => {
     it("draws the layout a page object sends: rows with icon, mark and line, actions, views and filters", async () => {
@@ -124,6 +132,7 @@ describe("ListPageLayout", () => {
                 { name: "agent", component: { owner: null, path: "components/feedback/EmptyState" }, values: {} },
             ],
             ...notices,
+            landing,
         });
         const view = mount(hosted(ListPage), {
             attachTo: document.body,
@@ -134,7 +143,7 @@ describe("ListPageLayout", () => {
         expect(drawn.map((row) => row.attributes("href"))).toEqual(["/agents/first", "/agents/second"]);
         expect(drawn[0]?.text()).toContain("Talks with you");
         expect(drawn[1]?.get("[data-row-mark]").attributes("aria-label")).toBe("Failed");
-        expect(view.find("[data-reader-start]").exists()).toBe(true);
+        expect(view.get("[data-list-landing]").text()).toContain("Working now");
 
         await view.get("[data-page-primary-options] button").trigger("click");
         // The frame holds no form named agent, but declares a dialog of that name.
@@ -193,7 +202,15 @@ describe("ListPageLayout", () => {
         expect(view.get("[data-page-primary]").classes()).toContain("bg-brand");
         expect(view.find("[data-page-primary-options]").exists()).toBe(false);
         expect(view.find("[data-page-filters]").exists()).toBe(false);
-        expect(view.find("[data-reader-start]").exists()).toBe(false);
+        expect(view.find("[data-list-landing]").exists()).toBe(false);
+    });
+
+    it("shows the start page over the whole width while the list has no records, without a search", () => {
+        const view = mount(hosted(ListPage), { props: listPageLayout({ ...notices, isBlank: true, landing }) });
+
+        expect(view.get("[data-list-page-blank] [data-list-start]").text()).toContain("No agents yet");
+        expect(view.find("[data-list-page-empty]").exists()).toBe(false);
+        expect(view.find("input[type=search]").exists()).toBe(false);
     });
 
     it("shows the page's note also when there is nothing to list", () => {
@@ -206,8 +223,8 @@ describe("ListPageLayout", () => {
     });
 
     it("draws the named component beside an empty list, with the page's own props", async () => {
-        const slotComponent = { owner: null, path: "components/reader/ReaderStart" };
-        const pageProps = { title: "Review", text: "A record", icon: "agents" };
+        const slotComponent = { owner: null, path: "components/list/ListStart" };
+        const pageProps = { landing: { ...landing, startTitle: "Review" } };
         const view = mount(hosted(ListPage), {
             props: { ...listPageLayout({ ...notices, isBlank: true, slotComponent }), pageProps },
         });
@@ -215,12 +232,12 @@ describe("ListPageLayout", () => {
         await flushPromises();
 
         expect(view.find("[data-list-page-blank]").exists()).toBe(false);
-        expect(view.get("[data-reader-start]").text()).toContain("Review");
+        expect(view.get("[data-list-start]").text()).toContain("Review");
         expect(view.find("[data-list-page-empty]").exists()).toBe(true);
     });
 
     it("gives a record that needs the width the whole page, with the list hidden", async () => {
-        const slotComponent = { owner: null, path: "components/reader/Reader" };
+        const slotComponent = { owner: null, path: "components/reader/RecordReader" };
         const layout = listPageLayout({
             ...notices,
             title: "Agents",
@@ -228,7 +245,18 @@ describe("ListPageLayout", () => {
             slotComponent,
             isListHidden: true,
         });
-        const view = mount(hosted(ListPage), { props: { ...layout, pageProps: { title: "First agent" } } });
+        const reader = {
+            title: "First agent",
+            facts: [],
+            fields: [],
+            sections: [],
+            factSections: [],
+            notices: [],
+            textBlocks: [],
+            contextMenu: null,
+            menu: null,
+        };
+        const view = mount(hosted(ListPage), { props: { ...layout, pageProps: { reader } } });
         await vi.dynamicImportSettled();
         await flushPromises();
 

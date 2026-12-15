@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import HeaderActions from "@components/reader/HeaderActions.vue";
-import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import Reader from "@components/reader/Reader.vue";
-import { hasFactsIn } from "@components/reader/readerFacts";
+import RecordActions from "@components/reader/RecordActions.vue";
 import RecordContent from "@components/reader/RecordContent.vue";
-import type { MenuData, PageActionData, PageMenuActionData, RecordReaderData } from "@/generated/types/core";
-import { pageActionsOf } from "@shared/menuActions";
+import RecordHeader from "@components/reader/RecordHeader.vue";
+import { hasFactsIn } from "@components/reader/readerFacts";
+import type { RecordReaderData } from "@/generated/types/core";
 import { provideActionScope } from "@/composables/usePageActions";
 
 /**
- * One record beside its list, as its page sends it: a line above the title, the title with the first few actions of its
- * menu, which holds them all, a line under it, its state and fields, a body of text and titled sections of lines. An action opens its form as a
- * dialog. What the page adds below them goes in its slot, which has no padding, and beside the actions in `actions`.
+ * One record as its page sends it: the header with its actions and Close, then its content in a main column and a
+ * column of facts; an action opens its form as a dialog. A page adds to the main column in `main`, below in the default
+ * slot and beside the actions in `actions`.
  */
 
 // ----------[ Types ]----------
@@ -24,26 +23,14 @@ export type { RecordReaderData };
 const props = defineProps<{
     reader: RecordReaderData;
     fills?: boolean;
-    back?: { href: string; label: string };
 }>();
 
-const SHOWN_ACTION_COUNT = 3;
-
 // ----------[ Computed ]----------
-
-const leadingAction = computed(() => leadingActionOf(props.reader.menu));
-const shownActions = computed(() => shownActionsOf(props.reader));
-
-const actions = computed(() => ({
-    primary: leadingAction.value,
-    secondary: shownActions.value.filter((action) => action !== leadingAction.value),
-}));
-
-const hasActions = computed(() => shownActions.value.length > 0);
 
 const hasContent = computed(
     () =>
         hasFactsIn(props.reader) ||
+        props.reader.notices.length > 0 ||
         props.reader.bodyHtml !== undefined ||
         props.reader.body !== undefined ||
         props.reader.sections.length > 0,
@@ -52,43 +39,28 @@ const hasContent = computed(
 // ----------[ Lifecycle ]----------
 
 provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
-
-// ----------[ Methods ]----------
-
-function shownActionsOf(reader: RecordReaderData): PageActionData[] {
-    const all = pageActionsOf(reader.menu);
-
-    if (!reader.contextMenu) return all;
-
-    return all.filter((action) => !action.isDangerous).slice(0, SHOWN_ACTION_COUNT);
-}
-
-function leadingActionOf(menu: MenuData | null): PageActionData | undefined {
-    const first = menu?.groups.find((group) => group.key === "primary")?.items[0]?.action;
-
-    return first?.type === "page" ? (first as PageMenuActionData).page : undefined;
-}
 </script>
 
 <template>
-    <div class="h-full" :class="fills ? 'overflow-hidden' : 'overflow-y-auto'">
-        <Reader :title="reader.title" :abstract="reader.subtitle" :fills="fills" :back="back">
-            <template v-if="reader.meta && !fills" #meta>
-                <span class="font-mono tabular-nums" data-reader-meta>{{ reader.meta }}</span>
-            </template>
-            <template v-if="hasActions || reader.contextMenu || $slots.actions" #actions>
-                <template v-if="hasActions">
-                    <HeaderActions :actions="actions" />
+    <Reader :fills="fills">
+        <template #header="{ isBar }">
+            <RecordHeader
+                :title="reader.title"
+                :meta="reader.meta"
+                :icon="reader.icon"
+                :abstract="reader.subtitle"
+                :state="reader.state"
+                :facts="reader.facts"
+                :is-bar="isBar"
+            >
+                <template #actions>
+                    <RecordActions :reader="reader"><slot name="actions" /></RecordActions>
                 </template>
-                <slot name="actions" />
-                <template v-if="reader.contextMenu">
-                    <ItemMenuButton :mark="reader.contextMenu" :subject="reader.title" :menu="reader.menu" />
-                </template>
-            </template>
-            <template v-if="hasContent">
-                <RecordContent :reader="reader" />
-            </template>
-            <slot />
-        </Reader>
-    </div>
+            </RecordHeader>
+        </template>
+        <template v-if="hasContent || $slots.main">
+            <RecordContent :reader="reader"><slot name="main" /></RecordContent>
+        </template>
+        <slot />
+    </Reader>
 </template>

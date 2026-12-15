@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import PageActionButton from "@components/button/PageActionButton.vue";
+import UsageBar from "@components/feedback/UsageBar.vue";
 import type { ReaderLineData } from "@/generated/types/core";
 
 /**
- * The lines of a reader's section, each with its note beside it, such as a time or a number, and its action, such as
- * Review.
+ * The lines of a reader's section, one under the other: each its text with a line under it, and at its right end a
+ * value, such as a time or a number, and its action, such as Restore; a line about something that fills up has a bar
+ * of how full it is.
  */
 
 // ----------[ Setup ]----------
@@ -15,12 +17,20 @@ defineProps<{
 </script>
 
 <template>
-    <ol class="space-y-1 text-body">
+    <ol class="text-body">
         <template v-for="(line, index) in lines" :key="index">
-            <li class="flex items-center gap-3">
-                <span class="flex-1 whitespace-pre-wrap text-text" v-text="line.text" />
+            <li class="flex min-h-5 items-center gap-3 border-t border-line py-2.5">
+                <div class="min-w-0 flex-1">
+                    <p class="whitespace-pre-wrap text-text" v-text="line.text" />
+                    <template v-if="line.line">
+                        <p class="text-small text-text-3" data-line-under v-text="line.line" />
+                    </template>
+                    <template v-if="line.usage">
+                        <UsageBar class="mt-1.5" v-bind="line.usage" />
+                    </template>
+                </div>
                 <template v-if="line.note">
-                    <span class="text-text-3">{{ line.note }}</span>
+                    <span class="flex-none text-small text-text-3" data-line-value>{{ line.note }}</span>
                 </template>
                 <template v-if="line.action">
                     <PageActionButton :action="line.action" />

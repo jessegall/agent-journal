@@ -31,15 +31,12 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<
-    Pick<Required<ScriptCompilationPage>, "reader" | "vocabulary" | "script" | "compilation" | "panel"> & {
-        back?: { href: string; label: string };
-    }
->();
-
 defineOptions({
     inheritAttrs: false,
 });
+
+const PROPS =
+    defineProps<Pick<Required<ScriptCompilationPage>, "reader" | "vocabulary" | "script" | "compilation" | "panel">>();
 
 const KEEP_AFTER_MS = 600;
 
@@ -54,7 +51,7 @@ ON StopRequested
 END
 `;
 
-const DRAFT = newestDraft(props.script.id);
+const DRAFT = newestDraft(PROPS.script.id);
 
 // ----------[ State ]----------
 
@@ -63,7 +60,7 @@ const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
 const isFormatting = ref(false);
 const typedText = ref(startText());
-const baseSource = ref(DRAFT?.base ?? props.script.source);
+const baseSource = ref(DRAFT?.base ?? PROPS.script.source);
 const checked = ref<ScriptCompilationData | null>(null);
 const isKeptHere = ref(true);
 const isEmpty = ref(typedText.value === "");
@@ -84,9 +81,9 @@ const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]
 
 // ----------[ Computed ]----------
 
-const problems = computed(() => checked.value?.problems ?? props.compilation.problems);
+const problems = computed(() => checked.value?.problems ?? PROPS.compilation.problems);
 const problemCount = computed(() => problems.value.length);
-const isChanged = computed(() => typedText.value !== props.script.source);
+const isChanged = computed(() => typedText.value !== PROPS.script.source);
 
 const status = computed(() => {
     if (problemCount.value > 0) {
@@ -105,7 +102,7 @@ const saveLabel = computed(() =>
 );
 
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
-const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
+const isFlowLarge = computed(() => PROPS.panel.openKey === "flow" && flowPosition.value === "large");
 
 const viewOptions = computed(() => [
     { label: translate("scripts.frontend.reader.colours"), choices: scriptColorSchemes, chosen: schemeKey.value },
@@ -136,7 +133,7 @@ watch(problems, markProblems);
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {
-    const vocabulary: ScriptVocabulary = props.vocabulary;
+    const vocabulary: ScriptVocabulary = PROPS.vocabulary;
     const state = EditorState.create({
         doc: keptText,
         extensions: [
@@ -174,11 +171,11 @@ onBeforeUnmount(() => {
 // ----------[ Methods ]----------
 
 function workingText(): string {
-    return props.script.source;
+    return PROPS.script.source;
 }
 
 function startText(): string {
-    return DRAFT !== null && DRAFT.text !== props.script.source ? DRAFT.text : workingText();
+    return DRAFT !== null && DRAFT.text !== PROPS.script.source ? DRAFT.text : workingText();
 }
 
 function replaceText(text: string): { from: number; to: number } | null {
@@ -216,7 +213,7 @@ function keep(onSuccess?: () => void): void {
     if (keepTimer !== null) clearTimeout(keepTimer);
     keepTimer = null;
     keptText = view.state.doc.toString();
-    isKeptHere.value = keepDraft(props.script.id, keptText, baseSource.value);
+    isKeptHere.value = keepDraft(PROPS.script.id, keptText, baseSource.value);
 
     router.post(
         compile.url(),
@@ -263,18 +260,18 @@ function store(): void {
 
     isSaving.value = true;
     router.post(
-        update.url(props.script.id),
+        update.url(PROPS.script.id),
         { source: view?.state.doc.toString() ?? typedText.value, baseSource: baseSource.value },
         {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
-                dropDrafts(props.script.id);
-                baseSource.value = props.script.source;
+                dropDrafts(PROPS.script.id);
+                baseSource.value = PROPS.script.source;
                 checked.value = null;
-                replaceText(props.script.source);
+                replaceText(PROPS.script.source);
             },
-            onError: () => (offeredText.value = props.script.source),
+            onError: () => (offeredText.value = PROPS.script.source),
             onFinish: () => (isSaving.value = false),
         },
     );
@@ -285,7 +282,7 @@ function formatText(): void {
 
     isFormatting.value = true;
     router.post(
-        format.url(props.script.id),
+        format.url(PROPS.script.id),
         { text: view.state.doc.toString() },
         {
             only: [],
@@ -321,7 +318,7 @@ function writeExample(): void {
 </script>
 
 <template>
-    <RecordReader :reader="reader" :back="back" fills>
+    <RecordReader :reader="reader" fills>
         <template #actions>
             <ViewMenu
                 icon="scheme"

@@ -335,25 +335,47 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * The messages nearest before the position, or the last ones for none, at most the limit, the last first.
+     * The last messages, at most the limit, the last first.
      *
-     * @param  Option<ChronologicalPosition>  $position
      * @param  int  $limit
      * @return HasMany<Message, $this>
      */
-    public function messagesBefore(Option $position, int $limit): HasMany
+    public function lastMessages(int $limit): HasMany
+    {
+        return $this->messages()->lastUpTo($limit);
+    }
+
+    /**
+     * The messages nearest before the position, at most the limit, the last first.
+     *
+     * @param  ChronologicalPosition  $position
+     * @param  int  $limit
+     * @return HasMany<Message, $this>
+     */
+    public function messagesBefore(ChronologicalPosition $position, int $limit): HasMany
     {
         return $this->messages()->nearestBefore($position, $limit);
     }
 
     /**
-     * The messages nearest after the position, or the first ones for none, at most the limit, the first first.
+     * The first messages, at most the limit, the first first.
      *
-     * @param  Option<ChronologicalPosition>  $position
      * @param  int  $limit
      * @return HasMany<Message, $this>
      */
-    public function messagesAfter(Option $position, int $limit): HasMany
+    public function firstMessages(int $limit): HasMany
+    {
+        return $this->messages()->firstUpTo($limit);
+    }
+
+    /**
+     * The messages nearest after the position, at most the limit, the first first.
+     *
+     * @param  ChronologicalPosition  $position
+     * @param  int  $limit
+     * @return HasMany<Message, $this>
+     */
+    public function messagesAfter(ChronologicalPosition $position, int $limit): HasMany
     {
         return $this->messages()->nearestAfter($position, $limit);
     }
@@ -369,15 +391,26 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * The newest messages the actor wrote or has read, at most the limit: those after the time, or of the whole inbox
-     * without one.
+     * The newest messages the actor wrote or has read, at most the limit.
      *
      * @param  Actor  $reader
-     * @param  Option<CarbonInterface>  $since
      * @param  int  $limit
      * @return HasMany<Message, $this>
      */
-    public function messagesReadBy(Actor $reader, Option $since, int $limit): HasMany
+    public function messagesReadBy(Actor $reader, int $limit): HasMany
+    {
+        return $this->newestMessages()->readBy($reader)->limit($limit);
+    }
+
+    /**
+     * The newest messages the actor wrote or has read after the time, at most the limit.
+     *
+     * @param  Actor  $reader
+     * @param  CarbonInterface  $since
+     * @param  int  $limit
+     * @return HasMany<Message, $this>
+     */
+    public function messagesReadBySince(Actor $reader, CarbonInterface $since, int $limit): HasMany
     {
         return $this->newestMessages()->readBy($reader)->writtenSince($since)->limit($limit);
     }

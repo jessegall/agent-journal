@@ -6,6 +6,7 @@ namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
@@ -32,16 +33,38 @@ final class PlanShowPageTest extends EngineTestCase
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $plan->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Plan {$plan->number}")
             ->where('reader.title', 'Ship it')
             ->where('reader.state.label', 'Draft')
-            ->where('reader.fields.0.value', '0 of 1 tasks done')
+            ->where('reader.facts.0', '0 of 1 tasks done')
+            ->where('reader.icon', 'flag')
             ->where('reader.body', 'Release 6.')
-            ->where('reader.sections.0.title', 'Phase 1 · Build')
-            ->where('reader.sections.0.lines.0.text', 'It runs.')
-            ->where('reader.sections.0.lines.1.text', "Task {$task->number} · Fix the socket")
+            ->where('frame.slotComponent.path', 'components/reader/PlanReader')
+            ->where('phases.phases.0.title', 'Build')
+            ->where('phases.phases.0.goal', 'It runs.')
+            ->where('phases.phases.0.isCurrent', true)
+            ->where('phases.phases.0.total', 1)
+            ->where('phases.phases.0.tasks.0.text', "Task {$task->number} · Fix the socket")
             ->where('reader.menu.groups.0.items.0.label', 'Start'));
+    }
+
+    public function test_a_phase_offers_add_task_and_its_form_adds_an_open_task(): void
+    {
+        $plan = $this->plan();
+        $phase = $this->phaseOf($plan);
+        $task = $this->task();
+        $address = ReaderActionAddress::of(AddPhaseTaskCommand::class, $plan->id, ['phase' => $phase->id]);
+
+        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('phases.phases.0.addTask.dialog', "plans.phase-task.{$phase->id}")
+            ->where('phases.forms.0.dialog', "plans.phase-task.{$phase->id}")
+            ->where('phases.forms.0.url', $address)
+            ->where('phases.forms.0.fields.0.options.0.value', $task->id));
+
+        $this->post($address, ['task' => $task->id]);
+
+        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('phases.phases.0.total', 1));
     }
 
     private function plan(): PlanResource

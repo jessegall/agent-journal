@@ -28,10 +28,38 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', 'Tasks')
-            ->where('frame.start.title', 'Tasks')
+            ->where('landing.title', 'Tasks')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
             ->where('results.items.0.line', 'Open'));
+    }
+
+    public function test_an_empty_list_sends_its_start_page_with_the_ways_to_add(): void
+    {
+        $this->actor();
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.isBlank', true)
+            ->where('landing.startTitle', __('tasks.empty_notice.title'))
+            ->where('landing.ways.0.title', __('tasks.landing.write.label'))
+            ->where('landing.ways.0.action.dialog', 'tasks.create')
+            ->where('landing.sections', []));
+    }
+
+    public function test_the_landing_page_lists_what_waits_and_what_comes_next(): void
+    {
+        $open = $this->task();
+        $blocked = $this->task();
+
+        $this->domain(TasksApi::class)->update($blocked->id, UpdateTaskData::from(['status' => TaskStatus::Blocked]));
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.line', fn (string $line): bool => str_contains($line, __('tasks.landing.line.blocked', ['count' => 1])))
+            ->where('landing.sections.0.title', __('tasks.landing.waiting'))
+            ->where('landing.sections.0.lines.0.text', 'Fix the socket')
+            ->where('landing.sections.0.lines.0.action.href', route('tasks.show', $blocked->id))
+            ->where('landing.sections.1.title', __('tasks.landing.next'))
+            ->where('landing.sections.1.lines.0.action.href', route('tasks.show', $open->id)));
     }
 
     public function test_the_page_offers_a_new_task_action(): void

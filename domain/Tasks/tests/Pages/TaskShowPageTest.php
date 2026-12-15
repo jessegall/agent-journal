@@ -32,14 +32,22 @@ final class TaskShowPageTest extends EngineTestCase
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $task->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('frame.slotComponent.path', 'components/reader/TaskReader')
             ->where('reader.meta', "Task {$task->number}")
             ->where('reader.title', 'Fix the socket')
             ->where('reader.state.label', 'Open')
             ->where('reader.menu.groups.0.items.0.label', 'Start')
             ->where('reader.menu.groups.0.items.0.action.page.href', ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]))
-            ->where('reader.body', 'It drops.')
-            ->where('reader.sections.0.lines.0.text', 'Started.'));
+            ->where('reader.icon', 'todos')
+            ->where('reader.sections.0.title', __('tasks.reader.brief'))
+            ->where('reader.sections.0.lines.0.text', 'It drops.')
+            ->where('timeline.title', __('tasks.reader_log'))
+            ->where('timeline.days.0.label', __('tasks.reader.today'))
+            ->where('timeline.days.0.entries.0.text', 'Started.')
+            ->where('timeline.days.0.entries.0.isImportant', false)
+            ->has('reader.facts', 1)
+            ->where('reader.fields.0.label', __('tasks.reader.added'))
+            ->where('reader.fields.1.label', __('tasks.reader.changed')));
     }
 
     public function test_the_task_and_its_list_are_read_again_after_each_event_of_a_task(): void
@@ -50,7 +58,11 @@ final class TaskShowPageTest extends EngineTestCase
 
         $page = $this->get("/tasks/{$task->id}")->viewData('page');
 
-        foreach (['reader', 'results', 'frame'] as $value) {
+        foreach ([
+            'reader',
+            'results',
+            'frame',
+        ] as $value) {
             $listeners = json_encode($page['liveProps'][$value], JSON_THROW_ON_ERROR);
 
             $this->assertStringContainsString(LiveGroup::nameOf(TaskEvent::class), $listeners);

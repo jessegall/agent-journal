@@ -29,7 +29,6 @@ final class ListFrameDataBuilding extends ValueBuilding
         'views',
         'note',
         'empty',
-        'start',
         'itemComponent',
         'slotComponent',
         'topComponent',
@@ -90,17 +89,6 @@ final class ListFrameDataBuilding extends ValueBuilding
     public function empty(PageNoticeData $empty): self
     {
         return $this->with('empty', $empty);
-    }
-
-    /**
-     * The builder with the start set.
-     *
-     * @param  PageNoticeData|Optional  $start
-     * @return self
-     */
-    public function start(PageNoticeData|Optional $start): self
-    {
-        return $this->with('start', $start);
     }
 
     /**

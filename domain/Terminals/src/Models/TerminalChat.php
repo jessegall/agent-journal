@@ -303,7 +303,9 @@ final class TerminalChat extends RootModel
      */
     private function assertSameRequest(AllowTerminalChatContinuationData $data): void
     {
-        if ($this->continue_code->get() !== $data->continueCode) {
+        $isAnotherRequest = $this->continue_code->get() !== $data->continueCode;
+
+        if ($isAnotherRequest) {
             throw TerminalChatContinuationRefused::anotherRequest();
         }
     }

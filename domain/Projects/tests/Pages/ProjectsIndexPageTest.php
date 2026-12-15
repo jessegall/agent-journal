@@ -49,6 +49,16 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('addProject.options', fn (Collection $options): bool => $options->contains('choice', 'folder')));
     }
 
+    public function test_the_start_page_offers_each_way_to_connect_a_project(): void
+    {
+        $this->actor();
+
+        $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.startTitle', __('projects.empty_notice.title'))
+            ->where('landing.ways', fn (Collection $ways): bool => $ways->contains('action.href', route('setup.connect.folder')))
+            ->where('landing.sections.0.lines.0.action.href', route('projects.unused-files')));
+    }
+
     public function test_an_item_offers_its_project_s_actions_only_on_its_menu_s_reload(): void
     {
         $project = $this->project();

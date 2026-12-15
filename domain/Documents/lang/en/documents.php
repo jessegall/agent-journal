@@ -77,6 +77,10 @@ return [
 
     'reader_history' => 'History',
 
+    // ----------[ Reader Outline ]----------
+
+    'reader_outline' => 'Outline',
+
     // ----------[ Reader Revision ]----------
 
     'reader_revision' => 'Revision',

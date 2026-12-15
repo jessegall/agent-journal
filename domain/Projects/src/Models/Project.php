@@ -23,7 +23,6 @@ use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateProjectTransferData;
-use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Data\ProjectActionsData;
@@ -37,6 +36,7 @@ use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dtos\CreateProjectLeftover;
 use Domain\Projects\Dtos\CreateProjectStorage;
+use Domain\Projects\Dtos\CreateStorageOperation;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -115,6 +115,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportedWithLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
+ * @method static \App\Engine\Domains\ModelQuery<static> withActiveCheckoutOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -309,6 +310,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Ends the actor's checkouts that are still active in this project.
+     */
+    public function endCheckoutsOf(string $actorId): void
+    {
+        foreach ($this->getActiveCheckoutsOf($actorId) as $checkout) {
+            $checkout->end($this);
+        }
+    }
+
+    /**
      * Reserves a new volume of its own for one try of an import, with the work that makes it, and gives back the work of
      * filling it; an earlier try's volume, whatever it holds, is left as it is.
      */
@@ -326,7 +337,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         );
 
         $storage = $this->getStorage($preparing->storage_id);
-        $fill = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Fill));
+        $fill = $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Fill));
 
         $this->cancelUnusedLink();
 
@@ -390,7 +401,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         $this->assertNoWorkOn($source);
 
-        return $this->createOperation($source, CreateStorageOperationData::of(StorageOperationType::Backup));
+        return $this->createOperation($source, CreateStorageOperation::of(StorageOperationType::Backup));
     }
 
     /**
@@ -439,7 +450,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $storage->startDeletion($this);
 
-        $operation = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Delete));
+        $operation = $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Delete));
 
         $operation->agreeTo($this, $contents);
 
@@ -570,7 +581,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             }
         }
 
-        $operation = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Unlink));
+        $operation = $this->createOperation($storage, CreateStorageOperation::of(StorageOperationType::Unlink));
 
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
@@ -1003,7 +1014,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         StorageLock::assertNotHeldByOthers($heldLocks, $actorId);
 
-        return $this->createOperation($source, CreateStorageOperationData::of(StorageOperationType::PrepareCheckout));
+        return $this->createOperation($source, CreateStorageOperation::of(StorageOperationType::PrepareCheckout));
     }
 
     /**
@@ -1036,7 +1047,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $storage->nameVolume($this, $installationId, $purpose);
 
-        return $this->createOperation($storage, CreateStorageOperationData::of($type, $neededBytes));
+        return $this->createOperation($storage, CreateStorageOperation::of($type, $neededBytes));
     }
 
     /**
@@ -1626,6 +1637,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
                 ->where('code_digest', $digest)
                 ->where('code_expires_at', '>', now());
         });
+    }
+
+    /**
+     * Limits the projects to those the actor works in now.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function withActiveCheckoutOf(Builder $query, string $actorId): void
+    {
+        $query->whereHas('checkouts', static fn (Builder $checkouts) => $checkouts->activeOf($actorId));
     }
 
     /**

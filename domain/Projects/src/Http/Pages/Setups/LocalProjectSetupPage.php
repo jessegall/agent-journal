@@ -52,11 +52,6 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     }
 
     #[Computed]
-    public string $showLabel {
-        get => __('projects.pages.setups.local.show_label');
-    }
-
-    #[Computed]
     public string $copyLabel {
         get => __('projects.pages.setups.local.copy_label');
     }

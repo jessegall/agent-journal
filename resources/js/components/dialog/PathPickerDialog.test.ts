@@ -64,4 +64,29 @@ describe("PathPickerDialog", () => {
         expect(document.body.querySelector("[data-path-picker-chosen]")?.textContent).toBe("/Users/octo/code");
         expect(view.emitted("select")).toEqual([["/Users/octo/code"]]);
     });
+
+    it("keeps the chosen folder's row marked until another is chosen", async () => {
+        mount(PathPickerDialog, {
+            attachTo: document.body,
+            props: {
+                ...texts,
+                children: { "/Users/octo": ["/Users/octo/code", "/Users/octo/notes"], "/Users/octo/code": [] },
+                loadingPaths: [],
+            },
+        });
+
+        folderButtons()[0]!.click();
+        await flushPromises();
+
+        expect(folderButtons()[0]!.getAttribute("aria-selected")).toBe("true");
+        expect(folderButtons()[0]!.classList.contains("bg-sel")).toBe(true);
+        expect(folderButtons()[1]!.classList.contains("bg-sel")).toBe(false);
+
+        folderButtons()[1]!.click();
+        await flushPromises();
+
+        const notes = folderButtons().find((button) => button.textContent?.trim() === "notes");
+        expect(notes?.classList.contains("bg-sel")).toBe(true);
+        expect(folderButtons()[0]!.classList.contains("bg-sel")).toBe(false);
+    });
 });

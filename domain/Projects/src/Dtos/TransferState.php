@@ -28,11 +28,9 @@ final class TransferState extends JournalDto
      */
     public static function fromProjectTransfer(ProjectTransfer $transfer): self
     {
-        return new self(
-            $transfer->id,
-            $transfer->direction,
-            TransferStep::of($transfer->status),
-            TransferViewData::of($transfer->direction, new Some($transfer)),
-        );
+        $step = TransferStep::of($transfer->status);
+        $view = TransferViewData::of($transfer->direction, new Some($transfer));
+
+        return new self($transfer->id, $transfer->direction, $step, $view);
     }
 }

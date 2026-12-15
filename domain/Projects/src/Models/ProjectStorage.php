@@ -139,6 +139,8 @@ final class ProjectStorage extends ChildModel
         $this->free_bytes = None::create();
         $this->total_bytes = None::create();
         $this->checked_at = None::create();
+        $this->identity = None::create();
+        $this->note = '';
 
         $this->save();
 
@@ -269,7 +271,10 @@ final class ProjectStorage extends ChildModel
      */
     public function recordInspection(Project $project, StorageInspectionData $data): void
     {
-        if ($this->status->is(ProjectStorageStatus::Unlinking)) {
+        $isOfAnotherGeneration = $data->generation !== $this->generation;
+        $isIgnored = $this->status->is(ProjectStorageStatus::Unlinking) || $isOfAnotherGeneration;
+
+        if ($isIgnored) {
             return;
         }
 

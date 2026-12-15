@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
+import { navigated } from "@shared/testing/recordNavigation";
 import { shell } from "@shared/testing/shellTesting";
 import type { PageMenuActionData } from "@/generated/types/core";
 
@@ -23,6 +24,9 @@ describe("RecordReader", () => {
                     fields: [{ label: "Status", value: "open" }],
                     body: "The brief",
                     sections: [{ title: "Log", lines: [{ text: "Started", note: "10:00" }] }],
+                    factSections: [],
+                    notices: [],
+                    facts: [],
                     textBlocks: [],
                     contextMenu: null,
                     menu: null,
@@ -45,6 +49,9 @@ describe("RecordReader", () => {
                     title: "Rule 2",
                     fields: [],
                     sections: [],
+                    factSections: [],
+                    notices: [],
+                    facts: [],
                     textBlocks: [],
                     contextMenu: null,
                     menu: null,
@@ -92,6 +99,9 @@ describe("RecordReader", () => {
                     state: { label: "Open", tone: "quiet" },
                     fields: [],
                     sections: [],
+                    factSections: [],
+                    notices: [],
+                    facts: [],
                     textBlocks: [],
                     contextMenu: "record/note:t1",
                     menu: {
@@ -163,6 +173,9 @@ describe("RecordReader", () => {
             title: "Atlas",
             fields: [],
             sections: [],
+            factSections: [],
+            notices: [],
+            facts: [],
             textBlocks: [],
             contextMenu: "record/project:p1",
             menu: {
@@ -179,6 +192,30 @@ describe("RecordReader", () => {
         const view = mount(hosted(RecordReader), { props: { reader } });
 
         expect(view.findAll("[data-page-action]").map((button) => button.text())).toEqual(["Check", "Link"]);
-        expect(view.get("[data-page-primary]").text()).toBe("Edit");
+        expect(view.get("[data-reader-primary]").text()).toBe("Edit");
+    });
+
+    it("ends its header with Close back to the list, and shows its state with up to two facts", () => {
+        const view = mount(hosted(navigated(RecordReader, { close: { href: "/notes" } })), {
+            props: {
+                reader: {
+                    title: "Show the delivery time",
+                    meta: "Note 48",
+                    icon: "todos",
+                    state: { label: "Working", tone: "busy" },
+                    facts: ["Nora works on it", "Last log 4 minutes ago", "Third"],
+                    fields: [],
+                    sections: [],
+                    factSections: [],
+                    notices: [],
+                    textBlocks: [],
+                    contextMenu: null,
+                    menu: null,
+                },
+            },
+        });
+
+        expect(view.get("[data-record-header] [data-record-close] a").attributes("href")).toBe("/notes");
+        expect(view.get("[data-reader-state]").text()).toBe("WorkingNora works on itLast log 4 minutes ago");
     });
 });

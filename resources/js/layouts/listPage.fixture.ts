@@ -2,6 +2,7 @@ import type {
     ListSearchData,
     ListFiltersData,
     ListFrameData,
+    ListLandingData,
     ListPageItemData,
     ListPagePagerData,
     ListResultsData,
@@ -18,14 +19,16 @@ export type ListPageGiven = Partial<ListFrameData> & {
     listHref?: string;
     filters?: PageLinkData[];
     search?: ListSearchData;
+    landing?: ListLandingData;
 };
 
-/** The four props of a list page as its page object sends them, with only what a test cares about given. */
+/** The props of a list page as its page object sends them, with only what a test cares about given. */
 export function listPageLayout(given: ListPageGiven = {}): {
     results: ListResultsData;
     frame: ListFrameData;
     filters: ListFiltersData;
     selectedKey: string | null;
+    landing: ListLandingData | null;
 } {
     const items = given.items ?? [];
 
@@ -49,7 +52,6 @@ export function listPageLayout(given: ListPageGiven = {}): {
             views: given.views ?? [],
             note: given.note ?? null,
             empty: given.empty ?? { icon: "document", title: "No rows yet", text: "Rows show here." },
-            start: given.start,
             itemComponent: given.itemComponent,
             slotComponent: given.slotComponent,
             forms: given.forms ?? [],
@@ -63,5 +65,6 @@ export function listPageLayout(given: ListPageGiven = {}): {
             search: given.search ?? null,
         },
         selectedKey: given.selectedKey ?? null,
+        landing: given.landing ?? null,
     };
 }

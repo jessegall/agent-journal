@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Integrations\Models\IntegrationAccount;
 
@@ -18,6 +19,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): RecordReaderData
     {
         $reader = self::titled($integrationAccount->provider->label())
+            ->withIcon(Icon::Github)
             ->withMeta(__('integrations.account.from_integration_account.with_meta', ['number' => $integrationAccount->number]))
             ->withState($integrationAccount->status->label(), $integrationAccount->status->tone())
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.connected_as'), $integrationAccount->login)

@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
@@ -53,11 +54,14 @@ use PhpOption\Option;
  * @property Option<string> $outcome
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read TaskLog|null $lastLog
  * @property-read Collection<int, TaskLog> $logs
  * @property-read int|null $logs_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
+ * @method static \App\Engine\Domains\ModelQuery<static> lowestNumbersFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -66,6 +70,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> startedLowestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus $statuses)
  *
  * @mixin \Eloquent
  */
@@ -153,6 +158,16 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
         return $deleted;
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the task has ended, completed or cancelled.
+     */
+    public function hasEnded(): bool
+    {
+        return $this->status->isEnded();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -192,6 +207,16 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
     public function logs(): HasMany
     {
         return $this->hasMany(TaskLog::class);
+    }
+
+    /**
+     * The task's newest log line.
+     *
+     * @return HasOne<TaskLog, $this>
+     */
+    public function lastLog(): HasOne
+    {
+        return $this->hasOne(TaskLog::class)->latestOfMany('number');
     }
 
     // ----------[ Asserts ]----------
@@ -280,6 +305,42 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
     protected function ended(Builder $query): void
     {
         $query->whereIn('status', TaskStatus::endedCases());
+    }
+
+    /**
+     * Keeps the tasks in one of the statuses.
+     *
+     * @param  Builder<self>  $query
+     * @param  TaskStatus  ...$statuses
+     */
+    #[Scope]
+    protected function withStatuses(Builder $query, TaskStatus ...$statuses): void
+    {
+        $query->whereIn('status', $statuses);
+    }
+
+    /**
+     * Keeps the first few tasks by number, lowest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $count
+     */
+    #[Scope]
+    protected function lowestNumbersFirst(Builder $query, int $count): void
+    {
+        $query->orderBy('number')->limit($count);
+    }
+
+    /**
+     * Keeps the few tasks changed last, the last first.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $count
+     */
+    #[Scope]
+    protected function lastChangedFirst(Builder $query, int $count): void
+    {
+        $query->latest('updated_at')->limit($count);
     }
 
     /**

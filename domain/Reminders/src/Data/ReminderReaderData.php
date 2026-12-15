@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Data;
 
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Reminders\Models\Reminder;
 
@@ -18,6 +19,7 @@ final class ReminderReaderData extends RecordReaderData
     public static function fromReminder(Reminder $reminder): RecordReaderData
     {
         return self::titled(__('reminders.from_reminder.title', ['number' => $reminder->number]))
+            ->withIcon(Icon::Reminder)
             ->withSubtitle($reminder->title)
             ->withField(__('reminders.reader_status'), $reminder->status->value)
             ->withField(__('reminders.reader_due'), $reminder->due_at->toIso8601String());

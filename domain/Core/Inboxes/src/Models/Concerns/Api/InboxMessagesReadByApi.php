@@ -6,7 +6,6 @@ namespace Domain\Core\Inboxes\Models\Concerns\Api;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
-use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -21,64 +20,59 @@ trait InboxMessagesReadByApi
      * The records of messagesReadBy(), in its order.
      *
      * @param  Actor  $reader
-     * @param  Option<CarbonInterface>  $since
      * @param  int  $limit
      * @return Collection<int, Message>
      */
-    public function getMessagesReadBy(Actor $reader, Option $since, int $limit): Collection
+    public function getMessagesReadBy(Actor $reader, int $limit): Collection
     {
-        return $this->messagesReadBy($reader, $since, $limit)->get();
+        return $this->messagesReadBy($reader, $limit)->get();
     }
 
     /**
      * The first record of messagesReadBy(); none when it holds none.
      *
      * @param  Actor  $reader
-     * @param  Option<CarbonInterface>  $since
      * @param  int  $limit
      * @return Option<Message>
      */
-    public function firstMessagesReadBy(Actor $reader, Option $since, int $limit): Option
+    public function firstMessagesReadBy(Actor $reader, int $limit): Option
     {
-        return $this->messagesReadBy($reader, $since, $limit)->option();
+        return $this->messagesReadBy($reader, $limit)->option();
     }
 
     /**
      * The ids of the records of messagesReadBy(), in its order.
      *
      * @param  Actor  $reader
-     * @param  Option<CarbonInterface>  $since
      * @param  int  $limit
      * @return list<string>
      */
-    public function messagesReadByIds(Actor $reader, Option $since, int $limit): array
+    public function messagesReadByIds(Actor $reader, int $limit): array
     {
-        return $this->messagesReadBy($reader, $since, $limit)->pluck('id')->values()->all();
+        return $this->messagesReadBy($reader, $limit)->pluck('id')->values()->all();
     }
 
     /**
      * Whether messagesReadBy() holds any record.
      *
      * @param  Actor  $reader
-     * @param  Option<CarbonInterface>  $since
      * @param  int  $limit
      * @return bool
      */
-    public function hasMessagesReadBy(Actor $reader, Option $since, int $limit): bool
+    public function hasMessagesReadBy(Actor $reader, int $limit): bool
     {
-        return $this->messagesReadBy($reader, $since, $limit)->exists();
+        return $this->messagesReadBy($reader, $limit)->exists();
     }
 
     /**
      * How many records messagesReadBy() holds.
      *
      * @param  Actor  $reader
-     * @param  Option<CarbonInterface>  $since
      * @param  int  $limit
      * @return int
      */
-    public function countMessagesReadBy(Actor $reader, Option $since, int $limit): int
+    public function countMessagesReadBy(Actor $reader, int $limit): int
     {
-        return $this->messagesReadBy($reader, $since, $limit)->count();
+        return $this->messagesReadBy($reader, $limit)->count();
     }
 }

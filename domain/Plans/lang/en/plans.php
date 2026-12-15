@@ -12,6 +12,16 @@ return [
 
     'actions.delete_question' => 'Delete this plan?',
     'actions.deleted' => 'Plan deleted.',
+    'actions.label' => 'New plan',
+
+    // ----------[ Creation Forms ]----------
+
+    'creation_forms.label.brief' => 'Brief',
+    'creation_forms.label.title' => 'Title',
+    'creation_forms.placeholder.brief' => 'The goal, and how you know it is reached',
+    'creation_forms.placeholder.title' => 'What the plan is for',
+    'creation_forms.submit' => 'Create plan',
+    'creation_forms.title' => 'New plan',
 
     // ----------[ Empty Notice ]----------
 
@@ -21,6 +31,24 @@ return [
     // ----------[ From Plan ]----------
 
     'from_plan.with_meta' => 'Plan :number',
+
+    // ----------[ Landing ]----------
+
+    'landing.drafts' => 'Drafts',
+    'landing.ended' => 'Ended',
+    'landing.line' => ':started started · :drafts drafts',
+    'landing.open' => 'Open',
+    'landing.plan_line' => 'Plan :number · :progress',
+    'landing.started' => 'Started',
+    'landing.ask.label' => 'Ask an agent',
+    'landing.ask.line' => 'Say what you want; an agent drafts the plan for you to check.',
+    'landing.write.label' => 'Write a plan',
+    'landing.write.line' => 'Put the tasks toward one goal in order, phase by phase.',
+
+    // ----------[ Phases ]----------
+
+    'phases.show_tasks' => 'Show tasks',
+    'phases.title' => 'Progress',
 
     // ----------[ List Item ]----------
 
@@ -59,7 +87,13 @@ return [
 
     // ----------[ Phase ]----------
 
-    'phase.heading' => 'Phase :position · :title',
+    'phase.add_task' => 'Add task',
+    'phase.add_task_form.submit' => 'Add',
+    'phase.add_task_form.task' => 'Task',
+    'phase.add_task_form.title' => 'Add a task to :title',
+    'phase.label' => 'Phase :position',
+    'phase.label_now' => 'Phase :position · now',
+    'phase.progress' => ':done of :total done',
     'phase.task_line_of.text' => 'Task :number · :title',
 
     // ----------[ Progress Line ]----------
@@ -67,10 +101,6 @@ return [
     'progress_line.cancelled' => 'Cancelled',
     'progress_line.no_tasks' => 'No tasks',
     'progress_line.of_tasks_done' => ':finished_task_count of :task_count tasks done',
-
-    // ----------[ Reader Progress ]----------
-
-    'reader_progress' => 'Progress',
 
     // ----------[ Refused ]----------
 

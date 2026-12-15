@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Enums\Icon;
+use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use PhpOption\Option;
 
 /**
  * A task as the reader beside its list shows it, built from the model.
@@ -14,18 +17,31 @@ use Domain\Tasks\Models\Task;
 final class TaskReaderData extends RecordReaderData
 {
     /**
-     * The task with its brief, its outcome once it has one, and its log in order.
+     * The task with its outcome first once it has one, then its brief, and when it was added and last changed beside
+     * them; its page adds the log.
      */
     public static function fromTask(Task $task): RecordReaderData
     {
-        $lines = $task->logs()->inOrder()->get()->map->toReaderLine()->values()->all();
-
-        return self::titled($task->title)
+        $reader = self::titled($task->title)
+            ->withIcon(Icon::Todos)
             ->withMeta(__('tasks.from_task.with_meta', ['number' => $task->number]))
-            ->withState($task->status->label(), $task->status->tone())
-            ->withFieldWhenSet(self::outcomeLabel($task), $task->outcome)
-            ->withBody($task->brief)
-            ->withSection(__('tasks.reader_log'), $lines);
+            ->withState($task->status->label(), $task->status->tone());
+
+        foreach ($task->outcome as $outcome) {
+            $reader = $reader->withSection(self::outcomeLabel($task), [self::lineOf($outcome)]);
+        }
+
+        foreach (Option::fromValue($task->lastLog?->created_at) as $lastLogTime) {
+            $reader = $reader->withFact(__('tasks.reader.last_log', ['time' => $lastLogTime->ago()]));
+        }
+
+        $added = Option::fromValue($task->created_at?->isoFormat(__('tasks.reader.time_format')));
+        $changed = Option::fromValue($task->updated_at?->isoFormat(__('tasks.reader.time_format')));
+
+        return $reader
+            ->withSection(__('tasks.reader.brief'), [self::lineOf($task->brief)])
+            ->withFieldWhenSet(__('tasks.reader.added'), $added)
+            ->withFieldWhenSet(__('tasks.reader.changed'), $changed);
     }
 
     /**
@@ -38,5 +54,13 @@ final class TaskReaderData extends RecordReaderData
         }
 
         return __('tasks.reader_result');
+    }
+
+    /**
+     * A text as the one line of a section.
+     */
+    private static function lineOf(string $text): ReaderLineData
+    {
+        return ReaderLineData::from(['text' => $text]);
     }
 }

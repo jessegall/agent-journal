@@ -214,6 +214,7 @@ use Tests\Architecture\Validators\Models\PruningThroughModelScan;
 use Tests\Architecture\Validators\Models\RawRecordAccess;
 use Tests\Architecture\Validators\Models\RecordDataValidator;
 use Tests\Architecture\Validators\Models\RedundantScopeValidator;
+use Tests\Architecture\Validators\Models\RelationIdsValidator;
 use Tests\Architecture\Validators\Models\RelationQueryScan;
 use Tests\Architecture\Validators\Models\ResourceBuildScan;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
@@ -467,6 +468,7 @@ final class CodeValidatorRegistry
         ColumnJsonValidator::class,
         ManualDataMappingValidator::class,
         FirstWrappedInOptionValidator::class,
+        RelationIdsValidator::class,
         ScriptWordValidator::class,
         StoreQueryValidator::class,
         DomainBoundaryValidator::class,

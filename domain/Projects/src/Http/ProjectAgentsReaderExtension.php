@@ -54,7 +54,7 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
 
         $lines = $this->linesOf($projectId, $checkouts);
 
-        return $reader->withSection(__('projects.agents_reader_extension.section'), $lines);
+        return $reader->withFactSection(__('projects.agents_reader_extension.section'), $lines);
     }
 
     /**

@@ -13,8 +13,8 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What a list page shows around its items: its title, its actions and views, a note, the notice of an empty list or of
- * a list not started, and the components it names for its items and for the record beside the list.
+ * What a list page shows around its items: its title, its actions and views, a note, the notice of a list a filter or
+ * search left empty, and the components it names for its items and for the record beside the list.
  */
 #[Buildable]
 #[TypeScript]
@@ -28,7 +28,6 @@ final class ListFrameData extends JournalData
      * @param  list<PageLinkData>  $views
      * @param  string|null  $note
      * @param  PageNoticeData  $empty
-     * @param  PageNoticeData|Optional  $start
      * @param  PageComponentData|Optional  $itemComponent
      * @param  PageComponentData|Optional  $slotComponent
      * @param  PageComponentData|Optional  $topComponent  what the page shows above its items
@@ -44,7 +43,6 @@ final class ListFrameData extends JournalData
         public readonly array $views,
         public readonly string|null $note,
         public readonly PageNoticeData $empty,
-        public readonly PageNoticeData|Optional $start,
         public readonly PageComponentData|Optional $itemComponent,
         public readonly PageComponentData|Optional $slotComponent,
         public readonly PageComponentData|Optional $topComponent,

@@ -79,8 +79,8 @@ final readonly class ChatEntryPager
      */
     private function olderThan(Inbox $inbox, Option $position, int $size, bool $hasNewer): ChatEntryPage
     {
-        $messages = $inbox->getMessagesBefore($position, $size + 1);
-        $marks = ChatMark::query()->inInbox($inbox->id)->nearestBefore($position, $size + 1)->get();
+        $messages = self::messagesBefore($inbox, $position, $size + 1);
+        $marks = self::marksBefore($inbox, $position, $size + 1);
         $nearest = self::inOrder($messages, $marks)->reverse()->values();
 
         return ChatEntryPage::from([
@@ -99,8 +99,8 @@ final readonly class ChatEntryPager
      */
     private function newerThan(Inbox $inbox, Option $position): ChatEntryPage
     {
-        $messages = $inbox->getMessagesAfter($position, self::PAGE_SIZE + 1);
-        $marks = ChatMark::query()->inInbox($inbox->id)->nearestAfter($position, self::PAGE_SIZE + 1)->get();
+        $messages = self::messagesAfter($inbox, $position, self::PAGE_SIZE + 1);
+        $marks = self::marksAfter($inbox, $position, self::PAGE_SIZE + 1);
         $nearest = self::inOrder($messages, $marks);
 
         return ChatEntryPage::from([
@@ -108,6 +108,78 @@ final readonly class ChatEntryPager
             'previous' => $position,
             'hasNewer' => $nearest->count() > self::PAGE_SIZE,
         ]);
+    }
+
+    /**
+     * The messages just before the position, or the last ones for none, the last first.
+     *
+     * @param  Inbox  $inbox
+     * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
+     * @return Collection<int, Message>
+     */
+    private static function messagesBefore(Inbox $inbox, Option $position, int $limit): Collection
+    {
+        foreach ($position as $before) {
+            return $inbox->getMessagesBefore($before, $limit);
+        }
+
+        return $inbox->getLastMessages($limit);
+    }
+
+    /**
+     * The marks just before the position, or the last ones for none, the last first.
+     *
+     * @param  Inbox  $inbox
+     * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
+     * @return Collection<int, ChatMark>
+     */
+    private static function marksBefore(Inbox $inbox, Option $position, int $limit): Collection
+    {
+        $marks = ChatMark::query()->inInbox($inbox->id);
+
+        foreach ($position as $before) {
+            return $marks->nearestBefore($before, $limit)->get();
+        }
+
+        return $marks->lastUpTo($limit)->get();
+    }
+
+    /**
+     * The messages just after the position, or the first ones for none, the first first.
+     *
+     * @param  Inbox  $inbox
+     * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
+     * @return Collection<int, Message>
+     */
+    private static function messagesAfter(Inbox $inbox, Option $position, int $limit): Collection
+    {
+        foreach ($position as $after) {
+            return $inbox->getMessagesAfter($after, $limit);
+        }
+
+        return $inbox->getFirstMessages($limit);
+    }
+
+    /**
+     * The marks just after the position, or the first ones for none, the first first.
+     *
+     * @param  Inbox  $inbox
+     * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
+     * @return Collection<int, ChatMark>
+     */
+    private static function marksAfter(Inbox $inbox, Option $position, int $limit): Collection
+    {
+        $marks = ChatMark::query()->inInbox($inbox->id);
+
+        foreach ($position as $after) {
+            return $marks->nearestAfter($after, $limit)->get();
+        }
+
+        return $marks->firstUpTo($limit)->get();
     }
 
     /**

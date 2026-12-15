@@ -1,4 +1,4 @@
-import { SetupOptionData, SetupHeaderData, SetupStepLayoutData, FolderMode, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, DeletionsData } from '../core';
+import { SetupOptionData, SetupHeaderData, SetupStepLayoutData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionsData } from '../core';
 export type AddProjectDialogData = {
 readonly title: string,
 readonly line: string,
@@ -53,7 +53,7 @@ readonly machineList: string,
 export type CreateStorageLockData = {
 readonly holderName: string,
 };
-export type CreateStorageOperationData = {
+export type CreateStorageOperation = {
 readonly type: StorageOperationType,
 readonly reservedBytes: number,
 };
@@ -66,6 +66,7 @@ readonly agreedDigest: string,
 export type DeletedProjectsPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -127,7 +128,6 @@ export type LocalProjectSetupPage = {
 steps?: string[],
 continueLabel: string,
 commandLine: string,
-showLabel: string,
 copyLabel: string,
 copiedLabel: string,
 waitingLabel: string,
@@ -231,9 +231,11 @@ readonly actions: PageActionData[],
 };
 export type ProjectReaderData = {
 readonly title: string,
+readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
+readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
@@ -241,6 +243,9 @@ readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
 };
 export type ProjectResource = {
 readonly id: string,
@@ -256,6 +261,7 @@ transfers?: ProjectTransfersData,
 addProject?: AddProjectDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -294,6 +300,7 @@ export type ProjectsIndexPage = {
 addProject?: AddProjectDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -305,6 +312,7 @@ export type ProjectsPageLayout = {
 addProject?: AddProjectDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -344,6 +352,7 @@ readonly amount: number,
 export type StorageEntryType = 'staged' | 'changed' | 'new' | 'ignored' | 'commits' | 'side' | 'stash' | 'reflog';
 export type StorageInspectionData = {
 readonly storageId: string,
+readonly generation: string,
 readonly status: ProjectStorageStatus,
 readonly freeBytes: number | null,
 readonly totalBytes: number | null,
@@ -401,6 +410,13 @@ readonly sending: TransferChangeData[],
 readonly getting: TransferChangeData[],
 readonly unsupported: string[],
 };
+export type TransferState = {
+readonly transferId: string,
+readonly direction: TransferDirection,
+readonly step: TransferStep,
+readonly view: TransferViewData,
+};
+export type TransferStep = 'comparing' | 'choosing' | 'moving' | 'completed' | 'failed';
 export type TransferViewData = {
 readonly direction: string,
 readonly title: string,
@@ -414,6 +430,7 @@ export type UnusedFilesPage = {
 deletions?: DeletionsData,
 results?: ListResultsData,
 frame?: ListFrameData,
+landing?: ListLandingData | null,
 filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -470,11 +487,6 @@ readonly outcome: string,
 readonly result: StorageStepResultData,
 };
 export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work' | 'agent-deleted';
-export type WriteProjectInstructionsData = {
-readonly path: string,
-readonly seenHash: string,
-readonly text: string,
-};
 export type WrittenBackupData = {
 readonly location: string,
 readonly digest: string,

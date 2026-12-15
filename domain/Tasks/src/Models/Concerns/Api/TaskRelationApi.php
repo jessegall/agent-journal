@@ -13,4 +13,5 @@ use App\Engine\Attributes\Generated;
 trait TaskRelationApi
 {
     use TaskLogsApi;
+    use TaskLastLogApi;
 }

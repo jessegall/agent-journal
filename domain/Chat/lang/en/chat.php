@@ -133,7 +133,6 @@ return [
     'frontend.form.composer.replying_to' => 'Replying to',
     'frontend.form.composer_files.remove_the_file' => 'Remove file',
     'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
-    'frontend.reader.file_reader.close' => 'Close preview',
     'frontend.reader.file_reader.loading' => 'Loading preview',
 
     // ----------[ Has Conversation ]----------

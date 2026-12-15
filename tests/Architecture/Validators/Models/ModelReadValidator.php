@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
@@ -105,7 +106,7 @@ final readonly class ModelReadValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-read:1';
+        return 'model-read:2';
     }
 
     /**
@@ -124,6 +125,10 @@ final readonly class ModelReadValidator extends CodeValidator
             foreach ($class->getMethods() as $method) {
                 foreach (self::readsIn($class, $method) as $read) {
                     $faults[] = "{$file->path}:{$method->getStartLine()}\t{$method->name}() reads {$read}";
+                }
+
+                if (self::isRelationTakingOption($class, $method)) {
+                    $faults[] = "{$file->path}:{$method->getStartLine()}\t{$method->name}() takes an Option";
                 }
             }
         }
@@ -149,7 +154,8 @@ final readonly class ModelReadValidator extends CodeValidator
     {
         return 'Declare the records as a relation, with values when it needs them, and read them through the relation API: '
             .'php tools/refactor model-reads relation-api --apply does both. Find a record of the model itself by its '
-            .'scopes where it is needed.';
+            .'scopes where it is needed. A relation always gets its values: one that takes an Option is two reads, one without '
+            .'the value and one with it.';
     }
 
     /**
@@ -267,6 +273,25 @@ final readonly class ModelReadValidator extends CodeValidator
     }
 
     /**
+     * Whether the method is a relation with a parameter typed Option.
+     */
+    private static function isRelationTakingOption(Class_ $class, ClassMethod $method): bool
+    {
+        $isRelation = self::isRelation($class, $method->name->toString());
+        $takesOption = array_any($method->params, self::isOptionParameter(...));
+
+        return $isRelation && $takesOption;
+    }
+
+    /**
+     * Whether the parameter is typed Option.
+     */
+    private static function isOptionParameter(Param $parameter): bool
+    {
+        return $parameter->type instanceof Name && $parameter->type->getLast() === 'Option';
+    }
+
+    /**
      * Whether the class declares a relation of the name.
      */
     private static function isRelation(Class_ $class, string $name): bool
@@ -303,7 +328,7 @@ final readonly class ModelReadValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a read in a model is found, a relation that takes values, a write and a rule of its own are not',
+                        'a read in a model and a relation that takes an Option are found, a relation that takes values, a write and a rule of its own are not',
                         [
                             'tests/Fixtures/ModelReads',
                         ],
@@ -311,9 +336,11 @@ final readonly class ModelReadValidator extends CodeValidator
                             "tests/Fixtures/ModelReads/Shelf.php:25\tlentBooks() reads books()",
                             "tests/Fixtures/ModelReads/Shelf.php:30\thasBook() reads books()",
                             "tests/Fixtures/ModelReads/Shelf.php:35\tnamed() reads its own records",
+                            "tests/Fixtures/ModelReads/Shelf.php:50\tbooksSince() takes an Option",
                         ],
                         leftAfterTool: [
                             "tests/Fixtures/ModelReads/Shelf.php:38\tnamed() reads its own records",
+                            "tests/Fixtures/ModelReads/Shelf.php:53\tbooksSince() takes an Option",
                         ],
                     ),
                 ];
