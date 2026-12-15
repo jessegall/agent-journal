@@ -82,7 +82,7 @@ send_files() {
     pack_files "$paths" "$archive"
     answer=$(post_files "$origin" "$header" "$transfer" "$digest" "$paths" "$archive" "$copy" "$history") || fail 'The journal did not take the files. Look again and send.'
     rm -f "$paths" "$archive" "$history"
-    wait_until_sent "$origin" "$header" "$transfer"
+    wait_until_sent "$origin" "$header" "$transfer" "$copy"
 }
 
 # The paths named after the transfer, or else the ones chosen on the project page or by default.
@@ -175,14 +175,21 @@ bundle_history() {
     printf '%s' "$bundle"
 }
 
-# Asks until the journal uses the sent files, for ten minutes at most.
+sent_message() {
+    case "$1" in
+        1) printf 'Sent. The journal keeps them as a copy; use it from the project page.\n' ;;
+        *) printf 'Sent. The journal now uses your files.\n' ;;
+    esac
+}
+
+# Asks until the journal has the sent files, for ten minutes at most; a copy waits on the project page to be used.
 wait_until_sent() {
-    local origin=$1 header=$2 transfer=$3 tries=0 answer
+    local origin=$1 header=$2 transfer=$3 copy=$4 tries=0 answer
     while [ "$tries" -lt 600 ]; do
         answer=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail 'The journal could not be reached.'
         case "$answer" in
             'status=sending'*) tries=$((tries + 1)); sleep 1 ;;
-            'status=completed'*) rm -f "$header"; printf 'Sent. The journal now uses your files.\n'; return 0 ;;
+            'status=completed'*) rm -f "$header"; sent_message "$copy"; return 0 ;;
             *) rm -f "$header"; fail 'Sending failed; the journal keeps its files. Look again and send.' ;;
         esac
     done

@@ -11,11 +11,15 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Data\RecordStorageInspectionData;
+use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Events\ProjectStorageSwitched;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
@@ -24,6 +28,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use PhpOption\None;
 
 #[Tests(SwitchProjectStorageCommand::class)]
 final class SwitchProjectStorageTest extends EngineTestCase
@@ -55,6 +60,33 @@ final class SwitchProjectStorageTest extends EngineTestCase
         $this->assertSame($restored->id, Project::query()->findOrFail($project->id)->checkoutSource()->id);
         $this->assertSame(ProjectCheckoutStatus::Ended, $project->getCheckout($checkout->id)->status);
         $this->assertRaised(ProjectStorageSwitched::class);
+    }
+
+    public function test_a_project_whose_folder_agents_cannot_reach_switches_to_its_restored_files(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $folder = Project::query()->findOrFail($project->id)->getFolderStorage();
+        $restored = $this->restoredStorage($project);
+
+        $missing = StorageInspectionData::from([
+            'storageId' => $folder->id,
+            'generation' => $folder->fresh()->generation,
+            'status' => ProjectStorageStatus::Missing,
+            'freeBytes' => None::create(),
+            'totalBytes' => None::create(),
+        ]);
+
+        $this->dispatch(new RecordStorageInspectionCommand($project->id, RecordStorageInspectionData::from([
+            'inspections' => [
+                $missing,
+            ],
+        ])));
+
+        $this->dispatch(new SwitchProjectStorageCommand($project->id, $restored->id));
+
+        $this->assertSame($restored->id, Project::query()->findOrFail($project->id)->checkoutSource()->id);
     }
 
     public function test_an_agent_that_still_writes_in_the_current_files_keeps_them(): void

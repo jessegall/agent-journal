@@ -18,11 +18,20 @@ final readonly class SwitchProjectStorageHandler extends CommandHandler
      */
     public function handle(SwitchProjectStorageCommand $command, Project $project): ProjectStorage
     {
-        $current = $project->checkoutSource();
-        $heldLocks = StorageLock::query()->heldNear($current->location, $current->identity)->get()->all();
+        $heldLocks = $project->firstReadySource()->map(self::locksNear(...))->getOrElse([]);
 
         $storage = $project->getStorage($command->storageId);
 
         return $project->switchStorage($storage, $heldLocks);
+    }
+
+    /**
+     * The locks held near the folder agents work in now.
+     *
+     * @return array<int, StorageLock>
+     */
+    private static function locksNear(ProjectStorage $current): array
+    {
+        return StorageLock::query()->heldNear($current->location, $current->identity)->get()->all();
     }
 }
