@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
@@ -153,10 +154,15 @@ final class DockItem extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Closes the card because its record ended or is gone, also when it is pinned or waits.
+     * Closes the card because of what happened to its record; a close that comes later leaves a card that was pinned or
+     * changed since it was asked.
      */
-    public function closeForRecord(): void
+    public function closeForRecord(CloseDockItemsData $data): void
     {
+        if ($this->isKeptFrom($data)) {
+            return;
+        }
+
         $this->closed_at = new Some(now()->toIso8601String());
         $this->version++;
 
@@ -260,6 +266,17 @@ final class DockItem extends RootModel
     public function inbox(): BelongsTo
     {
         return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * Whether a later close leaves the card: it is pinned, or it changed since the version the close was asked at.
+     */
+    private function isKeptFrom(CloseDockItemsData $data): bool
+    {
+        $isLateClose = $data->versions !== [];
+        $isChangedSince = ($data->versions[$this->id] ?? null) !== $this->version;
+
+        return $isLateClose && ($this->is_pinned || $isChangedSince);
     }
 
     // ----------[ Asserts ]----------

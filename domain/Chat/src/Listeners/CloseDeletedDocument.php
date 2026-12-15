@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
+use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Events\DocumentDeleted;
 use Domain\Documents\Models\Document;
@@ -27,6 +28,6 @@ final readonly class CloseDeletedDocument
     {
         $record = RecordReference::to(Document::class, $deleted->documentId)->toText();
 
-        $this->commands->dispatch(new CloseDockItemsCommand($record));
+        $this->commands->dispatch(new CloseDockItemsCommand($record, CloseDockItemsData::now()));
     }
 }

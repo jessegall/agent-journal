@@ -30,7 +30,6 @@ use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
-use Domain\Chat\Commands\CloseUnpinnedDockItems\CloseUnpinnedDockItemsCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
@@ -156,7 +155,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             DockRecordCommand::class,
             CloseDockItemsCommand::class,
             CreateQuestionAnswerMessageCommand::class,
-            CloseUnpinnedDockItemsCommand::class,
         ];
     }
 

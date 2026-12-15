@@ -25,14 +25,14 @@ final readonly class ExpireEndedProcessDock
     {
         $dockable = new DockableProcess($finished->processId);
         $record = $dockable->record();
-        $isDocked = DockItem::query()->openOfRecord($record)->exists();
+        $versions = DockItem::query()->openOfRecord($record)->pluck('version', 'id')->all();
 
-        if (! $isDocked) {
+        if ($versions === []) {
             return;
         }
 
         foreach ($dockable->closeDelaySeconds() as $delay) {
-            $this->jobs->dispatch(new CloseRecordDockLater($record->toText(), $delay));
+            $this->jobs->dispatch(new CloseRecordDockLater($record->toText(), $versions, $delay));
         }
     }
 }

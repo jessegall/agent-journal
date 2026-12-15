@@ -6,7 +6,8 @@ namespace Domain\Chat\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Chat\Commands\CloseUnpinnedDockItems\CloseUnpinnedDockItemsCommand;
+use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
+use Domain\Chat\Data\CloseDockItemsData;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -14,13 +15,20 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final readonly class CloseRecordDockLater implements BusMessage, ShouldQueue
 {
-    public function __construct(public string $record, public int $delay) {}
+    /**
+     * @param  string  $record
+     * @param  array<string, int>  $versions  the version of each open card when the close was asked
+     * @param  int  $delay
+     */
+    public function __construct(public string $record, public array $versions, public int $delay) {}
 
     /**
      * Closes the record's cards that are not pinned.
      */
     public function handle(CommandBus $commands): void
     {
-        $commands->dispatch(new CloseUnpinnedDockItemsCommand($this->record));
+        $data = CloseDockItemsData::from(['versions' => $this->versions]);
+
+        $commands->dispatch(new CloseDockItemsCommand($this->record, $data));
     }
 }

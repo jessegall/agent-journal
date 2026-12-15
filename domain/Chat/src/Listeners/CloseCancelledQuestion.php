@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
+use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsDomain;
@@ -31,6 +32,6 @@ final readonly class CloseCancelledQuestion
 
         $record = RecordReference::to(Question::class, $event->questionId)->toText();
 
-        $this->commands->dispatch(new CloseDockItemsCommand($record));
+        $this->commands->dispatch(new CloseDockItemsCommand($record, CloseDockItemsData::now()));
     }
 }

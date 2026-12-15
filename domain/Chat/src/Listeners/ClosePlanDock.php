@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
+use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
@@ -31,6 +32,6 @@ final readonly class ClosePlanDock
 
         $record = RecordReference::to(Plan::class, $updated->planId)->toText();
 
-        $this->commands->dispatch(new CloseDockItemsCommand($record));
+        $this->commands->dispatch(new CloseDockItemsCommand($record, CloseDockItemsData::now()));
     }
 }

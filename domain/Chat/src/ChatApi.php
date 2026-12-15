@@ -10,6 +10,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Models\DockItem;
@@ -43,7 +44,7 @@ final readonly class ChatApi implements DomainApi
      */
     public function closeDock(RecordReference $record): void
     {
-        $this->commands->dispatch(new CloseDockItemsCommand($record->toText()));
+        $this->commands->dispatch(new CloseDockItemsCommand($record->toText(), CloseDockItemsData::now()));
     }
 
     /**
