@@ -11,12 +11,13 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Models\DriverRun;
@@ -31,6 +32,7 @@ use Closure;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use RuntimeException;
 
 #[EngineTest(SessionRunner::class)]
@@ -135,9 +137,9 @@ final class SessionRunnerTest extends EngineTestCase
         $runId = DriverRun::query()->firstOrFail()->id;
         $call = new HookCall(HookType::StopRequested->value, '', None::create(), ['last_assistant_message' => $words], ToolType::Other, None::create());
 
-        $recorded = $this->dispatch(new RecordHookCallCommand($runId, $call));
+        $refusal = new HookResponse(HookDecision::Deny, new Some('Later.'), '', None::create());
 
-        $this->dispatch(new RecordHookRefusalCommand($runId, $recorded->id, 'Later.'));
+        $this->dispatch(new RecordHookCallCommand($runId, $call, $refusal));
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -43,7 +44,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
 
         $call = new HookCall(HookType::SessionEnded->value, '', None::create(), [], ToolType::Other, None::create());
 
-        $this->dispatch(new RecordHookCallCommand($runId, $call));
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
         $this->assertDatabaseMissing('storage_locks', ['actor_id' => $terminal->getKey()]);
     }

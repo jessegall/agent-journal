@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -66,5 +67,21 @@ final class StartProcessToolTest extends AgentContainerTestCase
         }
 
         $this->assertSame(0, Process::query()->ofActor($actorId)->count());
+    }
+
+    public function test_a_process_whose_container_is_gone_when_it_starts_ends_with_the_shells_not_started_code(): void
+    {
+        $actorId = $this->workingAgent();
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('start')->andReturnFalse();
+
+        $this->startProcess();
+
+        $process = Process::query()->ofActor($actorId)->firstOrFail();
+
+        $this->assertSame(ProcessStatus::Finished, $process->status);
+        $this->assertSame(127, $process->exit_code->get());
     }
 }

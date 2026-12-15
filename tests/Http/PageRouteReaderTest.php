@@ -17,14 +17,34 @@ final class PageRouteReaderTest extends EngineTestCase
     {
         $route = $this->domain(PageRouteReader::class)->routeOf(BoardShowPage::class);
 
-        $this->assertSame(['/boards/{board}', 'boards.show', ['guest']], [$route->path, $route->name, $route->middleware]);
+        $this->assertSame([
+            '/boards/{board}',
+            'boards.show',
+            [
+                'guest',
+            ],
+        ], [
+            $route->path,
+            $route->name,
+            $route->middleware,
+        ]);
     }
 
     public function test_a_child_screen_opens_behind_the_address_of_its_parent_page(): void
     {
         $route = $this->domain(PageRouteReader::class)->routeOf(BoardNotesScreen::class);
 
-        $this->assertSame(['/boards/{board}/notes', 'board.notes', ['guest']], [$route->path, $route->name, $route->middleware]);
+        $this->assertSame([
+            '/boards/{board}/notes',
+            'board.notes',
+            [
+                'guest',
+            ],
+        ], [
+            $route->path,
+            $route->name,
+            $route->middleware,
+        ]);
     }
 
     public function test_a_listed_page_without_an_address_is_refused(): void

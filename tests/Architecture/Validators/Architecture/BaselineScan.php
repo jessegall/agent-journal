@@ -79,10 +79,7 @@ final readonly class BaselineScan extends CodeValidator
                     new FixtureCase('a string that names a baseline is found and another string is not', [
                         'tests/Fixtures/Baselines/BaselineReadingValidator.php',
                         'tests/Fixtures/Baselines',
-                    ], [[
-                        'line' => 12,
-                        'text' => 'tests/Architecture/Support/fixture-baseline.json',
-                    ]]),
+                    ], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']]),
                 ];
             }
 

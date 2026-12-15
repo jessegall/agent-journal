@@ -6,7 +6,6 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Records\RecordReference;
-use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -33,7 +32,7 @@ final class CommandCardTest extends EngineTestCase
     {
         $chatId = $this->workingChat();
         $run = $this->workInRun($this->current()->actor(), 'inbox:'.$chatId);
-        $process = $this->dispatch(new CreateProcessCommand($this->current()->actor()->getKey(), $run->id, ShellCall::requested('call-1', 'make')));
+        $process = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
 
         $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([
             'output' => "<b>ok</b>\n",

@@ -119,7 +119,9 @@ final readonly class DomainCycleValidator extends CodeValidator
         $cycles = [];
 
         $paths = [
-            [$start],
+            [
+                $start,
+            ],
         ];
 
         while ($paths !== []) {
@@ -130,7 +132,10 @@ final readonly class DomainCycleValidator extends CodeValidator
                 if ($next === $start) {
                     $cycles[] = self::fromFirst([...$path, $start]);
                 } elseif (! in_array($next, $path, true)) {
-                    $paths[] = [...$path, $next];
+                    $paths[] = [
+                        ...$path,
+                        $next,
+                    ];
                 }
             }
         }

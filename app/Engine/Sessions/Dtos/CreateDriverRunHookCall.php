@@ -7,6 +7,7 @@ namespace App\Engine\Sessions\Dtos;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use PhpOption\Option;
 
 /**
@@ -20,6 +21,7 @@ final class CreateDriverRunHookCall extends JournalDto
      * @param  Option<string>  $toolName
      * @param  ToolType  $toolType
      * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
+     * @param  Option<string>  $refusal  why the states refused the call; none when they let it through
      */
     public function __construct(
         public readonly string $event,
@@ -27,13 +29,18 @@ final class CreateDriverRunHookCall extends JournalDto
         public readonly Option $toolName,
         public readonly ToolType $toolType,
         public readonly Option $detail,
+        public readonly Option $refusal,
     ) {}
 
     /**
-     * The values the hook call reported.
+     * The values the hook call reported, with what the states answered it.
      */
-    public static function of(HookCall $call): self
+    public static function of(HookCall $call, HookResponse $response): self
     {
-        return new self($call->event, $call->payload, Option::fromValue($call->toolName, ''), $call->toolType, $call->toolSummary);
+        $toolName = Option::fromValue($call->toolName, '');
+
+        $refusal = $response->refusal();
+
+        return new self($call->event, $call->payload, $toolName, $call->toolType, $call->toolSummary, $refusal);
     }
 }

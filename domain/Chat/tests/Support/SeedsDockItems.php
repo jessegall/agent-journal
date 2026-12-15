@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Records\RecordReference;
-use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Shell\Models\Process;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -22,6 +26,7 @@ use Domain\Memory\MemoryApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
+use PhpOption\None;
 use PhpOption\Some;
 
 trait SeedsDockItems
@@ -96,11 +101,24 @@ trait SeedsDockItems
         $actor = $this->current()->actor();
         $run = $this->workInRun($actor, InboxSubject::of($chatId));
         $call = ShellCall::requested($toolCallId, 'make');
-        $process = $this->dispatch(new CreateProcessCommand($actor->getKey(), $run->id, $call));
+        $process = $this->runShellCommand($run->id, $call);
         $markData = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
 
         $this->dispatch(new CreateChatMarkCommand($chatId, $markData, new Some($toolCallId)));
 
         return $process->id;
+    }
+
+    /**
+     * Records the run's program asking to run the shell command, as a hook call the states let through, and gives the
+     * process it started.
+     */
+    protected function runShellCommand(string $runId, ShellCall $call): Process
+    {
+        $hookCall = new HookCall('PreToolUse', 'Bash', new Some($call), [], ToolType::Shell, None::create());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
+
+        return Process::query()->withToolCall($runId, $call->toolCallId)->firstOrFail();
     }
 }

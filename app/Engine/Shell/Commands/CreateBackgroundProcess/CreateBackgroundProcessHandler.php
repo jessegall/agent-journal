@@ -8,10 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\DriverRunStore;
-use App\Engine\Shell\Commands\StartProcess\StartProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use Generator;
 
@@ -25,7 +25,7 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
      *
      * @param  Actor  $actor
      * @param  CreateBackgroundProcessData  $data
-     * @return Generator<int, StartProcessCommand, mixed, Process>
+     * @return Generator<int, StartProcess, mixed, Process>
      */
     public function handle(Actor $actor, CreateBackgroundProcessData $data): Generator
     {
@@ -38,7 +38,7 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
 
         $process = Process::createInBackground($actor, $run, $data);
 
-        yield new StartProcessCommand($process->id);
+        yield new StartProcess($process->id);
 
         return $process;
     }

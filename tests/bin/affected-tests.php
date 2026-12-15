@@ -180,7 +180,10 @@ function withChangedPackages(array $files, string $root, string $base): array
         $was = requiredConstraintsOf(committedTextOf($root, $base, 'composer.json'));
         $now = requiredConstraintsOf((string) @file_get_contents($root.'/composer.json'));
         $names = array_unique([...array_keys($was), ...array_keys($now)]);
-        $packages = [...$packages, ...array_filter($names, fn (string $name): bool => ($was[$name] ?? null) !== ($now[$name] ?? null))];
+        $packages = [
+            ...$packages,
+            ...array_filter($names, fn (string $name): bool => ($was[$name] ?? null) !== ($now[$name] ?? null)),
+        ];
     }
 
     return [
@@ -206,7 +209,10 @@ function withChangedConfig(array $files, string $root, string $base): array
         $before = configValuesOf(committedTextOf($root, $base, $file));
         $after = configValuesOf((string) @file_get_contents("{$root}/{$file}"));
         $changed = ConfigChange::keysBetween($name, $before ?? [], $after ?? []);
-        $keys = [...$keys, ...($before === null || $after === null ? [$name] : $changed)];
+        $keys = [
+            ...$keys,
+            ...($before === null || $after === null ? [$name] : $changed),
+        ];
     }
 
     return [
@@ -278,7 +284,10 @@ function lockedVersionsOf(string $lock): array
     $decoded = json_decode($lock, true);
     $versions = [];
 
-    foreach ([...$decoded['packages'] ?? [], ...$decoded['packages-dev'] ?? []] as $package) {
+    foreach ([
+        ...$decoded['packages'] ?? [],
+        ...$decoded['packages-dev'] ?? [],
+    ] as $package) {
         $versions[(string) ($package['name'] ?? '')] = (string) ($package['version'] ?? '');
     }
 

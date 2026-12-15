@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\DriverRunHookLog;
@@ -88,6 +89,6 @@ final class DriverRunHookLogTest extends EngineTestCase
     {
         $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
 
-        $this->dispatch(new RecordHookCallCommand($runId, $call));
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }
 }

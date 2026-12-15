@@ -13,6 +13,7 @@ use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Dtos\HookToolUse;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Sessions\Dtos\CreateDriverRun;
 use App\Engine\Sessions\Dtos\CreateDriverRunHookCall;
@@ -23,6 +24,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
@@ -156,11 +158,11 @@ final class DriverRun extends RootModel
      * Records one hook call of the run, after the ones it has, and raises the event for it; a terminal's program that
      * ends its session ends the run, as nothing else does.
      */
-    public function listen(HookCall $call): DriverRunHookCall
+    public function listen(HookCall $call, HookResponse $response): DriverRunHookCall
     {
         $this->touch();
 
-        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call));
+        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call, $response));
 
         $this->raise(new HookCalled(
             $this->id,
@@ -174,6 +176,12 @@ final class DriverRun extends RootModel
             $call->responseText(),
             $this->working_folder,
         ));
+
+        foreach ($response->refusal() as $reason) {
+            $toolUseId = $this->toolUseOf($hookCall->payload)->toolUseId;
+
+            $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $toolUseId, $reason));
+        }
 
         $isTerminalEnd = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
 

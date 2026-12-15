@@ -9,9 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Http\Middleware\ActAsDriverRun;
 use Illuminate\Http\JsonResponse;
@@ -43,33 +41,14 @@ final readonly class HookController
     }
 
     /**
-     * What the states of the run's agent answer to the hook call, recorded under its run with why it was refused.
+     * What the states answer the call, recorded with the call in one go.
      */
     private function responseTo(DriverRun $run, HookCall $call): HookResponse
     {
-        $recorded = $this->record($run, $call);
         $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 
-        $this->recordRefusal($recorded, $run, $response);
+        $this->commands->dispatch(new RecordHookCallCommand($run->id, $call, $response));
 
         return $response;
-    }
-
-    /**
-     * Records the hook call under its run.
-     */
-    private function record(DriverRun $run, HookCall $call): DriverRunHookCallResource
-    {
-        return $this->commands->dispatch(new RecordHookCallCommand($run->id, $call));
-    }
-
-    /**
-     * Records on the hook call why the journal refused it, when it did.
-     */
-    private function recordRefusal(DriverRunHookCallResource $recorded, DriverRun $run, HookResponse $response): void
-    {
-        foreach ($response->refusal() as $reason) {
-            $this->commands->dispatch(new RecordHookRefusalCommand($run->id, $recorded->id, $reason));
-        }
     }
 }

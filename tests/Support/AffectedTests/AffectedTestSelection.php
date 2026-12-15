@@ -98,7 +98,13 @@ final readonly class AffectedTestSelection
 
         $steps = array_values($wanted);
 
-        usort($steps, fn (TrailStep $first, TrailStep $second): int => [$first->step, $first->file] <=> [$second->step, $second->file]);
+        usort($steps, fn (TrailStep $first, TrailStep $second): int => [
+            $first->step,
+            $first->file,
+        ] <=> [
+            $second->step,
+            $second->file,
+        ]);
 
         return $steps;
     }
@@ -110,7 +116,10 @@ final readonly class AffectedTestSelection
      */
     public function files(): array
     {
-        $files = [...array_map(fn (RankedTest $test): string => $test->file, $this->tests), ...array_keys($this->alwaysRun)];
+        $files = [
+            ...array_map(fn (RankedTest $test): string => $test->file, $this->tests),
+            ...array_keys($this->alwaysRun),
+        ];
 
         sort($files);
 
@@ -140,10 +149,16 @@ final readonly class AffectedTestSelection
             $this->tests,
         );
 
-        $patterns = [...$perMethod, ...$always];
+        $patterns = [
+            ...$perMethod,
+            ...$always,
+        ];
 
         if ($patterns !== [] && strlen(implode('|', $patterns)) > $mostLength) {
-            $patterns = [...array_map(fn (RankedTest $test): string => preg_quote($test->class, '~').'::', $this->tests), ...$always];
+            $patterns = [
+                ...array_map(fn (RankedTest $test): string => preg_quote($test->class, '~').'::', $this->tests),
+                ...$always,
+            ];
         }
 
         return $patterns === [] ? '' : '('.implode('|', array_unique($patterns)).')';

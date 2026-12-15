@@ -23,9 +23,7 @@ final class VolumeRemovalTest extends EngineTestCase
 
     public function test_the_volume_the_journal_made_is_deleted(): void
     {
-        Http::fake([
-            'docker/volumes/journal-01ja' => Http::sequence()->push(self::VOLUME)->push('', 204),
-        ]);
+        Http::fake(['docker/volumes/journal-01ja' => Http::sequence()->push(self::VOLUME)->push('', 204)]);
 
         $this->app->make(DockerService::class)->removeVolume($this->removalOf('2026-12-09T09:24:16Z'));
 

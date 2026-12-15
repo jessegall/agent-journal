@@ -66,7 +66,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function start(ProcessStartOptions $start): void
+    public function start(ProcessStartOptions $start): bool
     {
         $command = [
             'setsid',
@@ -80,7 +80,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         $environment = [DriverStartOptions::TOKEN_VARIABLE => $start->token];
         $exec = ExecStart::inContainerFolder($command, $environment);
 
-        $this->run($start->actorId, $exec);
+        return $this->run($start->actorId, $exec);
     }
 
     /**
@@ -108,13 +108,17 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     }
 
     /**
-     * Runs the command in the agent's container without waiting for it; nothing when the container runs no more.
+     * Runs the command in the agent's container, and gives whether the container was there to run it.
      */
-    private function run(string $actorId, ExecStart $exec): void
+    private function run(string $actorId, ExecStart $exec): bool
     {
         foreach ($this->runningContainerOf($actorId) as $container) {
             $this->docker->runDetachedExec($this->docker->createExec($container->id, $exec));
+
+            return true;
         }
+
+        return false;
     }
 
     /**

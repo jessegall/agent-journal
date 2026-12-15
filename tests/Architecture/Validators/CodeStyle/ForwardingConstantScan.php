@@ -95,10 +95,7 @@ final readonly class ForwardingConstantScan extends CodeValidator
                     new FixtureCase('a constant that repeats another class constant is found', [
                         'tests/Fixtures/ForwardingConstants/DemoController.php',
                         'tests/Fixtures/ForwardingConstants',
-                    ], [[
-                        'line' => 12,
-                        'name' => 'PAGE',
-                    ]]),
+                    ], [['line' => 12, 'name' => 'PAGE']]),
                 ];
             }
 

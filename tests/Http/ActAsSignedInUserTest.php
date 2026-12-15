@@ -29,7 +29,10 @@ final class ActAsSignedInUserTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->postJson(self::ADDRESS, self::callOf('tasks_create', ['title' => self::TITLE, 'brief' => 'It drops.']))->assertOk();
+        $this->postJson(self::ADDRESS, self::callOf('tasks_create', [
+            'title' => self::TITLE,
+            'brief' => 'It drops.',
+        ]))->assertOk();
 
         $this->assertSame(self::TITLE, Task::query()->sole()->title);
     }

@@ -11,6 +11,8 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Shell\Dtos\CreateProcess;
+use App\Engine\Shell\Models\Process;
 
 #[Handles(RecordHookCallCommand::class)]
 final readonly class RecordHookCallHandler extends CommandHandler
@@ -22,7 +24,11 @@ final readonly class RecordHookCallHandler extends CommandHandler
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
-        $hookCall = $run->listen($command->call);
+        $hookCall = $run->listen($command->call, $command->response);
+
+        foreach ($hookCall->startedShell($command->call) as $shell) {
+            Process::create($run, CreateProcess::of($shell));
+        }
 
         $run->recordFileChanges($this->changesOf($run, $command->call));
 

@@ -82,7 +82,10 @@ final class DeleteScratchVolumeTest extends EngineTestCase
 
         $removal = Bus::dispatched(RemoveScratchVolume::class)->sole();
 
-        $this->assertRefused(ScratchVolumeRefused::filesChangedSinceLooked(), fn () => $this->app->call([$removal, 'handle']));
+        $this->assertRefused(ScratchVolumeRefused::filesChangedSinceLooked(), fn () => $this->app->call([
+            $removal,
+            'handle',
+        ]));
         $this->assertSame([], $docker->removedVolumes);
     }
 

@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Testing\Attributes\Tests;
@@ -126,7 +127,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         $call = new HookCall('PreToolUse', $tool, $shell, ['tool_use_id' => 'toolu_1'], ToolType::Other, Option::fromValue($detail));
 
-        $this->dispatch(new RecordHookCallCommand($runId, $call));
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }
 
     /**

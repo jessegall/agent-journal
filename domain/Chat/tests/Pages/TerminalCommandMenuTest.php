@@ -50,6 +50,7 @@ final class TerminalCommandMenuTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('start')->andReturnTrue();
 
         $command = implode(' ', ['npm', 'start']);
         $process = $this->dispatch(new CreateBackgroundProcessCommand(new CreateBackgroundProcessData('server', $command)));

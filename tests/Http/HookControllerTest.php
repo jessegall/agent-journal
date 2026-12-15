@@ -14,6 +14,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\HookController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\ScriptsApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -91,6 +93,26 @@ final class HookControllerTest extends EngineTestCase
 
         $this->assertRaised(HookCallRefused::class);
         $this->assertDatabaseMissing('driver_run_hook_calls', ['event' => 'Stop', 'refusal' => null]);
+    }
+
+    public function test_a_refused_shell_command_leaves_no_running_process(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.ToolRequested\n  DENY \"No shell here.\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'No shell',
+            'source' => $source,
+        ]));
+
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
+
+        $this->assertDatabaseMissing('driver_run_hook_calls', ['event' => 'PreToolUse', 'refusal' => null]);
+        $this->assertDatabaseMissing('processes', ['status' => 'running']);
     }
 
     public function test_a_hook_call_skips_the_forgery_validate_tests_never_run(): void

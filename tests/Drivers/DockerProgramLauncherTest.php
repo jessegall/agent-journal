@@ -140,7 +140,10 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $this->workInRun($actor, 'box:x');
 
-        $this->mock(ProcessLauncher::class)->shouldIgnoreMissing()->shouldReceive('canStartFor')->andReturnTrue();
+        $processes = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $processes->shouldReceive('canStartFor')->andReturnTrue();
+        $processes->shouldReceive('start')->andReturnTrue();
 
         $processData = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
 
@@ -220,7 +223,10 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $docker->startContainer(ContainerStart::from([
             'image' => 'journal-agent-claude',
             'name' => new AgentContainer(self::ACTOR)->name(),
-            'command' => ['sleep', 'infinity'],
+            'command' => [
+                'sleep',
+                'infinity',
+            ],
         ]));
 
         File::put("{$shared}/scratch.tar.packing", 'packed');
@@ -231,9 +237,20 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $unpack = $docker->execs[1];
 
         $this->assertSame('container-1', $pack['containerId']);
-        $this->assertSame(['tar', '-C', '/projects/scratch', '-cf', '/run/journal-driver/scratch.tar.packing', '.'], $pack['start']->command);
+        $this->assertSame([
+            'tar',
+            '-C',
+            '/projects/scratch',
+            '-cf',
+            '/run/journal-driver/scratch.tar.packing',
+            '.',
+        ], $pack['start']->command);
         $this->assertSame('container-2', $unpack['containerId']);
-        $this->assertSame(['journal-scratch-unpack', '/run/journal-driver/scratch.tar', '/projects/scratch'], $unpack['start']->command);
+        $this->assertSame([
+            'journal-scratch-unpack',
+            '/run/journal-driver/scratch.tar',
+            '/projects/scratch',
+        ], $unpack['start']->command);
         $this->assertFileExists("{$shared}/scratch.tar");
     }
 

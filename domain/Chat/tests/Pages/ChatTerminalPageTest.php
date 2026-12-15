@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
@@ -19,6 +22,8 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
+use PhpOption\Some;
 
 #[Tests(ChatTerminalPage::class)]
 final class ChatTerminalPageTest extends EngineTestCase
@@ -53,9 +58,10 @@ final class ChatTerminalPageTest extends EngineTestCase
 
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
 
-        $hookCallId = $this->useTool($runId, 'Bash', ToolType::Shell, 'rm -rf /');
+        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, new Some('rm -rf /'));
+        $refusal = new HookResponse(HookDecision::Deny, new Some('Not allowed.'), '', None::create());
 
-        $this->dispatch(new RecordHookRefusalCommand($runId, $hookCallId, 'Not allowed.'));
+        $this->dispatch(new RecordHookCallCommand($runId, $call, $refusal));
 
         $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('items.0.output', 'a.txt')
@@ -69,6 +75,7 @@ final class ChatTerminalPageTest extends EngineTestCase
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('start')->andReturnTrue();
 
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
 

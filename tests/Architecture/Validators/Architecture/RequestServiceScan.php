@@ -156,11 +156,7 @@ final readonly class RequestServiceScan extends CodeValidator
                     new FixtureCase('a request method taking a repository is listed', [
                         'tests/Fixtures/RequestServices',
                         'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php',
-                    ], [[
-                        'line' => 12,
-                        'method' => 'target',
-                        'service' => 'NoteRepository',
-                    ]]),
+                    ], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']]),
                 ];
             }
 

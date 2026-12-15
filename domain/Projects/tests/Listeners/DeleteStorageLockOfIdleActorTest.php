@@ -41,7 +41,11 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 
         $this->lockFolderOf($actor);
 
-        $this->mock(ProcessLauncher::class)->shouldIgnoreMissing()->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+
+        $launcher->shouldReceive('start')->andReturnTrue();
 
         $processData = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
         $process = $this->dispatch(new CreateBackgroundProcessCommand($processData));

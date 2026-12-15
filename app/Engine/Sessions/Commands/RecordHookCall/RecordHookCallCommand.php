@@ -7,6 +7,7 @@ namespace App\Engine\Sessions\Commands\RecordHookCall;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
@@ -18,5 +19,6 @@ final readonly class RecordHookCallCommand extends Command
         #[Target(DriverRun::class)]
         public string $runId,
         public HookCall $call,
+        public HookResponse $response,
     ) {}
 }

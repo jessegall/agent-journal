@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
@@ -42,7 +43,7 @@ trait SeedsToolCalls
     {
         $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
 
-        return $this->dispatch(new RecordHookCallCommand($runId, $call))->id;
+        return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->id;
     }
 
     /**
@@ -76,7 +77,7 @@ trait SeedsToolCalls
         $requestCall = new HookCall('PreToolUse', $toolName, None::create(), $requestPayload, $type, Option::fromArraysValue($input, 'command'));
         $finishCall = new HookCall('PostToolUse', $toolName, None::create(), $finishPayload, $type, None::create());
 
-        $this->dispatch(new RecordHookCallCommand($runId, $requestCall));
-        $this->dispatch(new RecordHookCallCommand($runId, $finishCall));
+        $this->dispatch(new RecordHookCallCommand($runId, $requestCall, HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($runId, $finishCall, HookResponse::neutral()));
     }
 }

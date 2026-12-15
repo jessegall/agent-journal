@@ -87,15 +87,15 @@ final class Process extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the process running the command in the run.
+     * Creates the process running the command in the run, as the run's actor.
      */
-    public static function create(Actor $actor, DriverRun $run, CreateProcess $data): self
+    public static function create(DriverRun $run, CreateProcess $data): self
     {
         $process = new self();
 
         $process->fillFromData($data);
 
-        $process->actor_id = $actor->getKey();
+        $process->actor_id = $run->actor_id;
         $process->run_id = $run->id;
         $process->working_folder = $run->working_folder;
 

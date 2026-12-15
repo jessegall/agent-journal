@@ -19,7 +19,11 @@ final class SafeMarkdownTest extends EngineTestCase
 
         $blocks = SafeMarkdown::blocksOf($markdown);
 
-        $this->assertSame([null, $code, null], array_map(static fn (MarkdownBlock $block): string|null => $block->code, $blocks));
+        $this->assertSame([
+            null,
+            $code,
+            null,
+        ], array_map(static fn (MarkdownBlock $block): string|null => $block->code, $blocks));
         $this->assertStringContainsString('Before.', (string) $blocks[0]->html);
         $this->assertStringContainsString('After.', (string) $blocks[2]->html);
     }
@@ -36,7 +40,15 @@ final class SafeMarkdownTest extends EngineTestCase
 
     public function test_a_reference_link_still_resolves_across_a_code_block(): void
     {
-        $markdown = implode("\n", ['See [the guide][guide].', '', '```', 'run();', '```', '', '[guide]: https://example.com/guide']);
+        $markdown = implode("\n", [
+            'See [the guide][guide].',
+            '',
+            '```',
+            'run();',
+            '```',
+            '',
+            '[guide]: https://example.com/guide',
+        ]);
 
         $blocks = SafeMarkdown::blocksOf($markdown);
 

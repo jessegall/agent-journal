@@ -107,10 +107,7 @@ final readonly class TransactionSqlScan extends CodeValidator
                         'tests/Fixtures/Bus/Bypass/OpensTransaction.php',
                         'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php',
                         'tests/Fixtures/Bus/Bypass',
-                    ], [[
-                        'line' => 15,
-                        'words' => 'SET LOCAL, lock_timeout',
-                    ]]),
+                    ], [['line' => 15, 'words' => 'SET LOCAL, lock_timeout']]),
                 ];
             }
         };

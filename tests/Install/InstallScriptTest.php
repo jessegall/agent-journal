@@ -357,10 +357,7 @@ final class InstallScriptTest extends TestCase
      */
     private function limitedDocker(string $parser): RecordedDocker
     {
-        $this->docker = RecordedDocker::fromFiles([
-            $this->recording('apparmor-docker'),
-            $this->recording('installed'),
-        ]);
+        $this->docker = RecordedDocker::fromFiles([$this->recording('apparmor-docker'), $this->recording('installed')]);
 
         mkdir($this->docker->home.'/apparmor');
 

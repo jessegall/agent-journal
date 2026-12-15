@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
-use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\Testing\Attributes\EngineTest;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use PhpOption\None;
 use PhpOption\Some;
@@ -80,8 +82,8 @@ final class ProcessReaderTest extends TestDomainTestCase
 
     private function listen(string $runId, string $event, ShellCall $call): void
     {
-        $hookCalled = new HookCalled($runId, $this->actor()->getKey(), 'box:x', $event, 'Bash', new Some($call), None::create(), None::create(), None::create(), None::create());
+        $hookCall = new HookCall($event, 'Bash', new Some($call), [], ToolType::Shell, None::create());
 
-        $this->app->make(Dispatcher::class)->dispatch($hookCalled);
+        $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
     }
 }

@@ -24,7 +24,13 @@ final readonly class AffectedTestPicker
     /**
      * The folders whose PHP files are read.
      */
-    private const array CODE_FOLDERS = ['app', 'domain', 'database', 'routes', 'tests'];
+    private const array CODE_FOLDERS = [
+        'app',
+        'domain',
+        'database',
+        'routes',
+        'tests',
+    ];
 
     /**
      * The test files every affected run takes whole, since they judge the build and the code base itself.
@@ -34,7 +40,11 @@ final readonly class AffectedTestPicker
     /**
      * The test folders an affected run leaves to their own jobs.
      */
-    private const array SEPARATE_RUN_FOLDERS = ['tests/Architecture/', 'tests/Fixtures/', 'tests/Recordings/'];
+    private const array SEPARATE_RUN_FOLDERS = [
+        'tests/Architecture/',
+        'tests/Fixtures/',
+        'tests/Recordings/',
+    ];
 
     /**
      * The prefix of a changed file entry that names a Composer package whose locked version changed.
@@ -61,9 +71,15 @@ final readonly class AffectedTestPicker
     {
         $index = CodeIndex::of($this->factsByFile());
         $packages = array_map(fn (string $file): string => substr($file, strlen(self::PACKAGE)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::PACKAGE)));
-        $changedFiles = [...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)), ...$this->filesUsingPackages($index, $packages)];
+        $changedFiles = [
+            ...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)),
+            ...$this->filesUsingPackages($index, $packages),
+        ];
         $configKeys = array_map(fn (string $file): string => substr($file, strlen(self::CONFIG)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::CONFIG)));
-        $changedFiles = [...array_diff($changedFiles, array_map(fn (string $key): string => self::CONFIG.$key, $configKeys)), ...$this->filesReadingConfig($index, $configKeys)];
+        $changedFiles = [
+            ...array_diff($changedFiles, array_map(fn (string $key): string => self::CONFIG.$key, $configKeys)),
+            ...$this->filesReadingConfig($index, $configKeys),
+        ];
         $alwaysRun = array_filter($index->tests, fn (string $path): bool => $this->isAlwaysRun($path), ARRAY_FILTER_USE_KEY);
         $tests = array_diff_key($index->tests, $alwaysRun);
         $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
@@ -84,7 +100,10 @@ final readonly class AffectedTestPicker
         while ($step < self::FARTHEST_REACH && $this->methodCountOf($ranked) < $mostMethods) {
             $step++;
             $users = array_values(array_diff($index->usersOf($classes), $reached));
-            $reached = [...$reached, ...$users];
+            $reached = [
+                ...$reached,
+                ...$users,
+            ];
 
             foreach ($users as $user) {
                 $via = array_values(array_filter($classes, fn (string $name): bool => in_array($user, $index->usersOf([$name]), true)));
@@ -99,7 +118,10 @@ final readonly class AffectedTestPicker
                 }
             }
 
-            $ranked = [...$ranked, ...$this->rankedAmong($users, $step, $classes, $tests)];
+            $ranked = [
+                ...$ranked,
+                ...$this->rankedAmong($users, $step, $classes, $tests),
+            ];
             $classes = $index->classesReachedThrough($users);
         }
 
@@ -142,9 +164,16 @@ final readonly class AffectedTestPicker
         $lock = is_file($this->root.'/composer.lock') ? json_decode((string) file_get_contents($this->root.'/composer.lock'), true) : [];
         $namespaces = [];
 
-        foreach ([...$lock['packages'] ?? [], ...$lock['packages-dev'] ?? []] as $package) {
+        foreach ([
+            ...$lock['packages'] ?? [],
+            ...$lock['packages-dev'] ?? [],
+        ] as $package) {
             if (in_array($package['name'] ?? '', $packages, true)) {
-                $namespaces = [...$namespaces, ...array_keys($package['autoload']['psr-4'] ?? []), ...array_keys($package['autoload']['psr-0'] ?? [])];
+                $namespaces = [
+                    ...$namespaces,
+                    ...array_keys($package['autoload']['psr-4'] ?? []),
+                    ...array_keys($package['autoload']['psr-0'] ?? []),
+                ];
             }
         }
 
@@ -238,8 +267,14 @@ final readonly class AffectedTestPicker
             }
         }
 
-        usort($ranked, fn (RankedTest $first, RankedTest $second): int => [$second->connections, $first->file]
-            <=> [$first->connections, $second->file]);
+        usort($ranked, fn (RankedTest $first, RankedTest $second): int => [
+            $second->connections,
+            $first->file,
+        ]
+            <=> [
+                $first->connections,
+                $second->file,
+            ]);
 
         return $ranked;
     }

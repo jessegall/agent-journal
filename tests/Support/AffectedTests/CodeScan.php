@@ -42,17 +42,32 @@ final class CodeScan
     /**
      * The methods whose parameter types name what a handler or listener serves.
      */
-    private const array HANDLING_METHODS = ['handle', '__invoke'];
+    private const array HANDLING_METHODS = [
+        'handle',
+        '__invoke',
+    ];
 
     /**
      * The calls that name a route.
      */
-    private const array ROUTE_CALLS = ['route', 'to_route', 'redirectToRoute', 'routeIs', 'assertRedirectToRoute'];
+    private const array ROUTE_CALLS = [
+        'route',
+        'to_route',
+        'redirectToRoute',
+        'routeIs',
+        'assertRedirectToRoute',
+    ];
 
     /**
      * The Schema calls whose first argument is a table a migration creates or changes.
      */
-    private const array SCHEMA_CALLS = ['create', 'table', 'drop', 'dropIfExists', 'rename'];
+    private const array SCHEMA_CALLS = [
+        'create',
+        'table',
+        'drop',
+        'dropIfExists',
+        'rename',
+    ];
 
     /**
      * Finds nodes of a type in a syntax tree.
@@ -120,10 +135,7 @@ final class CodeScan
             testMethods: $testMethods,
             definesRoutes: $this->stringArgumentsOf($statements, MethodCall::class, ['name'], 0),
             usesRoutes: $this->stringArgumentsOf($statements, CallLike::class, self::ROUTE_CALLS, 0),
-            tables: array_values(array_unique([
-                ...$tables,
-                ...$this->schemaTablesOf($statements),
-            ])),
+            tables: array_values(array_unique([...$tables, ...$this->schemaTablesOf($statements)])),
             groups: $groups,
             extends: $extends,
             configKeys: $this->configKeysOf($statements),
@@ -288,12 +300,16 @@ final class CodeScan
         foreach ($this->finder->findInstanceOf($class->stmts, Property::class) as $property) {
             foreach ($property->props as $item) {
                 if ($item->name->toString() === 'table' && $item->default instanceof String_) {
-                    return [$item->default->value];
+                    return [
+                        $item->default->value,
+                    ];
                 }
             }
         }
 
-        return [Str::snake(Str::pluralStudly($class->name->toString()))];
+        return [
+            Str::snake(Str::pluralStudly($class->name->toString())),
+        ];
     }
 
     /**

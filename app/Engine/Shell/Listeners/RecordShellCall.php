@@ -7,7 +7,6 @@ namespace App\Engine\Shell\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\ProcessReader;
@@ -28,20 +27,10 @@ final readonly class RecordShellCall
         $hookType = HookType::tryFrom($call->event);
 
         foreach ($call->shell as $shell) {
-            match ($hookType) {
-                HookType::ToolRequested => $this->create($call, $shell),
-                HookType::ToolFinished => $this->finish($call, $shell),
-                default => null,
-            };
+            if ($hookType === HookType::ToolFinished) {
+                $this->finish($call, $shell);
+            }
         }
-    }
-
-    /**
-     * Creates the process of the shell call.
-     */
-    private function create(HookCalled $call, ShellCall $shell): void
-    {
-        $this->commands->dispatch(new CreateProcessCommand($call->actorId, $call->runId, $shell));
     }
 
     /**

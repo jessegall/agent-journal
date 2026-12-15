@@ -9,8 +9,9 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Dtos\CreateDriverRunHookCall;
-use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -92,19 +93,17 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Records why the journal refused the call of the run, and raises the event for it.
+     * The shell command the call starts: one the agent asked to run and the states let through; none for any other.
+     *
+     * @param  HookCall  $call
+     * @return Option<ShellCall>
      */
-    public function refuse(DriverRun $run, string $reason): void
+    public function startedShell(HookCall $call): Option
     {
-        $this->refusal = Option::fromValue($reason);
+        $isAllowedRequest = $this->refusal->isEmpty() && $call->isOf(HookType::ToolRequested);
 
-        $this->save();
-
-        $toolUseId = $run->toolUseOf($this->payload)->toolUseId;
-
-        $this->raise(new HookCallRefused($run->id, $run->actor_id, $run->subject, $toolUseId, $reason));
+        return $call->shellCall->filter(static fn (): bool => $isAllowedRequest);
     }
-
     // ----------[ Getters ]----------
 
     /**

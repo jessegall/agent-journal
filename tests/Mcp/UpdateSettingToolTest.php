@@ -20,7 +20,10 @@ final class UpdateSettingToolTest extends EngineTestCase
 
         $refusal = SettingRefused::forUsers(PublishAgentFilesAutomatically::AUTOMATIC);
 
-        JournalServer::tool(UpdateSettingTool::class, ['key' => PublishAgentFilesAutomatically::AUTOMATIC, 'value' => 'true'])
+        JournalServer::tool(UpdateSettingTool::class, [
+            'key' => PublishAgentFilesAutomatically::AUTOMATIC,
+            'value' => 'true',
+        ])
             ->assertHasErrors([$refusal->getMessage()]);
     }
 }

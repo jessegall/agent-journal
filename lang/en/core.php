@@ -201,6 +201,7 @@ return [
     'engine.setups.run_status.label.not_started' => 'Not started',
     'engine.setups.run_status.label.restarted' => 'Restarted',
     'engine.setups.run_status.label.skipped' => 'Skipped',
+    'engine.shell.jobs.start_process.not_started' => 'The command could not start: the agent has no running container.',
     'engine.shell.parsing.grammar.parse_cursor.non_empty_command_list.refuse' => 'A command is missing here.',
     'engine.shell.parsing.grammar.parse_cursor.refuse_array_assignment.refuse_as_unsupported' => 'An array assignment is not read.',
     'engine.shell.parsing.grammar.parse_cursor.refuse_missing.refuse' => 'Something the shell needs is missing here.',

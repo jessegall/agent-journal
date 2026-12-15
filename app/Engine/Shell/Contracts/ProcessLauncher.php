@@ -17,9 +17,9 @@ interface ProcessLauncher
     public function canStartFor(string $actorId): bool;
 
     /**
-     * Starts the process and returns at once.
+     * Starts the process in the agent's container, and gives whether the container was there to start it.
      */
-    public function start(ProcessStartOptions $start): void;
+    public function start(ProcessStartOptions $start): bool;
 
     /**
      * The end of what the process printed so far; empty when it printed nothing.
