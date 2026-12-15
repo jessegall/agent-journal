@@ -19,12 +19,27 @@ return [
 
     // ----------[ From Question ]----------
 
-    'from_question.title' => 'Question :number',
+    'from_question.with_meta' => 'Question :number',
+
+    // ----------[ Reader ]----------
+
+    'reader.asked' => 'Asked',
+    'reader.time_format' => 'D MMMM, HH:mm',
 
     // ----------[ Frontend ]----------
 
     'frontend.exports.card_body.answer' => 'Answer',
     'frontend.exports.card_body.write_your_answer' => 'Write your answer',
+
+    // ----------[ Landing ]----------
+
+    'landing.line' => '{0} Nothing waits for an answer|{1} 1 waits for an answer|[2,*] :count wait for an answer',
+    'landing.open' => 'Open',
+    'landing.waiting' => 'Waiting for an answer',
+
+    // ----------[ List Item ]----------
+
+    'list_item.from_question.label' => 'Question :number · :title',
 
     // ----------[ Mcp ]----------
 

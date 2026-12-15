@@ -12,6 +12,7 @@ use App\Http\Data\FilePreviewData;
 use App\Http\Data\GalleryTileData;
 use App\Http\Data\ListLandingData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Enums\FilePreviewType;
 use App\Http\Layouts\GalleryPageLayout;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Events\MessageEvent;
@@ -115,11 +116,12 @@ abstract class FilesPageLayout extends GalleryPageLayout
         $href = route('files.show', $record->id);
         $contentHref = route('files.content', $record->id);
         $size = Number::fileSize($record->size);
+        $type = FilePreviewType::labelOf($record);
 
         $tile = GalleryTileData::from([
             'key' => $record->id,
             'label' => $record->name,
-            'line' => __('chat.files.tile_line', ['size' => $size, 'uploader' => $uploader]),
+            'line' => __('chat.files.tile_line', ['type' => $type, 'size' => $size, 'uploader' => $uploader]),
             'href' => $href,
             'icon' => Icon::File,
             'thumbnail' => FilePreviewData::thumbnailOf($record, $contentHref),

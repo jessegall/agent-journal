@@ -9,8 +9,8 @@ import { iconStatusOf } from "@components/icon/iconStatus";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
- * The list page's row: an item's icon and mark, its label and line, and the actions it offers, opening the item when it
- * has an address. A page that draws its own row fills only what differs.
+ * The list page's row: an item's icon and mark, its label and its line, and the
+ * actions it offers, opening the item when it has an address. A page that draws its own row fills only what differs.
  */
 
 // ----------[ Setup ]----------
@@ -45,6 +45,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 :opens="Boolean(item.href)"
                 :static="!item.href"
                 :selected="selected"
+               
                 :data-context-menu="item.contextMenu ?? undefined"
             >
                 <template v-if="item.icon || $slots.lead" #lead>

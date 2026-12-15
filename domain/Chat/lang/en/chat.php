@@ -96,12 +96,11 @@ return [
     'files.empty_notice.title' => 'No files yet',
     'files.reader.shared_folder' => 'Shared folder',
     'files.reader.size' => 'Size',
-    'files.reader.size_value' => ':type · :size',
-    'files.reader.uploaded_at_format' => 'D MMM, HH:mm',
+    'files.reader.uploaded_at_format' => 'D MMMM, HH:mm',
     'files.reader.uploaded_by' => 'Uploaded by',
     'files.reader.uploaded_by_value' => ':name · :time',
     'files.reader.used_in' => 'Used in',
-    'files.tile_line' => ':size · :uploader',
+    'files.tile_line' => ':type · :size · :uploader',
     'files.title' => 'Files',
 
     // ----------[ Floating Card Menu ]----------

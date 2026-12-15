@@ -18,19 +18,16 @@ const item: ChatListItemData = {
 };
 
 describe("ChatItem", () => {
-    it("ends with the unread count and then a chevron", () => {
+    it("ends with the unread count, without a chevron", () => {
         const view = mount(ChatItem, { props: { item } });
-        const count = view.get("[data-chat-item-count]");
-        const chevron = view.get("[data-chat-item-chevron]");
 
-        expect(count.text()).toBe("3");
-        expect(count.element.compareDocumentPosition(chevron.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(view.get("[data-chat-item-count]").text()).toBe("3");
+        expect(view.find("[data-chat-item-chevron]").exists()).toBe(false);
     });
 
-    it("shows only the chevron when every message is read", () => {
+    it("shows no count when every message is read", () => {
         const view = mount(ChatItem, { props: { item: { ...item, count: null } } });
 
         expect(view.find("[data-chat-item-count]").exists()).toBe(false);
-        expect(view.find("[data-chat-item-chevron]").exists()).toBe(true);
     });
 });

@@ -121,8 +121,8 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
-     * What the list shows in its place while it has no records and beside it while none is chosen, read again with the
-     * items; none for a page whose items open elsewhere.
+     * What the page shows beside the list while none of its records is chosen, read again with the items; none for a page
+     * whose items open elsewhere.
      *
      * @var LiveProp|ClosureLazy|ListLandingData|null
      */
@@ -259,28 +259,23 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
-     * What the page says while a filter or a search leaves its list empty, and the mark, title and line of its start page.
+     * What the list says while it holds nothing, with its mark, title and line.
      */
     abstract protected function emptyNotice(): PageNoticeData;
 
     /**
-     * The start page the list shows while it has no records and the landing page beside it while none is chosen: the
-     * page's mark and title, its empty notice, its ways to add and its sections; none for a page whose items open
-     * elsewhere.
+     * The landing page beside the list while none of its records is chosen, also while it has none: the page's title,
+     * its ways to add and its sections; none for a page whose items open elsewhere.
      *
      * @return Option<ListLandingData>
      */
     protected function landing(): Option
     {
-        $empty = $this->emptyNotice();
         $line = $this->landingLine()->getOrCall(Optional::create(...));
 
         $landing = ListLandingData::from([
-            'icon' => $empty->icon,
             'title' => $this->title(),
             'line' => $line,
-            'startTitle' => $empty->title,
-            'startLine' => $empty->text,
             'ways' => $this->ways(),
             'sections' => array_values(array_filter($this->landingSections(), self::hasLines(...))),
         ]);
@@ -289,8 +284,7 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
-     * The ways to add a record, each a card on the start and landing pages: the page's primary action unless the page
-     * names its own.
+     * The ways to add a record, each a card on the landing page: the page's primary action unless the page names its own.
      *
      * @return list<WayData>
      */
@@ -628,7 +622,7 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
-     * Gives the start and landing pages of the list, or nothing for a page without them.
+     * Gives the landing page of the list, or nothing for a page without one.
      */
     private function readLanding(): ListLandingData|null
     {

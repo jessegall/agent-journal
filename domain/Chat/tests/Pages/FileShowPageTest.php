@@ -35,14 +35,15 @@ final class FileShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/FileReader')
             ->where('results.items.0.key', $notes->id)
             ->where('reader.title', 'notes.md')
+            ->where('reader.icon', 'file')
+            ->where('reader.meta', __('core.file_preview.type.markdown'))
             ->where('reader.fields.2.value', 'Talk')
             ->where('reader.menu.groups.0.items.0.action.page.href', $download)
             ->where('reader.menu.groups.1.items.0.action.page.href', route('chats.show', $chat->id))
             ->missing('preview')
             ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                 ->where('preview.type', 'markdown')
-                ->where('preview.html', SafeMarkdown::htmlOf("# Notes\n\nHello"))
-                ->where('preview.download.href', $download)));
+                ->where('preview.html', SafeMarkdown::htmlOf("# Notes\n\nHello"))));
     }
 
     public function test_an_image_loads_from_its_address_shown_inline_and_running_nothing(): void
@@ -66,7 +67,7 @@ final class FileShowPageTest extends EngineTestCase
         $this->assertStringContainsString('sandbox', $policy);
     }
 
-    public function test_a_file_without_a_preview_says_so_and_offers_its_download(): void
+    public function test_a_file_without_a_preview_says_so_and_leaves_its_download_to_the_header(): void
     {
         Storage::fake('uploads');
 
@@ -74,10 +75,14 @@ final class FileShowPageTest extends EngineTestCase
         $site = $this->upload($chat, UploadedFile::fake()->create('site.zip', 4, 'application/zip'));
 
         $this->get(route('files.show', $site->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups.0.items.0.action.page.href', route('chats.uploads.show', [
+                $chat->id,
+                $site->id,
+            ]))
             ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                 ->where('preview.type', 'none')
                 ->where('preview.notice.title', __('core.file_preview.notice.none_title'))
-                ->where('preview.download.href', route('chats.uploads.show', [$chat->id, $site->id]))));
+                ->missing('preview.download')));
     }
 
     public function test_a_text_file_larger_than_the_journal_reads_is_too_large_to_preview(): void

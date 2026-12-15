@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { Deferred, router } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted } from "vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
-import FilePreview, { type FilePreviewData } from "@components/reader/FilePreview.vue";
 import RecordReader, { type RecordReaderData } from "@components/reader/RecordReader.vue";
+import type { FilePreviewData } from "@components/reader/FilePreview.vue";
+import FileReaderPreview from "./FileReaderPreview.vue";
 import { useRecordNavigation } from "@components/reader/recordNavigation";
-import { translate } from "@shared/translate";
 
 /**
- * A file beside the files grid: its name with its actions and a close, its facts, and its preview once it is read.
- * Escape closes it too.
+ * A file beside the files grid: its kind and name with its actions and a close, its preview once it is read in the main
+ * column and its facts beside it. Escape closes it too.
  */
 
 // ----------[ Setup ]----------
@@ -41,15 +40,8 @@ function closeOnEscape(event: KeyboardEvent): void {
 
 <template>
     <RecordReader :reader="reader" fills>
-        <div class="min-h-0 flex-1 overflow-y-auto border-t border-line bg-bg" data-file-reader-preview>
-            <Deferred data="preview">
-                <template #fallback>
-                    <SkeletonLines :label="translate('chat.frontend.reader.file_reader.loading')" />
-                </template>
-                <template v-if="preview">
-                    <FilePreview :preview="preview" />
-                </template>
-            </Deferred>
-        </div>
+        <template #main>
+            <FileReaderPreview :preview="preview" />
+        </template>
     </RecordReader>
 </template>

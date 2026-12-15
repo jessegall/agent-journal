@@ -43,6 +43,10 @@ return [
 
     'from_notification.with_meta' => 'Notification :number',
 
+    // ----------[ Landing ]----------
+
+    'landing.line' => '{0} Nothing unread|{1} 1 unread|[2,*] :count unread',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a notification with the next notification number.',
@@ -61,10 +65,6 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Notifications',
-
-    // ----------[ Reader Recipient ]----------
-
-    'reader_recipient' => 'For',
 
     // ----------[ Refused ]----------
 

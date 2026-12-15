@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
+use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\PageMenu;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
@@ -56,9 +57,10 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.startTitle', __('projects.empty_notice.title'))
+            ->where('frame.empty.title', __('projects.empty_notice.title'))
             ->where('landing.ways', fn (Collection $ways): bool => $ways->contains('action.href', route('projects.add.folder')))
-            ->where('landing.sections.0.lines.0.action.href', route('projects.unused-files')));
+            ->where('landing.sections', [])
+            ->where('frame.actions.secondary.0.href', route('projects.unused-files')));
     }
 
     public function test_an_item_offers_its_project_s_actions_only_on_its_menu_s_reload(): void
@@ -104,7 +106,8 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
                 ->where('menuReply.menu.key', 'record')
                 ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
-                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME)));
+                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === MenuGroupData::DELETE)
+                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->slice(-2, 1)->first()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME)));
     }
 
     private function project(): ProjectResource

@@ -25,6 +25,7 @@ final class AppContextTest extends TestDomainTestCase
 
         $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('installation.name')
+            ->where('installation.versionLabel', __('core.app_context.installation.version_label', ['version' => '6']))
             ->where('viewer.name', 'Ada')
             ->has('shell.signOut')
             ->has('navigation.items'));

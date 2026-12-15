@@ -87,7 +87,7 @@ const isChanged = computed(() => typedText.value !== PROPS.script.source);
 
 const status = computed(() => {
     if (problemCount.value > 0) {
-        return { text: problemCount.value === 1 ? "1 problem" : `${problemCount.value} problems`, look: "text-danger" };
+        return { text: problemCountText(), look: "text-danger" };
     }
 
     if (!isKeptHere.value) return { text: translate("scripts.frontend.reader.not_kept_here"), look: "text-danger" };
@@ -96,10 +96,6 @@ const status = computed(() => {
 
     return { text: translate("scripts.frontend.reader.saved"), look: "text-tone-good" };
 });
-
-const saveLabel = computed(() =>
-    problemCount.value > 0 ? status.value.text : translate("scripts.frontend.reader.save"),
-);
 
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => PROPS.panel.openKey === "flow" && flowPosition.value === "large");
@@ -235,6 +231,12 @@ function keepSoon(): void {
     keepTimer = setTimeout(() => keep(), KEEP_AFTER_MS);
 }
 
+function problemCountText(): string {
+    if (problemCount.value === 1) return translate("scripts.frontend.reader.one_problem");
+
+    return translate("scripts.frontend.reader.problems.count", { count: problemCount.value });
+}
+
 function save(): boolean {
     const firstProblem = problems.value[0];
 
@@ -346,7 +348,7 @@ function writeExample(): void {
                 data-script-save
                 @click="save"
             >
-                {{ saveLabel }}
+                {{ translate("scripts.frontend.reader.save") }}
             </PrimaryButton>
         </template>
         <PagePanelLayout :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>

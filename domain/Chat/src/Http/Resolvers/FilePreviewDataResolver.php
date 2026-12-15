@@ -19,15 +19,14 @@ final readonly class FilePreviewDataResolver implements PageResolver
     public function __construct(private UploadRequest $request) {}
 
     /**
-     * The file's preview, with its download.
+     * The file's preview.
      */
     #[Override]
     public function resolve(): FilePreviewData
     {
         $upload = $this->request->record();
         $contentHref = route('files.content', $upload->id);
-        $downloadHref = route('chats.uploads.show', [$upload->inbox_id, $upload->id]);
 
-        return FilePreviewData::of($upload, $contentHref, $downloadHref);
+        return FilePreviewData::of($upload, $contentHref);
     }
 }

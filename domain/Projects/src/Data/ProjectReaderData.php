@@ -146,17 +146,19 @@ final class ProjectReaderData extends RecordReaderData
 
     /**
      * The reader with a section of the folders and volumes that hold the project's files and a section of its backups,
-     * each when it has any, and when the last backup was made beside its state.
+     * each when it has any, and when the last backup was made beside its state; a project without files or a link says how
+     * to give it some.
      */
     private static function withFilesOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
         $storages = $project->allStorages();
 
         if ($storages->isEmpty()) {
-            return $reader;
+            return self::withoutFilesOf($project, $reader);
         }
 
         $link = $project->findLink();
+
         $usedId = $project->firstReadySource()->map(self::idOf(...))->getOrElse('');
 
         $lines = [];
@@ -179,6 +181,29 @@ final class ProjectReaderData extends RecordReaderData
         }
 
         return $withLastBackup->withSection(__('projects.reader.backups'), $backupLines);
+    }
+
+    /**
+     * The reader of a project without files: a linked one waits for its folder; any other says how to give it some.
+     */
+    private static function withoutFilesOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        if ($project->isLinked()) {
+            return $reader;
+        }
+
+        return $reader->withBody(self::noFilesLine());
+    }
+
+    /**
+     * What a project without files says: the actions that give it a folder on the server or on the user's machine.
+     */
+    private static function noFilesLine(): string
+    {
+        return __('projects.reader.no_files', [
+            'create' => __('projects.actions.make_place'),
+            'connect' => __('projects.actions.connect'),
+        ]);
     }
 
     /**

@@ -19,7 +19,13 @@ final class QuestionListItemData extends ListPageItemData
     public static function fromQuestion(Question $question): ListPageItemData
     {
         $href = route('questions.show', $question->id);
-        $label = "#{$question->number} {$question->title}";
+
+        $values = [
+            'number' => $question->number,
+            'title' => $question->title,
+        ];
+
+        $label = __('questions.list_item.from_question.label', $values);
 
         return self::of($question->id, $label, Icon::Speech, $href)->withLine($question->status->label());
     }

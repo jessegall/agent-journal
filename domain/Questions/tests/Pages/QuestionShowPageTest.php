@@ -26,7 +26,9 @@ final class QuestionShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $question->id)
             ->where('frame.slotComponent.path', 'components/reader/QuestionReader')
-            ->where('reader.subtitle', 'Which database?')
+            ->where('reader.title', 'Which database?')
+            ->where('reader.meta', __('questions.from_question.with_meta', ['number' => $question->number]))
+            ->where('reader.fields.0.label', __('questions.reader.asked'))
             ->where('card.context', 'Postgres or SQLite.')
             ->where('card.answerUrl', ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id)));
     }

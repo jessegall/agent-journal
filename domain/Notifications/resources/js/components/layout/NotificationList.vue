@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import ListPageItem from "@components/list/ListPageItem.vue";
+import PanelTitle from "@components/layout/PanelTitle.vue";
 import { Link } from "@inertiajs/vue3";
 import type { NotificationBellPropsData } from "@generated/types/notifications";
 
 /**
- * The newest notifications, each opening its own, with a link to them all.
+ * The newest notifications under their heading, each title in up to two lines and opening its own, with a link to them
+ * all.
  */
 
 // ----------[ Setup ]----------
@@ -19,6 +21,7 @@ const isOpen = defineModel<boolean>("isOpen", { required: true });
 
 <template>
     <div class="flex max-h-[420px] flex-col" data-notification-list>
+        <PanelTitle :title="bell.label" data-notification-list-title />
         <ul role="list" class="min-h-0 flex-1 overflow-y-auto">
             <template v-for="item in recent" :key="item.key">
                 <li @click="isOpen = false"><ListPageItem :item="item" /></li>

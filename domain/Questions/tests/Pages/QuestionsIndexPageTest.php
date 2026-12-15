@@ -25,7 +25,22 @@ final class QuestionsIndexPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('frame.title', 'Questions')
             ->has('results.items', 2)
-            ->where('results.items.0.key', $newest->id));
+            ->where('results.items.0.key', $newest->id)
+            ->where('results.items.0.label', __('questions.list_item.from_question.label', [
+                'number' => $newest->number,
+                'title' => 'Which database?',
+            ])));
+    }
+
+    public function test_the_landing_lists_the_questions_that_wait_for_an_answer(): void
+    {
+        $question = $this->question();
+
+        $this->get('/questions')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.line', trans_choice('questions.landing.line', 1, ['count' => 1]))
+            ->where('landing.sections.0.title', __('questions.landing.waiting'))
+            ->where('landing.sections.0.lines.0.text', 'Which database?')
+            ->where('landing.sections.0.lines.0.action.href', route('questions.show', $question->id)));
     }
 
     private function question(): QuestionResource

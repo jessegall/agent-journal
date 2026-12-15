@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Support\AgentFilesDialog;
@@ -18,7 +19,8 @@ use PhpOption\Option;
 final class AgentReaderData extends RecordReaderData
 {
     /**
-     * The agent with the model and the effort it runs on, and the version of its instructions and skills.
+     * The agent with a line on how to give it work, the model and the effort it runs on, and the version of its
+     * instructions and skills.
      */
     public static function fromAgent(Agent $agent): RecordReaderData
     {
@@ -28,7 +30,9 @@ final class AgentReaderData extends RecordReaderData
         $failure = $publication->flatMap(self::deliveryFailureOf(...))->map(self::failureLabel(...));
 
         $reader = self::titled($agent->name)
+            ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
+            ->withBody(__('agents.reader.body', ['name' => $agent->name]))
             ->withField(__('agents.reader_model'), $agent->model->key())
             ->withField(__('agents.reader_effort'), $agent->effort->key())
             ->withFieldWhenSet(__('agents.reader.files_in_use'), $inUse)

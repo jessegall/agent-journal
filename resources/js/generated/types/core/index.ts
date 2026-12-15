@@ -479,7 +479,6 @@ readonly text: string | null,
 readonly html: string | null,
 readonly language: string | null,
 readonly contentHref: string | null,
-readonly download?: PageActionData,
 readonly notice?: PageNoticeData,
 };
 export type FilePreviewType = 'markdown' | 'text' | 'code' | 'image' | 'pdf' | 'none' | 'too-large' | 'missing';
@@ -564,10 +563,11 @@ readonly NanoCpus?: number,
 readonly Memory?: number,
 readonly NetworkMode?: string,
 };
-export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records';
+export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal';
 export type InstallationData = {
 readonly name: string,
 readonly version: string,
+readonly versionLabel: string,
 readonly host: string,
 readonly isHosted: boolean,
 readonly isDevelopment: boolean,
@@ -681,11 +681,8 @@ readonly isListHidden: boolean,
 readonly menu: MenuData | null,
 };
 export type ListLandingData = {
-readonly icon: Icon,
 readonly title: string,
 readonly line?: string,
-readonly startTitle: string,
-readonly startLine: string,
 readonly ways: WayData[],
 readonly sections: ReaderSectionData[],
 };

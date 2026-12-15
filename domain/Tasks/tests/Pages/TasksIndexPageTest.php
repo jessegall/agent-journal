@@ -40,7 +40,7 @@ final class TasksIndexPageTest extends EngineTestCase
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.isBlank', true)
-            ->where('landing.startTitle', __('tasks.empty_notice.title'))
+            ->where('frame.empty.title', __('tasks.empty_notice.title'))
             ->where('landing.ways.0.title', __('tasks.landing.write.label'))
             ->where('landing.ways.0.action.dialog', 'tasks.create')
             ->where('landing.sections', []));

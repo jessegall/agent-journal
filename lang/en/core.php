@@ -15,6 +15,7 @@ return [
 
     // ----------[ App Context ]----------
 
+    'app_context.installation.version_label' => 'Version :version',
     'app_context.navigation.navigation_of.label.journal' => 'Journal',
     'app_context.navigation.navigation_of.label.settings' => 'Settings',
     'app_context.shell.with_sign_out.account_label' => 'Your account',
@@ -233,7 +234,6 @@ return [
 
     // ----------[ File Preview ]----------
 
-    'file_preview.download' => 'Download',
     'file_preview.notice.missing_text' => 'Ask for the file to be uploaded again.',
     'file_preview.notice.missing_title' => 'This file is no longer stored',
     'file_preview.notice.none_text' => ':type, :size. Download it to open it on your computer.',

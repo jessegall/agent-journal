@@ -4,7 +4,7 @@ import Dialog from "@components/dialog/Dialog.vue";
 import DialogHeader from "@components/dialog/DialogHeader.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import AccountSignIn from "./AccountSignIn.vue";
-import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/agents";
+import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
 
 /**
  * Signing in to a new account in a dialog. Mount it when it opens, so it starts at the first step.
@@ -14,7 +14,7 @@ import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/age
 
 defineProps<{
     addAccount: AddAccountDialogData;
-    accountLogins: AgentsIndexPage["accountLogins"];
+    accountLogins: AccountsIndexPage["accountLogins"];
 }>();
 
 defineOptions({

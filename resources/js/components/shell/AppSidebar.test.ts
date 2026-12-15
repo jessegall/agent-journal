@@ -12,6 +12,7 @@ const page = reactive({
         installation: {
             name: "Journal",
             version: "6",
+            versionLabel: "Version 6",
             host: "journal.example.com",
             isHosted: true,
             isDevelopment: false,
@@ -175,7 +176,7 @@ describe("the sidebar", () => {
 
         await account.trigger("click");
         const menu = view.get('[role="menu"]');
-        expect(view.get("[data-installed-version]").text()).toBe("6");
+        expect(view.get("[data-installed-version]").text()).toBe(page.props.installation.versionLabel);
         expect(menu.get('[role="menuitemradio"][aria-checked="true"]').text()).toBe("System");
         expect(menu.get('form[action="/logout"] button[type="submit"]').text()).toBe("Sign out");
         view.unmount();

@@ -87,6 +87,25 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.menu.forms.0.dialog', 'projects.connect'));
     }
 
+    public function test_a_project_without_files_says_how_to_give_it_some(): void
+    {
+        $this->actor();
+
+        $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Empty',
+            'folder' => '',
+        ]));
+
+        $line = __('projects.reader.no_files', [
+            'create' => __('projects.actions.make_place'),
+            'connect' => __('projects.actions.connect'),
+        ]);
+
+        $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.body', $line)
+            ->where('reader.sections', []));
+    }
+
     public function test_a_folder_waiting_for_access_shows_the_line_to_run_and_cancel(): void
     {
         $project = $this->project();

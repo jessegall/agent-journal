@@ -72,7 +72,6 @@ return [
 
     'shipped.title' => 'The journal\'s own instructions',
     'shipped.subtitle' => 'Every agent reads these before yours. They come with the journal and cannot be changed here.',
-    'shipped.section' => 'Instructions',
     'shipped.note' => '{0} :source · no agent reads it|{1} :source · read by 1 agent|[2,*] :source · read by :count agents',
     'shipped.source.journal' => 'The journal',
     'shipped.source.domain' => 'A part of the journal',

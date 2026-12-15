@@ -7,7 +7,7 @@ import CenteredState from "@components/layout/CenteredState.vue";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { code as loginCodeRoute } from "@generated/routes/accounts/logins";
-import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/agents";
+import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
 
 /**
  * A sign-in at the provider: starting, failed, or waiting with its link and the code to give or to enter.
@@ -17,7 +17,7 @@ import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/age
 
 defineProps<{
     dialog: AddAccountDialogData;
-    login: AgentsIndexPage["accountLogins"][number] | undefined;
+    login: AccountsIndexPage["accountLogins"][number] | undefined;
     formId: string;
 }>();
 

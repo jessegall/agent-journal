@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
-import { galleryTile } from "@components/reader/filePreview.fixture";
+import { filePreview, galleryTile } from "@components/reader/filePreview.fixture";
 import { listPageLayout } from "./listPage.fixture";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -53,15 +53,30 @@ describe("GalleryPageLayout", () => {
         expect(localStorage.getItem("gallery-view")).toContain("list");
     });
 
+    it("leads an image's row in the plain list with its own picture, and any other file's with its icon", async () => {
+        const thumbnail = filePreview({ type: "image", contentHref: "/files/photo/content" });
+        const image = galleryTile("photo", { thumbnail });
+        const layout = galleryLayout();
+        const view = mount(hosted(GalleryPage), {
+            props: { ...layout, results: { ...layout.results, items: [image, TILES[0]] } },
+        });
+
+        await view.findAll("[data-tile-view-switch] [role='radio']")[1].trigger("click");
+
+        const thumbnails = view.findAll("[data-gallery-item-thumbnail] img");
+        expect(thumbnails).toHaveLength(1);
+        expect(thumbnails[0]!.attributes("src")).toBe("/files/photo/content");
+    });
+
     it("draws the record a tile opened beside the grid", async () => {
-        const slotComponent = { owner: null, path: "components/reader/Reader" };
+        const slotComponent = { owner: null, path: "components/feedback/EmptyState" };
         const view = mount(hosted(GalleryPage), {
             props: { ...galleryLayout({ slotComponent, selectedKey: "first" }), pageProps: { title: "first.txt" } },
         });
         await vi.dynamicImportSettled();
         await flushPromises();
 
-        expect(view.get("[data-reader]").text()).toContain("first.txt");
+        expect(view.get("[data-empty-state-title]").text()).toBe("first.txt");
         expect(view.findAll("[data-tile]")).toHaveLength(2);
     });
 });

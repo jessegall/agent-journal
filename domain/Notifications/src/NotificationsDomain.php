@@ -121,7 +121,7 @@ final readonly class NotificationsDomain implements Domain, ScreenProvider, Scri
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('notifications.index', __('notifications.navigation.label'), Icon::Records));
+        return Navigation::of(new NavigationItem('notifications.index', __('notifications.navigation.label'), Icon::Bell));
     }
 
     #[Override]

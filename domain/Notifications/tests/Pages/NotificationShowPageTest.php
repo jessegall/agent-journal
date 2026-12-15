@@ -16,7 +16,7 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(NotificationShowPage::class)]
 final class NotificationShowPageTest extends EngineTestCase
 {
-    public function test_the_notification_shows_beside_the_list(): void
+    public function test_the_notification_shows_beside_the_list_with_the_name_of_who_it_is_for(): void
     {
         $notification = $this->notification();
 
@@ -28,6 +28,7 @@ final class NotificationShowPageTest extends EngineTestCase
             ->where('reader.title', 'Task 12 is done')
             ->where('reader.state.label', 'Unread')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('The worker finished it.'))
+            ->where('reader.fields', [])
             ->where('reader.menu.groups.0.items.0.label', __('notifications.action.label.mark_read')));
     }
 
@@ -41,12 +42,12 @@ final class NotificationShowPageTest extends EngineTestCase
 
     private function notification(): NotificationResource
     {
-        $this->actor();
+        $actor = $this->actor();
 
         return $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
             'title' => 'Task 12 is done',
             'text' => 'The worker finished it.',
-            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+            'recipient' => $actor->getKey(),
         ]));
     }
 }

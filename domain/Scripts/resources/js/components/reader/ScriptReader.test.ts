@@ -149,6 +149,7 @@ it("lists the check's problems and keeps the script from being saved", async () 
 
     expect(view.get("[data-script-problems]").text()).toContain("Unknown trigger Nowhere.");
     expect(view.get("[data-script-status]").text()).toBe("1 problem");
+    expect(view.get("[data-script-save]").text()).toBe("Save");
 
     await view.get("[data-script-save]").trigger("click");
 

@@ -53,6 +53,7 @@ describe("the notification bell", () => {
         await bell.trigger("click");
 
         const list = document.querySelector("[data-notification-list]");
+        expect(list?.querySelector("[data-notification-list-title]")?.textContent).toContain("Notifications");
         expect(list?.textContent).toContain("Task done");
         expect(list?.querySelector("a[href='/notifications']")?.textContent).toContain("See all notifications");
         view.unmount();

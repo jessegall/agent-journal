@@ -55,4 +55,6 @@ enum Icon: string
     case Effort = 'bolt';
     case Compacted = 'minimize';
     case Records = 'records';
+    case Bell = 'bell';
+    case Journal = 'journal';
 }

@@ -31,7 +31,8 @@ final class MenuReplyData extends JournalData
     }
 
     /**
-     * The reply with the groups of the page's menu below the menu's own; a menu that cannot be shown stays so.
+     * The reply with the groups of the page's menu below the menu's own and above its delete, which stays last; a menu
+     * that cannot be shown stays so.
      */
     public function withPageMenu(MenuData $page): self
     {
@@ -39,17 +40,18 @@ final class MenuReplyData extends JournalData
             return $this;
         }
 
-        $groups = [
-            ...$this->menu->groups,
-            ...$page->groups,
-        ];
+        $withPage = $this->menu;
+
+        foreach ($page->groups as $group) {
+            $withPage = $withPage->withGroup($group);
+        }
 
         $forms = [
             ...$this->menu->forms,
             ...$page->forms,
         ];
 
-        $menu = MenuData::forSubject($this->menu->key, $this->menu->subject, $groups, $forms);
+        $menu = MenuData::forSubject($this->menu->key, $this->menu->subject, $withPage->groups, $forms);
 
         return clone ($this, ['menu' => $menu]);
     }

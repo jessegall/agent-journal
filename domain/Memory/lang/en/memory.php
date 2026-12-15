@@ -37,7 +37,7 @@ return [
 
     // ----------[ From Memory ]----------
 
-    'from_memory.title' => 'Memory :number',
+    'from_memory.with_meta' => 'Memory :number',
 
     // ----------[ List Item ]----------
 
@@ -100,6 +100,11 @@ return [
     'states.root.hold_until_weighed' => 'Weigh every memory you hold with memory_weigh before you stop.',
     'states.root.line_of' => 'Memory :number (weight :weight): :memory',
     'states.root.review_at_mark.text' => 'Your context is :percent% full. Weigh every memory you hold now with memory_weigh: a weight from 0 to 9 each, 0 for one you no longer need.',
+
+    // ----------[ Status ]----------
+
+    'status.label.active' => 'Active',
+    'status.label.faded' => 'Faded',
 
     // ----------[ Title ]----------
 

@@ -56,10 +56,7 @@ const notices = {
 } as const;
 
 const landing: ListLandingData = {
-    icon: "agents",
     title: "Agents",
-    startTitle: "No agents yet",
-    startLine: "An agent works for you.",
     ways: [],
     sections: [{ title: "Working now", lines: [{ text: "Ada" }], count: 1 }],
 };
@@ -188,7 +185,7 @@ describe("ListPageLayout", () => {
         view.unmount();
     });
 
-    it("draws only the centered empty state, with its one primary action, while the list holds nothing at all", () => {
+    it("draws the header and the empty state at the top of the list while the list holds nothing at all", () => {
         const option = {
             label: "Write it yourself",
             icon: null,
@@ -227,19 +224,29 @@ describe("ListPageLayout", () => {
             props: listPageLayout({ ...notices, actions, filters, isBlank: true }),
         });
 
-        expect(view.find("[data-list-page-blank] [data-list-page-empty]").exists()).toBe(true);
-        expect(view.findAll("[data-page-primary]")).toHaveLength(1);
-        expect(view.get("[data-page-primary]").classes()).toContain("bg-brand");
-        expect(view.find("[data-page-primary-options]").exists()).toBe(false);
+        expect(view.find("[data-list-page-blank] [data-list-page-items]").exists()).toBe(false);
+        expect(view.get("[data-list-page-empty] [data-page-primary]").classes()).toContain("bg-brand");
+        expect(view.find("[data-list-page-empty] [data-page-primary-options]").exists()).toBe(false);
         expect(view.find("[data-page-filters]").exists()).toBe(false);
         expect(view.find("[data-list-landing]").exists()).toBe(false);
     });
 
-    it("shows the start page over the whole width while the list has no records, without a search", () => {
-        const view = mount(hosted(ListPage), { props: listPageLayout({ ...notices, isBlank: true, landing }) });
+    it("shows the start panel beside the empty list while the list has no records, without a search", () => {
+        const search = {
+            label: "Search agents",
+            words: "",
+            noMatch: "No agents match",
+            clearLabel: "Clear search",
+            parameter: "search",
+            href: "/agents",
+        };
+        const view = mount(hosted(ListPage), {
+            props: listPageLayout({ ...notices, isBlank: true, landing, search }),
+        });
 
-        expect(view.get("[data-list-page-blank] [data-list-start]").text()).toContain("No agents yet");
-        expect(view.find("[data-list-page-empty]").exists()).toBe(false);
+        expect(view.get("[data-list-page-blank] [data-list-landing]").text()).toContain("Agents");
+        expect(view.get("[data-list-page-empty]").text()).toContain("No agents");
+        expect(view.find("[data-list-page-empty] [data-page-primary]").exists()).toBe(false);
         expect(view.find("input[type=search]").exists()).toBe(false);
     });
 
@@ -253,16 +260,15 @@ describe("ListPageLayout", () => {
     });
 
     it("draws the named component beside an empty list, with the page's own props", async () => {
-        const slotComponent = { owner: null, path: "components/list/ListStart" };
-        const pageProps = { landing: { ...landing, startTitle: "Review" } };
+        const slotComponent = { owner: null, path: "components/list/ListLanding" };
+        const pageProps = { landing: { ...landing, title: "Review" } };
         const view = mount(hosted(ListPage), {
             props: { ...listPageLayout({ ...notices, isBlank: true, slotComponent }), pageProps },
         });
         await vi.dynamicImportSettled();
         await flushPromises();
 
-        expect(view.find("[data-list-page-blank]").exists()).toBe(false);
-        expect(view.get("[data-list-start]").text()).toContain("Review");
+        expect(view.get("[data-list-landing]").text()).toContain("Review");
         expect(view.find("[data-list-page-empty]").exists()).toBe(true);
     });
 
@@ -315,7 +321,7 @@ describe("ListPageLayout", () => {
         const actions = { primary, secondary: [] };
         const view = mount(hosted(ListPage), { props: listPageLayout({ ...notices, actions, isBlank: true }) });
 
-        expect(view.get("[data-page-primary]").find("svg").exists()).toBe(true);
+        expect(view.get("[data-list-page-empty] [data-page-primary]").find("svg").exists()).toBe(true);
     });
 
     it("draws the empty state when it lists nothing", () => {

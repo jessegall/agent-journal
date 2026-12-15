@@ -10,9 +10,8 @@ import { pageComponent } from "@layouts/pageComponents";
 import type { SettingsPage } from "@/generated/types/core";
 
 /**
- * The settings page: a search that filters them, every part of the journal's settings as a group, each setting with its
- * control, and the panels domains add to the settings beside them. A switch saves as it is flipped; a text or number saves with its button; a
- * changed setting can go back to its default.
+ * The settings page: its header and search on top, and below them, scrolling, every group of settings with their
+ * controls, and the panels domains add beside them.
  */
 
 // ----------[ Setup ]----------
@@ -40,7 +39,7 @@ provideSettingLabels({
 
 <template>
     <PagePanelLayout :panel="panel">
-        <div class="h-full overflow-y-auto" data-settings-page>
+        <div class="flex h-full min-h-0 flex-col" data-settings-page>
             <PageHeader :title="title">
                 <template #actions>
                     <template v-for="tab in panel.tabs" :key="tab.key">
@@ -54,8 +53,10 @@ provideSettingLabels({
                 </template>
             </PageHeader>
             <SearchField v-model="words" :label="searchLabel" data-settings-search />
-            <p class="px-5.5 pt-3.5 text-small text-text-2" data-settings-changed-line>{{ changedLine }}</p>
-            <SettingGroups :groups="groups" :words="words" :no-match-text="noMatchText" />
+            <div scroll-region class="@container min-h-0 flex-1 overflow-y-auto" data-settings-scroll>
+                <p class="px-5.5 pt-3.5 text-small text-text-2" data-settings-changed-line>{{ changedLine }}</p>
+                <SettingGroups :groups="groups" :words="words" :no-match-text="noMatchText" />
+            </div>
         </div>
         <template v-if="panel.component" #panel>
             <component :is="pageComponent(panel.component)" v-bind="$attrs" />

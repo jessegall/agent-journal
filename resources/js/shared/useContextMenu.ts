@@ -11,7 +11,7 @@ import {
     type ComputedRef,
     type InjectionKey,
 } from "vue";
-import type { MenuData, MenuItemData, MenuReplyData, ShellData } from "@/generated/types/core";
+import type { MenuData, MenuGroupData, MenuItemData, MenuReplyData, ShellData } from "@/generated/types/core";
 import {
     executorsFor,
     MenuBinding,
@@ -40,6 +40,7 @@ type OpenMenu = { opening: string; target: MenuTarget; point: MenuPoint; binding
 
 const INSTANCE = "instance/";
 const PAGE = "page";
+const DELETE_GROUP = "delete";
 const TEXT = "text";
 const MARKED = "[data-context-menu]";
 const EDITABLE = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], [data-native-menu]';
@@ -132,6 +133,16 @@ export function isTargetGone(target: MenuTarget): boolean {
     if (!target.element.isConnected) return true;
 
     return hasPageMenuBelow(splitMark(target.mark).key) && target.element.dataset.contextMenu !== target.mark;
+}
+
+/** Whether the group is a menu's delete, which stays last. */
+function isDeleteGroup(group: MenuGroupData): boolean {
+    return group.key === DELETE_GROUP;
+}
+
+/** Whether the group is any other than a menu's delete. */
+function isNotDeleteGroup(group: MenuGroupData): boolean {
+    return group.key !== DELETE_GROUP;
 }
 
 /** The values of a menu's read, with the address of the page whose menu goes below it when there is one. */
@@ -239,7 +250,10 @@ export function createMenuHost() {
         return opened.value === sent && reply?.opening === sent.opening && reply.key === PAGE;
     }
 
-    /** Puts the groups of the page's menu below the held menu when the reply answers the opening still open. */
+    /**
+     * Puts the groups of the page's menu below the held menu and above its delete, which stays last, when the reply
+     * answers the opening still open.
+     */
     function takePageMenu(sent: OpenMenu, held: MenuData): void {
         const reply = page.props.menuReply;
 
@@ -247,7 +261,11 @@ export function createMenuHost() {
 
         menu.value = {
             ...held,
-            groups: [...held.groups, ...reply.menu.groups],
+            groups: [
+                ...held.groups.filter(isNotDeleteGroup),
+                ...reply.menu.groups,
+                ...held.groups.filter(isDeleteGroup),
+            ],
             forms: [...held.forms, ...reply.menu.forms],
         };
     }

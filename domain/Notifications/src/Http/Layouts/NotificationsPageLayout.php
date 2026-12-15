@@ -66,6 +66,20 @@ abstract class NotificationsPageLayout extends ListPageLayout
     }
 
     #[Override]
+    final protected function ways(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    final protected function landingLine(): Option
+    {
+        $count = Notification::query()->unread()->count();
+
+        return new Some(trans_choice('notifications.landing.line', $count, ['count' => $count]));
+    }
+
+    #[Override]
     final protected function creationForms(): array
     {
         $url = route('notifications.unread.update');

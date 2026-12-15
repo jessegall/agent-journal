@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, type Component } from "vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import ListPager from "@components/list/ListPager.vue";
 import type { ListFrameData, ListPageItemData, ListResultsData } from "@/generated/types/core";
 
 /**
- * The items of a list page, with its note above them and its pager under them. The chosen item leads back to the list,
- * so clicking it again closes it.
+ * The items of a list page, with its note above them and its pager under them, each drawn by the layout's row, the
+ * page's own or the default one. The chosen item leads back to the list, so clicking it again closes it.
  */
 
 // ----------[ Setup ]----------
@@ -17,6 +17,7 @@ const props = defineProps<{
     results: ListResultsData;
     selectedKey: string | null;
     listHref: string;
+    rowComponent?: Component;
 }>();
 
 const PAGING_ONLY = ["results"];
@@ -27,6 +28,8 @@ const pager = computed(() => props.results.pager);
 
 const itemComponent = computed(() => {
     const named = props.frame.itemComponent;
+
+    if (props.rowComponent) return props.rowComponent;
 
     return named === undefined ? ListPageItem : pageComponent(named);
 });

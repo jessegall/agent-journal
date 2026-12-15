@@ -7,7 +7,6 @@ namespace Domain\Documents\Data;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Models\DocumentRevision;
 
 /**
  * A document as the reader beside its list shows it, built from the model.
@@ -15,12 +14,10 @@ use Domain\Documents\Models\DocumentRevision;
 final class DocumentReaderData extends RecordReaderData
 {
     /**
-     * The document with its status, its abstract, its body and the outline of its headings.
+     * The document with its status, its abstract, its body, and the outline of its headings and its revisions beside it.
      */
     public static function fromDocument(Document $document): RecordReaderData
     {
-        $newest = $document->firstNewestRevision();
-        $number = $newest->map(static fn (DocumentRevision $revision): string => (string) $revision->number)->getOrElse('0');
         $lines = $document->allNewestRevisions()->map->toReaderLine()->values()->all();
 
         return self::titled($document->title)
@@ -30,7 +27,6 @@ final class DocumentReaderData extends RecordReaderData
             ->withState($document->status->label(), $document->status->tone())
             ->withMarkdownBody($document->body)
             ->withOutline(__('documents.reader_outline'))
-            ->withField(__('documents.reader_revision'), $number)
-            ->withSection(__('documents.reader_history'), $lines);
+            ->withFactSection(__('documents.reader_history'), $lines);
     }
 }

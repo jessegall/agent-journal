@@ -302,6 +302,7 @@ return [
     'reader.backup_testing' => 'Verifying backup…',
     'reader.backups' => 'Backups',
     'reader.files' => 'Files',
+    'reader.no_files' => 'This project has no files yet. Use :create for a folder on the server, or :connect to link a folder of your machine.',
     'reader.in_use' => 'In use',
     'reader.space' => ':free of :total free',
     'reader.notice.reconnect' => 'Reconnect it, or choose another folder.',
@@ -368,11 +369,6 @@ return [
     'add_project_dialog.cancel_label' => 'Cancel',
     'add_project_dialog.line' => 'Where is your project?',
     'add_project_dialog.title' => 'Add project',
-
-    // ----------[ Landing ]----------
-
-    'landing.more' => 'More',
-    'landing.open' => 'Open',
 
     // ----------[ Empty Notice ]----------
 

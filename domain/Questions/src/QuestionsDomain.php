@@ -121,7 +121,7 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider, Scre
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('questions.index', __('questions.navigation.label'), Icon::Records));
+        return Navigation::of(new NavigationItem('questions.index', __('questions.navigation.label'), Icon::Question));
     }
 
     #[Override]

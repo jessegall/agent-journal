@@ -36,7 +36,7 @@ const shape = computed(
     () =>
         ({
             single: "flex items-center gap-2.5 px-3 py-[7px]",
-            two: "flex items-center gap-2.5 px-3 py-2",
+            two: "flex min-h-[53px] items-center gap-2.5 px-3 py-2",
             grid: "grid items-center gap-3 px-3 py-1",
         })[props.variant],
 );

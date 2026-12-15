@@ -2,7 +2,7 @@
 import Field from "@components/form/Field.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import AccountLogin from "./AccountLogin.vue";
-import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/agents";
+import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
 
 /**
  * Signing in the chosen way: the secret to fill in, or the sign-in at the provider.
@@ -18,7 +18,7 @@ defineProps<{
     dialog: AddAccountDialogData;
     provider: Provider;
     signIn: Provider["signIns"][number];
-    login: AgentsIndexPage["accountLogins"][number] | undefined;
+    login: AccountsIndexPage["accountLogins"][number] | undefined;
     errors: { secret?: string };
     formId: string;
 }>();

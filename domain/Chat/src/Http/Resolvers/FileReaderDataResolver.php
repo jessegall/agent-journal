@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\FilePreviewType;
 use App\Http\Menus\ContextMenuRegistry;
@@ -20,8 +21,8 @@ use Illuminate\Support\Number;
 use Override;
 
 /**
- * The file the address names as its preview's header shows it: its name, its size, who uploaded it, where it is used,
- * and the same actions as its menu.
+ * The file the address names as its preview's header shows it: its kind and name, its size, who uploaded it, where it
+ * is used, and the same actions as its menu.
  *
  * @implements PageResolver<RecordReaderData>
  */
@@ -45,21 +46,12 @@ final readonly class FileReaderDataResolver implements PageResolver
         $mark = FileMenu::markOf($upload->id);
 
         return RecordReaderData::titled($upload->name)
-            ->withField(__('chat.files.reader.size'), self::sizeOf($upload))
+            ->withIcon(Icon::File)
+            ->withMeta(FilePreviewType::labelOf($upload))
+            ->withField(__('chat.files.reader.size'), Number::fileSize($upload->size))
             ->withField(__('chat.files.reader.uploaded_by'), $this->uploaderOf($upload))
             ->withField(__('chat.files.reader.used_in'), $this->locationOf($upload))
             ->withContextMenu($mark, $this->menuOf($upload));
-    }
-
-    /**
-     * What the file is and how large, such as PNG image · 312 KB.
-     */
-    private static function sizeOf(Upload $upload): string
-    {
-        $typeLabel = FilePreviewType::labelOf($upload);
-        $size = Number::fileSize($upload->size);
-
-        return __('chat.files.reader.size_value', ['type' => $typeLabel, 'size' => $size]);
     }
 
     /**

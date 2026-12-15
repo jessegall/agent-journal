@@ -29,7 +29,7 @@ function reload(): void {
 <template>
     <RecordReader :reader="reader">
         <template #main>
-            <div class="flex flex-col gap-2 px-6 pb-7" data-question-page-answer>
+            <div class="px-6 pt-5 pb-7" data-question-page-answer>
                 <QuestionCardBody :card="card" @changed="reload" />
             </div>
         </template>

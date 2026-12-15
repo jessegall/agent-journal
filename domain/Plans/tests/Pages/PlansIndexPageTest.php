@@ -50,7 +50,7 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreatePlanCommand::class))
             ->where('frame.forms.0.fields.0.name', 'title')
             ->where('frame.forms.0.fields.1.name', 'brief')
-            ->where('landing.startTitle', __('plans.empty_notice.title'))
+            ->where('frame.empty.title', __('plans.empty_notice.title'))
             ->where('landing.ways.0.action.dialog', 'plans.create')
             ->where('landing.ways.1.title', __('plans.landing.ask.label'))
             ->where('landing.ways.1.action.isDrafted', true));

@@ -99,12 +99,10 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     {
         $waiting = self::accountLinesWith(IntegrationAccountStatus::Waiting);
         $connected = self::accountLinesWith(IntegrationAccountStatus::Connected);
-        $others = array_map(self::providerLineOf(...), IntegrationProvider::cases());
 
         return [
             ReaderSectionData::counted(__('integrations.landing.needs_you'), $waiting),
             ReaderSectionData::counted(__('integrations.landing.connected'), $connected),
-            ReaderSectionData::from(['title' => __('integrations.landing.add_another'), 'lines' => $others]),
         ];
     }
 
@@ -131,16 +129,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     private static function wayOf(IntegrationProvider $provider): WayData
     {
         return WayData::of($provider->icon(), self::connectActionOf($provider), $provider->line());
-    }
-
-    /**
-     * The service with what connecting it does under it, and Connect.
-     */
-    private static function providerLineOf(IntegrationProvider $provider): ReaderLineData
-    {
-        $connect = PageActionData::visit(__('integrations.landing.connect'), $provider->connectHref());
-
-        return ReaderLineData::from(['text' => $provider->label(), 'line' => $provider->line(), 'action' => $connect]);
     }
 
     /**

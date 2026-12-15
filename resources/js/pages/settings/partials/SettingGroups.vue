@@ -5,8 +5,8 @@ import SettingControl from "./SettingControl.vue";
 import type { SettingData, SettingGroupData } from "@/generated/types/core";
 
 /**
- * Every part of the journal's settings as a group, each setting with its control; with words searched for, only the
- * settings whose name or line holds them, and a line when none does.
+ * Every part of the journal's settings as a group, each setting with its control in one framed block, in two columns on
+ * a wide page; with words searched for, only the settings whose name or line holds them, and a line when none does.
  */
 
 // ----------[ Setup ]----------
@@ -35,16 +35,23 @@ function holdsWords(setting: SettingData): boolean {
 </script>
 
 <template>
-    <div class="flex max-w-190 flex-col gap-6 px-5.5 py-4.5">
+    <div class="gap-x-8 px-5.5 py-4.5 @5xl:columns-2">
         <template v-if="shownGroups.length === 0">
             <p class="text-body text-text-3" data-settings-no-match>{{ noMatchText }}</p>
         </template>
         <template v-for="group in shownGroups" :key="group.title">
-            <TitledSection :title="group.title" :level="2" :data-setting-group="group.key">
+            <TitledSection
+                class="mb-6 break-inside-avoid"
+                :title="group.title"
+                :level="2"
+                :data-setting-group="group.key"
+            >
                 <p class="text-small text-text-3">{{ group.line }}</p>
-                <template v-for="setting in group.settings" :key="setting.key">
-                    <SettingControl :setting="setting" />
-                </template>
+                <div class="overflow-hidden rounded-card border border-line">
+                    <template v-for="setting in group.settings" :key="setting.key">
+                        <SettingControl :setting="setting" />
+                    </template>
+                </div>
             </TitledSection>
         </template>
     </div>

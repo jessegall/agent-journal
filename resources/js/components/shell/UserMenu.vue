@@ -15,8 +15,8 @@ import ViewerAvatar from "./ViewerAvatar.vue";
 import UserMenuFooter from "@components/shell/UserMenuFooter.vue";
 
 /**
- * The menu of the signed-in user, opening above its button: who they are and the version at its top, the colour
- * scheme, full screen, the keyboard help and sign out. The button's own look comes in by its slot and class.
+ * The menu of the signed-in user, opening above its button: who they are and the journal's version at its top, the
+ * colour scheme, full screen, the keyboard help and sign out. The button's own look comes in by its slot and class.
  */
 
 // ----------[ Setup ]----------
@@ -37,7 +37,7 @@ const SCHEMES = {
 
 // ----------[ Composables ]----------
 
-const { name, roleLabel } = useViewer();
+const { name, roleLine } = useViewer();
 const { installation } = useAppContext();
 const { appearance, update } = useAppearance();
 const { isHelpOpen } = useShellOverlays();
@@ -83,10 +83,10 @@ function shortcuts(): void {
                     <template #title>
                         <b class="text-field font-medium">{{ name }}</b>
                     </template>
-                    <template #subline>{{ roleLabel }}</template>
+                    <template v-if="roleLine" #subline>{{ roleLine }}</template>
                 </NameBlock>
                 <span class="self-start font-mono text-[10.5px] text-text-4" data-installed-version>
-                    {{ installation.version }}
+                    {{ installation.versionLabel }}
                 </span>
             </div>
         </template>

@@ -181,6 +181,8 @@ return [
     'frontend.reader.ln_col' => 'Ln :line, Col :column',
     'frontend.reader.not_kept_here' => 'Not kept in this browser',
     'frontend.reader.not_saved_yet' => 'Not saved yet',
+    'frontend.reader.one_problem' => '1 problem',
+    'frontend.reader.problems.count' => ':count problems',
     'frontend.reader.problems.line' => 'Line :line',
     'frontend.reader.format' => 'Format',
     'frontend.reader.save' => 'Save',

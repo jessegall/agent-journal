@@ -34,9 +34,9 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.label', 'Edit')
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where('reader.menu.forms.0.fields.2.value', '# Domain blueprint')
-            ->where('reader.fields.0.value', '1')
-            ->where('reader.sections.0.title', 'History')
-            ->where('reader.sections.0.lines.0.text', 'Revision 1')
+            ->where('reader.fields', [])
+            ->where('reader.factSections.0.title', 'History')
+            ->where('reader.factSections.0.lines.0.text', 'Revision 1')
             ->where('reader.outline.title', __('documents.reader_outline'))
             ->where('reader.outline.entries.0.text', 'Domain blueprint')
             ->where('reader.outline.entries.0.level', 1)
@@ -95,6 +95,6 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.textBlocks.1.code.key', "document:{$document->id}#1")
             ->where('reader.textBlocks.1.code.code', $code)
             ->where('reader.textBlocks.1.code.menu.groups.0.items.0.action.text', $code)
-            ->where('reader.sections.0.lines.0.text', 'Revision 1'));
+            ->where('reader.factSections.0.lines.0.text', 'Revision 1'));
     }
 }

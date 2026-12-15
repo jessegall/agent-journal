@@ -30,8 +30,10 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $instruction->id)
             ->where('frame.forms.0.fields.1.type', 'markdown')
             ->where('frame.forms.0.fields.1.options', fn (Collection $options): bool => $options->contains('value', 'agent.name'))
-            ->where('reader.title', __('instructions.shipped.title'))
-            ->where('reader.sections.0.lines.0.text', 'Access'));
+            ->missing('reader')
+            ->where('landing.line', __('instructions.shipped.subtitle'))
+            ->where('landing.sections.0.title', __('instructions.shipped.title'))
+            ->where('landing.sections.0.lines.0.text', 'Access'));
     }
 
     public function test_the_preview_shows_what_the_chosen_agent_reads_and_is_read_only_on_its_reload(): void

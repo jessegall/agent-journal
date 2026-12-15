@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
@@ -44,18 +45,18 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.href', route('setup.connect.github'))
-            ->where('landing.startTitle', __('integrations.empty_notice.title'))
+            ->where('frame.empty.title', __('integrations.empty_notice.title'))
             ->where('landing.ways.0.title', __('integrations.label'))
             ->where('landing.ways.0.action.href', route('setup.connect.github')));
     }
 
-    public function test_the_landing_page_offers_each_service_to_add(): void
+    public function test_the_landing_page_offers_each_service_once_as_a_card(): void
     {
         $this->actor();
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('integrations.actions.label'))
-            ->where('landing.sections.0.title', __('integrations.landing.add_another'))
-            ->where('landing.sections.0.lines.0.action.href', route('setup.connect.github')));
+            ->has('landing.ways', count(IntegrationProvider::cases()))
+            ->where('landing.sections', []));
     }
 }

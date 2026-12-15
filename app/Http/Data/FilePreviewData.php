@@ -19,8 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A file as its preview shows it: how it shows, its name and extension, its text or the HTML of its Markdown, the
- * language of its code, the address an image or a PDF loads from, its download, and the notice of a file that shows
- * nothing.
+ * language of its code, the address an image or a PDF loads from, and the notice of a file that shows nothing.
  */
 #[TypeScript]
 final class FilePreviewData extends JournalData
@@ -43,22 +42,20 @@ final class FilePreviewData extends JournalData
         public readonly string|null $html,
         public readonly string|null $language,
         public readonly string|null $contentHref,
-        public readonly PageActionData|Optional $download = new Optional(),
         public readonly PageNoticeData|Optional $notice = new Optional(),
     ) {}
 
     /**
-     * The whole preview of the file: its text read once, the HTML of its Markdown, its download while it is stored and
-     * the notice of a file that shows nothing.
+     * The whole preview of the file: its text read once, the HTML of its Markdown and the notice of a file that shows
+     * nothing.
      */
-    public static function of(PreviewableFile $file, string $contentHref, string $downloadHref): self
+    public static function of(PreviewableFile $file, string $contentHref): self
     {
         $text = $file->readableText();
         $preview = self::basedOn($file, $text, $contentHref);
 
         return clone ($preview, [
             'html' => self::htmlOf($preview->type, $text)->getOrElse(null),
-            'download' => self::downloadOf($preview->type, $downloadHref)->getOrElse(Optional::create()),
             'notice' => self::noticeOf($preview->type, $file)->getOrElse(Optional::create()),
         ]);
     }
@@ -147,24 +144,6 @@ final class FilePreviewData extends JournalData
         }
 
         return $text->map(SafeMarkdown::htmlOf(...));
-    }
-
-    /**
-     * The download of a file that is still stored; none for a file whose copy is gone.
-     *
-     * @param  FilePreviewType  $type
-     * @param  string  $downloadHref
-     * @return Option<PageActionData>
-     */
-    private static function downloadOf(FilePreviewType $type, string $downloadHref): Option
-    {
-        if ($type->is(FilePreviewType::Missing)) {
-            return None::create();
-        }
-
-        $download = PageActionData::download(__('core.file_preview.download'), $downloadHref);
-
-        return new Some($download);
     }
 
     /**

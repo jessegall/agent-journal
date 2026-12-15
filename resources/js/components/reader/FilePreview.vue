@@ -9,7 +9,7 @@ import type { FilePreviewData } from "@/generated/types/core";
 
 /**
  * A file as it reads, by how it shows: Markdown as a page, text, numbered code, an image, a PDF, or the notice of why it
- * shows nothing, with its download while it is still stored.
+ * shows nothing.
  */
 
 // ----------[ Types ]----------
@@ -56,7 +56,7 @@ defineProps<{
         </template>
         <template #default>
             <template v-if="preview.notice">
-                <PreviewNotice :notice="preview.notice" :download="preview.download" />
+                <PreviewNotice :notice="preview.notice" />
             </template>
         </template>
     </SwitchCase>

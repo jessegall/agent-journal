@@ -85,6 +85,15 @@ return [
 
     'from_agent.with_meta' => 'Agent :number',
 
+    // ----------[ Landing ]----------
+
+    'landing.account_count' => '{0} no accounts|{1} 1 account|[2,*] :count accounts',
+    'landing.account_line' => '{0} :provider · No agents|{1} :provider · 1 agent|[2,*] :provider · :count agents',
+    'landing.accounts' => 'Accounts',
+    'landing.agent_count' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
+    'landing.line' => ':agents on :accounts',
+    'landing.open' => 'Open',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
@@ -170,6 +179,7 @@ return [
 
     // ----------[ Reader ]----------
 
+    'reader.body' => 'Send :name a message to give it work. Rename it to tell it apart from other agents, or use Change program to run it on another model.',
     'reader.delivery' => 'Delivery',
     'reader.delivery_failed' => 'The files could not be delivered. The agent keeps its earlier text.',
     'reader.files' => 'Files',

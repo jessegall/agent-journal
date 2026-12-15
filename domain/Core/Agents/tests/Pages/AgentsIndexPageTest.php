@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -55,18 +53,16 @@ final class AgentsIndexPageTest extends EngineTestCase
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page->where('results.isBlank', true));
     }
 
-    public function test_the_header_adds_an_account_of_either_provider(): void
+    public function test_the_landing_counts_the_agents_and_opens_each_account_they_run_on(): void
     {
         $this->actor();
 
+        $accountId = $this->accountId();
+
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.primary.dialog', 'accounts.add')
-            ->where('addAccount.dialog', 'accounts.add')
-            ->where('addAccount.providers.0.value', ClaudeAccountProvider::KEY)
-            ->where('addAccount.providers.1.mark.label', new CodexAccountProvider()->label())
-            ->where('addAccount.url', route('setup.accounts.store'))
-            ->where('addAccount.loginUrl', route('accounts.logins.store'))
-            ->where('addAccount.providers.0.signIns.0.isLogin', true)
-            ->where('accountLogins', []));
+            ->missing('frame.actions.primary')
+            ->missing('addAccount')
+            ->where('landing.sections.0.title', __('agents.landing.accounts'))
+            ->where('landing.sections.0.lines.0.action.href', route('accounts.show', $accountId)));
     }
 }

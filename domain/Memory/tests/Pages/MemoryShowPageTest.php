@@ -7,6 +7,7 @@ namespace Domain\Memory\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Http\Pages\MemoryShowPage;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
@@ -23,8 +24,11 @@ final class MemoryShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $memory->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.title', $memory->text)
+            ->where('reader.meta', __('memory.from_memory.with_meta', ['number' => $memory->number]))
+            ->where('reader.fields.0.value', MemoryStatus::Active->label())
             ->where('reader.fields.1.value', '9')
-            ->where('reader.body', 'Run only the domain tests.'));
+            ->missing('reader.body'));
     }
 
     public function test_an_unknown_memory_is_not_found(): void

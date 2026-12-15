@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
@@ -38,6 +39,7 @@ final class AccountReaderData extends RecordReaderData
         ]));
 
         $reader = self::titled($account->label)
+            ->withIcon(Icon::Accounts)
             ->withMeta($account->provider->label())
             ->withField(__('agents.account.program'), $account->provider->label())
             ->withField(__('agents.account.connected'), $connectedAt)

@@ -49,6 +49,8 @@ final class AgentShowPageTest extends EngineTestCase
             ->missing('panel.openKey')
             ->where('reader.meta', "Agent {$agent->number}")
             ->where('reader.title', 'Ada')
+            ->where('reader.icon', 'agents')
+            ->where('reader.body', __('agents.reader.body', ['name' => 'Ada']))
             ->where('reader.menu.groups.0.items.0.label', AgentFormFactory::RENAME)
             ->where('reader.menu.groups.3.items.0.label', 'Delete')
             ->whereNot('reader.menu.groups.3.items.0.action.page.confirm', null));
@@ -82,7 +84,7 @@ final class AgentShowPageTest extends EngineTestCase
         $this->get("/agents/{$agent->id}?record={$scratchVolumeId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.files'))
             ->where('reader.sections.0.lines.0.action.dialog', $dialog)
-            ->where('frame.dialogs.1.name', $dialog)
+            ->where('frame.dialogs.0.name', $dialog)
             ->missing('deletion')
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
                 ->where('deletion.sections.0.lines.0.text', 'notes.txt')

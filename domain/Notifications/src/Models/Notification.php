@@ -145,7 +145,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     }
 
     /**
-     * The notification with its status, its recipient and its text.
+     * The notification with its status and its text.
      */
     #[Override]
     public function toRecordReader(): RecordReaderData

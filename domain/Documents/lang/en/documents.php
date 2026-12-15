@@ -81,10 +81,6 @@ return [
 
     'reader_outline' => 'Outline',
 
-    // ----------[ Reader Revision ]----------
-
-    'reader_revision' => 'Revision',
-
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Document :number is final and cannot be changed to :status.',
@@ -97,6 +93,7 @@ return [
     // ----------[ Revision ]----------
 
     'revision.to_reader_line.text' => 'Revision :number',
+    'revision.to_reader_line.time_format' => 'D MMMM, HH:mm',
 
     // ----------[ Status ]----------
 

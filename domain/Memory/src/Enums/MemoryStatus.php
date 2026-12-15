@@ -19,6 +19,17 @@ enum MemoryStatus: string
     case Faded = 'faded';
 
     /**
+     * The status as the reader shows it.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Active => __('memory.status.label.active'),
+            self::Faded => __('memory.status.label.faded'),
+        };
+    }
+
+    /**
      * Whether the memory has ended.
      */
     public function isEnded(): bool

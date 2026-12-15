@@ -151,6 +151,8 @@ export const texts = {
     "scripts.frontend.reader.ln_col": "Ln :line, Col :column",
     "scripts.frontend.reader.not_kept_here": "Not kept in this browser",
     "scripts.frontend.reader.not_saved_yet": "Not saved yet",
+    "scripts.frontend.reader.one_problem": "1 problem",
+    "scripts.frontend.reader.problems.count": ":count problems",
     "scripts.frontend.reader.problems.line": "Line :line",
     "scripts.frontend.reader.save": "Save",
     "scripts.frontend.reader.saved": "Saved",

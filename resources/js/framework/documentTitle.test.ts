@@ -7,6 +7,7 @@ const page = reactive({
         installation: {
             name: "Journal",
             version: "6",
+            versionLabel: "Version 6",
             host: "journal.example.com",
             isHosted: true,
             isDevelopment: false,

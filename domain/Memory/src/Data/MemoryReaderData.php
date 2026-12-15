@@ -7,21 +7,34 @@ namespace Domain\Memory\Data;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Memory\Models\Memory;
+use Illuminate\Support\Str;
 
 /**
  * A memory as the reader beside its list shows it, built from the model.
  */
 final class MemoryReaderData extends RecordReaderData
 {
+    private const int TITLE_LENGTH = 80;
+
     /**
-     * The memory with its status, its weight and its text.
+     * The memory with its text as its title, its status and its weight; a text too long for the title stands whole below.
      */
     public static function fromMemory(Memory $memory): RecordReaderData
     {
-        return self::titled(__('memory.from_memory.title', ['number' => $memory->number]))
+        $title = Str::limit($memory->text, self::TITLE_LENGTH);
+
+        $reader = self::titled($title)
             ->withIcon(Icon::Bulb)
-            ->withField(__('memory.reader_status'), $memory->status->value)
-            ->withField(__('memory.reader_weight'), (string) $memory->weight)
-            ->withBody($memory->text);
+            ->withMeta(__('memory.from_memory.with_meta', ['number' => $memory->number]))
+            ->withField(__('memory.reader_status'), $memory->status->label())
+            ->withField(__('memory.reader_weight'), (string) $memory->weight);
+
+        $isWhole = $title === $memory->text;
+
+        if ($isWhole) {
+            return $reader;
+        }
+
+        return $reader->withBody($memory->text);
     }
 }

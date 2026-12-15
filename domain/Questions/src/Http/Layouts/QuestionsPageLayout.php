@@ -6,10 +6,15 @@ namespace Domain\Questions\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\ReaderLineData;
+use App\Http\Data\ReaderSectionData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Questions\Models\Question;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Every question, newest number first: the list every question page shows.
@@ -18,18 +23,27 @@ use Override;
  */
 abstract class QuestionsPageLayout extends ListPageLayout
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function title(): string
     {
         return __('questions.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListQuery
     {
         return new ListQuery(Question::query()->newestNumberFirst());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
@@ -40,9 +54,49 @@ abstract class QuestionsPageLayout extends ListPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {
         return route('questions.index');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function landingLine(): Option
+    {
+        $count = Question::query()->open()->count();
+
+        return new Some(trans_choice('questions.landing.line', $count, ['count' => $count]));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function landingSections(): array
+    {
+        $open = Question::query()->open()->newestNumberFirst()->get();
+        $lines = $open->map(self::openLineOf(...))->values()->all();
+
+        return [
+            ReaderSectionData::counted(__('questions.landing.waiting'), $lines),
+        ];
+    }
+
+    /**
+     * A question that waits for its answer, with its number under it, and Open.
+     */
+    private static function openLineOf(Question $question): ReaderLineData
+    {
+        $href = route('questions.show', $question->id);
+        $number = __('questions.from_question.with_meta', ['number' => $question->number]);
+        $open = PageActionData::visit(__('questions.landing.open'), $href);
+
+        return ReaderLineData::withLineAndAction($question->title, $number, $open);
     }
 }

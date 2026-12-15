@@ -39,10 +39,12 @@ final readonly class InstallationDataResolver implements PageResolver
     public function resolve(): InstallationData
     {
         $host = $this->request->getHost();
+        $versionLabel = __('core.app_context.installation.version_label', ['version' => self::VERSION]);
 
         return InstallationData::from([
             'name' => $this->installationName,
             'version' => self::VERSION,
+            'versionLabel' => $versionLabel,
             'host' => $host,
             'isHosted' => false,
             'isDevelopment' => $this->environment === self::DEVELOPMENT,

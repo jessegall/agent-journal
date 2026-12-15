@@ -11,18 +11,18 @@ import ListLink from "@components/layout/ListLink.vue";
 
 withDefaults(
     defineProps<{
-        listWidth?: number;
         narrowShows?: "both" | "list" | "reader";
         back?: { href: string; label: string };
         listHidden?: boolean;
     }>(),
     {
-        listWidth: 460,
         narrowShows: "both",
         back: undefined,
         listHidden: false,
     },
 );
+
+const LIST_WIDTH = 460;
 </script>
 
 <template>
@@ -40,7 +40,7 @@ withDefaults(
                     '@2xl:w-(--list-width) @2xl:border-r': $slots.reader,
                     'flex-1': !$slots.reader,
                 }"
-                :style="{ '--list-width': `min(${listWidth}px, 50%)` }"
+                :style="{ '--list-width': `min(${LIST_WIDTH}px, 50%)` }"
             >
                 <slot name="list" />
             </section>

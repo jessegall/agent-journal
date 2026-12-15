@@ -119,7 +119,7 @@ final readonly class CommentsDomain implements Domain, MenuExtensionProvider, Re
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('comments.index', __('comments.navigation.label'), Icon::Records));
+        return Navigation::of(new NavigationItem('comments.index', __('comments.navigation.label'), Icon::Reply));
     }
 
     #[Override]

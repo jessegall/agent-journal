@@ -19,6 +19,7 @@ const page = reactive<{
         installation: {
             name: "Journal",
             version: "012345678",
+            versionLabel: "Version 012345678",
             host: "journal.example.com",
             isHosted: true,
             isDevelopment: false,
@@ -47,6 +48,7 @@ describe("the app context", () => {
         page.props.installation = {
             name: "Renamed journal",
             version: "012345678",
+            versionLabel: "Version 012345678",
             host: "journal.example.com",
             isHosted: true,
             isDevelopment: false,

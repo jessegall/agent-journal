@@ -9,23 +9,6 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: FilePreview } = await import("./FilePreview.vue");
 
-const DOWNLOAD = {
-    label: "Download",
-    icon: null,
-    href: "/files/u1",
-    dialog: null,
-    options: [],
-    isDrafted: false,
-    optionsLabel: null,
-    only: [],
-    method: "get" as const,
-    confirm: null,
-    isDownload: true,
-    isDangerous: false,
-    disabledReason: null,
-    key: "/files/u1",
-};
-
 describe("FilePreview", () => {
     it("reads Markdown as a page from the HTML the server made safe", () => {
         const view = mount(FilePreview, {
@@ -61,14 +44,12 @@ describe("FilePreview", () => {
         expect(view.get("[data-pdf-frame]").attributes("src")).toMatch(/^\/files\/u1\/content#page=1&/);
     });
 
-    it("says why a file shows nothing and offers its download", () => {
+    it("says why a file shows nothing, leaving the download to the reader's header", () => {
         const notice = { icon: "file" as const, title: "No preview", text: "ZIP file, 24 MB." };
-        const view = mount(FilePreview, {
-            props: { preview: filePreview({ type: "none", notice, download: DOWNLOAD }) },
-        });
+        const view = mount(FilePreview, { props: { preview: filePreview({ type: "none", notice }) } });
 
         expect(view.get("[data-file-preview-notice]").text()).toContain("ZIP file, 24 MB.");
-        expect(view.get("a[download]").attributes("href")).toBe("/files/u1");
+        expect(view.find("a[download]").exists()).toBe(false);
     });
 
     it("offers no download for a file whose copy is gone", () => {

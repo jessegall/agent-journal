@@ -80,7 +80,7 @@ final class DocumentRevision extends ChildModel
      */
     public function toReaderLine(): ReaderLineData
     {
-        $note = $this->created_at->toDayDateTimeString();
+        $note = $this->created_at->isoFormat(__('documents.revision.to_reader_line.time_format'));
 
         return ReaderLineData::from([
             'text' => __('documents.revision.to_reader_line.text', ['number' => $this->number]),

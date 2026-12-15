@@ -51,8 +51,6 @@ return [
     // ----------[ Landing ]----------
 
     'landing.account_line' => ':provider · :status',
-    'landing.add_another' => 'Add another',
-    'landing.connect' => 'Connect',
     'landing.connected' => 'Connected',
     'landing.line' => ':connected connected · :waiting waiting',
     'landing.needs_you' => 'Needs you',

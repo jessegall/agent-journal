@@ -28,6 +28,16 @@ final class NotificationsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
+    public function test_the_landing_counts_the_unread_and_leaves_mark_all_as_read_to_the_header(): void
+    {
+        $this->notification();
+
+        $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.label', __('notifications.actions.label'))
+            ->where('landing.ways', [])
+            ->where('landing.line', trans_choice('notifications.landing.line', 1, ['count' => 1])));
+    }
+
     private function notification(): NotificationResource
     {
         $this->actor();

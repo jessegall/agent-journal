@@ -53,7 +53,7 @@ recent.value.forEach((item) => seenKeys.add(item.key));
 
 <template>
     <template v-if="bell">
-        <Popover v-model:open="isOpen" :label="bell.label" align="right" :width="340">
+        <Popover v-model:open="isOpen" :label="bell.label" align="right" :width="400">
             <template #trigger="{ toggle }">
                 <IconButton dense icon="bell" :label="label" haspopup="dialog" data-notification-bell @click="toggle">
                     <template v-if="unread !== undefined" #badge><CountBadge :count="unread" /></template>

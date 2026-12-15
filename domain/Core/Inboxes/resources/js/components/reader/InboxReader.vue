@@ -17,11 +17,13 @@ defineProps<Pick<Required<InboxShowPage>, "reader" | "members" | "messages">>();
 
 <template>
     <RecordReader :reader="reader">
-        <div class="space-y-5 px-5.5 pt-3 pb-4.5">
-            <TitledSection :title="members.title" :level="3" compact data-inbox-members>
-                <ReaderLines :lines="members.lines" />
-            </TitledSection>
-            <ScrollList prop="messages" :list="messages" />
-        </div>
+        <template #main>
+            <div class="space-y-5 px-6 pt-5 pb-7">
+                <TitledSection :title="members.title" :level="3" compact data-inbox-members>
+                    <ReaderLines :lines="members.lines" />
+                </TitledSection>
+                <ScrollList prop="messages" :list="messages" />
+            </div>
+        </template>
     </RecordReader>
 </template>

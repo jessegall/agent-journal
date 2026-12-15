@@ -21,7 +21,7 @@ enableAutoUnmount(afterEach);
 
 const READER = {
     title: "notes.txt",
-    fields: [{ label: "Size", value: "Text · 2 KB" }],
+    fields: [{ label: "Size", value: "2 KB" }],
     sections: [],
     factSections: [],
     notices: [],
@@ -39,13 +39,13 @@ afterEach(() => {
 });
 
 describe("FileReader", () => {
-    it("draws the file's name, its facts and its preview, with a close back to the grid", () => {
+    it("draws the file's name, its facts and its preview in the main column, with a close back to the grid", () => {
         const preview = filePreview({ type: "text", text: "First line" });
         const view = mount(hosted(navigated(FileReader, { close: CLOSE })), { props: { reader: READER, preview } });
 
         expect(view.get("[data-reader] h2").text()).toBe("notes.txt");
-        expect(view.text()).toContain("Text · 2 KB");
-        expect(view.get("[data-file-preview-text]").text()).toBe("First line");
+        expect(view.text()).toContain("2 KB");
+        expect(view.get("[data-reader-main] [data-file-preview-text]").text()).toBe("First line");
         expect(view.get("[data-record-close] a").attributes("href")).toBe("/files");
     });
 

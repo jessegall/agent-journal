@@ -10,8 +10,8 @@ import { provideActionScope } from "@/composables/usePageActions";
 
 /**
  * One record as its page sends it: the header with its actions and Close, then its content in a main column and a
- * column of facts; an action opens its form as a dialog. A page adds to the main column in `main`, below in the default
- * slot and beside the actions in `actions`.
+ * column of facts, which run the reader's full height unless the page adds below them; an action opens its form as a
+ * dialog. A page adds to the main column in `main`, below in the default slot and beside the actions in `actions`.
  */
 
 // ----------[ Types ]----------
@@ -59,7 +59,9 @@ provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
             </RecordHeader>
         </template>
         <template v-if="hasContent || $slots.main">
-            <RecordContent :reader="reader"><slot name="main" /></RecordContent>
+            <RecordContent :reader="reader" :class="{ 'flex-1': !$slots.default }">
+                <slot name="main" />
+            </RecordContent>
         </template>
         <slot />
     </Reader>

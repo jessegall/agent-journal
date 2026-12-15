@@ -1,14 +1,18 @@
 <script setup lang="ts">
 /**
- * A record's content across the whole width: the main column, and a column of facts at its right edge. In a small
- * container the facts stand above the main column. What goes in each brings its own padding.
+ * A record's content across the whole width, and the height it is given: the main column, and a column of facts at its
+ * right edge when there are facts. In a small container the facts stand above the main column. What goes in each
+ * brings its own padding.
  */
 </script>
 
 <template>
-    <div class="@container" data-reader-columns>
-        <div class="flex flex-col @3xl:grid @3xl:grid-cols-[minmax(0,1fr)_288px]">
-            <div class="order-2 flex min-w-0 flex-col @3xl:order-none" data-reader-main>
+    <div class="@container flex min-h-0 flex-col" data-reader-columns>
+        <div
+            class="flex min-h-0 flex-1 flex-col @3xl:grid"
+            :class="$slots.facts ? '@3xl:grid-cols-[minmax(0,1fr)_288px]' : '@3xl:grid-cols-1'"
+        >
+            <div class="order-2 flex min-h-0 min-w-0 flex-1 flex-col @3xl:order-none" data-reader-main>
                 <slot />
             </div>
             <template v-if="$slots.facts">

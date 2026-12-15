@@ -7,7 +7,7 @@ import AccountLoginStep from "./AccountLoginStep.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
-import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/agents";
+import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
 
 /**
  * Signs in to a new account in three steps: choose the provider and how to sign in, sign in, and see it connected. It
@@ -18,7 +18,7 @@ import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/age
 
 const props = defineProps<{
     dialog: AddAccountDialogData;
-    logins: AgentsIndexPage["accountLogins"];
+    logins: AccountsIndexPage["accountLogins"];
 }>();
 
 const emit = defineEmits<{

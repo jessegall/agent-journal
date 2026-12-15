@@ -130,7 +130,7 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('instructions.index', __('instructions.navigation.label'), Icon::Book));
+        return Navigation::of(new NavigationItem('instructions.index', __('instructions.navigation.label'), Icon::Journal));
     }
 
     #[Override]

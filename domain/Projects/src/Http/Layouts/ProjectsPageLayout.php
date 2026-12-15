@@ -10,8 +10,6 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Data\ReaderLineData;
-use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Pages\Setups\Data\SetupOptionData;
@@ -94,25 +92,6 @@ abstract class ProjectsPageLayout extends ListPageLayout
         $options = array_filter($this->setupOptions->dialogOptions(), self::hasAddress(...));
 
         return array_values(array_map(self::wayOf(...), $options));
-    }
-
-    /**
-     * The other pages of the projects: the files no project uses and the backups of deleted projects.
-     */
-    #[Override]
-    final protected function landingSections(): array
-    {
-        $openUnused = PageActionData::visit(__('projects.landing.open'), route('projects.unused-files'));
-        $openDeleted = PageActionData::visit(__('projects.landing.open'), route('projects.deleted'));
-
-        $lines = [
-            ReaderLineData::ofAction(__('projects.pages.unused_files.title'), $openUnused),
-            ReaderLineData::ofAction(__('projects.pages.deleted_projects.title'), $openDeleted),
-        ];
-
-        return [
-            ReaderSectionData::from(['title' => __('projects.landing.more'), 'lines' => $lines]),
-        ];
     }
 
     /**
