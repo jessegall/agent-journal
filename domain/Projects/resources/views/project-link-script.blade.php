@@ -11,6 +11,7 @@ CODE='{{ $code }}'
 SERVER='{{ $serverName }}'
 REPOSITORY='{{ $repository }}'
 BRANCH='{{ $branch }}'
+COMMIT='{{ $commit }}'
 
 main() {
     local folder remote answer key private bundle jq_tools=
@@ -32,7 +33,7 @@ main() {
     keep_journal_files "$key"
     install_project_command
     install_journal_command
-    has_client || install_client_from_release "$private" "$jq_tools"
+    has_current_client || install_client_from_release "$private" "$jq_tools"
     printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
 }
 
@@ -217,7 +218,17 @@ say_how_to_start() {
     fi
 }
 
-# A client another link or the installer put on this machine is used as it is.
+# A client of the journal's own version is used as it is; an older one is refreshed from the release, and stays until
+# the new one is complete. A journal that does not know its version keeps any client.
+has_current_client() {
+    local clients
+    has_client || return 1
+    [ -n "$COMMIT" ] || return 0
+    clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
+    [ "$(cat "$clients/current")" = "$COMMIT" ]
+}
+
+# A client another link or the installer put on this machine.
 has_client() {
     local clients commit
     clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"

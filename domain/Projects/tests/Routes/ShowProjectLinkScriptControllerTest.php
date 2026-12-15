@@ -106,6 +106,35 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertFileEquals(base_path('resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
     }
 
+    public function test_an_older_client_is_refreshed_to_the_journals_version_and_kept_until_then(): void
+    {
+        $home = sys_get_temp_dir().'/link-'.Str::random(8);
+        $folder = "{$home}/project";
+        $client = "{$home}/.local/share/journal";
+
+        File::ensureDirectoryExists($folder);
+        File::ensureDirectoryExists("{$client}/older");
+        File::put("{$client}/older/launcher.sh", 'echo older');
+        File::put("{$client}/current", "older\n");
+
+        $router = base_path('tests/Fixtures/Projects/link-journal.php');
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
+        $commit = $this->releaseIn($home);
+        $script = $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test', "file://{$home}/repository", $commit);
+
+        File::put("{$home}/link.sh", $script);
+
+        $result = Process::path($folder)
+            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
+            ->run(['sh', "{$home}/link.sh"]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame("{$commit}\n", File::get("{$client}/current"));
+        $this->assertFileExists("{$client}/{$commit}/launcher.sh");
+    }
+
     public function test_the_script_leaves_another_program_called_journal_alone_and_says_how_to_go_on(): void
     {
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
@@ -315,8 +344,13 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     /**
      * The link script as the journal serves it, pointed at the stand-in journal.
      */
-    private function scriptFor(string $linkAddress, string $statusAddress, string $journalAddress, string $repository = 'file:///nowhere'): string
-    {
+    private function scriptFor(
+        string $linkAddress,
+        string $statusAddress,
+        string $journalAddress,
+        string $repository = 'file:///nowhere',
+        string $commit = '',
+    ): string {
         $view = base_path('domain/Projects/resources/views/project-link-script.blade.php');
 
         $data = [
@@ -329,6 +363,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             'journalCommand' => File::get(base_path('resources/host-scripts/journal-launcher.sh')),
             'repository' => $repository,
             'branch' => 'version-6',
+            'commit' => $commit,
         ];
 
         return $this->app->make(Factory::class)->file($view, $data)->render();

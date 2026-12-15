@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
+use App\Engine\Updates\UpdateFolder;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ConnectionFolderResolver;
 use Illuminate\Container\Attributes\Config;
@@ -27,6 +28,7 @@ final readonly class ShowProjectLinkScriptController
     public function __construct(
         private Factory $views,
         private Filesystem $files,
+        private UpdateFolder $updates,
         #[Config('journal.release.repository')]
         private string $repository,
         #[Config('journal.release.branch')]
@@ -50,6 +52,7 @@ final readonly class ShowProjectLinkScriptController
             'journalCommand' => $this->files->get(base_path(self::LAUNCHER_PATH)),
             'repository' => $this->repository,
             'branch' => $this->branch,
+            'commit' => $this->updates->status()->installed->getOrElse(''),
         ];
 
         $script = $this->views->file(dirname(__DIR__, 3).'/'.self::SCRIPT_VIEW_PATH, $data)->render();
