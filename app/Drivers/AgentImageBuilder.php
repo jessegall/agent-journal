@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Contracts\LockedFileSource;
+use App\Drivers\Dto\ImagePart;
+use App\Drivers\Dto\StagedFile;
+use App\Drivers\Exceptions\ImageContextRefused;
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 
 /**
  * The agent image of a provider: the shared base recipe with the provider's own steps inserted at its marker, written
@@ -22,6 +26,31 @@ final readonly class AgentImageBuilder
     private const string BASE_MARKER = '{{ base }}';
 
     private const string IMAGE_PREFIX = 'journal-agent-';
+
+    /**
+     * The folder agent images are written in, relative to the storage folder.
+     */
+    private const string IMAGES_FOLDER = 'app/agent-images';
+
+    /**
+     * A command name an export may have: letters, digits, dots, dashes, pluses and underscores.
+     */
+    private const string COMMAND_NAME = '/^[A-Za-z0-9][A-Za-z0-9._+-]*$/';
+
+    /**
+     * The start of the command names the journal keeps for its own scripts.
+     */
+    private const string RESERVED_PREFIX = 'journal-';
+
+    /**
+     * An absolute path of plain segments.
+     */
+    private const string ABSOLUTE_PATH = '#^(/[A-Za-z0-9._+-]+)+$#';
+
+    /**
+     * The mode of the private folder files are staged in.
+     */
+    private const int PRIVATE_FOLDER_MODE = 0700;
 
     public function __construct(
         private Filesystem $files,
@@ -39,7 +68,7 @@ final readonly class AgentImageBuilder
         $platform = $this->docker->imageMachine()->platform();
         $contents = $this->contentsFor($provider, $platform);
         $key = $provider->key();
-        $folder = storage_path("app/agent-images/{$key}/".self::digestOf($contents));
+        $folder = self::imagesFolder("{$key}/".self::digestOf($contents));
 
         $this->writeFolder($folder, $contents);
 
@@ -63,6 +92,277 @@ final readonly class AgentImageBuilder
         $this->docker->buildImage($image);
 
         return $image;
+    }
+
+    /**
+     * An image of one recipe and the files it copies, written into a context of its own: every file a regular one,
+     * staged into a private folder, checked against its digest and its mode, and refused when it leaves the context
+     * or is named twice.
+     *
+     * @param  string  $tag
+     * @param  string  $recipe
+     * @param  list<StagedFile>  $files
+     * @return Contracts\DockerImage
+     *
+     * @throws ImageContextRefused
+     */
+    public function installImage(string $tag, string $recipe, array $files): Contracts\DockerImage
+    {
+        $folder = $this->publishContext($recipe, $files);
+
+        return new DockerImage($tag, "{$folder}/Dockerfile");
+    }
+
+    /**
+     * An agent image of the provider with the folder of each part copied in, and the named programs of the parts linked
+     * into /opt/exports on the PATH; the provider image as it is when there are no parts and no exports.
+     *
+     * @param  string  $tag
+     * @param  ImagePart  $provider
+     * @param  list<ImagePart>  $parts
+     * @param  array<string, string>  $exports  each command name with the absolute path of its program
+     * @param  list<string>  $baseCommands  the commands the provider image already has
+     * @return Contracts\DockerImage
+     *
+     * @throws ImageContextRefused
+     */
+    public function assembledImage(
+        string $tag,
+        ImagePart $provider,
+        array $parts,
+        array $exports,
+        array $baseCommands,
+    ): Contracts\DockerImage {
+        $this->assertExports($parts, $exports, $baseCommands);
+
+        $stages = '';
+        $copies = '';
+
+        foreach ($parts as $index => $part) {
+            $stages .= "FROM {$part->reference} AS part{$index}\n";
+            $copies .= "COPY --from=part{$index} {$part->directory}/ {$part->directory}/\n";
+        }
+
+        $exportSteps = self::exportSteps($exports);
+
+        $recipe = <<<DOCKERFILE
+            {$stages}FROM {$provider->reference}
+            {$copies}{$exportSteps}USER agent
+            WORKDIR /home/agent
+
+            DOCKERFILE;
+
+        return $this->installImage($tag, $recipe, []);
+    }
+
+    /**
+     * The recipe steps that link each exported program into /opt/exports and put that folder last on the PATH; nothing
+     * without exports.
+     *
+     * @param  array<string, string>  $exports
+     * @return string
+     */
+    private static function exportSteps(array $exports): string
+    {
+        if ($exports === []) {
+            return '';
+        }
+
+        ksort($exports);
+
+        $links = '';
+
+        foreach ($exports as $alias => $absolute) {
+            $links .= "RUN ln -s {$absolute} /opt/exports/{$alias}\n";
+        }
+
+        return <<<DOCKERFILE
+            USER root
+            RUN mkdir -p /opt/exports
+            {$links}ENV PATH=\$PATH:/opt/exports
+
+            DOCKERFILE;
+    }
+
+    /**
+     * Refuses an export that is no plain name, that the journal keeps, that the base image or another export already
+     * has, or whose program does not lie inside a copied part.
+     *
+     * @param  list<ImagePart>  $parts
+     * @param  array<string, string>  $exports
+     * @param  list<string>  $baseCommands
+     * @return void
+     *
+     * @throws ImageContextRefused
+     */
+    private function assertExports(array $parts, array $exports, array $baseCommands): void
+    {
+        $seen = [];
+
+        foreach ($exports as $alias => $absolute) {
+            $alias = (string) $alias;
+            $isPlainName = preg_match(self::COMMAND_NAME, $alias) === 1 && ! str_starts_with($alias, self::RESERVED_PREFIX);
+
+            if (! $isPlainName) {
+                throw ImageContextRefused::exportName($alias);
+            }
+
+            $name = strtolower($alias);
+
+            if (in_array($alias, $baseCommands, true) || isset($seen[$name])) {
+                throw ImageContextRefused::exportTaken($alias);
+            }
+
+            $seen[$name] = true;
+
+            if (! self::liesInPart($parts, $absolute)) {
+                throw ImageContextRefused::exportOutside($alias, $absolute);
+            }
+        }
+    }
+
+    /**
+     * Whether the path names a program inside the folder of one of the parts, never the folder itself or its bin.
+     *
+     * @param  list<ImagePart>  $parts
+     * @param  string  $path
+     * @return bool
+     */
+    private static function liesInPart(array $parts, string $path): bool
+    {
+        $isPlainPath = preg_match(self::ABSOLUTE_PATH, $path) === 1 && ! str_contains("{$path}/", '/../');
+
+        foreach ($parts as $part) {
+            if ($isPlainPath && str_starts_with($path, "{$part->directory}/") && ! str_ends_with($path, '/bin')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Writes the recipe and the files into the context folder named after them, staging them in a private folder that
+     * is removed whatever happens; a context written before is used as it is.
+     *
+     * @param  string  $recipe
+     * @param  list<StagedFile>  $files
+     * @return string
+     *
+     * @throws ImageContextRefused
+     */
+    private function publishContext(string $recipe, array $files): string
+    {
+        $this->assertDestinations($files);
+
+        $folder = self::imagesFolder('contexts/'.self::contextDigestOf($recipe, $files));
+
+        if ($this->files->exists("{$folder}/Dockerfile")) {
+            return $folder;
+        }
+
+        $staging = self::imagesFolder('staging/'.Str::ulid());
+
+        try {
+            $this->files->ensureDirectoryExists($staging, self::PRIVATE_FOLDER_MODE);
+
+            foreach ($files as $file) {
+                $this->stage($file, $staging);
+            }
+
+            $this->files->put("{$staging}/Dockerfile", $recipe);
+            $this->files->ensureDirectoryExists(dirname($folder));
+            $this->files->moveDirectory($staging, $folder);
+        } finally {
+            $this->files->deleteDirectory($staging);
+        }
+
+        return $folder;
+    }
+
+    /**
+     * Copies one regular file into the staging folder with its mode, and refuses it when its bytes or its mode are
+     * not what was asked.
+     *
+     * @throws ImageContextRefused
+     */
+    private function stage(StagedFile $file, string $staging): void
+    {
+        if ($this->files->type($file->source) !== 'file') {
+            throw ImageContextRefused::notRegular($file->source);
+        }
+
+        if (! in_array($file->mode, StagedFile::MODES, true)) {
+            throw ImageContextRefused::mode($file->destination, $file->mode);
+        }
+
+        $target = "{$staging}/{$file->destination}";
+
+        $this->files->ensureDirectoryExists(dirname($target));
+        $this->files->copy($file->source, $target);
+        $this->files->chmod($target, (int) octdec($file->mode));
+
+        $isIntact = $this->files->hash($target, 'sha256') === $file->digest && $this->files->chmod($target) === $file->mode;
+
+        if (! $isIntact) {
+            throw ImageContextRefused::changed($file->destination);
+        }
+    }
+
+    /**
+     * Refuses a destination that is absolute, leaves the context or is named twice.
+     *
+     * @param  list<StagedFile>  $files
+     * @return void
+     *
+     * @throws ImageContextRefused
+     */
+    private function assertDestinations(array $files): void
+    {
+        $seen = [];
+
+        foreach ($files as $file) {
+            $segments = explode('/', $file->destination);
+            $escapes = $file->destination === '' || str_starts_with($file->destination, '/') || array_intersect($segments, ['..', '.', '']) !== [];
+
+            if ($escapes) {
+                throw ImageContextRefused::escaping($file->destination);
+            }
+
+            if (isset($seen[$file->destination]) || $file->destination === 'Dockerfile') {
+                throw ImageContextRefused::duplicate($file->destination);
+            }
+
+            $seen[$file->destination] = true;
+        }
+    }
+
+    /**
+     * A folder under the one agent images are written in.
+     */
+    private static function imagesFolder(string $path): string
+    {
+        return storage_path(self::IMAGES_FOLDER."/{$path}");
+    }
+
+    /**
+     * The digest of a context: its recipe and each file by destination, mode and the digest of its bytes.
+     *
+     * @param  string  $recipe
+     * @param  list<StagedFile>  $files
+     * @return string
+     */
+    private static function contextDigestOf(string $recipe, array $files): string
+    {
+        $lines = ['Dockerfile '.hash('sha256', $recipe)];
+
+        foreach ($files as $file) {
+            $lines[] = "{$file->destination} {$file->mode} {$file->digest}";
+        }
+
+        sort($lines);
+
+        return hash('sha256', implode("\n", $lines));
     }
 
     /**

@@ -39,6 +39,11 @@ final readonly class ImageInstructionValidator extends CodeValidator
     /**
      * The folder whose families each declare their driver image, the only place configuration may be copied from.
      */
+    /**
+     * The recipes an agent image is built from: a driver's, and a domain's install step under its resources.
+     */
+    public const string AGENT_IMAGE_RECIPE = '#^(?:app/Drivers/(?:[^/]+/)?resources|domain/[^/]+/resources/steps/.+)/Dockerfile$#';
+
     private const string DRIVER_FOLDERS = '.docker/drivers/';
 
     /**
@@ -75,7 +80,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return array_map(base_path(...), ['.docker', 'app/Drivers']);
+        return array_map(base_path(...), ['.docker', 'app/Drivers', 'domain']);
     }
 
     /**
@@ -86,7 +91,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
         $isBuildFile = self::regexMatch('#^\.docker/#', $relative) === 1;
-        $isAgentImage = self::regexMatch('#^app/Drivers/(?:[^/]+/)?resources/Dockerfile$#', $relative) === 1;
+        $isAgentImage = self::regexMatch(self::AGENT_IMAGE_RECIPE, $relative) === 1;
         $faults = [];
 
         foreach (explode("\n", $file->code) as $index => $line) {
@@ -186,6 +191,13 @@ final readonly class ImageInstructionValidator extends CodeValidator
             public function test_no_agent_image_step_needs_buildkit_which_the_agents_docker_builds_without(): void
             {
                 $this->assertNoResults($this->faultPlacesOf('buildkit'));
+            }
+
+            public function test_a_domain_s_install_step_is_judged_as_an_agent_image_recipe(): void
+            {
+                $this->assertMatchesRegularExpression(ImageInstructionValidator::AGENT_IMAGE_RECIPE, 'domain/Toolkits/resources/steps/search-tools/a3f1/Dockerfile');
+                $this->assertMatchesRegularExpression(ImageInstructionValidator::AGENT_IMAGE_RECIPE, 'app/Drivers/Claude/resources/Dockerfile');
+                $this->assertDoesNotMatchRegularExpression(ImageInstructionValidator::AGENT_IMAGE_RECIPE, 'domain/Toolkits/resources/Dockerfile');
             }
 
             public function test_no_image_build_copies_an_agents_instructions_or_skills(): void

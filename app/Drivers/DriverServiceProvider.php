@@ -24,6 +24,7 @@ use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -75,7 +76,8 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Has a program stopped once its agent is offline or its turn must end.
+     * Has a program stopped once its agent is offline or its turn must end, and image builds' scratch removed every
+     * hour.
      */
     public function boot(Dispatcher $events): void
     {
@@ -85,6 +87,16 @@ final class DriverServiceProvider extends ServiceProvider
 
         $events->listen(ActorPresenceUpdated::class, RequestContainerListener::for(StopOfflineAgentContainer::class));
         $events->listen(DriverRunStopRequested::class, RequestContainerListener::for(StopRequestedTurn::class));
+
+        $this->callAfterResolving(Schedule::class, self::scheduleScratchCleaning(...));
+    }
+
+    /**
+     * Schedules the removal of image builds' scratch every hour.
+     */
+    private static function scheduleScratchCleaning(Schedule $schedule): void
+    {
+        $schedule->call(ImageScratchCleaner::class)->hourly()->name('remove-image-scratch');
     }
 
     /**
