@@ -38,31 +38,33 @@ const isEmpty = computed(
 </script>
 
 <template>
-    <div class="flex flex-col gap-6.5 px-6 pt-5 pb-7" data-reader-content>
-        <template v-for="notice in reader.notices" :key="notice.title">
-            <NoticePanel :is-danger="notice.isDanger" :title="notice.title" :text="notice.text">
-                <template v-if="notice.action">
-                    <PageActionButton :action="notice.action" />
+    <div class="flex flex-col gap-6.5 pt-5 pb-7" data-reader-content>
+        <div class="flex flex-col gap-6.5 px-6 empty:hidden">
+            <template v-for="notice in reader.notices" :key="notice.title">
+                <NoticePanel :is-danger="notice.isDanger" :title="notice.title" :text="notice.text">
+                    <template v-if="notice.action">
+                        <PageActionButton :action="notice.action" />
+                    </template>
+                </NoticePanel>
+            </template>
+            <SwitchCase :value="bodyCase">
+                <template #blocks>
+                    <div data-reader-body><TextBlocks :blocks="reader.textBlocks" /></div>
                 </template>
-            </NoticePanel>
-        </template>
-        <SwitchCase :value="bodyCase">
-            <template #blocks>
-                <div data-reader-body><TextBlocks :blocks="reader.textBlocks" /></div>
+                <template #html>
+                    <RichText class="text-body" :html="reader.bodyHtml!" data-reader-body />
+                </template>
+                <template #text>
+                    <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
+                </template>
+            </SwitchCase>
+            <template v-if="isEmpty && reader.emptyText">
+                <EmptyState density="panel" :title="reader.emptyText" data-reader-empty />
             </template>
-            <template #html>
-                <RichText class="text-body" :html="reader.bodyHtml!" data-reader-body />
-            </template>
-            <template #text>
-                <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
-            </template>
-        </SwitchCase>
-        <template v-if="isEmpty && reader.emptyText">
-            <EmptyState density="panel" :title="reader.emptyText" data-reader-empty />
-        </template>
+        </div>
         <template v-for="section in reader.sections" :key="section.title">
-            <TitledSection :title="section.title" :level="3" :count="section.count" compact>
-                <ReaderLines :lines="section.lines" />
+            <TitledSection :title="section.title" :level="3" :count="section.count" compact is-inset>
+                <ReaderLines :lines="section.lines" is-inset />
             </TitledSection>
         </template>
     </div>

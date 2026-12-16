@@ -30,7 +30,10 @@ final class TransferMenuTest extends EngineTestCase
         $this->assertSame(['id' => '7'], $screen->values);
         $this->assertSame('/terminal/menus/v1/transfer', $screen->refreshAddress->get());
         $this->assertSame(['header', 'list', 'keys'], array_column($screen->sections, 'type'));
-        $this->assertSame([new Choose()->label(), new GoBack()->label()], array_column($screen->sections[2]->keys, 'label'));
+        $this->assertSame([
+            new Choose()->label(),
+            new GoBack()->label(),
+        ], array_column($screen->sections[2]->keys, 'label'));
     }
 
     public function test_a_step_with_nothing_to_choose_offers_only_back(): void
@@ -50,6 +53,9 @@ final class TransferMenuTest extends EngineTestCase
     {
         $screen = new TransferMenu('Send', 'line', [Menu::button('start', 'Start')], None::create(), [])->toMenuResponse();
 
-        $this->assertSame([new Choose()->label(), new GoBack()->label()], array_column($screen->sections[2]->keys, 'label'));
+        $this->assertSame([
+            new Choose()->label(),
+            new GoBack()->label(),
+        ], array_column($screen->sections[2]->keys, 'label'));
     }
 }

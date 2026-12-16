@@ -33,7 +33,7 @@ return [
 
     'inbox_form.write' => 'Write a message',
     'inbox_form.write_form.label' => 'Message',
-    'inbox_form.write_form.placeholder' => 'Write to the inbox',
+    'inbox_form.write_form.placeholder' => 'Write a message',
     'inbox_form.write_form.submit' => 'Send',
     'inbox_form.write_form.title' => 'Write to :label',
 
@@ -48,9 +48,9 @@ return [
 
     // ----------[ Inbox Refused ]----------
 
-    'inbox_refused.already_member' => 'Actor :actor_id is a member of inbox :inbox_id already.',
-    'inbox_refused.not_member' => 'Actor :actor_id is not a member of inbox :inbox_id.',
-    'inbox_refused.upload_shared' => 'Upload :upload_id is shared already.',
+    'inbox_refused.already_member' => ':actor_id is already a member of inbox :inbox_id.',
+    'inbox_refused.not_member' => ':actor_id is not a member of inbox :inbox_id.',
+    'inbox_refused.upload_shared' => 'File :upload_id is already shared.',
 
     // ----------[ Inbox Resource ]----------
 
@@ -100,7 +100,7 @@ return [
 
     // ----------[ Message Refused ]----------
 
-    'message_refused.not_writer' => 'Actor :actor_id did not write message :message_id, so it cannot change it.',
+    'message_refused.not_writer' => ':actor_id cannot change message :message_id because they did not write it.',
 
     // ----------[ Message Resource ]----------
 

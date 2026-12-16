@@ -83,7 +83,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function forActorIds(array $actorIds): Collection
     {
-        return Agent::query()->ofActorIds($actorIds)->get();
+        return Agent::query()->ofActorIds($actorIds)->get()->load('account');
     }
 
     /**

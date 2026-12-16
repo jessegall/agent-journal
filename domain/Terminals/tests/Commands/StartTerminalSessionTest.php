@@ -10,14 +10,18 @@ use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
@@ -66,16 +70,20 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $created = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))->get();
 
-        $this->assertSame("project:{$project->id}", $run->subject);
+        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+
+        $this->assertSame(InboxSubject::of($chat->inbox_id), $run->subject);
 
         $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'working_folder' => '/projects/journal']);
 
         $this->assertSame([
+            __('agents.model.agent.default_local_name', ['number' => $created->number]),
             'Grace',
             TerminalDriver::class,
             Model::Luna,
         ], [
             $created->name,
+            Inbox::query()->findOrFail($chat->inbox_id)->label,
             $created->driver,
             $created->model,
         ]);
@@ -87,6 +95,34 @@ final class StartTerminalSessionTest extends EngineTestCase
             'actor_id' => $owner->getKey(),
             'provider' => 'codex',
         ]);
+    }
+
+    public function test_the_agent_of_the_terminal_chat_finds_its_chat_from_its_run(): void
+    {
+        $owner = $this->actor();
+
+        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
+        $data = CreateAgentData::from([
+            'name' => 'Grace',
+            'driver' => TerminalDriver::class,
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
+        $command = new StartTerminalSessionCommand($project->id, $data, DriverRun::hashOf(self::TOKEN), new CodexAccountProvider(), self::LOCAL_ACCOUNT, self::chat(), None::create());
+
+        $run = $this->dispatch($command);
+        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id));
+
+        $inboxId = $this->asActor($run->actorId, fn (): string => $this->app->make(CurrentInbox::class)->id()->get());
+
+        $this->assertSame($chat->inbox_id, $inboxId);
     }
 
     public function test_the_chat_holds_the_agent_and_the_owner_in_one_inbox_and_the_same_start_gives_the_same_run(): void

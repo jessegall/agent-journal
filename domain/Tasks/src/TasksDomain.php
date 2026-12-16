@@ -12,6 +12,7 @@ use App\Engine\Scripting\Contracts\ScriptEnumProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -20,6 +21,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
@@ -37,7 +39,7 @@ use Override;
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
+final readonly class TasksDomain implements Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
 {
     #[Override]
     public function label(): string
@@ -54,6 +56,14 @@ final readonly class TasksDomain implements Domain, RecordCardProvider, ScreenPr
                 ActorsDomain::class,
             ],
         );
+    }
+
+    #[Override]
+    public function menuExtensions(): array
+    {
+        return [
+            AgentTasksMenuExtension::class,
+        ];
     }
 
     #[Override]
@@ -74,7 +84,7 @@ final readonly class TasksDomain implements Domain, RecordCardProvider, ScreenPr
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateTaskTool::class,

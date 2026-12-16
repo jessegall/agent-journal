@@ -6,8 +6,6 @@ namespace App\Engine\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Presence\Jobs\SetStaleActorsOffline;
-use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Updates\UpdateFolder;
 use PhpOption\Option;
@@ -57,27 +55,11 @@ final readonly class SettingDeclarationRegistry
     private static function engineSettings(): array
     {
         return [
-            SettingDeclaration::number(
-                SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
-                __('core.engine.settings.declaration_registry.engine_settings.label'),
-                __('core.engine.settings.declaration_registry.engine_settings.offline_description'),
-                SettingGroup::Agents,
-                15,
-                __('core.engine.settings.declaration_registry.engine_settings.minutes'),
-            ),
-            SettingDeclaration::switch(
-                PublishAgentFilesAutomatically::AUTOMATIC,
-                __('core.engine.settings.declaration_registry.engine_settings.publish_automatically'),
-                __('core.engine.settings.declaration_registry.engine_settings.publish_description'),
-                SettingGroup::Instructions,
-                false,
-                true,
-            ),
             SettingDeclaration::switch(
                 UpdateFolder::AUTOMATIC,
                 __('core.engine.settings.declaration_registry.engine_settings.update_automatically'),
                 __('core.engine.settings.declaration_registry.engine_settings.update_description'),
-                SettingGroup::Updates,
+                SettingGroup::System,
                 false,
                 true,
             ),

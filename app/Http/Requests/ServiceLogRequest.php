@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 /**
- * The reload that opens a container's log on the Services page: the container, and whether it is one of the agent
- * daemon's.
+ * The request of the page that opens a container's log beside the Services section: the container its address names,
+ * and whether it is one of the agent daemon's.
  */
 final class ServiceLogRequest extends FormRequest
 {
     /**
-     * The name of the container in the reload.
+     * The name of the route value that holds the container.
      */
     public const string CONTAINER = 'container';
 
@@ -23,11 +24,11 @@ final class ServiceLogRequest extends FormRequest
     public const string AGENT = 'agent';
 
     /**
-     * The container the reload names.
+     * The container the address names.
      */
     public function container(): string
     {
-        return $this->string(self::CONTAINER)->toString();
+        return (string) $this->route(self::CONTAINER);
     }
 
     /**
@@ -39,6 +40,25 @@ final class ServiceLogRequest extends FormRequest
     }
 
     /**
+     * The values of the address of the container's log.
+     *
+     * @return array<string, string>
+     */
+    public function addressValues(): array
+    {
+        if ($this->isAgentContainer()) {
+            return [
+                self::CONTAINER => $this->container(),
+                self::AGENT => '1',
+            ];
+        }
+
+        return [
+            self::CONTAINER => $this->container(),
+        ];
+    }
+
+    /**
      * A container name is plain letters, digits, dots, dashes and underscores.
      *
      * @return array<string, mixed>
@@ -46,7 +66,21 @@ final class ServiceLogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            self::CONTAINER => ['required', 'string', 'max:128', 'regex:/^[A-Za-z0-9_.-]+$/'],
+            self::CONTAINER => [
+                'required',
+                'string',
+                'max:128',
+                'regex:/^[A-Za-z0-9_.-]+$/',
+            ],
         ];
+    }
+
+    /**
+     * Checks the container the address names as the request's own value.
+     */
+    #[Override]
+    protected function prepareForValidation(): void
+    {
+        $this->merge([self::CONTAINER => $this->container()]);
     }
 }

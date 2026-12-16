@@ -93,14 +93,33 @@ final class MenuScreenScriptTest extends TestCase
 
     public function test_a_screen_24_lines_high_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
     {
-        $lines = array_map(static fn (int $at): array => ['source' => 'docker', 'text' => "line {$at}"], range(1, 20));
+        $lines = array_map(static fn (int $at): array => [
+            'source' => 'docker',
+            'text' => "line {$at}",
+        ], range(1, 20));
 
         $screen = [
             'screen' => [
                 'sections' => [
-                    ['type' => 'header', 'title' => 'Installing', 'line' => null],
-                    ['type' => 'details', 'title' => 'Last lines', 'lines' => $lines],
-                    ['type' => 'keys', 'keys' => [['key' => 'Esc', 'label' => 'back']]],
+                    [
+                        'type' => 'header',
+                        'title' => 'Installing',
+                        'line' => null,
+                    ],
+                    [
+                        'type' => 'details',
+                        'title' => 'Last lines',
+                        'lines' => $lines,
+                    ],
+                    [
+                        'type' => 'keys',
+                        'keys' => [
+                            [
+                                'key' => 'Esc',
+                                'label' => 'back',
+                            ],
+                        ],
+                    ],
                 ],
             ],
             'focus' => null,
@@ -125,15 +144,35 @@ final class MenuScreenScriptTest extends TestCase
      */
     private function heightWithDetailLines(int $count): int
     {
-        $lines = array_map(static fn (int $at): array => ['source' => 'docker', 'text' => "line {$at}"], range(1, $count));
+        $lines = array_map(static fn (int $at): array => [
+            'source' => 'docker',
+            'text' => "line {$at}",
+        ], range(1, $count));
         $lines = $count === 0 ? [] : $lines;
 
         $screen = [
             'screen' => [
                 'sections' => [
-                    ['type' => 'header', 'title' => 'Installing', 'line' => null],
-                    ['type' => 'details', 'title' => 'Details', 'lines' => $lines, 'height' => 10],
-                    ['type' => 'keys', 'keys' => [['key' => 'D', 'label' => 'hide details']]],
+                    [
+                        'type' => 'header',
+                        'title' => 'Installing',
+                        'line' => null,
+                    ],
+                    [
+                        'type' => 'details',
+                        'title' => 'Details',
+                        'lines' => $lines,
+                        'height' => 10,
+                    ],
+                    [
+                        'type' => 'keys',
+                        'keys' => [
+                            [
+                                'key' => 'D',
+                                'label' => 'hide details',
+                            ],
+                        ],
+                    ],
                 ],
             ],
             'focus' => null,
@@ -297,7 +336,15 @@ final class MenuScreenScriptTest extends TestCase
     {
         $state = $this->pressedOn('install-location', ['ctrl+x', 'f5']);
 
-        $this->assertSame(['folder', self::LOCATION['folder'], null], [$state['focus'], $state['values']['folder'], $state['result']]);
+        $this->assertSame([
+            'folder',
+            self::LOCATION['folder'],
+            null,
+        ], [
+            $state['focus'],
+            $state['values']['folder'],
+            $state['result'],
+        ]);
     }
 
     /**
@@ -328,13 +375,26 @@ final class MenuScreenScriptTest extends TestCase
         $docker = $this->world();
 
         $running = [
-            ['key' => '/chats/a', 'program' => 'claude', 'started' => '10:15'],
-            ['key' => '/chats/b', 'program' => 'codex', 'started' => '10:40'],
+            [
+                'key' => '/chats/a',
+                'program' => 'claude',
+                'started' => '10:15',
+            ],
+            [
+                'key' => '/chats/b',
+                'program' => 'codex',
+                'started' => '10:40',
+            ],
         ];
 
         $values = json_encode(['project' => 'atlas', 'running' => $running], JSON_THROW_ON_ERROR);
 
-        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'repeat', 'SCREEN' => 'running-conversations', 'VALUES' => $values]);
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'repeat',
+            'SCREEN' => 'running-conversations',
+            'VALUES' => $values,
+        ]);
 
         $items = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
 
@@ -347,7 +407,11 @@ final class MenuScreenScriptTest extends TestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'browserless', 'PATH' => '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin']);
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'browserless',
+            'PATH' => '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+        ]);
 
         $values = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
 
@@ -392,9 +456,25 @@ final class MenuScreenScriptTest extends TestCase
         $screen = [
             'screen' => [
                 'sections' => [
-                    ['type' => 'header', 'title' => 'Chats', 'line' => null],
-                    ['type' => 'list', 'key' => 'list', 'items' => $items],
-                    ['type' => 'keys', 'keys' => [['key' => 'Esc', 'label' => 'Back']]],
+                    [
+                        'type' => 'header',
+                        'title' => 'Chats',
+                        'line' => null,
+                    ],
+                    [
+                        'type' => 'list',
+                        'key' => 'list',
+                        'items' => $items,
+                    ],
+                    [
+                        'type' => 'keys',
+                        'keys' => [
+                            [
+                                'key' => 'Esc',
+                                'label' => 'Back',
+                            ],
+                        ],
+                    ],
                 ],
             ],
             'focus' => $focus,

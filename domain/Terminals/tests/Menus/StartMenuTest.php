@@ -45,7 +45,14 @@ final class StartMenuTest extends EngineTestCase
 
         $screen = new StartMenu($settings)->toMenuResponse();
 
-        $this->assertSame(['header', 'notice', 'list', 'field', 'button', 'keys'], array_column($screen->sections, 'type'));
+        $this->assertSame([
+            'header',
+            'notice',
+            'list',
+            'field',
+            'button',
+            'keys',
+        ], array_column($screen->sections, 'type'));
         $this->assertSame('/terminal/menus/v1/start?program=claude&notice=not-registered', $screen->refreshAddress->get());
     }
 
@@ -60,10 +67,17 @@ final class StartMenuTest extends EngineTestCase
             'journalName' => 'Journal',
             'projectName' => 'Project',
             'choiceItems' => $choices,
-            'keys' => [new GoBack()],
+            'keys' => [
+                new GoBack(),
+            ],
             'notices' => [],
-            'values' => ['program' => 'claude', 'name' => 'Work'],
-            'refreshValues' => ['program' => 'claude'],
+            'values' => [
+                'program' => 'claude',
+                'name' => 'Work',
+            ],
+            'refreshValues' => [
+                'program' => 'claude',
+            ],
         ]);
     }
 }

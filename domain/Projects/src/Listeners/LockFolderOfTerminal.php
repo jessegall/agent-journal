@@ -13,8 +13,6 @@ use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
-use Domain\Projects\ProjectSubject;
-use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -26,41 +24,32 @@ final readonly class LockFolderOfTerminal
     public function __construct(private ActorNameReader $actorNames, private CommandBus $commands) {}
 
     /**
-     * Locks the folder of the terminal's project when nobody else writes near it.
+     * Locks the folder of the project linked at the terminal's working folder when nobody else writes near it.
      */
     public function handle(DriverRunStarted $started): void
     {
-        foreach (self::projectIdOf($started) as $projectId) {
-            $this->lockFreeFolderOf($projectId, $started->actorId);
-        }
-    }
-
-    /**
-     * The project a program in the user's own terminal works in; none for any other run.
-     *
-     * @param  DriverRunStarted  $started
-     * @return Option<string>
-     */
-    private static function projectIdOf(DriverRunStarted $started): Option
-    {
         if ($started->type->isNot(DriverRunType::Terminal)) {
-            return None::create();
+            return;
         }
 
-        return ProjectSubject::projectIdOf($started->subject);
+        foreach ($started->workingFolder as $location) {
+            foreach (Project::query()->withFolderAt($location)->get() as $project) {
+                $this->lockFreeFolderOf($project, $started->actorId);
+            }
+        }
     }
 
     /**
      * Locks the project's linked folder for the actor when nobody writes in it or near it.
      */
-    private function lockFreeFolderOf(string $projectId, string $actorId): void
+    private function lockFreeFolderOf(Project $project, string $actorId): void
     {
-        $folder = Project::findById($projectId)->flatMap(self::folderOf(...))->filter(self::isFree(...));
+        $folder = self::folderOf($project)->filter(self::isFree(...));
 
         foreach ($folder as $storage) {
             $data = CreateStorageLockData::from(['holderName' => $this->actorNames->nameOf($actorId)]);
 
-            $this->commands->dispatch(new CreateStorageLockCommand($projectId, $storage->id, $actorId, $data));
+            $this->commands->dispatch(new CreateStorageLockCommand($project->id, $storage->id, $actorId, $data));
         }
     }
 

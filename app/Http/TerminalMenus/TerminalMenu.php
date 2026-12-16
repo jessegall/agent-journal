@@ -140,7 +140,14 @@ abstract class TerminalMenu implements Screen
         $title = $this->title();
         $values = $this->values();
 
-        return MenuResponseData::of(static::key(), $title, $sections, $refreshAddress, $values, $bindings);
+        return MenuResponseData::of(
+            static::key(),
+            $title,
+            $sections,
+            $refreshAddress,
+            $values,
+            $bindings,
+        );
     }
 
     /**

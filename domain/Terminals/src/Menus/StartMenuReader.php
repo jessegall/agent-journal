@@ -297,10 +297,15 @@ final readonly class StartMenuReader
     private static function folderKeysOf(bool $isGit): array
     {
         if ($isGit) {
-            return ['here', 'copy'];
+            return [
+                'here',
+                'copy',
+            ];
         }
 
-        return ['here'];
+        return [
+            'here',
+        ];
     }
 
     /**

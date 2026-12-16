@@ -92,4 +92,13 @@ abstract class RulesPageLayout extends ListPageLayout
     {
         return route('rules.index');
     }
+
+    /**
+     * What the card for the primary action says it does.
+     */
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('rules.landing.way_line');
+    }
 }

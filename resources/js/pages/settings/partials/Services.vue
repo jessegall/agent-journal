@@ -1,27 +1,19 @@
 <script setup lang="ts">
-import { router, usePoll } from "@inertiajs/vue3";
+import { usePoll } from "@inertiajs/vue3";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { TabItem } from "@components/display/tabs";
 import { clockTime } from "@shared/format";
 import type { ServiceLogData, ServicesData } from "@/generated/types/core";
-import { computed, ref, watch } from "vue";
-import ServiceLogPanel from "./ServiceLogPanel.vue";
+import { computed, ref } from "vue";
 import ServicesAgentList from "./ServicesAgentList.vue";
 import ServicesEngineList from "./ServicesEngineList.vue";
 
 /**
- * The Services section: the journal's own services and the agent containers in two tabs, each opening its log beside
- * the list, kept up to date every few seconds.
+ * The Services section: the journal's own services and the agent containers in two tabs, kept up to date every few
+ * seconds; a row opens its container's log in the panel beside the section.
  */
-
-// ----------[ Types ]----------
-
-interface ChosenContainer {
-    container: string;
-    isAgent: boolean;
-}
 
 // ----------[ Setup ]----------
 
@@ -38,8 +30,7 @@ const POLL_INTERVAL = 10000;
 
 // ----------[ State ]----------
 
-const tab = ref("engine");
-const chosen = ref<ChosenContainer | null>(null);
+const tab = ref(firstTab());
 
 // ----------[ Computed ]----------
 
@@ -54,18 +45,7 @@ const reportedText = computed(() => {
     return reportedAt === null ? "" : `${props.services.labels.reported} ${clockTime(reportedAt)}`;
 });
 
-const chosenName = computed(() => chosen.value?.container ?? null);
-
-const openLog = computed(() => {
-    const isOpen = props.serviceLog !== undefined && props.serviceLog.container === chosenName.value;
-
-    return isOpen ? props.serviceLog : undefined;
-});
-
-// ----------[ Watchers ]----------
-
-watch(() => props.services, readLog);
-watch(tab, closeLog);
+const chosenName = computed(() => props.serviceLog?.container ?? null);
 
 // ----------[ Lifecycle ]----------
 
@@ -73,68 +53,33 @@ usePoll(POLL_INTERVAL, { only: ["services"] }, { background: "pause" });
 
 // ----------[ Methods ]----------
 
-function readLog(): void {
-    if (chosen.value === null) {
-        return;
-    }
+function firstTab(): string {
+    const container = props.serviceLog?.container;
+    const isAgentLog = props.services.agents.some((item) => item.container === container);
 
-    router.reload({
-        only: ["serviceLog"],
-        data: { container: chosen.value.container, agent: chosen.value.isAgent },
-        preserveErrors: true,
-    });
-}
-
-function openEngine(container: string): void {
-    chosen.value = { container, isAgent: false };
-    readLog();
-}
-
-function openAgent(container: string): void {
-    chosen.value = { container, isAgent: true };
-    readLog();
-}
-
-function closeLog(): void {
-    chosen.value = null;
+    return isAgentLog ? "agents" : "engine";
 }
 </script>
 
 <template>
     <section class="flex min-h-0 flex-1 flex-col" data-services>
-        <div class="flex items-center justify-between gap-4 border-b border-line px-5.5">
-            <Tabs v-model="tab" :tabs="tabs" :label="services.labels.engineTab" variant="inline" :has-panels="false" />
-            <span class="text-badge text-text-3 tabular-nums">{{ reportedText }}</span>
-        </div>
-        <div class="flex min-h-0 flex-1">
-            <div class="min-w-0 flex-1 overflow-auto px-2.5">
-                <template v-if="services.staleNotice">
-                    <div class="px-3 pt-3">
-                        <NoteBox role="status">{{ services.staleNotice }}</NoteBox>
-                    </div>
-                </template>
-                <SwitchCase :value="tab">
-                    <template #engine>
-                        <ServicesEngineList
-                            :items="services.engine"
-                            :labels="services.labels"
-                            :chosen="chosenName"
-                            @pick="openEngine"
-                        />
-                    </template>
-                    <template #agents>
-                        <ServicesAgentList
-                            :items="services.agents"
-                            :labels="services.labels"
-                            :chosen="chosenName"
-                            @pick="openAgent"
-                        />
-                    </template>
-                </SwitchCase>
-            </div>
-            <template v-if="openLog">
-                <ServiceLogPanel :log="openLog" :labels="services.labels" @close="closeLog" />
+        <Tabs v-model="tab" :tabs="tabs" :label="services.labels.engineTab" variant="inline" :has-panels="false">
+            <template #end>
+                <span class="ml-auto self-center text-badge text-text-3 tabular-nums">{{ reportedText }}</span>
             </template>
-        </div>
+        </Tabs>
+        <template v-if="services.staleNotice">
+            <div class="px-8 pt-3">
+                <NoteBox role="status">{{ services.staleNotice }}</NoteBox>
+            </div>
+        </template>
+        <SwitchCase :value="tab">
+            <template #engine>
+                <ServicesEngineList :items="services.engine" :labels="services.labels" :chosen="chosenName" />
+            </template>
+            <template #agents>
+                <ServicesAgentList :items="services.agents" :labels="services.labels" :chosen="chosenName" />
+            </template>
+        </SwitchCase>
     </section>
 </template>

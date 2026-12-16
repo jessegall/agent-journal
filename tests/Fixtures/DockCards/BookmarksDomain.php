@@ -46,7 +46,7 @@ final readonly class BookmarksDomain implements Domain, RecordCardProvider
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [];
     }

@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
+use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -103,7 +104,7 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateAgentTool::class,
@@ -172,10 +173,18 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     {
         return [
             SettingDeclaration::number(
+                SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
+                __('agents.settings.offline_after.label'),
+                __('agents.settings.offline_after.description'),
+                SettingGroup::Domain,
+                15,
+                __('agents.settings.offline_after.unit'),
+            ),
+            SettingDeclaration::number(
                 ShellLineState::TOOL_USES_BEFORE_CLASSIFYING,
                 __('agents.settings.label'),
                 __('agents.settings.description'),
-                SettingGroup::Agents,
+                SettingGroup::Domain,
                 5,
                 __('agents.settings.unit'),
             ),

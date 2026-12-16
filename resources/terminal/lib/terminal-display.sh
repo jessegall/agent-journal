@@ -148,6 +148,7 @@ read_keys() {
             pass_to_program "$folder" "$typed"
         fi
         type_waiting_line "$folder"
+        open_requested_settings "$folder"
     done
 }
 
@@ -157,6 +158,13 @@ keep_unsent_text() {
     jq -nj --rawfile kept "$1/unsent" --rawfile chunk "$1/chunk" -f "$(dirname "$0")/unsent-text.jq" > "$1/unsent.next"
     mv "$1/unsent.next" "$1/unsent"
     date +%s > "$1/last-key"
+}
+
+# Shows the settings when the hook left a request for them, as the switch key does.
+open_requested_settings() {
+    [ -e "$1/open-settings" ] || return 0
+    rm -f "$1/open-settings"
+    show_settings "$1"
 }
 
 # Types the line the waiter left once nobody typed for a moment: the unsent text goes, the line is sent with Enter

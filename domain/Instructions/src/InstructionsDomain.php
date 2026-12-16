@@ -10,7 +10,10 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
+use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -69,7 +72,7 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateUserInstructionTool::class,
@@ -124,7 +127,16 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::switch(
+                PublishAgentFilesAutomatically::AUTOMATIC,
+                __('instructions.settings.publish_automatically.label'),
+                __('instructions.settings.publish_automatically.description'),
+                SettingGroup::Domain,
+                false,
+                true,
+            ),
+        ];
     }
 
     #[Override]

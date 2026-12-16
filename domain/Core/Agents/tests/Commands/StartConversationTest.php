@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\AppServerDriver as CodexDriver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Data\StartConversationData;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 #[CommandTest(StartConversationCommand::class)]
 final class StartConversationTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_a_conversation_is_a_new_agent_and_an_inbox_of_the_two(): void
     {
         $user = $this->actor();
@@ -29,6 +33,31 @@ final class StartConversationTest extends EngineTestCase
         $this->assertDatabaseHas('actors', ['id' => $conversation->agentActorId, 'name' => 'Ada']);
     }
 
+    public function test_an_agent_without_a_name_is_named_by_its_number_and_a_local_one_says_so(): void
+    {
+        $this->actor();
+
+        $local = $this->dispatch(new StartConversationCommand($this->accountId(), $this->nameless()));
+        $held = $this->dispatch(new StartConversationCommand($this->codexAccount('Held'), $this->nameless(CodexDriver::class)));
+
+        $localAgent = $this->domain(AgentsApi::class)->forActorIds([$local->agentActorId])->firstOrFail();
+        $heldAgent = $this->domain(AgentsApi::class)->forActorIds([$held->agentActorId])->firstOrFail();
+
+        $this->assertSame(
+            [
+                __('agents.model.agent.default_local_name', ['number' => $localAgent->number]),
+                __('agents.model.agent.default_name', ['number' => $heldAgent->number]),
+            ],
+            [
+                $localAgent->name,
+                $heldAgent->name,
+            ],
+        );
+
+        $this->assertTrue($localAgent->isLocal());
+        $this->assertFalse($heldAgent->isLocal());
+    }
+
     public function test_an_unknown_account_is_refused_and_starts_nothing(): void
     {
         $this->actor();
@@ -40,6 +69,21 @@ final class StartConversationTest extends EngineTestCase
 
         $this->assertDatabaseCount('inboxes', 0);
         $this->assertDatabaseCount('agents', 0);
+    }
+
+    /**
+     * A conversation labelled Talk with an agent that has no name.
+     */
+    private function nameless(string $driver = StreamJsonDriver::class): StartConversationData
+    {
+        return StartConversationData::from([
+            'label' => 'Talk',
+            'agent' => [
+                'driver' => $driver,
+                'model' => $driver === StreamJsonDriver::class ? 'haiku' : 'gpt-6-luna',
+                'effort' => 'low',
+            ],
+        ]);
     }
 
     /**

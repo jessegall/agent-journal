@@ -118,7 +118,7 @@ final class DomainRegistryTest extends EngineTestCase
 
     public function test_a_class_that_needs_an_optional_domain_is_left_out_while_that_domain_is_off(): void
     {
-        $tools = static fn (Domain $domain): array => $domain->mcpTools();
+        $tools = static fn (Domain $domain): array => $domain->tools();
 
         $without = $this->registryOf(BookendsDomain::class)->classesOf(Domain::class, $tools);
         $with = $this->registryOf(BookendsDomain::class, TestDomain::class)->classesOf(Domain::class, $tools);
@@ -227,6 +227,13 @@ final class DomainRegistryTest extends EngineTestCase
         $reflectors = $this->app->make(ReflectorFactory::class);
         $switches = $this->app->make(SwitchedOffDomainReader::class);
 
-        return new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, $switches, new NullLogger());
+        return new DomainRegistry(
+            array_values($domains),
+            new Filesystem(),
+            self::NO_CORE_DOMAINS,
+            $reflectors,
+            $switches,
+            new NullLogger(),
+        );
     }
 }

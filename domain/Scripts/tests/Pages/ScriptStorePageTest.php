@@ -46,7 +46,10 @@ final class ScriptStorePageTest extends EngineTestCase
             ->where('store.items.2.clear.href', ReaderActionAddress::of(DeleteScriptStoreValueCommand::class, $shared->id, ['notice' => __('scripts.store_panel.shared_cleared')]))
             ->where('store.items.2.clear.isDangerous', true)
             ->where('store.items.2.clear.only', ['store'])
-            ->where('store.items.2.clear.confirm', __('scripts.store_panel.clear_shared_question', ['name' => 'reviews', 'scripts' => 'Counting']))
+            ->where('store.items.2.clear.confirm', __('scripts.store_panel.clear_shared_question', [
+                'name' => 'reviews',
+                'scripts' => 'Counting',
+            ]))
             ->missing('store.items.0.clear')
             ->etc());
     }

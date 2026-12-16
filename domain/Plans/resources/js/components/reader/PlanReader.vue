@@ -20,7 +20,7 @@ defineOptions({
 <template>
     <RecordReader :reader="reader">
         <template v-if="phases.phases.length > 0" #main>
-            <div class="px-6 pb-7"><PlanPhases :phases="phases" /></div>
+            <div class="pb-7"><PlanPhases :phases="phases" /></div>
         </template>
     </RecordReader>
 </template>

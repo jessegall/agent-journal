@@ -19,6 +19,8 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\CommentTarget;
+use App\Http\Pages\Contracts\DockTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\ApplyProjectTransferData;
@@ -127,6 +129,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> reportedWithLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withActiveCheckoutOf(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> withFoldersAwaitingAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
@@ -135,7 +138,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('projects')]
-final class Project extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+final class Project extends RootModel implements ActionableRecord, CommentTarget, DockTarget, ListedRecord, NumberedRecord, ReadableRecord
 {
     use MatchesNumber;
     use MatchesWords;
@@ -840,6 +843,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function hasFilesInVolume(): bool
     {
         return $this->checkoutSource()->type->is(StorageType::Volume);
+    }
+
+    /**
+     * Whether the project has a folder, connected on the server or linked on a machine.
+     */
+    public function hasFolder(): bool
+    {
+        return $this->folderLocation()->isDefined() || $this->isLinked();
     }
 
     /**
@@ -1748,6 +1759,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     protected function withActiveCheckoutOf(Builder $query, string $actorId): void
     {
         $query->whereHas('checkouts', static fn (Builder $checkouts) => $checkouts->activeOf($actorId));
+    }
+
+    /**
+     * Keeps the projects whose linked folder lies at the location.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $location
+     */
+    #[Scope]
+    protected function withFolderAt(Builder $query, string $location): void
+    {
+        $query->whereHas('folderStorage', static fn (Builder $folder) => $folder->where('location', $location));
     }
 
     /**

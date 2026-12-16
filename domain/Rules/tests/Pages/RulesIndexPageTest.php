@@ -36,6 +36,7 @@ final class RulesIndexPageTest extends EngineTestCase
 
         $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', 'New rule')
+            ->where('landing.ways.0.line', __('rules.landing.way_line'))
             ->where('frame.actions.primary.dialog', 'rules.create'));
     }
 

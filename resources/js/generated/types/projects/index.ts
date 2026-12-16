@@ -375,10 +375,6 @@ readonly actorId: string,
 readonly number: number,
 readonly name: string,
 };
-export type ProjectRunLocation = {
-readonly subject: string,
-readonly workingFolder: string | null,
-};
 export type ProjectShowPage = {
 reader?: RecordReaderData,
 changes?: CheckoutChangesData,

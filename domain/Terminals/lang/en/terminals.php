@@ -99,11 +99,11 @@ return [
     // ----------[ Continuation ]----------
 
     'continuation.still_open' => 'Already open in another terminal.',
-    'continuation.another_request' => 'Another terminal asked since. Check its code and allow it again.',
-    'continuation.not_requested' => 'No terminal waits to go on with this conversation. Try again from the terminal.',
-    'continuation.not_allowed' => 'Going on with this conversation was not allowed for this terminal.',
-    'continuation.changed' => 'This conversation changed since the terminal showed it. Choose it again.',
-    'continuation.section' => 'Terminals that want to go on',
+    'continuation.another_request' => 'Another terminal has asked since. Check its code and allow it.',
+    'continuation.not_requested' => 'No terminal is waiting to continue this conversation. Try again from the terminal.',
+    'continuation.not_allowed' => 'This terminal may not continue this conversation.',
+    'continuation.changed' => 'This conversation changed. Choose it again in the terminal.',
+    'continuation.section' => 'Terminals waiting to continue',
     'continuation.line' => ':chat in the terminal on :machine',
     'continuation.code' => 'Code :code',
     'continuation.allow' => 'Allow',
@@ -111,11 +111,11 @@ return [
     // ----------[ Run Without ]----------
 
     'run_without.label' => 'Run without terminal',
-    'run_without.question' => 'Let this agent go on without the terminal? It then runs in the journal and cannot be opened in the terminal again.',
+    'run_without.question' => 'Run this agent without the terminal? It then runs in the journal and cannot go back to the terminal.',
     'run_without.still_open' => 'Close the terminal first.',
 
     // ----------[ Refused ]----------
 
-    'refused.account_missing' => 'Connect a :program account first: the journal cannot use the sign-in of your machine.',
+    'refused.account_missing' => 'Connect a :program account first. The journal cannot use your machine\'s sign-in.',
     'refused.still_open' => 'This conversation is still open in a terminal. Close it there first.',
 ];

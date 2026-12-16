@@ -19,11 +19,22 @@ const props = defineProps<{
 // ----------[ Methods ]----------
 
 function closeTab(key: string): void {
-    const tab = props.layout.tabs.find((candidate) => candidate.key === key);
+    const tabs = props.layout.tabs;
+    const index = tabs.findIndex((candidate) => candidate.key === key);
 
-    if (tab !== undefined) {
-        router.post(tab.closeUrl, {}, { preserveScroll: true, preserveState: true, only: ["layout"] });
+    if (index === -1) {
+        return;
     }
+
+    const isOpen = key === props.layout.currentKey;
+    const next = tabs[index - 1] ?? tabs[index + 1];
+
+    router.post(tabs[index].closeUrl, {}, {
+        preserveScroll: true,
+        preserveState: true,
+        only: ["layout"],
+        onSuccess: () => isOpen && router.visit(next?.href ?? props.layout.listHref),
+    });
 }
 
 function moveTab(key: string, before: string | null): void {

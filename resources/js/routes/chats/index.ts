@@ -549,6 +549,64 @@ fileEdits.head = (args: { inbox: string | number } | [inbox: string | number ] |
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/questions'
+*/
+export const questions = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: questions.url(args, options),
+    method: 'get',
+})
+
+questions.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/questions',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/questions'
+*/
+questions.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return questions.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/questions'
+*/
+questions.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: questions.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/questions'
+*/
+questions.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: questions.url(args, options),
+    method: 'head',
+})
+
 const chats = {
     store: Object.assign(store, store),
     messages: Object.assign(messages, messages),
@@ -563,6 +621,7 @@ const chats = {
     subagents: Object.assign(subagents, subagents),
     terminal: Object.assign(terminal, terminal),
     fileEdits: Object.assign(fileEdits, fileEdits),
+    questions: Object.assign(questions, questions),
 }
 
 export default chats

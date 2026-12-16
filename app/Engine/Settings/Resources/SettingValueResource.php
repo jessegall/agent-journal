@@ -14,5 +14,9 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class SettingValueResource extends JournalResource
 {
-    public function __construct(public readonly string $key, public readonly string|int|bool $value) {}
+    /**
+     * @param  string  $key
+     * @param  string|int|bool|list<int>  $value
+     */
+    public function __construct(public readonly string $key, public readonly string|int|bool|array $value) {}
 }

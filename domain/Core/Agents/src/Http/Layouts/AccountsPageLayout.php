@@ -141,4 +141,13 @@ abstract class AccountsPageLayout extends ListPageLayout
             AddAccountDialogData::pageDialog(),
         ];
     }
+
+    /**
+     * What the card for the primary action says it does.
+     */
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('agents.accounts.way_line');
+    }
 }

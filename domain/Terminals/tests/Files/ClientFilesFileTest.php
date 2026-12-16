@@ -192,6 +192,43 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringContainsString('hidden', $afterSettings);
     }
 
+    public function test_a_request_for_the_settings_shows_them_as_the_switch_key_does(): void
+    {
+        $result = $this->runBehindDisplay('request');
+        $afterSettings = Str::after($result->output(), 'left');
+
+        $this->assertSame(7, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString('settings', $result->output());
+        $this->assertStringContainsString('hidden', $afterSettings);
+    }
+
+    public function test_typing_journal_leaves_a_request_for_the_display_where_one_runs(): void
+    {
+        $folder = sys_get_temp_dir().'/display-'.Str::random(8);
+        $hook = base_path('app/Drivers/resources/journal-hook.sh');
+        $prompt = json_encode(['prompt' => '/journal'], JSON_THROW_ON_ERROR);
+
+        File::ensureDirectoryExists("{$folder}/lib");
+
+        File::copy(base_path('resources/terminal/lib/texts.sh'), "{$folder}/lib/texts.sh");
+        File::copy(base_path('resources/terminal/texts.tsv'), "{$folder}/texts.tsv");
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => '/nowhere',
+            'JOURNAL_DISPLAY_FOLDER' => $folder,
+            'JOURNAL_BUNDLE' => $folder,
+            'JOURNAL_SWITCH_KEY' => 'F5',
+        ])->input($prompt)->run(['sh', $hook, 'claude', 'UserPromptSubmit']);
+
+        $requested = File::exists("{$folder}/open-settings");
+
+        File::deleteDirectory($folder);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame('block', json_decode($result->output(), true)['decision']);
+        $this->assertTrue($requested);
+    }
+
     public function test_a_paste_that_holds_the_bytes_of_the_switch_key_goes_to_the_program_whole(): void
     {
         $result = $this->runBehindDisplay('paste');

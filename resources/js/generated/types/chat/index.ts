@@ -1,4 +1,5 @@
 import { Icon, DriverMarkData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, RecordReaderData, FilePreviewData, CreationOptionData } from '../core';
+import { CreateProfileData } from '../profiles';
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -266,6 +267,8 @@ readonly moveUrl: string,
 readonly count: number | null,
 readonly mark: DriverMarkData | null,
 readonly isWorking: boolean,
+readonly isOnline: boolean,
+readonly isLocal: boolean,
 };
 export type ChatTerminalLineData = {
 readonly key: string,
@@ -314,9 +317,6 @@ export type ChosenAccount = {
 readonly accountId: string,
 readonly model: string,
 readonly effort: string,
-};
-export type CloseDockItemsData = {
-readonly versions: Record<string, number>,
 };
 export type CommandCardData = {
 readonly output: string,
@@ -424,6 +424,10 @@ selectedKey: string | null,
 export type FloatingDockItemsPropsData = {
 floatingDockItems: DockItemData[],
 };
+export type HiddenProfileData = {
+readonly key: string,
+readonly profile: CreateProfileData,
+};
 export type MessageDelivery = 'waiting' | 'delivered' | 'read' | 'replied';
 export type MessageDeliveryData = {
 readonly state: MessageDelivery,
@@ -448,6 +452,7 @@ readonly defaultProfile: string | null,
 readonly projectLabel: string,
 readonly noProjectLabel: string,
 readonly projects: CreationOptionData[],
+readonly defaultProject: string | null,
 readonly folderLabel: string,
 readonly folderOptions: CreationOptionData[],
 readonly busyProjects: string[],
@@ -489,6 +494,9 @@ export type SetExpandedMenuActionData = {
 readonly subject: string,
 readonly isExpanded: boolean,
 type: string,
+};
+export type UndockItemsData = {
+readonly versions: Record<string, number>,
 };
 export type UpdateChatMarkData = {
 readonly label: string,

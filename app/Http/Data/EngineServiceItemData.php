@@ -9,7 +9,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One container of the journal's own services on the Services page: its name, what it does, its state and health,
- * when it started and how often it restarted.
+ * when it started, how often it restarted and the address of its log.
  */
 #[TypeScript]
 final class EngineServiceItemData extends JournalData
@@ -23,5 +23,6 @@ final class EngineServiceItemData extends JournalData
         public readonly string $health,
         public readonly string $startedAt,
         public readonly int $restarts,
+        public readonly string $logHref,
     ) {}
 }

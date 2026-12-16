@@ -11,6 +11,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -29,14 +30,15 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
      */
     public function handle(ReconnectTerminalChatCommand $command, TerminalChat $terminalChat): DriverRun
     {
-        $runLocation = $this->projects->runLocationOf($command->projectId);
+        $workingFolder = $this->projects->workingFolderOf($command->projectId);
+        $inboxSubject = InboxSubject::of($terminalChat->inbox_id);
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $terminalChat->agent_actor_id,
-            $runLocation->subject,
+            $inboxSubject,
             $command->tokenHash,
             $command->driver,
-            $runLocation->workingFolder,
+            $workingFolder,
             DriverRunType::Terminal,
         ));
 

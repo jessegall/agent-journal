@@ -24,7 +24,8 @@ final class ReminderShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $reminder->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.subtitle', 'Check the release'));
+            ->where('reader.subtitle', 'Check the release')
+            ->where('reader.menu.groups.0.items.0.label', __('reminders.actions.mark_done')));
     }
 
     public function test_an_unknown_reminder_is_not_found(): void

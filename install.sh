@@ -217,11 +217,12 @@ run_install_steps() {
     download_services
     report_step installing "$(text_of install.step_installing)"
     start_services
-    finish_install
     report_step database "$(text_of install.step_database)"
     migrate_database
     wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
     build_agent_images
+    # The commit is written last: a stopped install leaves an unfinished one, which its exit takes away.
+    finish_install
     keep_installed_docker
     report_step finished ""
 }
@@ -274,7 +275,8 @@ keep_warning() {
 # what the step printed stays in the step's output.
 report_while() {
     local log worker total done shown= printed=0 status=0
-    log=$(mktemp) || return 1
+    # The log lies in the install's own folder, which every exit takes away, also when the step is stopped.
+    mkdir -p "$INSTALL_WORK" && log=$(mktemp "$INSTALL_WORK/step-log.XXXXXXXX") || return 1
     "$@" > "$log" 2>&1 &
     worker=$!
     total=$(image_count)

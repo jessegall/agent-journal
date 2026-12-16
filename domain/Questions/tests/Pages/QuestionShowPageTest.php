@@ -29,6 +29,7 @@ final class QuestionShowPageTest extends EngineTestCase
             ->where('reader.title', 'Which database?')
             ->where('reader.meta', __('questions.from_question.with_meta', ['number' => $question->number]))
             ->where('reader.fields.0.label', __('questions.reader.asked'))
+            ->where('reader.menu.groups.0.items.0.label', __('questions.actions.answer'))
             ->where('card.context', 'Postgres or SQLite.')
             ->where('card.answerUrl', ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id)));
     }

@@ -27,8 +27,8 @@ final class RuleShowPageTest extends EngineTestCase
             ->where('reader.title', 'Write plain English.')
             ->where('reader.state.label', 'Proposed')
             ->where('reader.menu.groups.0.items.0.label', 'Approve')
-            ->where('reader.menu.groups.1.items.0.label', 'Deny')
-            ->whereNot('reader.menu.groups.1.items.0.action.page.confirm', null)
+            ->where('reader.menu.groups.0.items.1.label', 'Deny')
+            ->whereNot('reader.menu.groups.0.items.1.action.page.confirm', null)
             ->where('reader.menu.groups.3.items.0.label', 'Delete'));
     }
 

@@ -41,7 +41,15 @@ final class ReportedContainer extends JournalDto
         $fields = array_pad($given, self::FIELD_COUNT, '');
         $name = ltrim($fields[0], '/');
 
-        return new self($name, $fields[1], (int) $fields[2], $fields[3], $fields[4], $fields[5], (int) $fields[6]);
+        return new self(
+            $name,
+            $fields[1],
+            (int) $fields[2],
+            $fields[3],
+            $fields[4],
+            $fields[5],
+            (int) $fields[6],
+        );
     }
 
     /**

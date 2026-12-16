@@ -33,6 +33,46 @@ sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\ShowClientCommitController::__invoke
+* @route '/terminal/client'
+*/
+export const client = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: client.url(options),
+    method: 'get',
+})
+
+client.definition = {
+    methods: ["get","head"],
+    url: '/terminal/client',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowClientCommitController::__invoke
+* @route '/terminal/client'
+*/
+client.url = (options?: RouteQueryOptions) => {
+    return client.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowClientCommitController::__invoke
+* @route '/terminal/client'
+*/
+client.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: client.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowClientCommitController::__invoke
+* @route '/terminal/client'
+*/
+client.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: client.url(options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\WakeTerminalProgramController::__invoke
 * @route '/hooks/journal/terminal-wake'
 */
@@ -129,6 +169,7 @@ const terminals = {
     sessions: Object.assign(sessions, sessions),
     chats: Object.assign(chats, chats),
     menus: Object.assign(menus, menus),
+    client: Object.assign(client, client),
     wake: Object.assign(wake, wake),
     sign: Object.assign(sign, sign),
     end: Object.assign(end, end),

@@ -89,10 +89,21 @@ final class ChatRequest extends RecordRequest
                 'nullable',
                 'regex:'.ChatEntryCursor::PATTERN,
             ],
-            self::MESSAGES_FIELD => ['nullable', 'array'],
-            self::MESSAGES_FIELD.'.*' => ['string'],
-            self::AFTER_FIELD => ['nullable', 'ulid'],
-            self::BEFORE_FIELD => ['nullable', 'ulid'],
+            self::MESSAGES_FIELD => [
+                'nullable',
+                'array',
+            ],
+            self::MESSAGES_FIELD.'.*' => [
+                'string',
+            ],
+            self::AFTER_FIELD => [
+                'nullable',
+                'ulid',
+            ],
+            self::BEFORE_FIELD => [
+                'nullable',
+                'ulid',
+            ],
         ];
     }
 

@@ -38,7 +38,7 @@ const isOpen = ref(!props.phase.isFinished);
         </div>
         <div class="min-w-0">
             <template v-if="isOpen">
-                <ReaderLines :lines="phase.tasks" />
+                <ReaderLines :lines="phase.tasks" :is-inset="false" />
             </template>
             <template v-else>
                 <GhostButton size="small" data-phase-show-tasks @click="isOpen = true">

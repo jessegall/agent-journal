@@ -74,9 +74,18 @@ return [
 
     // ----------[ Shipped ]----------
 
-    'shipped.title' => 'The journal\'s own instructions',
-    'shipped.subtitle' => 'Every agent reads these before yours. They come with the journal and cannot be changed here.',
+    'shipped.title' => 'Built-in instructions',
+    'shipped.subtitle' => 'Every agent reads these before yours. They cannot be changed.',
     'shipped.note' => '{0} :source · no agent reads it|{1} :source · read by 1 agent|[2,*] :source · read by :count agents',
-    'shipped.source.journal' => 'The journal',
-    'shipped.source.domain' => 'A part of the journal',
+    'shipped.source.journal' => 'Journal',
+    'shipped.source.domain' => 'Journal feature',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Write instructions that agents read at the start.',
+
+    // ----------[ Settings ]----------
+
+    'settings.publish_automatically.description' => 'New instructions and skills go to every agent at once. When off, they wait until you press Publish.',
+    'settings.publish_automatically.label' => 'Publish automatically',
 ];

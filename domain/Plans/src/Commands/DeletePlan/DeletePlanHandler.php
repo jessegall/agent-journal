@@ -6,7 +6,7 @@ namespace Domain\Plans\Commands\DeletePlan;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plans\Jobs\ClosePlanDock;
+use Domain\Plans\Jobs\UndockPlan;
 use Domain\Plans\Models\Plan;
 use Generator;
 
@@ -20,6 +20,6 @@ final readonly class DeletePlanHandler extends CommandHandler
     {
         $plan->delete();
 
-        yield new ClosePlanDock($command->planId);
+        yield new UndockPlan($command->planId);
     }
 }

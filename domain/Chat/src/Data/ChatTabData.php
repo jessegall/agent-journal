@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Domain\Core\Inboxes\Models\Inbox;
+use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -29,6 +30,8 @@ final class ChatTabData extends JournalData
      * @param  Option<int>  $count  the messages the viewer has not read; none when every one is read
      * @param  Option<DriverMarkData>  $mark  the driver's mark of the chat's agent; none for a chat without one
      * @param  bool  $isWorking
+     * @param  bool  $isOnline  whether the chat's agent is online, working or not
+     * @param  bool  $isLocal  whether the chat's agent works on a local account
      */
     public function __construct(
         #[Ulid]
@@ -42,22 +45,34 @@ final class ChatTabData extends JournalData
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $mark,
         public readonly bool $isWorking,
+        public readonly bool $isOnline,
+        public readonly bool $isLocal,
     ) {}
 
     /**
-     * The tab of an inbox's chat, read with its unread count, with its agent's mark and whether that agent works.
+     * The tab of an inbox's chat, read with its unread count, with its agent's mark and whether that agent works; the
+     * open chat's tab shows no unread count, as its messages are read as they arrive.
      *
      * @param  Inbox  $inbox
      * @param  Option<DriverMarkData>  $mark
      * @param  bool  $isWorking
+     * @param  bool  $isOnline
+     * @param  bool  $isLocal
+     * @param  bool  $isOpen
      * @return self
      */
-    public static function ofInbox(Inbox $inbox, Option $mark, bool $isWorking): self
-    {
+    public static function ofInbox(
+        Inbox $inbox,
+        Option $mark,
+        bool $isWorking,
+        bool $isOnline,
+        bool $isLocal,
+        bool $isOpen,
+    ): self {
         $href = route('chats.show', $inbox->id);
         $closeUrl = route('chats.close', $inbox->id);
         $moveUrl = route('chats.move', $inbox->id);
-        $count = Option::fromValue($inbox->unread_count, 0);
+        $count = $isOpen ? None::create() : Option::fromValue($inbox->unread_count, 0);
 
         return new self(
             $inbox->id,
@@ -68,6 +83,8 @@ final class ChatTabData extends JournalData
             $count,
             $mark,
             $isWorking,
+            $isOnline,
+            $isLocal,
         );
     }
 }

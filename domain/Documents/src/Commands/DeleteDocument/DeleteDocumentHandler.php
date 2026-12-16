@@ -6,7 +6,7 @@ namespace Domain\Documents\Commands\DeleteDocument;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Documents\Jobs\CloseDocumentDock;
+use Domain\Documents\Jobs\UndockDocument;
 use Domain\Documents\Models\Document;
 use Generator;
 
@@ -20,6 +20,6 @@ final readonly class DeleteDocumentHandler extends CommandHandler
     {
         $document->delete();
 
-        yield new CloseDocumentDock($command->documentId);
+        yield new UndockDocument($command->documentId);
     }
 }

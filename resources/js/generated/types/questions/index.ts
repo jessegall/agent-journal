@@ -1,4 +1,5 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ListPageItemData } from '../core';
+import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatDockData, ChatConversationData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -87,6 +88,16 @@ openedDialog: string | null,
 selectedKey: string | null,
 };
 export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
+export type QuestionsChatPage = {
+items: ListPageItemData[],
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+dock?: ChatDockData,
+conversation?: ChatConversationData,
+};
 export type QuestionsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

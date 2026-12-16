@@ -62,4 +62,10 @@ abstract class ScriptsPageLayout extends ListPageLayout
     {
         return route('scripts.index');
     }
+
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('scripts.landing.way_line');
+    }
 }

@@ -29,7 +29,7 @@ const frame = useTemplateRef<HTMLElement>("frame");
 
 // ----------[ Composables ]----------
 
-const share = useStoredNumber(`page-panel-share:${props.panel.key}`, 0.6);
+const share = useStoredNumber(`page-panel-share:${props.panel.key}`, 0.5);
 const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.key, menu: props.panel.menu }));
 
 // ----------[ Computed ]----------

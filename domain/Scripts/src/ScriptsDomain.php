@@ -128,7 +128,7 @@ final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, Scre
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateScriptTool::class,

@@ -14,6 +14,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
+use App\Http\Pages\Contracts\DockTarget;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Http\DockForm;
@@ -23,7 +24,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
 /**
- * Adds Dock in chat to the menu of every record that has a card, offering the viewer's chats.
+ * Adds Dock in chat to the menu of a dock target that has a card, offering the viewer's chats.
  */
 final readonly class DockMenuExtension implements MenuExtension
 {
@@ -67,11 +68,19 @@ final readonly class DockMenuExtension implements MenuExtension
     }
 
     /**
-     * Whether the record's type has a card to dock.
+     * Whether the record's type is a dock target and has a card to dock.
      */
     private function hasCard(RecordReference $record): bool
     {
-        return $this->recordTypes->findClassOf($record->type)->filter($this->recordCards->hasCard(...))->isDefined();
+        return $this->recordTypes->findClassOf($record->type)->filter(self::isTargetClass(...))->filter($this->recordCards->hasCard(...))->isDefined();
+    }
+
+    /**
+     * Whether the class is a dock target.
+     */
+    private static function isTargetClass(string $class): bool
+    {
+        return is_a($class, DockTarget::class, true);
     }
 
     /**

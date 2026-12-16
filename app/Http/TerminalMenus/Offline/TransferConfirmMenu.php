@@ -32,9 +32,7 @@ abstract class TransferConfirmMenu extends TerminalMenu
         TerminalMenuItemData $move,
     ): array {
         return [
-            Menu::text([
-                '{state.folder}',
-            ]),
+            Menu::text(['{state.folder}']),
             Menu::confirm($this->title(), $consequence, $keep->onSelect(new Cancel()), $move->onSelect(new GoOn())),
             Menu::keys([new Choose(), new Next(), new Cancel()]),
         ];

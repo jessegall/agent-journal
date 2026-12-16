@@ -18,26 +18,32 @@ use Domain\Comments\Http\CommentForm;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\MemoryApi;
 
 #[Tests(CommentMenuExtension::class)]
 final class CommentMenuExtensionTest extends EngineTestCase
 {
     private const string COMMENT = 'Agreed.';
 
-    public function test_a_record_offers_comment_once_before_delete_in_its_menu_and_its_reader(): void
+    public function test_a_document_leads_with_comment_after_its_main_action_in_its_menu_and_its_reader(): void
     {
-        $actor = $this->actor();
+        $this->actor();
+
         $document = $this->document();
 
-        $menuKeys = $this->groupKeysOf("document:{$document->id}");
-        $readerKeys = array_column($this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups'), 'key');
+        $menuGroups = $this->groupsOf("document:{$document->id}");
+        $readerGroups = $this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups');
 
         foreach ([
-            $menuKeys,
-            $readerKeys,
-        ] as $keys) {
-            $this->assertSame([CommentForm::DIALOG], array_values(array_intersect($keys, [CommentForm::DIALOG])));
-            $this->assertSame(MenuGroupData::DELETE, array_last($keys));
+            $menuGroups,
+            $readerGroups,
+        ] as $groups) {
+            $leading = array_find($groups, static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
+            $dialogs = array_column(array_column(array_column($leading['items'], 'action'), 'page'), 'dialog');
+
+            $this->assertSame(CommentForm::DIALOG, array_last($dialogs));
+            $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
         }
     }
 
@@ -70,6 +76,18 @@ final class CommentMenuExtensionTest extends EngineTestCase
         $this->assertNotContains(CommentForm::DIALOG, $this->groupKeysOf("comment:{$comment->id}"));
     }
 
+    public function test_a_memory_offers_no_comment(): void
+    {
+        $this->actor();
+
+        $memory = $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
+            'text' => 'Use tabs',
+            'weight' => 5,
+        ]));
+
+        $this->assertNotContains(CommentForm::DIALOG, $this->groupKeysOf("memory:{$memory->id}"));
+    }
+
     public function test_with_comments_switched_off_no_menu_offers_comment(): void
     {
         $this->actor();
@@ -91,9 +109,20 @@ final class CommentMenuExtensionTest extends EngineTestCase
      */
     private function groupKeysOf(string $subject): array
     {
+        return array_column($this->groupsOf($subject), 'key');
+    }
+
+    /**
+     * The groups of the record's menu, as the signed-in actor opens it.
+     *
+     * @param  string  $subject
+     * @return list<array<string, mixed>>
+     */
+    private function groupsOf(string $subject): array
+    {
         $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => $subject, 'actor' => $this->actor()]);
 
-        return array_column($this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'], 'key');
+        return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
     }
 
     /**

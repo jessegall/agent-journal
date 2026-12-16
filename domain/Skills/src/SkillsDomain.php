@@ -79,7 +79,7 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateSkillTool::class,

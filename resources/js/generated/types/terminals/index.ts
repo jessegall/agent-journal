@@ -2,6 +2,9 @@ import { ListPageItemData, PageNoticeData } from '../core';
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
 };
+export type ClientCommitData = {
+readonly commit: string,
+};
 export type ContinuationProofData = {
 readonly secretDigest: string,
 readonly version: number,

@@ -81,11 +81,10 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.sections.0.count', 1)
             ->where('reader.sections.0.lines.0.line', fn (string $line): bool => str_starts_with($line, __('projects.reader.on_server')))
             ->where('reader.menu.groups.1.items.0.label', __('projects.actions.check_files'))
-            ->where('reader.menu.groups.1.items.1.action.page.dialog', 'projects.connect')
-            ->where('reader.menu.groups.1.items.2.action.page.dialog', 'projects.link')
-            ->where('reader.menu.groups.1.items.3.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
-            ->where('reader.menu.groups.4.items.0.label', 'Delete')
-            ->where('reader.menu.forms.0.dialog', 'projects.connect'));
+            ->where('reader.menu.groups.1.items.1.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
+            ->where('reader.menu.groups.0.items.0.label', __('projects.actions.start_chat'))
+            ->where('reader.menu.groups.1.items', fn (Collection $actions): bool => $actions->doesntContain('action.page.dialog', 'projects.connect'))
+            ->where('reader.menu.groups.4.items.0.label', 'Delete'));
     }
 
     public function test_a_project_without_files_says_how_to_give_it_some(): void
@@ -104,7 +103,9 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.body', $line)
-            ->where('reader.sections', []));
+            ->where('reader.sections', [])
+            ->where('reader.menu.groups.0.items.1.action.page.dialog', 'projects.connect')
+            ->where('reader.menu.groups.1.items', fn (Collection $actions): bool => $actions->contains('action.page.dialog', 'projects.link')));
     }
 
     public function test_a_folder_waiting_for_access_shows_the_line_to_run_and_cancel(): void
@@ -123,7 +124,12 @@ final class ProjectShowPageTest extends EngineTestCase
 
     public function test_the_folder_field_reads_folders_only_when_its_picker_opens(): void
     {
-        $project = $this->project();
+        $this->actor();
+
+        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Empty',
+            'folder' => '',
+        ]));
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.forms.0.fields.0.type', 'folder')

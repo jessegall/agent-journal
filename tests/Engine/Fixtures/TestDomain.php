@@ -59,7 +59,7 @@ final readonly class TestDomain implements Domain
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [];
     }

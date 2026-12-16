@@ -7,10 +7,8 @@ namespace Domain\Questions;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Domains\NavigationItem;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
@@ -20,6 +18,7 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
 use Domain\Questions\Http\QuestionCard;
@@ -74,7 +73,7 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider, Scre
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateQuestionTool::class,
@@ -108,6 +107,7 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider, Scre
         return [
             QuestionsIndexPage::class,
             QuestionShowPage::class,
+            QuestionsChatPage::class,
         ];
     }
 
@@ -140,7 +140,7 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider, Scre
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('questions.index', __('questions.navigation.label'), Icon::Question));
+        return Navigation::none();
     }
 
     #[Override]

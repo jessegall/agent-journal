@@ -181,7 +181,10 @@ final class StateTypeRegistry
      */
     private function classesByName(): array
     {
-        return $this->classesByName ??= array_column(array_map(static fn (string $class): array => [self::nameOfClass($class), $class], $this->all()), 1, 0);
+        return $this->classesByName ??= array_column(array_map(static fn (string $class): array => [
+            self::nameOfClass($class),
+            $class,
+        ], $this->all()), 1, 0);
     }
 
     /**

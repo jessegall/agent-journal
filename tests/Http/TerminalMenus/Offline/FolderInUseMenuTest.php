@@ -27,7 +27,12 @@ final class FolderInUseMenuTest extends EngineTestCase
         $sections = app(FolderInUseMenu::class)->toMenuResponse()->sections;
         $choices = $sections[2];
 
-        $this->assertSame(['header', 'text', 'list', 'keys'], array_column(array_map($this->describe(...), $sections), 'type'));
+        $this->assertSame([
+            'header',
+            'text',
+            'list',
+            'keys',
+        ], array_column(array_map($this->describe(...), $sections), 'type'));
         $this->assertSame($this->selectionsOf([new GoBack()]), array_map($this->itemSelection(...), $choices->items));
         $this->assertEquals([new Choose()->hint(), new GoBack()->hint()], $sections[3]->keys);
     }
@@ -40,7 +45,9 @@ final class FolderInUseMenuTest extends EngineTestCase
      */
     private function describe(object $section): array
     {
-        return ['type' => $section->type];
+        return [
+            'type' => $section->type,
+        ];
     }
 
     /**

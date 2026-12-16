@@ -8,14 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateMarkReply\CreateMarkReplyCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
-use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
-use Domain\Chat\Data\CloseDockItemsData;
+use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\HiddenProfileData;
+use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ProfileAccountResolver;
@@ -24,7 +24,9 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Data\CreateProfileData;
 use Illuminate\Http\UploadedFile;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What other domains do with Chat: dock their own records in a chat.
@@ -51,9 +53,9 @@ final readonly class ChatApi implements DomainApi
      * @param  RecordReference  $record
      * @return void
      */
-    public function closeDock(RecordReference $record): void
+    public function undock(RecordReference $record): void
     {
-        $this->commands->dispatch(new CloseDockItemsCommand($record->toText(), CloseDockItemsData::now()));
+        $this->commands->dispatch(new UndockItemsCommand($record->toText(), UndockItemsData::now()));
     }
 
     /**
@@ -73,7 +75,7 @@ final readonly class ChatApi implements DomainApi
         Option $profileId,
         Option $subject,
     ): string {
-        $command = new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject);
+        $command = new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject, None::create(), None::create());
 
         return $this->commands->dispatch($command)->id;
     }
@@ -130,14 +132,20 @@ final readonly class ChatApi implements DomainApi
         $profileData = CreateProfileData::from($profile);
         $chosen = $this->accounts->resolve($profileData);
 
-        $chat = CreateChatData::from([
-            'label' => $label,
-            'model' => $chosen->model,
-            'effort' => $chosen->effort,
-        ]);
+        $chat = CreateChatData::from(['label' => $label, 'model' => $chosen->model, 'effort' => $chosen->effort]);
 
         $message = CreateMessageData::from(['body' => $body, 'files' => $files]);
-        $command = new StartSubjectChatCommand($chosen->accountId, $subject, $profileKey, $profileData, $chat, $message);
+        $hidden = HiddenProfileData::from(['key' => $profileKey, 'profile' => $profileData]);
+
+        $command = new CreateChatCommand(
+            $chosen->accountId,
+            $chat,
+            None::create(),
+            None::create(),
+            new Some($subject),
+            new Some($hidden),
+            new Some($message),
+        );
 
         return $this->commands->dispatch($command)->id;
     }

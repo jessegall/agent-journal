@@ -128,7 +128,7 @@ offer_docker_install() {
             return
             ;;
     esac
-    screen_act "$release/installer/menus/install-docker.json"
+    ask_screen "$release/installer/menus/install-docker.json"
 }
 
 # Installs Docker the way the system takes it: Docker Desktop on a Mac, Docker Engine on Linux; ends with 3 on Back at
@@ -285,7 +285,7 @@ ask_permission() {
     local folder values
     folder=$(docker_work_folder) || return 1
     values=$(docker_values "$folder/permission.json" permission_step "$2")
-    screen_act "$1/installer/menus/install-permission.json" "$values"
+    ask_screen "$1/installer/menus/install-permission.json" "$values"
 }
 
 # Runs a command with administrator rights: as it is for root, through sudo, which asks for the password, otherwise.
@@ -330,7 +330,7 @@ show_docker_access_guide() {
         guide_text "$(text_of docker.access_text user "$(id -un)")" \
         guide_address "https://docs.docker.com/engine/install/linux-postinstall/" \
         guide_then "$(text_of docker.access_then)")
-    screen_act "$1/installer/menus/install-guide.json" "$values" && docker_answers && return 0
+    ask_screen "$1/installer/menus/install-guide.json" "$values" && docker_answers && return 0
     fail "$(text_of docker.access_refused user "$(id -un)")"
 }
 
@@ -401,7 +401,7 @@ offer_docker_start() {
     local release=$1 system=$2 folder values
     folder=$(docker_work_folder) || return 1
     values=$(docker_values "$folder/start.json" start_text "$(docker_start_text "$system")")
-    screen_act "$release/installer/menus/start-docker.json" "$values" || return 1
+    ask_screen "$release/installer/menus/start-docker.json" "$values" || return 1
     case "$system" in
         mac | wsl) start_docker "$system" ;;
         *)
@@ -477,7 +477,7 @@ show_docker_guide() {
 show_guide_once() {
     local values
     values=$(docker_guide_values "$2/guide.json" "$3" "$4")
-    screen_act "$1/installer/menus/install-guide.json" "$values"
+    ask_screen "$1/installer/menus/install-guide.json" "$values"
 }
 
 # Writes the guide's values for the system, its text after the notice, which is empty the first time.

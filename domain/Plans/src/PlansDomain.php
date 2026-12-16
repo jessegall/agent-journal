@@ -89,7 +89,7 @@ final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenPr
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreatePlanTool::class,

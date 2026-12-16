@@ -35,6 +35,7 @@ final class AccountsIndexPageTest extends EngineTestCase
             ->where('results.items.0.label', 'Work')
             ->where('results.items.0.contextMenu', AccountMenu::markOf('01JAAAAAAAAAAAAAAAAAAAAAAA'))
             ->where('results.items.0.line', new CodexAccountProvider()->label())
+            ->where('landing.ways.0.line', __('agents.accounts.way_line'))
             ->where('frame.actions.primary.dialog', 'accounts.add')
             ->has('addAccount.providers', 2));
     }

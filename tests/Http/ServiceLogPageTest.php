@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Pages\Settings\ServiceLogPage;
+use Inertia\Testing\AssertableInertia;
+use Override;
+use Tests\Drivers\SeenDocker;
+
+#[PageTest(ServiceLogPage::class)]
+final class ServiceLogPageTest extends EngineTestCase
+{
+    private string $folder;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        mkdir("{$this->folder}/logs", 0777, true);
+
+        config(['journal.updates.folder' => $this->folder]);
+
+        $this->app->instance(DockerService::class, new SeenDocker());
+    }
+
+    public function test_the_log_of_the_container_the_address_names_opens_in_the_panel_beside_the_services(): void
+    {
+        file_put_contents("{$this->folder}/logs/journal-fake-app-1", "2026-12-15T18:19:23.567393182Z   200    GET /up\nstarting\n");
+
+        $this->actor();
+
+        $this->get(route('settings.services.log', 'journal-fake-app-1'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/Index')
+            ->where('panel.openKey', 'log')
+            ->where('panel.component.path', 'pages/settings/partials/ServiceLogPanel')
+            ->where('panel.closeHref', route('settings.services'))
+            ->where('panel.tabs.0.href', route('settings.services.log', 'journal-fake-app-1'))
+            ->where('serviceLog.container', 'journal-fake-app-1')
+            ->has('serviceLog.lines', 2)
+            ->where('serviceLog.lines.0.time', '2026-12-15T18:19:23.567393182Z')
+            ->where('serviceLog.lines.1.time', null)
+            ->where('serviceLog.cutNote', null)
+            ->where('sectionGroups.2.links.1.isCurrent', true)
+            ->etc());
+    }
+
+    public function test_a_container_name_with_wrong_characters_is_refused(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get('/settings/services/bad%20name')->assertRedirect();
+    }
+}

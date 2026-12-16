@@ -102,4 +102,8 @@ return [
     // ----------[ Refused ]----------
 
     'refused.folder_taken' => ':name would use the folder :folder, which :other uses already. Give it another name.',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Teach agents how to do a job.',
 ];

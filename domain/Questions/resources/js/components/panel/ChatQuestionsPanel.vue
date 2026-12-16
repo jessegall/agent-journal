@@ -1,0 +1,26 @@
+<script setup lang="ts">
+import ListPageItem from "@components/list/ListPageItem.vue";
+import LoadedList from "@components/list/LoadedList.vue";
+import type { ListPageItemData, PageNoticeData } from "@/generated/types/core";
+
+/**
+ * The panel beside a chat that lists the questions asked in it, each opening its question.
+ */
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    panel: { emptyNotice: PageNoticeData };
+    items?: ListPageItemData[];
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+</script>
+
+<template>
+    <LoadedList v-slot="{ items: loaded }" :items="items" :empty="panel.emptyNotice">
+        <ListPageItem v-for="item in loaded" :key="item.key" :item="item" />
+    </LoadedList>
+</template>

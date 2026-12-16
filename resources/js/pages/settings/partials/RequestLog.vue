@@ -3,11 +3,12 @@ import DataTable from "@components/display/DataTable.vue";
 import type { DataTableColumn } from "@components/display/DataTable.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import RequestLogCell from "./RequestLogCell.vue";
-import type { RequestLogData, RequestLogEntryResource } from "@/generated/types/core";
+import type { RequestLogData, RequestLogItemData } from "@/generated/types/core";
 import { computed } from "vue";
 
 /**
- * The Request log section: the newest requests the journal served, newest first.
+ * The Request log section: the newest requests the journal served, newest first; a row opens its details in the panel
+ * beside the log.
  */
 
 // ----------[ Setup ]----------
@@ -31,17 +32,31 @@ const columns = computed<DataTableColumn[]>(() => [
 
 // ----------[ Methods ]----------
 
-function keyOf(entry: RequestLogEntryResource): string {
-    return entry.id;
+function keyOf(item: RequestLogItemData): string {
+    return item.entry.id;
+}
+
+function hrefOf(item: RequestLogItemData): string {
+    return item.href;
+}
+
+function isOpen(item: RequestLogItemData): boolean {
+    return item.isOpen;
 }
 </script>
 
 <template>
-    <section class="px-2.5 pt-2" data-request-log>
-        <template v-if="requestLog.entries.length > 0">
-            <DataTable :columns="columns" :items="requestLog.entries" :item-key="keyOf">
+    <section class="pt-2" data-request-log>
+        <template v-if="requestLog.items.length > 0">
+            <DataTable
+                :columns="columns"
+                :items="requestLog.items"
+                :item-key="keyOf"
+                :item-href="hrefOf"
+                :is-open="isOpen"
+            >
                 <template #cell="{ column, item }">
-                    <RequestLogCell :column="column.key" :entry="item" />
+                    <RequestLogCell :column="column.key" :entry="item.entry" />
                 </template>
             </DataTable>
         </template>

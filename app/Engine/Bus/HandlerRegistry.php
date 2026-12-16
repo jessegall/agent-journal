@@ -43,6 +43,7 @@ use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
+use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
@@ -85,6 +86,7 @@ final class HandlerRegistry
         CancelAccountLoginCommand::class,
         UpdateSettingCommand::class,
         ResetSettingCommand::class,
+        ResetSettingsCommand::class,
         CreateDriverRunCommand::class,
         EndDriverRunCommand::class,
         ComparePublicationCommand::class,

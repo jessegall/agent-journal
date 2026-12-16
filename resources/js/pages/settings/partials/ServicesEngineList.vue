@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import BaseButton from "@components/button/BaseButton.vue";
 import DataTable from "@components/display/DataTable.vue";
 import type { DataTableColumn } from "@components/display/DataTable.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
@@ -9,8 +8,8 @@ import type { EngineServiceItemData, ServicesLabelsData, StateTone } from "@/gen
 import { computed } from "vue";
 
 /**
- * The journal's own services as the updater reports them: name and role, status, health, since and restarts. Choosing
- * a service asks for its log.
+ * The journal's own services as the updater reports them: name and role, status, health, since and restarts. A row
+ * opens its log in the panel beside the list.
  */
 
 // ----------[ Setup ]----------
@@ -19,10 +18,6 @@ const props = defineProps<{
     items: EngineServiceItemData[];
     labels: ServicesLabelsData;
     chosen: string | null;
-}>();
-
-const emit = defineEmits<{
-    pick: [container: string];
 }>();
 
 // ----------[ Computed ]----------
@@ -47,20 +42,24 @@ function toneOf(item: EngineServiceItemData): StateTone {
     return item.statusLabel === props.labels.notReported ? "waiting" : "danger";
 }
 
-function nameClass(item: EngineServiceItemData): string {
-    return props.chosen === item.container ? "font-semibold text-text" : "text-text";
+function hrefOf(item: EngineServiceItemData): string {
+    return item.logHref;
+}
+
+function isChosen(item: EngineServiceItemData): boolean {
+    return props.chosen === item.container;
 }
 </script>
 
 <template>
-    <DataTable :columns="columns" :items="items" :item-key="keyOf">
+    <DataTable :columns="columns" :items="items" :item-key="keyOf" :item-href="hrefOf" :is-open="isChosen">
         <template #cell="{ column, item }">
             <SwitchCase :value="column.key">
                 <template #service>
-                    <BaseButton class="flex flex-col py-1 text-left" @click="emit('pick', item.container)">
-                        <span class="font-mono text-small" :class="nameClass(item)">{{ item.name }}</span>
+                    <span class="flex flex-col py-1">
+                        <span class="font-mono text-small text-text">{{ item.name }}</span>
                         <span class="text-badge text-text-3">{{ item.role }}</span>
-                    </BaseButton>
+                    </span>
                 </template>
                 <template #status>
                     <StateBadge :label="item.statusLabel" :tone="toneOf(item)" />

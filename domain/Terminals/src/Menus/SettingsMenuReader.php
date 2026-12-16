@@ -61,7 +61,14 @@ final readonly class SettingsMenuReader
         $line = "{$project->name} · {$agent->name}";
         $chosen = $this->start->valuesOf($project, $this->start->resolved($project, $selection));
 
-        return new SettingsMenu($line, $program, $items, $chosen, $switchKey, $isWorking);
+        return new SettingsMenu(
+            $line,
+            $program,
+            $items,
+            $chosen,
+            $switchKey,
+            $isWorking,
+        );
     }
 
     /**

@@ -177,7 +177,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             static fn (AccountProvider $known): array => self::settingsOf($agent, $known),
         )->getOrElse([]);
 
-        $line = "{$mark->label} · {$agent->model->key()}";
+        $line = __($agent->isLocal() ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line', [
+            'driver' => $mark->label,
+            'model' => $agent->model->key(),
+        ]);
 
         return ChatAgentData::from([
             'actorId' => $agent->actor_id,

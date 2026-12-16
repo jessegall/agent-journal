@@ -56,7 +56,9 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
             __('scripts.store_panel.clear_label'),
             DeleteScriptStoreValuesCommand::class,
             $script->id,
-            ['notice' => $notice],
+            [
+                'notice' => $notice,
+            ],
         );
 
         return $clear->withConfirm(__('scripts.store_panel.clear_question'))->asDangerous()->reading(['store']);
@@ -178,7 +180,9 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
             __('scripts.store_panel.clear_shared_label'),
             DeleteScriptStoreValueCommand::class,
             $value->id,
-            ['notice' => __('scripts.store_panel.shared_cleared')],
+            [
+                'notice' => __('scripts.store_panel.shared_cleared'),
+            ],
         );
 
         $action = $clear->withConfirm($question)->asDangerous()->reading(['store']);

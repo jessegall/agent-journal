@@ -66,16 +66,18 @@ remove_made_parents() {
     done
 }
 
-# Takes away the folder this run made when its install did not finish, with the containers and volumes it started;
-# a folder the run found, or a finished install, stays as it is.
+# Takes away the folder this run made when its install did not finish, with the containers and volumes it started,
+# also when it was stopped before its settings were written; a folder the run found, or a finished install, stays.
 remove_made_folder() {
     local folder top
     folder=$(sed -n 1p "$INSTALL_WORK/made-folder" 2> /dev/null) || return 0
     top=$(sed -n 2p "$INSTALL_WORK/made-folder")
     rm -f -- "$INSTALL_WORK/made-folder"
-    holds_unfinished_journal "$folder" || return 0
+    [ -d "$folder" ] && [ ! -L "$folder" ] || return 0
+    ! holds_journal "$folder" || return 0
     text_of existing.removing_unfinished folder "$folder"
-    remove_unfinished_journal "$folder" && remove_made_parents "$folder" "${top:-$folder}"
+    remove_unfinished_journal "$folder" || rm -rf -- "${folder:?}"
+    remove_made_parents "$folder" "${top:-$folder}"
 }
 
 # Takes the unfinished install in the folder down with its containers and volumes, and deletes the folder.
@@ -90,7 +92,7 @@ remove_unfinished_journal() {
 action_start_over() {
     local folder
     folder=$(jq -r '.existing_folder' "$2")
-    screen_act "$INSTALL_RELEASE/installer/menus/install-start-over.json" "$2" || return 3
+    ask_screen "$INSTALL_RELEASE/installer/menus/install-start-over.json" "$2" || return 3
     remove_unfinished_journal "$folder"
 }
 
@@ -155,7 +157,7 @@ ask_about_folder() {
     local release=$1 screen=$2 values status=0
     values="$(dirname "$(install_place_file)")/$screen.json"
     write_findings "$values" "$3"
-    screen_act "$release/installer/menus/$screen.json" "$values" || status=$?
+    ask_screen "$release/installer/menus/$screen.json" "$values" || status=$?
     rm -f -- "$values"
     return "$status"
 }

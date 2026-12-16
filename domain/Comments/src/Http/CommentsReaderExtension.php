@@ -41,7 +41,9 @@ final readonly class CommentsReaderExtension implements ReaderExtension
     public function invalidatedBy(RecordReference $record): array
     {
         if (CommentableRecord::allows($record)) {
-            return [CommentEvent::class];
+            return [
+                CommentEvent::class,
+            ];
         }
 
         return [];
@@ -103,6 +105,9 @@ final readonly class CommentsReaderExtension implements ReaderExtension
 
         $replied = Comment::query()->onRecord($record)->whereKey(array_filter($repliedIds))->pluck('number', 'id')->all();
 
-        return [...$replied, ...$shown];
+        return [
+            ...$replied,
+            ...$shown,
+        ];
     }
 }

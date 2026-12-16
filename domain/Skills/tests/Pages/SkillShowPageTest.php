@@ -34,8 +34,8 @@ final class SkillShowPageTest extends EngineTestCase
             ->where('reader.state.label', 'Optional')
             ->where('reader.fields.0.value', trans_choice('skills.from_skill.agents', 0, ['count' => 0]))
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Messages'))
-            ->where('reader.menu.groups.1.items.0.label', __('skills.actions.edit'))
-            ->where('reader.menu.groups.1.items.1.label', 'Make required'));
+            ->where('reader.menu.groups.0.items.0.label', __('skills.actions.edit'))
+            ->where('reader.menu.groups.1.items.0.label', 'Make required'));
     }
 
     public function test_the_edit_form_gives_the_skill_the_text_it_sends(): void

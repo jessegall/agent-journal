@@ -7,7 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordCardData;
-use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
+use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Dto\DockItemActionPair;
 use Domain\Chat\Enums\DockItemCloser;
@@ -70,7 +70,7 @@ final class DockItemData extends JournalData
         ];
 
         $pin = PageActionData::ofCommand($pinLabel, UpdateDockItemCommand::class, $item->inbox_id, $pinValues);
-        $close = PageActionData::ofCommand(__('chat.dock.close_label'), CloseDockItemCommand::class, $item->inbox_id, $closeValues);
+        $close = PageActionData::ofCommand(__('chat.dock.close_label'), UndockItemCommand::class, $item->inbox_id, $closeValues);
 
         return DockItemActionPair::from(['pin' => $pin, 'close' => $close]);
     }

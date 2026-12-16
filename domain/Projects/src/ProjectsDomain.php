@@ -62,6 +62,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
 use Domain\Projects\Http\Pages\AddProject\AddFolderProjectPage;
 use Domain\Projects\Http\Pages\AddProject\AddLocalProjectPage;
@@ -173,7 +174,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateProjectTool::class,
@@ -350,6 +351,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     public function menuExtensions(): array
     {
         return [
+            ProjectChatMenuExtension::class,
             ProjectCheckoutMenuExtension::class,
         ];
     }

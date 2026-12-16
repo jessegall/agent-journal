@@ -27,7 +27,7 @@ const FIRST_ACCOUNT = props.form.accounts[0];
 const values = useForm({
     label: "",
     profile: props.form.defaultProfile ?? "",
-    project: "",
+    project: props.form.defaultProject ?? "",
     folder: "project-folder",
     account: FIRST_ACCOUNT?.id ?? "",
     model: FIRST_ACCOUNT?.models[0] ?? "",

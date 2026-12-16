@@ -17,6 +17,10 @@ return [
     'actions.deleted' => 'Task deleted.',
     'actions.label' => 'New task',
 
+    // ----------[ Agent Tasks ]----------
+
+    'agent_tasks.show_tasks' => 'Show tasks',
+
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label.brief' => 'Brief',
@@ -28,7 +32,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A task is a piece of work for you or an agent. Each keeps its brief, its log and its result.',
+    'empty_notice.text' => 'A task is a piece of work for you or an agent, with its brief, log and result.',
     'empty_notice.title' => 'No tasks yet',
 
     // ----------[ Filters ]----------
@@ -48,7 +52,7 @@ return [
     'landing.finished' => 'Finished last',
     'landing.line.blocked' => ':count blocked',
     'landing.line.open' => ':count open',
-    'landing.line.testing' => ':count to try',
+    'landing.line.testing' => ':count testing',
     'landing.line.working' => ':count working',
     'landing.next' => 'Next',
     'landing.open' => 'Open',

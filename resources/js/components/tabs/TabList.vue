@@ -99,7 +99,7 @@ async function move(event: KeyboardEvent): Promise<void> {
         :class="[
             variant === 'bare' ? '' : `shrink-0 ${tabGap}`,
             {
-                inline: 'mt-2.5 mb-1.5 border-b border-line',
+                inline: 'mt-2.5 items-end border-b border-line px-8',
                 pagehead: 'h-13 items-center',
                 filters: 'border-b border-line px-4',
                 toolbar: 'h-full items-stretch [&_[role=tab]]:px-2 [&_[role=tab]]:py-0 [&>div]:items-stretch',

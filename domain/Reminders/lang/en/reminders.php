@@ -11,6 +11,18 @@ return [
 
     'actions.delete_question' => 'Delete this reminder?',
     'actions.deleted' => 'Reminder deleted.',
+    'actions.label' => 'New reminder',
+    'actions.mark_done' => 'Mark done',
+    'actions.marked_done' => 'Reminder done.',
+
+    // ----------[ Creation Forms ]----------
+
+    'creation_forms.label.due' => 'Due',
+    'creation_forms.label.title' => 'Reminder',
+    'creation_forms.placeholder.due' => '2026-12-24 09:00',
+    'creation_forms.placeholder.title' => 'What to do',
+    'creation_forms.submit' => 'Create reminder',
+    'creation_forms.title' => 'New reminder',
 
     // ----------[ Empty Notice ]----------
 
@@ -59,4 +71,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Reminders',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Be reminded of something at a set time.',
 ];

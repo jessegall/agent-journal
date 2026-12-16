@@ -47,8 +47,12 @@ final class ChatFolderScriptTest extends TestCase
     public static function codexSkillFolders(): array
     {
         return [
-            'agents' => ['shared'],
-            'codex' => ['coded'],
+            'agents' => [
+                'shared',
+            ],
+            'codex' => [
+                'coded',
+            ],
         ];
     }
 
@@ -66,7 +70,10 @@ final class ChatFolderScriptTest extends TestCase
     {
         $home = $this->startIn('claude');
 
-        $this->assertSame(['SKILL.md'], array_values(array_diff(scandir("{$home}/project/.claude/skills/mine") ?: [], ['.', '..'])));
+        $this->assertSame(['SKILL.md'], array_values(array_diff(scandir("{$home}/project/.claude/skills/mine") ?: [], [
+            '.',
+            '..',
+        ])));
     }
 
     /**

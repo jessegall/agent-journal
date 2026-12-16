@@ -21,7 +21,15 @@ final class RecordAgentSessionTest extends EngineTestCase
 
         $session = AgentSession::query()->firstOrFail();
 
-        $this->assertSame([$actorId, StreamJsonDriver::class, 'session-one'], [$session->actor_id, $session->driver, $session->provider_session_id]);
+        $this->assertSame([
+            $actorId,
+            StreamJsonDriver::class,
+            'session-one',
+        ], [
+            $session->actor_id,
+            $session->driver,
+            $session->provider_session_id,
+        ]);
     }
 
     public function test_a_newer_session_of_the_same_agent_and_driver_replaces_the_older_one(): void

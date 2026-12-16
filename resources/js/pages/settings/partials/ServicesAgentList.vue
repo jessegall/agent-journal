@@ -7,8 +7,8 @@ import { computed } from "vue";
 import ServicesAgentCell from "./ServicesAgentCell.vue";
 
 /**
- * The containers of the agent daemon: what each one is for, who it belongs to, its state and since when. Choosing one
- * asks for its log.
+ * The containers of the agent daemon: what each one is for, who it belongs to, its state and since when. A row opens
+ * its log in the panel beside the list.
  */
 
 // ----------[ Setup ]----------
@@ -17,10 +17,6 @@ const props = defineProps<{
     items: AgentContainerItemData[];
     labels: ServicesLabelsData;
     chosen: string | null;
-}>();
-
-const emit = defineEmits<{
-    pick: [container: string];
 }>();
 
 // ----------[ Computed ]----------
@@ -37,18 +33,21 @@ const columns = computed<DataTableColumn[]>(() => [
 function keyOf(item: AgentContainerItemData): string {
     return item.container;
 }
+
+function hrefOf(item: AgentContainerItemData): string {
+    return item.logHref;
+}
+
+function isChosen(item: AgentContainerItemData): boolean {
+    return props.chosen === item.container;
+}
 </script>
 
 <template>
     <template v-if="items.length > 0">
-        <DataTable :columns="columns" :items="items" :item-key="keyOf">
+        <DataTable :columns="columns" :items="items" :item-key="keyOf" :item-href="hrefOf" :is-open="isChosen">
             <template #cell="{ column, item }">
-                <ServicesAgentCell
-                    :column="column.key"
-                    :item="item"
-                    :is-chosen="chosen === item.container"
-                    @pick="emit('pick', $event)"
-                />
+                <ServicesAgentCell :column="column.key" :item="item" />
             </template>
         </DataTable>
     </template>

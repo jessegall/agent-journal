@@ -28,14 +28,9 @@ return [
 
     'controllers.update_unread.invoke.back_with_notice' => ':count notifications marked read.',
 
-    // ----------[ Creation Forms ]----------
-
-    'creation_forms.submit' => 'Mark all as read',
-    'creation_forms.title' => 'Mark all as read',
-
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Updates from while you were away appear here.',
+    'empty_notice.text' => 'Updates from your agents show here.',
     'empty_notice.title' => 'No notifications yet',
 
     // ----------[ Filters ]----------

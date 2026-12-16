@@ -39,10 +39,13 @@ is_settings_command() {
     jq -e '(.prompt // "") | gsub("^\\s+|\\s+$"; "") == "/journal"' "$2" > /dev/null 2>&1
 }
 
-# Blocks the prompt, and shows the settings in the journal's tmux; elsewhere it says how to open them.
+# Blocks the prompt, and shows the settings through the terminal display or the journal's tmux; elsewhere it says how
+# to open them.
 open_settings() {
     local reason
-    if [ -n "${JOURNAL_SWITCH_SOCKET:-}" ] && tmux -S "$JOURNAL_SWITCH_SOCKET" select-window -t settings 2> /dev/null; then
+    if reason=$(request_display_settings); then
+        :
+    elif [ -n "${JOURNAL_SWITCH_SOCKET:-}" ] && tmux -S "$JOURNAL_SWITCH_SOCKET" select-window -t settings 2> /dev/null; then
         reason="The settings are open. Press ${JOURNAL_SWITCH_KEY:-F12} to come back."
     elif [ -z "${JOURNAL_SWITCH_KEY:-}" ]; then
         reason="Start this program with journal $1 to open Settings."
@@ -52,6 +55,19 @@ open_settings() {
         reason="Press $JOURNAL_SWITCH_KEY to open the settings."
     fi
     jq -n --arg reason "$reason" '{decision: "block", reason: $reason}'
+}
+
+# Leaves the request the terminal display's key loop reads and prints the line that says so; it fails where no display
+# runs.
+request_display_settings() {
+    local bundle JOURNAL_TEXTS
+    [ -n "${JOURNAL_DISPLAY_FOLDER:-}" ] && [ -d "$JOURNAL_DISPLAY_FOLDER" ] || return 1
+    bundle=${JOURNAL_BUNDLE:-$(dirname "$0")}
+    [ -f "$bundle/lib/texts.sh" ] || return 1
+    . "$bundle/lib/texts.sh"
+    JOURNAL_TEXTS=$bundle/texts.tsv
+    : > "$JOURNAL_DISPLAY_FOLDER/open-settings"
+    text_of hook.settings_opening
 }
 
 # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1.

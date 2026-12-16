@@ -15,13 +15,13 @@ return [
 
     // ----------[ Account List Item ]----------
 
-    'account_list_item.from_integration_account.get_or_else' => 'Waiting for its token',
+    'account_list_item.from_integration_account.get_or_else' => 'Waiting for token',
 
     // ----------[ Account Refused ]----------
 
     'account_refused.already_exists' => 'A :provider account is already connected. Delete it first.',
     'account_refused.code_refused' => 'The code is invalid, already used or expired.',
-    'account_refused.not_connected' => 'Integration account :number is not connected.',
+    'account_refused.not_connected' => 'Integration :number is not connected.',
     'account_refused.token_refused' => ':provider does not accept the token.',
 
     // ----------[ Account Resource ]----------
@@ -31,7 +31,7 @@ return [
     // ----------[ Account Status ]----------
 
     'account_status.label.connected' => 'Connected',
-    'account_status.label.waiting_for_its' => 'Waiting for its token',
+    'account_status.label.waiting_for_its' => 'Waiting for token',
 
     // ----------[ Actions ]----------
 
@@ -62,11 +62,11 @@ return [
 
     // ----------[ Provider ]----------
 
-    'provider.github.line' => 'Clone repositories into projects. You run one line to hand over a token.',
+    'provider.github.line' => 'Clone repositories into projects.',
 
     // ----------[ Form ]----------
 
-    'form.clone' => 'Clone a repository',
+    'form.clone' => 'Clone repository',
     'form.clone_form.label' => 'Repository',
     'form.clone_form.submit' => 'Clone',
     'form.disconnect' => 'Disconnect',

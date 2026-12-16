@@ -17,6 +17,8 @@ final class MenuGroupData extends JournalData
 {
     public const string DELETE = 'delete';
 
+    public const string LEADING = 'primary';
+
     /**
      * @param  string  $key
      * @param  list<MenuItemData>  $items

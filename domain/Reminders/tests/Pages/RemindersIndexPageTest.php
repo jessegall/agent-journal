@@ -6,7 +6,9 @@ namespace Domain\Reminders\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
 use Carbon\CarbonImmutable;
+use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Http\Pages\RemindersIndexPage;
 use Domain\Reminders\RemindersApi;
@@ -16,6 +18,20 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(RemindersIndexPage::class)]
 final class RemindersIndexPageTest extends EngineTestCase
 {
+    public function test_the_page_offers_a_new_reminder_action_and_its_creation_form(): void
+    {
+        $this->actor();
+
+        $this->get('/reminders')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.label', __('reminders.actions.label'))
+            ->where('landing.ways.0.line', __('reminders.landing.way_line'))
+            ->where('frame.actions.primary.dialog', 'reminders.create')
+            ->where('frame.forms.0.dialog', 'reminders.create')
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateReminderCommand::class))
+            ->where('frame.forms.0.fields.0.name', 'title')
+            ->where('frame.forms.0.fields.1.name', 'dueAt'));
+    }
+
     public function test_the_reminders_show_newest_number_first(): void
     {
         $this->reminder();

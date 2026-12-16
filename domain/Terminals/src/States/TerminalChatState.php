@@ -24,7 +24,10 @@ final class TerminalChatState extends ActorState
     /**
      * The start of a prompt that is the journal speaking, or the program's own feedback, never the user.
      */
-    private const array NOT_TYPED_STARTS = ['[journal]', '<task-notification>'];
+    private const array NOT_TYPED_STARTS = [
+        '[journal]',
+        '<task-notification>',
+    ];
 
     /**
      * What a prompt holds when the program put its own reminder in it.

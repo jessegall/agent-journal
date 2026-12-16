@@ -57,6 +57,20 @@ final class PageActionSetData extends JournalData
     }
 
     /**
+     * A primary action with the actions of the menu behind the ellipsis.
+     *
+     * @param  PageActionData  $primary
+     * @param  list<PageActionData>  $menuActions
+     * @return self
+     */
+    public static function withMenu(PageActionData $primary, array $menuActions): self
+    {
+        $menu = new PageMenuData(__('core.page_action.menu_label'), $menuActions);
+
+        return new self($primary, [], $menu);
+    }
+
+    /**
      * The actions as groups of a menu: the primary one with its options, the ones beside it, and those of the menu.
      *
      * @return list<MenuGroupData>

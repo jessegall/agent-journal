@@ -137,4 +137,13 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         return true;
     }
+
+    /**
+     * What the card for the primary action says it does.
+     */
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('chat.landing.way_line');
+    }
 }

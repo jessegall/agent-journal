@@ -17,9 +17,9 @@ defineProps<{
 </script>
 
 <template>
-    <TitledSection :title="list.title" :level="3" compact>
+    <TitledSection :title="list.title" :level="3" compact is-inset>
         <InfiniteScroll :data="prop" only-next preserve-url>
-            <ReaderLines :lines="list.items" />
+            <ReaderLines :lines="list.items" is-inset />
         </InfiniteScroll>
     </TitledSection>
 </template>

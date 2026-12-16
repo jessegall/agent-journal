@@ -1,4 +1,4 @@
-import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData, SectionLinkGroupData, UpdateBarData, PageComponentData } from '../core';
+import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, UpdateBarData, PageComponentData, ChangedSettingsData, SettingSearchSectionData } from '../core';
 import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatDockData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
 readonly id: string,
@@ -653,19 +653,20 @@ type: string,
 };
 export type UserStorePage = {
 store?: ScriptStorePanelData,
+domainSwitch?: DomainSwitchData,
 title: string,
 section?: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
 updateBar?: UpdateBarData | null,
 sectionComponent: PageComponentData | null,
-saveLabel: string,
-resetLabel: string,
-changedLine: string,
+changedSettings?: ChangedSettingsData | null,
 changedLabel: string,
-defaultLabel: string,
-cancelLabel: string,
+savingLabel: string,
+savedLabel: string,
 searchLabel: string,
-noMatchText: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
 };

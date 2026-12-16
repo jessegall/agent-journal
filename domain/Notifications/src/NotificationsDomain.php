@@ -60,7 +60,7 @@ final readonly class NotificationsDomain implements Domain, ScreenProvider, Scri
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateNotificationTool::class,

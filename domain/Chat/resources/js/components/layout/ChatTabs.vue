@@ -6,7 +6,8 @@ import TabCount from "@components/tabs/TabCount.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import BaseButton from "@components/button/BaseButton.vue";
-import type { ChatLayoutData } from "@generated/types/chat";
+import type { AgentState } from "@components/display/agentState";
+import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 
 /**
  * The open chats, each a tab that can be closed or dragged to another place.
@@ -22,6 +23,14 @@ const emit = defineEmits<{
     closeTab: [key: string];
     moveTab: [key: string, before: string | null];
 }>();
+
+// ----------[ Methods ]----------
+
+function stateOf(tab: ChatTabData): AgentState | undefined {
+    if (tab.isWorking) return "working";
+
+    return tab.isOnline ? undefined : "idle";
+}
 </script>
 
 <template>
@@ -48,8 +57,11 @@ const emit = defineEmits<{
                     :data-chat-tab="tab.key"
                     class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
                 >
-                    <template v-if="tab.mark">
-                        <DriverMark :mark="tab.mark" :size="12" :state="tab.isWorking ? 'working' : 'idle'" />
+                    <template v-if="tab.isLocal">
+                        <Icon name="laptop" :size="12" :class="tab.isOnline ? 'text-text' : 'text-text-3 opacity-50'" />
+                    </template>
+                    <template v-else-if="tab.mark">
+                        <DriverMark :mark="tab.mark" :size="12" :state="stateOf(tab)" />
                     </template>
                     <span class="min-w-0 truncate">{{ tab.label }}</span>
                     <template v-if="tab.count !== null">
@@ -67,7 +79,7 @@ const emit = defineEmits<{
         <Icon name="plus" :size="14" />
         <span>{{ layout.newChatLabel }}</span>
     </BaseButton>
-    <span class="flex flex-none items-center gap-0.5 pl-2">
+    <span class="flex flex-none items-center gap-0.5 px-1.5">
         <IconButton icon="list" :label="layout.listLabel" size="sm" :href="layout.listHref" data-all-chats />
     </span>
 </template>

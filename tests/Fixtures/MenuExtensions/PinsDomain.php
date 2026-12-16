@@ -42,7 +42,7 @@ final readonly class PinsDomain implements Domain, MenuExtensionProvider
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [];
     }

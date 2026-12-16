@@ -21,7 +21,7 @@ ask_where_it_runs() {
     local release=$1 port=${3##*:} saved place
     saved=$(install_place_file)
     write_install_place "$release" "$saved" "$2" "$3" null
-    screen_act "$release/installer/menus/install-where.json" "$saved" || return 1
+    ask_screen "$release/installer/menus/install-where.json" "$saved" || return 1
     place=$(jq -r '.place // "machine"' "$saved")
     ask_sharing "$release" "$place" "$saved" || return 1
     jq --arg address "$(offered_host "$place"):$port" '. + {address: $address}' "$saved" > "$saved.new" &&
@@ -31,7 +31,7 @@ ask_where_it_runs() {
 # On this machine, asks whether the journal may read the home folder; a journal on a server never does.
 ask_sharing() {
     if [ "$2" = machine ]; then
-        screen_act "$1/installer/menus/install-sharing.json" "$3" || return 1
+        ask_screen "$1/installer/menus/install-sharing.json" "$3" || return 1
         return 0
     fi
     jq '. + {bridge: "off"}' "$3" > "$3.new" && mv "$3.new" "$3"
@@ -119,6 +119,8 @@ ask_install_place() {
     write_install_place "$release" "$saved" "$folder" "$address" null
     answer=$(screen_run "$release/installer/menus/install-location.json" "$saved" < /dev/tty 2> /dev/tty) || status=$?
     write_install_place "$release" "$saved" "$folder" "$address" "${answer:-null}"
+    # A quit stops the installer, a subshell this was asked from included, as Ctrl+C does.
+    [ "$status" -ne 130 ] || { kill -INT 0; exit 130; }
     [ "$status" -eq 0 ] || return 1
     jq -r -f "$release/installer/install-answers.jq" "$saved"
 }
@@ -199,15 +201,22 @@ place_value() {
 # Runs the install steps beside the progress screen until they succeed: a step that stops shows what failed, and Try
 # again runs the steps once more with the keys, the database and the data kept. Ends with 1 when the user quits.
 install_until_done() {
-    local release=$1 folder=$2 failed
-    failed=$(install_with_progress "$release" "$folder")
+    local release=$1 folder=$2 failed outcome
+    outcome="$INSTALL_WORK/outcome"
+    mkdir -p "$INSTALL_WORK"
+    # The steps run in this shell, not in a command substitution, so their worker gets a process group of its own that
+    # a stop takes down whole.
+    install_with_progress "$release" "$folder" > "$outcome"
+    failed=$(cat "$outcome")
     while [ -n "$failed" ]; do
         # Esc on the progress screen stops the install; the installer ends with a line that says so.
         [ "$failed" != quit ] || fail "$(text_of menu.stopped)"
         offer_try_again "$release" "$failed" || return 1
         keep_port_free "$folder"
-        failed=$(install_with_progress "$release" "$folder")
+        install_with_progress "$release" "$folder" > "$outcome"
+        failed=$(cat "$outcome")
     done
+    rm -f -- "$outcome"
 }
 
 # Runs the install steps beside the progress screen, which shows each step as it begins; the screen goes on by itself
@@ -219,7 +228,7 @@ install_with_progress() {
     write_findings "$progress" "$(jq -n --argjson now "$(date +%s)" '{step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", steps_done: 0, steps_total: 4, current_step: "Preparing", current_done: 0, current_total: null, current_started: $now}')"
     hide_details "$progress"
     rm -f -- "${INSTALL_FAILURE:-}"
-    run_marked_steps "$progress" > "$progress.log" 2>&1 &
+    start_install_worker "$progress"
     worker=$!
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$worker" > "$INSTALL_WORK/worker"
     # Esc and Ctrl+C stop the install and what it runs; D shows or hides its last lines under the bars; the screen ends
@@ -287,11 +296,21 @@ detail_lines() {
                     text: ($found.kind + " " + ($found.status | ascii_downcase | rtrimstr(" ")))} end]'
 }
 
-# A step still running when the installer is stopped goes with it, and so does every program it started.
+# Runs the steps in the background in a process group of their own, so every program a step starts can be stopped with it.
+start_install_worker() {
+    set -m
+    run_marked_steps "$1" > "$1.log" 2>&1 &
+    set +m
+}
+
+# A step still running when the installer is stopped goes with it, and so does every program it started: the whole
+# process group first, and the children of the worker for a shell that gave it no group.
 stop_install_worker() {
     local worker
     worker=$(cat "$INSTALL_WORK/worker" 2> /dev/null) || return 0
+    kill -TERM "-$worker" 2> /dev/null || :
     stop_process_tree "$worker"
+    kill -KILL "-$worker" 2> /dev/null || :
     rm -f -- "$INSTALL_WORK/worker"
 }
 
@@ -318,7 +337,7 @@ offer_try_again() {
     local release=$1 values DETAILS_RELEASE=$1
     values="$(install_progress_file).failure"
     failure_values "$2" "$(failure_reason)" > "$values" || return 1
-    screen_act "$release/installer/menus/install-failure.json" "$values" || return 1
+    ask_screen "$release/installer/menus/install-failure.json" "$values" || return 1
     rm -f -- "$values"
 }
 
@@ -355,7 +374,7 @@ show_install_details() {
     values="$(install_progress_file).details"
     tail -n 20 "$(install_progress_file).log" 2> /dev/null | tr -cd '\11\12\40-\176' |
         jq -R -s --arg title "$2" '{failed_title: $title, details: (split("\n") | map(select(. != "")))}' > "$values" || return 0
-    screen_run "$1/installer/menus/install-details.json" "$values" < /dev/tty > /dev/null 2> /dev/tty || :
+    ask_screen "$1/installer/menus/install-details.json" "$values" || :
     rm -f -- "$values"
 }
 

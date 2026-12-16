@@ -31,9 +31,6 @@ final readonly class ScriptAccessResolver
     {
         $isEditAllowed = $binding->map(fn (RecordReference $record): bool => $this->bindings->canEdit($actor, $record));
 
-        return ScriptAccess::from([
-            'seenSource' => $seenSource,
-            'isEditAllowed' => $isEditAllowed->getOrElse(true),
-        ]);
+        return ScriptAccess::from(['seenSource' => $seenSource, 'isEditAllowed' => $isEditAllowed->getOrElse(true)]);
     }
 }

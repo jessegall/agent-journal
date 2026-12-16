@@ -9,8 +9,8 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemVersionData;
 use Domain\Chat\Data\UpdateDockItemData;
@@ -44,7 +44,7 @@ final class DockRecordTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new CloseDockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
         $this->offer($inboxId, $item->record);
 
         $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());

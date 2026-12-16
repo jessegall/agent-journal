@@ -30,6 +30,8 @@ final class RecordedDocker
         'curl',
         'cut',
         'date',
+        'dd',
+        'df',
         'dirname',
         'env',
         'find',
@@ -171,6 +173,23 @@ final class RecordedDocker
     }
 
     /**
+     * The environment of a script this world runs in a terminal of its own: this world's PATH, home and docker state,
+     * and the given values.
+     *
+     * @param  array<string, string>  $environment
+     * @return array<string, string>
+     */
+    public function worldEnvironment(array $environment = []): array
+    {
+        return array_merge([
+            'PATH' => $this->bin,
+            'HOME' => $this->home,
+            'TMPDIR' => $this->home,
+            'FAKE_DOCKER_STATE' => $this->state,
+        ], $environment);
+    }
+
+    /**
      * Kills the running script, as a power cut would, the next time it makes this call; the call is not answered.
      */
     public function cutAt(string $call): void
@@ -196,6 +215,82 @@ final class RecordedDocker
     }
 
     /**
+     * Responds to the call once with the answer the recording holds for another call, such as a failed build of one
+     * service for the build of all of them.
+     *
+     * @param  string  $path
+     * @param  string  $recordedCall
+     * @param  string  $call
+     */
+    #[DecodesAnyJson]
+    public function respondOnceAs(string $path, string $recordedCall, string $call): void
+    {
+        $name = '0-once-'.$this->recorded++;
+        $recording = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->writeResponse($name, $this->recordedAs($recording, $recordedCall, $call));
+
+        touch($this->state.'/answers/'.$name.'/once');
+    }
+
+    /**
+     * Responds to the call every time with the answer the recording holds for another call of the same meaning, such
+     * as the version of Compose asked for in full or in short.
+     *
+     * @param  string  $path
+     * @param  string  $recordedCall
+     * @param  string  $call
+     */
+    #[DecodesAnyJson]
+    public function respondAs(string $path, string $recordedCall, string $call): void
+    {
+        $name = str_pad((string) $this->recorded++, 3, '0', STR_PAD_LEFT);
+        $recording = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->writeResponse($name, $this->recordedAs($recording, $recordedCall, $call));
+    }
+
+    /**
+     * Responds to the call from the recording while the marker file exists, before every other response, such as a
+     * Docker that does not answer until it is started.
+     *
+     * @param  string  $path
+     * @param  string  $call
+     * @param  string  $marker
+     */
+    #[DecodesAnyJson]
+    public function respondWhileFrom(string $path, string $call, string $marker): void
+    {
+        $name = '0-while-'.$this->recorded++;
+        $recording = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->writeResponse($name, $this->recordedAs($recording, $call, $call));
+
+        file_put_contents($this->state.'/answers/'.$name.'/while', $marker);
+    }
+
+    /**
+     * Holds the call the next time the script makes it, until the world stops, so a test can act while it runs.
+     */
+    public function holdAt(string $call): void
+    {
+        $folder = $this->state.'/answers/0-hold-'.$this->recorded++;
+
+        mkdir($folder);
+
+        file_put_contents($folder.'/arguments', str_replace(' ', "\n", $call));
+        touch($folder.'/holds');
+    }
+
+    /**
+     * Whether a call the world holds is being made now.
+     */
+    public function isHolding(): bool
+    {
+        return $this->files->exists($this->state.'/held');
+    }
+
+    /**
      * Every docker call the scripts made, each as its arguments joined by spaces.
      *
      * @return list<string>
@@ -210,6 +305,8 @@ final class RecordedDocker
      */
     public function stop(): void
     {
+        touch($this->state.'/released');
+
         foreach ($this->linesOf($this->state.'/servers.pid') as $pid) {
             posix_kill((int) $pid, SIGTERM);
         }
@@ -252,8 +349,7 @@ final class RecordedDocker
     private function linkTools(): void
     {
         foreach (self::TOOLS as $tool) {
-            $found = new Process(['sh', '-c', 'command -v '.$tool])->mustRun()->getOutput();
-            $path = trim($found);
+            $path = $this->pathOf($tool);
 
             if ($path !== '') {
                 symlink($path, $this->bin.'/'.$tool);
@@ -261,6 +357,18 @@ final class RecordedDocker
         }
 
         symlink(PHP_BINARY, $this->bin.'/php');
+    }
+
+    /**
+     * Where this machine keeps the program, or nothing when it has none.
+     */
+    private function pathOf(string $tool): string
+    {
+        $search = new Process(['sh', '-c', 'command -v '.$tool]);
+
+        $search->run();
+
+        return trim($search->getOutput());
     }
 
     /**
@@ -313,6 +421,25 @@ final class RecordedDocker
     }
 
     /**
+     * The recorded call of the recording, given as the answer to another call.
+     *
+     * @param  list<array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}>  $recording
+     * @param  string  $recordedCall
+     * @param  string  $call
+     * @return array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}
+     */
+    private function recordedAs(array $recording, string $recordedCall, string $call): array
+    {
+        foreach ($recording as $recorded) {
+            if (implode(' ', $recorded['arguments']) === $recordedCall) {
+                return ['arguments' => explode(' ', $call)] + $recorded;
+            }
+        }
+
+        throw RecordedCallMissing::forDocker($recordedCall);
+    }
+
+    /**
      * Writes one recorded call as the folder of the given name the fake docker reads.
      *
      * @param  string  $name
@@ -348,11 +475,6 @@ final class RecordedDocker
     {
         $hostVariables = array_fill_keys(array_keys(getenv()), false);
 
-        return array_merge($hostVariables, [
-            'PATH' => $this->bin,
-            'HOME' => $this->home,
-            'TMPDIR' => $this->home,
-            'FAKE_DOCKER_STATE' => $this->state,
-        ], $environment);
+        return array_merge($hostVariables, $this->worldEnvironment($environment));
     }
 }

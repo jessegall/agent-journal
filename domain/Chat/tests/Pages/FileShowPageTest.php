@@ -39,7 +39,7 @@ final class FileShowPageTest extends EngineTestCase
             ->where('reader.meta', __('core.file_preview.type.markdown'))
             ->where('reader.fields.2.value', 'Talk')
             ->where('reader.menu.groups.0.items.0.action.page.href', $download)
-            ->where('reader.menu.groups.1.items.0.action.page.href', route('chats.show', $chat->id))
+            ->where('reader.menu.groups.0.items.1.action.page.href', route('chats.show', $chat->id))
             ->missing('preview')
             ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                 ->where('preview.type', 'markdown')
@@ -110,7 +110,8 @@ final class FileShowPageTest extends EngineTestCase
         Storage::disk('uploads')->delete(Storage::disk('uploads')->allFiles());
 
         $this->get(route('files.show', $notes->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups.0.items', [])
+            ->has('reader.menu.groups.0.items', 1)
+            ->where('reader.menu.groups.0.items.0.action.page.href', route('chats.show', $chat->id))
             ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                 ->where('preview.type', 'missing')
                 ->missing('preview.download')

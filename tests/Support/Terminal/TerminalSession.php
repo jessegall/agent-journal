@@ -22,6 +22,7 @@ final class TerminalSession
         'right' => "\e[C",
         'left' => "\e[D",
         'backspace' => "\x7f",
+        'f12' => "\e[24~",
     ];
 
     private const int WAIT_STEP_MICROSECONDS = 50_000;
@@ -40,6 +41,8 @@ final class TerminalSession
 
     private int|null $exitCode = null;
 
+    private string $transcript = '';
+
     /**
      * Starts the command in a terminal of the width and height, with the environment.
      *
@@ -55,9 +58,18 @@ final class TerminalSession
         $sized = "stty rows {$height} cols {$width}; exec {$command}";
 
         $started = proc_open(['script', '-q', '-e', '-c', $sized, '/dev/null'], [
-            ['pipe', 'r'],
-            ['pipe', 'w'],
-            ['pipe', 'w'],
+            [
+                'pipe',
+                'r',
+            ],
+            [
+                'pipe',
+                'w',
+            ],
+            [
+                'pipe',
+                'w',
+            ],
         ], $pipes, null, $environment + ['TERM' => 'xterm-256color']);
 
         if ($started === false) {
@@ -72,7 +84,7 @@ final class TerminalSession
     }
 
     /**
-     * Presses a key by its name (enter, escape, tab, up, down, backspace, ctrl+u) or types the text.
+     * Presses a key by its name (enter, escape, tab, up, down, backspace, f12, ctrl+u) or types the text.
      */
     public function press(string $key): void
     {
@@ -126,6 +138,26 @@ final class TerminalSession
     }
 
     /**
+     * Whether the program has ended, so waitForExit gives its exit code at once.
+     */
+    public function hasEnded(): bool
+    {
+        $this->read();
+
+        return ! $this->isRunning();
+    }
+
+    /**
+     * Every byte the program drew so far, escape codes included.
+     */
+    public function transcript(): string
+    {
+        $this->read();
+
+        return $this->transcript;
+    }
+
+    /**
      * The screen as it is now.
      */
     public function screen(): TerminalEmulator
@@ -171,6 +203,8 @@ final class TerminalSession
         $drawn = stream_get_contents($this->pipes[1]);
 
         if (is_string($drawn) && $drawn !== '') {
+            $this->transcript .= $drawn;
+
             $this->screen->write($drawn);
         }
     }

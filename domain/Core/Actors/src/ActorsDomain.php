@@ -53,7 +53,7 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, CoreDomain
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [];
     }

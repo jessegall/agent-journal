@@ -24,6 +24,7 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('frame.title', 'Chats')
             ->where('results.items.0.key', $chat->id)
+            ->where('landing.ways.0.line', __('chat.landing.way_line'))
             ->where('frame.actions.primary.href', route('chats.new'))
             ->where('landing.title', 'Chats'));
     }

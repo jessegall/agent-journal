@@ -46,7 +46,7 @@ abstract readonly class CircleTestDomain implements Domain
      * No tools.
      */
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [];
     }

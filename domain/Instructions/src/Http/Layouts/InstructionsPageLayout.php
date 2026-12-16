@@ -73,7 +73,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
         $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::UPLOAD_DIALOG);
         $preview = InstructionPreviewData::openAction();
 
-        return PageActionSetData::withOptions($primary, [$upload, $preview]);
+        return PageActionSetData::withMenu($primary, [$upload, $preview]);
     }
 
     #[Override]
@@ -100,5 +100,11 @@ abstract class InstructionsPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('instructions.index');
+    }
+
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('instructions.landing.way_line');
     }
 }

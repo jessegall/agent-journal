@@ -19,6 +19,7 @@ journal-channel.sh	resources/terminal-programs/claude/journal-channel.sh
 journal-hook.sh	app/Drivers/resources/journal-hook.sh
 launcher.sh	resources/terminal/launcher.sh
 lib/claude-login.sh	resources/terminal-programs/claude/lib/claude-login.sh
+lib/client-update.sh	resources/terminal/lib/client-update.sh
 lib/connection-check.sh	resources/terminal/lib/connection-check.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
 lib/programs/claude.sh	resources/terminal-programs/claude/lib/programs/claude.sh

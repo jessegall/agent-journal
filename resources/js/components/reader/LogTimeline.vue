@@ -34,7 +34,7 @@ function shownDayOf(day: TimelineDayData): TimelineDayData {
 </script>
 
 <template>
-    <TitledSection :title="timeline.title" :level="3" :count="count" compact data-log-timeline>
+    <TitledSection :title="timeline.title" :level="3" :count="count" compact is-inset data-log-timeline>
         <template #aside>
             <label class="inline-flex items-center gap-1.5 text-small text-text-2">
                 <input v-model="isImportantOnly" type="checkbox" data-important-only />
@@ -42,10 +42,10 @@ function shownDayOf(day: TimelineDayData): TimelineDayData {
             </label>
         </template>
         <template v-if="count === 0">
-            <p class="border-t border-line py-2.5 text-body text-text-3">{{ timeline.emptyText }}</p>
+            <p class="border-t border-line px-6 py-2.5 text-body text-text-3">{{ timeline.emptyText }}</p>
         </template>
         <template v-for="day in shownDays" :key="day.label">
-            <p class="pt-3 pb-1.25 text-small font-medium text-text-3" data-timeline-day>{{ day.label }}</p>
+            <p class="px-6 pt-3 pb-1.25 text-small font-medium text-text-3" data-timeline-day>{{ day.label }}</p>
             <template v-for="(entry, index) in day.entries" :key="index">
                 <LogTimelineEntry :entry="entry" :important-label="timeline.importantLabel" />
             </template>

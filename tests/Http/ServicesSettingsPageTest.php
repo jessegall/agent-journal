@@ -47,6 +47,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ->where('sectionComponent.path', 'pages/settings/partials/Services')
             ->has('services.engine', 2)
             ->where('services.engine.0.container', 'journal-fake-app-1')
+            ->where('services.engine.0.logHref', route('settings.services.log', 'journal-fake-app-1'))
             ->where('services.engine.0.name', 'app')
             ->where('services.engine.0.role', __('core.pages.settings.services.roles.app'))
             ->where('services.engine.0.isRunning', true)
@@ -75,24 +76,6 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('services.staleNotice', $silentNotice)
             ->etc());
-    }
-
-    public function test_a_reload_naming_a_container_reads_its_log(): void
-    {
-        $this->writeReport(time());
-
-        file_put_contents("{$this->folder}/logs/journal-fake-app-1", "2026-12-15T18:19:23.567393182Z   200    GET /up\nstarting\n");
-
-        $this->actor();
-
-        $this->get(route('settings.services', ['container' => 'journal-fake-app-1']))->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('serviceLog')
-            ->reloadOnly('serviceLog', fn (AssertableInertia $reload) => $reload
-                ->where('serviceLog.container', 'journal-fake-app-1')
-                ->has('serviceLog.lines', 2)
-                ->where('serviceLog.lines.0.time', '2026-12-15T18:19:23.567393182Z')
-                ->where('serviceLog.lines.1.time', null)
-                ->where('serviceLog.cutNote', null)));
     }
 
     /**

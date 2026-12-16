@@ -44,7 +44,9 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
     public function invalidatedBy(RecordReference $record): array
     {
         if ($record->isOf(Project::class)) {
-            return [TerminalChatEvent::class];
+            return [
+                TerminalChatEvent::class,
+            ];
         }
 
         return [];

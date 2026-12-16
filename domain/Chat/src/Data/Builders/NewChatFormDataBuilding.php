@@ -30,6 +30,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'projectLabel',
         'noProjectLabel',
         'projects',
+        'defaultProject',
         'folderLabel',
         'folderOptions',
         'busyProjects',
@@ -153,6 +154,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function projects(array $projects): self
     {
         return $this->with('projects', $projects);
+    }
+
+    /**
+     * The builder with the default project set.
+     *
+     * @param  Option<string>  $defaultProject
+     * @return self
+     */
+    public function defaultProject(Option $defaultProject): self
+    {
+        return $this->with('defaultProject', $defaultProject);
     }
 
     /**

@@ -48,7 +48,7 @@ interface Domain
      *
      * @return list<class-string<Tool>>
      */
-    public function mcpTools(): array;
+    public function tools(): array;
 
     /**
      * The listeners of the domain, by the event each handles.

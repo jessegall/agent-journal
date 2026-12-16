@@ -20,7 +20,7 @@ const written = computed(() => (props.entry.time ? `${props.entry.time} · ${pro
 </script>
 
 <template>
-    <div class="flex items-start gap-3 border-t border-line py-2.5 text-body" data-timeline-entry>
+    <div class="flex items-start gap-3 border-t border-line px-6 py-2.5 text-body" data-timeline-entry>
         <span class="w-24 flex-none text-small text-text-3">{{ written }}</span>
         <div class="min-w-0 flex-1">
             <p class="whitespace-pre-wrap text-text" v-text="entry.text" />

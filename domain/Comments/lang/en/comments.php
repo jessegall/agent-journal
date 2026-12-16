@@ -22,7 +22,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A comment is written on a record, such as a task or a document.',
+    'empty_notice.text' => 'Comments on tasks, documents and more show here.',
     'empty_notice.title' => 'No comments yet',
 
     // ----------[ From Comment ]----------
@@ -41,13 +41,9 @@ return [
     'mcp.tools.update.record.description' => 'The record it is written on, as type:id.',
     'mcp.tools.update.text.description' => 'The remark, in plain words.',
 
-    // ----------[ Navigation ]----------
-
-    'navigation.label' => 'Comments',
-
     // ----------[ Reader Extension ]----------
 
-    'reader_extension.older' => '{1} 1 older comment is not shown|[2,*] :count older comments are not shown',
+    'reader_extension.older' => '{1} 1 older comment hidden|[2,*] :count older comments hidden',
     'reader_extension.section' => 'Comments',
 
     // ----------[ Reader Record ]----------
@@ -60,8 +56,8 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.reply_moved' => 'Comment :number answers another comment, so it stays on that comment\'s record. Move the comment it answers instead.',
-    'refused.reply_on_other_record' => 'Comment :number is on another record. Reload and reply again.',
+    'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
+    'refused.reply_on_other_record' => 'Comment :number was moved. Reload and reply again.',
 
     // ----------[ Replies Note ]----------
 

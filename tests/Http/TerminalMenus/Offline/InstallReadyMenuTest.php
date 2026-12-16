@@ -33,7 +33,11 @@ final class InstallReadyMenuTest extends EngineTestCase
         $keys = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[4];
 
         $this->assertSame(
-            [new OpenInBrowser('setup_address')->selection(), new Close()->selection(), new Quit()->selection()],
+            [
+                new OpenInBrowser('setup_address')->selection(),
+                new Close()->selection(),
+                new Quit()->selection(),
+            ],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

@@ -36,11 +36,11 @@ const CANCEL = translate("core.frontend.deletion.delete_dialog.cancel");
         @close="emit('close')"
     >
         <template v-if="deletion">
-            <div class="space-y-4 px-5 py-4" data-deletion>
-                <p class="text-body text-text-3" v-text="deletion.line" />
+            <div class="space-y-4 py-4" data-deletion>
+                <p class="px-6 text-body text-text-3" v-text="deletion.line" />
                 <template v-for="section in deletion.sections" :key="section.title">
-                    <TitledSection :title="section.title" :level="3" compact>
-                        <ReaderLines :lines="section.lines" />
+                    <TitledSection :title="section.title" :level="3" compact is-inset>
+                        <ReaderLines :lines="section.lines" is-inset />
                     </TitledSection>
                 </template>
             </div>

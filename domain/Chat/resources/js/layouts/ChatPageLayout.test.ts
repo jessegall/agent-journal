@@ -5,10 +5,11 @@ import { h } from "vue";
 import type { ChatLayoutData } from "@generated/types/chat";
 
 const visit = vi.fn();
+const post = vi.fn((_url: string, _data: unknown, options: { onSuccess?: () => void }) => options.onSuccess?.());
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     usePage: () => ({ props: {} }),
-    router: { visit, post: vi.fn() },
+    router: { visit, post },
 }));
 
 const { menuHosted } = await import("@shared/testing/pageActionHost");
@@ -27,6 +28,8 @@ const layout: ChatLayoutData = {
             count: null,
             mark: null,
             isWorking: false,
+            isOnline: false,
+            isLocal: false,
         },
     ],
     currentKey: "01JAAAAAAAAAAAAAAAAAAAAAAA",
@@ -52,12 +55,60 @@ const layout: ChatLayoutData = {
 const slots = { default: () => h("p", "Conversation") };
 
 describe("ChatPageLayout", () => {
-    beforeEach(() => visit.mockClear());
+    beforeEach(() => {
+        visit.mockClear();
+        post.mockClear();
+    });
 
     it("draws the chat alone, its tab band offering no panel", () => {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
 
         expect(page.text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);
+    });
+
+    function tabsOf(keys: string[], currentKey: string): ChatLayoutData {
+        return {
+            ...layout,
+            currentKey,
+            tabs: keys.map((key) => ({
+                ...layout.tabs[0],
+                key,
+                href: `/chats/${key}`,
+                closeUrl: `/chats/${key}/close`,
+            })),
+        };
+    }
+
+    async function closeOpenTab(data: ChatLayoutData, key: string): Promise<void> {
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: data }, slots });
+
+        await page.find(`[data-tab-key="${key}"] button`).trigger("click");
+    }
+
+    it("opens the chat to the left when the open tab closes", async () => {
+        await closeOpenTab(tabsOf(["a", "b", "c"], "b"), "b");
+
+        expect(post).toHaveBeenCalledWith("/chats/b/close", {}, expect.anything());
+        expect(visit).toHaveBeenCalledWith("/chats/a");
+    });
+
+    it("opens the chat to the right when the first tab closes", async () => {
+        await closeOpenTab(tabsOf(["a", "b"], "a"), "a");
+
+        expect(visit).toHaveBeenCalledWith("/chats/b");
+    });
+
+    it("opens the chats page when the last tab closes", async () => {
+        await closeOpenTab(tabsOf(["a"], "a"), "a");
+
+        expect(visit).toHaveBeenCalledWith("/chats");
+    });
+
+    it("stays on the chat when another tab closes", async () => {
+        await closeOpenTab(tabsOf(["a", "b"], "a"), "b");
+
+        expect(post).toHaveBeenCalledWith("/chats/b/close", {}, expect.anything());
+        expect(visit).not.toHaveBeenCalled();
     });
 });

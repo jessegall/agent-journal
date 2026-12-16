@@ -47,6 +47,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             ->where('frame.actions.primary.href', route('setup.connect.github'))
             ->where('frame.empty.title', __('integrations.empty_notice.title'))
             ->where('landing.ways.0.title', __('integrations.label'))
+            ->where('landing.ways.0.line', IntegrationProvider::cases()[0]->line())
             ->where('landing.ways.0.action.href', route('setup.connect.github')));
     }
 

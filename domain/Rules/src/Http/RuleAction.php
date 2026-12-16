@@ -49,7 +49,7 @@ enum RuleAction: string implements RecordAction
 
         return match ($this) {
             self::Approve => $actions->withPrimaryAction($action),
-            self::Deny => $actions->withAction($action->withConfirm(__('rules.action.deny_question'))),
+            self::Deny => $actions->withPrimaryAction($action->withConfirm(__('rules.action.deny_question'))),
         };
     }
 

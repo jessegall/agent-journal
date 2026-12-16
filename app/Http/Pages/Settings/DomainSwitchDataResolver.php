@@ -15,7 +15,8 @@ use App\Http\Requests\DomainRequest;
 use Override;
 
 /**
- * The switch of the domain the address names: whether it is on, and which domains go off or come on with it.
+ * The switch of the domain the address names, or of any domain: whether it is on, and which domains go off or come on
+ * with it.
  *
  * @implements PageResolver<DomainSwitchData>
  */
@@ -27,18 +28,25 @@ final readonly class DomainSwitchDataResolver implements PageResolver
     ) {}
 
     /**
-     * The domain's switch, with the line that fits how it is now.
+     * The switch of the domain the address names.
      */
     #[Override]
     public function resolve(): DomainSwitchData
     {
-        $domain = $this->request->domain();
+        return $this->of($this->request->domain());
+    }
+
+    /**
+     * The domain's switch under its name, with the line that fits how it is now.
+     */
+    public function of(Domain $domain): DomainSwitchData
+    {
         $isOn = $this->runs($domain);
-        $values = ['domain' => $this->request->key()];
+        $values = ['domain' => DomainRegistry::keyOf($domain)];
         $href = ReaderActionAddress::withoutRecord(UpdateDomainSwitchCommand::class, $values);
 
         return DomainSwitchData::from([
-            'label' => __('core.pages.settings.domain_switch.label'),
+            'label' => $domain->label(),
             'isCore' => $domain instanceof CoreDomain,
             'isOn' => $isOn,
             'line' => $this->lineOf($domain, $isOn),

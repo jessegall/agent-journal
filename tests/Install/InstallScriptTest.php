@@ -373,6 +373,7 @@ final class InstallScriptTest extends TestCase
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_NAME' => self::SAMPLE_JOURNAL_NAME]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
         $quotedName = '"'.self::SAMPLE_JOURNAL_NAME.'"';
 
         $this->assertSame($quotedName, $this->settings($docker)['APP_NAME']);

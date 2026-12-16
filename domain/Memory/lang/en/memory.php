@@ -16,6 +16,12 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this memory?',
+    'actions.edit' => 'Edit memory',
+    'actions.save' => 'Save',
+    'actions.saved' => 'Memory saved.',
+    'actions.text_label' => 'Text',
+    'actions.weight' => 'Change weight',
+    'actions.weight_label' => 'Weight',
     'actions.deleted' => 'Memory deleted.',
     'actions.label' => 'New memory',
 
@@ -113,4 +119,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Memories',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Write down something every agent should remember.',
 ];

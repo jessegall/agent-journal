@@ -16,6 +16,7 @@ use App\Http\Data\EngineServiceItemData;
 use App\Http\Data\ServicesData;
 use App\Http\Data\ServicesLabelsData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Requests\ServiceLogRequest;
 use Carbon\CarbonImmutable;
 use Override;
 use PhpOption\Option;
@@ -98,6 +99,7 @@ final readonly class ServicesDataResolver implements PageResolver
             'health' => $container->health,
             'startedAt' => $container->startedAt,
             'restarts' => $container->restarts,
+            'logHref' => route('settings.services.log', ['container' => $container->name]),
         ]);
     }
 
@@ -116,6 +118,7 @@ final readonly class ServicesDataResolver implements PageResolver
             'isRunning' => $container->state === 'running',
             'statusLabel' => $this->stateLabel($container->state),
             'createdAt' => $createdAt,
+            'logHref' => route('settings.services.log', ['container' => $name, ServiceLogRequest::AGENT => '1']),
         ]);
     }
 
@@ -221,7 +224,6 @@ final readonly class ServicesDataResolver implements PageResolver
             'notReported' => __('core.pages.settings.services.labels.not_reported'),
             'noAgentsTitle' => __('core.pages.settings.services.labels.no_agents_title'),
             'noAgentsText' => __('core.pages.settings.services.labels.no_agents_text'),
-            'closeLog' => __('core.pages.settings.services.labels.close_log'),
             'copyLog' => __('core.pages.settings.services.labels.copy_log'),
             'emptyLog' => __('core.pages.settings.services.labels.empty_log'),
         ]);

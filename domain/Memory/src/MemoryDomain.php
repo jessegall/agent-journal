@@ -73,7 +73,7 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenP
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateMemoryTool::class,
@@ -144,12 +144,16 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenP
                 10,
                 __('memory.settings.unit.steps'),
             ),
-            SettingDeclaration::text(
+            SettingDeclaration::list(
                 MemoryRootState::WEIGH_AT_CONTEXT_PERCENTS,
                 __('memory.settings.label.context_percents_at'),
                 __('memory.settings.description.context_percents_at'),
                 SettingGroup::Domain,
-                '50, 80, 90',
+                [
+                    50,
+                    80,
+                    90,
+                ],
                 __('memory.settings.unit.percent_full'),
             ),
         ];

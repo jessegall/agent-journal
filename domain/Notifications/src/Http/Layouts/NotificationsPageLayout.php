@@ -7,7 +7,6 @@ namespace Domain\Notifications\Http\Layouts;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -29,11 +28,6 @@ abstract class NotificationsPageLayout extends ListPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
-
-    /**
-     * The dialog of the Mark all read action.
-     */
-    private const string READ_ALL = 'notifications.read-all';
 
     #[Override]
     final public function title(): string
@@ -66,9 +60,9 @@ abstract class NotificationsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $readAll = PageActionData::dialog(__('notifications.actions.label'), self::READ_ALL);
+        $readAll = PageActionData::post(__('notifications.actions.label'), route('notifications.unread.update'));
 
-        return PageActionSetData::withOptions($readAll, []);
+        return PageActionSetData::withPrimary($readAll);
     }
 
     #[Override]
@@ -83,17 +77,6 @@ abstract class NotificationsPageLayout extends ListPageLayout
         $count = Notification::query()->unreadFor($this->current->actor()->getKey())->count();
 
         return new Some(trans_choice('notifications.landing.line', $count, ['count' => $count]));
-    }
-
-    #[Override]
-    final protected function creationForms(): array
-    {
-        $url = route('notifications.unread.update');
-        $form = CreationFormData::of(self::READ_ALL, __('notifications.creation_forms.title'), [], __('notifications.creation_forms.submit'), $url);
-
-        return [
-            $form,
-        ];
     }
 
     #[Override]

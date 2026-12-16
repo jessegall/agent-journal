@@ -25,8 +25,10 @@ final readonly class StartScriptChatController
     public function __invoke(ScriptRequest $scriptRequest, StartScriptChatRequest $request): RedirectResponse
     {
         $script = $scriptRequest->record();
+        $recordReference = RecordReference::of($script);
+
         $chatId = $this->chat->startSubjectChat(
-            RecordReference::of($script),
+            $recordReference,
             $script->name,
             ScriptEditorProfile::KEY,
             ScriptEditorProfile::values(),

@@ -7,7 +7,7 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Questions\Data\AnswerQuestionData;
-use Domain\Questions\Jobs\CloseQuestionDock;
+use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\Models\Question;
 use Generator;
@@ -23,7 +23,7 @@ final readonly class AnswerQuestionHandler extends CommandHandler
         $question->answer($data);
 
         yield new WriteQuestionAnswer($question->id, $question->number, $data->answer);
-        yield new CloseQuestionDock($question->id);
+        yield new UndockQuestion($question->id);
 
         return $question;
     }

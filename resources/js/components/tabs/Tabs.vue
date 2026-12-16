@@ -50,19 +50,6 @@ const dragged = ref<string | null>(null);
 
 const idPrefix = useId();
 
-
-// ----------[ Methods ]----------
-
-function drop(before: string | null): void {
-    const key = dragged.value;
-
-    dragged.value = null;
-
-    if (key !== null && key !== before) {
-        emit("move", key, before);
-    }
-}
-
 // ----------[ Lifecycle ]----------
 
 provide(tabsKey, {
@@ -78,6 +65,18 @@ provide(tabsKey, {
     dragged,
     drop,
 });
+
+// ----------[ Methods ]----------
+
+function drop(before: string | null): void {
+    const key = dragged.value;
+
+    dragged.value = null;
+
+    if (key !== null && key !== before) {
+        emit("move", key, before);
+    }
+}
 </script>
 
 <template>
@@ -103,6 +102,7 @@ provide(tabsKey, {
                     />
                 </template>
             </slot>
+            <slot name="end" />
         </TabList>
         <slot v-if="hasPanels" name="panels">
             <template v-for="tab in tabs" :key="tab.key">

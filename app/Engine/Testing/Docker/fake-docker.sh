@@ -1,16 +1,17 @@
 #!/bin/sh
 # A docker that answers from a recording: each recorded call is a numbered folder in FAKE_DOCKER_STATE/answers.
-# @FOLDER@ in an output is the folder the call ran in; "serves" starts the /up page, "stops" ends it, "cuts" kills the
-# script as a power cut would, and "once" responds one time only.
+# Its marker files (serves, stops, cuts, once, while, holds) say how the call is answered; @FOLDER@ in an output is
+# the folder the call ran in.
 set -eu
 
 main() {
     local state=${FAKE_DOCKER_STATE:?Name the fake docker state folder in FAKE_DOCKER_STATE.} response
     printf '%s\n' "$*" >> "$state/calls.log"
-    response=$(find_response "$state" "$@") || {
-        echo "The recording has no response for: docker $*" >&2
-        exit 99
-    }
+    response=$(find_response "$state" "$@") || refuse_call "$@"
+    if [ -f "$response/holds" ]; then
+        hold_call "$state" "$response"
+        response=$(find_response "$state" "$@") || refuse_call "$@"
+    fi
     if [ -f "$response/cuts" ]; then
         cut_script "$state" "$response"
     fi
@@ -32,10 +33,27 @@ find_response() {
     requested=$(printf '%s\n' "$@")
     for folder in "$state"/answers/*; do
         [ "$(cat "$folder/arguments")" = "$requested" ] || continue
+        [ ! -f "$folder/while" ] || [ -e "$(cat "$folder/while")" ] || continue
         echo "$folder"
         return 0
     done
     return 1
+}
+
+refuse_call() {
+    echo "The recording has no response for: docker $*" >&2
+    exit 99
+}
+
+# Waits, once, until the test releases the world or takes it away, and says that a call is held meanwhile.
+hold_call() {
+    local waited=0
+    rm -rf -- "$2"
+    : > "$1/held"
+    while [ -d "$1" ] && [ ! -f "$1/released" ] && [ "$waited" -lt 150 ]; do
+        sleep 0.1
+        waited=$((waited + 1))
+    done
 }
 
 # Kills the script that runs, leaving its traps unrun, and gives no response; the cut happens once.

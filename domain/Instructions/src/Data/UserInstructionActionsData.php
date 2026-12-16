@@ -28,8 +28,9 @@ final class UserInstructionActionsData extends RecordActionsData
 
         $download = PageActionData::download(__('instructions.actions.download'), route('instructions.download', $instruction->id));
 
-        return self::of([$switch, $download])
-            ->withForm(__('instructions.actions.edit'), $edit)
+        return self::of([$download])
+            ->withPrimaryAction($switch)
+            ->withPrimaryForm(__('instructions.actions.edit'), $edit)
             ->withDelete(DeleteUserInstructionCommand::class, $instruction->id, __('instructions.actions.delete_question'), __('instructions.actions.deleted'));
     }
 

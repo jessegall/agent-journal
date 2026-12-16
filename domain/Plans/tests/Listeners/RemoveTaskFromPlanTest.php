@@ -27,7 +27,10 @@ final class RemoveTaskFromPlanTest extends EngineTestCase
         $second = $plans->create(CreatePlanData::from(['title' => 'Second', 'brief' => 'Two.']));
         $task = $tasks->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.']));
 
-        foreach ([$first, $second] as $plan) {
+        foreach ([
+            $first,
+            $second,
+        ] as $plan) {
             $phase = $plans->createPhase($plan->id, CreatePhaseData::from(['title' => 'Build', 'goal' => 'It runs.']));
 
             $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));

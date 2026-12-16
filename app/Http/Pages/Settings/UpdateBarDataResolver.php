@@ -50,7 +50,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
         $number = $isWorking ? $stepNumber : 0;
         $stepLabel = $isWorking ? $workingStepLabel : null;
         $startedAt = $status->started->map(self::isoTimeOf(...))->getOrElse(null);
-        $updatesHref = route('settings.updates');
+        $updatesHref = route('settings');
         $logHref = $state->is(UpdateBarStatus::Failed) ? $updatesHref : null;
 
         return UpdateBarData::from([

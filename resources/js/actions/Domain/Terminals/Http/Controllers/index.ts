@@ -4,6 +4,7 @@ import ReconnectTerminalChatController from './ReconnectTerminalChatController'
 import ChooseStartMenuController from './ChooseStartMenuController'
 import ShowStartMenuController from './ShowStartMenuController'
 import ShowTerminalChatsMenuController from './ShowTerminalChatsMenuController'
+import ShowClientCommitController from './ShowClientCommitController'
 import ShowConnectionMenuController from './ShowConnectionMenuController'
 import ShowProjectFilesMenuController from './ShowProjectFilesMenuController'
 import ShowTransferMenuController from './ShowTransferMenuController'
@@ -22,6 +23,7 @@ const Controllers = {
     ChooseStartMenuController: Object.assign(ChooseStartMenuController, ChooseStartMenuController),
     ShowStartMenuController: Object.assign(ShowStartMenuController, ShowStartMenuController),
     ShowTerminalChatsMenuController: Object.assign(ShowTerminalChatsMenuController, ShowTerminalChatsMenuController),
+    ShowClientCommitController: Object.assign(ShowClientCommitController, ShowClientCommitController),
     ShowConnectionMenuController: Object.assign(ShowConnectionMenuController, ShowConnectionMenuController),
     ShowProjectFilesMenuController: Object.assign(ShowProjectFilesMenuController, ShowProjectFilesMenuController),
     ShowTransferMenuController: Object.assign(ShowTransferMenuController, ShowTransferMenuController),

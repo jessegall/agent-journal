@@ -23,7 +23,7 @@ final readonly class BookendsDomain extends CircleTestDomain
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             BookendTool::class,

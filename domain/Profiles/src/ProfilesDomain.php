@@ -90,7 +90,7 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateProfileTool::class,

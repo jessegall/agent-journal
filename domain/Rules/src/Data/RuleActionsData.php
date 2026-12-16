@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Data;
 
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordActionsData;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
+use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Http\RuleAction;
 use Domain\Rules\Models\Rule;
 
@@ -15,11 +19,16 @@ use Domain\Rules\Models\Rule;
 final class RuleActionsData extends RecordActionsData
 {
     /**
-     * The steps the rule's status allows, then deleting it.
+     * The steps the rule's status allows, editing its text, then deleting it.
      */
     public static function fromRule(Rule $rule): RecordActionsData
     {
+        $address = ReaderActionAddress::of(UpdateRuleCommand::class, $rule->id, ['notice' => __('rules.actions.saved')]);
+        $text = CreationFieldData::multiline('text', __('rules.actions.text_label'), __('rules.actions.text_placeholder'), $rule->text);
+        $edit = CreationFormData::of('rules.edit', __('rules.actions.edit'), [$text], __('rules.actions.save'), $address);
+
         return self::offered(RuleAction::offeredFor($rule->status), $rule->id)
+            ->withForm(__('rules.actions.edit'), $edit)
             ->withDelete(DeleteRuleCommand::class, $rule->id, __('rules.actions.delete_question'), __('rules.actions.deleted'));
     }
 }

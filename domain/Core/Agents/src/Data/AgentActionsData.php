@@ -16,14 +16,14 @@ use Domain\Core\Agents\Models\Agent;
 final class AgentActionsData extends RecordActionsData
 {
     /**
-     * Renaming the agent, putting it on another program, then deleting it.
+     * Renaming the agent, putting it on another driver, then deleting it; the chat it opens is added by the domain that owns chats.
      */
     public static function fromAgent(Agent $agent): self
     {
         $rename = AgentFormFactory::rename($agent->asResource());
 
         return self::of([])
-            ->withPrimaryForm(AgentFormFactory::RENAME, $rename)
+            ->withForm(AgentFormFactory::RENAME, $rename)
             ->withForm(__('agents.account_form.label'), AgentAccountForm::of($agent))
             ->withDelete(DeleteAgentCommand::class, $agent->id, __('agents.actions.delete_question'), __('agents.actions.deleted'));
     }

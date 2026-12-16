@@ -67,7 +67,7 @@ final readonly class DocumentsDomain implements Domain, RecordCardProvider, Scre
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateDocumentTool::class,

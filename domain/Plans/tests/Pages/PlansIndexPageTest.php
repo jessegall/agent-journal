@@ -52,7 +52,9 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.fields.1.name', 'brief')
             ->where('frame.empty.title', __('plans.empty_notice.title'))
             ->where('landing.ways.0.action.dialog', 'plans.create')
+            ->where('landing.ways.0.line', __('plans.landing.write.line'))
             ->where('landing.ways.1.title', __('plans.landing.ask.label'))
+            ->where('landing.ways.1.line', __('plans.landing.ask.line'))
             ->where('landing.ways.1.action.isDrafted', true));
     }
 

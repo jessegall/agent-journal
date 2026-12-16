@@ -58,8 +58,12 @@ final class StartChoiceMenuTest extends EngineTestCase
                 TerminalMenuItemData::of('codex', 'Codex', Icon::Terminal, ''),
             ],
             'hint',
-            [new GoBack()],
-            ['program' => 'claude'],
+            [
+                new GoBack(),
+            ],
+            [
+                'program' => 'claude',
+            ],
         );
     }
 }

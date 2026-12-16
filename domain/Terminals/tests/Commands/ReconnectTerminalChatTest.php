@@ -8,6 +8,7 @@ use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
@@ -38,7 +39,7 @@ final class ReconnectTerminalChatTest extends EngineTestCase
         $again = $chat->fresh();
 
         $this->assertSame($chat->agent_actor_id, $run->actorId);
-        $this->assertSame("project:{$chat->project_id}", $run->subject);
+        $this->assertSame(InboxSubject::of($chat->inbox_id), $run->subject);
         $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'working_folder' => '/projects/journal']);
         $this->assertSame($run->id, $again->driver_run_id);
         $this->assertTrue($again->is_connected);

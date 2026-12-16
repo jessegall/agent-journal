@@ -78,6 +78,7 @@ final class SkillsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('skills.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.ways.0.line', __('skills.landing.way_line'))
             ->where('frame.actions.primary.dialog', 'skills.create')
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateSkillCommand::class)));
     }

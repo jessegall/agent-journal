@@ -64,4 +64,10 @@ abstract class ProfilesPageLayout extends ListPageLayout
     {
         return route('profiles.index');
     }
+
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('profiles.landing.way_line');
+    }
 }

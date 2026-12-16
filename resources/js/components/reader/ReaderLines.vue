@@ -13,13 +13,14 @@ import type { ReaderLineData } from "@/generated/types/core";
 
 defineProps<{
     lines: readonly ReaderLineData[];
+    isInset?: boolean;
 }>();
 </script>
 
 <template>
     <ol class="text-body">
         <template v-for="(line, index) in lines" :key="index">
-            <li class="flex min-h-5 items-center gap-3 border-t border-line py-2.5">
+            <li class="flex min-h-5 items-center gap-3 border-t border-line py-2.5" :class="{ 'px-6': isInset }">
                 <div class="min-w-0 flex-1">
                     <p class="whitespace-pre-wrap text-text" v-text="line.text" />
                     <template v-if="line.line">

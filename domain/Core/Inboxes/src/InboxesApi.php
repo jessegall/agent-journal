@@ -66,6 +66,17 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The inboxes with the ids, keyed by id; an id without an inbox is left out.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, Inbox>
+     */
+    public function findMany(array $ids): array
+    {
+        return Inbox::query()->findMany($ids)->keyBy('id')->all();
+    }
+
+    /**
      * Whether an inbox has the id.
      */
     public function exists(string $id): bool

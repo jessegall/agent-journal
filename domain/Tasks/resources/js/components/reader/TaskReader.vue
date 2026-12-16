@@ -19,7 +19,7 @@ defineOptions({
 <template>
     <RecordReader :reader="reader">
         <template #main>
-            <div class="px-6 pb-7"><LogTimeline :timeline="timeline" /></div>
+            <div class="pb-7"><LogTimeline :timeline="timeline" /></div>
         </template>
     </RecordReader>
 </template>

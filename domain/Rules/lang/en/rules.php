@@ -17,6 +17,11 @@ return [
 
     'actions.delete_question' => 'Delete this rule?',
     'actions.deleted' => 'Rule deleted.',
+    'actions.edit' => 'Edit rule',
+    'actions.save' => 'Save',
+    'actions.saved' => 'Rule saved.',
+    'actions.text_label' => 'Rule',
+    'actions.text_placeholder' => 'What agents should always do',
     'actions.label' => 'New rule',
 
     // ----------[ Creation Forms ]----------
@@ -76,4 +81,8 @@ return [
     // ----------[ To Context Line ]----------
 
     'to_context_line.text' => 'Rule :number: :text',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Set a standing instruction that agents follow.',
 ];

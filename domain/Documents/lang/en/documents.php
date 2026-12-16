@@ -107,4 +107,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Documents',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Write a document for you and your agents to read.',
 ];

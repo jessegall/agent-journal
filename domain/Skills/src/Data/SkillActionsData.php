@@ -27,7 +27,7 @@ final class SkillActionsData extends RecordActionsData
         $edit = SkillFormFactory::edit($address, $skill->name, $skill->description, $skill->body);
 
         return self::of([])
-            ->withForm(__('skills.actions.edit'), $edit)
+            ->withPrimaryForm(__('skills.actions.edit'), $edit)
             ->withAction($toggle)
             ->withDelete(DeleteSkillCommand::class, $skill->id, __('skills.actions.delete_question'), __('skills.actions.deleted'));
     }

@@ -24,7 +24,7 @@ return [
     'frontend.transfer.transfer_dialog.close' => 'Close',
     'frontend.transfer.transfer_dialog.copied' => 'Copied',
     'frontend.transfer.transfer_dialog.copy' => 'Copy',
-    'frontend.transfer.transfer_dialog.reading' => 'Reading the files…',
+    'frontend.transfer.transfer_dialog.reading' => 'Loading files…',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
 
     // ----------[ Checkout Changes Dialog ]----------
@@ -55,37 +55,37 @@ return [
     // ----------[ Refused ]----------
 
     'refused.folder_preparing' => 'The folder is still being prepared. The agent starts when it is ready.',
-    'refused.agent_working' => 'This agent is working now. Change its folder once its turn has ended.',
+    'refused.agent_working' => 'This agent is working. Change its folder when it is done.',
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.operation_ended' => 'This task has already finished.',
-    'refused.disk_full' => 'Not enough disk space. :missing more is needed. Free some space under Unused files.',
+    'refused.disk_full' => 'Not enough disk space. :missing more is needed. Free some space under Cleanup.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
-    'refused.nothing_reported' => 'No folder needs confirmation.',
+    'refused.nothing_reported' => 'No folder to confirm.',
     'refused.copy_differs' => 'The copy does not match the folder, so the project keeps using the folder. It will try again later.',
     'refused.copy_failed' => 'Copying failed, so the project keeps using the folder. It will try again later.',
     'refused.folder_busy' => 'An agent is working in this folder. It will be moved later.',
     'refused.source_unreachable' => 'Agents cannot reach this project\'s folder yet. Connect a folder or check its files, then try again.',
-    'refused.changes_unread' => 'The changed files of this folder could not be read. Try again.',
-    'refused.backup_key_missing' => 'The backup could not be saved because its encryption key could not be stored. Check the credentials service and try again.',
+    'refused.changes_unread' => 'Could not read the changes in this folder. Try again.',
+    'refused.backup_key_missing' => 'Could not save the backup\'s encryption key. Check that the credentials service is running and try again.',
     'refused.backup_running' => 'A backup of this folder is running. Try again when it finishes.',
     'refused.backup_damaged' => 'This backup is damaged and cannot be restored. Make a new backup.',
     'refused.restore_key_missing' => 'This backup cannot be restored because its encryption key is unreadable.',
     'refused.storage_not_deletable' => 'Only a separate copy that is ready can be deleted. A connected folder cannot.',
-    'refused.files_changed_since_looked' => 'The files changed since you opened this. Nothing was deleted. Review again and retry.',
+    'refused.files_changed_since_looked' => 'The files changed, so nothing was deleted. Review them and try again.',
     'refused.storage_not_switchable' => 'Only a ready copy can be used as the project\'s files.',
     'refused.backup_lfs' => ':path is a Git LFS file that has not been downloaded, so it cannot be backed up. Run git lfs pull and try again.',
     'refused.backup_no_capacity' => 'Not enough disk space for the backup. :missing more is needed.',
     'refused.backup_submodule' => 'The submodule :path stores its Git data outside the project, so it cannot be backed up. Run git submodule absorbgitdirs and try again.',
-    'refused.backup_folder_unwritable' => 'The journal cannot write in its backups folder. Run the update again, or give the folder to the user the agents\' Docker runs as.',
+    'refused.backup_folder_unwritable' => 'The journal cannot write to its backups folder. Run the update again, or give the agents\' Docker user access to it.',
     'refused.backup_unsaved' => 'A file could not be saved, so no backup was made. Try again.',
-    'refused.transfer_files_differ' => ':path did not arrive as it is on your machine, so the project keeps its files. Send again.',
-    'refused.transfer_history_refused' => 'The history was not sent: it holds a private file such as CLAUDE.local.md, also in an older commit. Send the files without the history.',
-    'refused.transfer_list_changed' => 'Your files changed since you looked. Look again before you send.',
-    'refused.transfer_nothing_chosen' => 'At least one file stays chosen. To move nothing, close the window.',
-    'refused.transfer_not_ready' => 'This transfer cannot send files now. Look at your files again.',
-    'refused.transfer_remote_unreachable' => 'The journal could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
-    'refused.transfer_path_unknown' => ':path is not among the files to send. Look again and choose from the list.',
-    'refused.transfer_server_changed' => 'The files on the journal changed since you looked. Look again before you send.',
+    'refused.transfer_files_differ' => ':path did not arrive complete, so nothing changed. Send the files again.',
+    'refused.transfer_history_refused' => 'The Git history holds a private file such as CLAUDE.local.md, so it was not sent. Send the files without the history.',
+    'refused.transfer_list_changed' => 'Your files changed. Check them again before you send.',
+    'refused.transfer_nothing_chosen' => 'Choose at least one file, or close this window.',
+    'refused.transfer_not_ready' => 'The files cannot be sent right now. Check your files again.',
+    'refused.transfer_remote_unreachable' => 'Could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
+    'refused.transfer_path_unknown' => ':path is not in the list. Choose a file from the list.',
+    'refused.transfer_server_changed' => 'The files in the journal changed. Check them again before you send.',
     'refused.folder_changed' => 'This agent\'s folder is missing or has changed, so it cannot start. Reconnect or restore it on the project page.',
     'refused.folder_locked_by' => ':name is working in this folder. Use a separate copy, or wait until it is done.',
     'refused.no_git' => 'This folder is not a Git repository, so it cannot be copied separately. Run git init and make a first commit, or use the project folder.',
@@ -94,7 +94,7 @@ return [
     'refused.folder_connected' => 'This folder is already connected to the project.',
     'refused.folder_linked' => 'This folder is linked on your machine, so agents reach it only through a driver in a terminal there.',
     'refused.access_given' => 'This folder is already shared with the server. Unlink it to remove access.',
-    'refused.not_reconnectable' => 'This folder is fine. Only a missing or changed folder can be reconnected.',
+    'refused.not_reconnectable' => 'This folder is fine and needs no reconnecting.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
 
     // ----------[ Running Storage Work ]----------
@@ -112,29 +112,29 @@ return [
 
     'volume_fault.label.agent_deleted' => 'This agent is deleted. Review its files before deleting.',
     'volume_fault.label.not_current' => 'Contains unsaved work. Review it on the project page before deleting.',
-    'volume_fault.label.left_after_work' => 'Leftover from finished work. Removed automatically after the waiting period.',
+    'volume_fault.label.left_after_work' => 'Left over from finished work. Deleted automatically later.',
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_labels' => 'Does not match its project',
 
     // ----------[ Settings ]----------
 
-    'settings.description.remakeable_volume_days' => 'Copies the journal can make again are removed after this many days. Files with unsaved work are never removed by themselves.',
-    'settings.label.remakeable_volume_days' => 'Keep files that can be made again for',
+    'settings.description.remakeable_volume_days' => 'Copies that can be recreated are deleted after this many days. Files with unsaved work are never deleted automatically.',
+    'settings.label.remakeable_volume_days' => 'Keep copies for',
     'settings.unit.days' => 'days',
 
     // ----------[ Pages ]----------
 
     'pages.add_project.another_label' => 'Add another project',
     'pages.add_project.done_label' => 'Done',
-    'pages.deleted_projects.title' => 'Backups of deleted projects',
+    'pages.deleted_projects.title' => 'Backups',
     'pages.deleted_projects.item' => ':name (project :number)',
     'pages.deleted_projects.backups' => '{0} No backups|{1} 1 backup, :time|[2,*] :count backups, latest :time',
-    'pages.deleted_projects.restore' => 'Restore as a new project',
+    'pages.deleted_projects.restore' => 'Restore',
     'pages.deleted_projects.restore_question' => 'Restore the latest backup as a new project? Connect its folders again afterwards.',
     'pages.deleted_projects.restoring' => 'Restoring backup…',
-    'pages.deleted_projects.empty_notice.title' => 'No backups of deleted projects',
-    'pages.deleted_projects.empty_notice.text' => 'Backups of deleted projects appear here.',
-    'pages.unused_files.leftovers' => 'Still being cleaned up after a delete: :projects.',
+    'pages.deleted_projects.empty_notice.title' => 'No backups',
+    'pages.deleted_projects.empty_notice.text' => 'Backups of deleted projects show here.',
+    'pages.unused_files.leftovers' => 'Still cleaning up: :projects.',
     'pages.unused_files.leftover' => ':name (project :number)',
     'pages.setups.connect.line' => 'Where is your project?',
     'pages.setups.connect.title.connect_a_project' => 'Connect a project',
@@ -179,15 +179,16 @@ return [
     'pages.setups.ready.line' => 'You can add more projects anytime from Projects.',
     'pages.setups.ready.primary.label' => 'Finish setup',
     'pages.setups.ready.title' => 'You\'re ready',
-    'pages.unused_files.title' => 'Unused files',
+    'pages.unused_files.title' => 'Cleanup',
     'pages.unused_files.check' => 'Check now',
-    'pages.unused_files.checking' => 'Checking the storage.',
+    'pages.unused_files.way_line' => 'Look for project files that nothing uses any more.',
+    'pages.unused_files.checking' => 'Checking storage…',
     'pages.unused_files.empty_notice.title' => 'Nothing to review',
-    'pages.unused_files.empty_notice.text' => 'Storage no project uses appears here. Only storage that can be recreated is removed automatically.',
+    'pages.unused_files.empty_notice.text' => 'Files no project uses show here. Only files that can be recreated are deleted automatically.',
 
     // ----------[ Actions ]----------
 
-    'actions.move' => 'Move to server storage',
+    'actions.move' => 'Move to server',
     'actions.moving' => 'Copying files. You can switch to the copy once it is ready.',
     'actions.use_files' => 'Use “:files”',
     'actions.use_files_question' => 'Use these files from now on? Agents will start in them. The current files are kept until you delete them.',
@@ -200,12 +201,13 @@ return [
     'actions.delete_question' => 'Delete this project? Its folder on your machine stays.',
     'actions.deleted' => 'Project deleted.',
     'actions.label' => 'New project',
+    'actions.start_chat' => 'Start chat',
     'actions.link' => 'Link folder',
     'actions.link_submit' => 'Create link',
     'actions.check_files' => 'Check files',
-    'actions.checking_files' => 'Checking the files.',
-    'actions.make_place' => 'Create storage',
-    'actions.making_place' => 'Creating storage…',
+    'actions.checking_files' => 'Checking files…',
+    'actions.make_place' => 'Create folder',
+    'actions.making_place' => 'Creating folder…',
     'actions.confirm_folder' => 'Confirm',
     'actions.cancel_folder' => 'Cancel',
     'actions.folder_confirmed' => 'The folder is linked.',
@@ -220,19 +222,19 @@ return [
     'actions.reconnect_submit' => 'Reconnect',
     'actions.keep_files' => 'Keep files',
     'actions.files_kept' => 'The files stay on your machine.',
-    'actions.folder_connected' => 'The folder is connected. It is checked before agents use it.',
-    'actions.folder_reconnected' => 'The folder is reconnected. It is checked before agents use it.',
+    'actions.folder_connected' => 'Folder connected. It is checked before agents use it.',
+    'actions.folder_reconnected' => 'Folder reconnected. It is checked before agents use it.',
     'actions.unlink' => 'Unlink :folder',
     'actions.unlink_question' => 'Unlink this folder? Your files stay where they are; agents stop using it.',
-    'actions.unlinking' => 'The folder is being unlinked. Your files stay where they are.',
+    'actions.unlinking' => 'Unlinking the folder. Your files stay where they are.',
 
     // ----------[ Storage Delete Dialog ]----------
 
     'storage_delete_dialog.title' => 'Delete this copy?',
-    'storage_delete_dialog.line' => 'Everything listed below will be lost. If anything changes before you confirm, nothing is deleted.',
+    'storage_delete_dialog.line' => 'Everything listed below will be deleted.',
     'storage_delete_dialog.delete' => 'Delete',
-    'storage_delete_dialog.deleting' => 'Deleting once no agent is using it…',
-    'storage_delete_dialog.nothing_lost' => 'Nothing is only in this copy.',
+    'storage_delete_dialog.deleting' => 'Deleting when no agent is using it…',
+    'storage_delete_dialog.nothing_lost' => 'Nothing would be lost.',
     'storage_delete_dialog.files' => 'Files',
     'storage_delete_dialog.staged' => 'Staged files',
     'storage_delete_dialog.changed' => 'Changed files',
@@ -244,12 +246,12 @@ return [
     'storage_delete_dialog.reflog' => 'Unreachable commits (reflog)',
     'storage_delete_dialog.commits' => ':count commit|:count commits',
     'storage_delete_dialog.backup' => 'Backup',
-    'storage_delete_dialog.tested_backup' => 'A tested backup of it exists.',
-    'storage_delete_dialog.no_tested_backup' => 'No tested backup of it exists.',
+    'storage_delete_dialog.tested_backup' => 'Has a tested backup.',
+    'storage_delete_dialog.no_tested_backup' => 'No tested backup.',
 
     // ----------[ Send Files Dialog ]----------
 
-    'send_files_dialog.open' => 'Send my files',
+    'send_files_dialog.open' => 'Send files',
 
     // ----------[ Get Files Dialog ]----------
 
@@ -265,20 +267,20 @@ return [
     'transfer_dialog.command.move' => 'journal tools :direction :id',
     'transfer_dialog.command.preview' => 'journal tools preview :direction',
     'transfer_dialog.leave_out' => 'Leave out',
-    'transfer_dialog.line.completed' => 'Done. Run this in the project folder on your machine to look again.',
-    'transfer_dialog.line.failed' => 'That did not work. Run this in the project folder on your machine to look again.',
-    'transfer_dialog.line.incomplete' => 'These files changed on your machine since you looked, so they were left alone: :paths. Run this in the project folder on your machine to look again.',
+    'transfer_dialog.line.completed' => 'Done. Run this in the project folder on your machine to check again.',
+    'transfer_dialog.line.failed' => 'Something went wrong. Run this in the project folder on your machine to check again.',
+    'transfer_dialog.line.incomplete' => 'These files changed on your machine, so they were skipped: :paths. Run this in the project folder on your machine to check again.',
     'transfer_dialog.line.none' => 'Run this in the project folder on your machine to see what would change.',
     'transfer_dialog.line.previewed' => 'Choose the files, then run this in the project folder on your machine.',
-    'transfer_dialog.line.previewing' => 'The journal is looking at the files.',
-    'transfer_dialog.line.ready' => 'The files are ready. Your machine is getting them.',
-    'transfer_dialog.line.sending' => 'The files are being moved.',
-    'transfer_dialog.title.get' => 'Get the files from the journal',
-    'transfer_dialog.title.send' => 'Send your files to the journal',
+    'transfer_dialog.line.previewing' => 'Checking the files…',
+    'transfer_dialog.line.ready' => 'Downloading the files to your machine…',
+    'transfer_dialog.line.sending' => 'Sending the files…',
+    'transfer_dialog.title.get' => 'Get files',
+    'transfer_dialog.title.send' => 'Send files',
 
     // ----------[ Project Delete Dialog ]----------
 
-    'project_delete_dialog.line' => 'This deletes the project. The agents below stop working in it and everything listed below is lost. Backups are kept. If anything changes before you confirm, nothing is deleted.',
+    'project_delete_dialog.line' => 'The agents below stop working in it, and everything listed below is deleted. Backups are kept.',
     'project_delete_dialog.agents' => 'Agents in this project',
     'project_delete_dialog.no_agent' => 'No agents in this project.',
     'project_delete_dialog.volume' => 'Only in “:files”',
@@ -286,14 +288,14 @@ return [
 
     // ----------[ Storage Status ]----------
 
-    'storage_status.label.deleting' => 'Being deleted',
+    'storage_status.label.deleting' => 'Deleting',
     'storage_status.label.not_checked' => 'Not checked yet',
     'storage_status.label.ready' => 'Ready',
     'storage_status.label.missing' => 'Folder missing',
     'storage_status.label.changed' => 'Different folder',
     'storage_status.label.waiting_for_access' => 'Waiting for server access',
     'storage_status.label.refused' => 'Folder unusable',
-    'storage_status.label.unlinking' => 'Being unlinked',
+    'storage_status.label.unlinking' => 'Unlinking',
     'storage_status.label.waiting_for_files' => 'Waiting for files',
 
     // ----------[ Reader ]----------
@@ -349,7 +351,7 @@ return [
     // ----------[ Project Backup Report ]----------
 
     'project_backup_report.restore_damaged' => 'This backup is damaged and could not be opened. It was kept. Create a new backup.',
-    'project_backup_report.restore_differs' => 'The restored backup does not match at :path. It was kept. Create a new backup.',
+    'project_backup_report.restore_differs' => 'The backup test failed at :path. The backup was kept. Create a new one.',
 
     // ----------[ Back Up Project Storage ]----------
 
@@ -428,7 +430,7 @@ return [
 
     'unknown_volume.agent_label' => 'Files of :name',
     'unknown_volume.label' => ':project: :files',
-    'unknown_volume.line' => ':fault · made on :made_on',
+    'unknown_volume.line' => ':fault · created :made_on',
 
     // ----------[ Access ]----------
 
@@ -441,7 +443,7 @@ return [
     'folder_check.mount' => 'Another disk is mounted inside the folder at :folder. Connect a folder without one.',
     'folder_check.outside_git' => 'The Git data is stored outside this folder, at :folder. The agent can work in a separate copy instead.',
     'folder_check.name_clash' => ':first and :second differ only in letter case, and this disk may treat them as one file.',
-    'folder_check.not_writable' => 'The agent user :user cannot write to :folder. Grant it write access. The journal never changes file ownership.',
+    'folder_check.not_writable' => ':user cannot write to :folder. Give it write access.',
     'folder_check.refused_by_docker' => 'Docker would not share :folder. On a Mac, allow it in Docker Desktop under Settings, Resources, File sharing.',
     'folder_check.missing' => 'The folder is not there.',
     'folder_check.slow' => 'The disk is slow, and the folder is still being checked. Try again.',

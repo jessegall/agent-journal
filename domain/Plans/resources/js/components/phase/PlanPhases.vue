@@ -19,8 +19,8 @@ defineProps<{
 
 <template>
     <ActionForms :forms="phases.forms">
-        <TitledSection :title="phases.title" :level="3" compact data-plan-phases>
-            <div class="@container flex flex-col gap-4">
+        <TitledSection :title="phases.title" :level="3" compact is-inset data-plan-phases>
+            <div class="@container flex flex-col gap-4 px-6">
                 <PhaseProgress :phases="phases.phases" />
                 <template v-for="phase in phases.phases" :key="phase.label">
                     <PhaseBlock :phase="phase" :show-tasks-label="phases.showTasksLabel" />

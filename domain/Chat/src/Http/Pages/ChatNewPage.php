@@ -15,7 +15,9 @@ use App\Http\Screens\Contracts\Screen;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
+use Illuminate\Http\Request;
 use Override;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -39,6 +41,9 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(Request::class)]
+    public Request $request;
 
     /**
      * The page's title, as the shell shows it.
@@ -103,6 +108,20 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
+     * The project the page was opened for, when the viewer may choose it.
+     *
+     * @param  list<CreationOptionData>  $projects
+     * @return Option<string>
+     */
+    private function defaultProjectOf(array $projects): Option
+    {
+        $requestedProject = Option::fromValue($this->request->query('project'))->filter(is_string(...));
+        $choices = array_column($projects, 'value');
+
+        return $requestedProject->filter(static fn (string $id): bool => in_array($id, $choices, true));
+    }
+
+    /**
      * Builds the new chat form.
      */
     private function formOf(): NewChatFormData
@@ -126,6 +145,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->projectLabel(__('chat.pages.new.form_of.project_label'))
             ->noProjectLabel(__('chat.pages.new.form_of.no_project_label'))
             ->projects($projects)
+            ->defaultProject($this->defaultProjectOf($projects))
             ->folderLabel(__('chat.pages.new.form_of.folder_label'))
             ->folderOptions(self::folderOptions())
             ->busyProjects($this->projectChoices->busyFor($this->current->actor()))

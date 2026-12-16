@@ -77,11 +77,14 @@ menu_spinner_file() {
 }
 
 menu_stop_spinner() {
-    local file pid
+    local file pid folder
     file=$(menu_spinner_file)
     [ -f "$file" ] || return 0
-    pid=$(cat "$file")
+    pid=$(sed -n 1p "$file")
+    folder=$(sed -n 2p "$file")
     kill "$pid" 2> /dev/null
+    # A spinner stopped before its own clean-up trap was set leaves its folder to the one that stops it.
+    [ -z "$folder" ] || rm -rf -- "$folder"
     rm -f -- "$file"
 }
 
@@ -96,9 +99,10 @@ spin_chosen() {
     spin=$(mktemp -d "${TMPDIR:-/tmp}/journal-spin.XXXXXXXX") || return 0
     cp "$5/drawn" "$spin/drawn"
     (
+        # The folder and its clean-up are set together, before the spinner can be stopped; a TERM ends the shell
+        # without its exit trap unless it is caught.
         # shellcheck disable=SC2064
         trap "rm -rf -- '$spin'" 0
-        # Stopping the spinner sends TERM, which ends the shell without its exit trap unless it is caught.
         trap 'exit 143' TERM HUP INT
         while :; do
             tick=$((tick + 1))
@@ -106,7 +110,7 @@ spin_chosen() {
             sleep 0.1
         done
     ) > /dev/null 2>&1 &
-    printf '%s\n' "$!" > "$(menu_spinner_file)"
+    printf '%s\n%s\n' "$!" "$spin" > "$(menu_spinner_file)"
 }
 
 # Shows a screen over the whole terminal and prints what was chosen as JSON, its {state.<name>} marks filled from the
@@ -128,7 +132,8 @@ screen_run() (
     trap 'exit 129' HUP
     menu_enter || return 1
     screen_loop "$screen" "$scratch" "$values" || status=$?
-    # Ctrl+C stops the script that showed the screen, after the terminal is given back, as it would without a screen.
+    # Ctrl+C and quit stop the script that showed the screen, after the terminal is given back, as Ctrl+C would without a
+    # screen.
     if [ "$status" -eq 130 ]; then
         menu_restore "$saved_mode" "$scratch"
         trap - 0
@@ -149,6 +154,15 @@ screen_act() {
         [ "$status" -eq 4 ] && [ "$screen" = "$MENU_FIRST" ] && status=3
         [ "$status" -eq 3 ] || return "$status"
     done
+}
+
+# Shows a screen like screen_act for a script that runs alone in its terminal, such as the installer: a quit (Ctrl+D)
+# stops its whole process group, a subshell it asked from included, as Ctrl+C does; any other status is passed on.
+ask_screen() {
+    local status=0
+    screen_act "$@" || status=$?
+    [ "$status" -ne 130 ] || { kill -INT 0; exit 130; }
+    return "$status"
 }
 
 # Does what a screen's answer names, by the type of its action; the values are the screen's state file.
@@ -354,6 +368,10 @@ screen_loop() {
         dirty=yes
         state=$(printf '%s\n' "$state" | jq -c --arg key "$key" -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
         result=$(printf '%s\n' "$state" | jq -c '.result // empty')
+        if [ -n "$result" ] && quits_screen "$result"; then
+            printf '%s\n' "$result"
+            return 130
+        fi
         if [ -n "$result" ] && leaves_screen "$result"; then
             printf '%s\n' "$result"
             return 1
@@ -364,6 +382,11 @@ screen_loop() {
             return 0
         fi
     done
+}
+
+# Whether the screen's answer is to quit, such as Ctrl+D, which stops the script as Ctrl+C does.
+quits_screen() {
+    printf '%s\n' "$1" | jq -e '.action == "leave" and .on_select.type == "quit"' > /dev/null
 }
 
 # Whether the screen's answer is to leave it, as the binding of the key pressed says.

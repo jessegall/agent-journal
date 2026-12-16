@@ -215,10 +215,10 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
 
         $member = $this->firstMembershipsOf($actor)->get();
 
-        $member->moveBetween(
-            $after->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get()),
-            $before->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get()),
-        );
+        $afterMember = $after->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get());
+        $beforeMember = $before->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get());
+
+        $member->moveBetween($afterMember, $beforeMember);
     }
 
     /**

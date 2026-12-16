@@ -30,6 +30,7 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
+use App\Http\Layouts\Exceptions\WayLineMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use App\Http\Layouts\Resolvers\FolderListingResolver;
 use App\Http\Layouts\Resolvers\FolderMatchesResolver;
@@ -301,8 +302,21 @@ abstract class ListPageLayout extends PageObject implements Screen
         $icon = $primary->icon ?? $this->emptyNotice()->icon;
 
         return [
-            WayData::from(['icon' => $icon, 'title' => $primary->label, 'action' => $primary]),
+            WayData::from([
+                'icon' => $icon,
+                'title' => $primary->label,
+                'line' => $this->wayLine(),
+                'action' => $primary,
+            ]),
         ];
+    }
+
+    /**
+     * The line under the title of the card for the page's primary action, on what it does; each page with a primary action writes its own.
+     */
+    protected function wayLine(): string
+    {
+        throw WayLineMissing::of(static::class);
     }
 
     /**

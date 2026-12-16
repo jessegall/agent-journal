@@ -28,6 +28,7 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
         [$local, $code] = $this->waitingProject($actor, '/projects/local');
 
         $this->sendReport($local, $code);
+
         $this->dispatch($this->linkChoice($local->id, ProjectLinkChoice::Confirm));
 
         $source = new StoredProjectChoiceSource();

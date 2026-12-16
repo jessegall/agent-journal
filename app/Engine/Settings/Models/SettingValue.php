@@ -20,7 +20,7 @@ use Override;
  *
  * @property string $id
  * @property string $key
- * @property string|int|bool $value
+ * @property string|int|bool|list<int> $value
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -37,7 +37,7 @@ final class SettingValue extends RootModel
     /**
      * The value is stored as JSON.
      *
-     * @column value string|int|bool
+     * @column value string|int|bool|list<int>
      *
      * @return array<string, string>
      */
@@ -52,6 +52,14 @@ final class SettingValue extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The value as text: a list of numbers joined by commas.
+     */
+    public function text(): string
+    {
+        return is_array($this->value) ? implode(',', $this->value) : (string) $this->value;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -64,8 +72,12 @@ final class SettingValue extends RootModel
 
     /**
      * Refuses a value that is not of the type the setting declares.
+     *
+     * @param  SettingDeclaration  $declaration
+     * @param  string|int|bool|list<int>  $value
+     * @return void
      */
-    private static function assertTypeOf(SettingDeclaration $declaration, string|int|bool $value): void
+    private static function assertTypeOf(SettingDeclaration $declaration, string|int|bool|array $value): void
     {
         if (! $declaration->type->accepts($value)) {
             throw SettingRefused::wrongType($declaration->key, $declaration->type->value);

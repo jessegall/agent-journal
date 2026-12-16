@@ -4,66 +4,209 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Domains\DomainRegistry;
+use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\Models\SettingValue;
+use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
+use App\Engine\Setups\Data\RecordSetupProgressData;
+use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Updates\Enums\VersionStatus;
+use App\Engine\Updates\UpdateFolder;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Engine\Fixtures\TestDomain;
-use Tests\Engine\TestDomainTestCase;
 
 #[PageTest(SettingsPage::class)]
-final class SettingsPageTest extends TestDomainTestCase
+final class SettingsPageTest extends EngineTestCase
 {
-    public function test_the_settings_open_on_the_agents_section_with_only_its_settings(): void
+    private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    private const string NEWEST = '2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+    public function test_the_settings_open_on_the_system_section_with_only_its_settings(): void
     {
         $this->actor();
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
-            ->where('section.key', SettingGroup::Agents->value)
-            ->where('section.title', SettingGroup::Agents->label())
-            ->where('section.line', SettingGroup::Agents->line())
-            ->where('section.settings', self::holdsOnlyAgents(...))
-            ->where('sectionComponent', null)
-            ->where('changedLine', trans_choice('core.pages.settings.changed_line', 0))
+            ->where('section.key', SettingGroup::System->value)
+            ->where('section.title', SettingGroup::System->label())
+            ->where('section.line', SettingGroup::System->line())
+            ->where('section.settings', self::holdsOnlySystem(...))
+            ->where('section.settingsLabel', null)
+            ->where('sectionComponent.path', 'pages/settings/partials/SystemSummary')
+            ->where('changedSettings', null)
             ->where('searchLabel', __('core.pages.settings.search_label'))
-            ->where('noMatchText', __('core.pages.settings.no_match_text'))
-            ->where('emptyText', __('core.pages.settings.empty_text')));
+            ->where('panel.tabs', [])
+            ->missing('searchSections')
+            ->where('emptyText', __('core.pages.settings.empty_text'))
+            ->etc());
     }
 
-    public function test_the_sidebar_groups_the_journal_sections_with_the_setups_and_lists_every_domain_with_the_open_one_marked(): void
+    public function test_the_sidebar_holds_the_system_section_then_every_domain_then_the_diagnostics(): void
     {
         $this->actor();
+
+        $count = count($this->app->make(DomainRegistry::class)->listed());
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('sectionGroups', 3)
             ->where('sectionGroups.0.label', __('core.pages.settings.groups.journal'))
-            ->has('sectionGroups.0.links', 4)
-            ->where('sectionGroups.0.links.0.label', SettingGroup::Agents->label())
+            ->has('sectionGroups.0.links', 1)
+            ->where('sectionGroups.0.links.0.label', SettingGroup::System->label())
             ->where('sectionGroups.0.links.0.href', route('settings'))
             ->where('sectionGroups.0.links.0.isCurrent', true)
-            ->where('sectionGroups.0.links.1.label', SettingGroup::Instructions->label())
-            ->where('sectionGroups.0.links.2.label', SettingGroup::Updates->label())
-            ->where('sectionGroups.0.links.3.label', __('core.pages.settings.setups_label'))
-            ->where('sectionGroups.0.links.3.href', route('settings.setups'))
-            ->where('sectionGroups.0.links.3.isCurrent', false)
             ->where('sectionGroups.1.label', __('core.pages.settings.groups.domains'))
-            ->has('sectionGroups.1.links', 1)
-            ->where('sectionGroups.1.links.0.label', new TestDomain()->label())
-            ->where('sectionGroups.1.links.0.href', route('settings.domains.show', 'test'))
-            ->where('sectionGroups.1.links.0.isCurrent', false)
+            ->has('sectionGroups.1.links', $count)
+            ->where('sectionGroups.2.label', __('core.pages.settings.groups.diagnostics'))
             ->etc());
     }
 
+    public function test_the_system_section_shows_the_installed_and_the_newest_version_and_offers_update_now(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nnewest=".self::NEWEST."\nrunning=no\nresult=updated\n");
+
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.fields.0.value', VersionStatus::NewerReady->label())
+            ->where('version.fields.1.value', '1111111')
+            ->where('version.fields.2.value', '2222222')
+            ->where('version.updateAction.href', route('settings.updates.request'))
+            ->etc());
+    }
+
+    public function test_the_system_section_shows_what_the_last_update_printed_and_a_failed_update_as_failed(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nnewest=\nrunning=no\nresult=failed\n");
+
+        $folder = (string) config('journal.updates.folder');
+        $printed = 'Building the new images';
+
+        file_put_contents("{$folder}/last.log", "{$printed}\n");
+
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.lastLog', $printed)
+            ->where('version.fields.0.value', VersionStatus::Failed->label())
+            ->where('version.fields.2.value', __('core.pages.settings.version.unknown_commit'))
+            ->etc());
+    }
+
+    public function test_the_system_section_lists_the_setups_with_start_and_after_a_skip_restart(): void
+    {
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('setups.title', __('core.pages.settings.setups_index.title'))
+            ->where('setups.items.0.key', 'welcome')
+            ->where('setups.items.0.mark', null)
+            ->where('setups.items.0.contextMenu', 'setup/welcome')
+            ->where('setups.items.0.actions.0.href', route('setup.connect'))
+            ->has('setups.items.0.actions', 1)
+            ->etc());
+
+        $this->dispatch(new RecordSetupProgressCommand('welcome', new RecordSetupProgressData(SetupRunChange::Skip, 1)));
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('setups.items.0.mark', 'ended')
+            ->where('setups.items.0.actions.1.method', 'post')
+            ->has('setups.items.0.actions', 2)
+            ->etc());
+    }
+
+    public function test_a_changed_setting_is_counted_and_reset_all_confirms_first_and_resets_it(): void
+    {
+        config(['journal.updates.folder' => sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4))]);
+
+        $this->actor();
+
+        $this->dispatch(new UpdateSettingCommand(UpdateFolder::AUTOMATIC, true));
+
+        $notice = trans_choice('core.pages.settings.reset_all.notice', 1, ['count' => 1]);
+
+        $values = [
+            'keys' => [
+                UpdateFolder::AUTOMATIC,
+            ],
+            'notice' => $notice,
+        ];
+
+        $href = ReaderActionAddress::withoutRecord(ResetSettingsCommand::class, $values);
+        $off = __('core.engine.settings.declaration.off');
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('section.settings.0.isChanged', true)
+            ->where('section.settings.0.resetLabel', __('core.engine.settings.data.reset_label', ['default' => $off]))
+            ->where('changedSettings.text', trans_choice('core.pages.settings.changed_count', 1, ['count' => 1]))
+            ->where('changedSettings.resetAll.href', $href)
+            ->where('changedSettings.resetAll.method', 'post')
+            ->where('changedSettings.resetAll.confirm', trans_choice('core.pages.settings.reset_all.confirm', 1, ['count' => 1]))
+            ->etc());
+
+        $this->post($href)->assertRedirect();
+
+        $this->assertFalse(SettingValue::query()->withKey(UpdateFolder::AUTOMATIC)->exists());
+    }
+
+    public function test_the_search_reads_every_section_with_its_settings_and_each_domain_with_its_switch(): void
+    {
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('searchSections')
+            ->reloadOnly('searchSections', fn (AssertableInertia $reload) => $reload
+                ->where('searchSections.0.title', SettingGroup::System->label())
+                ->where('searchSections.0.groupLabel', __('core.pages.settings.search.journal_label'))
+                ->where('searchSections.0.href', route('settings'))
+                ->where('searchSections.0.domainSwitch', null)
+                ->where('searchSections.0.settings.0.key', UpdateFolder::AUTOMATIC)
+                ->where('searchSections', self::holdsAgentsSection(...))));
+    }
+
     /**
-     * Whether the section holds settings, every one of them an agents setting.
+     * Writes the status file the host updater writes, in a folder of the test's own.
+     */
+    private function writeStatus(string $status): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+
+        mkdir($folder);
+
+        file_put_contents("{$folder}/status", $status);
+    }
+
+    /**
+     * Whether the section holds settings, every one of them a system setting.
      *
      * @param  Collection<int, array<string, mixed>>  $settings
      * @return bool
      */
-    private static function holdsOnlyAgents(Collection $settings): bool
+    private static function holdsOnlySystem(Collection $settings): bool
     {
-        return $settings->pluck('group')->unique()->values()->all() === [SettingGroup::Agents->value];
+        return $settings->pluck('group')->unique()->values()->all() === [SettingGroup::System->value];
+    }
+
+    /**
+     * Whether the sections hold the Agents domain with its switch and its settings.
+     *
+     * @param  Collection<int, array<string, mixed>>  $sections
+     * @return bool
+     */
+    private static function holdsAgentsSection(Collection $sections): bool
+    {
+        $title = __('agents.domain.label');
+        $section = $sections->firstWhere('title', $title);
+        $isDomain = $section['groupLabel'] === __('core.pages.settings.search.domain_label');
+
+        return $isDomain && $section['domainSwitch']['label'] === $title && $section['settings'] !== [];
     }
 }

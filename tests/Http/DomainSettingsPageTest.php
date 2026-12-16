@@ -36,7 +36,9 @@ final class DomainSettingsPageTest extends EngineTestCase
             ->where('section.title', __('memory.domain.label'))
             ->where('section.line', __('core.pages.settings.domain.line'))
             ->where('section.settings', self::holdsMemorySettings(...))
+            ->where('section.settingsLabel', __('core.pages.settings.domain.settings_label'))
             ->where('sectionComponent.path', 'pages/settings/partials/DomainSwitch')
+            ->where('domainSwitch.label', __('memory.domain.label'))
             ->where('domainSwitch.isCore', false)
             ->where('domainSwitch.isOn', true)
             ->where('domainSwitch.line', trans_choice('core.pages.settings.domain_switch.off_line', 0, ['names' => '']))
@@ -63,11 +65,7 @@ final class DomainSettingsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $names = implode(', ', [
-            __('autofill.domain.label'),
-            __('chat.domain.label'),
-            __('profiles.domain.label'),
-        ]);
+        $names = implode(', ', [__('autofill.domain.label'), __('chat.domain.label'), __('profiles.domain.label')]);
 
         $line = trans_choice('core.pages.settings.domain_switch.off_line', 3, ['names' => $names]);
         $title = __('core.pages.settings.domain_switch.confirm_title', ['label' => __('notifications.domain.label')]);
@@ -87,6 +85,7 @@ final class DomainSettingsPageTest extends EngineTestCase
             ->where('section.title', __('agents.domain.label'))
             ->where('section.line', __('core.pages.settings.domain.core_line'))
             ->where('domainSwitch.isCore', true)
+            ->where('domainSwitch.alwaysOnLabel', __('core.pages.settings.domain_switch.always_on_label'))
             ->where('domainSwitch.line', __('core.pages.settings.domain_switch.always_on'))
             ->etc());
     }

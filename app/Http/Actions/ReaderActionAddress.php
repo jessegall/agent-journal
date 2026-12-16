@@ -31,7 +31,7 @@ final readonly class ReaderActionAddress
      * The address that runs a command on no record, such as writing a comment.
      *
      * @param  class-string<Command>  $command
-     * @param  array<string, string|int|BackedEnum>  $values
+     * @param  array<string, string|int|BackedEnum|list<string>>  $values
      * @return string
      */
     public static function withoutRecord(string $command, array $values = []): string

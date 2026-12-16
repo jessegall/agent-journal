@@ -17,6 +17,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\QuestionActionsData;
@@ -51,8 +52,10 @@ use PhpOption\Option;
  * @property QuestionStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $inbox_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -89,6 +92,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         return [
             'status' => QuestionStatus::class,
             'answer' => OptionCast::class,
+            'inbox_id' => OptionCast::class,
         ];
     }
 
@@ -104,6 +108,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $question->fillFromData($data);
 
         $question->actor_id = $actor->getKey();
+        $question->inbox_id = $origin->runSubject->flatMap(InboxSubject::inboxIdOf(...));
         $question->number = NumberAllocator::of(self::class)->next();
 
         $question->save();
@@ -261,6 +266,18 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     protected function open(Builder $query): void
     {
         $query->where('status', QuestionStatus::Open);
+    }
+
+    /**
+     * Keeps the questions asked in the chat of the inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function inInbox(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
     }
 
     /**

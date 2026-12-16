@@ -9,6 +9,7 @@ use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
+use Domain\Terminals\Http\Controllers\ShowClientCommitController;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
 use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
 use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
@@ -60,6 +61,10 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
             'cache.headers:no_store',
         ])
         ->name('terminals.menus.chats');
+
+    Route::get('/terminal/client', ShowClientCommitController::class)
+        ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', 'cache.headers:no_store'])
+        ->name('terminals.client');
 
     Route::get('/terminal/menus/v1/connection', ShowConnectionMenuController::class)
         ->middleware(StartMenuTab::MIDDLEWARE)

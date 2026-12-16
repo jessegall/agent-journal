@@ -79,4 +79,10 @@ abstract class MemoryPageLayout extends ListPageLayout
     {
         return route('memories.index');
     }
+
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('memory.landing.way_line');
+    }
 }

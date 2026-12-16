@@ -66,8 +66,8 @@ return [
     'form.start_fields.label.name' => 'Name',
     'form.start_fields.placeholder.how_an_agent' => 'Describe how agents with this profile work',
     'form.start_fields.placeholder.reviewer' => 'Reviewer',
-    'form.switches.label' => 'Instructions to leave out',
-    'form.switches.placeholder' => 'None left out',
+    'form.switches.label' => 'Excluded instructions',
+    'form.switches.placeholder' => 'None',
 
     // ----------[ From Profile ]----------
 
@@ -127,7 +127,7 @@ return [
 
     // ----------[ Preview ]----------
 
-    'preview.template' => 'No agent uses this profile yet. Lines about the agent, its project and what it may use are left out.',
+    'preview.template' => 'No agent uses this profile yet, so details about the agent and its project are left out.',
 
     // ----------[ Reader Effort ]----------
 
@@ -160,7 +160,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.added_to_hidden' => 'There is no such profile. Choose one from the list.',
-    'refused.agent_of_hidden' => 'This agent works for a part of the journal and keeps its profile.',
+    'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.hidden' => 'There is no such profile.',
 
     // ----------[ Resource ]----------
@@ -181,4 +181,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Profiles',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Choose what an agent may use and do.',
 ];

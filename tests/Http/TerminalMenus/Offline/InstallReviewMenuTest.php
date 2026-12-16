@@ -26,8 +26,20 @@ final class InstallReviewMenuTest extends EngineTestCase
         $list = $this->app->make(InstallReviewMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [['keep', new GoBack()->selection()], ['delete', new GoOn()->selection()]],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            [
+                [
+                    'keep',
+                    new GoBack()->selection(),
+                ],
+                [
+                    'delete',
+                    new GoOn()->selection(),
+                ],
+            ],
+            array_map(static fn ($item): array => [
+                $item->key,
+                $item->onSelect,
+            ], $list->items),
         );
     }
 
@@ -36,7 +48,10 @@ final class InstallReviewMenuTest extends EngineTestCase
         $keys = $this->app->make(InstallReviewMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new Choose()->selection(), new GoBack()->selection()],
+            [
+                new Choose()->selection(),
+                new GoBack()->selection(),
+            ],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

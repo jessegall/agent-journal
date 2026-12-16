@@ -16,8 +16,8 @@ const INDENTS = ["pl-0", "pl-3", "pl-6", "pl-9"];
 </script>
 
 <template>
-    <TitledSection :title="outline.title" :level="3" compact data-text-outline>
-        <ol class="flex flex-col gap-1 text-body">
+    <TitledSection :title="outline.title" :level="3" compact is-inset data-text-outline>
+        <ol class="flex flex-col gap-1 px-6 text-body">
             <template v-for="entry in outline.entries" :key="entry.anchor">
                 <li :class="INDENTS[Math.min(entry.level, INDENTS.length) - 1]">
                     <a class="text-text-2 hover:text-text hover:underline" :href="`#${entry.anchor}`">

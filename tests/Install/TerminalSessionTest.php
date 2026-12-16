@@ -37,6 +37,6 @@ final class TerminalSessionTest extends TestCase
         $session->close();
 
         $this->assertContains($title, array_map(trim(...), $lines), implode("\n", $lines));
-        $this->assertSame(1, $exitCode);
+        $this->assertSame(130, $exitCode);
     }
 }

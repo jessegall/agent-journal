@@ -7,8 +7,8 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
+use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\DockItemVersionData;
@@ -86,7 +86,7 @@ final class CreateDockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new CloseDockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
         $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::from(['record' => $item->record])));
 
         $shown = $this->storedDockItem($item->id);

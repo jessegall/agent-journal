@@ -56,6 +56,13 @@ final class MenuResponseData extends JournalData
         array $values,
         array $bindings,
     ): self {
-        return new self($key, $title, $sections, $refreshAddress, $values, $bindings);
+        return new self(
+            $key,
+            $title,
+            $sections,
+            $refreshAddress,
+            $values,
+            $bindings,
+        );
     }
 }

@@ -27,8 +27,6 @@ use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
-use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
-use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
@@ -37,11 +35,13 @@ use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\RefuseChatMark\RefuseChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
-use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
+use Domain\Chat\Commands\UndockItem\UndockItemCommand;
+use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\CommandCard;
+use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Http\Menus\DockMenuExtension;
@@ -71,10 +71,10 @@ use Domain\Chat\Listeners\MarkRefusedTool;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
-use Domain\Chat\Mcp\Tools\CloseDockItemTool;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
+use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\Scripting\ChatScriptPage;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -119,27 +119,26 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
     {
         return [
             CreateChatCommand::class,
-            StartSubjectChatCommand::class,
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
             UpdateChatMarkCommand::class,
             RefuseChatMarkCommand::class,
             CreateDockItemCommand::class,
             UpdateDockItemCommand::class,
-            CloseDockItemCommand::class,
+            UndockItemCommand::class,
             ShowRecordCommand::class,
             DockRecordCommand::class,
-            CloseDockItemsCommand::class,
+            UndockItemsCommand::class,
             CreateMarkReplyCommand::class,
         ];
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateDockItemTool::class,
-            CloseDockItemTool::class,
+            UndockItemTool::class,
             CreateChatMarkTool::class,
             DeleteChatMarkTool::class,
         ];
@@ -266,6 +265,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
     public function menuExtensions(): array
     {
         return [
+            AgentChatMenuExtension::class,
             DockMenuExtension::class,
         ];
     }

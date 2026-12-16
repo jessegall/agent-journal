@@ -41,7 +41,10 @@ final class CommentsReaderExtensionTest extends EngineTestCase
         $this->actor();
 
         foreach (range(1, self::SHOWN + 3) as $unused) {
-            $this->domain(CommentsApi::class)->create(CreateCommentData::from(['text' => 'Noted.', 'record' => self::RECORD]));
+            $this->domain(CommentsApi::class)->create(CreateCommentData::from([
+                'text' => 'Noted.',
+                'record' => self::RECORD,
+            ]));
         }
 
         $reader = $this->app->make(CommentsReaderExtension::class)

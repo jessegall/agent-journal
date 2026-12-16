@@ -19,6 +19,7 @@ use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -51,9 +52,10 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.title', 'Ada')
             ->where('reader.icon', 'agents')
             ->where('reader.body', __('agents.reader.body', ['name' => 'Ada']))
-            ->where('reader.menu.groups.0.items.0.label', AgentFormFactory::RENAME)
-            ->where('reader.menu.groups.3.items.0.label', 'Delete')
-            ->whereNot('reader.menu.groups.3.items.0.action.page.confirm', null));
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === AgentFormFactory::RENAME)
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'))
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null));
     }
 
     public function test_the_files_an_agent_keeps_are_listed_before_they_are_deleted(): void

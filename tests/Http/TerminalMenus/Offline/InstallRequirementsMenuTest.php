@@ -27,7 +27,14 @@ final class InstallRequirementsMenuTest extends EngineTestCase
         $this->assertFalse($report->isChoosable);
 
         $this->assertSame(
-            ['docker', 'docker_running', 'version', 'address', 'space', 'earlier'],
+            [
+                'docker',
+                'docker_running',
+                'version',
+                'address',
+                'space',
+                'earlier',
+            ],
             array_map(static fn ($item): string => $item->key, $report->items),
         );
     }
@@ -37,7 +44,10 @@ final class InstallRequirementsMenuTest extends EngineTestCase
         $keys = $this->app->make(InstallRequirementsMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [new GoOn()->selection(), new Quit()->selection()],
+            [
+                new GoOn()->selection(),
+                new Quit()->selection(),
+            ],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

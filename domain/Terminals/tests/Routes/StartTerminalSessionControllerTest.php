@@ -52,7 +52,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
             'wakeWay' => WakeWay::Queue->value,
         ]);
 
-        $this->assertSame(['Grace', TerminalDriver::class, Model::Luna], [$agent->name, $agent->driver, $agent->model]);
+        $this->assertSame([TerminalDriver::class, Model::Luna], [$agent->driver, $agent->model]);
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)->assertOk();
         $this->assertDatabaseHas('terminal_chats', ['start_code' => 'a1b2c3', 'agent_actor_id' => $run->actor_id]);

@@ -60,7 +60,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('frame.empty.title', __('projects.empty_notice.title'))
             ->where('landing.ways', fn (Collection $ways): bool => $ways->contains('action.href', route('projects.add.folder')))
             ->where('landing.sections', [])
-            ->where('frame.actions.secondary.0.href', route('projects.unused-files')));
+            ->where('frame.actions.menu.actions.0.href', route('projects.unused-files')));
     }
 
     public function test_an_item_offers_its_project_s_actions_only_on_its_menu_s_reload(): void
@@ -75,7 +75,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
                 ->where('menuReply.opening', 'first')
                 ->where('menuReply.status', 'ready')
-                ->where('menuReply.menu.forms.0.dialog', 'projects.connect')
+                ->where('menuReply.menu.forms', fn (Collection $forms): bool => ! $forms->contains('dialog', 'projects.connect'))
                 ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
                 ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete' && $groups->last()['items'][0]['dangerous'])));
     }

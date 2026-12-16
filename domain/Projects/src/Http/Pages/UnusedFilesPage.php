@@ -146,4 +146,13 @@ final class UnusedFilesPage extends ListPageLayout
     {
         return route('projects.unused-files');
     }
+
+    /**
+     * What the card for the check action says it does.
+     */
+    #[Override]
+    protected function wayLine(): string
+    {
+        return __('projects.pages.unused_files.way_line');
+    }
 }

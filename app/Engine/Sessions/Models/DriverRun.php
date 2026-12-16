@@ -129,7 +129,7 @@ final class DriverRun extends RootModel
 
         $run->save();
 
-        $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type));
+        $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type, $run->working_folder));
 
         return $run;
     }

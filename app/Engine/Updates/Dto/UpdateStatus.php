@@ -85,7 +85,16 @@ final class UpdateStatus extends JournalDto
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
         $target = self::commitAt($values, 'target');
 
-        return new self($installed, $newest, $running->isDefined(), $result, $step, $started, $finished, $target);
+        return new self(
+            $installed,
+            $newest,
+            $running->isDefined(),
+            $result,
+            $step,
+            $started,
+            $finished,
+            $target,
+        );
     }
 
     /**
@@ -96,7 +105,16 @@ final class UpdateStatus extends JournalDto
      */
     public static function ofInstalled(Option $installed): self
     {
-        return new self($installed->filter(self::isKnownCommit(...)), None::create(), false, None::create(), None::create(), None::create(), None::create(), None::create());
+        return new self(
+            $installed->filter(self::isKnownCommit(...)),
+            None::create(),
+            false,
+            None::create(),
+            None::create(),
+            None::create(),
+            None::create(),
+            None::create(),
+        );
     }
 
     /**

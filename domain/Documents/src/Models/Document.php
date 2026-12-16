@@ -14,6 +14,8 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\DockTarget;
+use App\Http\Pages\Contracts\LeadingCommentTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Documents\Data\CreateDocumentData;
@@ -65,7 +67,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('documents')]
-final class Document extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+final class Document extends RootModel implements ActionableRecord, DockTarget, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
 {
     use DocumentRelationApi;
     use MatchesNumber;
@@ -217,7 +219,12 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
      */
     public function newestRevisions(): HasMany
     {
-        return $this->revisions()->newestNumberFirst()->select(['id', 'document_id', 'number', 'created_at'])->limit(self::HISTORY_LINE_MAXIMUM);
+        return $this->revisions()->newestNumberFirst()->select([
+            'id',
+            'document_id',
+            'number',
+            'created_at',
+        ])->limit(self::HISTORY_LINE_MAXIMUM);
     }
 
     /**

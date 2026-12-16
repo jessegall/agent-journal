@@ -97,6 +97,21 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.projects', fn (Collection $projects): bool => $projects->pluck('value')->contains($free->id)));
     }
 
+    public function test_a_page_opened_for_a_project_starts_in_it(): void
+    {
+        $this->actor();
+
+        Bus::fake();
+
+        $project = $this->readyProject();
+
+        $this->get("/chats/new?project={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.defaultProject', $project->id));
+
+        $this->get('/chats/new?project=missing')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.defaultProject', null));
+    }
+
     public function test_without_projects_the_form_offers_no_project(): void
     {
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [ProjectsDomain::class]))]);
@@ -139,6 +154,7 @@ final class ChatNewPageTest extends EngineTestCase
         [$project, $code] = $this->waitingProject($actor);
 
         $this->sendReport($project, $code);
+
         $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page

@@ -28,10 +28,19 @@ final class InstallWhereMenuTest extends EngineTestCase
 
         $this->assertSame(
             [
-                ['machine', new SetValue('place', 'machine')->selection()],
-                ['server', new SetValue('place', 'server')->selection()],
+                [
+                    'machine',
+                    new SetValue('place', 'machine')->selection(),
+                ],
+                [
+                    'server',
+                    new SetValue('place', 'server')->selection(),
+                ],
             ],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            array_map(static fn ($item): array => [
+                $item->key,
+                $item->onSelect,
+            ], $list->items),
         );
     }
 
@@ -40,7 +49,11 @@ final class InstallWhereMenuTest extends EngineTestCase
         $keys = $this->app->make(InstallWhereMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [new Move()->selection(), new Choose()->selection(), new GoBack()->selection()],
+            [
+                new Move()->selection(),
+                new Choose()->selection(),
+                new GoBack()->selection(),
+            ],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

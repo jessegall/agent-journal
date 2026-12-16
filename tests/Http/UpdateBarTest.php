@@ -27,7 +27,7 @@ final class UpdateBarTest extends EngineTestCase
 
         $this->actor();
 
-        $this->get(route('settings.updates'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('updateBar.state', UpdateBarStatus::Working->value)
             ->where('updateBar.headline', __('core.pages.settings.update_bar.headline.working', ['commit' => '2222222']))
             ->where('updateBar.detail', __('core.pages.settings.update_bar.detail.install'))
@@ -46,7 +46,7 @@ final class UpdateBarTest extends EngineTestCase
 
         $this->actor();
 
-        $this->get(route('settings.updates'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('updateBar.headline', __('core.pages.settings.update_bar.headline.restarting'))
             ->where('updateBar.stepNumber', 3)
             ->etc());
@@ -60,7 +60,7 @@ final class UpdateBarTest extends EngineTestCase
 
         $this->actor();
 
-        $this->get(route('settings.updates'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('updateBar.state', UpdateBarStatus::Done->value)
             ->where('updateBar.headline', __('core.pages.settings.update_bar.headline.done', ['commit' => '2222222']))
             ->where('updateBar.detail', null)
@@ -77,11 +77,14 @@ final class UpdateBarTest extends EngineTestCase
 
         $this->actor();
 
-        $this->get(route('settings.updates'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('updateBar.state', UpdateBarStatus::Failed->value)
-            ->where('updateBar.headline', __('core.pages.settings.update_bar.headline.failed', ['commit' => '2222222', 'step' => 'building']))
+            ->where('updateBar.headline', __('core.pages.settings.update_bar.headline.failed', [
+                'commit' => '2222222',
+                'step' => 'building',
+            ]))
             ->where('updateBar.detail', __('core.pages.settings.update_bar.detail.failed', ['commit' => '1111111']))
-            ->where('updateBar.logHref', route('settings.updates'))
+            ->where('updateBar.logHref', route('settings'))
             ->etc());
     }
 
@@ -93,13 +96,13 @@ final class UpdateBarTest extends EngineTestCase
 
         $this->writeStatus($old);
 
-        $this->get(route('settings.updates'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('updateBar', null)
             ->etc());
 
         $this->writeStatus($this->statusLines('no', 'updated', ''));
 
-        $this->get(route('settings.updates'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('updateBar', null)
             ->etc());
     }

@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Layouts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
@@ -72,6 +73,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
 
     #[Hidden, FromContainer(DriverRegistry::class)]
     public DriverRegistry $drivers;
+
+    #[Hidden, FromContainer(PresenceReader::class)]
+    public PresenceReader $presence;
 
     #[Hidden, FromContainer(DriverRunStore::class)]
     public DriverRunStore $runs;
@@ -189,8 +193,11 @@ abstract class ChatPageLayout extends PageObject implements Screen
             $agent = self::agentOf($memberIdsByInbox[$inbox->id] ?? [], $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
+            $isOnline = $agent->filter(fn (Agent $chatAgent): bool => $this->presence->isOnline($chatAgent->actor_id))->isDefined();
+            $isLocal = $agent->filter(static fn (Agent $chatAgent): bool => $chatAgent->isLocal())->isDefined();
+            $isOpen = $inbox->id === $openInboxId;
 
-            $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking);
+            $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking, $isOnline, $isLocal, $isOpen);
         }
 
         return $tabs;

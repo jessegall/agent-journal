@@ -46,6 +46,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
@@ -63,6 +64,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
+ * @property-read Account $account
  * @property-read AgentPublication|null $publication
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -88,11 +90,6 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
-
-    /**
-     * The start of the name an agent gets when none is given, before its number.
-     */
-    private const string DEFAULT_NAME_PREFIX = 'Agent ';
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -134,7 +131,9 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
         $agent->number = NumberAllocator::of(self::class)->next();
 
         if (! $agent->hasAttribute('name')) {
-            $agent->name = self::DEFAULT_NAME_PREFIX.$agent->number;
+            $nameKey = $account->isLocal() ? 'agents.model.agent.default_local_name' : 'agents.model.agent.default_name';
+
+            $agent->name = __($nameKey, ['number' => $agent->number]);
         }
 
         $agent->save();
@@ -213,6 +212,14 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
         return $this->provider()->key() === $account->provider->key();
     }
 
+    /**
+     * Whether the agent works on a local account, the login on its owner's own machine.
+     */
+    public function isLocal(): bool
+    {
+        return $this->account->isLocal();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -284,6 +291,16 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     public function publication(): HasOne
     {
         return $this->hasOne(AgentPublication::class, 'actor_id', 'actor_id');
+    }
+
+    /**
+     * The account the agent runs on.
+     *
+     * @return BelongsTo<Account, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class);
     }
 
     // ----------[ Asserts ]----------

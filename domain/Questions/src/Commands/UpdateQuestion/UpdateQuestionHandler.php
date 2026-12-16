@@ -7,7 +7,7 @@ namespace Domain\Questions\Commands\UpdateQuestion;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Questions\Data\UpdateQuestionData;
-use Domain\Questions\Jobs\CloseQuestionDock;
+use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Models\Question;
 use Generator;
 
@@ -22,7 +22,7 @@ final readonly class UpdateQuestionHandler extends CommandHandler
         $question->updateWith($data);
 
         if ($question->status->isEnded()) {
-            yield new CloseQuestionDock($question->id);
+            yield new UndockQuestion($question->id);
         }
 
         return $question;

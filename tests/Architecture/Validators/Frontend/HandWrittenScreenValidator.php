@@ -70,12 +70,20 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
         $path = substr($file->path, strlen(base_path()) + 1);
 
         if (str_ends_with($path, '.json')) {
-            return self::isScreen($file->code) ? [['screens' => [$path], 'written' => []]] : [];
+            return self::isScreen($file->code) ? [[
+                'screens' => [
+                    $path,
+                ],
+                'written' => [],
+            ]] : [];
         }
 
         $written = array_map(self::pathOf(...), NodeIndex::find($file->statements, self::isPregenerated(...)));
 
-        return $written === [] ? [] : [['screens' => [], 'written' => array_values(array_filter($written))]];
+        return $written === [] ? [] : [[
+            'screens' => [],
+            'written' => array_values(array_filter($written)),
+        ]];
     }
 
     /**
@@ -92,8 +100,14 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
 
         foreach ($facts as $found) {
             foreach ($found as $fact) {
-                $screens = [...$screens, ...$fact['screens']];
-                $written = [...$written, ...$fact['written']];
+                $screens = [
+                    ...$screens,
+                    ...$fact['screens'],
+                ];
+                $written = [
+                    ...$written,
+                    ...$fact['written'],
+                ];
             }
         }
 

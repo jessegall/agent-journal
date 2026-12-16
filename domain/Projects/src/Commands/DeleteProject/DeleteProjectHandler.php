@@ -8,8 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Projects\Data\DeleteProjectData;
-use Domain\Projects\Jobs\CloseProjectDock;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
+use Domain\Projects\Jobs\UndockProject;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Support\StorageContentsReader;
@@ -27,7 +27,7 @@ final readonly class DeleteProjectHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  Project  $project
      * @param  DeleteProjectData  $data
-     * @return Generator<int, RemoveProjectLeftover|CloseProjectDock, mixed, ProjectLeftover>
+     * @return Generator<int, RemoveProjectLeftover|UndockProject, mixed, ProjectLeftover>
      */
     public function handle(
         DeleteProjectCommand $command,
@@ -41,7 +41,7 @@ final readonly class DeleteProjectHandler extends CommandHandler
         $project->deleteAgreed($contents, $data);
 
         yield new RemoveProjectLeftover($deleted->id);
-        yield new CloseProjectDock($command->projectId);
+        yield new UndockProject($command->projectId);
 
         return $deleted;
     }

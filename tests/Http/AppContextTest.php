@@ -30,4 +30,18 @@ final class AppContextTest extends TestDomainTestCase
             ->has('shell.signOut')
             ->has('navigation.items'));
     }
+
+    public function test_a_page_below_an_item_keeps_that_item_current(): void
+    {
+        $user = new User();
+
+        $user->name = 'Ada';
+        $user->email = 'ada@example.com';
+        $user->password = 'secret-words';
+
+        $user->save();
+
+        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('navigation.current.0', 'settings'));
+    }
 }

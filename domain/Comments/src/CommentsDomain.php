@@ -7,9 +7,7 @@ namespace Domain\Comments;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -60,7 +58,7 @@ final readonly class CommentsDomain implements Domain, MenuExtensionProvider, Re
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateCommentTool::class,
@@ -125,7 +123,7 @@ final readonly class CommentsDomain implements Domain, MenuExtensionProvider, Re
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('comments.index', __('comments.navigation.label'), Icon::Reply));
+        return Navigation::none();
     }
 
     #[Override]

@@ -10,6 +10,8 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\HiddenProfileData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use PhpOption\Option;
 
 /**
@@ -25,6 +27,8 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
+     * @param  Option<HiddenProfileData>  $hiddenProfile  the hidden profile the agent works by, made or refreshed first; none for a chat without one
+     * @param  Option<CreateMessageData>  $message  the first message written in the chat; none for a chat that starts empty
      */
     public function __construct(
         #[Target(Account::class)]
@@ -33,5 +37,7 @@ final readonly class CreateChatCommand extends ChatCommand
         public Option $projectId,
         public Option $profileId,
         public Option $subject,
+        public Option $hiddenProfile,
+        public Option $message,
     ) {}
 }

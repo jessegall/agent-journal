@@ -40,6 +40,7 @@ const form = {
     projectLabel: "Project",
     noProjectLabel: "No project",
     projects: [],
+    defaultProject: null,
     agentLabel: "Agent",
     accounts: [{ id: "a1", label: "Work", models: ["opus", "sonnet"], efforts: ["high", "low"] }],
     modelLabel: "Model",
@@ -76,6 +77,12 @@ it("starts on the model and effort of the profile chosen from the start", async 
     await page({ defaultProfile: "p2" }).get("form").trigger("submit");
 
     expect(posts[0]).toMatchObject({ profile: "p2", model: "sonnet", effort: "low" });
+});
+
+it("starts in the project the page was opened for", async () => {
+    await page({ defaultProject: "p9" }).get("form").trigger("submit");
+
+    expect(posts[0]).toMatchObject({ project: "p9" });
 });
 
 it("sends the chosen profile with the model and effort it names", async () => {

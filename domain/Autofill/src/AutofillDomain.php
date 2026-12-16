@@ -60,7 +60,7 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             UpdateDraftTool::class,

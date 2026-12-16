@@ -32,7 +32,9 @@ final class InstructionShowPageTest extends EngineTestCase
             ->where('reader.subtitle', __('instructions.state.enabled'))
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf(self::BODY))
             ->where('reader.menu.forms.0.fields.1.type', 'markdown')
-            ->where('reader.menu.groups.1.items.0.label', __('instructions.actions.disable')));
+            ->where('reader.menu.groups.0.items.0.label', __('instructions.actions.disable'))
+            ->where('reader.menu.groups.0.items.1.label', __('instructions.actions.edit'))
+            ->where('reader.menu.groups.1.items.0.label', __('instructions.actions.download')));
     }
 
     public function test_the_edit_form_gives_the_piece_the_text_it_sends(): void

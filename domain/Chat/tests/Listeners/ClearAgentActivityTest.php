@@ -33,8 +33,18 @@ final class ClearAgentActivityTest extends EngineTestCase
         $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
         $feed = $this->app->make(AgentActivityFeed::class);
 
-        $feed->add(ChatAgentActivityData::fromStored(['key' => 'call-1', 'actorId' => $agent->getKey(), 'program' => 'make', 'arguments' => 'test']));
-        $feed->add(ChatAgentActivityData::fromStored(['key' => 'call-2', 'actorId' => $other->getKey(), 'program' => 'make', 'arguments' => 'build']));
+        $feed->add(ChatAgentActivityData::fromStored([
+            'key' => 'call-1',
+            'actorId' => $agent->getKey(),
+            'program' => 'make',
+            'arguments' => 'test',
+        ]));
+        $feed->add(ChatAgentActivityData::fromStored([
+            'key' => 'call-2',
+            'actorId' => $other->getKey(),
+            'program' => 'make',
+            'arguments' => 'build',
+        ]));
 
         $this->assertCount(1, $feed->recentOf($agent->getKey()));
 

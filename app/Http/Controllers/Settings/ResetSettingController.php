@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * The Reset to default of one setting on the settings page.
+ * The reset of one setting on the settings page, which its row shows as saved.
  */
 final readonly class ResetSettingController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private PageActionResponder $responder,
     ) {}
 
@@ -26,10 +24,8 @@ final readonly class ResetSettingController
      */
     public function __invoke(string $setting): RedirectResponse
     {
-        $actorId = $this->current->actor()->getKey();
-
         $this->commands->dispatch(new ResetSettingCommand($setting));
 
-        return $this->responder->backWithNotice(__('core.controllers.settings.reset'));
+        return $this->responder->back();
     }
 }

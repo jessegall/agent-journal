@@ -29,7 +29,15 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $process = Process::query()->findOrFail($started->id);
 
-        $this->assertSame([$actorId, self::COMMAND, ProcessStatus::Running], [$process->actor_id, $process->command, $process->status]);
+        $this->assertSame([
+            $actorId,
+            self::COMMAND,
+            ProcessStatus::Running,
+        ], [
+            $process->actor_id,
+            $process->command,
+            $process->status,
+        ]);
         $this->assertRaised(ProcessCreated::class, static fn (ProcessCreated $created): bool => $created->processId === $started->id);
     }
 

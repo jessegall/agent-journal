@@ -18,6 +18,8 @@ use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\MemoryApi;
 
 #[Tests(DockMenuExtension::class)]
 final class DockMenuExtensionTest extends EngineTestCase
@@ -34,6 +36,18 @@ final class DockMenuExtensionTest extends EngineTestCase
         $chats = array_column($form->fields[0]->options, 'value');
 
         $this->assertEqualsCanonicalizing([$firstChatId, $secondChatId], $chats);
+    }
+
+    public function test_a_memory_offers_no_dock_in_chat(): void
+    {
+        $this->dockChat();
+
+        $memory = $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
+            'text' => 'Use tabs',
+            'weight' => 5,
+        ]));
+
+        $this->assertSame([], $this->dockFormsOf($this->menuOf("memory:{$memory->id}")));
     }
 
     public function test_without_chats_dock_in_chat_is_greyed_out(): void

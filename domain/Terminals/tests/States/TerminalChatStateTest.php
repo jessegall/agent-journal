@@ -84,6 +84,9 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->assertCount(0, $this->messagesOf($chat));
     }
 
+    /**
+     * @return TerminalChat
+     */
     private function chat(): TerminalChat
     {
         $run = $this->startedChat();

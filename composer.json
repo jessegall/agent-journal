@@ -207,6 +207,14 @@
             "Composer\\Config::disableProcessTimeout",
             "sh tools/container-run.sh queue -- sh tools/test-architecture.sh"
         ],
+        "test:screens": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/in-docker.php test:screens-inside"
+        ],
+        "test:screens-inside": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php vendor/bin/phpunit --testsuite=Screens"
+        ],
         "test:run": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/in-docker.php test:run-inside"

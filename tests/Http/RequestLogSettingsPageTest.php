@@ -18,18 +18,20 @@ final class RequestLogSettingsPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('settings'));
-        $this->get(route('settings.instructions'));
+        $this->get(route('settings.domains.show', 'memory'));
 
         $this->get(route('settings.request-log'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->where('section.key', SettingGroup::RequestLog->value)
             ->where('section.settings', [])
             ->where('sectionComponent.path', 'pages/settings/partials/RequestLog')
-            ->has('requestLog.entries', 2)
-            ->where('requestLog.entries.0.path', '/settings/instructions')
-            ->where('requestLog.entries.0.method', 'GET')
-            ->where('requestLog.entries.0.status', 200)
-            ->where('requestLog.entries.1.path', '/settings')
+            ->has('requestLog.items', 2)
+            ->where('requestLog.items.0.entry.path', '/settings/domains/memory')
+            ->where('requestLog.items.0.entry.method', 'GET')
+            ->where('requestLog.items.0.entry.status', 200)
+            ->where('requestLog.items.0.isOpen', false)
+            ->where('requestLog.items.1.entry.path', '/settings')
+            ->missing('panel.openKey')
             ->etc());
     }
 

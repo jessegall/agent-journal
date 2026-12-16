@@ -52,10 +52,7 @@ final class LinkWaitingMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), '{state.journal}'),
-            Menu::text([
-                $this->text('confirm'),
-                '{state.folder}',
-            ]),
+            Menu::text([$this->text('confirm'), '{state.folder}']),
             Menu::spinner('waiting', $this->text('waiting')),
             Menu::keys([new Quit()]),
         ];

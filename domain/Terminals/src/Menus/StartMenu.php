@@ -25,18 +25,27 @@ final class StartMenu extends TerminalMenu
 
     public function __construct(public readonly StartSettings $settings) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'start';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return $this->settings->journalName;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function refreshAddress(): Option
     {
@@ -45,12 +54,18 @@ final class StartMenu extends TerminalMenu
         return new Some(self::ADDRESS.'?'.$query);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function values(): array
     {
         return $this->settings->values;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function sections(): array
     {

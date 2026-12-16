@@ -36,6 +36,8 @@ final readonly class CreateChatController
             $request->projectId(),
             $request->profileId(),
             None::create(),
+            None::create(),
+            None::create(),
         );
 
         $chat = $this->commands->dispatch($command);

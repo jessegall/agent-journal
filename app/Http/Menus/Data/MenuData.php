@@ -71,10 +71,59 @@ final class MenuData extends JournalData
     }
 
     /**
+     * The menu with the action in front of the record's leading actions, which a header draws as buttons.
+     */
+    public function withLeadingAction(PageActionData $action): self
+    {
+        $leading = array_find($this->groups, static fn (MenuGroupData $group): bool => $group->key === MenuGroupData::LEADING);
+
+        if ($leading === null) {
+            return $this->withFirstGroup(MenuGroupData::ofActions(MenuGroupData::LEADING, [$action]));
+        }
+
+        $others = array_filter($this->groups, static fn (MenuGroupData $group): bool => $group !== $leading);
+        $item = MenuItemData::fromPageActionData($action);
+        $group = MenuGroupData::items(MenuGroupData::LEADING, [$item, ...$leading->items]);
+
+        return clone ($this, ['groups' => [$group, ...array_values($others)]]);
+    }
+
+    /**
      * The menu with an item that opens the form, in a group of its own before the delete; two forms of one dialog name are
      * refused.
      */
     public function withForm(string $label, CreationFormData $form): self
+    {
+        $item = MenuItemData::fromPageActionData(PageActionData::dialog($label, $form->dialog));
+        $menu = $this->withGroup(MenuGroupData::items($form->dialog, [$item]));
+
+        return $menu->withFormKept($form);
+    }
+
+    /**
+     * The menu with an item that opens the form after the record's leading actions, which a header draws as buttons.
+     */
+    public function withLeadingForm(string $label, CreationFormData $form): self
+    {
+        $leading = array_find($this->groups, static fn (MenuGroupData $group): bool => $group->key === MenuGroupData::LEADING);
+        $item = MenuItemData::fromPageActionData(PageActionData::dialog($label, $form->dialog));
+
+        if ($leading === null) {
+            return $this->withFirstGroup(MenuGroupData::items(MenuGroupData::LEADING, [$item]))->withFormKept($form);
+        }
+
+        $group = MenuGroupData::items(MenuGroupData::LEADING, [...$leading->items, $item]);
+        $groups = array_map(static fn (MenuGroupData $kept): MenuGroupData => $kept === $leading ? $group : $kept, $this->groups);
+
+        $menu = clone ($this, ['groups' => $groups]);
+
+        return $menu->withFormKept($form);
+    }
+
+    /**
+     * The menu with the form kept for the item that opens it; two forms of one dialog name are refused.
+     */
+    private function withFormKept(CreationFormData $form): self
     {
         foreach ($this->forms as $kept) {
             $isSecondForm = $kept->dialog === $form->dialog && $kept != $form;
@@ -84,10 +133,7 @@ final class MenuData extends JournalData
             }
         }
 
-        $item = MenuItemData::fromPageActionData(PageActionData::dialog($label, $form->dialog));
-        $menu = $this->withGroup(MenuGroupData::items($form->dialog, [$item]));
-
-        return clone ($menu, ['forms' => [...$this->forms, $form]]);
+        return clone ($this, ['forms' => [...$this->forms, $form]]);
     }
 
     /**

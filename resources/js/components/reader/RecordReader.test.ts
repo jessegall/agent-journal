@@ -140,7 +140,7 @@ describe("RecordReader", () => {
         view.unmount();
     });
 
-    it("shows the first three actions as buttons and leaves the rest and the delete to the menu", () => {
+    it("shows the leading actions as buttons and leaves the rest and the delete to the menu", () => {
         const actionOf = (label: string, isDangerous = false): PageMenuActionData => ({
             type: "page",
             page: {
@@ -184,15 +184,15 @@ describe("RecordReader", () => {
                 subject: "project:p1",
                 forms: [],
                 groups: [
-                    { key: "primary", items: [itemOf(actionOf("Edit"))] },
-                    { key: "actions", items: ["Check", "Link", "Back up"].map((label) => itemOf(actionOf(label))) },
+                    { key: "primary", items: ["Edit", "Check"].map((label) => itemOf(actionOf(label))) },
+                    { key: "actions", items: ["Link", "Back up"].map((label) => itemOf(actionOf(label))) },
                     { key: "delete", items: [itemOf(actionOf("Delete", true))] },
                 ],
             },
         };
         const view = mount(hosted(RecordReader), { props: { reader } });
 
-        expect(view.findAll("[data-page-action]").map((button) => button.text())).toEqual(["Check", "Link"]);
+        expect(view.findAll("[data-page-action]").map((button) => button.text())).toEqual(["Edit", "Check"]);
         expect(view.get("[data-reader-primary]").text()).toBe("Edit");
     });
 

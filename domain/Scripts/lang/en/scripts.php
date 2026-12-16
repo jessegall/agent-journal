@@ -131,7 +131,7 @@ return [
 
     // ----------[ Data ]----------
 
-    'data.script_compilation.scope_notice' => 'No actors chosen yet. Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run this script for every agent.',
+    'data.script_compilation.scope_notice' => 'This script runs for nobody yet. Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run it for every agent.',
 
     // ----------[ Dto ]----------
 
@@ -149,8 +149,8 @@ return [
     // ----------[ Controllers ]----------
 
     'controllers.repeat_test_run.done' => 'Test run started.',
-    'controllers.clear_agent_store.done' => 'The store of this agent is cleared.',
-    'controllers.clear_user_store.done' => 'Your store is cleared.',
+    'controllers.clear_agent_store.done' => 'Store cleared.',
+    'controllers.clear_user_store.done' => 'Store cleared.',
 
     // ----------[ Empty Notice ]----------
 
@@ -176,9 +176,9 @@ return [
     'frontend.reader.empty.a_script_reacts_to' => 'A script reacts to what an agent does. It starts with ON and the moment, such as ON StopRequested, and ends with END.',
     'frontend.reader.empty.no_script_yet' => 'No script yet',
     'frontend.reader.empty.start_from_an_example' => 'Start from an example',
-    'frontend.reader.flow_panel.flow_of_the_script' => 'Flow of the script',
+    'frontend.reader.flow_panel.flow_of_the_script' => 'Flow',
     'frontend.reader.flow_panel.from_before_the_problem' => 'Showing the last working version. It updates when the problems are fixed.',
-    'frontend.reader.flow_panel.show_beside_the_script' => 'Show beside the script',
+    'frontend.reader.flow_panel.show_beside_the_script' => 'Show side by side',
     'frontend.reader.flow_panel.show_large' => 'Show large',
     'frontend.reader.flow_panel.the_flow_shows_once_the_problems' => 'Fix the problems to see the flow.',
     'frontend.reader.flow_panel.the_flow_shows_once_the_script' => 'Add a handler to see the flow.',
@@ -204,7 +204,7 @@ return [
     'frontend.reader.this_script_was_changed' => 'This script was changed elsewhere.',
     'frontend.reader.undo' => 'Undo',
     'frontend.draft_continue.title' => 'Continue your script',
-    'frontend.draft_continue.unnamed' => 'A script without a name',
+    'frontend.draft_continue.unnamed' => 'Untitled script',
     'frontend.versions_panel.version' => 'Version :number',
 
     // ----------[ Mcp ]----------
@@ -240,6 +240,7 @@ return [
     'pages.flow.label' => 'Flow',
     'pages.test.label' => 'Test',
     'pages.store.label' => 'Store',
+    'pages.store.settings_label' => 'Stored values',
     'pages.versions.label' => 'Versions',
     'pages.chat.label' => 'Chat',
     'pages.chat_start.label' => 'Chat',
@@ -281,7 +282,7 @@ return [
     'test_panel.line_of' => 'Run by :name on :copy',
     'test_panel.line_of.copy.an_earlier_version' => 'an earlier version',
     'test_panel.line_of.copy.the_script_as' => 'the current script',
-    'test_panel.note' => 'Simulated run. Nothing the script did was carried out.',
+    'test_panel.note' => 'This was a test. Nothing the script did really happened.',
     'test_panel.panel_of.failed_label' => ':failed failed',
     'test_panel.panel_of.passed_label' => ':passed passed',
     'test_panel.panel_of.title' => 'Test run :number',
@@ -289,7 +290,7 @@ return [
 
     // ----------[ Test Run Option ]----------
 
-    'test_run_option.from_test_run.label' => 'Run :number',
+    'test_run_option.from_test_run.label' => 'Test run :number',
 
     // ----------[ Title ]----------
 
@@ -301,32 +302,32 @@ return [
 
     // ----------[ Chain ]----------
 
-    'chain.notice' => 'Scripts that answer each other ran :limit deep, so the journal stopped them. Change one so they do not answer each other.',
+    'chain.notice' => 'Scripts kept triggering each other (:limit deep), so they were stopped. Change one so they no longer trigger each other.',
 
     // ----------[ Refused ]----------
 
-    'refused.not_editable' => 'Only the creator of what this script belongs to can change it.',
-    'refused.changed_since' => 'The script changed since you started. Both texts stand side by side: choose what to keep and save again.',
-    'refused.shared_store_type' => 'The store :store keeps another type in the script :script. Start it at a value of that type.',
+    'refused.not_editable' => 'Only its owner can change this script.',
+    'refused.changed_since' => 'Someone else changed this script. Both versions are shown side by side: choose what to keep and save again.',
+    'refused.shared_store_type' => 'The store :store holds a different type in :script. Start it with a value of that type.',
 
     // ----------[ Store Panel ]----------
 
-    'store_panel.title' => 'What this script keeps',
-    'store_panel.empty_line' => 'This script keeps no value yet.',
+    'store_panel.title' => 'Stored values',
+    'store_panel.empty_line' => 'No stored values yet.',
     'store_panel.clear_label' => 'Clear store',
-    'store_panel.clear_question' => 'Clear what this script keeps for every agent? Its stores start at their first value again.',
+    'store_panel.clear_question' => 'Clear this script\'s stored values for every agent?',
     'store_panel.clear_shared_label' => 'Clear',
     'store_panel.clear_shared_question' => 'Clear :name for every script that uses it? It is shared with :scripts, and starts at its first value again in each.',
-    'store_panel.cleared' => 'The store is cleared.',
-    'store_panel.shared_cleared' => 'The shared value is cleared.',
+    'store_panel.cleared' => 'Store cleared.',
+    'store_panel.shared_cleared' => 'Shared value cleared.',
     'store_panel.whose_script' => 'This script',
     'store_panel.whose_shared' => 'Every script',
 
     // ----------[ Agent Store Panel ]----------
 
-    'agent_store_panel.title' => 'What scripts keep for this agent',
-    'agent_store_panel.empty_line' => 'No script keeps a value for this agent yet.',
-    'agent_store_panel.clear_question' => 'Clear what scripts keep for :agent? Their stores start at their first value again for this agent only.',
+    'agent_store_panel.title' => 'Stored values',
+    'agent_store_panel.empty_line' => 'No stored values for this agent yet.',
+    'agent_store_panel.clear_question' => 'Clear the stored values of :agent?',
     'agent_store_panel.deleted_script' => 'A deleted script',
 
     // ----------[ States ]----------
@@ -335,24 +336,24 @@ return [
 
     // ----------[ User Store Panel ]----------
 
-    'user_store_panel.title' => 'What scripts keep for you',
-    'user_store_panel.empty_line' => 'No script keeps a value for you yet.',
-    'user_store_panel.clear_question' => 'Clear what scripts keep for you? Their stores start at their first value again for you only.',
+    'user_store_panel.title' => 'Your stored values',
+    'user_store_panel.empty_line' => 'No stored values for you yet.',
+    'user_store_panel.clear_question' => 'Clear your stored values?',
 
     // ----------[ Versions Panel ]----------
 
-    'versions_panel.title' => 'Versions of this script',
-    'versions_panel.turn_back' => 'Turn back to this',
-    'versions_panel.current' => 'Runs now',
+    'versions_panel.title' => 'Versions',
+    'versions_panel.turn_back' => 'Restore',
+    'versions_panel.current' => 'Current',
 
     // ----------[ Profile Scripts ]----------
 
     'profile_scripts.label' => 'Scripts',
     'profile_scripts.panel.create_label' => 'New script',
-    'profile_scripts.panel.empty_line' => 'No script belongs to this profile yet.',
+    'profile_scripts.panel.empty_line' => 'This profile has no scripts yet.',
     'profile_scripts.panel.name_label' => 'Name',
     'profile_scripts.panel.source_label' => 'Script',
-    'profile_scripts.panel.title' => 'Scripts of this profile',
+    'profile_scripts.panel.title' => 'Scripts',
 
     // ----------[ Script Editor Profile ]----------
 
@@ -367,4 +368,8 @@ return [
     'chat_start.purpose' => 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.',
     'chat_start.send_label' => 'Send',
     'chat_start.title' => 'Write a script',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Write a script that runs when something happens.',
 ];

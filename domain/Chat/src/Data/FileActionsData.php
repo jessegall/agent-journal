@@ -14,23 +14,23 @@ use Domain\Core\Inboxes\Models\Upload;
 final class FileActionsData extends RecordActionsData
 {
     /**
-     * Download while its copy is stored, then opening the chat it was given in and moving it to the shared folder
-     * while it is not there yet.
+     * Download while its copy is stored and opening the chat it was given in as its leading actions, then moving it to the
+     * shared folder while it is not there yet.
      */
     public static function fromUpload(Upload $upload): self
     {
         $chatHref = route('chats.show', $upload->inbox_id);
         $chat = PageActionData::visit(__('chat.file_actions.open_chat'), $chatHref);
-        $actions = self::of([$chat, ...self::sharingOf($upload)]);
+        $actions = self::of(self::sharingOf($upload));
 
         if (! $upload->isStored()) {
-            return $actions;
+            return $actions->withPrimaryAction($chat);
         }
 
         $downloadHref = route('chats.uploads.show', [$upload->inbox_id, $upload->id]);
         $download = PageActionData::download(__('chat.file_actions.download'), $downloadHref);
 
-        return $actions->withPrimaryAction($download);
+        return $actions->withPrimaryAction($download)->withPrimaryAction($chat);
     }
 
     /**

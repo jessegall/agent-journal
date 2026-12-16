@@ -60,6 +60,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
             'button' => 'folder',
             'values' => $plain->json('values'),
         ])->assertSuccessful();
+
         $gitList = $this->withToken($key)->postJson(self::START, [
             'version' => '1',
             'screen' => 'start',
@@ -110,10 +111,12 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         $this->assertSame('start', $response->json('key'));
         $this->assertSame('notice', $response->json('sections.1.type'));
         $this->assertSame(__('terminals.menus.start.changed.title'), $response->json('sections.1.notice.title'));
+
         $this->assertSame(
             'changed',
             $this->queryValueOf($response->json('refreshAddress'), 'notice'),
         );
+
         $this->assertNotSame($values['revision'], $response->json('values.revision'));
     }
 

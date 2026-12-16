@@ -61,7 +61,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
      * No tools.
      */
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [];
     }

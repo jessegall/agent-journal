@@ -41,7 +41,7 @@ final class UserStorePageTest extends EngineTestCase
         $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($you->getKey()), None::create(), $data));
         $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($agent->actorId), None::create(), $data));
 
-        $this->get(route('settings.store'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings.store', 'scripts'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->where('panel.openKey', 'store')
             ->has('store.items', 1)
@@ -53,14 +53,31 @@ final class UserStorePageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_settings_alone_offer_the_store_as_a_panel(): void
+    public function test_only_the_scripts_section_offers_the_stored_values_as_a_panel(): void
     {
         $this->actor();
 
-        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('settings.domains.show', 'scripts'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->missing('panel.openKey')
-            ->where('panel.tabs.0.href', route('settings.store'))
+            ->where('panel.tabs.0.href', route('settings.store', 'scripts'))
+            ->where('panel.tabs.0.label', __('scripts.pages.store.settings_label'))
             ->etc());
+
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('panel.tabs', [])
+            ->etc());
+
+        $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('panel.tabs', [])
+            ->etc());
+    }
+
+    public function test_the_stored_values_do_not_open_beside_another_domain(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get(route('settings.store', 'memory'))->assertNotFound();
     }
 }

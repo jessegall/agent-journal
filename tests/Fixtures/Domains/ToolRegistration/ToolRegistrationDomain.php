@@ -24,7 +24,7 @@ final class ToolRegistrationDomain extends Domain implements McpToolProvider
         return new DependencyDeclaration();
     }
 
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [RegisteredReadTool::class];
     }

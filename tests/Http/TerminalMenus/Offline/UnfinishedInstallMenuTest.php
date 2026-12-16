@@ -27,8 +27,24 @@ final class UnfinishedInstallMenuTest extends EngineTestCase
         $list = $this->app->make(UnfinishedInstallMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [['resume', new GoOn()->selection()], ['start_over', new StartOver()->selection()], ['another', new GoBack()->selection()]],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            [
+                [
+                    'resume',
+                    new GoOn()->selection(),
+                ],
+                [
+                    'start_over',
+                    new StartOver()->selection(),
+                ],
+                [
+                    'another',
+                    new GoBack()->selection(),
+                ],
+            ],
+            array_map(static fn ($item): array => [
+                $item->key,
+                $item->onSelect,
+            ], $list->items),
         );
     }
 
@@ -37,7 +53,10 @@ final class UnfinishedInstallMenuTest extends EngineTestCase
         $keys = $this->app->make(UnfinishedInstallMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new Choose()->selection(), new GoBack()->selection()],
+            [
+                new Choose()->selection(),
+                new GoBack()->selection(),
+            ],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

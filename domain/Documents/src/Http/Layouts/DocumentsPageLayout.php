@@ -76,4 +76,10 @@ abstract class DocumentsPageLayout extends ListPageLayout
     {
         return route('documents.index');
     }
+
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('documents.landing.way_line');
+    }
 }

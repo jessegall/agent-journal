@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\RequestLog\RequestLogReader;
+use App\Engine\RequestLog\Resources\RequestLogEntryResource;
 use App\Http\Data\RequestLogData;
+use App\Http\Data\RequestLogItemData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Requests\RequestLogEntryRequest;
 use Override;
 
 /**
@@ -21,21 +24,36 @@ final readonly class RequestLogDataResolver implements PageResolver
      */
     private const int SHOWN_ENTRIES = 200;
 
-    public function __construct(private RequestLogReader $reader) {}
+    public function __construct(
+        private RequestLogReader $reader,
+        private RequestLogEntryRequest $request,
+    ) {}
 
     /**
-     * The newest requests, newest first.
+     * The newest requests, newest first, the one whose details are open marked.
      */
     #[Override]
     public function resolve(): RequestLogData
     {
         return RequestLogData::from([
-            'entries' => $this->reader->newest(self::SHOWN_ENTRIES),
+            'items' => array_map($this->itemOf(...), $this->reader->newest(self::SHOWN_ENTRIES)),
             'timeLabel' => __('core.pages.settings.request_log.time_label'),
             'requestLabel' => __('core.pages.settings.request_log.request_label'),
             'statusLabel' => __('core.pages.settings.request_log.status_label'),
             'durationLabel' => __('core.pages.settings.request_log.duration_label'),
             'emptyText' => __('core.pages.settings.request_log.empty_text'),
+        ]);
+    }
+
+    /**
+     * The request as a line of the log, with the address of its details.
+     */
+    private function itemOf(RequestLogEntryResource $entry): RequestLogItemData
+    {
+        return RequestLogItemData::from([
+            'entry' => $entry,
+            'href' => route('settings.request-log.show', $entry->id),
+            'isOpen' => $entry->id === $this->request->recordId(),
         ]);
     }
 }

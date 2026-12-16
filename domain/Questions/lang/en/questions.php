@@ -9,6 +9,10 @@ return [
 
     // ----------[ Actions ]----------
 
+    'actions.answer' => 'Answer',
+    'actions.answer_label' => 'Answer',
+    'actions.answer_placeholder' => 'Your answer',
+    'actions.answered' => 'Question answered.',
     'actions.delete_question' => 'Delete this question?',
     'actions.deleted' => 'Question deleted.',
 
@@ -18,12 +22,18 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A question waits here until it is answered.',
+    'empty_notice.text' => 'Questions from your agents show here until you answer them.',
     'empty_notice.title' => 'No questions yet',
 
     // ----------[ From Question ]----------
 
     'from_question.with_meta' => 'Question :number',
+
+    // ----------[ Panel ]----------
+
+    'panel.empty_notice.text' => 'Questions asked in this chat show here.',
+    'panel.empty_notice.title' => 'No questions yet',
+    'panel.label' => 'Questions',
 
     // ----------[ Reader ]----------
 
@@ -37,7 +47,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.line' => '{0} Nothing waits for an answer|{1} 1 waits for an answer|[2,*] :count wait for an answer',
+    'landing.line' => '{0} No open questions|{1} 1 open question|[2,*] :count open questions',
     'landing.open' => 'Open',
     'landing.waiting' => 'Waiting for an answer',
 
@@ -61,10 +71,6 @@ return [
     'mcp.tools.update.question.description' => 'The id of the question.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.title.description' => 'The decision, in a short line.',
-
-    // ----------[ Navigation ]----------
-
-    'navigation.label' => 'Questions',
 
     // ----------[ Refused ]----------
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Http\Requests\SettingRequest;
@@ -12,13 +11,12 @@ use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * The Save of one setting on the settings page.
+ * The save of one setting on the settings page, which its row shows as saved.
  */
 final readonly class UpdateSettingController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private PageActionResponder $responder,
     ) {}
 
@@ -27,10 +25,8 @@ final readonly class UpdateSettingController
      */
     public function __invoke(SettingRequest $request): RedirectResponse
     {
-        $actorId = $this->current->actor()->getKey();
-
         $this->commands->dispatch(new UpdateSettingCommand($request->key(), $request->value()));
 
-        return $this->responder->backWithNotice(__('core.controllers.settings.update.saved'));
+        return $this->responder->back();
     }
 }

@@ -56,7 +56,7 @@ final readonly class RemindersDomain implements Domain, ScreenProvider
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateReminderTool::class,

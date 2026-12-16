@@ -89,4 +89,10 @@ abstract class SkillsPageLayout extends ListPageLayout
     {
         return route('skills.index');
     }
+
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('skills.landing.way_line');
+    }
 }

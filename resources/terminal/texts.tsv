@@ -75,6 +75,7 @@ existing.changed	The journal in this folder changed. Look at it again.
 existing.changed_after	The journal in :folder changed after you confirmed replacing it, so nothing was deleted: run the install line again.
 existing.removing_unfinished	Removing the unfinished install in :folder.
 existing.undeleted	The journal in :folder could not be deleted: check that Docker is running, then run the install line again.
+hook.settings_opening	The settings are opening.
 install.compose_needed	Docker Compose is needed: install the compose plugin first.
 install.database_unprepared	The database could not be prepared: read why with docker compose logs app.
 install.database_unstarted	The database did not start: read why with docker compose logs postgres.
@@ -118,6 +119,7 @@ launcher.gone	this is no longer there
 launcher.no_program	journal: there is no driver called :program. Run journal to choose one.
 launcher.no_run	journal: no conversation runs in this folder; start one with journal.
 launcher.not_https	journal: :address is not an HTTPS address, so the folder key is not sent there.
+launcher.not_renewed	journal: the newer journal command could not be installed; this one goes on.
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
 launcher.program_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.

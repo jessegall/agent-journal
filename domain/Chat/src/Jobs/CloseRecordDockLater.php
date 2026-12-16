@@ -6,8 +6,8 @@ namespace Domain\Chat\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
-use Domain\Chat\Data\CloseDockItemsData;
+use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
+use Domain\Chat\Data\UndockItemsData;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -27,8 +27,8 @@ final readonly class CloseRecordDockLater implements BusMessage, ShouldQueue
      */
     public function handle(CommandBus $commands): void
     {
-        $data = CloseDockItemsData::from(['versions' => $this->versions]);
+        $data = UndockItemsData::from(['versions' => $this->versions]);
 
-        $commands->dispatch(new CloseDockItemsCommand($this->record, $data));
+        $commands->dispatch(new UndockItemsCommand($this->record, $data));
     }
 }

@@ -42,18 +42,18 @@ const hasContent = computed(
         <slot />
         <template v-if="hasFacts" #facts>
             <div
-                class="flex flex-col gap-4.5 px-4 py-3.5 @3xl:gap-6.5 @3xl:px-6 @3xl:pt-5 @3xl:pb-7"
+                class="flex flex-col gap-4.5 py-3.5 @3xl:gap-6.5 @3xl:pt-5 @3xl:pb-7"
                 data-reader-facts-content
             >
                 <template v-if="reader.outline">
                     <TextOutline :outline="reader.outline" />
                 </template>
                 <template v-if="reader.fields.length > 0">
-                    <ReaderFieldList :fields="reader.fields" />
+                    <div class="px-4 @3xl:px-6"><ReaderFieldList :fields="reader.fields" /></div>
                 </template>
                 <template v-for="section in reader.factSections" :key="section.title">
-                    <TitledSection :title="section.title" :level="3" :count="section.count" compact>
-                        <ReaderLines :lines="section.lines" />
+                    <TitledSection :title="section.title" :level="3" :count="section.count" compact is-inset>
+                        <ReaderLines :lines="section.lines" is-inset />
                     </TitledSection>
                 </template>
             </div>

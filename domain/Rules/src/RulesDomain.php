@@ -64,7 +64,7 @@ final readonly class RulesDomain implements Domain, ScreenProvider
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateRuleTool::class,

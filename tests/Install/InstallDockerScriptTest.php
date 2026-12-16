@@ -147,7 +147,11 @@ final class InstallDockerScriptTest extends TestCase
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 
         $this->assertSame(
-            ['install-guide', 'install-guide', 'install-guide'],
+            [
+                'install-guide',
+                'install-guide',
+                'install-guide',
+            ],
             file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES),
         );
     }

@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
+use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Data\DockItemVersionData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
@@ -28,7 +28,7 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
         $shown = $this->dockTask($inboxId);
         $closed = $this->dockTask($inboxId);
 
-        $this->dispatch(new CloseDockItemCommand($inboxId, $closed->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UndockItemCommand($inboxId, $closed->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
 
         $foreignId = $this->foreignDockItem();
         $named = implode(',', [$shown->id, $closed->id, $foreignId]);

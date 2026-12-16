@@ -17,8 +17,8 @@ defineProps<{
 </script>
 
 <template>
-    <section class="flex flex-col gap-6.5 px-6 pt-5 pb-7" data-list-landing>
-        <div class="flex flex-col gap-3">
+    <section class="flex flex-col gap-6.5 pt-5 pb-7" data-list-landing>
+        <div class="flex flex-col gap-3 px-6">
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                 <h2 class="text-reader font-semibold text-text">{{ landing.title }}</h2>
                 <template v-if="landing.line">
@@ -30,8 +30,8 @@ defineProps<{
             </template>
         </div>
         <template v-for="section in landing.sections" :key="section.title">
-            <TitledSection :title="section.title" :level="3" :count="section.count" compact>
-                <ReaderLines :lines="section.lines" />
+            <TitledSection :title="section.title" :level="3" :count="section.count" compact is-inset>
+                <ReaderLines :lines="section.lines" is-inset />
             </TitledSection>
         </template>
     </section>

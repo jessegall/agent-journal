@@ -6,7 +6,6 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +18,7 @@ final class WayData extends JournalData
     public function __construct(
         public readonly Icon $icon,
         public readonly string $title,
-        public readonly string|Optional $line,
+        public readonly string $line,
         public readonly PageActionData $action,
     ) {}
 

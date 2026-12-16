@@ -15,11 +15,17 @@ use App\Http\Data\SectionLinkData;
 use App\Http\Data\SectionLinkGroupData;
 use App\Http\Data\UpdateBarData;
 use App\Http\Pages\PageObject;
+use App\Http\Pages\Settings\ChangedSettingsData;
 use App\Http\Pages\Settings\SettingGroupData;
+use App\Http\Pages\Settings\SettingSearchSectionData;
+use App\Http\Pages\Settings\SettingSearchSectionsResolver;
 use App\Http\Pages\Settings\UpdateBarDataResolver;
 use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Contracts\PanelScreen;
 use App\Http\Screens\Contracts\Screen;
+use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
+use Inertia\OptionalProp;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -32,8 +38,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * The page object of one section of the settings: a link to every section beside it, the journal's own sections and
- * every domain, and the open section's settings with their labels, values and defaults, with the panels any domain adds
- * to the settings as child screens beside them.
+ * every domain, the open section's settings with their labels, values and defaults and the panels it offers beside it,
+ * and every section's settings for the search in the header.
  */
 abstract class SettingsPageLayout extends PageObject implements Screen
 {
@@ -42,10 +48,8 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      *
      * @var array<string, SettingGroup>
      */
-    private const array JOURNAL_SECTIONS = [
-        'settings' => SettingGroup::Agents,
-        'settings.instructions' => SettingGroup::Instructions,
-        'settings.updates' => SettingGroup::Updates,
+    public const array JOURNAL_SECTIONS = [
+        'settings' => SettingGroup::System,
     ];
 
     /**
@@ -105,31 +109,16 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The word on a setting's save button.
+     * How many settings of the open section differ from their default, with the action that resets them all; none while
+     * every setting has its default.
      */
     #[Computed]
-    public string $saveLabel {
-        get => __('core.pages.settings.save_label');
+    public ClosureLazy|ChangedSettingsData|null $changedSettings {
+        get => Lazy::closure($this->changedSettingsOf(...));
     }
 
     /**
-     * The word on a changed setting's reset button.
-     */
-    #[Computed]
-    public string $resetLabel {
-        get => __('core.pages.settings.reset_label');
-    }
-
-    /**
-     * The line at the top that says which settings of the open section differ from their default.
-     */
-    #[Computed]
-    public string $changedLine {
-        get => $this->changedLineOf();
-    }
-
-    /**
-     * The words beside a setting a user changed.
+     * The hidden words beside the mark of a setting a user changed.
      */
     #[Computed]
     public string $changedLabel {
@@ -137,23 +126,23 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The words before a setting's default.
+     * The hidden words while a setting's value is saved.
      */
     #[Computed]
-    public string $defaultLabel {
-        get => __('core.pages.settings.default_label');
+    public string $savingLabel {
+        get => __('core.pages.settings.saving_label');
     }
 
     /**
-     * The words on a changed number's cancel button.
+     * The hidden words once a setting's value is saved.
      */
     #[Computed]
-    public string $cancelLabel {
-        get => __('core.pages.settings.cancel_label');
+    public string $savedLabel {
+        get => __('core.pages.settings.saved_label');
     }
 
     /**
-     * The label of the search that filters the open section's settings.
+     * The label of the search in the page's header, which searches every section.
      */
     #[Computed]
     public string $searchLabel {
@@ -161,12 +150,29 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * What the page says when no setting holds the words searched for.
+     * The label of the button that clears the search.
      */
     #[Computed]
-    public string $noMatchText {
-        get => __('core.pages.settings.no_match_text');
+    public string $clearSearchLabel {
+        get => __('core.pages.settings.clear_search_label');
     }
+
+    /**
+     * The label of the link from a section's search results to the section.
+     */
+    #[Computed]
+    public string $openSectionLabel {
+        get => __('core.pages.settings.open_section_label');
+    }
+
+    /**
+     * Every section with its settings, for the search in the page's header; read on its first keystroke.
+     *
+     * @var list<SettingSearchSectionData>
+     */
+    #[DataCollectionOf(SettingSearchSectionData::class)]
+    #[DataResolver(SettingSearchSectionsResolver::class)]
+    public OptionalProp|array $searchSections;
 
     /**
      * What the page says when the open section has no settings.
@@ -177,7 +183,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The panel beside the settings, with the child screens of the settings as its tabs.
+     * The panel beside the open section, with the panels the section offers as its tabs.
      */
     #[Computed]
     public ClosureLazy|PagePanelData $panel {
@@ -214,9 +220,9 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The panel the page has open; none for the settings alone.
+     * The panel the page has open; none for the section alone.
      *
-     * @return Option<class-string<SettingsPanelPageLayout>>
+     * @return Option<class-string<PanelScreen>>
      */
     protected function openPanelPage(): Option
     {
@@ -224,24 +230,29 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The groups of links: the journal's own sections with the setups, then every domain by its name, then the sections
-     * that show what the journal is doing.
+     * The tabs of the panels the open section offers beside it; none by default.
+     *
+     * @return list<ChildScreenTabData>
+     */
+    protected function panelTabs(): array
+    {
+        return [];
+    }
+
+    /**
+     * The groups of links: the journal's own sections, then every domain by its name, then the sections that show what
+     * the journal is doing.
      *
      * @return list<SectionLinkGroupData>
      */
     private function sectionGroupsOf(): array
     {
         $journalLinks = $this->sectionLinksOf(self::JOURNAL_SECTIONS);
-        $setupsLabel = __('core.pages.settings.setups_label');
-        $setupsHref = route('settings.setups');
         $domainLinks = collect($this->domains->listed())->map($this->domainLinkOf(...))->sortBy('label');
         $diagnosticLinks = $this->sectionLinksOf(self::DIAGNOSTIC_SECTIONS);
 
         return [
-            SectionLinkGroupData::from([
-                'label' => __('core.pages.settings.groups.journal'),
-                'links' => [...$journalLinks, SectionLinkData::of($setupsLabel, $setupsHref, false)],
-            ]),
+            SectionLinkGroupData::from(['label' => __('core.pages.settings.groups.journal'), 'links' => $journalLinks]),
             SectionLinkGroupData::from([
                 'label' => __('core.pages.settings.groups.domains'),
                 'links' => $domainLinks->values()->all(),
@@ -287,26 +298,29 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The panel beside the settings.
+     * The panel beside the open section, which closes back to the section alone.
      */
     private function panelOf(): PagePanelData
     {
         $open = $this->openPanelPage();
-        $tabs = $this->childScreens->tabsOf(SettingsPanelPageLayout::class, []);
-        $closeHref = route('settings');
+        $tabs = $this->panelTabs();
+        $closeHref = $this->openHref();
 
         return PagePanelData::ofChildScreens('settings', __('core.pages.settings.panel_label'), $tabs, $open, $closeHref);
     }
 
     /**
-     * How many settings of the open section differ from their default, with their names.
+     * How many settings of the open section differ from their default, with Reset all; none while none differs.
      */
-    private function changedLineOf(): string
+    private function changedSettingsOf(): ChangedSettingsData|null
     {
         $changed = array_values(array_filter($this->openSection()->settings, self::isChanged(...)));
-        $names = implode(', ', array_column($changed, 'label'));
 
-        return trans_choice('core.pages.settings.changed_line', count($changed), ['names' => $names]);
+        if ($changed === []) {
+            return null;
+        }
+
+        return ChangedSettingsData::ofSettings($changed);
     }
 
     /**

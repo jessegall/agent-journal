@@ -86,6 +86,10 @@
             <directory>tests/Drivers</directory>
             <directory>tests/Install</directory>
         </testsuite>
+        <!-- The installer walked on its real screens in a real terminal: run on demand with test:screens. -->
+        <testsuite name="Screens">
+            <directory>tests/Screens</directory>
+        </testsuite>
         <!-- The architecture rules, their fixtures and their own tests: run on demand with test:architecture. -->
         <testsuite name="Architecture">
             <directory>tests/Architecture</directory>

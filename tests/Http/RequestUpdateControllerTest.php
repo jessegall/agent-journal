@@ -19,9 +19,9 @@ final class RequestUpdateControllerTest extends EngineTestCase
 
         $this->actor();
 
-        $this->from(route('settings.updates'))
+        $this->from(route('settings'))
             ->post(route('settings.updates.request'))
-            ->assertRedirect(route('settings.updates'));
+            ->assertRedirect(route('settings'));
 
         $this->assertFileExists("{$folder}/request");
     }

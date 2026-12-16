@@ -35,7 +35,7 @@ final readonly class ScriptChatStartDataResolver implements PageResolver
         $notice = PageNoticeData::from([
             'icon' => Icon::Speech,
             'title' => __('scripts.chat_start.title'),
-            'text' => $hasAccount ? __('scripts.chat_start.purpose') : __('chat.script_start.no_account'),
+            'text' => $hasAccount ? __('scripts.chat_start.purpose') : __('scripts.chat_start.no_account'),
         ]);
 
         return ChatStartData::from([

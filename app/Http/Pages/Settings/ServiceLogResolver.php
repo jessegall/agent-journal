@@ -72,9 +72,6 @@ final readonly class ServiceLogResolver implements PageResolver
         $fields = explode(' ', $line, 2);
         $hasTime = count($fields) === 2 && preg_match('/^\d{4}-\d{2}-\d{2}T/', $fields[0]) === 1;
 
-        return LogLineData::from([
-            'time' => $hasTime ? $fields[0] : null,
-            'text' => $hasTime ? $fields[1] : $line,
-        ]);
+        return LogLineData::from(['time' => $hasTime ? $fields[0] : null, 'text' => $hasTime ? $fields[1] : $line]);
     }
 }

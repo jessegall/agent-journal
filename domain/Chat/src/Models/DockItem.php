@@ -8,8 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Enums\DockItemCloser;
@@ -152,7 +152,7 @@ final class DockItem extends RootModel
      * Closes the card because of what happened to its record; a close that comes later leaves a card that was pinned or
      * changed since it was asked.
      */
-    public function closeForRecord(CloseDockItemsData $data): void
+    public function closeForRecord(UndockItemsData $data): void
     {
         if ($this->isKeptFrom($data)) {
             return;
@@ -266,7 +266,7 @@ final class DockItem extends RootModel
     /**
      * Whether a later close leaves the card: it is pinned, or it changed since the version the close was asked at.
      */
-    private function isKeptFrom(CloseDockItemsData $data): bool
+    private function isKeptFrom(UndockItemsData $data): bool
     {
         $isLateClose = $data->versions !== [];
         $isChangedSince = ($data->versions[$this->id] ?? null) !== $this->version;

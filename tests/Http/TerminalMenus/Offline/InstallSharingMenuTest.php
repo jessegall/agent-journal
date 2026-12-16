@@ -18,6 +18,7 @@ final class InstallSharingMenuTest extends EngineTestCase
         $list = $response->sections[1];
 
         $this->assertSame('install-sharing', $response->key);
+
         $this->assertSame(
             [
                 ['private', new SetValue('bridge', 'off')->selection()],

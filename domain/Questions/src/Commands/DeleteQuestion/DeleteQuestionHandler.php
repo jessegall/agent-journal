@@ -6,7 +6,7 @@ namespace Domain\Questions\Commands\DeleteQuestion;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Questions\Jobs\CloseQuestionDock;
+use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Models\Question;
 use Generator;
 
@@ -20,6 +20,6 @@ final readonly class DeleteQuestionHandler extends CommandHandler
     {
         $question->delete();
 
-        yield new CloseQuestionDock($question->id);
+        yield new UndockQuestion($question->id);
     }
 }

@@ -10,6 +10,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\None;
 
 #[ListenerTest(RecordRunStartSign::class)]
 final class RecordRunStartSignTest extends EngineTestCase
@@ -18,7 +19,7 @@ final class RecordRunStartSignTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->app->make(RecordRunStartSign::class)->handle(new DriverRunStarted('run', $actorId, 'inbox:chat', DriverRunType::Turn));
+        $this->app->make(RecordRunStartSign::class)->handle(new DriverRunStarted('run', $actorId, 'inbox:chat', DriverRunType::Turn, None::create()));
 
         $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => true]);
     }
@@ -28,11 +29,11 @@ final class RecordRunStartSignTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $listener = $this->app->make(RecordRunStartSign::class);
 
-        $listener->handle(new DriverRunStarted('first', $actorId, 'inbox:chat', DriverRunType::Turn));
+        $listener->handle(new DriverRunStarted('first', $actorId, 'inbox:chat', DriverRunType::Turn, None::create()));
 
         $this->travel(5)->minutes();
 
-        $listener->handle(new DriverRunStarted('second', $actorId, 'inbox:chat', DriverRunType::Terminal));
+        $listener->handle(new DriverRunStarted('second', $actorId, 'inbox:chat', DriverRunType::Terminal, None::create()));
 
         $presence = ActorPresence::query()->ofActor($actorId)->firstOrFail();
 

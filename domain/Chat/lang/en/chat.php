@@ -15,6 +15,8 @@ return [
 
     'agent_bar.effort_label' => 'Effort',
     'agent_bar.idle' => 'Idle',
+    'agent_bar.line' => ':driver · :model',
+    'agent_bar.local_line' => ':driver · :model · local',
     'agent_bar.menu_label' => 'Agent menu',
     'agent_bar.model_label' => 'Model',
     'agent_bar.offline' => 'Offline',
@@ -25,6 +27,10 @@ return [
     'agent_bar.until_back' => 'Until the agent is back',
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
+
+    // ----------[ Agent Chat ]----------
+
+    'agent_chat.open_chat' => 'Open chat',
 
     // ----------[ Author ]----------
 
@@ -120,7 +126,7 @@ return [
     'frontend.display.file_edit_panel.5_lines_a_change' => 'Up to 5 lines per change',
     'frontend.display.file_edit_panel.cards' => 'Cards',
     'frontend.display.file_edit_panel.every_line' => 'Every line',
-    'frontend.display.file_edit_panel.flush' => 'Flush',
+    'frontend.display.file_edit_panel.flush' => 'Plain',
     'frontend.display.file_edit_panel.lines' => 'Lines',
     'frontend.display.file_edit_panel.show_as' => 'Show as',
     'frontend.display.terminal_line.refused' => 'refused',
@@ -132,20 +138,20 @@ return [
     'frontend.dock.undock' => 'Undock',
     'frontend.form.composer.add_a_message_to' => 'Add a message to send your files',
     'frontend.form.composer.attach_files' => 'Attach files',
-    'frontend.form.composer.cancel_the_reply' => 'Cancel the reply',
+    'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
     'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
     'frontend.form.composer.replying_to' => 'Replying to',
     'frontend.form.composer_files.remove_the_file' => 'Remove file',
     'frontend.form.refused_message.discard' => 'Discard',
     'frontend.form.refused_message.not_sent' => 'Not sent',
-    'frontend.form.refused_message.put_back' => 'Put back',
+    'frontend.form.refused_message.put_back' => 'Edit',
     'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
 
     // ----------[ Has Conversation ]----------
 
     'has_conversation.conversation_of.composer_placeholder' => 'Write a message',
     'has_conversation.conversation_of.empty_text' => 'No messages yet. Write the first one below.',
-    'has_conversation.conversation_of.mark_segments_label' => 'Steps and how long each took',
+    'has_conversation.conversation_of.mark_segments_label' => 'Step times',
     'has_conversation.conversation_of.mark_when_label' => 'When',
     'has_conversation.conversation_of.send_label' => 'Send',
 
@@ -189,7 +195,7 @@ return [
 
     'message_delivery.delivered' => 'Delivered',
     'message_delivery.read' => 'Read',
-    'message_delivery.replied' => 'Answered',
+    'message_delivery.replied' => 'Replied',
     'message_delivery.waiting' => 'Waiting for the agent',
 
     // ----------[ Message Menu ]----------
@@ -208,10 +214,10 @@ return [
     // ----------[ Pages ]----------
 
     'pages.activity.empty_notice.text' => 'Journal tools the agent uses appear here, with their input and output.',
-    'pages.activity.empty_notice.title' => 'No journal tools used yet',
+    'pages.activity.empty_notice.title' => 'No activity yet',
     'pages.activity.label' => 'Activity',
     'pages.file_edits.empty_notice.text' => 'Each file the agent changes shows here with the lines it added and removed.',
-    'pages.file_edits.empty_notice.title' => 'No files changed yet',
+    'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
     'pages.new.form_of.add_account_label' => 'Add an account',
     'pages.new.form_of.agent_label' => 'Agent',
@@ -232,10 +238,10 @@ return [
     'pages.new.form_of.title' => 'New chat',
     'pages.new.title' => 'New chat',
     'pages.subagents.empty_notice.text' => 'Subagents the agent starts appear here, with their task and result.',
-    'pages.subagents.empty_notice.title' => 'No subagents started yet',
+    'pages.subagents.empty_notice.title' => 'No subagents yet',
     'pages.subagents.label' => 'Subagents',
     'pages.terminal.empty_notice.text' => 'Commands the agent runs appear here with their output.',
-    'pages.terminal.empty_notice.title' => 'No commands run yet',
+    'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',
 
     // ----------[ Panel Of ]----------
@@ -268,4 +274,8 @@ return [
     'window_operation.move' => 'Move',
     'window_operation.resize' => 'Resize',
     'window_operation.undock' => 'Undock',
+
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Start a conversation with an agent.',
 ];

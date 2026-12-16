@@ -70,7 +70,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     }
 
     /**
-     * The primary action is a new project; behind its caret stand the unused files and the deleted projects.
+     * The primary action is a new project; in the menu stand the unused files and the deleted projects.
      */
     #[Override]
     final protected function actions(): PageActionSetData
@@ -80,7 +80,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
         $unusedFiles = PageActionData::visit(__('projects.pages.unused_files.title'), route('projects.unused-files'));
         $deleted = PageActionData::visit(__('projects.pages.deleted_projects.title'), route('projects.deleted'));
 
-        return PageActionSetData::withOptions($primary, [$unusedFiles, $deleted]);
+        return PageActionSetData::withMenu($primary, [$unusedFiles, $deleted]);
     }
 
     /**

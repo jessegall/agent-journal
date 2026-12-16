@@ -35,24 +35,36 @@ final readonly class ClaudeAccountProvider extends AccountProvider
 
     private const string STATUS_FILE = 'account-status.json';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return self::KEY;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function label(): string
     {
         return __('core.drivers.claude.account.label');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function mark(): DriverMarkData
     {
         return DriverMarkData::inBrandColours($this->label(), '/images/drivers/claude-code.svg');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function drivers(): array
     {
@@ -63,6 +75,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function toolLabels(): array
     {
@@ -82,24 +97,36 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function hookProtocol(): string
     {
         return HookProtocol::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function resourceFolder(): string
     {
         return __DIR__.'/resources';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function terminalFolder(): string
     {
         return resource_path('terminal-programs/claude');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function sharedTerminalFiles(): array
     {
@@ -108,42 +135,63 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function agentDriver(): string
     {
         return StreamJsonDriver::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function terminalDriver(): string
     {
         return TerminalDriver::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function models(): array
     {
         return Model::cases();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function efforts(): array
     {
         return Effort::cases();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function cheapestModel(): DriverModel
     {
         return Model::Haiku;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function lowestEffort(): DriverEffort
     {
         return Effort::Low;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function signIns(): array
     {
@@ -168,6 +216,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function accountNameIn(string $login): Option
     {
@@ -176,12 +227,18 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         return Option::fromValue($status->email);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function accountNameFile(): string
     {
         return self::STATUS_FILE;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function loginCommand(): array
     {
@@ -199,18 +256,27 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function takesLoginCode(): bool
     {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function skipPermissionsFlag(): string
     {
         return '--dangerously-skip-permissions';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function loginChallengeIn(string $output): Option
     {
@@ -224,18 +290,27 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         return new Some(new LoginChallengeData($match[0], None::create()));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function refusesCodeIn(string $output): bool
     {
         return str_contains(EscapeRemover::plainTextOf($output), "That code wasn't accepted");
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function loginFile(): string
     {
         return '.credentials.json';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function skillFolders(): array
     {
@@ -244,6 +319,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function instructionFiles(): InstructionFileFormat
     {
@@ -259,6 +337,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function loginFileContentsFor(string $secret): string
     {
@@ -273,12 +354,18 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ], JSON_THROW_ON_ERROR);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function sessionsPathInContainer(): string
     {
         return '/home/agent/.claude/projects';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function loginFilePathInContainer(): string
     {

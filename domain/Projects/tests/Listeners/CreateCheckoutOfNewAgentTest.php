@@ -103,7 +103,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
             'folderMode' => FolderMode::SeparateCopy,
         ]);
 
-        $inbox = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id), None::create(), None::create()));
+        $inbox = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id), None::create(), None::create(), None::create(), None::create()));
         $agentActorId = $this->domain(InboxesApi::class)->memberIdsOf($inbox->id);
         $checkout = $project->allCheckouts()->sole();
 

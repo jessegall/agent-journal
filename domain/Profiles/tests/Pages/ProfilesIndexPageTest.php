@@ -48,6 +48,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('profiles.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.ways.0.line', __('profiles.landing.way_line'))
             ->where('frame.actions.primary.dialog', 'profiles.create')
             ->where('frame.forms.0.url', route('profiles.store')));
     }

@@ -40,6 +40,7 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
  * A page that holds the conversation of the chat its address names: the chat's own page, or a panel of another page. The
@@ -93,6 +94,7 @@ trait HasConversation
      * @var list<ChatAgentActivityData>
      */
     #[DataCollectionOf(ChatAgentActivityData::class)]
+    #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
     #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
     public LiveProp|array $agentActivity;
 

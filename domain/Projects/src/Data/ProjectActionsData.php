@@ -42,7 +42,7 @@ final class ProjectActionsData extends RecordActionsData
     private const string RECONNECT_DIALOG = 'projects.reconnect.';
 
     /**
-     * Connecting a folder of the server or linking one of the user's machine, the actions on its folders, then deleting it.
+     * Checking its files, connecting a folder of the server or linking one of the user's machine while it has none, the actions on its folders, then deleting it.
      */
     public static function fromProject(Project $project): self
     {
@@ -53,13 +53,25 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.checking_files'),
         ]);
 
-        $actions = self::of(self::filesActionsOf($project, $inspection))
-            ->withForm(__('projects.actions.connect'), self::connectFormOf($project))
-            ->withForm(__('projects.actions.link'), $link);
+        $actions = self::withFolderFormsOf($project, self::of(self::filesActionsOf($project, $inspection)), $link);
 
         $withStorages = self::withStorageActionsOf($project, $actions);
 
         return self::withPageDialogsOf($project, self::withFilesWorkOf($project, $withStorages));
+    }
+
+    /**
+     * The actions with Connect folder as the main one and Link folder in the menu, while the project has no folder.
+     */
+    private static function withFolderFormsOf(Project $project, self $actions, CreationFormData $link): self
+    {
+        if ($project->hasFolder()) {
+            return $actions;
+        }
+
+        return $actions
+            ->withPrimaryForm(__('projects.actions.connect'), self::connectFormOf($project))
+            ->withForm(__('projects.actions.link'), $link);
     }
 
     /**

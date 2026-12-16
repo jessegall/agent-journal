@@ -1,4 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import requestLog127614 from './request-log'
+import services11ad26 from './services'
 import domains from './domains'
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
@@ -100,86 +102,6 @@ reset.post = (args: { setting: string | number } | [setting: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/instructions'
-*/
-export const instructions = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: instructions.url(options),
-    method: 'get',
-})
-
-instructions.definition = {
-    methods: ["get","head"],
-    url: '/settings/instructions',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/instructions'
-*/
-instructions.url = (options?: RouteQueryOptions) => {
-    return instructions.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/instructions'
-*/
-instructions.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: instructions.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/instructions'
-*/
-instructions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: instructions.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/updates'
-*/
-export const updates = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: updates.url(options),
-    method: 'get',
-})
-
-updates.definition = {
-    methods: ["get","head"],
-    url: '/settings/updates',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/updates'
-*/
-updates.url = (options?: RouteQueryOptions) => {
-    return updates.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/updates'
-*/
-updates.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: updates.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/updates'
-*/
-updates.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: updates.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/request-log'
 */
 export const requestLog = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -260,91 +182,66 @@ services.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
+* @route '/settings/domains/{domain}/store'
 */
-export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: setups.url(options),
-    method: 'get',
-})
-
-setups.definition = {
-    methods: ["get","head"],
-    url: '/settings/setups',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
-*/
-setups.url = (options?: RouteQueryOptions) => {
-    return setups.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
-*/
-setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: setups.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
-*/
-setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: setups.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/store'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: store.url(options),
+export const store = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(args, options),
     method: 'get',
 })
 
 store.definition = {
     methods: ["get","head"],
-    url: '/settings/store',
+    url: '/settings/domains/{domain}/store',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/store'
+* @route '/settings/domains/{domain}/store'
 */
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
+store.url = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { domain: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            domain: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        domain: args.domain,
+    }
+
+    return store.definition.url
+            .replace('{domain}', parsedArgs.domain.toString())
+            .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/store'
+* @route '/settings/domains/{domain}/store'
 */
-store.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: store.url(options),
+store.get = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/store'
+* @route '/settings/domains/{domain}/store'
 */
-store.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: store.url(options),
+store.head = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: store.url(args, options),
     method: 'head',
 })
 
 const settings = {
-    instructions: Object.assign(instructions, instructions),
-    updates: Object.assign(updates, updates),
-    requestLog: Object.assign(requestLog, requestLog),
-    services: Object.assign(services, services),
+    requestLog: Object.assign(requestLog, requestLog127614),
+    services: Object.assign(services, services11ad26),
     domains: Object.assign(domains, domains),
-    setups: Object.assign(setups, setups),
     store: Object.assign(store, store),
 }
 

@@ -7,19 +7,20 @@ namespace Domain\Scripts\Http\Pages;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
-use App\Http\Layouts\Settings\SettingsPanelPageLayout;
+use App\Http\Layouts\Settings\DomainSettingsPanelPageLayout;
 use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Http\Resolvers\UserStorePanelDataResolver;
+use Domain\Scripts\ScriptsDomain;
 use Inertia\LiveProp;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The settings with what scripts keep for the signed-in user beside them.
+ * The Scripts section of the settings with the values scripts keep for the signed-in user beside it.
  */
 #[TypeScript]
-final class UserStorePage extends SettingsPanelPageLayout
+final class UserStorePage extends DomainSettingsPanelPageLayout
 {
     /**
      * @var LiveProp|ScriptStorePanelData
@@ -36,7 +37,7 @@ final class UserStorePage extends SettingsPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return __('scripts.pages.store.label');
+        return __('scripts.pages.store.settings_label');
     }
 
     #[Override]
@@ -61,5 +62,11 @@ final class UserStorePage extends SettingsPanelPageLayout
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/reader/ScriptStorePanel');
+    }
+
+    #[Override]
+    public static function domain(): string
+    {
+        return ScriptsDomain::class;
     }
 }

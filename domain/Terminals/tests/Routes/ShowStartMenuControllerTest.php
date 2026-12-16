@@ -174,6 +174,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start')->assertOk()->json();
 
         $lists = array_values(array_filter($screen['sections'], static fn (array $section): bool => $section['type'] === 'list'));
+
         $screen['sections'][] = $lists[0];
 
         $result = $this->checkedScreen(json_encode($screen, JSON_THROW_ON_ERROR));

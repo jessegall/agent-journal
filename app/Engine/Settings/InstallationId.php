@@ -21,6 +21,6 @@ final readonly class InstallationId
      */
     public function value(): string
     {
-        return (string) SettingValue::query()->withKey(self::KEY)->firstOrFail()->value;
+        return SettingValue::query()->withKey(self::KEY)->firstOrFail()->text();
     }
 }

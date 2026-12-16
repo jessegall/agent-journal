@@ -6,7 +6,8 @@ namespace Domain\Terminals\Menus;
 
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\Actions\ContinueChat;
@@ -19,7 +20,7 @@ use PhpOption\Option;
  */
 final readonly class TerminalChatsMenuReader
 {
-    public function __construct(private ChatAgentReader $chatAgents) {}
+    public function __construct(private ChatAgentReader $chatAgents, private InboxesApi $inboxes) {}
 
     /**
      * The screen of the owner's conversations in the project, newest first, with their times in the zone; only those on
@@ -57,13 +58,15 @@ final readonly class TerminalChatsMenuReader
     {
         $agents = $this->chatAgents->agentsOf($chats);
         $selections = $this->chatAgents->selectionsOf($agents);
+        $inboxIds = array_map(self::inboxIdOf(...), $chats);
+        $inboxes = $this->inboxes->findMany($inboxIds);
         $items = [];
 
         foreach ($chats as $chat) {
             $selection = $selections[$chat->agent_actor_id];
 
             if (self::isShownFor($program, $selection)) {
-                $items[] = self::itemOf($chat, $agents[$chat->agent_actor_id], $timeZone);
+                $items[] = self::itemOf($chat, $inboxes[$chat->inbox_id], $timeZone);
             }
         }
 
@@ -83,12 +86,20 @@ final readonly class TerminalChatsMenuReader
     }
 
     /**
-     * One conversation: its agent's name and when it was last used, or that another terminal has it open.
+     * The id of the conversation's inbox.
      */
-    private static function itemOf(TerminalChat $chat, Agent $agent, string $timeZone): TerminalMenuItemData
+    private static function inboxIdOf(TerminalChat $chat): string
+    {
+        return $chat->inbox_id;
+    }
+
+    /**
+     * One conversation: its name and when it was last used, or that another terminal has it open.
+     */
+    private static function itemOf(TerminalChat $chat, Inbox $inbox, string $timeZone): TerminalMenuItemData
     {
         $line = self::lineOf($chat, $timeZone);
-        $item = TerminalMenuItemData::of($chat->id, $agent->name, Icon::Terminal, '')->withDetail($line);
+        $item = TerminalMenuItemData::of($chat->id, $inbox->label, Icon::Terminal, '')->withDetail($line);
 
         return $item->onSelect(new ContinueChat($chat->id));
     }

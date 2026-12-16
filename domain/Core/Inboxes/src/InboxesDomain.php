@@ -108,7 +108,7 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider, Script
     }
 
     #[Override]
-    public function mcpTools(): array
+    public function tools(): array
     {
         return [
             CreateInboxTool::class,

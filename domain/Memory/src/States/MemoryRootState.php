@@ -226,14 +226,12 @@ final class MemoryRootState extends ActorState
      */
     private function markReachedAt(int $percent): int
     {
-        $setting = $this->settings->textOf(self::WEIGH_AT_CONTEXT_PERCENTS);
+        $marks = $this->settings->listOf(self::WEIGH_AT_CONTEXT_PERCENTS);
         $reached = 0;
 
-        foreach (explode(',', $setting) as $mark) {
-            $value = (int) trim($mark);
-
-            if ($this->isReachedMark($value, $percent)) {
-                $reached = max($reached, $value);
+        foreach ($marks as $mark) {
+            if ($this->isReachedMark($mark, $percent)) {
+                $reached = max($reached, $mark);
             }
         }
 

@@ -19,7 +19,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Core\Actors\Models;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartConversationData;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -80,7 +82,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         Option $local,
         Option $chosen,
     ): Generator {
-        $runLocation = $this->projects->runLocationOf($command->projectId);
+        $workingFolder = $this->projects->workingFolderOf($command->projectId);
         $isLocalNeeded = $local->isEmpty();
 
         if ($isLocalNeeded) {
@@ -92,15 +94,23 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
 
-        $conversationData = StartConversationData::from(['label' => $command->data->name, 'agent' => $command->data]);
+        $agentData = CreateAgentData::from([
+            'driver' => $command->data->driver,
+            'model' => $command->data->model,
+            'effort' => $command->data->effort,
+        ]);
+
+        $conversationData = StartConversationData::from(['label' => $command->data->name, 'agent' => $agentData]);
         $conversation = $this->agents->startConversation($accountId, $conversationData);
+
+        $subject = InboxSubject::of($conversation->inboxId);
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $conversation->agentActorId,
-            $runLocation->subject,
+            $subject,
             $command->tokenHash,
             $command->data->driver,
-            $runLocation->workingFolder,
+            $workingFolder,
             DriverRunType::Terminal,
         ));
 

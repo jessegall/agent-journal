@@ -40,12 +40,12 @@ final class FileMenuTest extends EngineTestCase
         ]), $primary['items'][0]['action']['page']['href']);
 
         $this->assertTrue($primary['items'][0]['action']['page']['isDownload']);
-        $this->assertSame(route('chats.show', $chat->id), $related['items'][0]['action']['page']['href']);
+        $this->assertSame(route('chats.show', $chat->id), $primary['items'][1]['action']['page']['href']);
 
         $this->assertSame(route('chats.uploads.share', [
             $chat->id,
             $upload->id,
-        ]), $related['items'][1]['action']['page']['href']);
+        ]), $related['items'][0]['action']['page']['href']);
 
         $this->assertSame('notes.txt', $copy['items'][0]['action']['text']);
     }
@@ -62,7 +62,9 @@ final class FileMenuTest extends EngineTestCase
 
         $groups = $this->open($upload->id, $actor)->get()->toArray()['groups'];
 
-        $this->assertSame([], $groups[0]['items']);
+        $downloads = array_filter($groups[0]['items'], static fn (array $item): bool => $item['action']['page']['isDownload']);
+
+        $this->assertSame([], $downloads);
     }
 
     public function test_a_file_in_a_hidden_or_foreign_chat_is_unavailable(): void

@@ -54,11 +54,7 @@ final class WaitingForOwnerMenu extends TerminalMenu
 
         return [
             Menu::header($this->title(), '{state.project}'),
-            Menu::text([
-                $allow,
-                '{state.address}',
-                $this->text('goes_on'),
-            ]),
+            Menu::text([$allow, '{state.address}', $this->text('goes_on')]),
             Menu::spinner('waiting', $this->text('waiting')),
             Menu::keys([new GoBack()]),
         ];

@@ -34,7 +34,10 @@ final class SettingsMenuTest extends EngineTestCase
     {
         $screen = new SettingsMenu('Ada', 'Claude', [], [], 'off')->toMenuResponse();
 
-        $this->assertSame([new Edit()->label(), new GoBack()->label()], array_column($screen->sections[3]->keys, 'label'));
+        $this->assertSame([
+            new Edit()->label(),
+            new GoBack()->label(),
+        ], array_column($screen->sections[3]->keys, 'label'));
     }
 
     public function test_a_terminal_with_a_switch_key_can_return_to_its_program(): void

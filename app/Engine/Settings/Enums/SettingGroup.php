@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Settings\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Settings\SettingDeclaration;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,12 +16,18 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 enum SettingGroup: string
 {
     use ComparesSelf;
-    case Agents = 'agents';
-    case Instructions = 'instructions';
-    case Updates = 'updates';
+    case System = 'system';
     case RequestLog = 'request-log';
     case Services = 'services';
     case Domain = 'domain';
+
+    /**
+     * Whether the setting shows in this group.
+     */
+    public function isGroupOf(SettingDeclaration $declaration): bool
+    {
+        return $declaration->group->is($this);
+    }
 
     /**
      * The section's name as the user reads it.
@@ -28,9 +35,7 @@ enum SettingGroup: string
     public function label(): string
     {
         return match ($this) {
-            self::Agents => __('core.engine.settings.group.agents.label'),
-            self::Instructions => __('core.engine.settings.group.instructions.label'),
-            self::Updates => __('core.engine.settings.group.updates.label'),
+            self::System => __('core.engine.settings.group.system.label'),
             self::RequestLog => __('core.engine.settings.group.request_log.label'),
             self::Services => __('core.engine.settings.group.services.label'),
             self::Domain => __('core.engine.settings.group.domain.label'),
@@ -43,9 +48,7 @@ enum SettingGroup: string
     public function line(): string
     {
         return match ($this) {
-            self::Agents => __('core.engine.settings.group.agents.line'),
-            self::Instructions => __('core.engine.settings.group.instructions.line'),
-            self::Updates => __('core.engine.settings.group.updates.line'),
+            self::System => __('core.engine.settings.group.system.line'),
             self::RequestLog => __('core.engine.settings.group.request_log.line'),
             self::Services => __('core.engine.settings.group.services.line'),
             self::Domain => __('core.engine.settings.group.domain.line'),

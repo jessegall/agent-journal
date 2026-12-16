@@ -23,7 +23,13 @@ final class LinkWaitingMenuTest extends EngineTestCase
     {
         $spinner = $this->app->make(LinkWaitingMenu::class)->toMenuResponse()->sections[2];
 
-        $this->assertSame(['waiting', __('core.terminal_menus.offline.link_waiting_menu.waiting')], [$spinner->key, $spinner->label]);
+        $this->assertSame([
+            'waiting',
+            __('core.terminal_menus.offline.link_waiting_menu.waiting'),
+        ], [
+            $spinner->key,
+            $spinner->label,
+        ]);
     }
 
     public function test_the_only_key_quits(): void
@@ -31,7 +37,9 @@ final class LinkWaitingMenuTest extends EngineTestCase
         $keys = $this->app->make(LinkWaitingMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new Quit()->selection()],
+            [
+                new Quit()->selection(),
+            ],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

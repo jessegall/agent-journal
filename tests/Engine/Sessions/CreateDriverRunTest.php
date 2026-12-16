@@ -27,7 +27,15 @@ final class CreateDriverRunTest extends EngineTestCase
 
         $run = DriverRun::query()->findOrFail($created->id);
 
-        $this->assertSame([$actorId, 'inbox:chat', DriverRun::hashOf('token')], [$run->actor_id, $run->subject, $run->token_hash]);
+        $this->assertSame([
+            $actorId,
+            'inbox:chat',
+            DriverRun::hashOf('token'),
+        ], [
+            $run->actor_id,
+            $run->subject,
+            $run->token_hash,
+        ]);
         $this->assertSame(StreamJsonDriver::class, $run->driver);
         $this->assertSame(DriverRunType::Terminal, $run->type);
         $this->assertSame('/work', $run->working_folder->get());

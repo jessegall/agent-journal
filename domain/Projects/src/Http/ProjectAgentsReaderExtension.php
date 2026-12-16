@@ -46,7 +46,10 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
     public function invalidatedBy(RecordReference $record): array
     {
         if ($record->isOf(Project::class)) {
-            return [ProjectEvent::class, StorageLockEvent::class];
+            return [
+                ProjectEvent::class,
+                StorageLockEvent::class,
+            ];
         }
 
         return [];

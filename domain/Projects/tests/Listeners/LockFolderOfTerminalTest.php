@@ -16,12 +16,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectSubject;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
 use PhpOption\None;
@@ -73,10 +73,10 @@ final class LockFolderOfTerminalTest extends EngineTestCase
 
         return $this->dispatch(new CreateDriverRunCommand(
             $actor->getKey(),
-            ProjectSubject::of($project->id),
+            InboxSubject::of(Str::random()),
             DriverRun::hashOf(Str::random()),
             $driver,
-            None::create(),
+            $project->folderLocation(),
             DriverRunType::Terminal,
         ))->id;
     }

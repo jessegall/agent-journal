@@ -114,7 +114,7 @@ final class JournalServer extends Server
     {
         $tools = Container::getInstance()->make(DomainRegistry::class)->classesOf(
             Domain::class,
-            static fn (Domain $domain): array => $domain->mcpTools(),
+            static fn (Domain $domain): array => $domain->tools(),
         );
 
         return array_merge(self::ENGINE_TOOLS, $tools);

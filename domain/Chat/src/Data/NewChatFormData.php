@@ -34,6 +34,7 @@ final class NewChatFormData extends JournalData
      * @param  string  $projectLabel
      * @param  string  $noProjectLabel
      * @param  list<CreationOptionData>  $projects
+     * @param  Option<string>  $defaultProject  the project chosen at first; none unless the page was opened for one
      * @param  string  $folderLabel
      * @param  list<CreationOptionData>  $folderOptions
      * @param  list<string>  $busyProjects  the projects whose own folder an agent writes in now
@@ -62,6 +63,8 @@ final class NewChatFormData extends JournalData
         public readonly string $noProjectLabel,
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $projects,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $defaultProject,
         public readonly string $folderLabel,
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $folderOptions,

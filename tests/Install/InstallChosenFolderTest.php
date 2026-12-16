@@ -76,7 +76,11 @@ final class InstallChosenFolderTest extends TestCase
     {
         $docker = $this->recordedDocker();
 
-        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['server', 'server-localhost', 'server-address']);
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", [
+            'server',
+            'server-localhost',
+            'server-address',
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame(['install-where', 'install-location', 'install-location'], $this->shownScreens($docker));
@@ -98,14 +102,22 @@ final class InstallChosenFolderTest extends TestCase
     {
         $docker = $this->recordedDocker();
 
-        $private = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['machine', 'private', 'offered']);
+        $private = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", [
+            'machine',
+            'private',
+            'offered',
+        ]);
         $privateScreens = $this->shownScreens($docker);
 
         $this->assertSame(0, $private->exitCode, $private->errorOutput);
         $this->assertSame(['install-where', 'install-sharing', 'install-location'], $privateScreens);
         $this->assertStringContainsString('bridge="off"', $private->output);
 
-        $shared = $this->runChosen($this->recordedDocker(), 'where', "{$docker->home}/agent-journal", ['machine', 'shared', 'offered']);
+        $shared = $this->runChosen($this->recordedDocker(), 'where', "{$docker->home}/agent-journal", [
+            'machine',
+            'shared',
+            'offered',
+        ]);
 
         $this->assertStringContainsString('bridge="on"', $shared->output);
     }
@@ -124,10 +136,20 @@ final class InstallChosenFolderTest extends TestCase
     {
         $docker = $this->recordedDocker();
 
-        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['machine', 'private', 'bad-name', 'named']);
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", [
+            'machine',
+            'private',
+            'bad-name',
+            'named',
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
-        $this->assertSame(['install-where', 'install-sharing', 'install-location', 'install-location'], $this->shownScreens($docker));
+        $this->assertSame([
+            'install-where',
+            'install-sharing',
+            'install-location',
+            'install-location',
+        ], $this->shownScreens($docker));
         $this->assertNotSame('', $this->valuesOfScreen($docker, 3)['name']);
         $this->assertNotSame('', $this->valuesOfScreen($docker, 4)['name_error']);
         $this->assertStringContainsString('name='.json_encode(self::SAMPLE_JOURNAL_NAME), $run->output);
@@ -153,7 +175,11 @@ final class InstallChosenFolderTest extends TestCase
         $run = $this->clear($docker, $folder, ['start_over', 'keep', 'resume']);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
-        $this->assertSame(['install-unfinished', 'install-start-over', 'install-unfinished'], $this->shownScreens($docker));
+        $this->assertSame([
+            'install-unfinished',
+            'install-start-over',
+            'install-unfinished',
+        ], $this->shownScreens($docker));
         $this->assertFileExists("{$folder}/.env");
     }
 

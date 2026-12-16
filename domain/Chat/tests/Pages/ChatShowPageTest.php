@@ -153,6 +153,39 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Idle'));
     }
 
+    public function test_a_local_agent_shows_a_laptop_in_the_tab_and_local_in_its_menu_line_and_online_marks_the_tab(): void
+    {
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [
+            $actor,
+            $participant,
+        ]);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.isLocal', true)
+            ->where('layout.tabs.0.isOnline', false)
+            ->where('agentBar.agent.line', __('chat.agent_bar.local_line', [
+                'driver' => new ClaudeAccountProvider()->label(),
+                'model' => 'haiku',
+            ])));
+
+        $this->dispatch(new RecordActorPresenceCommand($participant->getKey()));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.isOnline', true)
+            ->where('layout.tabs.0.isWorking', false));
+    }
+
     public function test_the_bar_says_the_agent_is_starting_while_your_message_waits_for_its_turn(): void
     {
         Queue::fake();
@@ -308,13 +341,14 @@ final class ChatShowPageTest extends EngineTestCase
         $this->travel(1)->seconds();
 
         $inboxes->read($first->id, []);
+
         $inboxes->createMessage($second->id, CreateMessageData::from(['body' => 'Hello']));
 
         $this->get("/chats/{$second->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.key', $first->id)
             ->where('layout.tabs.1.key', $second->id)
             ->where('layout.tabs.2.key', $third->id)
-            ->has('layout.panel.tabs', 4)
+            ->has('layout.panel.tabs', 5)
             ->where('layout.newChatHref', route('chats.new')));
 
         $this->travel(1)->seconds();
@@ -505,7 +539,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get($chatHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.openPanel', null)
             ->where('layout.panel.closeHref', $chatHref)
-            ->has('layout.panel.tabs', 4)
+            ->has('layout.panel.tabs', 5)
             ->where('layout.panel.tabs.0.key', ChatActivityPage::key())
             ->where('layout.panel.tabs.0.href', $activityHref)
             ->where('layout.panel.tabs.1.key', ChatTerminalPage::key())

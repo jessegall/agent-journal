@@ -26,7 +26,7 @@ return [
     'account.connected' => 'Connected',
     'account.consequence_of' => 'Its agents will keep using :label.',
     'account.consequence_of.get_or_else' => 'Its agents wait until you connect another :label account.',
-    'account.held' => 'Held by the journal',
+    'account.held' => 'Stored in the journal',
     'account.local' => 'On your own machine',
     'account.used_this_week' => 'Used this week',
     'account.used_tokens' => '{0} No tokens yet|{1} 1 token|[2,*] :count tokens',
@@ -50,9 +50,10 @@ return [
 
     // ----------[ Accounts ]----------
 
-    'accounts.empty_notice.text' => 'An account is the login your agents run on. Connect one and they can start.',
+    'accounts.empty_notice.text' => 'Connect an account so your agents can start.',
     'accounts.empty_notice.title' => 'No accounts yet',
     'accounts.title' => 'Accounts',
+    'accounts.way_line' => 'Sign in with a Claude or Codex account.',
 
     // ----------[ Actions ]----------
 
@@ -117,6 +118,11 @@ return [
     'mcp.tools.update.description' => 'Changes an agent\'s name.',
     'mcp.tools.update.name.description' => 'The agent\'s new name.',
 
+    // ----------[ Model ]----------
+
+    'model.agent.default_name' => 'Agent :number',
+    'model.agent.default_local_name' => 'Local agent :number',
+
     // ----------[ Messages ]----------
 
     'messages.linked_record.line_of' => 'This chat is about :value.',
@@ -162,6 +168,9 @@ return [
 
     'settings.description' => 'When an agent runs a command the journal does not know, it must say what the command does within this many steps.',
     'settings.label' => 'Explain unknown commands within',
+    'settings.offline_after.description' => 'An agent that does nothing for this long shows as offline, and its container stops.',
+    'settings.offline_after.label' => 'Offline after',
+    'settings.offline_after.unit' => 'minutes',
     'settings.unit' => 'steps',
 
     // ----------[ States ]----------
@@ -184,9 +193,9 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.body' => 'Send :name a message to give it work. Rename it to tell it apart from other agents, or use Change driver to run it on another model.',
+    'reader.body' => 'Send :name a message to give it work. Use Change driver to run it on another model.',
     'reader.delivery' => 'Delivery',
-    'reader.delivery_failed' => 'The files could not be delivered. The agent keeps its earlier text.',
+    'reader.delivery_failed' => 'Could not deliver the files. The agent keeps its current instructions.',
     'reader.files' => 'Files',
     'reader.own_folder' => 'Own folder',
     'reader.own_folder_note' => 'Work outside a project',

@@ -22,7 +22,7 @@ final readonly class SettingDeclaration
      * @param  string  $description
      * @param  SettingGroup  $group
      * @param  SettingType  $type
-     * @param  string|int|bool  $default
+     * @param  string|int|bool|list<int>  $default
      * @param  Option<string>  $unit
      * @param  bool  $isForUsers
      */
@@ -32,7 +32,7 @@ final readonly class SettingDeclaration
         public string $description,
         public SettingGroup $group,
         public SettingType $type,
-        public string|int|bool $default,
+        public string|int|bool|array $default,
         public Option $unit,
         public bool $isForUsers = false,
     ) {}
@@ -82,6 +82,36 @@ final readonly class SettingDeclaration
     }
 
     /**
+     * A setting that holds a list of whole numbers in the unit, such as the percents of a context.
+     *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string  $description
+     * @param  SettingGroup  $group
+     * @param  list<int>  $default
+     * @param  string  $unit
+     * @return self
+     */
+    public static function list(
+        string $key,
+        string $label,
+        string $description,
+        SettingGroup $group,
+        array $default,
+        string $unit,
+    ): self {
+        return new self(
+            $key,
+            $label,
+            $description,
+            $group,
+            SettingType::List,
+            $default,
+            new Some($unit),
+        );
+    }
+
+    /**
      * A setting that is on or off; only a user changes one that is for users.
      */
     public static function switch(
@@ -105,7 +135,7 @@ final readonly class SettingDeclaration
     }
 
     /**
-     * The default as the user reads it, such as 15 minutes or off.
+     * The default as the user reads it, such as 15 minutes, 50, 80, 90 % full or off.
      */
     public function defaultText(): string
     {
@@ -117,8 +147,22 @@ final readonly class SettingDeclaration
             return __('core.engine.settings.declaration.off');
         }
 
+        $value = $this->defaultValueText();
+
         foreach ($this->unit as $unit) {
-            return "{$this->default} {$unit}";
+            return "{$value} {$unit}";
+        }
+
+        return $value;
+    }
+
+    /**
+     * The default value as text, the items of a list with commas between them.
+     */
+    private function defaultValueText(): string
+    {
+        if (is_array($this->default)) {
+            return implode(', ', $this->default);
         }
 
         return (string) $this->default;

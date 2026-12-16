@@ -53,9 +53,7 @@ final class OpenPageMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), '{state.project}'),
-            Menu::text([
-                '{state.address}',
-            ]),
+            Menu::text(['{state.address}']),
             Menu::button('open', $this->text('open')),
             Menu::keys([new Choose(), new GoBack()]),
         ];

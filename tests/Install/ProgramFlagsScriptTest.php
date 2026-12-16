@@ -44,7 +44,18 @@ final class ProgramFlagsScriptTest extends TestCase
         $applied = (int) array_search('--model', $arguments, true);
 
         $this->assertSame(
-            ['--model', 'sonnet', '--effort', 'high', '--dangerously-skip-permissions', '--chrome', self::CHROME_VALUE, '--', '--raw', self::RAW_VALUE],
+            [
+                '--model',
+                'sonnet',
+                '--effort',
+                'high',
+                '--dangerously-skip-permissions',
+                '--chrome',
+                self::CHROME_VALUE,
+                '--',
+                '--raw',
+                self::RAW_VALUE,
+            ],
             array_slice($arguments, $applied),
         );
     }
@@ -55,8 +66,14 @@ final class ProgramFlagsScriptTest extends TestCase
     public static function programs(): array
     {
         return [
-            'claude' => ['claude', '--dangerously-skip-permissions'],
-            'codex' => ['codex', '--dangerously-bypass-approvals-and-sandbox'],
+            'claude' => [
+                'claude',
+                '--dangerously-skip-permissions',
+            ],
+            'codex' => [
+                'codex',
+                '--dangerously-bypass-approvals-and-sandbox',
+            ],
         ];
     }
 
@@ -66,7 +83,13 @@ final class ProgramFlagsScriptTest extends TestCase
         $arguments = $this->argumentsOf($program, $flag);
 
         $this->assertSame(1, count(array_keys($arguments, $flag, true)));
-        $this->assertSame(['--chrome', self::CHROME_VALUE, '--', '--raw', self::RAW_VALUE], array_slice($arguments, -5));
+        $this->assertSame([
+            '--chrome',
+            self::CHROME_VALUE,
+            '--',
+            '--raw',
+            self::RAW_VALUE,
+        ], array_slice($arguments, -5));
     }
 
     #[DataProvider('programs')]
@@ -76,7 +99,13 @@ final class ProgramFlagsScriptTest extends TestCase
 
         $this->assertNotContains($flag, $arguments);
         $this->assertNotContains('--dangerously-skip-permissions', $arguments);
-        $this->assertSame(['--chrome', self::CHROME_VALUE, '--', '--raw', self::RAW_VALUE], array_slice($arguments, -5));
+        $this->assertSame([
+            '--chrome',
+            self::CHROME_VALUE,
+            '--',
+            '--raw',
+            self::RAW_VALUE,
+        ], array_slice($arguments, -5));
     }
 
     /**

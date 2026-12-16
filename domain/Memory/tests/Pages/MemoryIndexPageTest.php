@@ -45,6 +45,7 @@ final class MemoryIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('memories.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.ways.0.line', __('memory.landing.way_line'))
             ->where('frame.actions.primary.dialog', 'memories.create')
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateMemoryCommand::class, ['weight' => 5])));
     }

@@ -15,6 +15,8 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\DockTarget;
+use App\Http\Pages\Contracts\LeadingCommentTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Tasks\Data\CreateTaskData;
@@ -76,7 +78,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('tasks')]
-final class Task extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+final class Task extends RootModel implements ActionableRecord, DockTarget, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
 {
     use MatchesNumber;
     use MatchesWords;

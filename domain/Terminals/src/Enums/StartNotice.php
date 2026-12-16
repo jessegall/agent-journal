@@ -29,6 +29,7 @@ enum StartNotice: string
             self::Changed => __('terminals.menus.start.changed.title'),
             self::Refused => __('terminals.menus.start.refused.title'),
         };
+
         $text = match ($this) {
             self::NotRegistered => __('terminals.menus.start.not_registered.text'),
             self::Changed => __('terminals.menus.start.changed.text'),

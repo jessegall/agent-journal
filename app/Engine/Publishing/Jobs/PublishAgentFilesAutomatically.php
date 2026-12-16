@@ -19,12 +19,13 @@ final class PublishAgentFilesAutomatically implements ShouldQueue
     public const string AUTOMATIC = 'publishing.automatic';
 
     /**
-     * Publishes to the agents once a change of what they get happened; nothing while the switch is off.
+     * Publishes to the agents once a change of what they get happened; nothing while the switch is off or no domain
+     * offers it.
      */
     public function handle(Settings $settings, PublishedFileReader $published, CommandBus $commands): void
     {
         $actorIds = $published->actorIdsWithVersionInUse();
-        $isPublished = $settings->switchOf(self::AUTOMATIC) && $actorIds !== [];
+        $isPublished = $settings->isOn(self::AUTOMATIC) && $actorIds !== [];
 
         if ($isPublished) {
             $commands->dispatch(new PublishAgentFilesCommand($actorIds, PublicationMode::Automatically));

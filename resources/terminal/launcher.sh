@@ -5,6 +5,7 @@ set +x
 set -u
 
 . "$JOURNAL_BUNDLE/lib/menu.sh"
+. "$JOURNAL_BUNDLE/lib/client-update.sh"
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
 . "$JOURNAL_BUNDLE/lib/switch-key.sh"
@@ -40,6 +41,7 @@ main() {
     key=$(cat "$JOURNAL_SERVER_FOLDER/key")
     tell_old_link
     wait_for_journal "$origin"
+    renew_client "$origin" "$key" "$@"
     program=
     case "${1:-}" in
         '' | -* | resume) ;;

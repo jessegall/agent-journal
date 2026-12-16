@@ -130,7 +130,7 @@ final readonly class NavigationDataResolver implements PageResolver
     }
 
     /**
-     * The keys of the items the request's route is, children included.
+     * The keys of the item whose address is the longest prefix of the request's path, with the keys of its parents.
      *
      * @param  list<NavigationItemData>  $items
      * @param  Request  $request
@@ -138,21 +138,53 @@ final readonly class NavigationDataResolver implements PageResolver
      */
     private function currentKeysOf(array $items, Request $request): array
     {
-        $keys = [];
+        $path = '/'.trim($request->path(), '/');
 
+        return $this->longestPrefixKeys($items, $path, [], ['length' => -1, 'keys' => []])['keys'];
+    }
+
+    /**
+     * The best match so far after walking the items and their children: its address length and its keys.
+     *
+     * @param  list<NavigationItemData>  $items
+     * @param  string  $path
+     * @param  list<string>  $parents
+     * @param  array{length: int, keys: list<string>}  $best
+     * @return array{length: int, keys: list<string>}
+     */
+    private function longestPrefixKeys(array $items, string $path, array $parents, array $best): array
+    {
         foreach ($items as $item) {
-            $childKeys = $this->currentKeysOf($item->children, $request);
+            $keys = [
+                ...$parents,
+                $item->key,
+            ];
 
-            if ($this->isCurrent($childKeys, $request, $item)) {
-                $keys = [
-                    ...$keys,
-                    $item->key,
-                    ...$childKeys,
+            $address = rtrim((string) $item->url, '/');
+
+            if ($this->isUnder($path, $address) && strlen($address) >= $best['length']) {
+                $best = [
+                    'length' => strlen($address),
+                    'keys' => $keys,
                 ];
             }
+
+            $best = $this->longestPrefixKeys($item->children, $path, $keys, $best);
         }
 
-        return $keys;
+        return $best;
+    }
+
+    /**
+     * Whether the path is the address or lies below it on a path segment boundary; the root address matches only itself.
+     *
+     * @param  string  $path
+     * @param  string  $address
+     * @return bool
+     */
+    private function isUnder(string $path, string $address): bool
+    {
+        return $address === '' ? $path === '/' : $path === $address || str_starts_with($path, $address.'/');
     }
 
     /**
@@ -167,20 +199,5 @@ final readonly class NavigationDataResolver implements PageResolver
     private function isUnroutedPage(mixed $page): bool
     {
         return ! $page instanceof NavigationItem || ! $this->router->has($page->routeName);
-    }
-
-    /**
-     * Whether the item or one of its children is the current page.
-     *
-     * @param  array<array-key, mixed>  $childKeys
-     * @param  Request  $request
-     * @param  NavigationItemData  $item
-     * @return bool
-     *
-     * @phpstan-assert-if-false =array{} $childKeys
-     */
-    private function isCurrent(array $childKeys, Request $request, NavigationItemData $item): bool
-    {
-        return $childKeys !== [] || $request->routeIs($item->key);
     }
 }

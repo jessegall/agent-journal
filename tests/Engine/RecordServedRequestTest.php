@@ -32,7 +32,13 @@ final class RecordServedRequestTest extends EngineTestCase
     {
         config(['journal.request_log.entries_limit' => self::ENTRIES_LIMIT]);
 
-        foreach (['/one', '/two', '/three', '/four', '/five'] as $path) {
+        foreach ([
+            '/one',
+            '/two',
+            '/three',
+            '/four',
+            '/five',
+        ] as $path) {
             $this->dispatch($this->commandFor($path));
         }
 
@@ -47,7 +53,12 @@ final class RecordServedRequestTest extends EngineTestCase
      */
     private function commandFor(string $path): RecordServedRequestCommand
     {
-        $data = RecordServedRequestData::from(['method' => 'GET', 'path' => $path, 'status' => 200, 'durationMs' => 12]);
+        $data = RecordServedRequestData::from([
+            'method' => 'GET',
+            'path' => $path,
+            'status' => 200,
+            'durationMs' => 12,
+        ]);
 
         return new RecordServedRequestCommand($data);
     }
