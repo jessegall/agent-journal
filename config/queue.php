@@ -79,6 +79,27 @@ return [
             'after_commit' => true,
         ],
 
+        // Image builds and their checks, on workers of their own so a long build never holds ordinary jobs. A job is
+        // given to a second worker only after retry_after, kept above the job's own limit of 1830 seconds.
+        'images' => [
+            'driver' => env('IMAGE_QUEUE_DRIVER', 'redis'),
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'images',
+            'retry_after' => 1920,
+            'block_for' => null,
+            'after_commit' => true,
+        ],
+
+        // Sign-ins to a driver's account, on a worker of their own so one waits for no image build.
+        'signins' => [
+            'driver' => env('SIGNIN_QUEUE_DRIVER', 'redis'),
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'signins',
+            'retry_after' => 1920,
+            'block_for' => null,
+            'after_commit' => true,
+        ],
+
         'deferred' => [
             'driver' => 'deferred',
         ],

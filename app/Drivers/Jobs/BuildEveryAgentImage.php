@@ -15,6 +15,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class BuildEveryAgentImage implements BusMessage, ShouldQueue
 {
     /**
+     * The builds run on an image worker, so they hold no ordinary job and no turn.
+     */
+    public string $connection = 'images';
+
+    /**
      * An image build may take longer than the queue worker's own time limit.
      */
     public int $timeout = 1800;

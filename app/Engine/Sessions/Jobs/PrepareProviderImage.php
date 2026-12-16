@@ -16,6 +16,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class PrepareProviderImage implements Job, ShouldBeUnique, ShouldQueue
 {
     /**
+     * A build runs on an image worker, so it holds no ordinary job and no turn.
+     */
+    public string $connection = 'images';
+
+    /**
      * A build is not tried again by the queue: the next start that misses the image asks for it again.
      */
     public int $tries = 1;

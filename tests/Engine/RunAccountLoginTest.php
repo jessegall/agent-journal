@@ -7,6 +7,7 @@ namespace Tests\Engine;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
+use App\Drivers\Jobs\BuildEveryAgentImage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
@@ -18,6 +19,7 @@ use App\Engine\Drivers\Accounts\Jobs\WatchAccountLogin;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Contracts;
@@ -33,6 +35,15 @@ final class RunAccountLoginTest extends EngineTestCase
      * What Claude prints when it waits for the sign-in code.
      */
     private const string CODE_PROMPT = 'Paste code here';
+
+    public function test_a_login_runs_on_the_sign_in_worker_and_image_builds_on_the_image_workers(): void
+    {
+        $this->assertSame('signins', new RunAccountLogin('login-1')->connection);
+        $this->assertSame('images', new PrepareProviderImage('claude')->connection);
+        $this->assertSame('images', new BuildEveryAgentImage()->connection);
+        $this->assertGreaterThan(new PrepareProviderImage('claude')->timeout, config('queue.connections.images.retry_after'));
+        $this->assertGreaterThan(new RunAccountLogin('login-1')->timeout, config('queue.connections.signins.retry_after'));
+    }
 
     public function test_a_codex_device_login_shows_its_code_and_connects_the_account_it_wrote(): void
     {

@@ -209,6 +209,36 @@ services:
             timeout: 5s
             retries: 3
 
+    # Builds and checks the images agents run on, two at a time, so a long build holds no ordinary job and no turn. A
+    # worker finishes its build before it stops.
+    images:
+        <<: *queue
+        labels:
+            journal.role: Image worker
+        command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=1"]
+        deploy:
+            replicas: 2
+        stop_grace_period: 1890s
+        # A worker in a build writes no heartbeat, so being there is what counts.
+        healthcheck:
+            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+
+    # Signs agents' drivers in to their accounts, so a sign-in never waits for an image build.
+    signins:
+        <<: *queue
+        labels:
+            journal.role: Sign-in worker
+        command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=1"]
+        stop_grace_period: 1890s
+        healthcheck:
+            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+
     # The one holder of GitHub credentials (doc 245): only it gets the credentials key (.credentials.env) and the sealed
     # credentials' volume. The app and queue reach it on its Unix socket and never see a token.
     credentials:

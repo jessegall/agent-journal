@@ -175,6 +175,8 @@ final readonly class ServicesDataResolver implements PageResolver
             'scheduler' => __('core.pages.settings.services.roles.scheduler'),
             'queue' => __('core.pages.settings.services.roles.queue'),
             'turns' => __('core.pages.settings.services.roles.turns'),
+            'images' => __('core.pages.settings.services.roles.images'),
+            'signins' => __('core.pages.settings.services.roles.signins'),
             'credentials' => __('core.pages.settings.services.roles.credentials'),
             'postgres' => __('core.pages.settings.services.roles.postgres'),
             'redis' => __('core.pages.settings.services.roles.redis'),

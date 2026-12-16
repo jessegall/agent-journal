@@ -25,6 +25,11 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     private const int LOGIN_TIME_LIMIT_SECONDS = 900;
 
     /**
+     * A login runs on the sign-in worker, so it never waits for an image build or holds an ordinary job.
+     */
+    public string $connection = 'signins';
+
+    /**
      * A login starts once: a second try would start a second program.
      */
     public int $tries = 1;

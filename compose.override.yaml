@@ -105,6 +105,27 @@ services:
             - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
+    images:
+        # The mounted project's .env is read by Laravel itself, as in the other services.
+        env_file: !reset []
+        image: ${COMPOSE_PROJECT_NAME}-development
+        # A change to PHP starts a worker again once its build is over.
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=1"]
+        volumes:
+            - .:/app
+            - ./storage/app/process-output:/app/storage/app/process-output
+            - /app/node_modules
+
+    signins:
+        # The mounted project's .env is read by Laravel itself, as in the other services.
+        env_file: !reset []
+        image: ${COMPOSE_PROJECT_NAME}-development
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=1"]
+        volumes:
+            - .:/app
+            - ./storage/app/process-output:/app/storage/app/process-output
+            - /app/node_modules
+
     scheduler:
         # The mounted project's .env is read by Laravel itself, as in the other services.
         env_file: !reset []
