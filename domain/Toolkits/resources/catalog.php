@@ -176,4 +176,218 @@ return [
             ],
         ],
     ],
+    [
+        'key' => 'agent-base',
+        'name' => 'Agent image',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => [
+                    'linux/amd64',
+                    'linux/arm64',
+                ],
+                'source' => 'base',
+                'recipeDigest' => 'afb8a9623189eb36a193d5bb97480b01af5e0a1769b2c58e6b6bb33e7484f09d',
+                'inputs' => [
+                    'exports' => [
+                        'curl' => '/usr/bin/curl',
+                        'git' => '/usr/bin/git',
+                        'jq' => '/usr/bin/jq',
+                        'node' => '/usr/local/bin/node',
+                        'npm' => '/usr/local/bin/npm',
+                        'npx' => '/usr/local/bin/npx',
+                    ],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'curl',
+        'name' => 'curl',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'curl',
+                ],
+                'arguments' => [
+                    '--version',
+                ],
+                'group' => 'Web',
+            ],
+        ],
+    ],
+    [
+        'key' => 'git',
+        'name' => 'git',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'git',
+                ],
+                'arguments' => [
+                    '--version',
+                ],
+                'group' => 'Web',
+            ],
+        ],
+    ],
+    [
+        'key' => 'jq',
+        'name' => 'jq',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'jq',
+                ],
+                'arguments' => [
+                    '--version',
+                ],
+                'group' => 'Web',
+            ],
+        ],
+    ],
+    [
+        'key' => 'node',
+        'name' => 'node',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'node',
+                ],
+                'arguments' => [
+                    '--version',
+                ],
+                'group' => 'JavaScript',
+            ],
+        ],
+    ],
+    [
+        'key' => 'npm',
+        'name' => 'npm',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'npm',
+                ],
+                'arguments' => [
+                    '--version',
+                ],
+                'group' => 'JavaScript',
+            ],
+        ],
+    ],
+    [
+        'key' => 'npx',
+        'name' => 'npx',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'npx',
+                ],
+                'arguments' => [
+                    '--version',
+                ],
+                'group' => 'JavaScript',
+            ],
+        ],
+    ],
+    [
+        'key' => 'web-basics',
+        'name' => 'Web basics',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'curl',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'jq',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'git',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+            ],
+        ],
+    ],
+    [
+        'key' => 'javascript',
+        'name' => 'JavaScript',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'node',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'npm',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'npx',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+            ],
+        ],
+    ],
+    [
+        'key' => 'web-development',
+        'name' => 'Web development',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [],
+                'includes' => [
+                    [
+                        'key' => 'web-basics',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'javascript',
+                        'version' => 1,
+                    ],
+                ],
+            ],
+        ],
+    ],
 ];

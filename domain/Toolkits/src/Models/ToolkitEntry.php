@@ -55,6 +55,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofType(\Domain\Toolkits\Enums\EntryType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> offeringAnyProgram(list<string> $programs)
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByKey()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -475,6 +476,17 @@ final class ToolkitEntry extends RootModel
     protected function shipped(Builder $query): void
     {
         $query->where('origin', EntryOrigin::Shipped);
+    }
+
+    /**
+     * Limits the entries to those of the type.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofType(Builder $query, EntryType $type): void
+    {
+        $query->where('type', $type);
     }
 
     /**

@@ -33,16 +33,13 @@ final class Resolution
     private const string CONTROL_CHARACTER = '/[\x00-\x1f\x7f]/';
 
     /**
-     * Command names an agent's image already holds, which no tool may offer.
+     * Command names of the journal and the drivers in every agent's image, which no tool may offer.
      */
     private const array RESERVED_PROGRAMS = [
         'claude',
         'codex',
         'env',
         'journal',
-        'node',
-        'npm',
-        'npx',
         'sh',
     ];
 

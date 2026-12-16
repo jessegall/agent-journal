@@ -1,0 +1,8 @@
+# The commands every agent image already holds that this step offers, each with its path in the image. Nothing is
+# installed: a build checks that each one is there and runs.
+curl	/usr/bin/curl
+git	/usr/bin/git
+jq	/usr/bin/jq
+node	/usr/local/bin/node
+npm	/usr/local/bin/npm
+npx	/usr/local/bin/npx

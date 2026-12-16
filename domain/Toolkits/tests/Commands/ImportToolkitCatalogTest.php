@@ -6,14 +6,19 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Toolkits\CatalogEntrySource;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Enums\EntryOrigin;
+use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitEntryCreated;
 use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\ToolkitResolver;
 use Illuminate\Support\Facades\DB;
 
 #[CommandTest(ImportToolkitCatalogCommand::class)]
@@ -22,7 +27,7 @@ final class ImportToolkitCatalogTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
-    public function test_the_release_ships_search_and_python_as_shipped_entries(): void
+    public function test_the_release_ships_its_five_kits_as_shipped_entries(): void
     {
         $this->recordEvents();
 
@@ -36,7 +41,27 @@ final class ImportToolkitCatalogTest extends EngineTestCase
         $this->assertSame(['search-tools', 'fd', 'rg', 'search'], $search->findLatestRevision()->get()->reachable_keys);
         $this->assertInstanceOf(ToolDefinitionData::class, $python->definition->typed());
         $this->assertSame(['pip@1', 'python@1'], $this->sortedPins('python-toolkit'));
-        $this->assertRaisedTimes(ToolkitEntryCreated::class, 8);
+        $this->assertSame(['javascript@1', 'web-basics@1'], $this->sortedPins('web-development'));
+        $this->assertSame(5, ToolkitEntry::query()->shipped()->ofType(EntryType::Toolkit)->count());
+        $this->assertRaisedTimes(ToolkitEntryCreated::class, 18);
+    }
+
+    public function test_web_development_holds_each_tool_of_web_basics_and_javascript_once(): void
+    {
+        $this->dispatch(new ImportToolkitCatalogCommand());
+
+        $reference = EntryReferenceData::from([
+            'key' => 'web-development',
+            'version' => 1,
+        ]);
+        $source = $this->app->make(CatalogEntrySource::class);
+        $manifest = $this->app->make(ToolkitResolver::class)->resolve([$reference], $source->entries(...));
+        $keys = $manifest->keys();
+
+        sort($keys);
+
+        $this->assertSame(['agent-base', 'curl', 'git', 'javascript', 'jq', 'node', 'npm', 'npx', 'web-basics', 'web-development'], $keys);
+        $this->assertSame(['agent-base'], $manifest->stepKeys);
     }
 
     public function test_importing_the_same_release_again_writes_nothing(): void
