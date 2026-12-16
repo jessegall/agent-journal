@@ -38,6 +38,7 @@ use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
+use Domain\Core\Agents\Http\Pages\AccountAgentsPage;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
@@ -178,6 +179,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
             AgentShowPage::class,
             AccountsIndexPage::class,
             AccountShowPage::class,
+            AccountAgentsPage::class,
             AccountsSetupPage::class,
         ];
     }

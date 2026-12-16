@@ -139,6 +139,18 @@ selectedKey: string | null,
 };
 export type PlanStatus = 'draft' | 'started' | 'completed' | 'cancelled';
 export type PlanStatusAction = 'start' | 'finish' | 'cancel';
+export type PlanTasksPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
 export type PlansIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

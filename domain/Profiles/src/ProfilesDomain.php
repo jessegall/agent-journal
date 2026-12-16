@@ -32,9 +32,11 @@ use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileUpdated;
+use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\Instructions\ProfileBriefSource;
@@ -97,6 +99,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
             CreateProfileCommand::class,
             UpdateProfileCommand::class,
             DeleteProfileCommand::class,
+            DuplicateProfileCommand::class,
             AddProfileAgentCommand::class,
             CreateHiddenProfileCommand::class,
             AddHiddenProfileAgentCommand::class,
@@ -239,6 +242,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
         return [
             ProfilesIndexPage::class,
             ProfileShowPage::class,
+            ProfileAgentsPage::class,
         ];
     }
 

@@ -1,4 +1,5 @@
-import { ToolType, PageActionData, CreationFormData, Icon, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { AddAccountDialogData } from '../agents';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -17,6 +18,7 @@ readonly effort?: string,
 readonly isMainAgent: boolean,
 readonly access?: ProfileAccessData,
 readonly requirements?: ProfileRequirementData[],
+readonly excludedInstructions?: string[],
 };
 export type ProfileAccessData = {
 readonly tools: ToolType[],
@@ -28,6 +30,19 @@ readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type ProfileAgentsPage = {
+addAccount?: AddAccountDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
 };
 export type ProfileListFilter = '' | 'main-agent';
 export type ProfileListItemData = {

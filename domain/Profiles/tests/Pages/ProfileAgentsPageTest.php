@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Tests\Pages;
+
+use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Profiles\Http\Pages\ProfileAgentsPage;
+use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Inertia\Testing\AssertableInertia;
+
+#[PageTest(ProfileAgentsPage::class)]
+final class ProfileAgentsPageTest extends EngineTestCase
+{
+    use SeedsProfiles;
+
+    public function test_the_agents_list_shows_only_the_agents_of_the_profile(): void
+    {
+        $this->actor();
+
+        $profile = $this->profile();
+        $agentActor = $this->agentActor();
+        $agent = $this->domain(AgentsApi::class)->forActor($agentActor)->get();
+
+        $this->agentActor();
+        $this->domain(ProfilesApi::class)->addAgent($profile->id, $agentActor->getKey());
+
+        $this->get(route('profiles.agents', $profile->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('list/Index')
+            ->where('frame.title', __('agents.title'))
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $agent->id));
+    }
+
+    public function test_a_profile_no_agent_works_by_lists_none(): void
+    {
+        $this->actor();
+
+        $profile = $this->profile();
+
+        $this->agentActor();
+
+        $this->get(route('profiles.agents', $profile->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 0));
+    }
+}

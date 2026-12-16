@@ -90,6 +90,14 @@ final class AddAccountDialogData extends JournalData
     }
 
     /**
+     * The action that opens the dialog to sign in to an account again, which renews the login of that account.
+     */
+    public static function signInAgainAction(): PageActionData
+    {
+        return PageActionData::dialog(__('agents.add_account_dialog.sign_in_again_action.label'), self::DIALOG);
+    }
+
+    /**
      * The header's actions of a page that adds accounts: Add account, in the top right.
      */
     public static function headerActions(): PageActionSetData

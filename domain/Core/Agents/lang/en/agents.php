@@ -41,6 +41,7 @@ return [
     'account.removal_of.with_confirm' => 'Remove :label from the journal?',
     'account.remove' => 'Remove',
     'account.removed' => 'Account removed.',
+    'account.show_agents' => 'Show agents',
 
     // ----------[ Account Form ]----------
 
@@ -82,6 +83,7 @@ return [
     'add_account_dialog.of_providers.title' => 'Add an account',
     'add_account_dialog.of_providers.try_again_label' => 'Try again',
     'add_account_dialog.of_providers.waiting_text' => 'Waiting for the sign-in to finish…',
+    'add_account_dialog.sign_in_again_action.label' => 'Sign in again',
 
     // ----------[ Empty Notice ]----------
 

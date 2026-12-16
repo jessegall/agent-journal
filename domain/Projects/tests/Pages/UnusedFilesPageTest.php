@@ -11,6 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Data\DeleteProjectData;
@@ -53,12 +54,18 @@ final class UnusedFilesPageTest extends EngineTestCase
             'notice' => __('projects.pages.unused_files.checking'),
         ]);
 
+        $deleteAddress = ReaderActionAddress::withoutRecord(DeleteUnusedVolumesCommand::class, [
+            'notice' => __('projects.pages.unused_files.deleted'),
+        ]);
+
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('results.items.0.label', 'journal-left')
             ->where('results.items.0.line', $line)
             ->where('results.items.0.actions', [])
-            ->where('frame.actions.primary.href', $address));
+            ->where('frame.actions.primary.href', $address)
+            ->where('pendingAction.label', __('projects.pages.unused_files.delete_all'))
+            ->where('pendingAction.href', $deleteAddress));
     }
 
     public function test_a_deleted_project_still_being_cleaned_up_is_named_until_it_is_clean(): void
@@ -152,6 +159,7 @@ final class UnusedFilesPageTest extends EngineTestCase
             ->where('results.items.0.label', __('projects.unknown_volume.agent_label', ['name' => 'Ada']))
             ->where('results.items.0.actions.0.dialog', $dialog)
             ->where('frame.dialogs.0.name', $dialog)
+            ->where('pendingAction', null)
             ->missing('deletion')
             ->reloadOnly('deletion', static fn (AssertableInertia $reload) => $reload
                 ->where('deletion.recordId', $scratch->id)));

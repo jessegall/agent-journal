@@ -15,7 +15,9 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Support\AgentFilesDialog;
+use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
+use Domain\Projects\Events\VolumeEvent;
 use Domain\Projects\Http\Filters\UnusedFilesFilter;
 use Domain\Projects\Http\Resolvers\DeletedAgentFilesResolver;
 use Domain\Projects\Models\ProjectLeftover;
@@ -28,7 +30,8 @@ use PhpOption\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The volumes no project uses, as the last inspection found them. Only the files of a deleted agent can be deleted here.
+ * The volumes no project uses, as the last inspection found them, which can be deleted all at once; the files of a
+ * deleted agent are deleted one by one, after showing what is in them.
  *
  * @extends ListPageLayout<UnusedVolume>
  */
@@ -136,6 +139,38 @@ final class UnusedFilesPage extends ListPageLayout
         ]);
 
         return PageActionSetData::withPrimary(PageActionData::post(__('projects.pages.unused_files.check'), $address));
+    }
+
+    /**
+     * Delete unused files, which asks first, while the last check found volumes it can delete.
+     */
+    #[Override]
+    protected function pendingAction(): Option
+    {
+        if (! UnusedVolume::query()->withoutAgentFiles()->exists()) {
+            return None::create();
+        }
+
+        $address = ReaderActionAddress::withoutRecord(DeleteUnusedVolumesCommand::class, [
+            'notice' => __('projects.pages.unused_files.deleted'),
+        ]);
+
+        $deleteAll = PageActionData::post(__('projects.pages.unused_files.delete_all'), $address)
+            ->withConfirm(__('projects.pages.unused_files.delete_all_question'))
+            ->asDangerous();
+
+        return new Some($deleteAll);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function pendingActionEvents(): array
+    {
+        return [
+            VolumeEvent::class,
+        ];
     }
 
     /**

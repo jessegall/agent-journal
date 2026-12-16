@@ -53,6 +53,7 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
+use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
@@ -179,6 +180,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
             RecordStorageInspectionCommand::class,
             StartInstallationInspectionCommand::class,
             RecordUnusedVolumesCommand::class,
+            DeleteUnusedVolumesCommand::class,
             CreateProjectStorageCommand::class,
             UpdateStorageOperationCommand::class,
             RequestFolderAccessCommand::class,

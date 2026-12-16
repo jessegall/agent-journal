@@ -189,6 +189,9 @@ return [
     'pages.unused_files.check' => 'Check now',
     'pages.unused_files.way_line' => 'Look for project files that nothing uses any more.',
     'pages.unused_files.checking' => 'Checking storage…',
+    'pages.unused_files.delete_all' => 'Delete unused files',
+    'pages.unused_files.delete_all_question' => 'Delete all unused files? What is in them is lost; the files of deleted agents stay.',
+    'pages.unused_files.deleted' => 'Unused files deleted.',
     'pages.unused_files.empty_notice.title' => 'Nothing to review',
     'pages.unused_files.empty_notice.text' => 'Files no project uses show here. Only files that can be recreated are deleted automatically.',
 

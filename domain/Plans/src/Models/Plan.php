@@ -254,6 +254,16 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         return $this->number;
     }
 
+    /**
+     * The ids of the tasks the plan holds, across all its phases.
+     *
+     * @return list<string>
+     */
+    public function taskIds(): array
+    {
+        return $this->allPhaseTasks()->map(self::taskIdOf(...))->values()->all();
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -307,6 +317,14 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     private function endedRefusalOf(PlanStatus $next): PlanRefused
     {
         return PlanRefused::ended($this->number, $next->value);
+    }
+
+    /**
+     * The id of the task the place holds.
+     */
+    private static function taskIdOf(PhaseTask $phaseTask): string
+    {
+        return $phaseTask->task_id;
     }
 
     /**

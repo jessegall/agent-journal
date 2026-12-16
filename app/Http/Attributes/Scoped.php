@@ -19,7 +19,7 @@ final readonly class Scoped
 {
     /**
      * @param  class-string  $model  the model whose reads the scope narrows
-     * @param  string  $scope  the name of a scope the model declares
+     * @param  string  $scope  the name of a scope the model declares, or `whereKey` for the records of a list of ids
      * @param  ScopeValue  $value
      */
     public function __construct(public string $model, public string $scope, public ScopeValue $value) {}

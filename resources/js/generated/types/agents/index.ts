@@ -1,4 +1,17 @@
-import { DriverMarkData, AccountSignInData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupStepLayoutData, SetupHeaderData, CreationFormData, DeletionData, PagePanelData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, DeletionData, PagePanelData } from '../core';
+export type AccountAgentsPage = {
+addAccount?: AddAccountDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,

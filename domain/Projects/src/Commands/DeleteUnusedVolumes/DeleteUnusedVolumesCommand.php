@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\DeleteUnusedVolumes;
+
+use Domain\Projects\Commands\ProjectCommand;
+
+/**
+ * Deletes every unused volume the last inspection found, but the files of deleted agents, which have a Delete of
+ * their own that shows what is in them first.
+ */
+final readonly class DeleteUnusedVolumesCommand extends ProjectCommand {}

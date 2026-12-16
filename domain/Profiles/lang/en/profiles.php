@@ -18,7 +18,10 @@ return [
 
     'actions.delete_question' => 'Delete this profile?',
     'actions.deleted' => 'Profile deleted.',
+    'actions.duplicate' => 'Duplicate',
+    'actions.duplicated' => 'Profile duplicated.',
     'actions.label' => 'New profile',
+    'actions.show_agents' => 'Show agents',
 
     // ----------[ Attributes ]----------
 
@@ -30,6 +33,10 @@ return [
 
     'controllers.create.invoke.back_with_notice' => 'Profile created.',
     'controllers.update.done' => 'Profile saved.',
+
+    // ----------[ Duplicate ]----------
+
+    'duplicate.name' => 'Copy of :name',
 
     // ----------[ Empty Notice ]----------
 

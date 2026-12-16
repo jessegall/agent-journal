@@ -52,6 +52,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> seenBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withFaults(list<\Domain\Projects\Enums\VolumeFault> $faults)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutAgentFiles()
  *
  * @mixin \Eloquent
  */
@@ -193,6 +194,17 @@ final class UnusedVolume extends RootModel implements ListedRecord
     protected function notDeleted(Builder $query): void
     {
         $query->where(static fn (Builder $kept): Builder => $kept->whereNull('scratch_volume_id')->orHas('scratchVolume'));
+    }
+
+    /**
+     * Keeps the volumes that hold no files of a deleted agent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutAgentFiles(Builder $query): void
+    {
+        $query->whereNull('scratch_volume_id');
     }
 
     /**

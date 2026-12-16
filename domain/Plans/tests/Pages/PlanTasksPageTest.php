@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Tests\Pages;
+
+use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Http\Pages\PlanTasksPage;
+use Domain\Plans\PlansApi;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\TasksApi;
+use Inertia\Testing\AssertableInertia;
+
+#[PageTest(PlanTasksPage::class)]
+final class PlanTasksPageTest extends EngineTestCase
+{
+    public function test_the_tasks_list_shows_only_the_tasks_the_plan_holds(): void
+    {
+        $this->actor();
+
+        $plans = $this->domain(PlansApi::class);
+        $plan = $plans->create(CreatePlanData::from(['title' => 'Ship it', 'brief' => 'Release 6.']));
+        $phase = $plans->createPhase($plan->id, CreatePhaseData::from(['title' => 'Build', 'goal' => 'It runs.']));
+        $planned = $this->task('Fix the socket');
+
+        $this->task('Write the notes');
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $planned->id));
+
+        $this->get(route('plans.tasks', $plan->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('list/Index')
+            ->where('frame.title', __('tasks.title'))
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $planned->id));
+    }
+
+    public function test_a_plan_without_tasks_lists_none(): void
+    {
+        $this->actor();
+
+        $data = CreatePlanData::from(['title' => 'Ship it', 'brief' => 'Release 6.']);
+        $plan = $this->domain(PlansApi::class)->create($data);
+
+        $this->task('Fix the socket');
+
+        $this->get(route('plans.tasks', $plan->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 0));
+    }
+
+    public function test_an_unknown_plan_is_not_found(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get('/plans/01JABCDEFGHJKMNPQRSTVWXYZ0/tasks')->assertNotFound();
+    }
+
+    /**
+     * A new task with the title.
+     */
+    private function task(string $title): TaskResource
+    {
+        return $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => $title,
+            'brief' => 'It drops.',
+        ]));
+    }
+}

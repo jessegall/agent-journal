@@ -77,6 +77,18 @@ final class AccountShowPageTest extends EngineTestCase
             ->where('reader.fields.3.value', $usage));
     }
 
+    public function test_the_account_offers_the_agents_on_it(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+        $groups = $this->get("/accounts/{$accountId}")->inertiaProps('reader.menu.groups');
+        $items = array_merge(...array_column($groups, 'items'));
+        $pages = array_column(array_column($items, 'action'), 'page');
+
+        $this->assertContains(route('agents.account', $accountId), array_column($pages, 'href'));
+    }
+
     public function test_an_unknown_account_is_not_found(): void
     {
         $this->actor();

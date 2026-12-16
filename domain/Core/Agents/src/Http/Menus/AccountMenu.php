@@ -16,12 +16,13 @@ use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
+use Domain\Core\Agents\Data\AddAccountDialogData;
 use Override;
 use PhpOption\Option;
 
 /**
- * The menu of one account: Remove, last and asking first, the same as its reader's button; none for an account that is
- * gone.
+ * The menu of one account: Sign in again, Show agents, Rename, and Remove, last and asking first; none for an
+ * account that is gone.
  */
 final readonly class AccountMenu implements ContextMenu, LazyMenu
 {
@@ -65,7 +66,28 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
     {
         $menu = MenuData::forSubject(self::KEY, $account->id, [MenuGroupData::ofDelete(self::removalOf($account))]);
 
-        return $menu->withForm(__('agents.account.rename'), self::renameFormOf($account));
+        return $menu
+            ->withGroup(MenuGroupData::ofActions('account', self::actionsOf($account)))
+            ->withForm(__('agents.account.rename'), self::renameFormOf($account));
+    }
+
+    /**
+     * Signing in to the account again, for a login the journal holds, and showing the agents on it.
+     *
+     * @return list<PageActionData>
+     */
+    private static function actionsOf(Account $account): array
+    {
+        $agents = PageActionData::visit(__('agents.account.show_agents'), route('agents.account', $account->id));
+
+        if ($account->isLocal()) {
+            return [$agents];
+        }
+
+        return [
+            AddAccountDialogData::signInAgainAction(),
+            $agents,
+        ];
     }
 
     /**

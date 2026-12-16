@@ -12,7 +12,9 @@ use Illuminate\Http\Request;
 interface ScopeValue
 {
     /**
-     * The value for the request.
+     * The value for the request: one value, or a list such as the ids of the records the page lists.
+     *
+     * @return string|list<string>
      */
-    public function of(Request $request): string;
+    public function of(Request $request): string|array;
 }

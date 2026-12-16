@@ -111,6 +111,17 @@ final class PlanShowPageTest extends EngineTestCase
             ->has('phases.phases.0.tasks', 1));
     }
 
+    public function test_the_plan_offers_its_tasks_in_the_tasks_list(): void
+    {
+        $plan = $this->plan();
+        $groups = $this->get("/plans/{$plan->id}")->inertiaProps('reader.menu.groups');
+        $items = array_merge(...array_column($groups, 'items'));
+        $label = __('plans.actions.show_tasks');
+        $show = array_find($items, static fn (array $item): bool => $item['label'] === $label);
+
+        $this->assertSame(route('plans.tasks', $plan->id), $show['action']['page']['href']);
+    }
+
     /**
      * Puts back what Plans kept of the two tasks before they changed, as when Plans was off while they did.
      */

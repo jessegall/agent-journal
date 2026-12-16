@@ -162,6 +162,23 @@ final class ProfileShowPageTest extends EngineTestCase
                 ->where('review.agents.0.retry.label', __('core.publishing.review.retry'))));
     }
 
+    public function test_the_profile_offers_duplicate_and_its_agents(): void
+    {
+        $profile = $this->profile();
+        $groups = $this->get("/profiles/{$profile->id}")->inertiaProps('reader.menu.groups');
+        $items = array_merge(...array_column($groups, 'items'));
+        $duplicateLabel = __('profiles.actions.duplicate');
+        $agentsLabel = __('profiles.actions.show_agents');
+        $duplicate = array_find($items, static fn (array $item): bool => $item['label'] === $duplicateLabel);
+        $agents = array_find($items, static fn (array $item): bool => $item['label'] === $agentsLabel);
+
+        $this->assertSame(route('profiles.agents', $profile->id), $agents['action']['page']['href']);
+
+        $this->from("/profiles/{$profile->id}")->post($duplicate['action']['page']['href']);
+
+        $this->assertDatabaseHas('profiles', ['name' => __('profiles.duplicate.name', ['name' => 'Worker'])]);
+    }
+
     public function test_an_unknown_profile_is_not_found(): void
     {
         $this->actor();

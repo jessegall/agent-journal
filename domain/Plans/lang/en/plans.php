@@ -18,6 +18,7 @@ return [
     'actions.delete_question' => 'Delete this plan?',
     'actions.deleted' => 'Plan deleted.',
     'actions.label' => 'New plan',
+    'actions.show_tasks' => 'Show tasks',
 
     // ----------[ Creation Forms ]----------
 

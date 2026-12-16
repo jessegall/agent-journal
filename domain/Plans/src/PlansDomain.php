@@ -32,6 +32,7 @@ use Domain\Plans\Http\Pages\ChatPlanPage;
 use Domain\Plans\Http\Pages\ChatPlansPage;
 use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Http\Pages\PlansIndexPage;
+use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Listeners\RecordPlannedTaskEnd;
 use Domain\Plans\Listeners\RemoveTaskFromPlan;
@@ -158,6 +159,7 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
         return [
             PlansIndexPage::class,
             PlanShowPage::class,
+            PlanTasksPage::class,
             ChatPlansPage::class,
             ChatPlanPage::class,
         ];

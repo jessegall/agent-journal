@@ -28,6 +28,7 @@ final class CreateProfileData extends JournalData
      * @param  bool  $isMainAgent
      * @param  ProfileAccessData|Optional  $access
      * @param  list<ProfileRequirementData>|Optional  $requirements
+     * @param  list<string>|Optional  $excludedInstructions  the instructions an agent on the profile is not given
      */
     public function __construct(
         #[Trimmed]
@@ -45,5 +46,6 @@ final class CreateProfileData extends JournalData
         #[DistinctNames]
         #[DataCollectionOf(ProfileRequirementData::class)]
         public readonly array|Optional $requirements = new Optional(),
+        public readonly array|Optional $excludedInstructions = new Optional(),
     ) {}
 }

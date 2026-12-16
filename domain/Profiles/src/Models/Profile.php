@@ -44,6 +44,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -103,6 +104,11 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      * The name of the profile the journal ships as the default, chosen first on the New chat page.
      */
     public const string DEFAULT_NAME = 'Coordinator';
+
+    /**
+     * The most characters a profile's name holds.
+     */
+    private const int NAME_MAXIMUM = 120;
 
     protected const string WORDS_COLUMN = 'name';
 
@@ -173,6 +179,29 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $profile->save();
 
         return $profile;
+    }
+
+    /**
+     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
+     */
+    public function duplicate(Actor $actor): self
+    {
+        $this->assertOffered();
+
+        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
+
+        $data = CreateProfileData::from([
+            'name' => Str::limit($copyName, self::NAME_MAXIMUM, ''),
+            'program' => $this->program->key(),
+            'model' => $this->model,
+            'brief' => $this->brief,
+            'effort' => $this->effort,
+            'access' => $this->access,
+            'requirements' => $this->requirements->all(),
+            'excludedInstructions' => $this->excluded_instructions,
+        ]);
+
+        return self::create($actor, $data);
     }
 
     // ----------[ Mutations ]----------

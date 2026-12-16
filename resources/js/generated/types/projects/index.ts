@@ -539,6 +539,11 @@ readonly status: StorageOperationStatus,
 readonly progress: number,
 readonly outcome: string,
 };
+export type StorageOperationStateData = {
+readonly status: StorageOperationStatus,
+readonly progress: number,
+readonly outcome: string,
+};
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
 export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
 export type StorageStepResultData = {
@@ -644,9 +649,7 @@ readonly preview?: TransferPreviewData,
 readonly leftPaths?: string[],
 };
 export type UpdateStorageOperationData = {
-readonly status: StorageOperationStatus,
-readonly progress: number,
-readonly outcome: string,
+readonly state: StorageOperationStateData,
 readonly result: StorageStepResultData,
 };
 export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work' | 'agent-deleted';
