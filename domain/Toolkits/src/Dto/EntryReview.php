@@ -43,13 +43,12 @@ final class EntryReview extends JournalDto
     ) {}
 
     /**
-     * The review of a candidate entry with what it reaches, its fingerprint now and the one its author saw.
+     * The review of a candidate entry with what it reaches and its fingerprint now, standing as its own.
      */
     public static function of(
         FrozenEntryData $candidate,
         ToolkitManifestData $closure,
         string $fingerprint,
-        string $givenFingerprint,
         bool $isKeyTaken,
     ): self {
         return self::from([
@@ -61,8 +60,18 @@ final class EntryReview extends JournalDto
             'reachableKeys' => $closure->keys(),
             'expectedVersion' => $candidate->reference->version - 1,
             'fingerprint' => $fingerprint,
-            'givenFingerprint' => $givenFingerprint,
+            'givenFingerprint' => $fingerprint,
             'isKeyTaken' => $isKeyTaken,
+        ]);
+    }
+
+    /**
+     * The same review with the fingerprint its author saw.
+     */
+    public function seenAs(string $givenFingerprint): self
+    {
+        return clone ($this, [
+            'givenFingerprint' => $givenFingerprint,
         ]);
     }
 }

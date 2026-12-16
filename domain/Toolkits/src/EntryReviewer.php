@@ -37,9 +37,9 @@ final readonly class EntryReviewer
     {
         $this->assertWritable($data->definition);
 
-        $candidate = $this->candidate($data->key, EntryOrigin::Local, $data->name, $data->definition, 1);
+        $candidate = FrozenEntryData::at($data->key, 1, $data->name, EntryOrigin::Local, $data->definition);
 
-        return $this->review('create', $candidate, $data->preview);
+        return $this->review('create', $candidate)->seenAs($data->preview);
     }
 
     /**
@@ -52,9 +52,9 @@ final readonly class EntryReviewer
         $this->assertWritable($data->definition);
 
         $nextVersion = $data->version + 1;
-        $candidate = $this->candidate($entry->key, $entry->origin, $data->name, $data->definition, $nextVersion);
+        $candidate = FrozenEntryData::at($entry->key, $nextVersion, $data->name, $entry->origin, $data->definition);
 
-        return $this->review('update', $candidate, $data->preview);
+        return $this->review('update', $candidate)->seenAs($data->preview);
     }
 
     /**
@@ -66,9 +66,19 @@ final readonly class EntryReviewer
     public function copy(FrozenEntryData $source, CopyToolkitEntryData $data): EntryReview
     {
         $definition = $this->copiedDefinition($source, $data);
-        $candidate = $this->candidate($data->key, EntryOrigin::Local, $data->name, $definition, 1);
+        $candidate = FrozenEntryData::at($data->key, 1, $data->name, EntryOrigin::Local, $definition);
 
-        return $this->review('copy', $candidate, $data->preview);
+        return $this->review('copy', $candidate)->seenAs($data->preview);
+    }
+
+    /**
+     * The review of an entry the installed release ships, which nobody had to see first.
+     *
+     * @throws ToolkitRefused
+     */
+    public function shipped(FrozenEntryData $candidate): EntryReview
+    {
+        return $this->review('release', $candidate);
     }
 
     /**
@@ -91,33 +101,12 @@ final readonly class EntryReviewer
     }
 
     /**
-     * The entry as it would be saved at the version.
-     */
-    private function candidate(
-        string $key,
-        EntryOrigin $origin,
-        string $name,
-        EntryDefinitionData $definition,
-        int $version,
-    ): FrozenEntryData {
-        return FrozenEntryData::from([
-            'reference' => [
-                'key' => $key,
-                'version' => $version,
-            ],
-            'name' => $name,
-            'origin' => $origin,
-            'definition' => $definition,
-        ]);
-    }
-
-    /**
      * The review of the candidate: what it reaches resolved against the catalogue, and its fingerprint over the
      * operation, the candidate, its closure and the current versions of every key it reaches.
      *
      * @throws ToolkitRefused
      */
-    private function review(string $operation, FrozenEntryData $candidate, string $givenFingerprint): EntryReview
+    private function review(string $operation, FrozenEntryData $candidate): EntryReview
     {
         $closure = $this->resolver->closureOf($candidate, $this->catalog->entries(...));
         $fingerprint = ToolkitDigest::of([
@@ -128,7 +117,7 @@ final readonly class EntryReviewer
         ]);
         $isKeyTaken = $this->catalog->isKeyTaken($candidate->reference->key);
 
-        return EntryReview::of($candidate, $closure, $fingerprint, $givenFingerprint, $isKeyTaken);
+        return EntryReview::of($candidate, $closure, $fingerprint, $isKeyTaken);
     }
 
     /**

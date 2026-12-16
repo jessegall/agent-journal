@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\ActorsDomain;
@@ -14,14 +16,16 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
+use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
 
 /**
  * Toolkits: the command-line programs each profile chooses for its agents, from a catalogue of kits and tools.
  */
-final readonly class ToolkitsDomain implements Domain
+final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider
 {
     #[Override]
     public function title(): string
@@ -60,6 +64,18 @@ final readonly class ToolkitsDomain implements Domain
             UpdateToolkitEntryCommand::class,
             CopyToolkitEntryCommand::class,
             ArchiveToolkitEntryCommand::class,
+            ImportToolkitCatalogCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function scheduledJobs(): array
+    {
+        return [
+            ScheduledJob::from([
+                'job' => RefreshToolkitCatalog::class,
+                'minutes' => 1,
+            ]),
         ];
     }
 

@@ -82,6 +82,30 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a release that ships a key a local entry already holds.
+     */
+    public static function catalogCollision(string $key): self
+    {
+        return new self('toolkit.catalog_collision', __('toolkits.refused.catalog_collision', ['key' => $key]));
+    }
+
+    /**
+     * Refuses a release whose catalogue names an entry out of order or whose step files do not match their digest.
+     */
+    public static function catalogDamaged(string $key): self
+    {
+        return new self('toolkit.catalog_damaged', __('toolkits.refused.catalog_damaged', ['key' => $key]));
+    }
+
+    /**
+     * Refuses a release change to an entry that does not ship with the journal.
+     */
+    public static function notShipped(): self
+    {
+        return new self('toolkit.not_shipped', __('toolkits.refused.not_shipped'));
+    }
+
+    /**
      * Refuses an install step written by hand.
      */
     public static function stepWritten(): self

@@ -19,13 +19,16 @@ use Domain\Toolkits\Events\ToolkitEntryUpdated;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitEntryRelationApi;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
+use Domain\Toolkits\ToolkitDigest;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -44,6 +47,7 @@ use PhpOption\Some;
  * @property Option<string> $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read ToolkitRevision|null $latestRevision
  * @property-read Collection<int, ToolkitRevision> $revisions
  * @property-read int|null $revisions_count
  *
@@ -55,8 +59,10 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByKey()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reachingKey(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> shipped()
  * @method static \App\Engine\Domains\ModelQuery<static> withKeys(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> withRevisionsNumbered(list<int> $numbers)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutKeys(list<string> $keys)
  *
  * @mixin \Eloquent
  */
@@ -137,6 +143,41 @@ final class ToolkitEntry extends RootModel
     }
 
     /**
+     * The shipped entry with the installed release's review as its next revision, offered again if it was withdrawn.
+     *
+     * @throws ToolkitRefused
+     */
+    public function releaseRevision(EntryReview $review): void
+    {
+        $this->assertReleasable($review);
+
+        $this->archived_at = None::create();
+        $this->version++;
+
+        $this->appendRevision($review);
+
+        $this->raise(new ToolkitEntryUpdated($this->id, $this->version));
+    }
+
+    /**
+     * Withdraws a shipped entry the installed release no longer ships; saved choices keep the revisions they pinned.
+     *
+     * @throws ToolkitRefused
+     */
+    public function withdraw(): void
+    {
+        $this->assertShipped();
+        $this->assertAvailable();
+
+        $this->archived_at = new Some(now()->toIso8601String());
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new ToolkitEntryArchived($this->id, $this->version));
+    }
+
+    /**
      * Archives the local entry nothing uses any more; its revisions and every session that ran it stay.
      *
      * @throws ToolkitRefused
@@ -154,6 +195,19 @@ final class ToolkitEntry extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Whether the entry is offered with this name and definition as its newest revision.
+     */
+    public function holdsRelease(string $name, EntryDefinitionData $definition): bool
+    {
+        $digest = ToolkitDigest::of($definition->stored());
+        $isAvailable = $this->archived_at->isEmpty();
+
+        return $isAvailable && $this->findLatestRevision()->filter(
+            static fn (ToolkitRevision $revision): bool => $revision->name === $name && $revision->digest === $digest,
+        )->isDefined();
+    }
 
     /**
      * The revision of the number as a copy starts from; refused for an archived entry or a number it never had.
@@ -203,6 +257,16 @@ final class ToolkitEntry extends RootModel
     public function revisions(): HasMany
     {
         return $this->hasMany(ToolkitRevision::class);
+    }
+
+    /**
+     * The entry's newest revision.
+     *
+     * @return HasOne<ToolkitRevision, $this>
+     */
+    public function latestRevision(): HasOne
+    {
+        return $this->hasOne(ToolkitRevision::class)->ofMany('number', 'max');
     }
 
     /**
@@ -292,6 +356,32 @@ final class ToolkitEntry extends RootModel
     }
 
     /**
+     * Refuses a release revision of an entry that does not ship with the journal, or that changed since its review.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertReleasable(EntryReview $review): void
+    {
+        $this->assertShipped();
+
+        if ($review->expectedVersion !== $this->version) {
+            throw ToolkitRefused::stale();
+        }
+    }
+
+    /**
+     * Refuses an entry that does not ship with the journal.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertShipped(): void
+    {
+        if ($this->origin->isNot(EntryOrigin::Shipped)) {
+            throw ToolkitRefused::notShipped();
+        }
+    }
+
+    /**
      * Refuses an archived entry.
      *
      * @throws ToolkitRefused
@@ -374,6 +464,29 @@ final class ToolkitEntry extends RootModel
                 $tools->orWhereJsonContains('definition->value->programs', $program);
             }
         });
+    }
+
+    /**
+     * Limits the entries to those that ship with the journal.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function shipped(Builder $query): void
+    {
+        $query->where('origin', EntryOrigin::Shipped);
+    }
+
+    /**
+     * Limits the entries to those of none of the keys.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function withoutKeys(Builder $query, array $keys): void
+    {
+        $query->whereNotIn('key', $keys);
     }
 
     /**

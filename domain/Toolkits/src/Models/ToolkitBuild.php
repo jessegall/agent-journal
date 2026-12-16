@@ -188,6 +188,9 @@ final class ToolkitBuild extends RootModel
     #[Scope]
     protected function withProof(Builder $query, string $proofDigest): void
     {
-        $query->whereHas('attempts', static fn (Builder $attempts): Builder => $attempts->where('proof_digest', $proofDigest));
+        $query->whereHas(
+            'attempts',
+            static fn (Builder $attempts): Builder => $attempts->where('proof_digest', $proofDigest),
+        );
     }
 }

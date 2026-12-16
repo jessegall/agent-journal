@@ -1,0 +1,4 @@
+# The release files this step installs, per platform: where each comes from, the SHA-256 of the download, the folder
+# taken from it whole, and its name in the step's build folder. Written from real downloads.
+linux/amd64	https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-unknown-linux-gnu-install_only.tar.gz	f047c0214cc4e037b2189b0d48be9e499bb51d8342fe981d4584b2e1414f9740	python/	-	python/
+linux/arm64	https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-unknown-linux-gnu-install_only.tar.gz	afa942232391bfac4d2be350fc27cb5d9cff324ec3f1e6c512d7d3d9d59d8737	python/	-	python/

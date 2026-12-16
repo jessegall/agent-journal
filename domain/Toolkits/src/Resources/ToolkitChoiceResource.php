@@ -9,7 +9,8 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * One Save of a profile's choice as it is sent out: its number, the profile's name then and its digest, never its manifest.
+ * One Save of a profile's choice as it is sent out: its number, the profile's name then and its digest, never its
+ * manifest.
  */
 #[MapInputName(SnakeCaseMapper::class)]
 final class ToolkitChoiceResource extends JournalResource

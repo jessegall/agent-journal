@@ -24,6 +24,27 @@ final class FrozenEntryData extends JournalData
     ) {}
 
     /**
+     * The entry of the key as it would be saved at the version.
+     */
+    public static function at(
+        string $key,
+        int $version,
+        string $name,
+        EntryOrigin $origin,
+        EntryDefinitionData $definition,
+    ): self {
+        return self::from([
+            'reference' => [
+                'key' => $key,
+                'version' => $version,
+            ],
+            'name' => $name,
+            'origin' => $origin,
+            'definition' => $definition,
+        ]);
+    }
+
+    /**
      * The entries this one needs, each with the type it must have.
      *
      * @return list<EntryLink>

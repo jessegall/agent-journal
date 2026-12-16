@@ -15,8 +15,8 @@ use Override;
 use PhpOption\Option;
 
 /**
- * One Save of a profile's choice, kept as it was: the profile's name then, the frozen manifest, its digest, who saved it
- * and the choice it restored, if any.
+ * One Save of a profile's choice, kept as it was: the profile's name then, the frozen manifest, its digest, who saved
+ * it and the choice it restored, if any.
  *
  * @property string $id
  * @property string $toolkit_selection_id

@@ -12,7 +12,7 @@ use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
- * A new local entry of the catalogue: its key, its name, its definition and the fingerprint of the review its author saw.
+ * A new local entry of the catalogue: its key, name and definition, and the fingerprint of the review its author saw.
  */
 final class CreateToolkitEntryData extends JournalData
 {

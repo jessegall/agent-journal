@@ -11,11 +11,14 @@ return [
 
     // ----------[ refused ]----------
 
+    'refused.catalog_collision' => 'This release ships :key, which a local entry already uses. Copy that entry under another key and archive it.',
+    'refused.catalog_damaged' => 'The catalogue this release ships is damaged at :key. Install the release again.',
     'refused.cycle' => ':path names itself again. Take the last link out.',
     'refused.definition_keys' => 'This definition holds keys its type does not have, or misses some.',
     'refused.missing' => ':path is not in the catalogue. Pick a version that exists.',
     'refused.mixed_versions' => ':key is chosen at versions :first and :second. Choose one version.',
     'refused.platforms' => 'The install steps of this choice share no platform.',
+    'refused.not_shipped' => 'Only the journal changes the entries it ships.',
     'refused.preview_changed' => 'The catalogue changed since you reviewed this. Review it again, then save.',
     'refused.program_name' => ':name cannot be a program name. Use small letters, digits, dots, dashes or plus signs.',
     'refused.program_taken' => ':owner already offers the program :name. Choose another name.',
