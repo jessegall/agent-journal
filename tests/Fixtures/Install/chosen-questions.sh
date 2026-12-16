@@ -22,6 +22,10 @@ main() {
             place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" "$(jq -r '.address' "$(install_place_file)")")
             printf '%s\n' "$place"
             ;;
+        reach)
+            ask_where_it_runs "$RELEASE" "$CHOSEN_FOLDER" localhost:1 || exit 1
+            jq -r '.domain' "$(install_place_file)"
+            ;;
         stopped)
             INSTALL_WORK=$HOME/work
             remember_made_folder "$CHOSEN_FOLDER" "${MADE_TOP:-$CHOSEN_FOLDER}"
@@ -78,6 +82,7 @@ fake_screen_run() {
         bad-name) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1","name":"a $name"}}\n' "$CHOSEN_FOLDER" ;;
         named) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1","name":"Lab journal"}}\n' "$CHOSEN_FOLDER" ;;
         place-other-host) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"example.com:1"}}\n' "$CHOSEN_FOLDER" ;;
+        domain-address) printf '{"action":"choose","key":"continue","values":{"domain":"https://Journal.Example.com:443/start"}}\n' ;;
         offered) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s"}}\n' "$CHOSEN_FOLDER" "$(jq -r '.address' "$2")" ;;
         server-address) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s:1"}}\n' "$CHOSEN_FOLDER" "$(machine_addresses | head -n 1)" ;;
         server-localhost) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$CHOSEN_FOLDER" ;;

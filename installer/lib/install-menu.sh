@@ -54,11 +54,20 @@ ask_domain() {
     local domain refusal
     while :; do
         ask_screen "$1/installer/menus/install-domain.json" "$2" || return 1
-        domain=$(jq -r '.domain // ""' "$2")
+        domain=$(host_of_address "$(jq -r '.domain // ""' "$2.typed")")
         refusal=$(domain_refusal "$domain" "$3")
-        [ -n "$refusal" ] || return 0
+        if [ -z "$refusal" ]; then
+            jq --arg domain "$domain" '. + {domain: $domain, domain_error: ""}' "$2" > "$2.new" && mv "$2.new" "$2"
+            return 0
+        fi
         jq --arg refusal "$refusal" '. + {domain_error: $refusal}' "$2" > "$2.new" && mv "$2.new" "$2"
     done
+}
+
+# The host of what was typed: a whole address such as https://journal.example.com/ gives journal.example.com, in small
+# letters, without spaces around it.
+host_of_address() {
+    printf '%s\n' "$1" | tr -d ' ' | sed 's|^[A-Za-z][A-Za-z0-9+.-]*://||; s|[/?#].*$||; s|:[0-9]*$||' | tr 'A-Z' 'a-z'
 }
 
 # Why the domain cannot be used the way chosen; nothing when it can.

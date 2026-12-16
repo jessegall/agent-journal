@@ -448,6 +448,17 @@ final class InstallChosenFolderTest extends EngineTestCase
         $this->assertSame('example.com:1', $this->valuesOfScreen($docker, 2)['address']);
     }
 
+    public function test_a_whole_address_typed_as_the_domain_is_kept_as_its_host(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'reach', "{$docker->home}/absent", ['server', 'proxy', 'domain-address']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-where', 'install-reach', 'install-domain'], $this->shownScreens($docker));
+        $this->assertSame("journal.example.com\n", $run->output);
+    }
+
     /**
      * A folder the installer put a journal in.
      */
