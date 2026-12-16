@@ -8,9 +8,10 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
+use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
-use Domain\Projects\Resources\ProjectDockerStoreResource;
+use Domain\Projects\Resources\FolderDockerResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,7 +48,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('project_docker_stores')]
-final class ProjectDockerStore extends ChildModel
+final class FolderDocker extends ChildModel
 {
     /**
      * @var array<string, mixed>
@@ -97,10 +98,10 @@ final class ProjectDockerStore extends ChildModel
     /**
      * Gives the store to the container of the actor's agent as its live writer, used now.
      */
-    public function grantTo(string $containerId, string $actorId): void
+    public function grantTo(DockerWriter $writer): void
     {
-        $this->writer_id = new Some($containerId);
-        $this->actor_id = new Some($actorId);
+        $this->writer_id = new Some($writer->containerId);
+        $this->actor_id = new Some($writer->actorId);
         $this->used_at = CarbonImmutable::now();
         $this->grant_version++;
 
@@ -155,9 +156,9 @@ final class ProjectDockerStore extends ChildModel
      * {@inheritDoc}
      */
     #[Override]
-    public function asResource(): ProjectDockerStoreResource
+    public function asResource(): FolderDockerResource
     {
-        return ProjectDockerStoreResource::from($this);
+        return FolderDockerResource::from($this);
     }
 
     // ----------[ Relations ]----------

@@ -42,9 +42,11 @@ final class ProfileImage extends JournalDto
      */
     public static function of(ToolkitSelection|null $selection = null, ToolkitBuild|null $build = null): self
     {
-        $tree = $selection?->tree() ?? EntryTree::from(['entries' => []]);
+        $found = Option::fromValue($selection);
+        $tree = $found->map(static fn (ToolkitSelection $chosen): EntryTree => $chosen->tree())->getOrElse(EntryTree::from(['entries' => []]));
+        $stack = $found->map(static fn (ToolkitSelection $chosen): array => $chosen->stack())->getOrElse([]);
 
-        return new self($selection?->stack() ?? [], $tree, Option::fromValue($build));
+        return new self($stack, $tree, Option::fromValue($build));
     }
 
     /**

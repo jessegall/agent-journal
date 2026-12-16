@@ -84,6 +84,7 @@ final class InstallChosenFolderTest extends EngineTestCase
             'server-localhost',
             'server-address',
         ]);
+
         $screens = [
             'install-where',
             'install-reach',

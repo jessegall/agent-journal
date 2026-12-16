@@ -29,7 +29,7 @@ final readonly class UndockItemHandler extends CommandHandler
         $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $membership = ChatMembership::from(['isMember' => $this->inboxes->isMember($command->inboxId, $actor)]);
 
-        $dockItem->close($inbox, $membership, $command->closer, $data->version);
+        $dockItem->close($inbox, $membership, $command->closer, $data);
 
         return $dockItem;
     }

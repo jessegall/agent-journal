@@ -19,6 +19,7 @@ use Domain\Toolkits\Images\ImageBlockReader;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Domain\Toolkits\Support\WordJoiner;
 use Override;
+use PhpOption\Option;
 
 /**
  * Reviews the toolkits a user put on the image and did not save yet.
@@ -62,7 +63,7 @@ final readonly class ImageDraftResolver implements PageResolver
         }
 
         $save = SaveToolkitSelectionData::from([
-            'version' => $selection->version ?? 0,
+            'version' => Option::fromValue($selection)->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0),
             'mode' => SelectionMode::Save,
             'chosen' => $pins,
         ]);

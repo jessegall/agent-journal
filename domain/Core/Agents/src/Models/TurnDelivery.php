@@ -203,8 +203,7 @@ final class TurnDelivery extends RootModel
         Actor $actor,
         string $inboxId,
         DeliveryObservation $observation,
-    ): self
-    {
+    ): self {
         foreach ($previous as $delivery) {
             $delivery->moveTo($observation);
 

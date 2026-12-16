@@ -9,18 +9,12 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\ProcessReader;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
-use App\Http\Menus\Contracts\ContextMenu;
-use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
-use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
-use Illuminate\Support\Str;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -29,8 +23,10 @@ use PhpOption\Some;
 /**
  * The menu of one line in a chat's terminal: Expand or Collapse, then Copy command with the command alone; none for a
  * line in a chat the viewer is not shown.
+ *
+ * @extends ChatItemMenu<ChatTerminalLineData>
  */
-final readonly class TerminalCommandMenu implements ContextMenu, LazyMenu
+final readonly class TerminalCommandMenu extends ChatItemMenu
 {
     public const string KEY = 'chat.command';
 
@@ -42,7 +38,10 @@ final readonly class TerminalCommandMenu implements ContextMenu, LazyMenu
         ToolType::Read,
     ];
 
-    public function __construct(private InboxesApi $inboxes, private DriverRunStore $runs, private ProcessReader $processes) {}
+    public function __construct(InboxesApi $inboxes, private DriverRunStore $runs, private ProcessReader $processes)
+    {
+        parent::__construct($inboxes);
+    }
 
     /**
      * {@inheritDoc}
@@ -54,41 +53,20 @@ final readonly class TerminalCommandMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function open(MenuRequest $request): Option
-    {
-        $inboxId = Str::before($request->subject, ':');
-        $lineKey = Str::after($request->subject, ':');
-        $inbox = $this->inboxes->shownInboxOf($request->actor, $inboxId);
-
-        return $inbox->flatMap(fn (Inbox $shown): Option => $this->lineOf(InboxSubject::of($shown->id), $lineKey))
-            ->map(static fn (ChatTerminalLineData $line): MenuData => self::ofLine($request->subject, $line));
-    }
-
-    /**
-     * The mark of the menu of a line in the chat.
-     */
-    public static function markOf(string $inboxId, string $lineKey): string
-    {
-        return self::KEY.'/'.$inboxId.':'.$lineKey;
-    }
-
-    /**
      * The line the key names: a tool call of the chat's runs, else a process they started in the background.
      *
-     * @param  string  $subject
-     * @param  string  $lineKey
+     * @param  string  $chatSubject
+     * @param  string  $itemKey
      * @return Option<ChatTerminalLineData>
      */
-    private function lineOf(string $subject, string $lineKey): Option
+    #[Override]
+    protected function itemOf(string $chatSubject, string $itemKey): Option
     {
-        foreach ($this->runs->toolCallOf($subject, self::TOOL_TYPES, $lineKey) as $call) {
+        foreach ($this->runs->toolCallOf($chatSubject, self::TOOL_TYPES, $itemKey) as $call) {
             return new Some(ChatTerminalLineData::from($call));
         }
 
-        foreach ($this->processes->backgroundProcessOf($subject, $lineKey) as $process) {
+        foreach ($this->processes->backgroundProcessOf($chatSubject, $itemKey) as $process) {
             return new Some(ChatTerminalLineData::from($process));
         }
 
@@ -97,8 +75,13 @@ final readonly class TerminalCommandMenu implements ContextMenu, LazyMenu
 
     /**
      * The menu of the line.
+     *
+     * @param  string  $subject
+     * @param  ChatTerminalLineData  $line
+     * @return MenuData
      */
-    private static function ofLine(string $subject, ChatTerminalLineData $line): MenuData
+    #[Override]
+    protected function menuOf(string $subject, object $line): MenuData
     {
         $expand = SetExpandedMenuActionData::from(['subject' => $subject, 'isExpanded' => true]);
         $collapse = SetExpandedMenuActionData::from(['subject' => $subject, 'isExpanded' => false]);

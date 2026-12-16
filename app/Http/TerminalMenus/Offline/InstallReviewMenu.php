@@ -28,15 +28,6 @@ final class InstallReviewMenu extends InstallChoiceMenu
      * {@inheritDoc}
      */
     #[Override]
-    public function title(): string
-    {
-        return __('core.terminal_menus.offline.install_review_menu.title');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected function lines(): array
     {
         return [

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\SetValue;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
@@ -15,7 +14,7 @@ use Override;
  * front of it, or at a domain the journal serves itself on the usual web ports.
  */
 #[Pregenerated('installer/menus/install-reach.json')]
-final class InstallReachMenu extends TerminalMenu
+final class InstallReachMenu extends ValueChoiceMenu
 {
     /**
      * {@inheritDoc}
@@ -24,15 +23,6 @@ final class InstallReachMenu extends TerminalMenu
     public static function key(): string
     {
         return 'install-reach';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function title(): string
-    {
-        return $this->text('title');
     }
 
     /**
@@ -48,20 +38,30 @@ final class InstallReachMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function sections(): array
+    protected function field(): string
     {
-        $address = $this->item('address')->withLine($this->text('address_line'));
-        $proxy = $this->item('proxy')->withLine($this->text('proxy_line'));
-        $served = $this->item('served')->withLine($this->text('served_line'));
+        return 'reach';
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function choiceValues(): array
+    {
         return [
-            $this->header(),
-            Menu::listWithLinesBelow('reach', [
-                $address->onSelect(new SetValue('reach', 'address')),
-                $proxy->onSelect(new SetValue('reach', 'proxy')),
-                $served->onSelect(new SetValue('reach', 'served')),
-            ]),
-            Menu::choiceKeys(),
+            'address' => 'address',
+            'proxy' => 'proxy',
+            'served' => 'served',
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function listOf(array $choices): MenuListData
+    {
+        return Menu::listWithLinesBelow('reach', $choices);
     }
 }

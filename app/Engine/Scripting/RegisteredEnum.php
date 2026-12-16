@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting;
 
-use App\Engine\Scripting\Contracts\RegisteredName;
 use App\Engine\Scripting\Contracts\ScriptEnum;
 use BackedEnum;
 use Override;
@@ -14,17 +13,11 @@ use UnitEnum;
  * A fixed set of values a script may compare with, with the group its domain gives it: Journal, the domain's name, then
  * Enums.
  */
-final readonly class RegisteredEnum implements RegisteredName
+final readonly class RegisteredEnum extends GroupedName
 {
-    public function __construct(private string $group, public ScriptEnum $enum) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function group(): string
+    public function __construct(string $group, public ScriptEnum $enum)
     {
-        return $this->group;
+        parent::__construct($group);
     }
 
     /**
@@ -34,15 +27,6 @@ final readonly class RegisteredEnum implements RegisteredName
     public function key(): string
     {
         return $this->enum::key();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function name(): string
-    {
-        return "{$this->group}.{$this->key()}";
     }
 
     /**

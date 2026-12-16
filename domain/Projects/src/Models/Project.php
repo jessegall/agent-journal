@@ -51,6 +51,7 @@ use Domain\Projects\Dto\CreateProjectLeftover;
 use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Dto\CreateStorageOperation;
 use Domain\Projects\Dto\DiskReservation;
+use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -99,7 +100,7 @@ use PhpOption\Some;
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
  * @property-read int|null $checkouts_count
- * @property-read Collection<int, ProjectDockerStore> $dockerStores
+ * @property-read Collection<int, FolderDocker> $dockerStores
  * @property-read int|null $docker_stores_count
  * @property-read ProjectStorage|null $folderStorage
  * @property-read Collection<int, ProjectStorage> $folderStorages
@@ -211,12 +212,12 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     /**
      * Gives the folder's own Docker store, made the first time it is requested, to the container as its live writer.
      */
-    public function grantDocker(ProjectStorage $storage, string $containerId, string $actorId): ProjectDockerStore
+    public function grantDocker(ProjectStorage $storage, DockerWriter $writer): FolderDocker
     {
         $store = $this->firstDockerStoreOf($storage->id, $storage->generation)
-            ->getOrCall(fn (): ProjectDockerStore => $this->createDockerStore($storage));
+            ->getOrCall(fn (): FolderDocker => $this->createDockerStore($storage));
 
-        $store->grantTo($containerId, $actorId);
+        $store->grantTo($writer);
 
         return $store;
     }
@@ -224,10 +225,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     /**
      * Refuses the folder's own Docker store, made the first time it is requested, while the folder holds a link key.
      */
-    public function refuseDocker(ProjectStorage $storage): ProjectDockerStore
+    public function refuseDocker(ProjectStorage $storage): FolderDocker
     {
         $store = $this->firstDockerStoreOf($storage->id, $storage->generation)
-            ->getOrCall(fn (): ProjectDockerStore => $this->createDockerStore($storage));
+            ->getOrCall(fn (): FolderDocker => $this->createDockerStore($storage));
 
         $store->refuse();
 
@@ -1423,11 +1424,11 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     /**
      * The Docker stores of all the project's folders.
      *
-     * @return HasMany<ProjectDockerStore, $this>
+     * @return HasMany<FolderDocker, $this>
      */
     public function dockerStores(): HasMany
     {
-        return $this->hasMany(ProjectDockerStore::class, 'project_id');
+        return $this->hasMany(FolderDocker::class, 'project_id');
     }
 
     /**
@@ -1435,11 +1436,11 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      *
      * @param  string  $storageId
      * @param  string  $generation
-     * @return HasMany<ProjectDockerStore, $this>
+     * @return HasMany<FolderDocker, $this>
      */
     public function dockerStoreOf(string $storageId, string $generation): HasMany
     {
-        return $this->hasMany(ProjectDockerStore::class, 'project_id')
+        return $this->hasMany(FolderDocker::class, 'project_id')
             ->where('storage_id', $storageId)
             ->where('generation', $generation);
     }

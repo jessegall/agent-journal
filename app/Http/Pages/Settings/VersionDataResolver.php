@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Updates\CommitFormatter;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\PageActionData;
 use App\Http\Data\VersionData;
@@ -18,11 +19,6 @@ use PhpOption\Option;
  */
 final readonly class VersionDataResolver implements PageResolver
 {
-    /**
-     * How many characters of a commit the section shows.
-     */
-    private const int SHORT_COMMIT_LENGTH = 7;
-
     /**
      * How many of the last update's lines the section shows.
      */
@@ -71,15 +67,7 @@ final readonly class VersionDataResolver implements PageResolver
     {
         $unknownText = __('core.pages.settings.version.unknown_commit');
 
-        return $commit->map(self::shortCommitOf(...))->getOrElse($unknownText);
-    }
-
-    /**
-     * The first characters of the commit.
-     */
-    public static function shortCommitOf(string $commit): string
-    {
-        return substr($commit, 0, self::SHORT_COMMIT_LENGTH);
+        return $commit->map(CommitFormatter::shortOf(...))->getOrElse($unknownText);
     }
 
     /**

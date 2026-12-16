@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers;
+
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverListener;
+use App\Engine\Drivers\Contracts\FileWatcher;
+use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Drivers\DriverStartOptions;
+use Override;
+
+/**
+ * A driver that runs its program once for each prompt, shown with its provider's mark and watched by a folder scan.
+ */
+abstract readonly class OneShotDriver implements Driver
+{
+    public function __construct(private ProgramLauncher $launcher) {}
+
+    /**
+     * The run that calls the program once for each prompt.
+     *
+     * @return class-string<OneShotRun>
+     */
+    abstract protected static function runClass(): string;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
+    {
+        $run = static::runClass();
+
+        return new $run($this->launcher, $start, $events);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function mark(): DriverMarkData
+    {
+        $provider = static::provider();
+
+        return new $provider()->mark();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fileWatcher(): FileWatcher
+    {
+        return new FolderScanWatcher();
+    }
+}

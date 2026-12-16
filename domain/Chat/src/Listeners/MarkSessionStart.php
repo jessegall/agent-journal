@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
-use App\Engine\Sessions\PreparedStartStore;
+use App\Engine\Sessions\PreparedStartRegistry;
 use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
@@ -19,7 +19,7 @@ use Domain\Chat\Support\MarkRegistry;
 final readonly class MarkSessionStart implements DisplayOnly
 {
     public function __construct(
-        private PreparedStartStore $starts,
+        private PreparedStartRegistry $starts,
         private CommandBus $commands,
         private MarkRegistry $marks,
     ) {}

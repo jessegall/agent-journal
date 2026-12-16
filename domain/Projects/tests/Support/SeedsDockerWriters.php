@@ -19,9 +19,9 @@ use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Models\ProjectDockerStore;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\ProjectFolderSource;
 use Illuminate\Support\Facades\File;
@@ -145,11 +145,11 @@ trait SeedsDockerWriters
     /**
      * Every project folder's Docker store.
      *
-     * @return ModelQuery<ProjectDockerStore>
+     * @return ModelQuery<FolderDocker>
      */
     private function dockerStores(): ModelQuery
     {
-        return ProjectDockerStore::queryUnder(Project::query());
+        return FolderDocker::queryUnder(Project::query());
     }
 
     /**

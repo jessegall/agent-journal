@@ -120,7 +120,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
 
         foreach ($storeNames as $storeName) {
             foreach (Option::fromValue($values->get($storeName)) as $found) {
-                $items[] = $this->sharedItemOf($found, $scriptNamesByStore[$storeName] ?? []);
+                $items[] = $this->sharedItemOf($found, $scriptNamesByStore[$storeName]);
             }
         }
 

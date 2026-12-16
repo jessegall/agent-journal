@@ -13,7 +13,7 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\PreparedStartStore;
+use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -32,7 +32,7 @@ final readonly class HookController
     public function __construct(
         private ProviderHooksRegistry $providers,
         private CommandBus $commands,
-        private PreparedStartStore $starts,
+        private PreparedStartRegistry $starts,
         private DisplayDelivery $delivery,
         private Dispatcher $events,
     ) {}

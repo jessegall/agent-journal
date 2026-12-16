@@ -83,6 +83,10 @@ export type CreateScriptTestRunData = {
 readonly cases: ScriptTestCaseData[],
 readonly text?: string,
 };
+export type DeclarationNode = {
+type: string,
+line: number,
+};
 export type DenyNode = {
 readonly value: OperandNode,
 readonly line: number,

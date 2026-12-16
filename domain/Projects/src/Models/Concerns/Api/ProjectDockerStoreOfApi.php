@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Models\ProjectDockerStore;
+use Domain\Projects\Models\FolderDocker;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -20,7 +20,7 @@ trait ProjectDockerStoreOfApi
      *
      * @param  string  $storageId
      * @param  string  $generation
-     * @return Collection<int, ProjectDockerStore>
+     * @return Collection<int, FolderDocker>
      */
     public function getDockerStoreOf(string $storageId, string $generation): Collection
     {
@@ -32,7 +32,7 @@ trait ProjectDockerStoreOfApi
      *
      * @param  string  $storageId
      * @param  string  $generation
-     * @return Option<ProjectDockerStore>
+     * @return Option<FolderDocker>
      */
     public function firstDockerStoreOf(string $storageId, string $generation): Option
     {

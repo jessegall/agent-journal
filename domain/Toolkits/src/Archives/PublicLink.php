@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Archives;
 
 use Domain\Toolkits\Exceptions\ArchiveRefused;
+use PhpOption\Option;
 
 /**
  * An https link a user gave, with the one public address its request is sent to, so the name cannot lead to an inner
@@ -34,11 +35,7 @@ final readonly class PublicLink
     public static function of(string $url, DnsHostResolver $hosts): self
     {
         $fields = parse_url($url) ?: [];
-        $host = $fields['host'] ?? '';
-
-        if (! self::isPlainHttps($fields, $host)) {
-            throw ArchiveRefused::notPublic();
-        }
+        $host = self::plainHttpsHostOf($fields)->getOrThrow(ArchiveRefused::notPublic());
 
         $addresses = $hosts->addressesOf($host);
         $inner = array_filter($addresses, static fn (string $address): bool => ! self::isPublic($address));
@@ -51,20 +48,27 @@ final readonly class PublicLink
     }
 
     /**
-     * Whether the link is a plain https link to a bare host name, with no login and no port of its own.
+     * The bare host name of a plain https link, with no login and no port of its own; none for any other link.
      *
      * @param  array<string, mixed>  $fields
-     * @param  string  $host
-     * @return bool
+     * @return Option<string>
      */
-    private static function isPlainHttps(array $fields, string $host): bool
+    private static function plainHttpsHostOf(array $fields): Option
     {
-        $isHttps = ($fields['scheme'] ?? '') === 'https';
+        $isHttps = isset($fields['scheme']) && $fields['scheme'] === 'https';
         $hasLogin = isset($fields['user']) || isset($fields['pass']);
         $linkPort = isset($fields['port']) && $fields['port'] !== self::HTTPS_PORT;
-        $isBareName = preg_match(self::HOST_NAME, (string) $host) === 1;
+        $isPlain = $isHttps && ! $hasLogin && ! $linkPort;
 
-        return $isHttps && ! $hasLogin && ! $linkPort && $isBareName;
+        return Option::fromArraysValue($fields, 'host')->filter(self::isBareName(...))->filter(static fn (): bool => $isPlain);
+    }
+
+    /**
+     * Whether the host is a bare host name.
+     */
+    private static function isBareName(mixed $host): bool
+    {
+        return is_string($host) && preg_match(self::HOST_NAME, $host) === 1;
     }
 
     /**

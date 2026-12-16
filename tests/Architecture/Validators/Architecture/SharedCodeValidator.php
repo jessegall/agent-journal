@@ -53,9 +53,10 @@ final readonly class SharedCodeValidator extends CodeValidator
     ];
 
     /**
-     * Classes that only list what is their own: a domain, its API and its tools, a page, a request and a refusal.
+     * Classes that only list what is their own: a domain, its API and its tools, a page, a request, a refusal, a menu, a
+     * placeholder, a search, a trigger, a setup option, a comparison and a keyword of the script language.
      */
-    private const string LISTING_CLASS = '/(?:Domain|Api|Tool|Page|Layout|Request|Refused|Provider)$/';
+    private const string LISTING_CLASS = '/(?:Domain|Api|Tool|Page|Layout|Request|Refused|Provider|Menu|Placeholder|Search|Trigger|SetupOption|Comparison|Keyword)$/';
 
     // ----------[ Rule ]----------
 

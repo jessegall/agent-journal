@@ -36,6 +36,15 @@ abstract class InstallChoiceMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
+    public function title(): string
+    {
+        return $this->text('title');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function sections(): array
     {
         $choices = $this->choices();

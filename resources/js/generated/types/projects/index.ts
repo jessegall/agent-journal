@@ -163,10 +163,19 @@ export type DockerStoreFolderData = {
 readonly storageId: string,
 readonly generation: string,
 };
+export type DockerWriter = {
+readonly containerId: string,
+readonly actorId: string,
+};
 export type FolderAccessReading = {
 readonly givenIds: string[],
 readonly refusals: Record<string, string>,
 readonly isWaitingForAgents: boolean,
+};
+export type FolderDockerResource = {
+readonly id: string,
+readonly projectId: string,
+readonly state: ProjectDockerStatus,
 };
 export type FolderInspection = {
 readonly identity: string,
@@ -361,11 +370,6 @@ readonly storageId: string,
 readonly generation: string,
 };
 export type ProjectDockerStatus = 'off' | 'running' | 'stopped' | 'refused';
-export type ProjectDockerStoreResource = {
-readonly id: string,
-readonly projectId: string,
-readonly state: ProjectDockerStatus,
-};
 export type ProjectLeftoverResource = {
 readonly id: string,
 readonly projectId: string,

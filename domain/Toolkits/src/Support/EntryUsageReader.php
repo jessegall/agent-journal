@@ -31,7 +31,7 @@ final readonly class EntryUsageReader
         $items = [];
 
         foreach ($entries as $entry) {
-            $items[] = self::itemOf($entry, $tree, $counts[$entry->key] ?? 0);
+            $items[] = self::itemOf($entry, $tree, $counts[$entry->key]);
         }
 
         return $items;

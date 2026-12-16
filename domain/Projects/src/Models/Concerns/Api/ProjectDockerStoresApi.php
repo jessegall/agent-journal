@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Models\ProjectDockerStore;
+use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -19,9 +19,9 @@ trait ProjectDockerStoresApi
     /**
      * The docker store with this id; refused when the record does not have it.
      *
-     * @return ProjectDockerStore
+     * @return FolderDocker
      */
-    public function getDockerStore(string $id): ProjectDockerStore
+    public function getDockerStore(string $id): FolderDocker
     {
         return $this->dockerStores()->findOrFail($id);
     }
@@ -30,7 +30,7 @@ trait ProjectDockerStoresApi
      * The docker stores of the record with these ids.
      *
      * @param  list<string>  $ids
-     * @return Collection<int, ProjectDockerStore>
+     * @return Collection<int, FolderDocker>
      */
     public function getDockerStores(array $ids): Collection
     {
@@ -50,7 +50,7 @@ trait ProjectDockerStoresApi
     /**
      * The records of dockerStores(), in its order.
      *
-     * @return Collection<int, ProjectDockerStore>
+     * @return Collection<int, FolderDocker>
      */
     public function allDockerStores(): Collection
     {
@@ -60,7 +60,7 @@ trait ProjectDockerStoresApi
     /**
      * The first record of dockerStores(); none when it holds none.
      *
-     * @return Option<ProjectDockerStore>
+     * @return Option<FolderDocker>
      */
     public function firstDockerStore(): Option
     {
@@ -100,10 +100,10 @@ trait ProjectDockerStoresApi
     /**
      * Creates a docker store of the record, with the record as its parent.
      *
-     * @return ProjectDockerStore
+     * @return FolderDocker
      */
-    protected function createDockerStore(ProjectStorage $storage): ProjectDockerStore
+    protected function createDockerStore(ProjectStorage $storage): FolderDocker
     {
-        return ProjectDockerStore::create($this, $storage);
+        return FolderDocker::create($this, $storage);
     }
 }

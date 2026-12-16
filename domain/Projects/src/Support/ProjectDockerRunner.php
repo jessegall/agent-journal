@@ -20,9 +20,9 @@ use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Models\ProjectDockerStore;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Filesystem\Filesystem;
@@ -104,7 +104,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     #[Override]
     public function beforeRemoval(string $containerId): void
     {
-        $held = ProjectDockerStore::queryUnder(Project::query())->heldBy($containerId)->get();
+        $held = FolderDocker::queryUnder(Project::query())->heldBy($containerId)->get();
 
         foreach ($held as $store) {
             $this->daemons->stop($this->storeFolderOf($store));
@@ -148,7 +148,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     public function stopIdle(): void
     {
         $quietSince = CarbonImmutable::now()->subMinutes(self::QUIET_MINUTES);
-        $unused = ProjectDockerStore::queryUnder(Project::query())->heldAndUnusedSince($quietSince)->get();
+        $unused = FolderDocker::queryUnder(Project::query())->heldAndUnusedSince($quietSince)->get();
 
         foreach ($unused->reject($this->isInUse(...)) as $store) {
             $this->daemons->stop($this->storeFolderOf($store));
@@ -158,7 +158,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     /**
      * Whether the daemon of the store's folder runs now.
      */
-    public function isRunning(ProjectDockerStore $store): bool
+    public function isRunning(FolderDocker $store): bool
     {
         return $this->daemons->isRunning($this->storeFolderOf($store));
     }
@@ -193,7 +193,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     /**
      * Whether the agent holding the store has a turn that has not ended or a command running in the background.
      */
-    private function isInUse(ProjectDockerStore $store): bool
+    private function isInUse(FolderDocker $store): bool
     {
         $actorId = $store->actor_id->getOrElse('');
         $hasOpenRun = $this->runs->openRunOfActor($actorId)->isDefined();
@@ -257,7 +257,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     /**
      * Where the store's folder generation keeps its own Docker.
      */
-    private function storeFolderOf(ProjectDockerStore $store): ProjectDockerFolder
+    private function storeFolderOf(FolderDocker $store): ProjectDockerFolder
     {
         return $this->folderAt($store->storage_id, $store->generation);
     }

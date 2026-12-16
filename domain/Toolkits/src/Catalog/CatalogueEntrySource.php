@@ -271,11 +271,11 @@ final readonly class CatalogueEntrySource
      */
     public function profileCounts(array $keys): array
     {
-        $counts = [];
+        $counts = array_fill_keys($keys, 0);
 
         foreach (ToolkitSelection::query()->active()->usingAnyKey($keys)->get() as $selection) {
             foreach (array_intersect($keys, $selection->applied_keys) as $key) {
-                $counts[$key] = ($counts[$key] ?? 0) + 1;
+                $counts[$key]++;
             }
         }
 

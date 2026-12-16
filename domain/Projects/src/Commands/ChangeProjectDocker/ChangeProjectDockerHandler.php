@@ -26,8 +26,7 @@ final readonly class ChangeProjectDockerHandler extends CommandHandler
         ChangeProjectDockerCommand $command,
         Project $project,
         ChangeProjectDockerData $data,
-    ): Generator
-    {
+    ): Generator {
         $project->changeDocker($data);
 
         if ($project->docker_allowed === false) {

@@ -63,7 +63,8 @@ final readonly class ProgramArchitecture
             throw ArchiveRefused::architecture($member, $platform);
         }
 
-        $machine = unpack('v', $header, self::MACHINE_OFFSET)[1] ?? 0;
+        $fields = unpack('v', $header, self::MACHINE_OFFSET) ?: throw ArchiveRefused::architecture($member, $platform);
+        $machine = $fields[1];
 
         if ($machine !== self::MACHINES[$platform]) {
             throw ArchiveRefused::architecture($member, $platform);

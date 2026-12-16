@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Data\DockItemVersionData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Dto\ChatMembership;
@@ -229,12 +230,16 @@ final class DockItem extends RootModel
     /**
      * Closes the card, unless it changed since the version the page showed; an agent may not close a pinned or waiting card.
      */
-    public function close(Inbox $inbox, ChatMembership $membership, DockItemCloser $closer, int $shownVersion): void
-    {
+    public function close(
+        Inbox $inbox,
+        ChatMembership $membership,
+        DockItemCloser $closer,
+        DockItemVersionData $data,
+    ): void {
         self::assertMember($membership);
         $this->assertIn($inbox);
 
-        $isStale = $this->version !== $shownVersion;
+        $isStale = $this->version !== $data->version;
 
         if ($isStale) {
             return;

@@ -131,8 +131,7 @@ final readonly class ProgramImageStore
         CarbonImmutable $deadline,
         Closure $prepare,
         Closure $receive,
-    ): SourceImage
-    {
+    ): SourceImage {
         $machine = $this->docker->imageMachine();
         $wanted = $this->wantedChangeOf($definition, $machine);
 
@@ -267,6 +266,7 @@ final readonly class ProgramImageStore
         }
 
         $builtId = new Some($built->id);
+
         $publicationChange = $this->changeOf(
             $definition,
             $machine,

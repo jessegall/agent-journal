@@ -50,6 +50,16 @@ class ListPageItemData extends JournalData implements Contextual
     }
 
     /**
+     * An item with its key, label and icon, opening the page of the route for its key, and no line yet.
+     */
+    public static function atRoute(string $key, string $label, Icon $icon, string $route): static
+    {
+        $href = route($route, $key);
+
+        return static::of($key, $label, $icon, $href);
+    }
+
+    /**
      * The item opening its record beside the list as it is now, with its filter, search and page.
      */
     public function besideList(string $listState): static

@@ -39,7 +39,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\IdleImageCleaner;
-use App\Engine\Sessions\PreparedStartStore;
+use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
@@ -268,7 +268,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
 
         $this->app->bind(HookLog::class, DriverRunHookLog::class);
-        $this->app->scoped(PreparedStartStore::class);
+        $this->app->scoped(PreparedStartRegistry::class);
     }
 
     /**

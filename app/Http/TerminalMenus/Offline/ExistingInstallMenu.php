@@ -32,15 +32,6 @@ final class ExistingInstallMenu extends InstallChoiceMenu
      * {@inheritDoc}
      */
     #[Override]
-    public function title(): string
-    {
-        return __('core.terminal_menus.offline.existing_install_menu.title');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected function lines(): array
     {
         return [

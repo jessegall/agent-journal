@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\SetValue;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
@@ -15,7 +14,7 @@ use Override;
  * starts on keeping them private.
  */
 #[Pregenerated('installer/menus/install-sharing.json')]
-final class InstallSharingMenu extends TerminalMenu
+final class InstallSharingMenu extends ValueChoiceMenu
 {
     /**
      * {@inheritDoc}
@@ -24,15 +23,6 @@ final class InstallSharingMenu extends TerminalMenu
     public static function key(): string
     {
         return 'install-sharing';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function title(): string
-    {
-        return $this->text('title');
     }
 
     /**
@@ -48,18 +38,29 @@ final class InstallSharingMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function sections(): array
+    protected function field(): string
     {
-        $private = $this->item('private')->withLine($this->text('private_line'));
-        $shared = $this->item('shared')->withLine($this->text('shared_line'));
+        return 'bridge';
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function choiceValues(): array
+    {
         return [
-            $this->header(),
-            Menu::list('sharing', [
-                $private->onSelect(new SetValue('bridge', 'off')),
-                $shared->onSelect(new SetValue('bridge', 'on')),
-            ]),
-            Menu::choiceKeys(),
+            'private' => 'off',
+            'shared' => 'on',
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function listOf(array $choices): MenuListData
+    {
+        return Menu::list('sharing', $choices);
     }
 }

@@ -278,7 +278,7 @@ final class TerminalFileWriter extends Command
         $found = [];
 
         foreach ($screen as $key => $value) {
-            $isAction = $key === 'onSelect' && is_array($value) && ($value['type'] ?? '') === $type;
+            $isAction = $key === 'onSelect' && is_array($value) && array_key_exists('type', $value) && $value['type'] === $type;
             $actionValue = $isAction && is_array($value['values'] ?? null) ? $value['values'][$name] ?? null : null;
 
             if (is_string($actionValue)) {

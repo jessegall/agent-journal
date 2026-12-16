@@ -24,16 +24,4 @@ final class ConfirmGetMenu extends TransferConfirmMenu
     {
         return 'core.terminal_menus.offline.confirm_get_menu';
     }
-
-    #[Override]
-    public function title(): string
-    {
-        return $this->text('title');
-    }
-
-    #[Override]
-    protected function sections(): array
-    {
-        return $this->confirmSections($this->text('consequence'), $this->item('keep'), $this->item('move'));
-    }
 }

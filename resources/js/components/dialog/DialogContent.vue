@@ -25,11 +25,13 @@ const emit = defineEmits<{
 <template>
     <DialogPanel :size="size" :label="title" :header="header || !!$slots.header">
         <template #header="{ titleId }">
-            <slot name="header" :title-id="titleId">
-                <template v-if="header">
-                    <DialogHeader :title="title" @close="emit('close')" />
-                </template>
-            </slot>
+            <template v-if="header || $slots.header">
+                <DialogHeader :title="title" @close="emit('close')">
+                    <template v-if="$slots.header" #default>
+                        <slot name="header" :title-id="titleId" />
+                    </template>
+                </DialogHeader>
+            </template>
         </template>
         <template v-if="$slots.description" #description><slot name="description" /></template>
         <DialogBody><slot /></DialogBody>

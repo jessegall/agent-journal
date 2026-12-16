@@ -8,25 +8,21 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
-use App\Http\Menus\Contracts\ContextMenu;
-use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
-use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
-use Illuminate\Support\Str;
 use Override;
 use PhpOption\Option;
 
 /**
  * The menu of one file a chat's agent changed: Copy path, and Show all lines or Show fewer lines when it has more than a
  * few; none for a change in a chat the viewer is not shown.
+ *
+ * @extends ChatItemMenu<DriverRunFileChangeResource>
  */
-final readonly class ChangedFileMenu implements ContextMenu, LazyMenu
+final readonly class ChangedFileMenu extends ChatItemMenu
 {
     public const string KEY = 'chat.changed-file';
 
@@ -35,7 +31,10 @@ final readonly class ChangedFileMenu implements ContextMenu, LazyMenu
      */
     public const int SHOWN_LINES = 5;
 
-    public function __construct(private InboxesApi $inboxes, private DriverRunStore $runs) {}
+    public function __construct(InboxesApi $inboxes, private DriverRunStore $runs)
+    {
+        parent::__construct($inboxes);
+    }
 
     /**
      * {@inheritDoc}
@@ -50,22 +49,9 @@ final readonly class ChangedFileMenu implements ContextMenu, LazyMenu
      * {@inheritDoc}
      */
     #[Override]
-    public function open(MenuRequest $request): Option
+    protected function itemOf(string $chatSubject, string $itemKey): Option
     {
-        $inboxId = Str::before($request->subject, ':');
-        $changeId = Str::after($request->subject, ':');
-        $inbox = $this->inboxes->shownInboxOf($request->actor, $inboxId);
-
-        return $inbox->flatMap(fn (Inbox $shown): Option => $this->runs->fileChangeOf(InboxSubject::of($shown->id), $changeId))
-            ->map(static fn (DriverRunFileChangeResource $change): MenuData => self::ofChange($request->subject, $change));
-    }
-
-    /**
-     * The mark of the menu of a change in the chat.
-     */
-    public static function markOf(string $inboxId, string $changeId): string
-    {
-        return self::KEY.'/'.$inboxId.':'.$changeId;
+        return $this->runs->fileChangeOf($chatSubject, $itemKey);
     }
 
     /**
@@ -93,9 +79,14 @@ final readonly class ChangedFileMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The menu of the change.
+     * {@inheritDoc}
+     *
+     * @param  string  $subject
+     * @param  DriverRunFileChangeResource  $change
+     * @return MenuData
      */
-    private static function ofChange(string $subject, DriverRunFileChangeResource $change): MenuData
+    #[Override]
+    protected function menuOf(string $subject, object $change): MenuData
     {
         $copy = MenuItemData::action('copy-path', __('chat.changed_file_menu.copy_path'), CopyTextMenuActionData::from(['text' => $change->path]), Icon::Copy);
 

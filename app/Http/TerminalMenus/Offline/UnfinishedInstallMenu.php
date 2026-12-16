@@ -30,15 +30,6 @@ final class UnfinishedInstallMenu extends InstallChoiceMenu
      * {@inheritDoc}
      */
     #[Override]
-    public function title(): string
-    {
-        return $this->text('title');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected function lines(): array
     {
         return [

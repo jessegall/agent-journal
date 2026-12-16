@@ -119,7 +119,26 @@ final readonly class PhpTextReader
         'explode',
         'implode',
         'startswith',
+        'whereraw',
+        'orwhereraw',
+        'selectraw',
+        'orderbyraw',
+        'havingraw',
+        'from',
     ];
+
+    /**
+     * A name with one of these words holds a shell command or a marker the code replaces.
+     */
+    private const array CODE_NAME_WORDS = [
+        'command',
+        'marker',
+    ];
+
+    /**
+     * What a line of a Dockerfile starts with.
+     */
+    private const string DOCKERFILE_LINE = '/^\s*(FROM|COPY|RUN|USER|ENV|WORKDIR|ARG|CMD|ENTRYPOINT|LABEL|EXPOSE|Dockerfile)\b/';
 
     /**
      * Every text of the file, a name or a code left out.
@@ -268,10 +287,47 @@ final readonly class PhpTextReader
             preg_match('/^[^\p{Lu}:].*(&&|\$\(|; |\| |>\/)|^[a-z\/.]+ -/su', $words) === 1 => 'a command of the shell',
             preg_match('/^\w+<|^(\*\*\*|#) |\b[a-z]+(_[a-z]+)+ as |[a-z]+[A-Z][a-z]+ as /', $words) === 1 => 'a name the code reads',
             $this->isDeveloperError($holder, $call) => 'an error only a developer sees',
+            $this->isDockerfile($words) => 'a line of a Dockerfile',
+            preg_match('/^\{\{ [a-z_]+ \}\}$/', $words) === 1 => 'a marker the code replaces',
+            preg_match('/^[A-Za-z]+ error \d+:?$|^exit :\w+$/', $words) === 1 => 'a line of program output',
+            $this->namesCode($holder, $name) => 'a command of the shell or a marker the code replaces',
+            $this->isArtisanDescription($holder, $name) => 'what an artisan command says to a developer',
             $holder instanceof Expr\BinaryOp,
             $holder instanceof Expr\ArrayDimFetch => 'a value the code compares or looks up',
             default => '',
         };
+    }
+
+    /**
+     * Whether the text is one or more lines of a Dockerfile, its placeholders left out.
+     */
+    private function isDockerfile(string $words): bool
+    {
+        $withoutPlaceholders = (string) preg_replace('/:[a-z_]+/', '', $words);
+
+        return preg_match(self::DOCKERFILE_LINE, $withoutPlaceholders) === 1;
+    }
+
+    /**
+     * Whether the constant or property is named for a shell command or a marker.
+     */
+    private function namesCode(Node $holder, string $name): bool
+    {
+        $isMember = $holder instanceof Const_ || $holder instanceof PropertyItem;
+
+        return $isMember && array_intersect(NameWordSplitter::of($name), self::CODE_NAME_WORDS) !== [];
+    }
+
+    /**
+     * Whether the text is the description of an artisan command, which only a developer reads.
+     */
+    private function isArtisanDescription(Node $holder, string $name): bool
+    {
+        if (! $holder instanceof PropertyItem || $name !== 'description') {
+            return false;
+        }
+
+        return array_any(self::ancestorsOf(self::classAround($holder)), static fn (string $ancestor): bool => $ancestor === 'Illuminate\Console\Command');
     }
 
     /**

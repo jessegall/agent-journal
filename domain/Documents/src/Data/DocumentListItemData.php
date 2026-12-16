@@ -18,13 +18,11 @@ final class DocumentListItemData extends ListPageItemData
      */
     public static function fromDocument(Document $document): ListPageItemData
     {
-        $href = route('documents.show', $document->id);
-
         $line = __('documents.list_item.from_document.line', [
             'number' => $document->number,
             'abstract' => $document->abstract,
         ]);
 
-        return self::of($document->id, $document->title, Icon::Documents, $href)->withLine($line);
+        return self::atRoute($document->id, $document->title, Icon::Documents, 'documents.show')->withLine($line);
     }
 }

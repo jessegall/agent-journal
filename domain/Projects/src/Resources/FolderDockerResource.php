@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 /**
  * A project folder's own Docker: which folder it belongs to, and how far its lifecycle is.
  */
-final class ProjectDockerStoreResource extends JournalResource
+final class FolderDockerResource extends JournalResource
 {
     public function __construct(
         #[Ulid]

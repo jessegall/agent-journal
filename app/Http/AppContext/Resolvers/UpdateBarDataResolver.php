@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
+use App\Engine\Updates\CommitFormatter;
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\UpdateStep;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\UpdateBarData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Pages\Settings\VersionDataResolver;
 use Carbon\CarbonImmutable;
 use Override;
 
@@ -116,7 +116,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
 
         if ($state->is(UpdateBarStatus::Failed)) {
             return $status->installed
-                ->map(VersionDataResolver::shortCommitOf(...))
+                ->map(CommitFormatter::shortOf(...))
                 ->map(self::keepsRunningOf(...))
                 ->getOrElse(null);
         }
@@ -143,7 +143,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
     {
         $unknownText = __('core.pages.settings.update_bar.unknown_commit');
 
-        return $status->target->map(VersionDataResolver::shortCommitOf(...))->getOrElse($unknownText);
+        return $status->target->map(CommitFormatter::shortOf(...))->getOrElse($unknownText);
     }
 
     /**

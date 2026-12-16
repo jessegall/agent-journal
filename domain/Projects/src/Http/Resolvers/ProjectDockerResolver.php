@@ -10,8 +10,8 @@ use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectDockerData;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Http\Requests\ProjectRequest;
+use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectDockerStore;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Illuminate\Support\Number;
 use Override;
@@ -74,7 +74,7 @@ final readonly class ProjectDockerResolver implements PageResolver
     /**
      * Whether the store's daemon runs now, in words.
      */
-    private function stateOf(ProjectDockerStore $store): string
+    private function stateOf(FolderDocker $store): string
     {
         if ($store->state->is(ProjectDockerStatus::Refused)) {
             return __('projects.docker.refused');
@@ -90,7 +90,7 @@ final readonly class ProjectDockerResolver implements PageResolver
     /**
      * The store's folder by its label, whether its Docker runs now, and when an agent last used it.
      */
-    private function folderOf(ProjectDockerStore $store): DockerFolderData
+    private function folderOf(FolderDocker $store): DockerFolderData
     {
         return DockerFolderData::from([
             'heading' => $store->folderLabel(),

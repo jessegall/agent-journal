@@ -5,7 +5,8 @@ import { translate } from "@shared/translate";
 
 /**
  * The top of a Dialog, 48 high with padding 0 8 0 16 and a --line border below: a leading slot (an Avatar), the
- * DialogTitle that takes the free width, a trailing slot (guide dots) and a close IconButton that emits close.
+ * DialogTitle that takes the free width, or the dialog's own title row in the default slot, a trailing slot (guide
+ * dots) and a close IconButton that emits close.
  */
 
 // ----------[ Setup ]----------
@@ -24,8 +25,10 @@ const emit = defineEmits<{
     <header class="flex h-12 shrink-0 items-center gap-2.5 border-b border-line pr-2 pl-4">
         <slot name="leading" />
         <div class="min-w-0 flex-1 leading-tight">
-            <DialogTitle>{{ title }}</DialogTitle>
-            <p v-if="description" class="truncate text-small text-text-3">{{ description }}</p>
+            <slot>
+                <DialogTitle>{{ title }}</DialogTitle>
+                <p v-if="description" class="truncate text-small text-text-3">{{ description }}</p>
+            </slot>
         </div>
         <slot name="trailing" />
         <IconButton

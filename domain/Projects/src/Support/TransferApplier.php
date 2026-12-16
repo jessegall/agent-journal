@@ -77,15 +77,10 @@ final readonly class TransferApplier
      */
     public function apply(string $transferId, string $volume): bool
     {
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
-            'MODE' => 'apply',
-            'TARGET' => self::TARGET_FOLDER,
+        return $this->hasWorkedOnVolume('apply', $volume, [
             'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
             'PATHS' => self::STAGED_FOLDER."/{$transferId}.paths",
-        ], [
-            Mount::writable($volume, self::TARGET_FOLDER),
-            Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
-        ], self::SECONDS_LIMIT)->hasExitedWith(0);
+        ]);
     }
 
     /**
@@ -97,7 +92,7 @@ final readonly class TransferApplier
 
         $this->files->chmod($this->archiveOf($transferId), self::WRITABLE_BY_AGENTS);
 
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
+        return $this->hasRun([
             'MODE' => 'pack',
             'SOURCE' => self::TARGET_FOLDER,
             'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
@@ -105,7 +100,7 @@ final readonly class TransferApplier
         ], [
             Mount::readOnly($source, self::TARGET_FOLDER),
             Mount::writable($this->stagedFolder(), self::STAGED_FOLDER),
-        ], self::SECONDS_LIMIT)->hasExitedWith(0);
+        ]);
     }
 
     /**
@@ -118,14 +113,10 @@ final readonly class TransferApplier
      */
     public function cloneInto(string $volume, Option $remote, Option $commit): bool
     {
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
-            'MODE' => 'clone',
-            'TARGET' => self::TARGET_FOLDER,
+        return $this->hasWorkedOnVolume('clone', $volume, [
             'REMOTE' => $remote->getOrElse(''),
             'COMMIT' => $commit->getOrElse(''),
-        ], [
-            Mount::writable($volume, self::TARGET_FOLDER),
-        ], self::SECONDS_LIMIT)->hasExitedWith(0);
+        ]);
     }
 
     /**
@@ -134,14 +125,7 @@ final readonly class TransferApplier
      */
     public function fetchHistory(string $transferId, string $volume): bool
     {
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
-            'MODE' => 'history',
-            'TARGET' => self::TARGET_FOLDER,
-            'BUNDLE' => self::STAGED_FOLDER."/{$transferId}.bundle",
-        ], [
-            Mount::writable($volume, self::TARGET_FOLDER),
-            Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
-        ], self::SECONDS_LIMIT)->hasExitedWith(0);
+        return $this->hasWorkedOnVolume('history', $volume, ['BUNDLE' => self::STAGED_FOLDER."/{$transferId}.bundle"]);
     }
 
     /**
@@ -160,6 +144,44 @@ final readonly class TransferApplier
     public function archiveOf(string $transferId): string
     {
         return $this->stagedFolder()."/{$transferId}.tar";
+    }
+
+    /**
+     * Whether the container of the mode wrote into the volume, reading the staged uploads beside it.
+     *
+     * @param  string  $mode
+     * @param  string  $volume
+     * @param  array<string, string>  $settings
+     * @return bool
+     */
+    private function hasWorkedOnVolume(string $mode, string $volume, array $settings): bool
+    {
+        return $this->hasRun([
+            'MODE' => $mode,
+            'TARGET' => self::TARGET_FOLDER,
+            ...$settings,
+        ], [
+            Mount::writable($volume, self::TARGET_FOLDER),
+            Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
+        ]);
+    }
+
+    /**
+     * Whether the transfer's container ran with the settings and the mounts and exited without a fault.
+     *
+     * @param  array<string, string>  $environment
+     * @param  list<Mount>  $mounts
+     * @return bool
+     */
+    private function hasRun(array $environment, array $mounts): bool
+    {
+        return $this->containers->result(
+            self::IMAGE,
+            self::DOCKERFILE,
+            $environment,
+            $mounts,
+            self::SECONDS_LIMIT,
+        )->hasExitedWith(0);
     }
 
     /**

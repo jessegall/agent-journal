@@ -51,7 +51,7 @@ function exitLine(code: number): string {
     <div class="flex flex-col" data-process-mark>
         <div class="flex flex-col gap-1 bg-term pt-2">
             <pre
-                class="px-3 font-mono text-badge wrap-anywhere whitespace-pre-wrap text-term-out"
+                class="px-4 font-mono text-badge wrap-anywhere whitespace-pre-wrap text-term-out"
                 data-process-command
                 v-text="content.command"
             />

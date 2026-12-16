@@ -17,7 +17,7 @@ use PhpOption\Option;
  * The session starts the current request prepared, kept only while the request runs: the instruction file read as the
  * call came in, and the reply that was sent. Nothing of them is written anywhere else.
  */
-final class PreparedStartStore
+final class PreparedStartRegistry
 {
     /**
      * The instruction file in use of each admitted start, by its hook id; a start whose file could not be read has no

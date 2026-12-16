@@ -61,11 +61,13 @@ final readonly class ImageBlockReader
                 ->map(static fn (FrozenEntryData $entry): int => $entry->reference->version)
                 ->getOrElse(Optional::create());
 
+            $href = array_key_exists($toolkit->reference->key, $addresses) ? $addresses[$toolkit->reference->key] : '';
+
             $blocks[] = ImageBlockData::from([
                 'key' => $toolkit->reference->key,
                 'version' => $toolkit->reference->version,
                 'name' => $toolkit->name,
-                'href' => $addresses[$toolkit->reference->key] ?? '',
+                'href' => $href,
                 'commands' => self::commandsOf($toolkit, $image, $clashing),
                 'note' => $note,
                 'isClashing' => $clash->isDefined(),

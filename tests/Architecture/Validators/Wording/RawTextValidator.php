@@ -27,7 +27,7 @@ final readonly class RawTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'raw-text:4';
+        return 'raw-text:5';
     }
 
     #[Override]
@@ -120,6 +120,48 @@ final readonly class RawTextValidator extends CodeValidator
                         [
                             "12\tNo note yet",
                         ],
+                    ),
+                    new FixtureCase(
+                        'a line of a Dockerfile and the marker the builder replaces are left',
+                        [
+                            'tests/Fixtures/RawTexts/DockerRecipe.php',
+                        ],
+                        [],
+                    ),
+                    new FixtureCase(
+                        'a shell command is left',
+                        [
+                            'tests/Fixtures/RawTexts/ShellCommand.php',
+                        ],
+                        [],
+                    ),
+                    new FixtureCase(
+                        'a piece of SQL is left',
+                        [
+                            'tests/Fixtures/RawTexts/QueryTexts.php',
+                        ],
+                        [],
+                    ),
+                    new FixtureCase(
+                        'a line of program output is left',
+                        [
+                            'tests/Fixtures/RawTexts/ProgramOutput.php',
+                        ],
+                        [],
+                    ),
+                    new FixtureCase(
+                        'the description of an artisan command is left',
+                        [
+                            'tests/Fixtures/RawTexts/QueueCommand.php',
+                        ],
+                        [],
+                    ),
+                    new FixtureCase(
+                        'the names of the shipped catalog are left',
+                        [
+                            'tests/Fixtures/RawTexts/resources/catalog.php',
+                        ],
+                        [],
                     ),
                     new FixtureCase(
                         'a text given as a named argument of a page value is found',

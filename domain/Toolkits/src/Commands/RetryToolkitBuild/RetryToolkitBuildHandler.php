@@ -25,8 +25,7 @@ final readonly class RetryToolkitBuildHandler extends CommandHandler
         RetryToolkitBuildCommand $command,
         ToolkitBuild $build,
         RetryToolkitBuildData $data,
-    ): Generator
-    {
+    ): Generator {
         if ($build->retry($data)) {
             yield new RunToolkitBuild($command->buildId, $build->version);
         }

@@ -168,7 +168,7 @@ final class SettingsPageTest extends EngineTestCase
                 ->where('searchSections.0.title', SettingGroup::System->label())
                 ->where('searchSections.0.groupLabel', __('core.pages.settings.search.journal_label'))
                 ->where('searchSections.0.href', route('settings'))
-                ->where('searchSections.0.domainSwitch', null)
+                ->missing('searchSections.0.domainSwitch')
                 ->where('searchSections.0.settings.0.key', UpdateFolder::AUTOMATIC)
                 ->where('searchSections', self::holdsAgentsSection(...))));
     }

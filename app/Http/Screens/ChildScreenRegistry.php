@@ -8,6 +8,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
+use App\Http\Screens\Data\PagePanelData;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -83,6 +84,31 @@ final class ChildScreenRegistry
         }
 
         return $tabs;
+    }
+
+    /**
+     * The panel beside a page with its child screens as tabs, for the page's route values, closing to the page alone.
+     *
+     * @param  class-string  $parent
+     * @param  string  $key
+     * @param  string  $label
+     * @param  array<string, string>  $parameters
+     * @param  string  $pageRoute
+     * @param  Option<class-string>  $openPage
+     * @return PagePanelData
+     */
+    public function panelOf(
+        string $parent,
+        string $key,
+        string $label,
+        array $parameters,
+        string $pageRoute,
+        Option $openPage,
+    ): PagePanelData {
+        $tabs = $this->tabsOf($parent, $parameters);
+        $closeHref = route($pageRoute, $parameters);
+
+        return PagePanelData::ofChildScreens($key, $label, $tabs, $openPage, $closeHref);
     }
 
     /**

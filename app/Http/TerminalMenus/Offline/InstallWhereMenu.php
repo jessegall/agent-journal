@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\SetValue;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
@@ -15,7 +14,7 @@ use Override;
  * own address.
  */
 #[Pregenerated('installer/menus/install-where.json')]
-final class InstallWhereMenu extends TerminalMenu
+final class InstallWhereMenu extends ValueChoiceMenu
 {
     /**
      * {@inheritDoc}
@@ -24,15 +23,6 @@ final class InstallWhereMenu extends TerminalMenu
     public static function key(): string
     {
         return 'install-where';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function title(): string
-    {
-        return $this->text('title');
     }
 
     /**
@@ -48,18 +38,29 @@ final class InstallWhereMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function sections(): array
+    protected function field(): string
     {
-        $machine = $this->item('machine')->withLine($this->text('machine_line'));
-        $server = $this->item('server')->withLine($this->text('server_line'));
+        return 'place';
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function choiceValues(): array
+    {
         return [
-            $this->header(),
-            Menu::listWithLinesBelow('where', [
-                $machine->onSelect(new SetValue('place', 'machine')),
-                $server->onSelect(new SetValue('place', 'server')),
-            ]),
-            Menu::choiceKeys(),
+            'machine' => 'machine',
+            'server' => 'server',
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function listOf(array $choices): MenuListData
+    {
+        return Menu::listWithLinesBelow('where', $choices);
     }
 }

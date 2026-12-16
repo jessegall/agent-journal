@@ -19,7 +19,7 @@ readonly class DnsHostResolver
     public function addressesOf(string $host): array
     {
         $records = @dns_get_record($host, DNS_A | DNS_AAAA) ?: [];
-        $addresses = array_map(static fn (array $record): string => $record['ip'] ?? $record['ipv6'] ?? '', $records);
+        $addresses = array_map(static fn (array $record): string => $record['ip'] ?? $record['ipv6'], $records);
 
         return array_values(array_filter($addresses));
     }

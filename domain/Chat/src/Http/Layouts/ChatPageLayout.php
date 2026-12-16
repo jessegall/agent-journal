@@ -189,7 +189,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $tabs = [];
 
         foreach ($inboxes->sortBy('tab_position')->all() as $inbox) {
-            $agent = self::agentOf($memberIdsByInbox[$inbox->id] ?? [], $agentsByActorId);
+            $agent = self::agentOf($memberIdsByInbox[$inbox->id], $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
             $isOnline = $agent->filter(fn (Agent $chatAgent): bool => $this->presence->isOnline($chatAgent->actor_id))->isDefined();

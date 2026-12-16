@@ -17,8 +17,10 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
+use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -97,7 +99,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'page-selections:2';
+        return 'page-selections:3';
     }
 
     /**
@@ -203,12 +205,19 @@ final readonly class PageSelectionValidator extends CodeValidator
     {
         $facts = [];
 
-        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            $name = $class->namespacedName?->toString();
-            $component = self::componentOf($class);
-            $props = self::propsDeclaredBy($class);
+        $declarations = [
+            ...NodeIndex::findInstanceOf($file->statements, Class_::class),
+            ...NodeIndex::findInstanceOf($file->statements, Trait_::class),
+        ];
 
-            $isUnrelated = $component === null && $props === [] && $class->extends === null && ! self::isResolver((string) $name);
+        foreach ($declarations as $class) {
+            $name = $class->namespacedName?->toString();
+            $component = $class instanceof Class_ ? self::componentOf($class) : null;
+            $props = self::propsDeclaredBy($class);
+            $parent = $class instanceof Class_ ? $class->extends : null;
+            $traits = self::traitsOf($class);
+
+            $isUnrelated = $component === null && $props === [] && $parent === null && $traits === [] && ! self::isResolver((string) $name);
 
             if ($name === null || $isUnrelated) {
                 continue;
@@ -217,8 +226,9 @@ final readonly class PageSelectionValidator extends CodeValidator
             $facts[] = [
                 'kind' => 'class',
                 'name' => $name,
-                'parent' => $class->extends?->toString(),
-                'isShared' => self::isSharedProps($class),
+                'parent' => $parent?->toString(),
+                'traits' => $traits,
+                'isShared' => $class instanceof Class_ && self::isSharedProps($class),
                 'component' => $component,
                 'props' => $props,
                 'uses' => self::isResolver($name) ? self::namesUsedBy($file) : [],
@@ -227,6 +237,25 @@ final readonly class PageSelectionValidator extends CodeValidator
         }
 
         return $facts;
+    }
+
+    /**
+     * The traits the class uses, by their full names.
+     *
+     * @param  ClassLike  $class
+     * @return list<string>
+     */
+    private static function traitsOf(ClassLike $class): array
+    {
+        $names = [];
+
+        foreach ($class->getTraitUses() as $use) {
+            foreach ($use->traits as $trait) {
+                $names[] = $trait->toString();
+            }
+        }
+
+        return $names;
     }
 
     /**
@@ -312,10 +341,10 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The props the class declares: each public property and promoted parameter that is sent.
      *
-     * @param  Class_  $class
+     * @param  ClassLike  $class
      * @return list<array{name: string, isLazy: bool, resolver: string|null}>
      */
-    private static function propsDeclaredBy(Class_ $class): array
+    private static function propsDeclaredBy(ClassLike $class): array
     {
         $props = [];
 
@@ -692,7 +721,18 @@ final readonly class PageSelectionValidator extends CodeValidator
         $props = [];
 
         foreach (array_reverse(self::chainOf($name, $classes)) as $class) {
-            foreach ($class['props'] as $propertyName) {
+            $declared = $class['props'];
+
+            foreach ($class['traits'] as $trait) {
+                $traitProps = isset($classes[$trait]) ? $classes[$trait]['props'] : [];
+
+                $declared = [
+                    ...$traitProps,
+                    ...$declared,
+                ];
+            }
+
+            foreach ($declared as $propertyName) {
                 $props[$propertyName['name']] = [
                     'isLazy' => $propertyName['isLazy'],
                     'resolver' => $propertyName['resolver'],

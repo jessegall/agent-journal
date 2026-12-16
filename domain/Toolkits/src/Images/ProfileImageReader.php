@@ -10,6 +10,7 @@ use Domain\Toolkits\Dto\NamedImage;
 use Domain\Toolkits\Dto\ProfileImage;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
+use PhpOption\Option;
 
 /**
  * Reads the image of every profile a user can choose.
@@ -35,7 +36,7 @@ final readonly class ProfileImageReader
             $selection = $selections->get($profile->id);
             $image = ProfileImage::of($selection, $builds->get($profile->id));
 
-            $images[] = NamedImage::of($profile, $selection->version ?? 0, $image);
+            $images[] = NamedImage::of($profile, Option::fromValue($selection)->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0), $image);
         }
 
         return $images;

@@ -110,7 +110,13 @@ final class FrozenEntryData extends JournalData
      */
     public function stepExports(): array
     {
-        return $this->definition->value['inputs']['exports'] ?? [];
+        $inputs = $this->definition->value['inputs'];
+
+        if (array_key_exists('exports', $inputs)) {
+            return $inputs['exports'];
+        }
+
+        return [];
     }
 
     /**

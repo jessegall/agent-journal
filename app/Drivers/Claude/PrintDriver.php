@@ -4,28 +4,19 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Drivers\FolderScanWatcher;
-use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Contracts\DriverListener;
-use App\Engine\Drivers\Contracts\FileWatcher;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
-use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Drivers\DriverStartOptions;
+use App\Drivers\OneShotDriver;
 use Override;
 
 /**
  * Claude as plain `claude --print`: one call for each prompt, its hooks reporting what it does and its printed answer
  * closing the turn.
  */
-final readonly class PrintDriver implements Driver
+final readonly class PrintDriver extends OneShotDriver
 {
-    public function __construct(private ProgramLauncher $launcher) {}
-
     #[Override]
-    public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
+    protected static function runClass(): string
     {
-        return new PrintRun($this->launcher, $start, $events);
+        return PrintRun::class;
     }
 
     #[Override]
@@ -38,17 +29,5 @@ final readonly class PrintDriver implements Driver
     public static function provider(): string
     {
         return ClaudeAccountProvider::class;
-    }
-
-    #[Override]
-    public function mark(): DriverMarkData
-    {
-        return new ClaudeAccountProvider()->mark();
-    }
-
-    #[Override]
-    public function fileWatcher(): FileWatcher
-    {
-        return new FolderScanWatcher();
     }
 }

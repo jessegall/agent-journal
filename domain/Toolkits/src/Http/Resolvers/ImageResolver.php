@@ -155,7 +155,7 @@ final readonly class ImageResolver implements PageResolver
                     'toolkits' => $choice->manifest->chosenLine(),
                 ]),
                 'savedAt' => $choice->created_at?->toIso8601String(),
-                'savedBy' => $names[$choice->actor_id] ?? '',
+                'savedBy' => $names[$choice->actor_id],
                 'isInUse' => $choice->number === $selection->applied_version,
                 'blocks' => self::blocksOf($choice),
             ]);

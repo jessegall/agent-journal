@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\RawTexts;
+
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Pieces of SQL a query takes.
+ */
+final class QueryTexts
+{
+    public function unusedBefore(Builder $query, string $time): void
+    {
+        $query->whereRaw('coalesce(last_used_at, created_at) < ?', [$time]);
+        $query->orWhereRaw("jsonb_exists(definition->'value'->'programs', ?)", [$time]);
+        $query->from('messages as unread');
+    }
+}

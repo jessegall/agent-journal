@@ -237,7 +237,9 @@ final class ToolkitSelection extends RootModel
      */
     public function stack(): array
     {
-        $chosen = $this->latestChoice?->manifest->chosenToolkits() ?? [];
+        $chosen = Option::fromValue($this->latestChoice)
+            ->map(static fn (ToolkitChoice $choice): array => $choice->manifest->chosenToolkits())
+            ->getOrElse([]);
 
         usort($chosen, $this->inArrangement(...));
 

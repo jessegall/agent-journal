@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
@@ -15,7 +12,7 @@ use Override;
  * reading is done, and Esc stops it.
  */
 #[Pregenerated('resources/terminal/transfer/comparing.json')]
-final class TransferComparingMenu extends TerminalMenu
+final class TransferComparingMenu extends TransferWorkMenu
 {
     /**
      * {@inheritDoc}
@@ -24,15 +21,6 @@ final class TransferComparingMenu extends TerminalMenu
     public static function key(): string
     {
         return 'comparing';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function title(): string
-    {
-        return $this->text('title');
     }
 
     /**
@@ -48,12 +36,17 @@ final class TransferComparingMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function sections(): array
+    protected function workName(): string
     {
-        return [
-            Menu::header($this->title()),
-            Menu::work('comparing', $this->text('reading'), '', '', '{state.started}'),
-            Menu::keys([new GoBack()]),
-        ];
+        return 'comparing';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function workText(): string
+    {
+        return $this->text('reading');
     }
 }
