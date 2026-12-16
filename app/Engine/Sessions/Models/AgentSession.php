@@ -11,6 +11,9 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Sessions\Data\SessionVersionData;
+use App\Engine\Sessions\Dto\AgentActivity;
 use App\Engine\Sessions\Dto\RecordAgentSession;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
 use App\Engine\Sessions\Resources\AgentSessionResource;
@@ -66,6 +69,22 @@ final class AgentSession extends RootModel
         ];
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Forgets the session, so the agent's next turn on its driver begins a new one; refused when it is another actor's,
+     * changed since it was shown, or while the agent works.
+     *
+     * @throws ProgramStartRefused
+     */
+    public function forgetFor(Actor $actor, SessionVersionData $data, AgentActivity $activity): void
+    {
+        $this->assertShownTo($actor, $data);
+        $this->assertIdle($activity);
+
+        $this->delete();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -75,6 +94,32 @@ final class AgentSession extends RootModel
     public function asResource(): AgentSessionResource
     {
         return AgentSessionResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a session of another actor, or one that changed since the version that was shown.
+     *
+     * @throws ProgramStartRefused
+     */
+    private function assertShownTo(Actor $actor, SessionVersionData $data): void
+    {
+        if ($this->actor_id !== $actor->getKey() || $this->version !== $data->version) {
+            throw ProgramStartRefused::sessionChanged();
+        }
+    }
+
+    /**
+     * Refuses to forget the session while the agent works.
+     *
+     * @throws ProgramStartRefused
+     */
+    private function assertIdle(AgentActivity $activity): void
+    {
+        if ($activity->isBusy()) {
+            throw ProgramStartRefused::sessionBusy();
+        }
     }
 
     // ----------[ Queries ]----------

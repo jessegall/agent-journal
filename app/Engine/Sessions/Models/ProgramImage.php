@@ -79,32 +79,6 @@ final class ProgramImage extends RootModel
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * The image after the change: a reservation made or renewed, the winner of its key once published, a use held or
-     * let go, retired or stamped as removed. A change by another owner, after the reservation ran out or under an older
-     * generation is refused.
-     *
-     * @param  Option<self>  $current  the image of the change's tag, when the inventory holds one
-     * @param  Option<self>  $winner  the image published for the change's key, when there is one
-     * @param  ImageChange  $change
-     * @return self
-     *
-     * @throws ProgramImageRefused
-     */
-    public static function record(Option $current, Option $winner, ImageChange $change): self
-    {
-        return match ($change->operation) {
-            ImageOperation::Reserve => self::reserve($current, $change),
-            ImageOperation::Publish => self::existing($current, $change)->publish($winner, $change),
-            ImageOperation::Hold => self::existing($current, $change)->hold($change),
-            ImageOperation::Release => self::existing($current, $change)->release($change),
-            ImageOperation::Retire => self::existing($current, $change)->retire(),
-            ImageOperation::StampRemoval => self::existing($current, $change)->stampRemoval(),
-        };
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -235,6 +209,40 @@ final class ProgramImage extends RootModel
         return $this->uses()->ofKey($useKey);
     }
 
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a change by another owner, under an older generation, or after the reservation ran out.
+     *
+     * @throws ProgramImageRefused
+     */
+    private function assertOwnedBy(ImageChange $change): void
+    {
+        if ($this->owner_hash !== $change->ownerHash) {
+            throw ProgramImageRefused::notOwner($this->private_tag);
+        }
+
+        if ($this->generation !== $change->generation) {
+            throw ProgramImageRefused::staleGeneration($this->private_tag);
+        }
+
+        if ($this->expires_at === null || $this->expires_at->isPast()) {
+            throw ProgramImageRefused::expired($this->private_tag);
+        }
+    }
+
+    /**
+     * Refuses a hold on an image that is not published.
+     *
+     * @throws ProgramImageRefused
+     */
+    private function assertPublished(ImageChange $change): void
+    {
+        if ($this->state->isNot(ProgramImageState::Published)) {
+            throw ProgramImageRefused::missing($change->tag);
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -289,36 +297,30 @@ final class ProgramImage extends RootModel
         return $current->getOrThrow(ProgramImageRefused::missing($change->tag));
     }
 
+    // ----------[ Queries ]----------
+
     /**
-     * Refuses a change by another owner, under an older generation, or after the reservation ran out.
+     * The image after the change: a reservation made or renewed, the winner of its key once published, a use held or
+     * let go, retired or stamped as removed. A change by another owner, after the reservation ran out or under an older
+     * generation is refused.
+     *
+     * @param  Option<self>  $current  the image of the change's tag, when the inventory holds one
+     * @param  Option<self>  $winner  the image published for the change's key, when there is one
+     * @param  ImageChange  $change
+     * @return self
      *
      * @throws ProgramImageRefused
      */
-    private function assertOwnedBy(ImageChange $change): void
+    public static function record(Option $current, Option $winner, ImageChange $change): self
     {
-        if ($this->owner_hash !== $change->ownerHash) {
-            throw ProgramImageRefused::notOwner($this->private_tag);
-        }
-
-        if ($this->generation !== $change->generation) {
-            throw ProgramImageRefused::staleGeneration($this->private_tag);
-        }
-
-        if ($this->expires_at === null || $this->expires_at->isPast()) {
-            throw ProgramImageRefused::expired($this->private_tag);
-        }
-    }
-
-    /**
-     * Refuses a hold on an image that is not published.
-     *
-     * @throws ProgramImageRefused
-     */
-    private function assertPublished(ImageChange $change): void
-    {
-        if ($this->state->isNot(ProgramImageState::Published)) {
-            throw ProgramImageRefused::missing($change->tag);
-        }
+        return match ($change->operation) {
+            ImageOperation::Reserve => self::reserve($current, $change),
+            ImageOperation::Publish => self::existing($current, $change)->publish($winner, $change),
+            ImageOperation::Hold => self::existing($current, $change)->hold($change),
+            ImageOperation::Release => self::existing($current, $change)->release($change),
+            ImageOperation::Retire => self::existing($current, $change)->retire(),
+            ImageOperation::StampRemoval => self::existing($current, $change)->stampRemoval(),
+        };
     }
 
     // ----------[ Scopes ]----------

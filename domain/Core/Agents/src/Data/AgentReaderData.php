@@ -6,10 +6,14 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
+use App\Engine\Sessions\Models\AgentSession;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSettingData;
@@ -44,6 +48,12 @@ final class AgentReaderData extends RecordReaderData
             ->withFieldWhenSet(__('agents.reader.files_in_use'), $inUse)
             ->withFieldWhenSet(__('agents.reader.files_waiting'), $waiting)
             ->withFieldWhenSet(__('agents.reader.delivery'), $failure);
+
+        $sessions = AgentSession::query()->ofActorId($agent->actor_id)->lastUsedFirst()->get();
+
+        if ($sessions->isNotEmpty()) {
+            $reader = $reader->withSection(__('agents.reader.sessions'), $sessions->map(self::sessionLineOf(...))->values()->all());
+        }
 
         foreach (ScratchVolume::query()->ofActorId($agent->actor_id)->option() as $scratch) {
             return $reader->withSection(__('agents.reader.files'), [self::scratchFolderLineOf($scratch)]);
@@ -98,6 +108,40 @@ final class AgentReaderData extends RecordReaderData
         $action = AgentFilesDialog::openActionOf($scratch->id);
 
         return ReaderLineData::withAction($name, __('agents.reader.own_folder_note'), $action);
+    }
+
+    /**
+     * A saved session of the agent: its driver's program, the programs its image offered and when it was last used,
+     * with Start fresh, which forgets it once confirmed.
+     */
+    private static function sessionLineOf(AgentSession $session): ReaderLineData
+    {
+        $providerClass = $session->driver::provider();
+        $program = new $providerClass()->label();
+        $programs = $session->program_image->map(self::programsOf(...))->getOrElse('');
+        $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->diffForHumans()]);
+        $note = trim("{$programs} {$lastUsed}");
+        $values = [
+            'session' => $session->id,
+            'version' => $session->version,
+        ];
+
+        $action = PageActionData::ofCommand(__('agents.reader.start_fresh'), StartFreshSessionCommand::class, $session->actor_id, $values)
+            ->withConfirm(__('agents.reader.start_fresh_confirm', ['program' => $program]));
+
+        return ReaderLineData::withAction($program, $note, $action);
+    }
+
+    /**
+     * The programs an image offered, as a short line.
+     */
+    private static function programsOf(ProgramImageData $receipt): string
+    {
+        if ($receipt->programs === []) {
+            return '';
+        }
+
+        return __('agents.reader.session_programs', ['names' => implode(', ', $receipt->programs)]);
     }
 
     /**

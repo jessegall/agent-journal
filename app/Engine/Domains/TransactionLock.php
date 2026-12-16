@@ -29,4 +29,14 @@ final readonly class TransactionLock
     {
         $this->database->select('select pg_advisory_xact_lock(hashtextextended(?, 0))', [$this->name]);
     }
+
+    /**
+     * Takes the lock until this transaction ends when no other holds it, and says whether it did; never waits.
+     */
+    public function tryAcquire(): bool
+    {
+        $result = $this->database->selectOne('select pg_try_advisory_xact_lock(hashtextextended(?, 0)) as granted', [$this->name]);
+
+        return (bool) $result->granted;
+    }
 }

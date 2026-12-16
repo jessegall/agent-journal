@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
@@ -24,6 +25,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenDownloads;
 
@@ -62,6 +64,28 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'))
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null));
+    }
+
+    public function test_each_saved_session_of_the_agent_offers_start_fresh(): void
+    {
+        $this->actor();
+
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $this->recordSession($participant, StreamJsonDriver::class, 'claude-1', None::create());
+
+        $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.title', __('agents.reader.sessions'))
+            ->where('reader.sections.0.lines.0.action.label', __('agents.reader.start_fresh'))
+            ->where('reader.sections.0.lines.0.action.confirm', __('agents.reader.start_fresh_confirm', ['program' => new ClaudeAccountProvider()->label()])));
     }
 
     public function test_the_files_an_agent_keeps_are_listed_before_they_are_deleted(): void
