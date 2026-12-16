@@ -453,14 +453,12 @@ show_offline() {
         replace_screen "$1/offline.json" "$1/screen.json" "${2:-}"
 }
 
-# The key goes only to the confirmed journal, over HTTPS or to this machine itself.
+# The key goes only to the confirmed journal; over plain HTTP to another machine it goes too, with a warning that it
+# travels unencrypted, as a journal reached at its server's IP address has no certificate.
 require_safe_origin() {
     case "$1" in
         https://* | http://127.0.0.1 | http://127.0.0.1:* | http://localhost | http://localhost:* | 'http://[::1]' | 'http://[::1]:'*) ;;
-        *)
-            text_of launcher.not_https address "$1" >&2
-            exit 1
-            ;;
+        *) text_of launcher.plain_http address "$1" >&2 ;;
     esac
 }
 

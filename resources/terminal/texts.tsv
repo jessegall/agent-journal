@@ -117,10 +117,10 @@ launcher.copy_failed	journal: a separate copy of this folder could not be made. 
 launcher.gone	this is no longer there
 launcher.no_program	journal: there is no driver called :program. Run journal to choose one.
 launcher.no_run	journal: no conversation runs in this folder; start one with journal.
-launcher.not_https	journal: :address is not an HTTPS address, so the folder key is not sent there.
 launcher.not_renewed	journal: the newer journal command could not be installed; this one goes on.
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
+launcher.plain_http	journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.
 launcher.program_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
 launcher.refused_title	Cannot go on here
 launcher.screen_missing	this version asks for a screen the journal does not have; update the journal

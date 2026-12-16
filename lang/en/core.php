@@ -954,7 +954,7 @@ return [
     'terminal_texts.launcher.gone' => 'this is no longer there',
     'terminal_texts.launcher.no_program' => 'journal: there is no driver called :program. Run journal to choose one.',
     'terminal_texts.launcher.no_run' => 'journal: no conversation runs in this folder; start one with journal.',
-    'terminal_texts.launcher.not_https' => 'journal: :address is not an HTTPS address, so the folder key is not sent there.',
+    'terminal_texts.launcher.plain_http' => 'journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.',
     'terminal_texts.launcher.not_renewed' => 'journal: the newer journal command could not be installed; this one goes on.',
     'terminal_texts.launcher.nothing_to_continue' => 'journal: no chat of this folder can be continued here, so a new one starts.',
     'terminal_texts.launcher.old_link' => 'This folder was linked with an older journal command: link it again from its project page to install the new one.',
