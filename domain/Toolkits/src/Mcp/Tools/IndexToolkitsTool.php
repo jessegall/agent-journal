@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Mcp\Tools;
 
 use App\Mcp\IndexTool;
-use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogEntrySource;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Database\Eloquent\Builder;

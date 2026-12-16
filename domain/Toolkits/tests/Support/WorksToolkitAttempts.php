@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
+use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\ProgramCheckData;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Dto\AttemptObservation;
-use Domain\Toolkits\InstalledToolkitCatalog;
 use Domain\Toolkits\Models\ToolkitBuild;
 use PhpOption\None;
 use PhpOption\Option;

@@ -23,7 +23,7 @@ use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

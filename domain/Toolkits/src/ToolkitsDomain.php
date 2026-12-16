@@ -41,6 +41,8 @@ use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Http\Pages\ImageShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
+use Domain\Toolkits\Images\ProfileImageSource;
+use Domain\Toolkits\Images\RunningToolkitWork;
 use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
 use Domain\Toolkits\Jobs\ResumeToolkitBuilds;
 use Domain\Toolkits\Listeners\ReconcileProfileToolkits;

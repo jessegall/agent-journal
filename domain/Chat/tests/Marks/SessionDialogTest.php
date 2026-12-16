@@ -13,7 +13,7 @@ use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Marks\SessionDialog;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;

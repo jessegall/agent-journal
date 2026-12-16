@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
+use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
-use Domain\Toolkits\EntryReviewer;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
-use Domain\Toolkits\ToolkitDigest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 

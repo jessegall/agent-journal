@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Commands\ImportToolkitCatalog;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Toolkits\InstalledToolkitCatalog;
+use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
 use Domain\Toolkits\Models\ToolkitEntry;
 
 #[Handles(ImportToolkitCatalogCommand::class)]

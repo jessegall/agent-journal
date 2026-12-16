@@ -11,7 +11,7 @@ use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Support\MarkRegistry;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 
 /**

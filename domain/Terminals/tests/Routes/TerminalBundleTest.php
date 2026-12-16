@@ -6,7 +6,7 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Terminals\TerminalBundle;
+use Domain\Terminals\Files\TerminalBundle;
 use Generator;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades;

@@ -6,9 +6,9 @@ namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Data\ToolkitAdditionsData;
-use Domain\Toolkits\EntryUsageReader;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Support\EntryUsageReader;
 use Override;
 
 /**

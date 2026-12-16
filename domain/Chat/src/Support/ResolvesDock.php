@@ -11,7 +11,7 @@ use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use PhpOption\Option;
 
 /**

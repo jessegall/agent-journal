@@ -9,7 +9,7 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;

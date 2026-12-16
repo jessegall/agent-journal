@@ -12,7 +12,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;

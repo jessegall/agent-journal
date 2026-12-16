@@ -10,7 +10,7 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;

@@ -7,11 +7,11 @@ namespace Domain\Toolkits\Tests;
 use App\Drivers\Dto\StagedFile;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogEntrySource;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Dto\ReleaseFile;
-use Domain\Toolkits\StepRecipeReader;
+use Domain\Toolkits\Images\StepRecipeReader;
 use PHPUnit\Framework\Attributes\TestWith;
 
 #[Tests(StepRecipeReader::class)]

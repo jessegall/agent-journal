@@ -26,7 +26,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 use PhpOption\Some;

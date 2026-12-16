@@ -92,7 +92,8 @@ final readonly class PublicFileDownloader
     }
 
     /**
-     * Refuses an answer that is no file, is too large, or has other bytes than the digest says; nothing of it is kept.
+     * Refuses an answer that is no file, is too large, or has other bytes than the digest says; the caller removes what
+     * was written.
      *
      * @throws ArchiveRefused
      */

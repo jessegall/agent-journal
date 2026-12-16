@@ -6,9 +6,9 @@ namespace Domain\Toolkits\Mcp\Tools;
 
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Mcp\ToolkitSchema;
-use Domain\Toolkits\ToolkitDrafter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;

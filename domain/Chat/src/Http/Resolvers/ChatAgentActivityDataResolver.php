@@ -10,8 +10,8 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Override;
 use PhpOption\Option;
 

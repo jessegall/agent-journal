@@ -17,7 +17,7 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Str;

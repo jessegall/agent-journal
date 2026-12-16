@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolkitEditorReviewData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Requests\ToolkitEditorRequest;
-use Domain\Toolkits\ToolkitDrafter;
 use Override;
 
 /**

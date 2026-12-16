@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Commands\CheckToolkitArchive;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogEntrySource;
 use Domain\Toolkits\Data\ArchiveFileData;
 use Domain\Toolkits\Data\CheckToolkitArchiveData;
 use Domain\Toolkits\Jobs\InspectToolkitArchive;

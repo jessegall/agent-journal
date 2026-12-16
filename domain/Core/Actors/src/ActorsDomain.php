@@ -18,6 +18,7 @@ use Domain\Core\Actors\Scripting\AgentScope;
 use Domain\Core\Actors\Scripting\AnyScope;
 use Domain\Core\Actors\Scripting\MeScope;
 use Domain\Core\Actors\Scripting\UserScope;
+use Domain\Core\Actors\Support\ActorsNameSource;
 use Override;
 
 /**

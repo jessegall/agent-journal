@@ -7,10 +7,10 @@ namespace Domain\Toolkits\Commands\ImportToolkitArchive;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Toolkits\EntryReviewer;
+use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\ToolkitDrafter;
 
 #[Handles(ImportToolkitArchiveCommand::class)]
 final readonly class ImportToolkitArchiveHandler extends CommandHandler

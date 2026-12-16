@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
+use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
-use Domain\Toolkits\EntryReviewer;
-use Domain\Toolkits\InstalledToolkitCatalog;
+use Domain\Toolkits\Images\StepRecipeReader;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\StepRecipeReader;
 use Illuminate\Filesystem\Filesystem;
 
 /**

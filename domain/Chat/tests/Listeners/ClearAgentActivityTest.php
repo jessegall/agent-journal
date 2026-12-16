@@ -13,7 +13,7 @@ use Domain\Chat\Dto\PreviewLine;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;

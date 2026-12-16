@@ -9,7 +9,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
-use Domain\Toolkits\ReleaseFileDownloader;
+use Domain\Toolkits\Images\ReleaseFileDownloader;
 use Domain\Toolkits\Tests\Support\ServedArchive;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;

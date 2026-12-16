@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Images;
+
+use App\Http\Data\ReaderLineData;
+use Domain\Profiles\ProfilesApi;
+use Domain\Toolkits\Dto\NamedImage;
+use Domain\Toolkits\Dto\ProfileImage;
+use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Models\ToolkitSelection;
+
+/**
+ * Reads the image of every profile a user can choose.
+ */
+final readonly class ProfileImageReader
+{
+    public function __construct(private ProfilesApi $profiles) {}
+
+    /**
+     * The images in the order of the profiles; a profile that never had a toolkit has only the base.
+     *
+     * @return list<NamedImage>
+     */
+    public function all(): array
+    {
+        $selections = ToolkitSelection::query()->active()->get()->load('latestChoice')->keyBy('profile_id');
+        $builds = ToolkitBuild::query()->inUse()->oldestFirst()->get()->keyBy('profile_id');
+        $images = [];
+
+        foreach ($this->profiles->all() as $profile) {
+            $selection = $selections->get($profile->id);
+            $image = ProfileImage::of($selection, $builds->get($profile->id));
+
+            $images[] = NamedImage::of($profile, $selection->version ?? 0, $image);
+        }
+
+        return $images;
+    }
+
+    /**
+     * The images the toolkit is on, each with its state and leading to its page.
+     *
+     * @return list<ReaderLineData>
+     */
+    public function linesHolding(string $toolkitKey): array
+    {
+        $lines = [];
+
+        foreach ($this->all() as $named) {
+            if ($named->image->holds($toolkitKey)) {
+                $lines[] = ReaderLineData::from([
+                    'text' => $named->name,
+                    'note' => $named->image->state()->label,
+                    'href' => $named->href,
+                ]);
+            }
+        }
+
+        return $lines;
+    }
+}

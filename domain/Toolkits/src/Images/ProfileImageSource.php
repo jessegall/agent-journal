@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Images;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\AgentImageSource;
+use App\Engine\Drivers\Data\ProgramImageData;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\ProfilesApi;
+use Domain\Toolkits\Models\ToolkitBuild;
+use Override;
+use PhpOption\Option;
+
+/**
+ * Gives an agent the checked image of its profile, with the programs of the toolkits the profile has on.
+ */
+final readonly class ProfileImageSource implements AgentImageSource
+{
+    public function __construct(private ProfilesApi $profiles, private VerifiedProgramReader $programs) {}
+
+    /**
+     * {@inheritDoc}
+     *
+     * A session that ran on an image keeps it, whatever its profile has on now.
+     */
+    #[Override]
+    public function imageFor(Actor $actor, AccountProvider $provider, Option $pin): Option
+    {
+        if ($pin->isDefined()) {
+            return $pin->filter(self::isOurs(...));
+        }
+
+        return $this->profiles
+            ->offeredForAgent($actor->getKey())
+            ->flatMap(fn (Profile $profile): Option => $this->programs->imageOf($profile->id, $provider));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function protectedImages(array $digests): array
+    {
+        $images = [];
+
+        foreach (ToolkitBuild::query()->inUse()->publishing($digests)->get() as $build) {
+            foreach ($build->publishedImage() as $image) {
+                $images[$image->imageDigest] = $image->imageDigest;
+            }
+        }
+
+        return array_values($images);
+    }
+
+    /**
+     * Whether an attempt of a build here made the image.
+     */
+    private static function isOurs(ProgramImageData $receipt): bool
+    {
+        return ToolkitBuild::query()->withProof($receipt->proofDigest)->exists();
+    }
+}

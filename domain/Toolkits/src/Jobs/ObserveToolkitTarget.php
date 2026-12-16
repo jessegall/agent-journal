@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Toolkits\BuildTargetResolver;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
+use Domain\Toolkits\Images\BuildTargetResolver;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use PhpOption\Some;

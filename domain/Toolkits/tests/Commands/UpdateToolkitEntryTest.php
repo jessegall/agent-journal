@@ -6,9 +6,9 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
-use Domain\Toolkits\EntryReviewer;
 use Domain\Toolkits\Events\ToolkitEntryUpdated;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;

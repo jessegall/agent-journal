@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
-use Domain\Toolkits\InstalledToolkitCatalog;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 

@@ -9,7 +9,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Dto\FinishedWaitNotice;
-use Domain\Core\Agents\InboxTurnRunner;
+use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;

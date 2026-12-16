@@ -8,8 +8,8 @@ use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Enums\ArchiveStatus;
-use Domain\Toolkits\ListedWords;
 use Domain\Toolkits\Models\ToolkitArchive;
+use Domain\Toolkits\Support\ListedWords;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

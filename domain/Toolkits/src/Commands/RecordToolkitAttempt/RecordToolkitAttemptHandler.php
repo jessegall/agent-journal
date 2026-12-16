@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Commands\RecordToolkitAttempt;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
 use Domain\Toolkits\Dto\AttemptObservation;
-use Domain\Toolkits\InstalledToolkitCatalog;
 use Domain\Toolkits\Models\ToolkitBuild;
 
 #[Handles(RecordToolkitAttemptCommand::class)]

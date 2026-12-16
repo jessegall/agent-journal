@@ -21,6 +21,7 @@ use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
 use Domain\Autofill\Listeners\UnfilledDraftRefuser;
 use Domain\Autofill\Mcp\Tools\UpdateDraftTool;
 use Domain\Autofill\Models\Draft;
+use Domain\Autofill\Support\DraftReader;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;

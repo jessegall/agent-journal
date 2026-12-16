@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Profiles\Events\ProfileEvent;
-use Domain\Toolkits\BuildTargetResolver;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
+use Domain\Toolkits\Images\BuildTargetResolver;
 use PhpOption\None;
 
 /**

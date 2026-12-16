@@ -12,7 +12,7 @@ use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 

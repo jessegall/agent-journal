@@ -19,7 +19,7 @@ use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Dto\MarkWrite;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\None;

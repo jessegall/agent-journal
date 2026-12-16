@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Enums\EntryOrigin;
-use Domain\Toolkits\ToolkitDigest;
 
 /**
  * A checked change of a catalogue entry, ready to be saved as its next revision: what it saves, what it reaches, the

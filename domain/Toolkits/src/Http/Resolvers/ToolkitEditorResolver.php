@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogEntrySource;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitEditorData;

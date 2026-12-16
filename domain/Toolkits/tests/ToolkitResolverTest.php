@@ -6,13 +6,13 @@ namespace Domain\Toolkits\Tests;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Toolkits\Catalog\ToolkitResolver;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Tests\Support\ListedEntrySource;
-use Domain\Toolkits\ToolkitResolver;
 use Illuminate\Support\Facades\DB;
 
 #[Tests(ToolkitResolver::class)]

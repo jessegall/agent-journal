@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Commands\CreateToolkitEntry;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
-use Domain\Toolkits\EntryReviewer;
 use Domain\Toolkits\Models\ToolkitEntry;
 
 #[Handles(CreateToolkitEntryCommand::class)]

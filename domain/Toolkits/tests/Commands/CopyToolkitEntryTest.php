@@ -6,12 +6,12 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
-use Domain\Toolkits\EntryReviewer;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;

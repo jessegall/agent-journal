@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Mcp\Tools;
 
 use App\Mcp\JournalTool;
-use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogEntrySource;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\NamedImage;
-use Domain\Toolkits\ProfileImageReader;
+use Domain\Toolkits\Images\ProfileImageReader;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 

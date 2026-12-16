@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ImageDraftData;
 use Domain\Toolkits\Dto\ProfileImage;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Requests\ImageDraftRequest;
 use Domain\Toolkits\Http\Requests\ImageRequest;
-use Domain\Toolkits\ImageBlockReader;
-use Domain\Toolkits\ListedWords;
+use Domain\Toolkits\Images\ImageBlockReader;
 use Domain\Toolkits\Models\ToolkitSelection;
-use Domain\Toolkits\ToolkitDrafter;
+use Domain\Toolkits\Support\ListedWords;
 use Override;
 
 /**

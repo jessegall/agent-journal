@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Tests\Unit;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Exceptions\AgentRefused;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Turns\InboxSubject;
 
 #[Tests(InboxSubject::class)]
 final class InboxSubjectTest extends EngineTestCase

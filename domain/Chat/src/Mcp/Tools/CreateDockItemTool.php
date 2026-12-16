@@ -9,7 +9,7 @@ use App\Mcp\CommandTool;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Exceptions\DockItemRefused;
-use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\Turns\CurrentInbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;

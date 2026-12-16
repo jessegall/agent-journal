@@ -6,7 +6,7 @@ namespace Domain\Autofill\Tests;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Autofill\DraftReader;
+use Domain\Autofill\Support\DraftReader;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
 #[Tests(DraftReader::class)]

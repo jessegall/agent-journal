@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Data\ImageCardData;
 use Domain\Toolkits\Data\ImageOverviewData;
-use Domain\Toolkits\ProfileImageReader;
+use Domain\Toolkits\Images\ProfileImageReader;
 use Override;
 
 /**

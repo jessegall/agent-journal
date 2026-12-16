@@ -9,7 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
-use Domain\Toolkits\BuildTargetResolver;
+use Domain\Toolkits\Images\BuildTargetResolver;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;

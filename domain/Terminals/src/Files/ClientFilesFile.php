@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Files;
 
 use App\Http\TerminalMenus\Contracts\PregeneratedFile;
-use Domain\Terminals\TerminalBundle;
 use Override;
 
 /**

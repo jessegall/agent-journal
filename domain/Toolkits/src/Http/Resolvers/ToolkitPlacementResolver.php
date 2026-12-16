@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogEntrySource;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ImageChoiceData;
 use Domain\Toolkits\Data\ToolkitPlacementData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Http\Requests\ToolkitEntryRequest;
-use Domain\Toolkits\ProfileImageReader;
+use Domain\Toolkits\Images\ProfileImageReader;
 use Override;
 use Spatie\LaravelData\Optional;
 

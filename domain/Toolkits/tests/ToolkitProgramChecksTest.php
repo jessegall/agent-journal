@@ -13,7 +13,7 @@ use Domain\Toolkits\Data\ProgramCheckData;
 use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Enums\CheckStatus;
-use Domain\Toolkits\ToolkitProgramChecks;
+use Domain\Toolkits\Images\ToolkitProgramChecks;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(ToolkitProgramChecks::class)]

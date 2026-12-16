@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use Domain\Toolkits\ToolkitImageInstaller;
+use Domain\Toolkits\Images\ToolkitImageInstaller;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
