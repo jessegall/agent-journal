@@ -6,11 +6,16 @@ namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
+use Domain\Toolkits\Data\AttemptOutcomeData;
+use Domain\Toolkits\Data\ToolkitVersionData;
+use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Events\ToolkitBuildChanged;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitBuildRelationApi;
 use Domain\Toolkits\Resources\ToolkitBuildResource;
+use Domain\Toolkits\ToolkitDigest;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -124,6 +130,80 @@ final class ToolkitBuild extends RootModel
         return $build;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Queues the build again after it ended, unless it is already queued or running, which the retry then joins; new
+     * starts stop using its image until an attempt publishes one again.
+     *
+     * @throws ToolkitRefused
+     */
+    public function retry(ToolkitVersionData $data): void
+    {
+        if ($this->isInProgress()) {
+            return;
+        }
+
+        $this->assertRetryable($data);
+
+        $this->recoveries = 0;
+        $this->active_attempt = None::create();
+        $this->published_attempt = None::create();
+        $this->availability = 'absent';
+        $this->queued_at = new Some(now()->toIso8601String());
+
+        $this->changeStatus(BuildStatus::Queued);
+    }
+
+    /**
+     * Takes in what a worker reports: a claim of the queued build starts its next attempt, and the holder of the active
+     * attempt moves it on or ends it; anything from another worker, an older attempt or another release changes nothing.
+     */
+    public function record(AttemptObservation $observed, string $release): void
+    {
+        if ($observed->claims()) {
+            $this->claimIfQueued($observed, $release);
+
+            return;
+        }
+
+        $attempt = $this->firstAttemptsNumbered($observed->number)
+            ->filter(fn (ToolkitAttempt $found): bool => $this->isActive($found) && $found->owns($observed, $release));
+
+        foreach ($attempt as $owned) {
+            if ($observed->continues()) {
+                $this->checkpoint($owned, $observed);
+
+                return;
+            }
+
+            $this->finish($owned, $observed);
+        }
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The tools new starts get from the published attempt: those whose every check passed, sorted.
+     *
+     * @return list<string>
+     */
+    public function publishedTools(): array
+    {
+        $checks = $this->publishedChecks();
+        $failed = $checks->reject->hasPassed()->pluck('tool');
+
+        return $checks->where('essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
+    }
+
+    /**
+     * Whether the build is queued or a worker is on it.
+     */
+    public function isInProgress(): bool
+    {
+        return $this->status->isOneOf(BuildStatus::Queued, BuildStatus::Building, BuildStatus::Checking);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -133,6 +213,189 @@ final class ToolkitBuild extends RootModel
     public function asResource(): ToolkitBuildResource
     {
         return ToolkitBuildResource::from($this);
+    }
+
+    /**
+     * The attempt of the number, when the build had it.
+     *
+     * @return HasMany<ToolkitAttempt, $this>
+     */
+    public function attemptsNumbered(int $number): HasMany
+    {
+        return $this->attempts()->where('number', $number);
+    }
+
+    /**
+     * The checks of the attempt of the number, in the order they ended.
+     *
+     * @return HasMany<ToolkitCheck, $this>
+     */
+    public function checksOfAttempt(int $attemptNumber): HasMany
+    {
+        return $this->checks()->where('attempt_number', $attemptNumber)->orderBy('created_at')->orderBy('id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a retry asked at an older version, or of a build whose attempt published an image every check passed.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertRetryable(ToolkitVersionData $data): void
+    {
+        if ($data->version !== $this->version) {
+            throw ToolkitRefused::stale();
+        }
+
+        if ($this->status->is(BuildStatus::Ready)) {
+            throw ToolkitRefused::buildReady();
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Starts the next attempt when the build is queued at the version the worker was handed.
+     */
+    private function claimIfQueued(AttemptObservation $claim, string $release): void
+    {
+        $isQueued = $this->status->is(BuildStatus::Queued) && $claim->queuedVersion === $this->version;
+
+        if (! $isQueued || $claim->release !== $release) {
+            return;
+        }
+
+        $number = $this->countAttempts() + 1;
+
+        $this->createAttempt($number, $claim);
+
+        $this->active_attempt = new Some($number);
+
+        $this->changeStatus(BuildStatus::Building);
+    }
+
+    /**
+     * Keeps a step the attempt finished or a check it made; the first check moves the build to Checking.
+     */
+    private function checkpoint(ToolkitAttempt $attempt, AttemptObservation $observed): void
+    {
+        foreach ($observed->step as $step) {
+            $attempt->recordStep($step);
+        }
+
+        foreach ($observed->check as $check) {
+            $this->createCheck($attempt->number, $check);
+
+            if ($this->status->is(BuildStatus::Building)) {
+                $this->changeStatus(BuildStatus::Checking);
+            }
+        }
+    }
+
+    /**
+     * Ends the attempt with the outcome its checks prove, and publishes its image when starts may use it.
+     */
+    private function finish(ToolkitAttempt $attempt, AttemptObservation $observed): void
+    {
+        $outcome = $this->checkedOutcome($attempt, $observed);
+
+        $attempt->finish($outcome);
+
+        $this->active_attempt = None::create();
+
+        if ($outcome->isUsable()) {
+            $this->published_attempt = new Some($attempt->number);
+            $this->availability = 'present';
+        }
+
+        $this->changeStatus($outcome->status);
+    }
+
+    /**
+     * The outcome the attempt's checks prove: a failed install or essential check fails it, a check missing or not
+     * finished interrupts it, a failed optional check withholds its whole tool and leaves it Partial, and all passing
+     * makes it Ready, with the digest of the whole ordered proof.
+     */
+    private function checkedOutcome(ToolkitAttempt $attempt, AttemptObservation $observed): AttemptOutcomeData
+    {
+        $checks = $this->getChecksOfAttempt($attempt->number);
+        $failed = $checks->filter->hasFailed();
+        $unfinished = $checks->reject->hasPassed();
+        $isMissing = $observed->imageDigest->isEmpty() || $checks->isEmpty();
+        $hasEssentialFailure = $failed->contains(static fn (ToolkitCheck $check): bool => $check->essential);
+        $withheld = $failed->pluck('tool')->unique()->sort()->values()->all();
+
+        $status = match (true) {
+            $observed->installFailed, $hasEssentialFailure => BuildStatus::Failed,
+            $isMissing, $unfinished->count() > $failed->count() => BuildStatus::Interrupted,
+            $failed->isNotEmpty() => BuildStatus::Partial,
+            default => BuildStatus::Ready,
+        };
+        $proof = [
+            'target' => $this->target_digest,
+            'image' => $observed->imageDigest->getOrElse(''),
+            'steps' => $attempt->steps,
+            'checks' => $checks->map(static fn (ToolkitCheck $check): array => $check->asResource()->toArray())->all(),
+        ];
+
+        return AttemptOutcomeData::from([
+            'status' => $status,
+            'withheldTools' => $withheld,
+            'imageDigest' => $observed->imageDigest,
+            'proofDigest' => $this->proofDigestOf($status, $proof),
+        ]);
+    }
+
+    /**
+     * The digest of the whole ordered proof, for an outcome whose image starts may use.
+     *
+     * @param  BuildStatus  $status
+     * @param  array<string, mixed>  $proof
+     * @return Option<string>
+     */
+    private function proofDigestOf(BuildStatus $status, array $proof): Option
+    {
+        if ($status->isNotOneOf(BuildStatus::Ready, BuildStatus::Partial)) {
+            return None::create();
+        }
+
+        return new Some(ToolkitDigest::of($proof));
+    }
+
+    /**
+     * The checks of the published attempt; none while no attempt is published.
+     *
+     * @return Collection<int, ToolkitCheck>
+     */
+    private function publishedChecks(): Collection
+    {
+        foreach ($this->published_attempt as $number) {
+            return $this->getChecksOfAttempt($number);
+        }
+
+        return new Collection();
+    }
+
+    /**
+     * Whether the attempt is the one the build has in hand.
+     */
+    private function isActive(ToolkitAttempt $attempt): bool
+    {
+        return $this->active_attempt->select($attempt->number)->isDefined();
+    }
+
+    /**
+     * Moves the build to the status, a version further, and says so.
+     */
+    private function changeStatus(BuildStatus $status): void
+    {
+        $this->status = $status;
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new ToolkitBuildChanged($this->id, $this->version, $this->status));
     }
 
     // ----------[ Relations ]----------

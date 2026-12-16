@@ -19,6 +19,8 @@ use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
+use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
+use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
@@ -71,6 +73,8 @@ final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider
             ImportToolkitCatalogCommand::class,
             SaveToolkitSelectionCommand::class,
             ReconcileToolkitSelectionCommand::class,
+            RetryToolkitBuildCommand::class,
+            RecordToolkitAttemptCommand::class,
         ];
     }
 

@@ -11,6 +11,7 @@ return [
 
     // ----------[ refused ]----------
 
+    'refused.build_ready' => 'This build passed every check. There is nothing to retry.',
     'refused.catalog_collision' => 'This release ships :key, which a local entry already uses. Copy that entry under another key and archive it.',
     'refused.catalog_damaged' => 'The catalogue this release ships is damaged at :key. Install the release again.',
     'refused.cycle' => ':path names itself again. Take the last link out.',

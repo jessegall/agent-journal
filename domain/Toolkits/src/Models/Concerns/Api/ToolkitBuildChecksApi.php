@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
+use Domain\Toolkits\Data\ProgramCheckData;
 use Domain\Toolkits\Models\ToolkitCheck;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -94,5 +95,15 @@ trait ToolkitBuildChecksApi
     public function countChecks(): int
     {
         return $this->checks()->count();
+    }
+
+    /**
+     * Creates a check of the record, with the record as its parent.
+     *
+     * @return ToolkitCheck
+     */
+    protected function createCheck(int $attemptNumber, ProgramCheckData $check): ToolkitCheck
+    {
+        return ToolkitCheck::create($this, $attemptNumber, $check);
     }
 }

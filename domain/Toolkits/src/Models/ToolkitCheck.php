@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use Domain\Toolkits\Data\ProgramCheckData;
 use Domain\Toolkits\Enums\CheckStatus;
 use Domain\Toolkits\Resources\ToolkitCheckResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -78,7 +79,52 @@ final class ToolkitCheck extends ChildModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its build, as the check of one program in one of its attempts, kept as it ended.
+     */
+    public static function create(ToolkitBuild $build, int $attemptNumber, ProgramCheckData $check): self
+    {
+        $record = new self();
+
+        $record->toolkit_build_id = $build->id;
+        $record->attempt_number = $attemptNumber;
+        $record->check_key = $check->key;
+        $record->essential = $check->essential;
+        $record->tool = $check->tool;
+        $record->alias = $check->alias;
+        $record->expected_path = $check->expectedPath;
+        $record->resolved_path = $check->resolvedPath;
+        $record->status = $check->status;
+        $record->exit_code = $check->exitCode;
+        $record->elapsed_ms = $check->elapsedMs;
+        $record->tail = $check->tail;
+        $record->dropped_bytes = $check->droppedBytes;
+        $record->dropped_lines = $check->droppedLines;
+
+        $record->save();
+
+        return $record;
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * Whether the program ran as the check expects.
+     */
+    public function hasPassed(): bool
+    {
+        return $this->status->is(CheckStatus::Passed);
+    }
+
+    /**
+     * Whether the program was checked and did not run as expected.
+     */
+    public function hasFailed(): bool
+    {
+        return $this->status->is(CheckStatus::Failed);
+    }
 
     /**
      * {@inheritDoc}

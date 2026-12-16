@@ -12,6 +12,8 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait ToolkitBuildRelationApi
 {
+    use ToolkitBuildAttemptsNumberedApi;
+    use ToolkitBuildChecksOfAttemptApi;
     use ToolkitBuildAttemptsApi;
     use ToolkitBuildChecksApi;
 }

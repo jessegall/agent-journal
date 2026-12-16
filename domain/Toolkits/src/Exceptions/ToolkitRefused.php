@@ -106,6 +106,14 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to retry a build whose image every check passed.
+     */
+    public static function buildReady(): self
+    {
+        return new self('toolkit.build_ready', __('toolkits.refused.build_ready'));
+    }
+
+    /**
      * Refuses kits for a profile that is hidden or gone.
      */
     public static function profileUnavailable(): self

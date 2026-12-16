@@ -6,13 +6,17 @@ namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use Domain\Toolkits\Data\AttemptOutcomeData;
+use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Resources\ToolkitAttemptResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * One attempt at a build by one worker: the hash of its lease, the release it ran under, the steps it installed, the
@@ -26,7 +30,7 @@ use PhpOption\Option;
  * @property string $release
  * @property Option<string> $observed_target
  * @property string $stage
- * @property list<array<string,mixed>> $steps
+ * @property list<string> $steps
  * @property list<string> $artifact_refs
  * @property Option<string> $image_digest
  * @property Option<string> $proof_digest
@@ -34,7 +38,7 @@ use PhpOption\Option;
  * @property string $tail
  * @property int $dropped_bytes
  * @property int $dropped_lines
- * @property string $started_at
+ * @property Carbon $started_at
  * @property Option<string> $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -49,6 +53,8 @@ use PhpOption\Option;
 #[Table('toolkit_attempts')]
 final class ToolkitAttempt extends ChildModel
 {
+    private const int LEASE_SECONDS = 1860;
+
     /**
      * @var array<string, int|string>
      */
@@ -65,7 +71,7 @@ final class ToolkitAttempt extends ChildModel
      * @column lease_hash \PhpOption\Option<string>
      * @column lease_until \PhpOption\Option<string>
      * @column observed_target \PhpOption\Option<string>
-     * @column steps list<array<string,mixed>>
+     * @column steps list<string>
      * @column artifact_refs list<string>
      * @column image_digest \PhpOption\Option<string>
      * @column proof_digest \PhpOption\Option<string>
@@ -89,11 +95,78 @@ final class ToolkitAttempt extends ChildModel
             'status' => BuildStatus::class,
             'dropped_bytes' => 'integer',
             'dropped_lines' => 'integer',
+            'started_at' => 'datetime',
             'ended_at' => OptionCast::class,
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its build, as the attempt of the number a worker claimed, holding the hash of its secret and a lease
+     * until the work's time is up.
+     */
+    public static function create(ToolkitBuild $build, int $number, AttemptObservation $claim): self
+    {
+        $attempt = new self();
+
+        $attempt->toolkit_build_id = $build->id;
+        $attempt->number = $number;
+        $attempt->lease_hash = new Some($claim->secretHash());
+        $attempt->lease_until = new Some(now()->addSeconds(self::LEASE_SECONDS)->toIso8601String());
+        $attempt->release = $claim->release;
+        $attempt->status = BuildStatus::Building;
+        $attempt->started_at = now();
+
+        $attempt->save();
+
+        return $attempt;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Notes an install step the worker finished.
+     */
+    public function recordStep(string $step): void
+    {
+        $this->steps = [
+            ...$this->steps,
+            $step,
+        ];
+
+        $this->save();
+    }
+
+    /**
+     * Saves how the attempt ended and when, and gives up its lease.
+     */
+    public function finish(AttemptOutcomeData $outcome): void
+    {
+        $this->status = $outcome->status;
+        $this->image_digest = $outcome->imageDigest;
+        $this->proof_digest = $outcome->proofDigest;
+        $this->ended_at = new Some(now()->toIso8601String());
+        $this->lease_until = None::create();
+
+        $this->save();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * Whether the observation comes from the worker holding this attempt: the attempt is open, its lease has not run
+     * out, the release is the one it ran under and the secret matches its hash.
+     */
+    public function owns(AttemptObservation $observation, string $release): bool
+    {
+        $isOpen = $this->ended_at->isEmpty();
+        $isLeased = $this->lease_until->filter(static fn (string $until): bool => now()->lt($until))->isDefined();
+        $isSameRelease = $this->release === $release && $observation->release === $release;
+        $isHolder = hash_equals($this->lease_hash->getOrElse(''), $observation->secretHash());
+
+        return $isOpen && $isLeased && $isSameRelease && $isHolder;
+    }
 
     /**
      * {@inheritDoc}

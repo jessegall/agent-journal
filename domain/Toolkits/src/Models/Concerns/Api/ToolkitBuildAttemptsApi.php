@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
+use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Models\ToolkitAttempt;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -94,5 +95,15 @@ trait ToolkitBuildAttemptsApi
     public function countAttempts(): int
     {
         return $this->attempts()->count();
+    }
+
+    /**
+     * Creates an attempt of the record, with the record as its parent.
+     *
+     * @return ToolkitAttempt
+     */
+    protected function createAttempt(int $number, AttemptObservation $claim): ToolkitAttempt
+    {
+        return ToolkitAttempt::create($this, $number, $claim);
     }
 }
