@@ -12,6 +12,7 @@ use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Generator;
 use PhpOption\Option;
@@ -23,8 +24,6 @@ use PhpOption\Option;
  */
 trait StartsChats
 {
-    private const string INBOX_TYPE = 'inbox';
-
     /**
      * Starts a conversation of the acting actor with a new agent on the account.
      *
@@ -68,7 +67,7 @@ trait StartsChats
         }
 
         foreach ($subject as $subject) {
-            $source = new RecordReference(self::INBOX_TYPE, $inbox->id);
+            $source = RecordReference::to(Inbox::class, $inbox->id);
 
             $this->commands->dispatch(new CreateLinkCommand($source->toText(), $subject->toText()));
         }

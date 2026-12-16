@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -18,6 +19,7 @@ final readonly class OpenScriptChatController
 {
     public function __construct(
         private ChatApi $chat,
+        private InboxesApi $inboxes,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}
@@ -28,10 +30,11 @@ final readonly class OpenScriptChatController
     public function __invoke(ScriptRequest $request): RedirectResponse
     {
         $script = $request->record();
-        $chatId = $this->chat->newestChatIdOf(RecordReference::of($script), $this->current->actor());
+        $chatIds = $this->chat->chatIdsOf(RecordReference::of($script));
+        $newest = $this->inboxes->newestOf($chatIds, $this->current->actor());
 
-        foreach ($chatId as $inboxId) {
-            return $this->redirect->route('scripts.chat.show', ['script' => $script->id, 'inbox' => $inboxId]);
+        foreach ($newest as $inbox) {
+            return $this->redirect->route('scripts.chat.show', ['script' => $script->id, 'inbox' => $inbox->id]);
         }
 
         return $this->redirect->route('scripts.chat.start', $script->id);

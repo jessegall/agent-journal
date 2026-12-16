@@ -22,6 +22,7 @@ use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -107,6 +108,7 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
         return new DependencyDeclaration(
             required: [
                 AgentsDomain::class,
+                InboxesDomain::class,
             ],
             optional: [
                 ProfilesDomain::class,

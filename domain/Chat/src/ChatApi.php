@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Records\RecordReference;
@@ -24,7 +23,7 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\ProfileAccountResolver;
 use Domain\Chat\Support\RecordChatReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Profiles\Data\CreateProfileData;
 use Illuminate\Http\UploadedFile;
 use PhpOption\None;
@@ -82,7 +81,7 @@ final readonly class ChatApi implements DomainApi
      * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
-     * @return string
+     * @return InboxResource
      */
     public function createChat(
         string $accountId,
@@ -90,10 +89,10 @@ final readonly class ChatApi implements DomainApi
         Option $projectId,
         Option $profileId,
         Option $subject,
-    ): string {
+    ): InboxResource {
         $command = new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject, None::create(), None::create());
 
-        return $this->commands->dispatch($command)->id;
+        return $this->commands->dispatch($command);
     }
 
     /**
@@ -135,7 +134,7 @@ final readonly class ChatApi implements DomainApi
      * @param  array<string, mixed>  $profile  the values of the hidden profile
      * @param  string  $body  the first message
      * @param  list<UploadedFile>  $files  the files given with it
-     * @return string the id of the chat
+     * @return InboxResource the new chat
      */
     public function startSubjectChat(
         RecordReference $subject,
@@ -144,7 +143,7 @@ final readonly class ChatApi implements DomainApi
         array $profile,
         string $body,
         array $files,
-    ): string {
+    ): InboxResource {
         $profileData = CreateProfileData::from($profile);
         $chosen = $this->accounts->resolve($profileData);
 
@@ -163,19 +162,18 @@ final readonly class ChatApi implements DomainApi
             new Some($message),
         );
 
-        return $this->commands->dispatch($command)->id;
+        return $this->commands->dispatch($command);
     }
 
     /**
-     * The id of the newest chat about the record the actor is in; none when there is none.
+     * The ids of the chats about the record; ask Inboxes which of them an actor is in.
      *
      * @param  RecordReference  $record
-     * @param  Actor  $actor
-     * @return Option<string>
+     * @return list<string>
      */
-    public function newestChatIdOf(RecordReference $record, Actor $actor): Option
+    public function chatIdsOf(RecordReference $record): array
     {
-        return $this->recordChats->newestOf($record, $actor)->map(static fn (Inbox $inbox): string => $inbox->id);
+        return $this->recordChats->chatIdsOf($record);
     }
 
     /**
