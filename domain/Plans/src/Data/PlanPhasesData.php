@@ -12,6 +12,9 @@ use App\Http\Data\CreationOptionData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Dto\TaskSummary;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -64,14 +67,34 @@ final class PlanPhasesData extends JournalData
      */
     private static function viewsOf(array $phases, array $summaries): array
     {
-        $current = array_find($phases, self::isUnfinished(...));
+        $current = self::currentOf($phases, $summaries);
         $views = [];
 
         foreach ($phases as $phase) {
-            $views[] = PhaseViewData::fromPhase($phase, $phase === $current, $summaries);
+            $isCurrent = $current->filter(static fn (Phase $now): bool => $now === $phase)->isDefined();
+
+            $views[] = PhaseViewData::fromPhase($phase, $isCurrent, $summaries);
         }
 
         return $views;
+    }
+
+    /**
+     * The first phase not finished; none when every phase is.
+     *
+     * @param  list<Phase>  $phases
+     * @param  array<string, TaskSummary>  $summaries
+     * @return Option<Phase>
+     */
+    private static function currentOf(array $phases, array $summaries): Option
+    {
+        foreach ($phases as $phase) {
+            if (! PhaseViewData::isFinished($phase, $summaries)) {
+                return new Some($phase);
+            }
+        }
+
+        return None::create();
     }
 
     /**
@@ -91,14 +114,6 @@ final class PlanPhasesData extends JournalData
         }
 
         return $forms;
-    }
-
-    /**
-     * Whether the phase still has a task to finish, or none yet.
-     */
-    private static function isUnfinished(Phase $phase): bool
-    {
-        return ! PhaseViewData::isFinished($phase);
     }
 
     /**

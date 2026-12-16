@@ -10,8 +10,8 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use Domain\Plans\Data\Builders\PhaseViewDataBuilder;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseTask;
 use Domain\Tasks\Dto\TaskSummary;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -69,9 +69,9 @@ final class PhaseViewData extends JournalData
      */
     public static function fromPhase(Phase $phase, bool $isCurrent, array $summaries): self
     {
-        $locations = $phase->phaseTasks->sortBy('position')->values();
-        $done = $locations->filter(self::isDone(...))->count();
-        $total = $locations->count();
+        $tasks = self::tasksOf($phase, $summaries);
+        $done = count(array_filter($tasks, self::hasEnded(...)));
+        $total = count($tasks);
 
         return self::builder()
             ->label(self::labelOf($phase, $isCurrent))
@@ -81,20 +81,24 @@ final class PhaseViewData extends JournalData
             ->done($done)
             ->total($total)
             ->isCurrent($isCurrent)
-            ->isFinished(self::isFinished($phase))
-            ->tasks(self::taskLinesOf($locations->values()->all(), $summaries))
+            ->isFinished(self::isFinished($phase, $summaries))
+            ->tasks(array_map(self::taskLineOf(...), $tasks))
             ->addTask(self::addTaskActionOf($phase))
             ->build();
     }
 
     /**
-     * Whether every task of the phase has ended; a phase without tasks is not finished.
+     * Whether every task of the phase that is still there has ended; a phase without tasks is not finished.
+     *
+     * @param  Phase  $phase
+     * @param  array<string, TaskSummary>  $summaries  the tasks that are still there, by their id
+     * @return bool
      */
-    public static function isFinished(Phase $phase): bool
+    public static function isFinished(Phase $phase, array $summaries): bool
     {
-        $locations = $phase->phaseTasks;
+        $tasks = self::tasksOf($phase, $summaries);
 
-        return $locations->isNotEmpty() && $locations->every(self::isDone(...));
+        return $tasks !== [] && array_all($tasks, self::hasEnded(...));
     }
 
     /**
@@ -118,34 +122,31 @@ final class PhaseViewData extends JournalData
     }
 
     /**
-     * Whether the task in the place has ended.
-     */
-    private static function isDone(PhaseTask $location): bool
-    {
-        return $location->hasEndedTask();
-    }
-
-    /**
-     * The line of each place whose task is still there.
+     * The phase's tasks that are still there, in their order.
      *
-     * @param  list<PhaseTask>  $locations
+     * @param  Phase  $phase
      * @param  array<string, TaskSummary>  $summaries
-     * @return list<ReaderLineData>
+     * @return list<TaskSummary>
      */
-    private static function taskLinesOf(array $locations, array $summaries): array
+    private static function tasksOf(Phase $phase, array $summaries): array
     {
-        $taskIds = array_map(self::taskIdOf(...), $locations);
-        $tasks = array_values(array_intersect_key($summaries, array_flip($taskIds)));
+        $tasks = [];
 
-        return array_map(self::taskLineOf(...), $tasks);
+        foreach ($phase->phaseTasks->sortBy('position') as $location) {
+            foreach (Option::fromArraysValue($summaries, $location->task_id) as $task) {
+                $tasks[] = $task;
+            }
+        }
+
+        return $tasks;
     }
 
     /**
-     * The id of the task in the place.
+     * Whether the task has ended.
      */
-    private static function taskIdOf(PhaseTask $location): string
+    private static function hasEnded(TaskSummary $task): bool
     {
-        return $location->task_id;
+        return $task->hasEnded;
     }
 
     /**

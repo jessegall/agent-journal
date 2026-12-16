@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\Attributes\WritesRows;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -15,8 +16,12 @@ use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(PlanShowPage::class)]
@@ -80,6 +85,47 @@ final class PlanShowPageTest extends EngineTestCase
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('phases.forms.0.fields.0.options', 1)
             ->where('phases.forms.0.fields.0.options.0.value', $free->id));
+    }
+
+    public function test_the_phases_count_only_the_tasks_that_are_still_there_as_they_are_now(): void
+    {
+        $plan = $this->plan();
+        $phase = $this->phaseOf($plan);
+        $finished = $this->task();
+        $deleted = $this->task();
+        $tasks = $this->domain(TasksApi::class);
+
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $finished->id));
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $deleted->id));
+
+        $tasks->update($finished->id, UpdateTaskData::from(['status' => TaskStatus::Completed]));
+        $tasks->delete($deleted->id);
+
+        $this->forgetWhilePlansWasOff($plan->id, $phase->id, $finished->id, $deleted->id);
+
+        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('phases.phases.0.done', 1)
+            ->where('phases.phases.0.total', 1)
+            ->where('phases.phases.0.isFinished', true)
+            ->where('phases.phases.0.isCurrent', false)
+            ->has('phases.phases.0.tasks', 1));
+    }
+
+    /**
+     * Puts back what Plans kept of the two tasks before they changed, as when Plans was off while they did.
+     */
+    #[WritesRows('what Plans keeps of tasks that changed while it was off, which no command makes')]
+    private function forgetWhilePlansWasOff(string $planId, string $phaseId, string $finishedId, string $deletedId): void
+    {
+        DB::table('plan_phase_tasks')->where('task_id', $finishedId)->update(['is_ended' => false]);
+        DB::table('plan_phase_tasks')->insert([
+            'id' => (string) Str::ulid(),
+            'plan_id' => $planId,
+            'phase_id' => $phaseId,
+            'task_id' => $deletedId,
+            'position' => 2,
+            'is_ended' => false,
+        ]);
     }
 
     private function plan(): PlanResource
