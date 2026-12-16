@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\DomainObjectResolver;
 use App\Http\Pages\Setups\Contracts\SetupOption;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Pages\Setups\Data\SetupOptionData;
-use Illuminate\Contracts\Container\Container;
 
 /**
  * Reads the ways to connect a project from every domain that offers one.
  */
 final readonly class SetupOptionReader
 {
-    public function __construct(private DomainRegistry $domains, private Container $container) {}
+    public function __construct(private DomainObjectResolver $objects) {}
 
     /**
      * The card of every way to connect a project, in the order the domains are enabled.
@@ -44,9 +43,7 @@ final readonly class SetupOptionReader
      */
     private function setupOptions(): array
     {
-        $classes = $this->domains->classesOf(SetupOptionProvider::class, self::optionsOf(...));
-
-        return array_map($this->container->make(...), $classes);
+        return $this->objects->objectsOf(SetupOptionProvider::class, self::optionsOf(...));
     }
 
     /**

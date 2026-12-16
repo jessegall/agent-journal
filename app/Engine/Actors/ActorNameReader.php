@@ -6,8 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\ActorNameSource;
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
-use App\Engine\Domains\DomainRegistry;
-use Illuminate\Contracts\Container\Container;
+use App\Engine\Domains\DomainObjectResolver;
 use Override;
 use PhpOption\Option;
 
@@ -17,8 +16,7 @@ use PhpOption\Option;
 final readonly class ActorNameReader implements Contracts\ActorNameReader
 {
     public function __construct(
-        private DomainRegistry $domains,
-        private Container $container,
+        private DomainObjectResolver $objects,
         private UserNameReader $users,
     ) {}
 
@@ -61,9 +59,7 @@ final readonly class ActorNameReader implements Contracts\ActorNameReader
      */
     private function sources(): array
     {
-        $classes = $this->domains->classesOf(ActorNameSourceProvider::class, self::nameSourcesOf(...));
-
-        return array_map($this->container->make(...), $classes);
+        return $this->objects->objectsOf(ActorNameSourceProvider::class, self::nameSourcesOf(...));
     }
 
     /**

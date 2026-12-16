@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\DomainObjectResolver;
 use App\Engine\Drivers\Contracts\AgentRunner;
 use App\Engine\Drivers\Contracts\AgentRunnerProvider;
-use Illuminate\Contracts\Container\Container;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -18,8 +17,7 @@ use PhpOption\Some;
 final readonly class AgentRunnerResolver
 {
     public function __construct(
-        private DomainRegistry $domains,
-        private Container $container,
+        private DomainObjectResolver $objects,
     ) {}
 
     /**
@@ -46,9 +44,7 @@ final readonly class AgentRunnerResolver
      */
     private function runners(): array
     {
-        $classes = $this->domains->classesOf(AgentRunnerProvider::class, self::runnersOf(...));
-
-        return array_map($this->container->make(...), $classes);
+        return $this->objects->objectsOf(AgentRunnerProvider::class, self::runnersOf(...));
     }
 
     /**

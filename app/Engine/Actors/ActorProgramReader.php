@@ -7,10 +7,9 @@ namespace App\Engine\Actors;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorDriverSource;
 use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\DomainObjectResolver;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
-use Illuminate\Contracts\Container\Container;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -20,8 +19,7 @@ use PhpOption\Option;
 final readonly class ActorProgramReader
 {
     public function __construct(
-        private DomainRegistry $domains,
-        private Container $container,
+        private DomainObjectResolver $objects,
         private AccountProviderRegistry $providers,
     ) {}
 
@@ -49,9 +47,7 @@ final readonly class ActorProgramReader
      */
     private function sources(): array
     {
-        $classes = $this->domains->classesOf(ActorDriverSourceProvider::class, self::driversOf(...));
-
-        return array_map($this->container->make(...), $classes);
+        return $this->objects->objectsOf(ActorDriverSourceProvider::class, self::driversOf(...));
     }
 
     /**

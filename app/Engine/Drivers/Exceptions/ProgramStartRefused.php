@@ -31,4 +31,28 @@ final class ProgramStartRefused extends DomainRefusal
     {
         return new self('program_start.image_unavailable', __('core.engine.drivers.program_start_refused.image_unavailable'));
     }
+
+    /**
+     * Refuses a start for which more than one domain offers an image.
+     */
+    public static function ambiguousImage(): self
+    {
+        return new self('program_start.ambiguous_image', __('core.engine.drivers.program_start_refused.ambiguous_image'));
+    }
+
+    /**
+     * Refuses to forget a session that changed since it was shown.
+     */
+    public static function sessionChanged(): self
+    {
+        return new self('program_start.session_changed', __('core.engine.drivers.program_start_refused.session_changed'));
+    }
+
+    /**
+     * Refuses to forget a session while the agent works in it.
+     */
+    public static function sessionBusy(): self
+    {
+        return new self('program_start.session_busy', __('core.engine.drivers.program_start_refused.session_busy'));
+    }
 }

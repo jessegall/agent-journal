@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\DomainObjectResolver;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\AgentImageSource;
+use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
+use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Sessions\Models\AgentSession;
+use App\Engine\Sessions\ProgramImages;
+use PhpOption\Option;
+
+/**
+ * Decides the image an agent's start runs on: the provider image alone, unless one running domain offers a checked
+ * image for the agent, or the session it resumes is pinned to one.
+ */
+final readonly class AgentImageResolver
+{
+    public function __construct(
+        private ProgramImages $images,
+        private DomainObjectResolver $objects,
+    ) {}
+
+    /**
+     * The receipt of the image the start runs on. A session with no pin, or one pinned to the provider image alone, runs
+     * on the provider image; a pin no source answers for any more is refused, and so are two answers.
+     *
+     * @param  Actor  $actor
+     * @param  AccountProvider  $provider
+     * @param  Option<AgentSession>  $session  the session the start resumes
+     * @return ProgramImageData
+     *
+     * @throws ProgramStartRefused
+     */
+    public function resolve(Actor $actor, AccountProvider $provider, Option $session): ProgramImageData
+    {
+        $pin = $session->flatMap(self::pinOf(...));
+        $isProviderPin = $pin->filter(self::isProviderOnly(...))->isDefined();
+
+        if ($session->isDefined() && ($pin->isEmpty() || $isProviderPin)) {
+            return $this->images->providerReceipt($provider);
+        }
+
+        $answers = [];
+
+        foreach ($this->sources() as $source) {
+            foreach ($source->imageFor($actor, $provider, $pin) as $answer) {
+                $answers[] = $answer;
+            }
+        }
+
+        if (count($answers) > 1) {
+            throw ProgramStartRefused::ambiguousImage();
+        }
+
+        if ($pin->isDefined() && $answers === []) {
+            throw ProgramStartRefused::imageUnavailable();
+        }
+
+        return $answers[0] ?? $this->images->providerReceipt($provider);
+    }
+
+    /**
+     * The image sources of every running domain.
+     *
+     * @return list<AgentImageSource>
+     */
+    private function sources(): array
+    {
+        return $this->objects->objectsOf(AgentImageSourceProvider::class, self::sourcesOf(...));
+    }
+
+    /**
+     * The image sources a domain gives.
+     *
+     * @return list<class-string<AgentImageSource>>
+     */
+    private static function sourcesOf(AgentImageSourceProvider $domain): array
+    {
+        return $domain->agentImageSources();
+    }
+
+    /**
+     * The image the session ran on.
+     *
+     * @return Option<ProgramImageData>
+     */
+    private static function pinOf(AgentSession $session): Option
+    {
+        return $session->program_image;
+    }
+
+    /**
+     * Whether the receipt is of the provider image alone, with no selection of programs.
+     */
+    private static function isProviderOnly(ProgramImageData $receipt): bool
+    {
+        return $receipt->selectionDigest === '';
+    }
+}

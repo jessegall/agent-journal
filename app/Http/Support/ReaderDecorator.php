@@ -6,7 +6,7 @@ namespace App\Http\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\DomainObjectResolver;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
@@ -15,7 +15,6 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\ReaderExtension;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
-use Illuminate\Contracts\Container\Container;
 
 /**
  * Gives a record's reader the record's menu, then what every enabled domain adds to all readers.
@@ -23,8 +22,7 @@ use Illuminate\Contracts\Container\Container;
 final readonly class ReaderDecorator
 {
     public function __construct(
-        private DomainRegistry $domains,
-        private Container $container,
+        private DomainObjectResolver $objects,
         private ContextMenuRegistry $menus,
         private CurrentActor $current,
     ) {}
@@ -76,9 +74,7 @@ final readonly class ReaderDecorator
      */
     private function extensions(): array
     {
-        $classes = $this->domains->classesOf(ReaderExtensionProvider::class, self::extensionsOf(...));
-
-        return array_map($this->container->make(...), $classes);
+        return $this->objects->objectsOf(ReaderExtensionProvider::class, self::extensionsOf(...));
     }
 
     /**

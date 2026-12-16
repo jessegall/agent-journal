@@ -72,6 +72,25 @@ final readonly class ProgramImages
     }
 
     /**
+     * The receipt of the provider's agent image alone, with no selection and no proof of checks.
+     */
+    public function providerReceipt(AccountProvider $provider): ProgramImageData
+    {
+        $image = $this->providerImage($provider);
+        $machine = $this->docker->imageMachine();
+
+        return ProgramImageData::from([
+            'selectionDigest' => '',
+            'providerDigest' => $image->key,
+            'machine' => $machine->id,
+            'platform' => $machine->platform(),
+            'imageDigest' => $image->digest,
+            'proofDigest' => '',
+            'programs' => [],
+        ]);
+    }
+
+    /**
      * The provider's agent image when it is published and Docker still holds its bytes; none when it would have to be
      * built first. Nothing is held.
      *

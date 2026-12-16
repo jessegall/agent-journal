@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Drivers;
+
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Contracts\LockedFileSource;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\AgentImageResolver;
+use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Sessions\Models\AgentSession;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Tests\Drivers\SeenDocker;
+use Tests\Drivers\SeenDownloads;
+use Tests\Engine\Fixtures\FirstImageSource;
+use Tests\Engine\Fixtures\ImageSourcesDomain;
+use Tests\Engine\Fixtures\SecondImageSource;
+
+#[EngineTest(AgentImageResolver::class)]
+final class AgentImageResolverTest extends EngineTestCase
+{
+    public function test_with_no_source_answering_a_new_start_runs_on_the_provider_image(): void
+    {
+        $receipt = $this->resolve(None::create());
+
+        $this->assertSame('', $receipt->selectionDigest);
+        $this->assertStringStartsWith('sha256:', $receipt->imageDigest);
+    }
+
+    public function test_one_answer_is_the_image_of_the_start(): void
+    {
+        FirstImageSource::$answer = $this->selected('selection-1');
+
+        $this->assertSame('selection-1', $this->resolve(None::create())->selectionDigest);
+    }
+
+    public function test_two_answers_are_refused(): void
+    {
+        FirstImageSource::$answer = $this->selected('selection-1');
+        SecondImageSource::$answer = $this->selected('selection-2');
+
+        $this->assertThrows(fn () => $this->resolve(None::create()), ProgramStartRefused::class);
+    }
+
+    public function test_a_session_pinned_to_programs_no_source_answers_for_is_refused(): void
+    {
+        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-1')));
+
+        $this->assertThrows(fn () => $this->resolve(AgentSession::query()->option()), ProgramStartRefused::class);
+    }
+
+    public function test_a_session_with_no_pin_runs_on_the_provider_image_whatever_a_source_offers(): void
+    {
+        FirstImageSource::$answer = $this->selected('selection-1');
+
+        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', None::create());
+
+        $this->assertSame('', $this->resolve(AgentSession::query()->option())->selectionDigest);
+    }
+
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [
+            ImageSourcesDomain::class,
+        ];
+    }
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        FirstImageSource::$answer = null;
+        SecondImageSource::$answer = null;
+
+        $this->app->instance(DockerService::class, new SeenDocker());
+        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+    }
+
+    /**
+     * The image a start of the agent on Claude runs on, resuming the session.
+     *
+     * @param  Option<AgentSession>  $session
+     */
+    private function resolve(Option $session): ProgramImageData
+    {
+        $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
+
+        return $this->app->make(AgentImageResolver::class)->resolve($this->actor(), $claude, $session);
+    }
+
+    /**
+     * A checked image of a selection of programs.
+     */
+    private function selected(string $selection): ProgramImageData
+    {
+        return ProgramImageData::from([
+            'selectionDigest' => $selection,
+            'providerDigest' => 'provider-1',
+            'machine' => '00000000-0000-4000-8000-000000000001',
+            'platform' => 'linux/arm64',
+            'imageDigest' => "sha256:{$selection}",
+            'proofDigest' => 'proof',
+            'programs' => ['rg'],
+        ]);
+    }
+}
