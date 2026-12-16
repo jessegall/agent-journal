@@ -25,18 +25,19 @@ final class GrantProjectDockerTest extends EngineTestCase
 
     public function test_the_first_grant_makes_the_folders_store_and_the_next_container_takes_the_same_one(): void
     {
-        $checkout = $this->checkoutOf($this->dockerWriter());
+        $agent = $this->dockerWriter();
+        $checkout = $this->checkoutOf($agent);
 
         $this->recordEvents();
 
-        $first = $this->dispatch(new GrantProjectDockerCommand($checkout->project_id, $checkout->storage_id, 'container-1'));
-        $second = $this->dispatch(new GrantProjectDockerCommand($checkout->project_id, $checkout->storage_id, 'container-2'));
+        $first = $this->dispatch($this->grantOf($checkout, 'container-1', $agent));
+        $second = $this->dispatch($this->grantOf($checkout, 'container-2', $agent));
 
         $store = $this->dockerStores()->firstOrFail();
 
         $this->assertSame($first->id, $second->id);
         $this->assertSame('container-2', $store->writer_id->get());
-        $this->assertTrue($store->state->is(ProjectDockerState::Starting));
+        $this->assertTrue($store->state->is(ProjectDockerState::Running));
         $this->assertSame(1, $this->dockerStores()->count());
         $this->assertRaised(ProjectDockerChanged::class);
     }

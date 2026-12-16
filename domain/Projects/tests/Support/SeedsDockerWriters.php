@@ -4,19 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Support;
 
+use App\Drivers\AgentContainer;
+use App\Drivers\Contracts\LockedFileSource;
+use App\Drivers\DockerProgramLauncher;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Projects\Enums\FolderMode;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectDockerStore;
+use Illuminate\Support\Facades\File;
 use PhpOption\None;
+use Tests\Drivers\SeenDocker;
+use Tests\Drivers\SeenDownloads;
 
 /**
  * Makes agents on a profile with a ready checkout of a project's own folder, the writers a project's Docker is for.
@@ -50,11 +58,42 @@ trait SeedsDockerWriters
     }
 
     /**
+     * Starts a turn of the agent through the launcher, on the Docker mock the project was made on.
+     */
+    private function startAgent(Actor $agent): SeenDocker
+    {
+        $docker = $this->app->make(DockerService::class);
+        $stdioRoot = storage_path('framework/testing/driver-stdio');
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+
+        config(['journal.accounts.driver_stdio_root' => $stdioRoot]);
+
+        File::ensureDirectoryExists(new AgentContainer($agent->getKey())->sharedFolderIn($stdioRoot));
+
+        $this->app->make(DockerProgramLauncher::class)->start($this->startOf($agent));
+
+        return $docker;
+    }
+
+    /**
      * The start of the agent's program in its checkout.
      */
     private function startOf(Actor $agent): ProgramStartOptions
     {
         return new ProgramStartOptions($agent->getKey(), 'claude', ['--print'], '/projects/atlas', None::create());
+    }
+
+    /**
+     * The grant of the checkout's folder Docker to a container of the agent.
+     */
+    private function grantOf(ProjectCheckout $checkout, string $containerId, Actor $agent): GrantProjectDockerCommand
+    {
+        $actorId = $agent->getKey();
+
+        return new GrantProjectDockerCommand($checkout->project_id, $checkout->storage_id, $containerId, $actorId);
     }
 
     /**

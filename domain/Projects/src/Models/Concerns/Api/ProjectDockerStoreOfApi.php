@@ -6,7 +6,6 @@ namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
 use Domain\Projects\Models\ProjectDockerStore;
-use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -64,15 +63,5 @@ trait ProjectDockerStoreOfApi
     public function countDockerStoreOf(string $storageId, string $generation): int
     {
         return $this->dockerStoreOf($storageId, $generation)->count();
-    }
-
-    /**
-     * Creates a docker store of of the record, with the record as its parent.
-     *
-     * @return ProjectDockerStore
-     */
-    protected function createDockerStoreOf(ProjectStorage $storage): ProjectDockerStore
-    {
-        return ProjectDockerStore::create($this, $storage);
     }
 }

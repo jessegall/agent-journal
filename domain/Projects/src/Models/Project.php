@@ -25,6 +25,7 @@ use App\Http\Pages\Contracts\DockTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\ApplyProjectTransferData;
+use Domain\Projects\Data\ChangeProjectDockerData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateProjectTransferData;
@@ -46,6 +47,7 @@ use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Dto\CreateStorageOperation;
 use Domain\Projects\Dto\DiskReservation;
 use Domain\Projects\Dto\ImportDestination;
+use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
@@ -92,6 +94,8 @@ use PhpOption\Some;
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
  * @property-read int|null $checkouts_count
+ * @property-read Collection<int, ProjectDockerStore> $dockerStores
+ * @property-read int|null $docker_stores_count
  * @property-read ProjectStorage|null $folderStorage
  * @property-read Collection<int, ProjectStorage> $folderStorages
  * @property-read int|null $folder_storages_count
@@ -202,14 +206,26 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     /**
      * Gives the folder's own Docker store, made the first time it is asked for, to the container as its live writer.
      */
-    public function grantDocker(ProjectStorage $storage, string $containerId): ProjectDockerStore
+    public function grantDocker(ProjectStorage $storage, string $containerId, string $actorId): ProjectDockerStore
     {
         $store = $this->firstDockerStoreOf($storage->id, $storage->generation)
-            ->getOrCall(fn (): ProjectDockerStore => $this->createDockerStoreOf($storage));
+            ->getOrCall(fn (): ProjectDockerStore => $this->createDockerStore($storage));
 
-        $store->grantTo($containerId);
+        $store->grantTo($containerId, $actorId);
 
         return $store;
+    }
+
+    /**
+     * Lets the project's agents use its own Docker, or turns it off, and raises its update event.
+     */
+    public function changeDocker(ChangeProjectDockerData $data): void
+    {
+        $this->docker_allowed = $data->action->is(DockerAction::Enable);
+
+        $this->save();
+
+        $this->raise(new ProjectUpdated($this->id, $this->number));
     }
 
     /**
@@ -1358,6 +1374,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function storages(): HasMany
     {
         return $this->hasMany(ProjectStorage::class, 'project_id')->orderBy('id');
+    }
+
+    /**
+     * The Docker stores of all the project's folders.
+     *
+     * @return HasMany<ProjectDockerStore, $this>
+     */
+    public function dockerStores(): HasMany
+    {
+        return $this->hasMany(ProjectDockerStore::class, 'project_id');
     }
 
     /**

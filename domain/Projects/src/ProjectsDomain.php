@@ -39,6 +39,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
+use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
@@ -97,6 +98,7 @@ use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Jobs\ResumeStorageWork;
+use Domain\Projects\Jobs\StopIdleProjectDocker;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
@@ -161,6 +163,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function commands(): array
     {
         return [
+            ChangeProjectDockerCommand::class,
             GrantProjectDockerCommand::class,
             ReleaseProjectDockerCommand::class,
             CreateProjectCommand::class,
@@ -364,6 +367,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
             ScheduledJob::from(['job' => ResumeStorageWork::class, 'minutes' => 1]),
             ScheduledJob::from(['job' => ReadFolderAccess::class, 'minutes' => 1]),
             ScheduledJob::from(['job' => InspectInstallationStorage::class, 'minutes' => 30]),
+            ScheduledJob::from(['job' => StopIdleProjectDocker::class, 'minutes' => 1]),
         ];
     }
 

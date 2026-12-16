@@ -26,6 +26,8 @@ return new class extends Migration
             $table->ulid('generation');
             $table->string('state', 24);
             $table->string('writer_id', 64)->nullable();
+            $table->ulid('actor_id')->nullable();
+            $table->timestampTz('used_at');
             $table->unsignedInteger('grant_version')->default(0);
 
             $table->timestampsTz();

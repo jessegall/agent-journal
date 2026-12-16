@@ -9,7 +9,7 @@ use App\Engine\Bus\Command;
 use Domain\Projects\Models\Project;
 
 /**
- * Makes an agent's container the live writer of its project folder's own Docker.
+ * Makes the container of an actor's agent the live writer of its project folder's own Docker.
  */
 final readonly class GrantProjectDockerCommand extends Command
 {
@@ -18,5 +18,6 @@ final readonly class GrantProjectDockerCommand extends Command
         public string $projectId,
         public string $storageId,
         public string $containerId,
+        public string $actorId,
     ) {}
 }

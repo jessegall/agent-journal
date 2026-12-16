@@ -10,6 +10,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
+use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
@@ -20,6 +21,7 @@ use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionComman
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\TransferDirection;
@@ -56,8 +58,9 @@ final class ProjectActionsData extends RecordActionsData
         $actions = self::withFolderFormsOf($project, self::of(self::filesActionsOf($project, $inspection)), $link);
 
         $withStorages = self::withStorageActionsOf($project, $actions);
+        $withDocker = $withStorages->withAction(self::dockerActionOf($project));
 
-        return self::withPageDialogsOf($project, self::withFilesWorkOf($project, $withStorages));
+        return self::withPageDialogsOf($project, self::withFilesWorkOf($project, $withDocker));
     }
 
     /**
@@ -146,6 +149,41 @@ final class ProjectActionsData extends RecordActionsData
             'storage' => $storage->id,
             'notice' => __('projects.actions.access_cancelled'),
         ]);
+    }
+
+    /**
+     * Turn off Docker while the project's agents may use their folder's own Docker, Turn on Docker while they may not.
+     */
+    private static function dockerActionOf(Project $project): PageActionData
+    {
+        if ($project->docker_allowed) {
+            $offLabel = __('projects.actions.turn_off_docker');
+            $offNotice = __('projects.actions.docker_turned_off');
+
+            return self::dockerChangeOf($project, DockerAction::Disable, $offLabel, $offNotice);
+        }
+
+        $onLabel = __('projects.actions.turn_on_docker');
+        $onNotice = __('projects.actions.docker_turned_on');
+
+        return self::dockerChangeOf($project, DockerAction::Enable, $onLabel, $onNotice);
+    }
+
+    /**
+     * The action that changes the project's Docker and shows the notice.
+     */
+    private static function dockerChangeOf(
+        Project $project,
+        DockerAction $action,
+        string $label,
+        string $notice,
+    ): PageActionData {
+        $values = [
+            'action' => $action->value,
+            'notice' => $notice,
+        ];
+
+        return PageActionData::ofCommand($label, ChangeProjectDockerCommand::class, $project->id, $values);
     }
 
     /**

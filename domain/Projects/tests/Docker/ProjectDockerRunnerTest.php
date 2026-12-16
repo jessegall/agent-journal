@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Docker;
 
-use App\Drivers\AgentContainer;
-use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerProgramLauncher;
-use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Testing\Attributes\Tests;
@@ -15,9 +12,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
-use Illuminate\Support\Facades\File;
 use Tests\Drivers\SeenDocker;
-use Tests\Drivers\SeenDownloads;
 
 #[Tests(ProjectDockerRunner::class)]
 final class ProjectDockerRunnerTest extends EngineTestCase
@@ -71,20 +66,8 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     {
         $agent = $this->dockerWriter();
         $checkout = $this->checkoutOf($agent);
-        $docker = $this->app->make(DockerService::class);
         $root = storage_path('framework/testing/project-docker');
-
-        $this->assertInstanceOf(SeenDocker::class, $docker);
-
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
-
-        $stdioRoot = storage_path('framework/testing/driver-stdio');
-
-        config(['journal.accounts.driver_stdio_root' => $stdioRoot]);
-
-        File::ensureDirectoryExists(new AgentContainer($agent->getKey())->sharedFolderIn($stdioRoot));
-
-        $this->app->make(DockerProgramLauncher::class)->start($this->startOf($agent));
+        $docker = $this->startAgent($agent);
 
         $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}/socket";
         $socketFolder = Mount::readOnly($folder, '/run/project-docker');
@@ -99,7 +82,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame($agentId, $daemonStart->networkOf);
         $this->assertSame(1, $this->dockerStores()->heldBy($agentId)->count());
 
-        $this->app->make(DockerProgramLauncher::class)->start($this->startOf($agent));
+        $this->startAgent($agent);
 
         $this->assertCount(1, $this->startsNamed($docker, 'journal-project-docker-'));
 
@@ -107,6 +90,31 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->assertNull($docker->inspectNamed($daemonStart->name));
         $this->assertSame(0, $this->dockerStores()->heldBy($agentId)->count());
+    }
+
+    public function test_an_unused_daemon_stops_and_keeps_its_data_and_the_next_turn_starts_it_on_the_same_data(): void
+    {
+        $agent = $this->dockerWriter();
+        $docker = $this->startAgent($agent);
+        $firstDaemon = $this->startedNamed($docker, 'journal-project-docker-');
+
+        $this->travel(10)->minutes();
+        $this->runner()->stopIdle();
+
+        $this->assertNotNull($docker->inspectNamed($firstDaemon->name));
+
+        $this->travel(6)->minutes();
+        $this->runner()->stopIdle();
+
+        $this->assertNull($docker->inspectNamed($firstDaemon->name));
+        $this->assertSame(1, $this->dockerStores()->count());
+
+        $this->startAgent($agent);
+
+        $nextDaemon = $this->startedNamed($docker, 'journal-project-docker-');
+
+        $this->assertNotNull($docker->inspectNamed($nextDaemon->name));
+        $this->assertEquals($firstDaemon->mounts, $nextDaemon->mounts);
     }
 
     private function startedNamed(SeenDocker $docker, string $prefix): ContainerStart

@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use Carbon\CarbonImmutable;
 use Domain\Projects\Enums\ProjectDockerState;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Resources\ProjectDockerStoreResource;
@@ -29,11 +30,14 @@ use PhpOption\Some;
  * @property string $generation
  * @property ProjectDockerState $state
  * @property Option<string> $writer_id
+ * @property Option<string> $actor_id
+ * @property CarbonImmutable $used_at
  * @property int $grant_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> heldAndUnusedSince(\Carbon\CarbonImmutable $time)
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string $containerId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -61,6 +65,8 @@ final class ProjectDockerStore extends ChildModel
         return [
             'state' => ProjectDockerState::class,
             'writer_id' => OptionCast::class,
+            'actor_id' => OptionCast::class,
+            'used_at' => 'immutable_datetime',
         ];
     }
 
@@ -77,6 +83,8 @@ final class ProjectDockerStore extends ChildModel
         $store->storage_id = $storage->id;
         $store->generation = $storage->generation;
         $store->writer_id = None::create();
+        $store->actor_id = None::create();
+        $store->used_at = CarbonImmutable::now();
 
         $store->save();
 
@@ -86,14 +94,16 @@ final class ProjectDockerStore extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Gives the store to the container as its live writer.
+     * Gives the store to the container of the actor's agent as its live writer, used now.
      */
-    public function grantTo(string $containerId): void
+    public function grantTo(string $containerId, string $actorId): void
     {
         $this->writer_id = new Some($containerId);
+        $this->actor_id = new Some($actorId);
+        $this->used_at = CarbonImmutable::now();
         $this->grant_version++;
 
-        $this->changeState(ProjectDockerState::Starting);
+        $this->changeState(ProjectDockerState::Running);
     }
 
     /**
@@ -106,6 +116,7 @@ final class ProjectDockerStore extends ChildModel
         }
 
         $this->writer_id = None::create();
+        $this->actor_id = None::create();
 
         $this->changeState(ProjectDockerState::Stopped);
     }
@@ -159,5 +170,18 @@ final class ProjectDockerStore extends ChildModel
     protected function heldBy(Builder $query, string $containerId): void
     {
         $query->where('writer_id', $containerId);
+    }
+
+    /**
+     * The stores a container holds that were last used before the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $time
+     * @return void
+     */
+    #[Scope]
+    protected function heldAndUnusedSince(Builder $query, CarbonImmutable $time): void
+    {
+        $query->whereNotNull('writer_id')->where('used_at', '<', $time);
     }
 }

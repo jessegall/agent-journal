@@ -19,6 +19,6 @@ final readonly class GrantProjectDockerHandler extends CommandHandler
     {
         $storage = $project->getStorage($command->storageId);
 
-        return $project->grantDocker($storage, $command->containerId);
+        return $project->grantDocker($storage, $command->containerId, $command->actorId);
     }
 }

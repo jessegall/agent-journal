@@ -9,6 +9,9 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Projects\Contracts\DockerAccessProvider;
 use App\Engine\Projects\Contracts\ProjectDocker;
+use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Shell\ProcessReader;
+use Carbon\CarbonImmutable;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -25,11 +28,18 @@ use PhpOption\Option;
  */
 final readonly class ProjectDockerRunner implements ProjectDocker
 {
+    /**
+     * How long a held daemon stays without use before it stops.
+     */
+    private const int QUIET_MINUTES = 15;
+
     public function __construct(
         private DomainRegistry $domains,
         private Container $container,
         private CommandBus $commands,
         private ProjectDockerDaemonLauncher $daemons,
+        private DriverRunStore $runs,
+        private ProcessReader $processes,
         #[Config('journal.projects.docker_root')]
         private string $root,
     ) {}
@@ -53,7 +63,12 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     public function register(ProgramStartOptions $start, string $containerId): void
     {
         foreach ($this->eligibleCheckout($start->actorId) as $checkout) {
-            $grant = new GrantProjectDockerCommand($checkout->project_id, $checkout->storage_id, $containerId);
+            $grant = new GrantProjectDockerCommand(
+                $checkout->project_id,
+                $checkout->storage_id,
+                $containerId,
+                $start->actorId,
+            );
 
             $this->commands->dispatch($grant);
 
@@ -76,7 +91,43 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         $this->commands->dispatch(new ReleaseProjectDockerCommand($containerId));
     }
 
+    /**
+     * Stops the daemon of every folder of the project; their data stays.
+     */
+    public function stopProject(string $projectId): void
+    {
+        $stores = Project::query()->findOrFail($projectId)->dockerStores;
+
+        foreach ($stores as $store) {
+            $this->daemons->stop($this->storeFolderOf($store));
+        }
+    }
+
+    /**
+     * Stops each held daemon whose agent has no turn or background command and has not used it for a quiet time.
+     */
+    public function stopIdle(): void
+    {
+        $quietSince = CarbonImmutable::now()->subMinutes(self::QUIET_MINUTES);
+        $unused = ProjectDockerStore::queryUnder(Project::query())->heldAndUnusedSince($quietSince)->get();
+
+        foreach ($unused->reject($this->isInUse(...)) as $store) {
+            $this->daemons->stop($this->storeFolderOf($store));
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent holding the store has a turn that has not ended or a command running in the background.
+     */
+    private function isInUse(ProjectDockerStore $store): bool
+    {
+        $actorId = $store->actor_id->getOrElse('');
+        $hasOpenRun = $this->runs->openRunOfActor($actorId)->isDefined();
+
+        return $hasOpenRun || $this->processes->runningInBackgroundOf($actorId) !== [];
+    }
 
     /**
      * The actor's ready checkout, when its project allows Docker and a domain lets the actor's agent use it.
