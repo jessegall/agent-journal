@@ -447,9 +447,11 @@ final class ProjectShowPageTest extends EngineTestCase
         $reason = ProjectRefused::backupLfs('video.mp4')->getMessage();
 
         $data = UpdateStorageOperationData::from([
-            'status' => StorageOperationStatus::Failed,
-            'progress' => 1,
-            'outcome' => $reason,
+            'state' => [
+                'status' => StorageOperationStatus::Failed,
+                'progress' => 1,
+                'outcome' => $reason,
+            ],
             'result' => StorageStepResultData::nothing(),
         ]);
 

@@ -28,9 +28,11 @@ trait EndsStorageWork
         int $progress = 1,
     ): void {
         $data = UpdateStorageOperationData::from([
-            'status' => $status,
-            'progress' => $progress,
-            'outcome' => '',
+            'state' => [
+                'status' => $status,
+                'progress' => $progress,
+                'outcome' => '',
+            ],
             'result' => $result,
         ]);
 

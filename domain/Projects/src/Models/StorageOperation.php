@@ -128,7 +128,7 @@ final class StorageOperation extends ChildModel
      */
     public function updateWith(Project $project, UpdateStorageOperationData $data): bool
     {
-        $isSameEnd = $this->status->is($data->status) && ! $this->isRunning();
+        $isSameEnd = $this->status->is($data->state->status) && ! $this->isRunning();
 
         if ($isSameEnd) {
             return false;
@@ -136,9 +136,7 @@ final class StorageOperation extends ChildModel
 
         $this->assertRunning();
 
-        $this->status = $data->status;
-        $this->progress = $data->progress;
-        $this->outcome = $data->outcome;
+        $this->fillFromData($data->state);
 
         $this->save();
 

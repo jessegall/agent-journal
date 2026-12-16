@@ -138,9 +138,11 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
         StorageStepResultData $result,
     ): void {
         $data = UpdateStorageOperationData::from([
-            'status' => $status,
-            'progress' => $progress,
-            'outcome' => $outcome,
+            'state' => [
+                'status' => $status,
+                'progress' => $progress,
+                'outcome' => $outcome,
+            ],
             'result' => $result,
         ]);
 

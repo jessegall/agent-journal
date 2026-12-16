@@ -773,7 +773,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $this->keepResultOf($operation, $data->result);
 
-        match ($data->status) {
+        match ($data->state->status) {
             StorageOperationStatus::Running => null,
             StorageOperationStatus::Done => $this->finishWork($operation, $storage),
             StorageOperationStatus::Failed => $this->giveUpWork($operation, $storage),

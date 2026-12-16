@@ -14,16 +14,11 @@ use Spatie\LaravelData\Attributes\Validation\Present;
 final class UpdateStorageOperationData extends JournalData
 {
     /**
-     * @param  StorageOperationStatus  $status
-     * @param  int  $progress
-     * @param  string  $outcome
-     * @param  StorageStepResultData  $result
+     * @param  StorageOperationStateData  $state  what the work's row keeps
+     * @param  StorageStepResultData  $result  what the step found, which the project keeps
      */
     public function __construct(
-        public readonly StorageOperationStatus $status,
-        public readonly int $progress,
-        #[Present]
-        public readonly string $outcome,
+        public readonly StorageOperationStateData $state,
         #[Present]
         public readonly StorageStepResultData $result,
     ) {}
@@ -34,9 +29,11 @@ final class UpdateStorageOperationData extends JournalData
     public static function filled(): self
     {
         return self::from([
-            'status' => StorageOperationStatus::Done,
-            'progress' => 1,
-            'outcome' => '',
+            'state' => [
+                'status' => StorageOperationStatus::Done,
+                'progress' => 1,
+                'outcome' => '',
+            ],
             'result' => StorageStepResultData::nothing(),
         ]);
     }
@@ -47,9 +44,11 @@ final class UpdateStorageOperationData extends JournalData
     public static function failedWith(string $reason): self
     {
         return self::from([
-            'status' => StorageOperationStatus::Failed,
-            'progress' => 0,
-            'outcome' => $reason,
+            'state' => [
+                'status' => StorageOperationStatus::Failed,
+                'progress' => 0,
+                'outcome' => $reason,
+            ],
             'result' => StorageStepResultData::nothing(),
         ]);
     }
