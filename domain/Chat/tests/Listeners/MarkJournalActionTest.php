@@ -19,7 +19,7 @@ use Override;
 #[ListenerTest(MarkJournalAction::class)]
 final class MarkJournalActionTest extends EngineTestCase
 {
-    public function test_what_an_actor_did_shows_as_a_mark_in_its_chat_with_its_details(): void
+    public function test_what_an_actor_did_shows_as_a_mark_in_its_chat_without_the_text_of_the_record(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
@@ -31,8 +31,7 @@ final class MarkJournalActionTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.text', 'Saved a memory')
             ->where('entries.items.0.icon', Icon::Bulb->value)
-            ->where('entries.items.0.details.0.label', 'Memory')
-            ->where('entries.items.0.details.0.value', 'Keep the tests fast'));
+            ->where('entries.items.0.details', []));
     }
 
     public function test_what_an_actor_did_shows_only_in_the_chat_it_works_in_now(): void

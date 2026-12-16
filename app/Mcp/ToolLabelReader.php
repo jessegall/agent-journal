@@ -51,6 +51,24 @@ final readonly class ToolLabelReader
     }
 
     /**
+     * What a call of the tool did, in words, for a tool the journal or a driver names: a registered tool of the journal,
+     * or a driver's own tool; none for any other.
+     *
+     * @param  string  $toolName
+     * @return Option<string>
+     */
+    public function knownLabelOf(string $toolName): Option
+    {
+        if (JournalTool::isNamed($toolName)) {
+            $isRegistered = JournalServer::toolNamed(JournalTool::nameOf($toolName))->isDefined();
+
+            return Option::fromValue($this->labelOf($toolName))->filter(static fn (): bool => $isRegistered);
+        }
+
+        return Option::fromArraysValue($this->programLabels(), $toolName);
+    }
+
+    /**
      * The output of the tool in a few words; none for a tool that does not say it.
      *
      * @param  string  $toolName

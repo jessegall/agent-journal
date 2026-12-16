@@ -75,7 +75,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
 
         if (isNew) {
             queuedKeys.add(activity.key);
-            queue.push({ key: activity.key, program: activity.program, arguments: activity.arguments ?? "" });
+            queue.push({ key: activity.key, title: activity.title, subject: activity.subject ?? "" });
         }
     }
 }
@@ -99,9 +99,9 @@ function queueNew(activities: ChatAgentActivityData[]): void {
                     class="min-w-0 truncate font-mono text-[10px] font-semibold text-text-4/80"
                     data-chat-activity-line
                 >
-                    <span data-chat-activity-program>{{ command.program }}</span>
-                    <span class="ml-1.5 font-normal text-text-4/60" data-chat-activity-arguments>
-                        {{ command.arguments }}
+                    <span data-chat-activity-title>{{ command.title }}</span>
+                    <span class="ml-1.5 font-normal text-text-4/60" data-chat-activity-subject>
+                        {{ command.subject }}
                     </span>
                 </span>
                 <span v-else-if="waitingFor" class="min-w-0 truncate text-small text-text-4" data-chat-waiting-for>

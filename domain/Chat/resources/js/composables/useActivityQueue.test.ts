@@ -25,7 +25,7 @@ function mountedQueue(): ReturnType<typeof useActivityQueue> {
     return queue!;
 }
 
-const command = (key: string) => ({ key, program: "echo", arguments: key });
+const command = (key: string) => ({ key, title: "echo", subject: key });
 
 it("shows each command for 250 ms, shorter by 50 ms for each from the fifth waiting, never under 50 ms", () => {
     expect(showingTime(0)).toBe(250);

@@ -2,8 +2,8 @@
 import Spinner from "@components/feedback/Spinner.vue";
 
 /**
- * Its content, dimmed with a small spinner over it while it loads; the spinner fades in after a moment, so a quick load
- * shows none.
+ * Its content, faded out smoothly with a small spinner in its place while it loads, so no old content shows; the
+ * spinner fades in after a moment, so a quick load shows none.
  */
 
 // ----------[ Setup ]----------
@@ -17,7 +17,7 @@ defineProps<{
     <div class="relative h-full min-h-0" :aria-busy="loading || undefined" data-loading-fade>
         <div
             class="h-full min-h-0 transition-opacity duration-200 ease-out"
-            :class="loading ? 'opacity-40' : 'opacity-100'"
+            :class="loading ? 'opacity-0' : 'opacity-100'"
         >
             <slot />
         </div>

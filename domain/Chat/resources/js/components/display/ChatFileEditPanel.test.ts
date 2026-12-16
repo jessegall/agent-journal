@@ -2,6 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
+import { translate } from "@shared/translate";
 
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
@@ -49,8 +50,8 @@ describe("ChatFileEditPanel", () => {
         expect(document.querySelector("[data-panel-options] [data-panel-view-menu]")).not.toBeNull();
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(5);
 
-        choiceNamed("Every line").click();
-        choiceNamed("Flush").click();
+        choiceNamed(translate("chat.frontend.display.file_edit_panel.every_line")).click();
+        choiceNamed(translate("chat.frontend.display.file_edit_panel.flush")).click();
         await flushPromises();
 
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);

@@ -13,6 +13,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;
 use PhpOption\Option;
@@ -25,7 +26,7 @@ final readonly class MarkMenu implements ContextMenu, LazyMenu
 {
     public const string KEY = 'chat.mark';
 
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private MarkSummary $summaries) {}
 
     /**
      * {@inheritDoc}
@@ -43,16 +44,17 @@ final readonly class MarkMenu implements ContextMenu, LazyMenu
     public function open(MenuRequest $request): Option
     {
         $mark = ChatMark::query()->whereKey($request->subject)->option();
+        $isShown = fn (ChatMark $found): bool => $this->inboxes->shownInboxOf($request->actor, $found->inbox_id)->isDefined();
 
-        return $mark->filter(fn (ChatMark $found): bool => $this->inboxes->shownInboxOf($request->actor, $found->inbox_id)->isDefined())->map(self::ofMark(...));
+        return $mark->filter($isShown)->map($this->ofMark(...));
     }
 
     /**
-     * The menu of the mark.
+     * The menu of the mark, whose Copy gives the title its line shows.
      */
-    private static function ofMark(ChatMark $mark): MenuData
+    private function ofMark(ChatMark $mark): MenuData
     {
-        $text = CopyTextMenuActionData::from(['text' => $mark->text()]);
+        $text = CopyTextMenuActionData::from(['text' => $this->summaries->title($mark)]);
         $copy = MenuItemData::action('copy', __('chat.mark_menu.copy'), $text, Icon::Copy);
 
         return MenuData::forSubject(self::KEY, $mark->id, [MenuGroupData::items('clipboard', [$copy])]);

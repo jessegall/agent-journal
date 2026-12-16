@@ -35,11 +35,11 @@ final class ChatActivityPageTest extends EngineTestCase
             ->where('layout.panel.openKey', ChatActivityPage::key())
             ->has('items', 2)
             ->where('items.0.label', $this->domain(ToolLabelReader::class)->labelOf('mcp__journal__memories_create'))
-            ->where('items.1.line', 'Fix the socket')
+            ->where('items.1.line', null)
             ->where('items.1.icon', Icon::Records->value));
     }
 
-    public function test_a_tool_shows_its_input_and_the_output_it_finished_with(): void
+    public function test_a_journal_tool_shows_by_its_name_and_none_of_its_input_or_output(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
@@ -49,12 +49,9 @@ final class ChatActivityPageTest extends EngineTestCase
 
         $this->useTool($runId, 'mcp__journal__search', ToolType::Journal, 'socket');
 
-        $input = json_encode(['title' => 'Fix'], JSON_PRETTY_PRINT);
-        $output = json_encode(['number' => 7], JSON_PRETTY_PRINT);
-
         $this->get(route('chats.activity', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('items.0.output', null)
-            ->where('items.1.input', $input)
-            ->where('items.1.output', $output));
+            ->where('items.1.input', null)
+            ->where('items.1.output', null));
     }
 }

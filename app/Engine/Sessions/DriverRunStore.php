@@ -159,6 +159,33 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * Where the run that made a shell call works: the run of the saved tool request, or of the background process, of
+     * that id; none for an id the journal does not know.
+     *
+     * @param  string  $callId
+     * @return Option<RunOrigin>
+     */
+    public function originOfCall(string $callId): Option
+    {
+        $processRunId = (string) Process::query()->runIdOf($callId)->value('run_id');
+        $processRun = DriverRun::query()->whereKey($processRunId)->option();
+
+        return DriverRun::query()->withHookCall($callId)->option()->orElse($processRun)->map(self::originOf(...));
+    }
+
+    /**
+     * Where the actor's newest run in the subject works; none when the actor never ran there.
+     *
+     * @param  string  $actorId
+     * @param  string  $subject
+     * @return Option<RunOrigin>
+     */
+    public function newestOriginOf(string $actorId, string $subject): Option
+    {
+        return DriverRun::query()->withOrigin($actorId, $subject)->newestFirst()->option()->map(self::originOf(...));
+    }
+
+    /**
      * The run a request came from, locked, while it has not ended and nobody asked it to stop; none for any other.
      *
      * @param  RunOrigin  $origin
@@ -265,5 +292,13 @@ final readonly class DriverRunStore implements ResourceStore
     private static function runsOf(string $subject): Collection
     {
         return DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
+    }
+
+    /**
+     * Where the run works: its own id, its actor and its subject.
+     */
+    private static function originOf(DriverRun $run): RunOrigin
+    {
+        return new RunOrigin($run->id, $run->actor_id, $run->subject);
     }
 }

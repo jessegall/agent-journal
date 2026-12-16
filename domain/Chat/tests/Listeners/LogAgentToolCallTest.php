@@ -10,13 +10,16 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Mcp\ToolLabelReader;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
@@ -29,6 +32,8 @@ use PhpOption\Some;
 final class LogAgentToolCallTest extends EngineTestCase
 {
     use SeedsToolCalls;
+
+    private const string SECRET = 'sk-secret-4471-never-shown';
 
     private string $chatId;
 
@@ -55,66 +60,100 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
     }
 
-    public function test_a_requested_tool_reaches_the_members_of_the_agent_s_chat_with_its_path_as_read_in_the_working_folder(): void
+    public function test_a_requested_tool_tells_the_chat_s_members_to_read_again_with_no_text(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->requestTool($runId, 'Read', self::RUN_FOLDER.'/src/A.php', None::create());
+        $this->requestTool($runId, 'Read', self::SECRET, None::create());
 
         Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->userId === $this->owner->getKey()
-            && $shown->recent[0]->key === 'toolu_1'
-            && $shown->recent[0]->program === 'Read'
-            && $shown->recent[0]->arguments->get() === 'src/A.php');
+            && $shown->inboxId === $this->chatId
+            && $shown->broadcastWith() === []);
     }
 
-    public function test_a_user_outside_the_agent_s_chats_receives_nothing(): void
+    public function test_a_requested_tool_shows_its_name_and_none_of_its_input(): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        $this->requestTool($runId, 'Read', self::SECRET, None::create());
+
+        $shown = $this->recentOf($runId, $this->chatId)[0];
+
+        $this->assertSame($this->app->make(ToolLabelReader::class)->labelOf('Read'), $shown->title);
+        $this->assertTrue($shown->subject->isEmpty());
+        $this->assertStringNotContainsString(self::SECRET, json_encode($this->recentOf($runId, $this->chatId), JSON_THROW_ON_ERROR));
+    }
+
+    public function test_a_user_outside_the_agent_s_chat_receives_nothing(): void
     {
         $outsider = $this->newActor();
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->requestTool($runId, 'Read', self::RUN_FOLDER.'/src/A.php', None::create());
+        $this->requestTool($runId, 'Read', self::SECRET, None::create());
 
         Event::assertDispatchedTimes(ChatAgentActivityShown::class, 1);
         Event::assertNotDispatched(ChatAgentActivityShown::class, static fn (ChatAgentActivityShown $shown): bool => $shown->userId === $outsider->getKey());
     }
 
-    public function test_a_journal_tool_shows_its_name_without_the_prefix(): void
+    public function test_a_second_chat_of_the_same_agent_shows_nothing_of_the_first(): void
     {
-        $actor = $this->actor();
-        $runId = $this->startChatRun($actor, $this->chatId);
+        $secondChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other talk']), [
+            $this->owner,
+            $this->agent,
+        ])->id;
 
-        $this->requestTool($runId, 'mcp__journal__tasks_create', null, None::create());
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+        $secondRunId = $this->startChatRun($this->agent, $secondChatId, 'second');
 
-        $shown = $this->recentOf($actor)[0];
+        $this->requestTool($runId, 'Read', self::SECRET, None::create());
 
-        $this->assertSame('tasks_create', $shown->program);
-        $this->assertTrue($shown->arguments->isEmpty());
+        $this->assertCount(1, $this->recentOf($runId, $this->chatId));
+        $this->assertSame([], $this->recentOf($secondRunId, $secondChatId));
+    }
+
+    public function test_a_journal_tool_shows_its_words(): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        $this->requestTool($runId, 'mcp__journal__tasks_create', self::SECRET, None::create());
+
+        $shown = $this->recentOf($runId, $this->chatId)[0];
+
+        $this->assertSame($this->app->make(ToolLabelReader::class)->labelOf('mcp__journal__tasks_create'), $shown->title);
+        $this->assertTrue($shown->subject->isEmpty());
+    }
+
+    public function test_a_tool_neither_the_journal_nor_a_driver_knows_shows_a_plain_word(): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        $this->requestTool($runId, self::SECRET, null, None::create());
+
+        $this->assertSame(__('chat.mark_preview_filter.tool'), $this->recentOf($runId, $this->chatId)[0]->title);
     }
 
     public function test_a_shell_call_shows_through_its_commands_only(): void
     {
-        $actor = $this->actor();
-        $runId = $this->startChatRun($actor, $this->chatId);
+        $runId = $this->startChatRun($this->agent, $this->chatId);
 
         $this->requestTool($runId, 'Bash', 'ls', new Some(ShellCall::requested('toolu_1', 'ls')));
 
-        $this->assertSame([], $this->recentOf($actor));
+        $this->assertSame([], $this->recentOf($runId, $this->chatId));
     }
 
-    public function test_a_new_turn_starts_with_nothing_shown(): void
+    public function test_a_new_run_starts_with_nothing_shown(): void
     {
-        $actor = $this->actor();
-        $runId = $this->startChatRun($actor, $this->chatId);
+        $runId = $this->startChatRun($this->agent, $this->chatId);
 
         $this->requestTool($runId, 'Read', 'src/A.php', None::create());
 
-        $this->startChatRun($actor, $this->chatId, 'next');
+        $nextRunId = $this->startChatRun($this->agent, $this->chatId, 'next');
 
-        $this->assertSame([], $this->recentOf($actor));
+        $this->assertSame([], $this->recentOf($nextRunId, $this->chatId));
     }
 
     /**
@@ -131,11 +170,16 @@ final class LogAgentToolCallTest extends EngineTestCase
     }
 
     /**
-     * @param  Actor  $actor
+     * What the chat shows of the run.
+     *
+     * @param  string  $runId
+     * @param  string  $chatId
      * @return list<ChatAgentActivityData>
      */
-    private function recentOf(Actor $actor): array
+    private function recentOf(string $runId, string $chatId): array
     {
-        return $this->app->make(AgentActivityFeed::class)->recentOf($actor->getKey());
+        $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($chatId));
+
+        return $this->app->make(AgentActivityFeed::class)->recentOf($origin);
     }
 }

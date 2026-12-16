@@ -34,11 +34,13 @@ defineProps<{
         </template>
         <template #detail>
             <div class="flex flex-col gap-2.5 px-3 pt-2 pb-3">
-                <JsonTree :heading="inputLabel" :text="line.input" />
+                <template v-if="line.input">
+                    <JsonTree :heading="inputLabel" :text="line.input" />
+                </template>
                 <template v-if="line.output">
                     <JsonTree :heading="outputLabel" :text="line.output" />
                 </template>
-                <template v-else>
+                <template v-else-if="line.input">
                     <p class="text-small text-text-3" data-chat-activity-no-output>{{ noOutputText }}</p>
                 </template>
             </div>

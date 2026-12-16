@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Support\AgentActivityFeed;
+use Domain\Chat\Support\MarkPreviewFilter;
 
 /**
  * Shows each tool an agent requests in the status line of its chats; a shell call shows through the commands it
@@ -15,7 +17,7 @@ use Domain\Chat\Support\AgentActivityFeed;
  */
 final readonly class LogAgentToolCall implements DisplayOnly
 {
-    public function __construct(private AgentActivityFeed $feed) {}
+    public function __construct(private AgentActivityFeed $feed, private MarkPreviewFilter $previews) {}
 
     /**
      * Adds the requested tool to the agent's activities.
@@ -28,8 +30,9 @@ final readonly class LogAgentToolCall implements DisplayOnly
             return;
         }
 
-        foreach ($call->toolUseId as $key) {
-            $this->feed->add(ChatAgentActivityData::ofTool($key, $call));
-        }
+        $origin = new RunOrigin($call->runId, $call->actorId, $call->subject);
+        $line = $this->previews->toolLine($call->toolName);
+
+        $this->feed->add($origin, ChatAgentActivityData::ofLine($call->hookId, $call->actorId, $line));
     }
 }

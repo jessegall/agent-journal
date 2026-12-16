@@ -324,6 +324,43 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertSame(0, $page['liveProps']['agentActivity']['throttle']);
     }
 
+    public function test_the_activity_shows_safe_words_in_its_own_chat_and_nothing_in_another_chat_of_the_agent(): void
+    {
+        $secret = 'sk-secret-5521-never-shown';
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [
+            $actor,
+            $participant,
+        ]);
+
+        $secondChat = $inboxes->create(CreateInboxData::from(['label' => 'Other talk']), [
+            $actor,
+            $participant,
+        ]);
+
+        $runId = $this->startChatRun($participant, $chat->id);
+
+        $this->useTool($runId, 'Read', ToolType::Read, $secret);
+
+        $shown = $this->get("/chats/{$chat->id}")->viewData('page')['props']['agentActivity'];
+        $elsewhere = $this->get("/chats/{$secondChat->id}")->viewData('page')['props']['agentActivity'];
+
+        $this->assertSame($this->app->make(ToolLabelReader::class)->labelOf('Read'), $shown[0]['title']);
+        $this->assertStringNotContainsString($secret, json_encode($shown, JSON_THROW_ON_ERROR));
+        $this->assertSame([], $elsewhere);
+    }
+
     public function test_the_tabs_keep_their_order_when_a_chat_is_opened_or_written_in_and_a_new_chat_goes_last(): void
     {
         $actor = $this->actor();
@@ -463,7 +500,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.items.0.text', $labels->labelOf('mcp__journal__memories_create'))
             ->where('entries.items.1.text', $labels->labelOf('mcp__journal__search'))
             ->where('entries.items.2.text', $labels->labelOf('Bash'))
-            ->where('entries.items.3.text', $labels->labelOf('Frobnicate')));
+            ->where('entries.items.3.text', __('chat.mark_summary.unknown_tool')));
     }
 
     public function test_a_shell_calls_mark_shows_each_segment_with_how_long_it_ran(): void

@@ -74,7 +74,7 @@ it("lists no panels where the page opens none beside the chat", async () => {
 });
 
 it("says in one quiet colour that the turn stops, with no command and nothing to click", () => {
-    const started = { key: "seg_1", actorId: bar.agent.actorId, program: "npm", arguments: "test" };
+    const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test" };
     const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
     const view = mount(ChatAgentBar, { props: { bar: stopping, panels, activity: [started] } });
 
@@ -92,15 +92,15 @@ it("hollows the dot of an agent that is offline", () => {
     view.unmount();
 });
 
-it("rolls each command the agent starts into place, program and arguments apart, then shows thinking", async () => {
+it("rolls each command the agent starts into place, title and subject apart, then shows thinking", async () => {
     vi.useFakeTimers();
     const view = mount(ChatAgentBar, { props: { bar, panels }, attachTo: document.body });
-    const started = { key: "seg_1", actorId: bar.agent.actorId, program: "npm", arguments: "test --watch" };
+    const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test --watch" };
 
     await view.setProps({ activity: [started] });
     await nextTick();
-    expect(view.get("[data-chat-activity-program]").text()).toBe("npm");
-    expect(view.get("[data-chat-activity-arguments]").text()).toBe("test --watch");
+    expect(view.get("[data-chat-activity-title]").text()).toBe("npm");
+    expect(view.get("[data-chat-activity-subject]").text()).toBe("test --watch");
 
     expect(view.get("[data-chat-state]").text()).toBe("Working");
 
@@ -124,12 +124,12 @@ it("shows that the agent waits and, smaller, what it waits for", () => {
 
 it("shows what a turn already runs when the page opens, and thinking when a turn runs nothing for five seconds", async () => {
     vi.useFakeTimers();
-    const earlier = { key: "seg_1", actorId: bar.agent.actorId, program: "ls", arguments: null };
-    const latest = { key: "tool_2", actorId: bar.agent.actorId, program: "Read", arguments: "app/Agent.php" };
+    const earlier = { key: "seg_1", actorId: bar.agent.actorId, title: "ls", subject: null };
+    const latest = { key: "tool_2", actorId: bar.agent.actorId, title: "Read", subject: "app/Agent.php" };
     const opened = mount(ChatAgentBar, { props: { bar, panels, activity: [earlier, latest] } });
     const quiet = mount(ChatAgentBar, { props: { bar, panels } });
 
-    expect(opened.get("[data-chat-activity-program]").text()).toBe("Read");
+    expect(opened.get("[data-chat-activity-title]").text()).toBe("Read");
 
     await vi.advanceTimersByTimeAsync(5000);
     expect(quiet.get("[data-running-command]").text()).toBe("Thinking");
@@ -139,12 +139,12 @@ it("shows what a turn already runs when the page opens, and thinking when a turn
 });
 
 it("leaves the last command once the turn ends, for what the agent waits for or its rest", async () => {
-    const started = { key: "seg_1", actorId: bar.agent.actorId, program: "npm", arguments: "test" };
+    const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test" };
     const view = mount(ChatAgentBar, { props: { bar, panels, activity: [started] } });
 
     await view.setProps({ bar: { ...bar, isWorking: false, stop: null, waitingFor: "the test suite" } });
     expect(view.get("[data-running-command]").text()).toContain("the test suite");
-    expect(view.find("[data-chat-activity-program]").exists()).toBe(false);
+    expect(view.find("[data-chat-activity-title]").exists()).toBe(false);
 
     await view.setProps({ bar: { ...bar, isWorking: false, stop: null } });
     expect(view.get("[data-running-command]").text()).toBe("Idle");

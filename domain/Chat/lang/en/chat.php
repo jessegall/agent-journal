@@ -284,4 +284,14 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Start a conversation with an agent.',
+
+    // ----------[ Mark Preview Filter ]----------
+
+    'mark_preview_filter.command' => 'Command',
+    'mark_preview_filter.tool' => 'Tool',
+
+    // ----------[ Mark Summary ]----------
+
+    'mark_summary.request_refused' => 'Request refused',
+    'mark_summary.unknown_tool' => 'Used a tool',
 ];

@@ -5,7 +5,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly input: string,
+readonly input: string | null,
 readonly output: string | null,
 };
 export type ChatActivityPage = {
@@ -21,8 +21,8 @@ conversation?: ChatConversationData,
 export type ChatAgentActivityData = {
 readonly key: string,
 readonly actorId: string,
-readonly program: string,
-readonly arguments: string | null,
+readonly title: string,
+readonly subject: string | null,
 };
 export type ChatAgentBarData = {
 readonly isWorking: boolean,

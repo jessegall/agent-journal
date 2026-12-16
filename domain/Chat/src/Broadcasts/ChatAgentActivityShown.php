@@ -5,27 +5,20 @@ declare(strict_types=1);
 namespace Domain\Chat\Broadcasts;
 
 use App\Http\Live\ViewerChannel;
-use Domain\Chat\Data\ChatAgentActivityData;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Override;
 
 /**
- * The broadcast to one user that an agent started a command, carrying the chat page's agent activity prop itself, the
- * agent's latest commands, so the page shows them without a reload.
+ * The broadcast to one member of a chat that its agent did something, so an open page of that chat reads its
+ * activity again; it carries no text of what was done.
  */
 final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
 {
-    public const string PAGE_FIELD = 'agentActivity';
+    public function __construct(public string $userId, public string $inboxId) {}
 
     /**
-     * @param  string  $userId
-     * @param  list<ChatAgentActivityData>  $recent
-     */
-    public function __construct(public string $userId, public array $recent) {}
-
-    /**
-     * The channel of the user the activity is sent to.
+     * The channel of the user the change is sent to.
      */
     #[Override]
     public function broadcastOn(): PrivateChannel
@@ -42,31 +35,12 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
     }
 
     /**
-     * The latest commands, delivered as the live prop's value.
+     * No data: the page reads the activity of its own chat again.
      *
-     * @return array<string, mixed>
+     * @return array<string, never>
      */
     public function broadcastWith(): array
     {
-        $recent = array_map(self::arrayOf(...), $this->recent);
-
-        return [
-            '__inertia' => [
-                'props' => [
-                    self::PAGE_FIELD => $recent,
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * One command as the page reads it.
-     *
-     * @param  ChatAgentActivityData  $activity
-     * @return array<string, mixed>
-     */
-    private static function arrayOf(ChatAgentActivityData $activity): array
-    {
-        return $activity->toArray();
+        return [];
     }
 }

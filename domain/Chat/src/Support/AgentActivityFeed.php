@@ -4,94 +4,97 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * What each agent ran in its current turn, the newest last, kept for a page that opens and sent to every open chat page.
+ * What an agent did in one run, the newest last, kept per run for the chat the run works in, and announced to the
+ * members of that chat alone.
  */
 final readonly class AgentActivityFeed
 {
     /**
-     * How many of an agent's latest activities each broadcast carries.
+     * How many of a run's latest activities are kept.
      */
     private const int RECENT_LIMIT = 20;
 
     /**
-     * How long one activity may hold, and wait for, the agent's list, in seconds; the commands of one pipeline start
+     * How long one activity may hold, and wait for, the run's list, in seconds; the commands of one pipeline start
      * together.
      */
     private const int LOCK_SECONDS_LIMIT = 5;
 
     /**
-     * How long an agent's latest activities are kept, in seconds.
+     * How long a run's latest activities are kept, in seconds.
      */
     private const int KEPT_SECONDS_LIMIT = 3600;
 
-    public function __construct(
-        private Dispatcher $events,
-        private CacheManager $cache,
-        private InboxesApi $inboxes,
-        private ActorResolver $actors,
-    ) {}
+    public function __construct(private Dispatcher $events, private CacheManager $cache, private InboxesApi $inboxes) {}
 
     /**
-     * Adds the activity to its agent's latest and sends them to the chat pages of the other members of its chats.
+     * Adds the activity to its run's latest and tells the open pages of the run's chat to read them again.
      */
-    public function add(ChatAgentActivityData $activity): void
+    public function add(RunOrigin $origin, ChatAgentActivityData $activity): void
     {
-        $lock = $this->cache->lock(self::keyOf($activity->actorId).':lock', self::LOCK_SECONDS_LIMIT);
-        $recent = $lock->block(self::LOCK_SECONDS_LIMIT, fn (): array => $this->appended($activity));
+        $lock = $this->cache->lock(self::keyOf($origin).':lock', self::LOCK_SECONDS_LIMIT);
 
-        foreach ($this->viewerIdsOf($activity->actorId) as $viewerId) {
-            $this->events->dispatch(new ChatAgentActivityShown($viewerId, $recent));
+        $lock->block(self::LOCK_SECONDS_LIMIT, fn () => $this->append($origin, $activity));
+
+        foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
+            $this->announce($inboxId, $origin->actorId);
         }
     }
 
     /**
-     * The latest activities of the agent's turn, the newest last; none when it ran nothing yet.
+     * The latest activities of the run, the newest last; none when it did nothing yet.
      *
-     * @param  string  $actorId
+     * @param  RunOrigin  $origin
      * @return list<ChatAgentActivityData>
      */
-    public function recentOf(string $actorId): array
+    public function recentOf(RunOrigin $origin): array
     {
         /**
-         * @var list<array{key: string, actorId: string, program: string, arguments: string|null}> $kept
+         * @var list<array{key: string, actorId: string, title: string, subject: string|null}> $kept
          */
-        $kept = $this->cache->get(self::keyOf($actorId), []);
+        $kept = $this->cache->get(self::keyOf($origin), []);
 
-        $recent = ChatAgentActivityData::collect($kept);
-
-        return array_values($recent);
+        return array_map(ChatAgentActivityData::fromStored(...), $kept);
     }
 
     /**
-     * Forgets what the agent ran, as a new turn starts.
+     * Forgets what the run did.
      */
-    public function clear(string $actorId): void
+    public function clear(RunOrigin $origin): void
     {
-        $this->cache->forget(self::keyOf($actorId));
+        $this->cache->forget(self::keyOf($origin));
     }
 
     /**
-     * Adds an activity to the agent's kept latest ones, for a caller that holds the agent's lock.
-     *
-     * @param  ChatAgentActivityData  $activity
-     * @return list<ChatAgentActivityData>
+     * Adds an activity to the run's kept latest ones, for a caller that holds the run's lock.
      */
-    private function appended(ChatAgentActivityData $activity): array
+    private function append(RunOrigin $origin, ChatAgentActivityData $activity): void
     {
-        $recent = array_slice([...$this->recentOf($activity->actorId), $activity], -self::RECENT_LIMIT);
+        $recent = array_slice([...$this->recentOf($origin), $activity], -self::RECENT_LIMIT);
         $stored = array_map(self::arrayOf(...), $recent);
 
-        $this->cache->put(self::keyOf($activity->actorId), $stored, self::KEPT_SECONDS_LIMIT);
+        $this->cache->put(self::keyOf($origin), $stored, self::KEPT_SECONDS_LIMIT);
+    }
 
-        return $recent;
+    /**
+     * Tells every member of the chat but the agent that its activity changed.
+     */
+    private function announce(string $inboxId, string $actorId): void
+    {
+        $viewerIds = array_diff($this->inboxes->memberIdsOf($inboxId), [$actorId]);
+
+        foreach ($viewerIds as $viewerId) {
+            $this->events->dispatch(new ChatAgentActivityShown($viewerId, $inboxId));
+        }
     }
 
     /**
@@ -106,24 +109,10 @@ final readonly class AgentActivityFeed
     }
 
     /**
-     * The members of the agent's chats who may see what it does, the agent left out.
-     *
-     * @param  string  $actorId
-     * @return list<string>
+     * The cache key of a run's latest activities, the same for adding, reading, locking and clearing them.
      */
-    private function viewerIdsOf(string $actorId): array
+    private static function keyOf(RunOrigin $origin): string
     {
-        $agent = $this->actors->actorOf($actorId);
-        $memberIds = $this->inboxes->fellowMemberIdsOf($agent);
-
-        return array_values(array_diff($memberIds, [$actorId]));
-    }
-
-    /**
-     * The cache key of an agent's latest activities.
-     */
-    private static function keyOf(string $actorId): string
-    {
-        return "chat-agent-activity:{$actorId}";
+        return "activity:v2:{$origin->subject}:{$origin->actorId}:{$origin->runId}";
     }
 }

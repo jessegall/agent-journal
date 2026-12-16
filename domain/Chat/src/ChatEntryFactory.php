@@ -7,7 +7,6 @@ namespace Domain\Chat;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordCardData;
-use App\Mcp\ToolLabelReader;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
@@ -16,6 +15,7 @@ use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
@@ -38,7 +38,7 @@ final readonly class ChatEntryFactory
      * @param  array<string, RecordCardData>  $cardsByRecord  the cards of the records the marks name, by their reference
      * @param  array<string, list<MessageReaction>>  $reactionsByMessage
      * @param  array<string, list<ChatShellSegmentData>>  $segmentsByToolCall  the timed segments of the marks' shell calls
-     * @param  ToolLabelReader  $labels
+     * @param  MarkSummary  $summaries
      */
     public function __construct(
         private array $authorsByActorId,
@@ -51,7 +51,7 @@ final readonly class ChatEntryFactory
         private array $cardsByRecord,
         private array $reactionsByMessage,
         private array $segmentsByToolCall,
-        private ToolLabelReader $labels,
+        private MarkSummary $summaries,
     ) {}
 
     /**
@@ -204,9 +204,9 @@ final readonly class ChatEntryFactory
         $author = $this->authorOf($mark->actor_id);
         $isByViewer = $this->isViewer($mark->actor_id);
         $at = $mark->created_at->toIso8601String();
-        $text = $mark->usedTool()->map($this->labels->labelOf(...))->getOrCall($mark->text(...));
+        $text = $this->summaries->title($mark);
         $icon = $mark->shownIcon();
-        $details = $mark->shownDetails();
+        $details = $this->summaries->publicDetails($mark);
         $segments = $mark->tool_call_id->flatMap($this->segmentsOf(...))->getOrElse([]);
 
         $position = ChronologicalPosition::of($mark)->toText();

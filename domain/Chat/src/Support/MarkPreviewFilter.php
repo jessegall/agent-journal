@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support;
+
+use App\Engine\Shell\Parsing\Dto\CommandSegment;
+use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Parsing\ShellLineReader;
+use App\Mcp\ToolLabelReader;
+use Domain\Chat\Dto\PreviewLine;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * Turns what an agent ran into the few safe words a chat shows of it: a known tool's words or a known program's
+ * name, never its input, its arguments, its paths or what it answered.
+ */
+final readonly class MarkPreviewFilter
+{
+    /**
+     * The longest title a line holds.
+     */
+    private const int TITLE_LENGTH_LIMIT = 120;
+
+    /**
+     * The programs whose names a chat may show; any other shows as a command.
+     */
+    private const array KNOWN_PROGRAMS = [
+        'cat',
+        'cd',
+        'composer',
+        'cp',
+        'curl',
+        'diff',
+        'docker',
+        'echo',
+        'find',
+        'git',
+        'grep',
+        'head',
+        'jq',
+        'journal',
+        'ls',
+        'make',
+        'mkdir',
+        'mv',
+        'node',
+        'npm',
+        'npx',
+        'php',
+        'pwd',
+        'rg',
+        'rm',
+        'sed',
+        'sh',
+        'sort',
+        'tail',
+        'touch',
+        'wc',
+    ];
+
+    /**
+     * The longest muted subject a line holds.
+     */
+    private const int SUBJECT_LENGTH_LIMIT = 64;
+
+    public function __construct(private ShellLineReader $reader, private ToolLabelReader $labels) {}
+
+    /**
+     * The line of a tool an agent asked for: its words when the journal or a driver knows the tool, else a plain word.
+     */
+    public function toolLine(string $toolName): PreviewLine
+    {
+        $label = $this->labels->knownLabelOf($toolName)->getOrCall(self::unknownToolWord(...));
+
+        return $this->lineOf($label);
+    }
+
+    /**
+     * A title as a line may show it: control characters taken out and cut to its limit.
+     */
+    public function title(string $title): string
+    {
+        return mb_substr(self::cleaned($title), 0, self::TITLE_LENGTH_LIMIT);
+    }
+
+    /**
+     * A muted subject as a line may show it: control characters taken out and cut to its limit.
+     */
+    public function subject(string $subject): string
+    {
+        return mb_substr(self::cleaned($subject), 0, self::SUBJECT_LENGTH_LIMIT);
+    }
+
+    /**
+     * The line of a command an agent ran: the name of its first program when it is a known one, else a plain word.
+     */
+    public function commandLine(string $command): PreviewLine
+    {
+        $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
+        $first = Option::fromValue($segments[0] ?? null);
+        $program = $first->flatMap(self::programOf(...))->map(self::baseNameOf(...))->getOrElse('');
+
+        if (in_array($program, self::KNOWN_PROGRAMS, true)) {
+            return $this->lineOf($program);
+        }
+
+        return $this->lineOf(__('chat.mark_preview_filter.command'));
+    }
+
+    /**
+     * A line of the title alone, its control characters taken out and cut to its limit.
+     */
+    private function lineOf(string $title): PreviewLine
+    {
+        return new PreviewLine($this->title($title), None::create());
+    }
+
+    /**
+     * The plain word a tool shows as when nothing names it.
+     */
+    private static function unknownToolWord(): string
+    {
+        return __('chat.mark_preview_filter.tool');
+    }
+
+    /**
+     * The text without its control characters.
+     */
+    private static function cleaned(string $text): string
+    {
+        return (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $text);
+    }
+
+    /**
+     * The program the segment runs, when it is written out.
+     *
+     * @param  CommandSegment  $segment
+     * @return Option<string>
+     */
+    private static function programOf(CommandSegment $segment): Option
+    {
+        return $segment->programName();
+    }
+
+    /**
+     * The name of a program without the folder it was run from.
+     */
+    private static function baseNameOf(string $program): string
+    {
+        return basename($program);
+    }
+}

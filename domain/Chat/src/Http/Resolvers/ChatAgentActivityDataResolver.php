@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Sessions\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Override;
+use PhpOption\Option;
 
 /**
  * The agent activity a chat page starts with: the latest commands of the chat's agent, which the page takes as already
@@ -24,6 +27,7 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
         private ChatRequest $request,
         private ChatAgentReader $chatAgents,
         private AgentActivityFeed $feed,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -33,8 +37,10 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
     public function resolve(): array
     {
         $inbox = $this->request->record();
+        $subject = InboxSubject::of($inbox->id);
         $agent = $this->chatAgents->agentOf($inbox);
+        $origin = $agent->flatMap(fn (Agent $found): Option => $this->runs->newestOriginOf($found->actor_id, $subject));
 
-        return $agent->map(fn (Agent $found): array => $this->feed->recentOf($found->actor_id))->getOrElse([]);
+        return $origin->map($this->feed->recentOf(...))->getOrElse([]);
     }
 }

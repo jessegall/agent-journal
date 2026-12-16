@@ -632,6 +632,18 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Limits the runs to the one that holds the hook call.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $hookCallId
+     */
+    #[Scope]
+    protected function withHookCall(Builder $query, string $hookCallId): void
+    {
+        $query->whereHas('hookCalls', static fn (Builder $calls): Builder => $calls->whereKey($hookCallId));
+    }
+
+    /**
      * Limits the runs to those that have not ended and that nobody asked to stop.
      *
      * @param  Builder<self>  $query

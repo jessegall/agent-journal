@@ -1,9 +1,9 @@
 import { onBeforeUnmount, ref, type Ref } from "vue";
 
 /**
- * One command an agent started, as the status line shows it: the program and the arguments after it.
+ * One thing an agent started, as the status line shows it: its title and a muted subject beside it.
  */
-export type ShownActivity = { key: string; program: string; arguments: string };
+export type ShownActivity = { key: string; title: string; subject: string };
 
 /** How long a command takes to roll into place: the old one leaves, then the new one rises. */
 export const ROLL_MS = 330;

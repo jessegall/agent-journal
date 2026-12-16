@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Http\RecordCards\RecordCardReader;
-use App\Mcp\ToolLabelReader;
 use App\Models\User;
 use Domain\Chat\ChatEntryFactory;
 use Domain\Chat\Data\ChatAuthorData;
@@ -17,6 +16,7 @@ use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -34,7 +34,7 @@ final readonly class ChatEntryReader
         private CurrentActor $current,
         private AgentsApi $agents,
         private RecordCardReader $cards,
-        private ToolLabelReader $labels,
+        private MarkSummary $summaries,
         private DriverRegistry $drivers,
         private ShellSegmentCache $segments,
         private ChatAgentReader $chatAgents,
@@ -86,7 +86,7 @@ final readonly class ChatEntryReader
             $cardsByRecord,
             $reactionsByMessage,
             $segmentsByToolCall,
-            $this->labels,
+            $this->summaries,
         );
     }
 

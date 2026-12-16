@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ShellCall;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -12,94 +19,94 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
+use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Listeners\LogAgentShellSegment;
+use Domain\Chat\Support\AgentActivityFeed;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
+use Override;
+use PhpOption\None;
+use PhpOption\Some;
 
 #[ListenerTest(LogAgentShellSegment::class)]
 final class LogAgentShellSegmentTest extends EngineTestCase
 {
+    use SeedsToolCalls;
+
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 
-    private const string SAMPLE_ARGUMENTS = 'test --filter=Login';
+    private const string SECRET = 'sk-secret-9930-never-shown';
 
-    public function test_a_started_segment_reaches_the_members_of_the_agent_s_chat_split_into_its_program_and_arguments(): void
+    private Actor $owner;
+
+    private Actor $agent;
+
+    private string $chatId;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
     {
-        $actorId = $this->agentInChat();
-        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login'])];
+        parent::setUp();
 
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test --filter=Login', 'npm test --filter=Login', $segments));
+        $this->owner = $this->actor();
+        $this->agent = $this->newActor();
 
-        Event::fake([ChatAgentActivityShown::class]);
-
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ])));
-
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->recent[0]->key === self::SEGMENT
-            && $shown->recent[0]->actorId === $actorId
-            && $shown->recent[0]->program === 'npm'
-            && $shown->recent[0]->arguments->get() === self::SAMPLE_ARGUMENTS
-            && $shown->broadcastWith()['__inertia']['props'][ChatAgentActivityShown::PAGE_FIELD][0]['program'] === 'npm');
-    }
-
-    public function test_each_broadcast_carries_the_agents_latest_commands_newest_last(): void
-    {
-        $actorId = $this->agentInChat();
-        $segmentId = '01JSEGMENTBBBBBBBBBBBBBBBB';
-
-        $segments = [
-            WrappedSegmentData::from(['id' => $segmentId, 'text' => 'ls']),
-            WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login']),
+        $members = [
+            $this->owner,
+            $this->agent,
         ];
 
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_2', 'ls | npm test', 'ls | npm test', $segments));
-
-        $this->dispatch(new RecordShellSegmentSignalCommand($segmentId, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ])));
-
-        Event::fake([ChatAgentActivityShown::class]);
-
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ])));
-
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => array_map(fn ($activity) => $activity->key, $shown->recent) === [
-            $segmentId,
-            self::SEGMENT,
-        ]);
+        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
     }
 
-    public function test_a_segment_without_a_program_shows_its_text_alone(): void
+    public function test_a_started_command_shows_its_program_and_none_of_its_arguments(): void
     {
-        $actorId = $this->agentInChat();
-        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'STAGE=test'])];
+        $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_3', 'STAGE=test && ls', 'STAGE=test && ls', $segments));
+        $this->startCommand($runId, 'git push https://'.self::SECRET.'@example.com');
 
-        Event::fake([ChatAgentActivityShown::class]);
+        $shown = $this->recentOf($runId)[0];
 
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ])));
-
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->recent[0]->program === 'STAGE=test'
-            && $shown->recent[0]->arguments->isEmpty());
+        $this->assertSame(['git', true], [$shown->title, $shown->subject->isEmpty()]);
+        $this->assertStringNotContainsString(self::SECRET, json_encode($this->recentOf($runId), JSON_THROW_ON_ERROR));
     }
 
-    public function test_a_segment_no_longer_kept_reaches_nobody(): void
+    public function test_an_unknown_program_shows_a_plain_word(): void
     {
-        $this->actor();
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        $this->startCommand($runId, '/opt/'.self::SECRET.'/run --token '.self::SECRET);
+
+        $this->assertSame(__('chat.mark_preview_filter.command'), $this->recentOf($runId)[0]->title);
+    }
+
+    public function test_the_chat_s_members_are_told_to_read_again_with_no_text(): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
 
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTZZZZZZZZZZZZZZZZ', RecordShellSegmentSignalData::from([
+        $this->startCommand($runId, 'npm test --filter='.self::SECRET);
+
+        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->userId === $this->owner->getKey()
+            && $shown->inboxId === $this->chatId
+            && $shown->broadcastWith() === []);
+    }
+
+    public function test_a_segment_of_no_known_call_reaches_nobody(): void
+    {
+        Event::fake([ChatAgentActivityShown::class]);
+
+        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'ls'])];
+
+        $this->dispatch(new RecordShellSegmentsCommand($this->agent->getKey(), 'toolu_unknown', 'ls', 'ls', $segments));
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));
@@ -108,19 +115,31 @@ final class LogAgentShellSegmentTest extends EngineTestCase
     }
 
     /**
-     * An agent in a chat with a signed-in user, who sees what it does; gives back the agent's id.
+     * Runs the command through the run's shell tool and starts its one segment.
      */
-    private function agentInChat(): string
+    private function startCommand(string $runId, string $command): void
     {
-        $agent = $this->newActor();
+        $call = new HookCall('PreToolUse', 'Bash', new Some(ShellCall::requested('toolu_1', $command)), [], ToolType::Shell, None::create());
+        $request = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $command])];
 
-        $members = [
-            $this->actor(),
-            $agent,
-        ];
+        $this->dispatch(new RecordShellSegmentsCommand($this->agent->getKey(), $request->id, $command, $command, $segments));
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ])));
+    }
 
-        $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members);
+    /**
+     * What the chat shows of the run.
+     *
+     * @param  string  $runId
+     * @return list<ChatAgentActivityData>
+     */
+    private function recentOf(string $runId): array
+    {
+        $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
 
-        return $agent->getKey();
+        return $this->app->make(AgentActivityFeed::class)->recentOf($origin);
     }
 }
