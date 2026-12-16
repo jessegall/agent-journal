@@ -13,6 +13,7 @@ use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Dto\InboxMessageNotice;
 use Domain\Core\Agents\InboxTurnRunner;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -105,7 +106,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         Factory $queues,
     ): void {
         $actor = $actors->actorOf($this->actorId);
-        $waitingIds = $inboxes->waitingMessageIdsOf($this->inboxId, $actor);
+        $waitingIds = $this->deliverableIdsOf($inboxes->waitingMessageIdsOf($this->inboxId, $actor));
 
         if (! in_array($this->messageId, $waitingIds, true)) {
             return;
@@ -122,6 +123,20 @@ final readonly class ReplyToMessage implements ShouldQueue
         $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
 
         $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $waitingIds);
+    }
+
+    /**
+     * The waiting messages a turn may hand over: none that an earlier turn left being handed over, as the program may
+     * have taken them already.
+     *
+     * @param  list<string>  $waitingIds
+     * @return list<string>
+     */
+    private function deliverableIdsOf(array $waitingIds): array
+    {
+        $uncertain = TurnDelivery::query()->ofActorId($this->actorId)->inInbox($this->inboxId)->uncertain()->pluck('message_ids')->flatten()->all();
+
+        return array_values(array_diff($waitingIds, $uncertain));
     }
 
     /**

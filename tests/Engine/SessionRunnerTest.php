@@ -19,6 +19,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -37,13 +38,12 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use RuntimeException;
+use Tests\Drivers\CountedDelivery;
 
 #[EngineTest(SessionRunner::class)]
 final class SessionRunnerTest extends EngineTestCase
 {
     private const string REFUSED_STOP_TEXT = 'It has stopped.';
-
-    private bool $isTaken = false;
 
     public function test_a_turn_whose_program_fails_to_start_ends_its_run(): void
     {
@@ -58,7 +58,7 @@ final class SessionRunnerTest extends EngineTestCase
         $this->recordEvents();
 
         try {
-            $this->app->make(SessionRunner::class)->request($actor, $settings, 'Hello', $this->whenTaken(...));
+            $this->app->make(SessionRunner::class)->request($actor, $settings, 'Hello', PromptDelivery::unfollowed());
         } catch (RuntimeException $thrown) {
             $caught = $thrown;
         }
@@ -79,11 +79,12 @@ final class SessionRunnerTest extends EngineTestCase
 
         $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
 
-        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $this->whenTaken(...));
+        $counted = new CountedDelivery();
+        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $counted->delivery());
 
         $texts = explode("\n\n", $reply->get()->text);
 
-        $this->assertTrue($this->isTaken);
+        $this->assertSame(['begin', 'taken'], $counted->moments);
         $this->assertSame([self::REFUSED_STOP_TEXT, 'apple'], $texts);
         $this->assertSame('inbox:chat', $reply->get()->origin->subject);
     }
@@ -97,7 +98,7 @@ final class SessionRunnerTest extends EngineTestCase
         $accountId = $this->accountId();
         $settings = new SessionSettings(StreamJsonDriver::class, $accountId, Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
 
-        $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $this->whenTaken(...));
+        $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $this->assertSame(18818, Account::query()->findOrFail($accountId)->currentWeekTokens());
     }
@@ -111,19 +112,12 @@ final class SessionRunnerTest extends EngineTestCase
 
         $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
 
-        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $this->whenTaken(...));
+        $counted = new CountedDelivery();
+        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $counted->delivery());
 
-        $this->assertFalse($this->isTaken);
+        $this->assertSame([], $counted->moments);
         $this->assertTrue($reply->isEmpty());
         $this->assertDatabaseCount('agent_sessions', 0);
-    }
-
-    /**
-     * Keeps that the program took the prompt.
-     */
-    private function whenTaken(): void
-    {
-        $this->isTaken = true;
     }
 
     /**

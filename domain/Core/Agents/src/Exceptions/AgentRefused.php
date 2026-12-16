@@ -37,4 +37,12 @@ final class AgentRefused extends DomainRefusal
             __('agents.refused.command_not_running', ['command' => $command]),
         );
     }
+
+    /**
+     * Refuses to move the delivery of waiting messages back to a step it passed.
+     */
+    public static function deliveryBackward(): self
+    {
+        return new self('agent.delivery_backward', __('agents.refused.delivery_backward'));
+    }
 }

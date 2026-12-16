@@ -13,15 +13,21 @@ use App\Engine\Testing\RecordedProgram;
 use App\Engine\Testing\WorkingLauncher;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
+use PhpOption\None;
 use PhpOption\Some;
+use RuntimeException;
 
 #[ListenerTest(ReplyToNewMessage::class)]
 final class ReplyToNewMessageTest extends EngineTestCase
@@ -144,6 +150,46 @@ final class ReplyToNewMessageTest extends EngineTestCase
             'actor_id' => $agent->getKey(),
             'replies_to_message_id' => $messageIds[1],
         ]);
+        $this->assertSame([TurnDeliveryStatus::Accepted], TurnDelivery::query()->get()->pluck('status')->all());
+    }
+
+    public function test_messages_whose_program_never_started_stay_unread_and_undelivered(): void
+    {
+        $launcher = $this->createStub(ProgramLauncher::class);
+
+        $launcher->method('programImageFor')->willReturn(None::create());
+        $launcher->method('start')->willThrowException(new RuntimeException('The image is gone.'));
+
+        $this->app->instance(ProgramLauncher::class, $launcher);
+
+        [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
+
+        $this->assertThrows(fn () => $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]), 'handle']), RuntimeException::class);
+
+        $this->assertSame($messageIds, $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
+        $this->assertSame(0, TurnDelivery::query()->count());
+    }
+
+    public function test_messages_a_turn_left_being_handed_over_are_never_handed_over_again_by_themselves(): void
+    {
+        $launcher = $this->programForTwoMessages();
+
+        $this->app->instance(ProgramLauncher::class, $launcher);
+
+        [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
+
+        $sending = DeliveryObservation::from([
+            'causeKey' => "inbox:{$inboxId}:{$messageIds[1]}",
+            'messageIds' => $messageIds,
+            'status' => TurnDeliveryStatus::Sending,
+        ]);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($agent->getKey(), $inboxId, $sending));
+
+        $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]), 'handle']);
+
+        $this->assertCount(0, $launcher->starts);
+        $this->assertSame($messageIds, $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
     }
 
     public function test_a_message_that_comes_in_while_the_program_starts_keeps_waiting(): void

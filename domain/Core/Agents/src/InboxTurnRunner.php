@@ -6,11 +6,16 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
 use Closure;
+use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -29,6 +34,7 @@ final readonly class InboxTurnRunner
         private UploadMountResolver $uploads,
         private WorkingFolderReader $folders,
         private InboxesApi $inboxes,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -76,7 +82,8 @@ final readonly class InboxTurnRunner
     ): void {
         $actor = $this->actors->actorOf($actorId);
         $newestId = Option::fromValue(array_last($messageIds));
-        $reply = $this->sessions->request($actor, $settings, $prompt, $this->readingOf($inboxId, $messageIds));
+        $delivery = $this->deliveryOf($actorId, $inboxId, $messageIds);
+        $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $answer) {
             $data = CreateMessageData::from(['body' => $answer->text]);
@@ -103,6 +110,57 @@ final readonly class InboxTurnRunner
         $this->sessions->assertStartable($actor, $settings);
 
         return $settings;
+    }
+
+    /**
+     * The delivery of the messages: recorded as being handed over just before the program may take them, and as taken,
+     * with the agent recorded as their reader, once it did; a turn about something else follows nothing.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @return PromptDelivery
+     */
+    private function deliveryOf(string $actorId, string $inboxId, array $messageIds): PromptDelivery
+    {
+        if ($messageIds === []) {
+            return PromptDelivery::unfollowed();
+        }
+
+        $sending = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
+        $accepted = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
+        $reading = $this->readingOf($inboxId, $messageIds);
+
+        return new PromptDelivery(
+            fn () => $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $sending)),
+            function () use ($actorId, $inboxId, $accepted, $reading): void {
+                $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $accepted));
+
+                $reading();
+            },
+        );
+    }
+
+    /**
+     * What the turn observed of the delivery of the messages.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @param  TurnDeliveryStatus  $status
+     * @return DeliveryObservation
+     */
+    private static function observationOf(
+        string $inboxId,
+        array $messageIds,
+        TurnDeliveryStatus $status,
+    ): DeliveryObservation {
+        $newestId = (string) array_last($messageIds);
+
+        return DeliveryObservation::from([
+            'causeKey' => "inbox:{$inboxId}:{$newestId}",
+            'messageIds' => $messageIds,
+            'status' => $status,
+        ]);
     }
 
     /**

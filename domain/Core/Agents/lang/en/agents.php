@@ -154,6 +154,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.actor_already_used' => 'This actor is already an agent.',
+    'refused.delivery_backward' => 'These messages were handed to the agent already.',
     'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
 

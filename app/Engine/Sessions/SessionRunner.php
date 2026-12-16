@@ -25,7 +25,6 @@ use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Closure;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
@@ -69,14 +68,14 @@ final readonly class SessionRunner
      * @param  Actor  $agent
      * @param  SessionSettings  $settings
      * @param  string  $prompt
-     * @param  Closure(): void  $whenTaken
+     * @param  PromptDelivery  $delivery  told when the program took the prompt
      * @return Option<TurnReply>
      */
-    public function request(Actor $agent, SessionSettings $settings, string $prompt, Closure $whenTaken): Option
+    public function request(Actor $agent, SessionSettings $settings, string $prompt, PromptDelivery $delivery): Option
     {
         $start = $this->publications->publishedStartOf($agent, $this->imagedStartOf($agent, $settings));
         $collector = new TurnCollector();
-        $this->runTurn($agent, $start, $settings, $prompt, $whenTaken, $collector);
+        $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);
         $this->recordUsage($settings, $collector);
 
         return $collector->turnReply();
@@ -160,7 +159,7 @@ final readonly class SessionRunner
      * @param  DriverStartOptions  $start
      * @param  SessionSettings  $settings
      * @param  string  $prompt
-     * @param  Closure(): void  $whenTaken
+     * @param  PromptDelivery  $delivery  told when the program took the prompt
      * @param  TurnCollector  $collector
      * @return void
      */
@@ -169,7 +168,7 @@ final readonly class SessionRunner
         DriverStartOptions $start,
         SessionSettings $settings,
         string $prompt,
-        Closure $whenTaken,
+        PromptDelivery $delivery,
         TurnCollector $collector,
     ): void {
         $token = Str::random(self::TOKEN_LENGTH);
@@ -181,7 +180,7 @@ final readonly class SessionRunner
         $collector->origin = new Some(new RunOrigin($runId, $driverRun->actorId, $driverRun->subject));
 
         try {
-            $sessionId = $this->runProgram($tokenedStart, $settings->driver, $runId, $prompt, $whenTaken, $collector);
+            $sessionId = $this->runProgram($tokenedStart, $settings->driver, $runId, $prompt, $delivery, $collector);
 
             foreach ($sessionId as $usedId) {
                 $this->recordSession($agent, $settings, $usedId, $runId);
@@ -214,7 +213,7 @@ final readonly class SessionRunner
      * @param  class-string<Driver>  $driver
      * @param  string  $runId
      * @param  string  $prompt
-     * @param  Closure(): void  $whenTaken
+     * @param  PromptDelivery  $delivery  told when the program took the prompt
      * @param  TurnCollector  $collector
      * @return Option<string>
      */
@@ -223,7 +222,7 @@ final readonly class SessionRunner
         string $driver,
         string $runId,
         string $prompt,
-        Closure $whenTaken,
+        PromptDelivery $delivery,
         TurnCollector $collector,
     ): Option {
         $run = $this->drivers->driverFor($driver)->start($start, $collector);
@@ -234,8 +233,6 @@ final readonly class SessionRunner
             return None::create();
         }
 
-        $delivery = new PromptDelivery(self::beginNothing(...), $whenTaken);
-
         try {
             $run->send($this->prompts->promptFor($start, $prompt), $delivery);
         } finally {
@@ -244,11 +241,6 @@ final readonly class SessionRunner
 
         return new Some($run->sessionId());
     }
-
-    /**
-     * Does nothing just before a prompt is handed over; the turn's work follows only once it was taken.
-     */
-    private static function beginNothing(): void {}
 
     /**
      * Records the session the agent's turn ran in, with the image its run ran on, while the run is still open, so its
