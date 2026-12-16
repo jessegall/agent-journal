@@ -64,6 +64,7 @@ final class StartScreenScriptTest extends TestCase
         $home = $this->runFixture('unreachable');
 
         $this->assertSame('journal-offline', $this->written($home, 'second-screen'));
+        $this->assertStringStartsWith('Team Journal', $this->written($home, 'second-title'));
         $this->assertSame('1', $this->written($home, 'posts'));
         $this->assertSame('', $this->written($home, 'stdout'));
         $this->assertSame((string) self::LEFT, $this->written($home, 'status'));

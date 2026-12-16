@@ -92,8 +92,7 @@ wait_for_journal() {
         exit 1
     fi
     values=$(mktemp) || exit 1
-    jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
-        '{journal: $journal, project: $project}' > "$values"
+    offline_names > "$values"
     if ! menu_held offer_retry "$1" "$values"; then
         rm -f -- "$values"
         exit 1
@@ -436,12 +435,20 @@ wait_or_retry() {
     done
 }
 
+# The names the offline screen shows: the journal's name as it was installed, or else its folder's, and the project's
+# folder.
+offline_names() {
+    local journal
+    journal=$(sed -n 's/^APP_NAME="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$JOURNAL_SERVER_FOLDER/.env" 2> /dev/null)
+    jq -n -c --arg journal "${journal:-${JOURNAL_SERVER_FOLDER##*/}}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+        '{journal: $journal, project: $project}'
+}
+
 # The open screen becomes the offline screen, which keeps its progress and offers Try again and Quit; a count of choices
 # seen before drops it when a choice was made since.
 show_offline() {
     local names offline
-    names=$(jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
-        '{journal: $journal, project: $project}')
+    names=$(offline_names)
     offline=$(jq --argjson state "$names" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$JOURNAL_BUNDLE/offline/journal-offline.json") ||
         return 0
     jq --argjson offline "$offline" -f "$JOURNAL_BUNDLE/screen-offline.jq" "$1/good.json" > "$1/offline.json" &&

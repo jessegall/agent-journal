@@ -90,8 +90,10 @@ unreachable() {
         PRESSES=$((PRESSES + 1))
         [ "$PRESSES" -gt 1 ] || return 0
         jq -r '.key' "$1" > "$HOME/second-screen"
+        jq -r '.title' "$1" > "$HOME/second-title"
         return 1
     }
+    printf 'APP_NAME="Team Journal"\n' > "$JOURNAL_SERVER_FOLDER/.env"
     post_choice() {
         POSTS=$((POSTS + 1))
         return 1
