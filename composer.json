@@ -215,7 +215,7 @@
         ],
         "test:screens-inside": [
             "Composer\\Config::disableProcessTimeout",
-            "@php vendor/bin/phpunit --testsuite=Screens"
+            "@php tests/bin/run-tests.php --processes=4 --functional tests/Screens"
         ],
         "test:run": [
             "Composer\\Config::disableProcessTimeout",

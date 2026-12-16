@@ -17,11 +17,10 @@ set_setting() {
     fi
 }
 
+# The rewritten copy lies beside the settings, so a stop halfway leaves nothing outside the journal's folder.
 replace_setting() {
-    local rewritten
-    rewritten=$(mktemp)
-    rewrite_setting "$1" "$2" < .env > "$rewritten" && cat "$rewritten" > .env
-    rm -f "$rewritten"
+    rewrite_setting "$1" "$2" < .env > .env.rewritten && cat .env.rewritten > .env
+    rm -f .env.rewritten
 }
 
 # The lines read from standard input with the one that sets the setting set to the value.

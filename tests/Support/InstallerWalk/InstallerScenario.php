@@ -22,6 +22,23 @@ final readonly class InstallerScenario
      */
     public function walk(): WalkOutcome|null
     {
+        $outcome = $this->outcomeOnce();
+
+        if ($outcome === null || $this->route !== null || $outcome->hasTakenRoute()) {
+            return $outcome;
+        }
+
+        RouteMap::forget((string) $this->screen);
+
+        return $this->outcomeOnce();
+    }
+
+    /**
+     * What walking the scenario's route came to; a kept route that no longer leads to its screen is not taken whole,
+     * and is searched for again after it is forgotten.
+     */
+    private function outcomeOnce(): WalkOutcome|null
+    {
         $route = $this->route ?? $this->routeToMove();
 
         return $route === null ? null : RouteExplorer::outcomeOf($route);

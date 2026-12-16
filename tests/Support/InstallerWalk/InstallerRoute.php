@@ -43,10 +43,9 @@ final readonly class InstallerRoute
             return $this;
         }
 
-        return new self($this->world, [
-            ...$this->overrides,
-            new RouteOverride($screen->key, $move->key),
-        ], $this->heldCall);
+        $override = new RouteOverride($screen->key, $move->key);
+
+        return clone ($this, ['overrides' => [...$this->overrides, $override]]);
     }
 
     /**
@@ -55,10 +54,9 @@ final readonly class InstallerRoute
      */
     public function thenStopping(InstallerScreen $screen, ScreenMove $move): self
     {
-        return new self($this->world, [
-            ...$this->overrides,
-            new RouteOverride($screen->key, $move->key),
-        ], $this->heldCall, stopsAtNextScreen: true);
+        $override = new RouteOverride($screen->key, $move->key);
+
+        return clone ($this, ['overrides' => [...$this->overrides, $override], 'stopsAtNextScreen' => true]);
     }
 
     /**

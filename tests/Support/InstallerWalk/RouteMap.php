@@ -7,23 +7,12 @@ namespace Tests\Support\InstallerWalk;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * The route found to each screen, kept in a temporary file named after what the installer and its stand-ins hold, so a
- * later run of the same installer starts each screen's moves without searching for the screen again.
+ * The route found to each screen, kept in one temporary file across runs and changes of the installer, so a later run
+ * starts each screen's moves without searching for the screen again; a route that no longer leads to its screen is
+ * forgotten and searched for anew.
  */
 final class RouteMap
 {
-    /**
-     * The folders and files of the project whose contents decide which route leads where.
-     */
-    private const array SOURCES = [
-        'install.sh',
-        'installer',
-        'resources/terminal',
-        'scripts/lib',
-        'tests/Fixtures/InstallerWalk',
-        'app/Engine/Testing/Docker',
-    ];
-
     private static string|null $path = null;
 
     /**
@@ -49,6 +38,18 @@ final class RouteMap
         }
 
         $routes[$screen] = self::valuesOf($route);
+
+        new Filesystem()->put(self::path(), (string) json_encode($routes, JSON_PRETTY_PRINT));
+    }
+
+    /**
+     * Forgets the route kept for the screen, which no longer leads there.
+     */
+    public static function forget(string $screen): void
+    {
+        $routes = self::read();
+
+        unset($routes[$screen]);
 
         new Filesystem()->put(self::path(), (string) json_encode($routes, JSON_PRETTY_PRINT));
     }
@@ -118,26 +119,6 @@ final class RouteMap
      */
     private static function path(): string
     {
-        return self::$path ??= sys_get_temp_dir().'/installer-walk-routes-'.self::fingerprint().'.json';
-    }
-
-    /**
-     * A hash of every file the routes depend on.
-     */
-    private static function fingerprint(): string
-    {
-        $files = new Filesystem();
-        $root = dirname(__DIR__, 3);
-        $hashes = [];
-
-        foreach (self::SOURCES as $source) {
-            $paths = $files->isDirectory("{$root}/{$source}") ? $files->allFiles("{$root}/{$source}") : ["{$root}/{$source}"];
-
-            foreach ($paths as $path) {
-                $hashes[] = md5_file((string) $path);
-            }
-        }
-
-        return md5(implode('', $hashes));
+        return self::$path ??= sys_get_temp_dir().'/installer-walk-routes.json';
     }
 }

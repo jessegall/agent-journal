@@ -291,7 +291,7 @@ final readonly class InstallerScreen
                 continue;
             }
 
-            foreach ($section['items'] ?? [] as $item) {
+            foreach ($section['items'] as $item) {
                 $action = $item['onSelect']['type'] ?? null;
 
                 if (is_string($action)) {
@@ -373,7 +373,7 @@ final readonly class InstallerScreen
             }
         }
 
-        foreach ($screen['bindings'] ?? [] as $binding) {
+        foreach ($screen['bindings'] as $binding) {
             $inputs[$binding['input'][0]] ??= false;
         }
 

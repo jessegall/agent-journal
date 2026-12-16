@@ -63,11 +63,13 @@ final class RouteExplorer
             $walks += $isNew ? 1 : 0;
 
             foreach (self::branchesOf($outcome) as $branch) {
-                if (! isset($seen[$branch->name()])) {
-                    $seen[$branch->name()] = true;
-
-                    $unvisited[] = $branch;
+                if (isset($seen[$branch->name()])) {
+                    continue;
                 }
+
+                $seen[$branch->name()] = true;
+
+                $unvisited[] = $branch;
             }
 
             $unvisited = self::byScreenActionFirst($unvisited);
