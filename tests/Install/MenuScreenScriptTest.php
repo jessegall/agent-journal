@@ -150,6 +150,15 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertSame('false', $turns('done'));
     }
 
+    public function test_in_16_colours_on_a_light_background_the_text_is_black_and_on_dark_white(): void
+    {
+        $light = $this->drawnInColours('light');
+        $dark = $this->drawnInColours('dark');
+
+        $this->assertStringContainsString("\e[0;30;1m", $light);
+        $this->assertStringContainsString("\e[0;37;1m", $dark);
+    }
+
     public function test_a_screen_24_lines_high_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
     {
         $lines = array_map(static fn (int $at): array => [
@@ -716,5 +725,39 @@ final class MenuScreenScriptTest extends TestCase
         ]);
 
         return trim((string) file_get_contents("{$docker->home}/result"));
+    }
+
+    /**
+     * A screen with a title drawn in 16 colours on the background given.
+     */
+    private function drawnInColours(string $theme): string
+    {
+        $docker = $this->world();
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    [
+                        'type' => 'header',
+                        'title' => 'Installing',
+                        'line' => null,
+                    ],
+                ],
+            ],
+            'focus' => null,
+            'values' => [],
+        ];
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'sized',
+            'WIDTH' => '70',
+            'HEIGHT' => '14',
+            'COLORS' => '16',
+            'THEME' => $theme,
+            'RAW' => 'yes',
+            'SCREEN_JSON' => (string) json_encode($screen),
+        ]);
+
+        return (string) file_get_contents("{$docker->home}/result");
     }
 }

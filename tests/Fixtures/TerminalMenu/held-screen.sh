@@ -74,7 +74,7 @@ stop_between_screens() {
 # A list whose first row was chosen, drawn without colour, so the row shows the spinner's first frame.
 draw_chosen_row() {
     printf '{"screen":{"sections":[{"type":"list","key":"l","items":[{"key":"a","label":"Alpha","line":null}]}]},"focus":"a","pending":true}' |
-        jq -r --argjson height 3 --argjson width 40 --arg colors no --arg glyphs "${GLYPHS:-ascii}" --arg theme dark --argjson tick 0 \
+        jq -r --argjson height 3 --argjson width 40 --arg colors "${COLORS:-no}" --arg glyphs "${GLYPHS:-ascii}" --arg theme "${THEME:-dark}" --argjson tick 0 \
             -f "$RELEASE/resources/terminal/screen-draw.jq" > "$HOME/drawn"
 }
 
@@ -82,17 +82,17 @@ draw_chosen_row() {
 draw_filled() {
     jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$1" |
         jq -c '{screen: ., focus: null}' |
-        jq -r --argjson height 24 --argjson width 80 --arg colors no --arg glyphs "${GLYPHS:-ascii}" --arg theme dark --argjson tick 0 --argjson now 1072 \
+        jq -r --argjson height 24 --argjson width 80 --arg colors "${COLORS:-no}" --arg glyphs "${GLYPHS:-ascii}" --arg theme "${THEME:-dark}" --argjson tick 0 --argjson now 1072 \
             -f "$RELEASE/resources/terminal/screen-draw.jq" |
-        sed 's/\x1b\[[0-9;]*[A-Za-z]/ /g' > "$HOME/result"
+        if [ "${RAW:-}" = yes ]; then cat; else sed 's/\x1b\[[0-9;]*[A-Za-z]/ /g'; fi > "$HOME/result"
 }
 
 # The screen given in SCREEN_JSON with its focus, drawn without colour at WIDTH by HEIGHT, its escape codes left out.
 draw_sized() {
     printf '%s' "$SCREEN_JSON" |
-        jq -r --argjson height "$HEIGHT" --argjson width "$WIDTH" --arg colors no --arg glyphs "${GLYPHS:-ascii}" --arg theme dark --argjson tick 0 \
+        jq -r --argjson height "$HEIGHT" --argjson width "$WIDTH" --arg colors "${COLORS:-no}" --arg glyphs "${GLYPHS:-ascii}" --arg theme "${THEME:-dark}" --argjson tick 0 \
             -f "$RELEASE/resources/terminal/screen-draw.jq" |
-        sed 's/\x1b\[[0-9;]*[A-Za-z]/ /g' > "$HOME/result"
+        if [ "${RAW:-}" = yes ]; then cat; else sed 's/\x1b\[[0-9;]*[A-Za-z]/ /g'; fi > "$HOME/result"
 }
 
 # What pressing Enter on the screen gives back: a choice, or nothing when the screen does not take Enter.

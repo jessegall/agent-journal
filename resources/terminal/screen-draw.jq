@@ -11,21 +11,21 @@ def ascii: $glyphs == "ascii";
 
 # The colour of each role, as a 256-colour number on dark and on light, and a 16-colour number by meaning.
 def roles: {
-    title: {dark: 254, light: 234, plain: null, bold: true},
+    title: {dark: 254, light: 234, plain: (if $theme == "dark" then 7 else 0 end), bold: true},
     subtitle: {dark: 248, light: 238, plain: 8},
-    text: {dark: 254, light: 234, plain: null},
+    text: {dark: 254, light: 234, plain: (if $theme == "dark" then 7 else 0 end)},
     muted: {dark: 247, light: 59, plain: 8},
     accent: {dark: 69, light: 26, plain: (if $theme == "dark" then 12 else 4 end)},
-    chosen: {dark: 254, light: 234, plain: null, bold: true},
+    chosen: {dark: 254, light: 234, plain: (if $theme == "dark" then 7 else 0 end), bold: true},
     disabled: {dark: 246, light: 242, plain: 8},
     good: {dark: 72, light: 29, plain: 2},
     warning: {dark: 179, light: 130, plain: 3},
     danger: {dark: 174, light: 131, plain: (if $theme == "dark" then 9 else 1 end)},
-    line: {dark: 237, light: 251, plain: 8},
-    key: {dark: 254, light: 234, plain: null, bold: true},
+    line: {dark: 237, light: 251, plain: (if $theme == "dark" then 8 else 7 end)},
+    key: {dark: 254, light: 234, plain: (if $theme == "dark" then 7 else 0 end), bold: true},
     verb: {dark: 247, light: 59, plain: 8},
-    track: {dark: 237, light: 252, plain: 8},
-    onaccent: {dark: 234, light: 231, plain: null, bold: true}
+    track: {dark: 237, light: 252, plain: (if $theme == "dark" then 8 else 7 end)},
+    onaccent: {dark: 234, light: 231, plain: (if $theme == "dark" then 0 else 7 end), bold: true}
 };
 
 def fill_colour: if $theme == "dark" then 236 else 254 end;
@@ -38,7 +38,9 @@ def foreground($role):
       else "3\($found.plain)" end;
 
 def track_background:
-    if $colors == "256" then ";48;5;\(roles.track[$theme])" elif $colors == "16" then ";100" else "" end;
+    if $colors == "256" then ";48;5;\(roles.track[$theme])"
+    elif $colors == "16" then (if $theme == "dark" then ";100" else ";47" end)
+    else "" end;
 
 def background($filled):
     if $filled == "track" then track_background
