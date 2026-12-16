@@ -20,7 +20,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
-use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
@@ -39,7 +38,7 @@ final class ReplyToMessageTest extends EngineTestCase
      */
     private string $checkoutId = '';
 
-    public function test_an_agent_whose_folder_is_being_prepared_replies_with_the_refusal_and_keeps_the_message_unread(): void
+    public function test_an_agent_whose_folder_is_being_prepared_writes_nothing_in_the_chat_and_keeps_the_message_unread(): void
     {
         $user = $this->actor();
         $project = $this->readyProject();
@@ -49,13 +48,13 @@ final class ReplyToMessageTest extends EngineTestCase
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
 
-        $this->assertSame([FolderPreparing::refusal()->getMessage()], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
+        $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
 
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
         $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->getKey()]);
     }
 
-    public function test_a_reply_refused_while_the_folder_is_prepared_is_tried_again_and_says_so_once(): void
+    public function test_a_reply_refused_while_the_folder_is_prepared_is_tried_again_without_a_line_in_the_chat(): void
     {
         Queue::fake();
 
@@ -72,7 +71,7 @@ final class ReplyToMessageTest extends EngineTestCase
 
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt === 2);
 
-        $this->assertCount(2, $this->messagesIn($inbox->id));
+        $this->assertCount(1, $this->messagesIn($inbox->id));
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
 

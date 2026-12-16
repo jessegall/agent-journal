@@ -152,8 +152,9 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * Writes why the turn cannot start, once, and tries the reply again a little later while the refusal is one that
-     * lifts by itself, such as a folder still being prepared; once it gives up, the messages wait for Resume.
+     * Writes why the turn cannot start, once, for a refusal that stays; one that lifts by itself, such as an image or a
+     * folder still being prepared, writes nothing and is tried again a little later, the agent's bar showing it starting;
+     * once it gives up, the messages wait for Resume.
      *
      * @param  InboxTurnRunner  $runner
      * @param  Factory  $queues
@@ -167,11 +168,13 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         DomainRefusal $refusal,
         array $waitingIds,
     ): void {
-        if ($this->attempt === 0) {
+        $isPassing = $refusal instanceof PassingRefusal;
+
+        if ($this->attempt === 0 && ! $isPassing) {
             $runner->refuse($this->inboxId, $refusal);
         }
 
-        $isTriedAgain = $refusal instanceof PassingRefusal && $this->secondsWaited() < $refusal->retryAfterSeconds();
+        $isTriedAgain = $isPassing && $this->secondsWaited() < $refusal->retryAfterSeconds();
 
         if ($isTriedAgain) {
             $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
