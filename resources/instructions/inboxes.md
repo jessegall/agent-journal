@@ -2,12 +2,6 @@
 
 Use the inbox you share with the user or agent you want to contact.
 
-## Dispatching a subagent
-
-- Check available profiles with `startable_profiles_list`. Start the subagent with `dispatch_subagent` and give it a
-  complete brief.
-- Include the goal, the relevant files or records, and the result you need.
-
 ## Working with a subagent
 
 - Read the result in your shared inbox. Act on a journal notice without replying. Send feedback about the

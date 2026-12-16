@@ -44,6 +44,15 @@ final class InstructionComposerTest extends EngineTestCase
         $this->assertStringContainsString(implode(' ', ['-', JournalServer::toolNames()[0]]), $text);
     }
 
+    public function test_every_tool_the_instructions_name_is_a_tool_of_the_journal(): void
+    {
+        preg_match_all('/`([a-z]+(?:_[a-z]+)+)`/', $this->textFor(), $named);
+
+        $missing = array_values(array_diff(array_unique($named[1]), JournalServer::toolNames()));
+
+        $this->assertSame([], $missing);
+    }
+
     public function test_a_domain_adds_its_piece_after_the_journal_and_takes_it_away_when_it_is_off(): void
     {
         $this->assertGreaterThan(strpos($this->textFor(), self::heading('shell')), strpos($this->textFor(), self::heading('skills')));
