@@ -6,14 +6,8 @@ namespace Domain\Memory\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
-use App\Http\Data\PageActionData;
-use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Models\Memory;
 use Override;
 
@@ -24,11 +18,6 @@ use Override;
  */
 abstract class MemoryPageLayout extends ListPageLayout
 {
-    /**
-     * The weight a memory made on the page starts with.
-     */
-    private const int NEW_MEMORY_WEIGHT = 5;
-
     #[Override]
     final public function title(): string
     {
@@ -52,37 +41,8 @@ abstract class MemoryPageLayout extends ListPageLayout
     }
 
     #[Override]
-    final protected function actions(): PageActionSetData
-    {
-        $primary = PageActionData::dialog(__('memory.actions.label'), 'memories.create');
-
-        return PageActionSetData::withPrimary($primary);
-    }
-
-    #[Override]
-    final protected function creationForms(): array
-    {
-        $fields = [
-            CreationFieldData::markdown('text', __('memory.creation_forms.label'), __('memory.creation_forms.placeholder')),
-        ];
-
-        $address = ReaderActionAddress::withoutRecord(CreateMemoryCommand::class, ['weight' => self::NEW_MEMORY_WEIGHT]);
-        $form = CreationFormData::of('memories.create', __('memory.creation_forms.title'), $fields, __('memory.creation_forms.submit'), $address);
-
-        return [
-            $form,
-        ];
-    }
-
-    #[Override]
     final protected function listHref(): string
     {
         return route('memories.index');
-    }
-
-    #[Override]
-    final protected function wayLine(): string
-    {
-        return __('memory.landing.way_line');
     }
 }

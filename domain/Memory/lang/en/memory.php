@@ -17,21 +17,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this memory?',
-    'actions.edit' => 'Edit memory',
-    'actions.save' => 'Save',
-    'actions.saved' => 'Memory saved.',
-    'actions.text_label' => 'Text',
-    'actions.weight' => 'Change weight',
-    'actions.weight_label' => 'Weight',
     'actions.deleted' => 'Memory deleted.',
-    'actions.label' => 'New memory',
-
-    // ----------[ Creation Forms ]----------
-
-    'creation_forms.label' => 'Memory',
-    'creation_forms.placeholder' => 'What to keep in mind',
-    'creation_forms.submit' => 'Create memory',
-    'creation_forms.title' => 'New memory',
 
     // ----------[ Empty Notice ]----------
 
@@ -64,10 +50,6 @@ return [
     'mcp.tools.weigh_memories.number.description' => 'The number of the memory.',
     'mcp.tools.weigh_memories.weight.description' => 'The new weight, from 0 to 9.',
     'mcp.tools.index.description' => 'Lists your memories a page at a time, heaviest first, with their number, text, weight and status; only the active ones unless the filter asks for others.',
-
-    // ----------[ Navigation ]----------
-
-    'navigation.label' => 'Memories',
 
     // ----------[ Reader Status ]----------
 
@@ -113,10 +95,6 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Memories',
-
-    // ----------[ Landing ]----------
-
-    'landing.way_line' => 'Write down something every agent should remember.',
 
     // ----------[ Mark ]----------
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Pages;
 
+use App\Engine\Domains\Navigation;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Actions\ReaderActionAddress;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\MemoryApi;
+use Domain\Memory\MemoryDomain;
 use Domain\Memory\Resources\MemoryResource;
 use Inertia\Testing\AssertableInertia;
 
@@ -40,13 +40,14 @@ final class MemoryIndexPageTest extends EngineTestCase
         ]));
     }
 
-    public function test_the_page_and_its_empty_state_offer_its_new_action(): void
+    public function test_only_agents_write_memories_so_the_page_offers_no_new_one_and_no_menu_leads_to_it(): void
     {
         $this->actor();
 
         $this->get(route('memories.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.ways.0.line', __('memory.landing.way_line'))
-            ->where('frame.actions.primary.dialog', 'memories.create')
-            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateMemoryCommand::class, ['weight' => 5])));
+            ->where('landing.ways', [])
+            ->missing('frame.actions.primary')
+            ->where('frame.forms', []));
+        $this->assertEquals(Navigation::none(), new MemoryDomain()->navigation());
     }
 }

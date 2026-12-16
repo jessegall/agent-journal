@@ -29,8 +29,7 @@ final class MemoryShowPageTest extends EngineTestCase
             ->where('reader.fields.0.value', MemoryStatus::Active->label())
             ->where('reader.fields.1.value', '9')
             ->missing('reader.body')
-            ->where('reader.menu.groups.0.items.0.label', __('memory.actions.edit'))
-            ->where('reader.menu.groups.1.items.0.label', __('memory.actions.weight')));
+            ->where('reader.menu.forms', []));
     }
 
     public function test_an_unknown_memory_is_not_found(): void

@@ -3,13 +3,12 @@
 declare(strict_types=1);
 
 return [
-
-    // ----------[ domain ]----------
+    // ----------[ Domain ]----------
 
     'domain.description' => 'Choose the command-line programs each profile gives its agents.',
     'domain.title' => 'Toolkits',
 
-    // ----------[ refused ]----------
+    // ----------[ Refused ]----------
 
     'refused.build_ready' => 'This build passed every check. There is nothing to retry.',
     'refused.catalog_collision' => 'This release ships :key, which a local entry already uses. Copy that entry under another key and archive it.',
@@ -40,5 +39,4 @@ return [
     'refused.release_file_digest' => 'The release file :member does not match the one its install step was reviewed with. Install the release again.',
     'refused.shipped' => 'This entry ships with the journal. Copy it to change it.',
     'refused.stale' => 'This entry changed since you opened it. Look again, then save.',
-
 ];

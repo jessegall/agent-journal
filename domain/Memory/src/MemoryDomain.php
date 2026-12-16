@@ -7,8 +7,6 @@ namespace Domain\Memory;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Domains\NavigationItem;
-use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
@@ -231,7 +229,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('memories.index', __('memory.navigation.label'), Icon::Bulb, section: NavigationSection::Knowledge, position: 10));
+        return Navigation::none();
     }
 
     #[Override]
