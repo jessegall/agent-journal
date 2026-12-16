@@ -189,12 +189,14 @@ return [
                     'linux/arm64',
                 ],
                 'source' => 'base',
-                'recipeDigest' => 'afb8a9623189eb36a193d5bb97480b01af5e0a1769b2c58e6b6bb33e7484f09d',
+                'recipeDigest' => 'e249174db5ec31046d066db164eec9ee8686f2711320d219c4df5048233281bb',
                 'inputs' => [
                     'exports' => [
                         'curl' => '/usr/bin/curl',
+                        'docker' => '/usr/bin/docker',
                         'git' => '/usr/bin/git',
                         'jq' => '/usr/bin/jq',
+                        'make' => '/usr/bin/make',
                         'node' => '/usr/local/bin/node',
                         'npm' => '/usr/local/bin/npm',
                         'npx' => '/usr/local/bin/npx',

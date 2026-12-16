@@ -88,6 +88,31 @@ final class AgentImageBuilderTest extends EngineTestCase
         $this->assertSame('sha512', $downloads->fetched['npm/tarballs/claude-code-2.1.348.tgz']->algorithm);
     }
 
+    public function test_every_agent_gets_the_docker_client_compose_buildx_and_make(): void
+    {
+        $downloads = new SeenDownloads();
+
+        $this->app->instance(LockedFileSource::class, $downloads);
+
+        $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
+
+        $builder = $this->app->make(AgentImageBuilder::class);
+
+        $builder->prepare($claude, $builder->plan($claude));
+
+        $paths = array_keys($downloads->fetched);
+
+        $this->assertContains('debs/docker-ce-cli_29.10.2-1~debian.12~bookworm_arm64.deb', $paths);
+        $this->assertContains('debs/docker-compose-plugin_5.8.1-1~debian.12~bookworm_arm64.deb', $paths);
+        $this->assertContains('debs/docker-buildx-plugin_0.39.1-1~debian.12~bookworm_arm64.deb', $paths);
+        $this->assertContains('debs/make_4.3-4.1_arm64.deb', $paths);
+
+        $dockerfile = File::get($builder->imageFor($claude)->dockerfile());
+
+        $this->assertStringContainsString('ln -s /run/project-docker/docker.sock /var/run/docker.sock', $dockerfile);
+        $this->assertStringContainsString('ENV DOCKER_HOST=unix:///var/run/docker.sock', $dockerfile);
+    }
+
     public function test_the_codex_lock_keeps_the_version_its_newest_model_needs(): void
     {
         $lock = File::json(app_path('Drivers/Codex/resources/locks/linux-arm64/package-lock.json'));

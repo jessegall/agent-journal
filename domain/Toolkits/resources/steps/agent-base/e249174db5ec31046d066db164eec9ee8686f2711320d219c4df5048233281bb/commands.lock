@@ -6,3 +6,5 @@ jq	/usr/bin/jq
 node	/usr/local/bin/node
 npm	/usr/local/bin/npm
 npx	/usr/local/bin/npx
+docker	/usr/bin/docker
+make	/usr/bin/make
