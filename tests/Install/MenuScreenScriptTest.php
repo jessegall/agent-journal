@@ -300,12 +300,40 @@ final class MenuScreenScriptTest extends TestCase
             'install-location' => 'fields',
             'install-docker' => 'choose',
             'wait-for-docker' => 'wait',
+            'install-requirements' => 'enter',
         ], [
             'install' => $this->plainInputTypeOf('install'),
             'install-location' => $this->plainInputTypeOf('install-location'),
             'install-docker' => $this->plainInputTypeOf('install-docker'),
             'wait-for-docker' => $this->plainInputTypeOf('wait-for-docker'),
+            'install-requirements' => $this->plainInputTypeOf('install-requirements'),
         ]);
+    }
+
+    public function test_plain_lines_keep_each_notice_with_its_sign_and_each_check_as_a_line(): void
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'plain',
+            'SCREEN' => 'install-failure',
+            'VALUES' => json_encode([
+                'failed_title' => 'Downloading stopped',
+                'failed_text' => 'Unreachable',
+                'failed_hint' => 'Online?',
+                'details' => [],
+            ], JSON_THROW_ON_ERROR),
+        ]);
+
+        $lines = explode("\n", trim((string) file_get_contents("{$docker->home}/result")));
+
+        $this->assertContains('[!] Unreachable', $lines);
+        $this->assertContains(str_repeat(' ', 4).'Online?', $lines);
+        $failure = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/installer/menus/install-failure.json'), true);
+        $retry = array_values(array_filter($failure['sections'], static fn (array $section): bool => $section['type'] === 'list'))[0]['items'][0]['label'];
+
+        $this->assertContains("1. {$retry}", $lines);
     }
 
     public function test_the_progress_screen_draws_the_steps_and_the_step_in_hand_with_their_bars(): void

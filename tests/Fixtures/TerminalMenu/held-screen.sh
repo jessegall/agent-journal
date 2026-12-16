@@ -41,6 +41,8 @@ main() {
             open_state_address '{"type": "open_in_browser", "values": {"value": "setup_address"}}' "$HOME/values.json" ||
                 cp "$HOME/values.json" "$HOME/result"
             ;;
+        plain) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
+            jq -r -f "$RELEASE/resources/terminal/screen-plain.jq" > "$HOME/result" ;;
         input) jq -r -f "$RELEASE/resources/terminal/screen-plain-input.jq" "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result" ;;
     esac
 }

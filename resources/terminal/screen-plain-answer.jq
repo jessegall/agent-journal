@@ -2,7 +2,7 @@
 # Argument: $answer, the line that was typed.
 
 [.sections[]
-    | if .type == "list" then .items[].key
+    | if .type == "list" and .isChoosable != false then .items[].key
       elif .type == "button" then .key
       else empty end] as $keys
 | ($answer | ltrimstr(" ") | rtrimstr(" ") | tonumber? // 0) as $number
