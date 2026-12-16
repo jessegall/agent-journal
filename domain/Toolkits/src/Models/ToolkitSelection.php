@@ -5,7 +5,13 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Dto\SelectionReview;
+use Domain\Toolkits\Enums\SelectionMode;
+use Domain\Toolkits\Events\ToolkitSelectionChanged;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitSelectionRelationApi;
 use Domain\Toolkits\Resources\ToolkitSelectionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,7 +22,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What one profile chose from the catalogue: the version of the choice it applied and the keys that choice reaches, a
@@ -27,7 +35,7 @@ use PhpOption\Option;
  * @property int $version
  * @property int $applied_version
  * @property list<string> $applied_keys
- * @property Option<string> $draft
+ * @property Option<ToolkitManifestData> $draft
  * @property Option<string> $draft_actor_id
  * @property Option<string> $draft_at
  * @property Option<string> $last_provider
@@ -64,7 +72,7 @@ final class ToolkitSelection extends RootModel
 
     /**
      * @column applied_keys list<string>
-     * @column draft \PhpOption\Option<string>
+     * @column draft \PhpOption\Option<\Domain\Toolkits\Data\ToolkitManifestData>
      * @column draft_actor_id \PhpOption\Option<string>
      * @column draft_at \PhpOption\Option<string>
      * @column last_provider \PhpOption\Option<string>
@@ -79,12 +87,83 @@ final class ToolkitSelection extends RootModel
             'version' => 'integer',
             'applied_version' => 'integer',
             'applied_keys' => 'array',
-            'draft' => OptionCast::class,
+            'draft' => OptionCast::class.':'.ToolkitManifestData::class,
             'draft_actor_id' => OptionCast::class,
             'draft_at' => OptionCast::class,
             'last_provider' => OptionCast::class,
             'retired_at' => OptionCast::class,
         ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The selection of the reviewed profile, at version 0 with no choice applied.
+     */
+    public static function create(SelectionReview $review): self
+    {
+        $selection = new self();
+
+        $selection->profile_id = $review->profileId;
+
+        $selection->save();
+
+        return $selection;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Records a reviewed Save: a draft keeps its manifest and author, a discard drops the draft, and a Save or a
+     * restore appends a numbered choice that new starts use.
+     *
+     * @throws ToolkitRefused
+     */
+    public function saveChoice(Actor $actor, SelectionReview $review): void
+    {
+        $this->assertCurrent($review);
+
+        $this->version++;
+        $this->draft = None::create();
+        $this->draft_actor_id = None::create();
+        $this->draft_at = None::create();
+
+        if ($review->mode->is(SelectionMode::Draft)) {
+            $this->draft = new Some($review->manifest);
+            $this->draft_actor_id = new Some($actor->getKey());
+            $this->draft_at = new Some(now()->toIso8601String());
+        }
+
+        if ($review->mode->isApplying()) {
+            $this->applied_version = $this->version;
+            $this->applied_keys = $review->manifest->keys();
+        }
+
+        $this->save();
+
+        if ($review->mode->isApplying()) {
+            $this->createChoice($actor, $review);
+        }
+
+        $this->raise(new ToolkitSelectionChanged($this->id, $this->version));
+    }
+
+    /**
+     * Retires the selection of a profile that is gone: it no longer keeps entries in use and loses its draft, and its
+     * choices stay readable.
+     */
+    public function retire(): void
+    {
+        $this->version++;
+        $this->retired_at = new Some(now()->toIso8601String());
+        $this->applied_keys = [];
+        $this->draft = None::create();
+        $this->draft_actor_id = None::create();
+        $this->draft_at = None::create();
+
+        $this->save();
+
+        $this->raise(new ToolkitSelectionChanged($this->id, $this->version));
     }
 
     // ----------[ Getters ]----------
@@ -128,6 +207,29 @@ final class ToolkitSelection extends RootModel
     public function latestChoice(): HasOne
     {
         return $this->hasOne(ToolkitChoice::class)->ofMany('number', 'max');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a Save made from an older version, one whose review changed since its author saw it, and a discard
+     * without a draft.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertCurrent(SelectionReview $review): void
+    {
+        if ($review->expectedVersion !== $this->version) {
+            throw ToolkitRefused::stale();
+        }
+
+        if ($review->fingerprint !== $review->givenFingerprint) {
+            throw ToolkitRefused::previewChanged();
+        }
+
+        if ($review->mode->is(SelectionMode::Discard) && $this->draft->isEmpty()) {
+            throw ToolkitRefused::noDraft();
+        }
     }
 
     // ----------[ Scopes ]----------

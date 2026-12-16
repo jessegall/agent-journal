@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Dto\SelectionReview;
 use Domain\Toolkits\Resources\ToolkitChoiceResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,6 +55,28 @@ final class ToolkitChoice extends ChildModel
             'manifest' => ToolkitManifestData::class,
             'restored_from' => OptionCast::class,
         ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its selection, as the choice of the selection's current version.
+     */
+    public static function create(ToolkitSelection $selection, Actor $actor, SelectionReview $review): self
+    {
+        $choice = new self();
+
+        $choice->toolkit_selection_id = $selection->id;
+        $choice->number = $selection->version;
+        $choice->actor_id = $actor->getKey();
+        $choice->manifest = $review->manifest;
+        $choice->digest = $review->manifest->digest;
+        $choice->profile_name = $review->profileName;
+        $choice->restored_from = Option::fromValue($review->restoreVersion)->filter(static fn (int $number): bool => $number > 0);
+
+        $choice->save();
+
+        return $choice;
     }
 
     // ----------[ Getters ]----------

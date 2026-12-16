@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models\Concerns\Api;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
+use Domain\Toolkits\Dto\SelectionReview;
 use Domain\Toolkits\Models\ToolkitChoice;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -94,5 +96,15 @@ trait ToolkitSelectionChoicesApi
     public function countChoices(): int
     {
         return $this->choices()->count();
+    }
+
+    /**
+     * Creates a choice of the record, with the record as its parent.
+     *
+     * @return ToolkitChoice
+     */
+    protected function createChoice(Actor $actor, SelectionReview $review): ToolkitChoice
+    {
+        return ToolkitChoice::create($this, $actor, $review);
     }
 }
