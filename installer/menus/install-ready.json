@@ -64,9 +64,9 @@
                     "input": [
                         "escape"
                     ],
-                    "label": "quit",
+                    "label": "close",
                     "onSelect": {
-                        "type": "quit",
+                        "type": "close",
                         "values": []
                     }
                 }
@@ -202,9 +202,9 @@
             "input": [
                 "ctrl+d"
             ],
-            "label": "quit",
+            "label": "close",
             "onSelect": {
-                "type": "quit",
+                "type": "close",
                 "values": []
             }
         },
@@ -213,9 +213,9 @@
             "input": [
                 "f12"
             ],
-            "label": "quit",
+            "label": "close",
             "onSelect": {
-                "type": "quit",
+                "type": "close",
                 "values": []
             }
         },
@@ -249,9 +249,9 @@
             "input": [
                 "escape"
             ],
-            "label": "quit",
+            "label": "close",
             "onSelect": {
-                "type": "quit",
+                "type": "close",
                 "values": []
             }
         },

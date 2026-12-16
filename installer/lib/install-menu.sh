@@ -499,18 +499,30 @@ inspect_requirements() {
         sleep 2
     done
     found=$(with_finding "$found" docker_running done "Yes")
+    found=$(checking "$results" "$found" version)
     found=$(checked "$results" "$found" version "$(version_state)")
+    found=$(checking "$results" "$found" address)
     found=$(checked "$results" "$found" address "$(address_state "$port")")
+    found=$(checking "$results" "$found" space)
     found=$(checked "$results" "$found" space "$(free_space)")
+    found=$(checking "$results" "$found" earlier)
     found=$(checked "$results" "$found" earlier "$(earlier_state)")
     write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {checked: "yes"}')"
+}
+
+# Marks one check as running before it is looked at, and prints the findings with it.
+checking() {
+    local found
+    found=$(with_finding "$2" "$3" running "Checking")
+    write_findings "$1" "$found"
+    printf '%s\n' "$found"
 }
 
 # Writes one check's result, done or failed by its word, and prints the findings with it.
 checked() {
     local found state=done
     case "$4" in
-        "Not supported" | Taken | "Only "*) state=failed ;;
+        "Not supported" | "In use" | "Only "*) state=failed ;;
     esac
     found=$(with_finding "$2" "$3" "$state" "$4")
     write_findings "$1" "$found"

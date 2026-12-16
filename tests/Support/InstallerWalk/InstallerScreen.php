@@ -24,6 +24,8 @@ final readonly class InstallerScreen
         'toggle_option',
         'delete_character',
         'clear_field',
+        'move_cursor_left',
+        'move_cursor_right',
     ];
 
     /**

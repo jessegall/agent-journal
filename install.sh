@@ -327,7 +327,16 @@ print_warnings() {
 # What the journal downloads and builds once.
 download_services() {
     prepare_backups_folder || fail "$(text_of install.no_backups_folder)"
-    report_while fetch_images || fail "$(text_of install.download_unfinished)"
+    report_while fetch_images || fail "$(download_failure)"
+}
+
+# Why the download stopped: the download server out of reach, or else that it did not finish.
+download_failure() {
+    if curl -s --max-time 5 --output /dev/null "${JOURNAL_DOWNLOAD_SERVER:-https://registry-1.docker.io/v2/}"; then
+        text_of install.download_unfinished
+    else
+        text_of install.download_server_unreachable
+    fi
 }
 
 # The journal starts in steps: its database until it is healthy, then the rest.

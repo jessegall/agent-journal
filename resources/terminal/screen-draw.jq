@@ -133,13 +133,14 @@ def option_row($item; $focus):
         [piece($item.markLabel // ""; "muted")];
         ($focus == $item.key));
 
+# The rows of a list: a check with its mark, an option with its circle, or an item with its line, the focused one bold.
 def all_list_rows($section; $focus; $longest):
     [$section.items[]
         | . as $item
         | if ($item | is_check) then check_row($item)
           elif $item.mark == "chosen" or $item.mark == "option" then option_row($item; $focus)
           else row(
-            [piece($item.label; "text")]
+            [(if $focus == $item.key then strong($item.label; "text") else piece($item.label; "text") end)]
                 + (if $item.line then [piece(" " * ($longest - ($item.label | length) + 3); "text"),
                     piece($item.line; "text")] else [] end);
             (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
@@ -219,6 +220,14 @@ def caret_pieces($value; $at; $cells; $caret):
     ([$at - $cells, 0] | max) as $start
     | [piece($value[$start:$at]; "text"), piece($caret; "accent"), piece($value[$at:$start + $cells]; "text")];
 
+# A refusal under a field: its sign at the value column and its words beside it, wrapped at the column the words start.
+def error_rows($error; $valueAt; $valueCells):
+    (if $colors == "no" then "[!]" else "✕" end) as $sign
+    | ($valueAt + ($sign | length) + 1) as $wordsAt
+    | ($error | wrapped([$valueCells - ($sign | length) - 1, 10] | max)) as $lines
+    | [row([piece(" " * $valueAt; "text"), piece($sign; "danger"), piece(" " + $lines[0]; "text")]; []; false)]
+      + [$lines[1:][] | row([piece(" " * $wordsAt; "text"), piece(.; "text")]; []; false)];
+
 # A field: its label, its value or its placeholder with the caret while typing, the line under it, and its error.
 # A text field: its label at the text column, its value where the longest label of the screen ends plus three cells,
 # and under the value its line, Accent while it is edited and Danger when refused with the reason under it.
@@ -234,12 +243,11 @@ def field_rows($section; $state):
     | [row([(if $editing then strong($field.label; "text") else piece($field.label; "muted") end), piece($between; "text")]
           + (if $value == "" and ($editing | not) then [piece($field.placeholder // ""; "disabled")]
              elif $editing then caret_pieces($value; ($value | length) - ($state.back // 0); $valueCells - 1; $caret)
-             else [piece($value | .[-($valueCells - 1):]; "text")] end);
+             else [piece($value | .[-$valueCells:]; "text")] end);
           []; (if $editing then "bare" else false end))]
       + [row([piece(" " * $valueAt; "text"), piece((if $colors == "no" then "-" elif $editing or $errored then "━" else "─" end) * $valueCells;
             (if $errored then "danger" elif $editing then "accent" else "line" end))]; []; false)]
-      + (if $errored then [row([piece(" " * $valueAt; "text"), piece((if $colors == "no" then "[!]" else "✕" end); "danger"),
-            piece(" " + $section.error; "text")]; []; false)] else [] end);
+      + (if $errored then error_rows($section.error; $valueAt; $valueCells) else [] end);
 
 # A choice: one row for each option, ● for the chosen one of a single choice and [✓] for those of a choice of several.
 def choice_rows($section; $state):

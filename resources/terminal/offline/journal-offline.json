@@ -9,11 +9,13 @@
             "isDone": false
         },
         {
-            "type": "text",
-            "lines": [
-                "We could not reach your journal."
-            ],
-            "look": "plain"
+            "type": "notice",
+            "notice": {
+                "icon": "term",
+                "title": "We could not reach your journal.",
+                "text": ""
+            },
+            "role": "danger"
         },
         {
             "type": "list",

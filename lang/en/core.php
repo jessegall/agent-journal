@@ -870,6 +870,7 @@ return [
     'terminal_texts.install.database_unstarted' => 'The database did not start: read why with docker compose logs postgres.',
     'terminal_texts.install.docker_needed' => 'Docker is needed: install Docker Desktop or Docker Engine first.',
     'terminal_texts.install.docker_silent' => 'Docker does not answer: start Docker, then run this again.',
+    'terminal_texts.install.download_server_unreachable' => 'We could not reach the download server.',
     'terminal_texts.install.download_unfinished' => 'The download did not finish: press D to see why.',
     'terminal_texts.install.folder_exists' => ':folder exists already. Name another folder with JOURNAL_FOLDER=<folder>, or replace it, with its containers and volumes, with JOURNAL_REPLACE=yes.',
     'terminal_texts.install.folder_foreign' => ':folder is not a journal this installer made, so it is left as it is: name another folder.',

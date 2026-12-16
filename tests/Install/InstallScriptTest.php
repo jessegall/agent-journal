@@ -420,6 +420,32 @@ final class InstallScriptTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->folder($docker));
     }
 
+    public function test_a_download_that_cannot_reach_the_download_server_says_so(): void
+    {
+        $docker = RecordedDocker::fromFiles([$this->recording('pull-failed'), $this->recording('installed')]);
+
+        $this->docker = $docker;
+
+        $closedAddress = 'http://127.0.0.1:'.$this->freePort().'/';
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_DOWNLOAD_SERVER' => $closedAddress]);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString($this->terminalText('install.download_server_unreachable'), $run->errorOutput);
+    }
+
+    public function test_a_download_that_stops_while_the_server_answers_says_it_did_not_finish(): void
+    {
+        $docker = RecordedDocker::fromFiles([$this->recording('pull-failed'), $this->recording('installed')]);
+
+        $this->docker = $docker;
+
+        $answeringAddress = $this->repositoryOf($docker)->address();
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_DOWNLOAD_SERVER' => $answeringAddress]);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString($this->terminalText('install.download_unfinished'), $run->errorOutput);
+    }
+
     public function test_the_written_settings_hold_every_key_and_stay_private(): void
     {
         $docker = $this->installedDocker();
@@ -600,6 +626,18 @@ final class InstallScriptTest extends TestCase
         $this->docker = RecordedDocker::fromFile($this->recording('installed'));
 
         return $this->docker;
+    }
+
+    /**
+     * The text the installer prints for the key, as the terminal texts hold it.
+     */
+    private function terminalText(string $key): string
+    {
+        $texts = (string) file_get_contents(dirname(__DIR__, 2).'/resources/terminal/texts.tsv');
+
+        preg_match('/^'.preg_quote($key, '/')."\t(.*)$/m", $texts, $found);
+
+        return $found[1] ?? '';
     }
 
     /**
