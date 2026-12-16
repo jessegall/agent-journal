@@ -6,8 +6,8 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\OpenLog;
 use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\ToggleLog;
 use App\Http\TerminalMenus\Actions\TryAgain;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Enums\MenuRole;
@@ -21,6 +21,11 @@ use Override;
 #[Pregenerated('installer/menus/install-failure.json')]
 final class InstallFailureMenu extends TerminalMenu
 {
+    /**
+     * The most lines of what the steps printed the details show.
+     */
+    private const int DETAILS_HEIGHT = 10;
+
     /**
      * {@inheritDoc}
      */
@@ -59,7 +64,8 @@ final class InstallFailureMenu extends TerminalMenu
             Menu::notice(PageNoticeData::of(Icon::Terminal, '{state.failed_text}', '{state.failed_hint}'), MenuRole::Danger),
             Menu::notice(PageNoticeData::of(Icon::Terminal, __('core.terminal_menus.offline.install_failure_menu.kept'), ''), MenuRole::Good),
             Menu::list('failure', [$this->item('retry')->onSelect(new TryAgain())]),
-            Menu::keys([new TryAgain(), new OpenLog(), new Quit()]),
+            Menu::details('details', __('core.terminal_menus.offline.install_progress_menu.details_title'), '{state.details}', self::DETAILS_HEIGHT),
+            Menu::keys([new TryAgain(), new ToggleLog(), new Quit()]),
         ];
     }
 }

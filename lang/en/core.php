@@ -687,7 +687,6 @@ return [
     'terminal_menus.offline.folder_not_connected_menu.run_line' => 'Then paste the line it gives you here.',
     'terminal_menus.offline.folder_not_connected_menu.title' => 'This folder is not connected',
     'terminal_menus.offline.install_choice_menu.line' => 'Installing Agent Journal',
-    'terminal_menus.offline.install_details_menu.line' => 'Details',
     'terminal_menus.offline.install_docker_menu.asked' => 'We ask you before every step.',
     'terminal_menus.offline.install_docker_menu.guide' => 'No, I will install it myself',
     'terminal_menus.offline.install_docker_menu.install' => 'Yes, install it for me',

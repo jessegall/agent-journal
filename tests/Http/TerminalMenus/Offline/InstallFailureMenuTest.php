@@ -7,8 +7,8 @@ namespace Tests\Http\TerminalMenus\Offline;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\OpenLog;
 use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\ToggleLog;
 use App\Http\TerminalMenus\Actions\TryAgain;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
 
@@ -23,13 +23,13 @@ final class InstallFailureMenuTest extends EngineTestCase
         $this->assertSame('{state.failed_title}', $response->title);
     }
 
-    public function test_it_shows_the_failure_and_offers_to_try_again_open_the_log_or_quit(): void
+    public function test_it_shows_the_failure_and_offers_to_try_again_show_its_details_under_it_or_quit(): void
     {
         $sections = app(InstallFailureMenu::class)->toMenuResponse()->sections;
 
-        $this->assertSame(['header', 'notice', 'notice', 'list', 'keys'], $this->typesOf($sections));
+        $this->assertSame(['header', 'notice', 'notice', 'list', 'details', 'keys'], $this->typesOf($sections));
         $this->assertSame($this->selectionsOf([new TryAgain()]), array_map($this->selectionOf(...), $sections[3]->items));
-        $this->assertEquals([new TryAgain()->hint(), new OpenLog()->hint(), new Quit()->hint()], $sections[4]->keys);
+        $this->assertEquals([new TryAgain()->hint(), new ToggleLog()->hint(), new Quit()->hint()], $sections[5]->keys);
     }
 
     /**

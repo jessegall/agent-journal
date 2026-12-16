@@ -51,6 +51,13 @@
             "repeatFor": null
         },
         {
+            "type": "details",
+            "key": "details",
+            "title": "Details",
+            "lines": "{state.details}",
+            "height": 10
+        },
+        {
             "type": "keys",
             "keys": [
                 {
@@ -70,9 +77,9 @@
                         "text:d",
                         "text:D"
                     ],
-                    "label": "show details",
+                    "label": "{state.details_label}",
                     "onSelect": {
-                        "type": "show_details",
+                        "type": "toggle_details",
                         "values": []
                     }
                 },
@@ -253,9 +260,9 @@
                 "text:d",
                 "text:D"
             ],
-            "label": "show details",
+            "label": "{state.details_label}",
             "onSelect": {
-                "type": "show_details",
+                "type": "toggle_details",
                 "values": []
             }
         },

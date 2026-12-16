@@ -211,7 +211,7 @@ install_until_done() {
     while [ -n "$failed" ]; do
         # Esc on the progress screen stops the install; the installer ends with a line that says so.
         [ "$failed" != quit ] || fail "$(text_of menu.stopped)"
-        offer_try_again "$release" "$failed" || return 1
+        offer_try_again "$release" "$failed" "$folder" || return 1
         keep_port_free "$folder"
         install_with_progress "$release" "$folder" > "$outcome"
         failed=$(cat "$outcome")
@@ -277,7 +277,7 @@ feed_details() {
     local project lines
     project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$2/.env" 2> /dev/null)
     while :; do
-        lines=$(detail_lines "$1.log" "$project")
+        lines=$(detail_lines "${DETAILS_LOG:-$1.log}" "$project")
         write_findings "$1.more" "$(jq -n -c --argjson lines "${lines:-[]}" '{details_label: "hide details", details: $lines}')"
         sleep 1
     done
@@ -331,20 +331,18 @@ failed_step() {
     jq -r 'to_entries | map(select(.key | startswith("step_"))) | map(select(.value == "Stopped")) | (first.key // "step_installing") | ltrimstr("step_")' "$1"
 }
 
-# Says which step stopped, why and what to do; D shows the last lines the steps printed. Ends with 1 when the user
-# quits.
+# Says which step stopped, why and what to do; D shows or hides the last lines the steps printed under it. Ends with 1
+# when the user quits.
 offer_try_again() {
-    local release=$1 values DETAILS_RELEASE=$1
+    local release=$1 values status=0 DETAILS_FOLDER=$3 DETAILS_LOG
     values="$(install_progress_file).failure"
+    DETAILS_LOG="$(install_progress_file).log"
     failure_values "$2" "$(failure_reason)" > "$values" || return 1
-    ask_screen "$release/installer/menus/install-failure.json" "$values" || return 1
-    rm -f -- "$values"
-}
-
-# Shows the last lines the steps printed, and keeps the failure screen.
-action_show_details() {
-    show_install_details "$DETAILS_RELEASE" "$(jq -r '.failed_title' "$2")"
-    return 3
+    hide_details "$values"
+    ask_screen "$release/installer/menus/install-failure.json" "$values" || status=$?
+    stop_details_feeder "$values"
+    rm -f -- "$values" "$values.more"
+    return "$status"
 }
 
 # The screen's values for the step that stopped: its name, the reason the step gave, and what to do.
@@ -367,16 +365,6 @@ failure_reason() {
     [ ! -f "${INSTALL_FAILURE:-}" ] || head -n 1 "$INSTALL_FAILURE"
 }
 
-# The last 20 lines the steps printed, on the details screen under the title given, without the codes a program uses to
-# colour or move the cursor.
-show_install_details() {
-    local values
-    values="$(install_progress_file).details"
-    tail -n 20 "$(install_progress_file).log" 2> /dev/null | tr -cd '\11\12\40-\176' |
-        jq -R -s --arg title "$2" '{failed_title: $title, details: (split("\n") | map(select(. != "")))}' > "$values" || return 0
-    ask_screen "$1/installer/menus/install-details.json" "$values" || :
-    rm -f -- "$values"
-}
 
 # The containers stop, keeping their data; a port another program took in the meantime is swapped for a free one.
 keep_port_free() {
