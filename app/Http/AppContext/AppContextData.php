@@ -10,8 +10,10 @@ use App\Http\AppContext\Resolvers\MenuReplyResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
 use App\Http\AppContext\Resolvers\ShellDataResolver;
+use App\Http\AppContext\Resolvers\UpdateBarDataResolver;
 use App\Http\AppContext\Resolvers\ViewerDataResolver;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\UpdateBarData;
 use App\Http\Menus\Data\MenuReplyData;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
@@ -23,7 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What every signed-in page receives beside its own props: the installation, the viewer and the frame's texts, sent
- * once per client, and the side navigation of the page.
+ * once per client, the side navigation of the page, and the update the journal works on.
  */
 #[TypeScript]
 final class AppContextData extends JournalData implements ProvidesInertiaProperties
@@ -39,6 +41,12 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
 
     #[DataResolver(NavigationDataResolver::class)]
     public NavigationData $navigation;
+
+    /**
+     * The update the journal works on or finished lately, shown above every page; none when no update shows.
+     */
+    #[DataResolver(UpdateBarDataResolver::class)]
+    public UpdateBarData|null $updateBar;
 
     /**
      * The records the search palette lists for the words a partial reload sends; read only when asked for.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Settings;
+namespace App\Http\AppContext\Resolvers;
 
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Enums\UpdateBarStatus;
@@ -10,6 +10,7 @@ use App\Engine\Updates\Enums\UpdateStep;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\UpdateBarData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Settings\VersionDataResolver;
 use Carbon\CarbonImmutable;
 use Override;
 

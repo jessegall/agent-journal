@@ -9,7 +9,7 @@ import { duration } from "@shared/format";
 import type { UpdateBarData } from "@/generated/types/core";
 
 /**
- * The bar above the settings while the journal updates itself and a few minutes after: a status line with its mark,
+ * The bar above the journal while it updates itself and a few minutes after: a status line with its mark,
  * headline and detail in the tone of the update (working, done, failed), and at the right the three steps with the time
  * taken, the way to the updater's log, or the note that the page reloaded. A done or failed bar closes for the page.
  */

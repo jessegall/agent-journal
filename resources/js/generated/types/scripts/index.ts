@@ -1,4 +1,4 @@
-import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, UpdateBarData, PageComponentData, ChangedSettingsData, SettingSearchSectionData } from '../core';
+import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, ChangedSettingsData, SettingSearchSectionData } from '../core';
 import { AddAccountDialogData } from '../agents';
 import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
@@ -663,7 +663,6 @@ domainSwitch?: DomainSwitchData,
 title: string,
 section?: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
-updateBar?: UpdateBarData | null,
 sectionComponent: PageComponentData | null,
 changedSettings?: ChangedSettingsData | null,
 changedLabel: string,

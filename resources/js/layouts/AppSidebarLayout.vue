@@ -7,6 +7,7 @@ import PageActionHost from "@components/dialog/PageActionHost.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
 import FrameSections from "@components/shell/FrameSections.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
+import AppUpdateBar from "@components/shell/AppUpdateBar.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import SearchPalette from "@components/shell/SearchPalette.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
@@ -49,6 +50,7 @@ provideMenuHost();
         <Head :title="documentTitle" />
     </template>
     <div class="flex h-dvh w-full flex-col overflow-hidden bg-bg text-text">
+        <AppUpdateBar />
         <div class="flex min-h-0 flex-1">
             <AppSidebar :shell="page.props.shell" />
             <div class="relative flex min-w-0 flex-1 flex-col">

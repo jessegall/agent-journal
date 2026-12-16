@@ -27,6 +27,7 @@ const page = reactive<{
         viewer: { type: "guest", id: "", name: "", canShare: false },
         drivers: [],
         startAccounts: [],
+        updateBar: null,
     },
 });
 

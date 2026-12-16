@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { router, usePoll } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import PageHeader from "@components/reader/PageHeader.vue";
-import UpdateBar from "@components/feedback/UpdateBar.vue";
 import SectionNavigation from "@components/navigation/SectionNavigation.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
@@ -29,7 +28,6 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const POLL_INTERVAL = 2000;
 const SECTION_PROPS = ["section", "changedSettings"];
 const SEARCH_PROPS = ["searchSections"];
 
@@ -38,17 +36,12 @@ const SEARCH_PROPS = ["searchSections"];
 const words = ref("");
 const foundSections = ref<SettingSearchSectionData[] | null>(null);
 
-// ----------[ Composables ]----------
-
-const barPoll = usePoll(POLL_INTERVAL, { only: ["updateBar"] }, { autoStart: false, background: "pause" });
-
 // ----------[ Computed ]----------
 
 const isSearching = computed(() => words.value.trim() !== "");
 
 // ----------[ Watchers ]----------
 
-watch(() => props.updateBar?.state === "working", followWorking, { immediate: true });
 watch(() => props.searchSections, keepFoundSections, { immediate: true });
 watch(words, readSectionsOnce);
 
@@ -62,14 +55,6 @@ provideSettingList({
 });
 
 // ----------[ Methods ]----------
-
-function followWorking(isWorking: boolean): void {
-    if (isWorking) {
-        barPoll.start();
-    } else {
-        barPoll.stop();
-    }
-}
 
 function keepFoundSections(sections: SettingSearchSectionData[] | undefined): void {
     if (sections !== undefined) foundSections.value = sections;
@@ -93,9 +78,6 @@ function clearSearch(): void {
 <template>
     <PagePanelLayout :panel="panel">
         <div class="flex h-full min-h-0 flex-col" data-settings-page>
-            <template v-if="updateBar">
-                <UpdateBar :bar="updateBar" />
-            </template>
             <PageHeader :title="title" over-sidebar>
                 <template #search>
                     <HeaderSearch v-model="words" :label="searchLabel" :clear-label="clearSearchLabel" />

@@ -14,6 +14,7 @@ vi.mock("@inertiajs/vue3", async () => ({
     useHttp: (await import("@shared/testing/inertiaForms")).standInHttp(),
     usePage: () => ({ props, component: "Home" }),
     useProp: () => ({ value: { value: null } }),
+    usePoll: () => ({ start: () => undefined, stop: () => undefined }),
     router: { on: () => () => undefined },
     Head: defineComponent({
         props: { title: { type: String, required: true } },
