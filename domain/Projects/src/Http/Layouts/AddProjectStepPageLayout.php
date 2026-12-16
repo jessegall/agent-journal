@@ -11,11 +11,14 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 use App\Http\Pages\Setups\SingleWayRedirection;
+use App\Http\Requests\Setup\SetupStepRequest;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -27,6 +30,9 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class AddProjectStepPageLayout extends ProjectsPageLayout implements RedirectingPage
 {
+    #[Hidden, FromContainer(SetupStepRequest::class)]
+    public SetupStepRequest $stepRequest;
+
     /**
      * The name of the dialog every step shows in.
      */
@@ -58,7 +64,7 @@ abstract class AddProjectStepPageLayout extends ProjectsPageLayout implements Re
     #[Override]
     public function redirection(): Option
     {
-        $isBackVisit = $this->layoutRequest->boolean(SetupActionData::BACK_PARAMETER);
+        $isBackVisit = $this->stepRequest->isBackVisit();
         $redirection = new SingleWayRedirection($this->stepOptions(), $this->stepPrimary(), new Some($this->stepBack()), $isBackVisit);
 
         return $redirection->address();

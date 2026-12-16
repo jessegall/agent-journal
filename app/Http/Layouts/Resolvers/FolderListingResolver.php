@@ -9,7 +9,7 @@ use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Data\FolderListingData;
 use App\Http\Pages\Contracts\PageResolver;
-use Illuminate\Http\Request;
+use App\Http\Requests\FolderBrowseRequest;
 use Override;
 
 /**
@@ -21,7 +21,7 @@ final readonly class FolderListingResolver implements PageResolver
 {
     public const string PATH = 'path';
 
-    public function __construct(private Request $request, private SystemBridge $bridge) {}
+    public function __construct(private FolderBrowseRequest $request, private SystemBridge $bridge) {}
 
     /**
      * The folders in the folder, or why the bridge could not show them.
@@ -43,6 +43,6 @@ final readonly class FolderListingResolver implements PageResolver
      */
     private function requestedPath(): string
     {
-        return $this->request->string(self::PATH, $this->bridge->homeFolder())->toString();
+        return $this->request->folderOr($this->bridge->homeFolder());
     }
 }

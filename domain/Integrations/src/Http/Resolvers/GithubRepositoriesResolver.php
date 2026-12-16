@@ -9,8 +9,8 @@ use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
+use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
 use Domain\Integrations\Support\GithubClient;
-use Illuminate\Http\Request;
 use Override;
 
 /**
@@ -23,7 +23,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     public const string WORDS = 'words';
 
     public function __construct(
-        private Request $request,
+        private GithubRepositoriesRequest $request,
         private SetupGithubAccountResolver $setup,
         private SecretStorage $secrets,
         private GithubClient $github,
@@ -38,7 +38,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     public function resolve(): array
     {
         $account = $this->setup->account();
-        $words = $this->request->string(self::WORDS)->toString();
+        $words = $this->request->words();
 
         try {
             $token = $this->secrets->open($account->secretReference(), $account->secretOwner());

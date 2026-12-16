@@ -9,8 +9,8 @@ use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Scripts\Http\Requests\ScriptRequest;
-use Illuminate\Http\Request;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,7 +24,7 @@ final readonly class ScriptChatIdResolver implements PageResolver
 {
     public function __construct(
         private ScriptRequest $scripts,
-        private Request $request,
+        private ChatRequest $chatRequest,
         private ChatApi $chat,
     ) {}
 
@@ -35,7 +35,7 @@ final readonly class ScriptChatIdResolver implements PageResolver
     public function resolve(): string
     {
         $script = RecordReference::of($this->scripts->record());
-        $chatId = (string) $this->request->route('inbox');
+        $chatId = $this->chatRequest->recordId();
 
         if (! $this->chat->isChatOf($script, $chatId)) {
             throw new NotFoundHttpException();

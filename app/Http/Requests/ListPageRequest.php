@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * The address of a list page: the filter, the words searched for and the page of the list it names.
+ */
+final class ListPageRequest extends FormRequest
+{
+    public const string SEARCH = 'search';
+
+    public const string PAGE = 'page';
+
+    public const string FILTER = 'filter';
+
+    /**
+     * The filter the address names; empty for none.
+     */
+    public function filterValue(): string
+    {
+        return $this->string(self::FILTER)->toString();
+    }
+
+    /**
+     * The words searched for, without the white space around them.
+     */
+    public function searchWords(): string
+    {
+        return trim($this->string(self::SEARCH)->toString());
+    }
+
+    /**
+     * The filter, the search and the page the address names, by their names; a value left out is not there.
+     *
+     * @return array<string, mixed>
+     */
+    public function listValues(): array
+    {
+        $values = $this->only([self::FILTER, self::SEARCH, self::PAGE]);
+
+        return array_filter($values);
+    }
+
+    /**
+     * The address holds nothing to validate.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [];
+    }
+}

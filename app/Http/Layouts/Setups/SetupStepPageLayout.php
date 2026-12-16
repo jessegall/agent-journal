@@ -13,8 +13,8 @@ use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 use App\Http\Pages\Setups\SingleWayRedirection;
+use App\Http\Requests\Setup\SetupStepRequest;
 use App\Http\Screens\Contracts\Screen;
-use Illuminate\Http\Request;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -32,8 +32,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class SetupStepPageLayout extends PageObject implements RedirectingPage, Screen
 {
-    #[Hidden, FromContainer(Request::class)]
-    public Request $request;
+    #[Hidden, FromContainer(SetupStepRequest::class)]
+    public SetupStepRequest $request;
 
     #[Hidden, FromContainer(SetupRegistry::class)]
     public SetupRegistry $setups;
@@ -62,7 +62,7 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
     #[Override]
     public function redirection(): Option
     {
-        $isBackVisit = $this->request->boolean(SetupActionData::BACK_PARAMETER);
+        $isBackVisit = $this->request->isBackVisit();
         $redirection = new SingleWayRedirection($this->options(), $this->primary(), $this->back(), $isBackVisit);
 
         return $redirection->address();

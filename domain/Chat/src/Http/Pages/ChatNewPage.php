@@ -13,9 +13,9 @@ use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Domain\Chat\Data\NewChatFormData;
+use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
-use Illuminate\Http\Request;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
@@ -42,8 +42,8 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
-    #[Hidden, FromContainer(Request::class)]
-    public Request $request;
+    #[Hidden, FromContainer(NewChatRequest::class)]
+    public NewChatRequest $request;
 
     /**
      * The page's title, as the shell shows it.
@@ -115,7 +115,7 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private function defaultProjectOf(array $projects): Option
     {
-        $requestedProject = Option::fromValue($this->request->query('project'))->filter(is_string(...));
+        $requestedProject = $this->request->requestedProject();
         $choices = array_column($projects, 'value');
 
         return $requestedProject->filter(static fn (string $id): bool => in_array($id, $choices, true));

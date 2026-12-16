@@ -14,7 +14,6 @@ use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordPanelRegistry;
-use Illuminate\Http\Request;
 use Override;
 
 /**
@@ -26,7 +25,6 @@ final readonly class DockedRecordsResolver implements PageResolver
 {
     public function __construct(
         private ChatRequest $chat,
-        private Request $request,
         private RecordPanelRegistry $panels,
         private RecordTypeRegistry $records,
         private DockItemCardReader $cards,
@@ -40,8 +38,7 @@ final readonly class DockedRecordsResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $route = $this->request->route();
-        $routeName = (string) $route?->getName();
+        $routeName = $this->chat->routeName();
 
         return $this->panels->listPageOfRoute($routeName)->map($this->itemsOfPage(...))->getOrElse([]);
     }

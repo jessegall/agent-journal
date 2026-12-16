@@ -44,12 +44,12 @@ use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
+use App\Http\Requests\ListPageRequest;
 use App\Http\Screens\Contracts\Screen;
 use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
@@ -75,27 +75,15 @@ abstract class ListPageLayout extends PageObject implements Screen
 
     private const string COMPONENT = 'list/Index';
 
-    /**
-     * The query values of the list's search and of its page.
-     */
-    private const string SEARCH_PARAMETER = 'search';
-
-    private const string PAGE_PARAMETER = 'page';
-
-    private const string FILTER_PARAMETER = 'filter';
-
     private const string RECORD_READER_PATH = 'components/reader/RecordReader';
 
     private const string PANEL_RECORD_READER_PATH = 'components/reader/PanelRecordReader';
 
     /**
-     * The request value that names the record a context menu opened on.
+     * The list page's address: its filter, search and page.
      */
-    /**
-     * The first part of every domain class's namespace; the second names the domain's folder.
-     */
-    #[Hidden, FromContainer(Request::class)]
-    public Request $layoutRequest;
+    #[Hidden, FromContainer(ListPageRequest::class)]
+    public ListPageRequest $layoutRequest;
 
     #[Hidden, FromContainer(DialogDraftResolver::class)]
     public DialogDraftResolver $dialogDrafts;
@@ -773,14 +761,14 @@ abstract class ListPageLayout extends PageObject implements Screen
             return None::create();
         }
 
-        $href = $this->layoutRequest->fullUrlWithoutQuery([self::SEARCH_PARAMETER, self::PAGE_PARAMETER]);
+        $href = $this->layoutRequest->fullUrlWithoutQuery([ListPageRequest::SEARCH, ListPageRequest::PAGE]);
 
         $search = ListSearchData::from([
             'label' => __('core.list.list_search.label', ['lower_title' => $this->lowerTitle()]),
             'words' => $this->searchWords(),
             'noMatch' => __('core.list.list_search.no_match', ['lower_title' => $this->lowerTitle()]),
             'clearLabel' => __('core.list.list_search.clear_label'),
-            'parameter' => self::SEARCH_PARAMETER,
+            'parameter' => ListPageRequest::SEARCH,
             'href' => $href, ]);
 
         return new Some($search);
@@ -825,8 +813,8 @@ abstract class ListPageLayout extends PageObject implements Screen
         $filterValue = Option::fromValue($filter->value)->filterNot(self::isNoFilter(...))->getOrElse(null);
 
         $href = $this->layoutRequest->fullUrlWithQuery([
-            self::FILTER_PARAMETER => $filterValue,
-            self::PAGE_PARAMETER => null,
+            ListPageRequest::FILTER => $filterValue,
+            ListPageRequest::PAGE => null,
         ]);
 
         $isCurrent = $this->chosenFilter()->getOrElse(null) === $filter;
@@ -845,9 +833,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function listState(): string
     {
-        $values = $this->layoutRequest->only([self::FILTER_PARAMETER, self::SEARCH_PARAMETER, self::PAGE_PARAMETER]);
-
-        return http_build_query(array_filter($values));
+        return http_build_query($this->layoutRequest->listValues());
     }
 
     /**
@@ -878,7 +864,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function filterValue(): string
     {
-        return $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
+        return $this->layoutRequest->filterValue();
     }
 
     /**
@@ -928,7 +914,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     protected function searchWords(): string
     {
-        return trim($this->layoutRequest->string(self::SEARCH_PARAMETER)->toString());
+        return $this->layoutRequest->searchWords();
     }
 
     /**

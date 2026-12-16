@@ -11,8 +11,8 @@ use App\Http\Data\DraftingOffData;
 use App\Http\Pages\Contracts\DialogDraftProvider;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Requests\DialogDraftRequest;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Http\Request;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -35,7 +35,7 @@ final readonly class DialogDraftResolver implements PageResolver
         private DomainRegistry $domains,
         private Container $container,
         private CurrentActor $current,
-        private Request $request,
+        private DialogDraftRequest $request,
     ) {}
 
     /**
@@ -44,7 +44,7 @@ final readonly class DialogDraftResolver implements PageResolver
     #[Override]
     public function resolve(): DialogDraftData|null
     {
-        $id = $this->request->string(self::DRAFT)->toString();
+        $id = $this->request->draftId();
 
         if ($id === '') {
             return null;

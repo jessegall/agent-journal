@@ -39,6 +39,16 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
+     * The name of the route the chat's page was opened at.
+     */
+    public function routeName(): string
+    {
+        $route = $this->route();
+
+        return (string) $route?->getName();
+    }
+
+    /**
      * The page of entries the address names; none for the one the chat opens with.
      *
      * @return Option<ChatEntryCursor>

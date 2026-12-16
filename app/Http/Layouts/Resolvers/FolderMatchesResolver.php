@@ -8,7 +8,7 @@ use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Data\FolderMatchesData;
 use App\Http\Pages\Contracts\PageResolver;
-use Illuminate\Http\Request;
+use App\Http\Requests\FolderBrowseRequest;
 use Override;
 
 /**
@@ -20,7 +20,7 @@ final readonly class FolderMatchesResolver implements PageResolver
 {
     public const string WORDS = 'words';
 
-    public function __construct(private Request $request, private SystemBridge $bridge) {}
+    public function __construct(private FolderBrowseRequest $request, private SystemBridge $bridge) {}
 
     /**
      * The matching folders with the lines the picker shows, or why the bridge could not search.
@@ -28,7 +28,7 @@ final readonly class FolderMatchesResolver implements PageResolver
     #[Override]
     public function resolve(): FolderMatchesData
     {
-        $words = trim($this->request->string(self::WORDS)->toString());
+        $words = $this->request->words();
         $home = $this->bridge->homeFolder();
         $noMatchText = __('core.folder_matches.no_match_text', ['home' => $home, 'words' => $words]);
 
