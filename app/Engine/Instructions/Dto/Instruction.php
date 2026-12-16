@@ -75,6 +75,34 @@ final class Instruction extends JournalDto
     }
 
     /**
+     * The text without the title it begins with; the whole text when it begins with none.
+     */
+    public function textUnderTitle(): string
+    {
+        $text = ltrim($this->text);
+
+        if (! str_starts_with($text, self::TITLE)) {
+            return $text;
+        }
+
+        $under = Str::after($text, "\n");
+
+        return ltrim($under);
+    }
+
+    /**
+     * The first sentence under the title, which says what the piece is for, without its marks of Markdown.
+     */
+    public function firstSentence(): string
+    {
+        $opening = Str::before($this->textUnderTitle(), "\n\n");
+        $plain = str_replace(['`', "\n"], ['', ' '], $opening);
+        $sentence = Str::before($plain, '. ');
+
+        return rtrim($sentence, '.');
+    }
+
+    /**
      * How long the pieces are together.
      *
      * @param  list<self>  $pieces

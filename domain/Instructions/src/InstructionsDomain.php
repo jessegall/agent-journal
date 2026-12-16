@@ -31,6 +31,7 @@ use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Events\UserInstructionUpdated;
 use Domain\Instructions\Http\Pages\InstructionShowPage;
 use Domain\Instructions\Http\Pages\InstructionsIndexPage;
+use Domain\Instructions\Http\Pages\ShippedInstructionShowPage;
 use Domain\Instructions\Instructions\UserInstructionSource;
 use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
 use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
@@ -128,6 +129,7 @@ final readonly class InstructionsDomain implements ActionMarkProvider, Domain, I
         return [
             InstructionsIndexPage::class,
             InstructionShowPage::class,
+            ShippedInstructionShowPage::class,
         ];
     }
 

@@ -127,19 +127,6 @@ final readonly class InstructionComposer
     }
 
     /**
-     * The keys of the pieces the actor gets, after the filters.
-     *
-     * @param  Actor  $actor
-     * @return list<string>
-     */
-    public function keysFor(Actor $actor): array
-    {
-        $pieces = $this->orderedPiecesFor($actor);
-
-        return array_map(static fn (Instruction $piece): string => $piece->key, $pieces);
-    }
-
-    /**
      * The pieces the journal and the domains ship, the same for every actor, in their order.
      *
      * @param  Actor  $actor

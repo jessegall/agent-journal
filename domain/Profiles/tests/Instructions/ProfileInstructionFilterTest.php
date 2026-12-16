@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 #[Tests(ProfileInstructionFilter::class)]
 final class ProfileInstructionFilterTest extends EngineTestCase
 {
-    public function test_the_filter_and_the_brief_each_read_the_profile_once_however_many_pieces_the_agent_gets(): void
+    public function test_the_filter_the_brief_and_the_tools_each_read_the_profile_once_however_many_pieces_the_agent_gets(): void
     {
         $this->actor();
 
@@ -38,12 +38,13 @@ final class ProfileInstructionFilterTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $keys = $this->app->make(InstructionComposer::class)->keysFor($agent);
+        $pieces = $this->app->make(InstructionComposer::class)->readingOrderFor($agent);
+        $keys = array_column($pieces, 'key');
 
         $profileReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'from "profiles"'));
 
         $this->assertNotContains('shell', $keys);
         $this->assertGreaterThan(1, count($keys));
-        $this->assertCount(2, $profileReads);
+        $this->assertCount(3, $profileReads);
     }
 }

@@ -33,7 +33,9 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->missing('reader')
             ->where('landing.line', __('instructions.shipped.subtitle'))
             ->where('landing.sections.0.title', __('instructions.shipped.title'))
-            ->where('landing.sections.0.lines.0.text', 'Access'));
+            ->where('landing.sections.0.lines.0.text', 'Access')
+            ->where('landing.sections.0.lines.0.line', fn (string $line): bool => $line !== '' && ! str_contains($line, '#'))
+            ->where('landing.sections.0.lines.0.href', route('instructions.built-in', 'access')));
     }
 
     public function test_the_preview_shows_what_the_chosen_agent_reads_and_is_read_only_on_its_reload(): void

@@ -76,10 +76,8 @@ return [
     // ----------[ Shipped ]----------
 
     'shipped.title' => 'Built-in instructions',
-    'shipped.subtitle' => 'Every agent reads these before yours. They cannot be changed.',
-    'shipped.note' => '{0} :source · no agent reads it|{1} :source · read by 1 agent|[2,*] :source · read by :count agents',
-    'shipped.source.journal' => 'Journal',
-    'shipped.source.domain' => 'Journal feature',
+    'shipped.about' => 'Agents read this before your own instructions. It cannot be changed, but a profile can leave it out.',
+    'shipped.subtitle' => 'Agents read the built-in ones before yours.',
 
     // ----------[ Landing ]----------
 

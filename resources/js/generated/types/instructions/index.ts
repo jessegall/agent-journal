@@ -47,6 +47,21 @@ pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
 };
+export type ShippedInstructionShowPage = {
+reader?: RecordReaderData,
+review?: PublicationReviewData,
+preview?: InstructionPreviewData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
 export type UpdateUserInstructionData = {
 readonly name?: string,
 readonly body?: string,
