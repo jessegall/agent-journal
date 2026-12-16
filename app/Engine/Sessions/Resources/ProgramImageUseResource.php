@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Resources;
 
 use App\Engine\Data\JournalResource;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -15,7 +16,9 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProgramImageUseResource extends JournalResource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $programImageId,
         public readonly string $reservationKey,
     ) {}

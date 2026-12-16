@@ -71,17 +71,17 @@ class RecordActionsData extends JournalData
     }
 
     /**
-     * The actions with the record's delete, kept apart so whatever draws them draws it last; it shows a question first.
+     * The actions with the record's delete, kept apart so whatever draws them draws it last; it asks for confirmation first.
      *
      * @param  class-string<Command>  $command
      * @param  string  $recordId
-     * @param  string  $question
+     * @param  string  $confirm
      * @param  string  $notice
      * @return static
      */
-    public function withDelete(string $command, string $recordId, string $question, string $notice): static
+    public function withDelete(string $command, string $recordId, string $confirm, string $notice): static
     {
-        return clone ($this, ['delete' => PageActionData::deleteThrough($command, $recordId, $question, $notice)]);
+        return clone ($this, ['delete' => PageActionData::deleteThrough($command, $recordId, $confirm, $notice)]);
     }
 
     /**

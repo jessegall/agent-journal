@@ -142,7 +142,7 @@ final class UnusedFilesPage extends ListPageLayout
     }
 
     /**
-     * Delete unused files, which asks first, while the last check found volumes it can delete.
+     * Delete unused files, which needs a confirmation, while the last check found volumes it can delete.
      */
     #[Override]
     protected function pendingAction(): Option

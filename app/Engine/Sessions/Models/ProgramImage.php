@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\ImageOperation;
-use App\Engine\Sessions\Enums\ProgramImageState;
+use App\Engine\Sessions\Enums\ProgramImageStatus;
 use App\Engine\Sessions\Exceptions\ProgramImageRefused;
 use App\Engine\Sessions\Models\Concerns\Api\ProgramImageRelationApi;
 use App\Engine\Sessions\Resources\ProgramImageResource;
@@ -37,7 +37,7 @@ use PhpOption\Some;
  * @property int $generation
  * @property string|null $owner_hash
  * @property CarbonImmutable|null $expires_at
- * @property ProgramImageState $state
+ * @property ProgramImageStatus $state
  * @property Option<string> $image_digest
  * @property Option<string> $last_used_at
  * @property Option<string> $removed_at
@@ -62,7 +62,7 @@ final class ProgramImage extends RootModel
     use ProgramImageRelationApi;
 
     /**
-     * @column state \App\Engine\Sessions\Enums\ProgramImageState
+     * @column state \App\Engine\Sessions\Enums\ProgramImageStatus
      * @column image_digest \PhpOption\Option<string>
      * @column last_used_at \PhpOption\Option<string>
      * @column removed_at \PhpOption\Option<string>
@@ -73,7 +73,7 @@ final class ProgramImage extends RootModel
     protected function casts(): array
     {
         return [
-            'state' => ProgramImageState::class,
+            'state' => ProgramImageStatus::class,
             'generation' => 'integer',
             'expires_at' => 'immutable_datetime',
             'image_digest' => OptionCast::class,
@@ -103,7 +103,7 @@ final class ProgramImage extends RootModel
             return $published;
         }
 
-        $this->state = ProgramImageState::Published;
+        $this->state = ProgramImageStatus::Published;
         $this->image_digest = $change->imageDigest;
         $this->last_used_at = new Some(now()->toIso8601String());
         $this->owner_hash = null;
@@ -116,6 +116,9 @@ final class ProgramImage extends RootModel
 
     /**
      * Holds the published image for the use until the change's time, renewing a hold the use had.
+     *
+     * @param  ImageChange  $change
+     * @return self
      *
      * @throws ProgramImageRefused
      */
@@ -159,7 +162,7 @@ final class ProgramImage extends RootModel
      */
     public function retire(): self
     {
-        $this->state = ProgramImageState::Retired;
+        $this->state = ProgramImageStatus::Retired;
 
         $this->save();
 
@@ -171,7 +174,7 @@ final class ProgramImage extends RootModel
      */
     public function stampRemoval(): self
     {
-        $this->state = ProgramImageState::Removed;
+        $this->state = ProgramImageStatus::Removed;
         $this->removed_at = new Some(now()->toIso8601String());
 
         $this->save();
@@ -205,6 +208,7 @@ final class ProgramImage extends RootModel
     /**
      * The hold of one use.
      *
+     * @param  string  $useKey
      * @return HasMany<ProgramImageUse, $this>
      */
     public function useOfKey(string $useKey): HasMany
@@ -216,6 +220,8 @@ final class ProgramImage extends RootModel
 
     /**
      * Refuses a change by another owner, under an older generation, or after the reservation ran out.
+     *
+     * @param  ImageChange  $change
      *
      * @throws ProgramImageRefused
      */
@@ -237,11 +243,13 @@ final class ProgramImage extends RootModel
     /**
      * Refuses a hold on an image that is not published.
      *
+     * @param  ImageChange  $change
+     *
      * @throws ProgramImageRefused
      */
     private function assertPublished(ImageChange $change): void
     {
-        if ($this->state->isNot(ProgramImageState::Published)) {
+        if ($this->state->isNot(ProgramImageStatus::Published)) {
             throw ProgramImageRefused::missing($change->tag);
         }
     }
@@ -279,7 +287,7 @@ final class ProgramImage extends RootModel
         $image->generation = $change->generation;
         $image->owner_hash = $change->ownerHash;
         $image->expires_at = $change->expiresAt;
-        $image->state = ProgramImageState::Reserved;
+        $image->state = ProgramImageStatus::Reserved;
 
         $image->save();
 
@@ -332,6 +340,7 @@ final class ProgramImage extends RootModel
      * Limits the images to the one of the private tag.
      *
      * @param  Builder<self>  $query
+     * @param  string  $tag
      */
     #[Scope]
     protected function withTag(Builder $query, string $tag): void
@@ -343,6 +352,7 @@ final class ProgramImage extends RootModel
      * Limits the images to the one published for the change's key on its installation, machine and platform.
      *
      * @param  Builder<self>  $query
+     * @param  ImageChange  $change
      */
     #[Scope]
     protected function winnerFor(Builder $query, ImageChange $change): void
@@ -351,7 +361,7 @@ final class ProgramImage extends RootModel
             ->where('machine', $change->machine)
             ->where('platform', $change->platform)
             ->where('content_key', $change->key)
-            ->where('state', ProgramImageState::Published);
+            ->where('state', ProgramImageStatus::Published);
     }
 
     /**
@@ -359,13 +369,14 @@ final class ProgramImage extends RootModel
      * counts from when it was reserved.
      *
      * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
      */
     #[Scope]
     protected function idleSince(Builder $query, CarbonInterface $time): void
     {
         $now = CarbonImmutable::now();
 
-        $query->where('state', '!=', ProgramImageState::Removed)
+        $query->where('state', '!=', ProgramImageStatus::Removed)
             ->whereRaw('coalesce(last_used_at, created_at) < ?', [$time])
             ->where(static fn (Builder $reserved): Builder => $reserved->whereNull('expires_at')->orWhere('expires_at', '<', $now))
             ->whereDoesntHave('uses', static fn (Builder $uses): Builder => $uses->where('expires_at', '>', $now));

@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\Attributes\WritesRows;
+use App\Engine\Testing\Attributes\WritesRecords;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -140,7 +140,7 @@ final class PrepareProjectVolumeTest extends EngineTestCase
     /**
      * Leaves the work at the step, as a worker that stopped there.
      */
-    #[WritesRows('work a crashed worker left halfway; no command stops work at a step')]
+    #[WritesRecords('work a crashed worker left halfway; no command stops work at a step')]
     private function stopAtStep(StorageOperation $operation, int $step): void
     {
         $operation->forceFill(['progress' => $step])->save();

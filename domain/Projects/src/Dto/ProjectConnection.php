@@ -49,7 +49,7 @@ final class ProjectConnection extends JournalDto
     }
 
     /**
-     * The words the volume's state is said with.
+     * The words that describe the volume's state.
      */
     private static function labelOf(ProjectStorage $storage): string
     {

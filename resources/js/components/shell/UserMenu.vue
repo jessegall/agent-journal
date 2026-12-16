@@ -26,19 +26,23 @@ defineProps<{
 
 const open = defineModel<boolean>("open", { required: true });
 
-const ACCOUNT = new MenuBinding({ key: "account", subject: "" });
-
 const VISITING: MenuPageActions = {
     choose: (action) => {
         if (action.href !== null) router.visit(action.href, { method: action.method });
     },
 };
 
+// ----------[ State ]----------
+
+const ACCOUNT = new MenuBinding({ key: "account", subject: "" });
+
 // ----------[ Composables ]----------
 
 const { name, roleLine } = useViewer();
 const { installation } = useAppContext();
 const host = useMenuHost();
+
+// ----------[ Lifecycle ]----------
 
 useAppearance();
 

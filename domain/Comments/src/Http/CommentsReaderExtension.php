@@ -61,7 +61,7 @@ final readonly class CommentsReaderExtension implements ReaderExtension
         }
 
         $newest = Comment::query()->onRecord($record)->lastNumbers(self::SHOWN_MAXIMUM)->get()->reverse()->values();
-        $lines = self::linesOf($record, array_values($newest->all()));
+        $lines = self::linesOf($record, $newest->values()->all());
         $older = $total - $newest->count();
 
         if ($older > 0) {

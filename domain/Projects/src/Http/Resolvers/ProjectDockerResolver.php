@@ -8,7 +8,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Data\DockerFolderData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectDockerData;
-use Domain\Projects\Enums\ProjectDockerState;
+use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectDockerStore;
@@ -76,7 +76,7 @@ final readonly class ProjectDockerResolver implements PageResolver
      */
     private function stateOf(ProjectDockerStore $store): string
     {
-        if ($store->state->is(ProjectDockerState::Refused)) {
+        if ($store->state->is(ProjectDockerStatus::Refused)) {
             return __('projects.docker.refused');
         }
 
@@ -97,7 +97,7 @@ final readonly class ProjectDockerResolver implements PageResolver
             'stateLabel' => __('projects.docker.state'),
             'state' => $this->stateOf($store),
             'lastUsedLabel' => __('projects.docker.last_used'),
-            'lastUsed' => $store->used_at->diffForHumans(),
+            'lastUsed' => $store->used_at->since(),
         ]);
     }
 }

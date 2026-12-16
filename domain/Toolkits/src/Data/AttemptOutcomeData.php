@@ -9,20 +9,20 @@ use Domain\Toolkits\Enums\BuildStatus;
 use PhpOption\Option;
 
 /**
- * How an attempt ended: its status, the tools withheld from starts because a check of theirs failed, the image it made
+ * How an attempt ended: its status, the tools refused for starts because their check failed, the image it made
  * and the digest of its whole proof.
  */
 final class AttemptOutcomeData extends JournalData
 {
     /**
      * @param  BuildStatus  $status
-     * @param  list<string>  $withheldTools
+     * @param  list<string>  $refusedTools
      * @param  Option<string>  $imageDigest
      * @param  Option<string>  $proofDigest
      */
     public function __construct(
         public readonly BuildStatus $status,
-        public readonly array $withheldTools,
+        public readonly array $refusedTools,
         public readonly Option $imageDigest,
         public readonly Option $proofDigest,
     ) {}

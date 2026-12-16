@@ -21,6 +21,10 @@ final readonly class BackupKeyReader
     /**
      * The key kept under the project; refused when the secrets cannot give it.
      *
+     * @param  string  $reference
+     * @param  string  $projectId
+     * @return string
+     *
      * @throws ProjectRefused
      */
     public function keyOf(string $reference, string $projectId): string

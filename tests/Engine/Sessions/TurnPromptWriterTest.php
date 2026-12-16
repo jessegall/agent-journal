@@ -17,7 +17,10 @@ final class TurnPromptWriterTest extends EngineTestCase
 {
     public function test_the_checked_programs_are_named_once_sorted_before_the_prompt(): void
     {
-        $prompt = new TurnPromptWriter()->promptFor($this->start()->withProgramImage($this->receipt(['rg', 'python3'])), 'Hello');
+        $prompt = new TurnPromptWriter()->promptFor($this->start()->withProgramImage($this->receipt([
+            'rg',
+            'python3',
+        ])), 'Hello');
 
         $available = __('core.programs.available', ['names' => 'python3, rg']);
 

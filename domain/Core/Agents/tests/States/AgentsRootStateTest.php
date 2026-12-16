@@ -85,7 +85,12 @@ final class AgentsRootStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
-        $data = HoldAgentNoticeData::from(['source' => "message:{$message->id}", 'text' => 'A message waits for you.', 'inboxId' => $inbox->id]);
+
+        $data = HoldAgentNoticeData::from([
+            'source' => "message:{$message->id}",
+            'text' => 'A message waits for you.',
+            'inboxId' => $inbox->id,
+        ]);
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
@@ -101,7 +106,12 @@ final class AgentsRootStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
-        $data = HoldAgentNoticeData::from(['source' => "message:{$message->id}", 'text' => 'A message waits for you.', 'inboxId' => $inbox->id]);
+
+        $data = HoldAgentNoticeData::from([
+            'source' => "message:{$message->id}",
+            'text' => 'A message waits for you.',
+            'inboxId' => $inbox->id,
+        ]);
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
 

@@ -23,7 +23,7 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
@@ -86,7 +86,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $this->assertSame(__('chat.mark_preview_filter.command'), $this->recentOf($runId)[0]->title);
     }
 
-    public function test_the_chat_s_members_are_told_to_read_again_with_no_text(): void
+    public function test_the_chat_s_members_are_notified_to_read_again_with_no_text(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 

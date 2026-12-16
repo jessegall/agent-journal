@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\NumberAllocator;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Dto\AttemptObservation;
@@ -109,12 +110,12 @@ final class ToolkitAttempt extends ChildModel
      * Made only by its build, as the attempt of the number a worker claimed, holding the hash of its secret and a lease
      * until the work's time is up.
      */
-    public static function create(ToolkitBuild $build, int $number, AttemptObservation $claim): self
+    public static function create(ToolkitBuild $build, AttemptObservation $claim): self
     {
         $attempt = new self();
 
         $attempt->toolkit_build_id = $build->id;
-        $attempt->number = $number;
+        $attempt->number = NumberAllocator::nextAmong($build->attempts());
         $attempt->lease_hash = new Some($claim->secretHash());
         $attempt->lease_until = new Some(now()->addSeconds(self::LEASE_SECONDS)->toIso8601String());
         $attempt->release = $claim->release;

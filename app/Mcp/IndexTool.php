@@ -72,6 +72,7 @@ abstract class IndexTool extends JournalTool
     /**
      * Every record the tool lists, in its order, before a filter narrows them.
      *
+     * @param  Request  $request
      * @return Builder<TModel>
      */
     abstract protected function query(Request $request): Builder;
@@ -79,6 +80,7 @@ abstract class IndexTool extends JournalTool
     /**
      * The arguments the tool takes beside the filter and the page, such as the inbox whose messages it lists.
      *
+     * @param  JsonSchema  $schema
      * @return array<string, mixed>
      */
     protected function arguments(JsonSchema $schema): array

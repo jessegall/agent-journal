@@ -32,6 +32,7 @@ final class MenuListData extends JournalData implements MenuSection
      * @param  bool  $isChoosable  whether the cursor can stand on its rows; false for rows that only report
      * @param  Option<string>  $repeatFor  the screen value whose rows the one item is repeated for, its {row.<name>} marks
      *                                     filled from each; none for a list of its own items
+     * @param  bool  $hasLinesBelow  whether each item's line stands under its label rather than beside it
      */
     public function __construct(
         public readonly string $key,
@@ -41,6 +42,7 @@ final class MenuListData extends JournalData implements MenuSection
         public readonly bool $isChoosable,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $repeatFor,
+        public readonly bool $hasLinesBelow = false,
     ) {}
 
     /**
@@ -54,6 +56,25 @@ final class MenuListData extends JournalData implements MenuSection
     public static function of(string $key, array $items, int $pageSize): self
     {
         return new self($key, $items, $pageSize, true, None::create());
+    }
+
+    /**
+     * The list of the items, each with its line under its label, for lines too long to stand beside the labels.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $items
+     * @return self
+     */
+    public static function withLinesBelow(string $key, array $items): self
+    {
+        return new self(
+            $key,
+            $items,
+            0,
+            true,
+            None::create(),
+            true,
+        );
     }
 
     /**

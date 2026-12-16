@@ -1,10 +1,10 @@
 {
     "key": "install-reach",
-    "title": "How do people reach it?",
+    "title": "How will you open it?",
     "sections": [
         {
             "type": "header",
-            "title": "How do people reach it?",
+            "title": "How will you open it?",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -21,8 +21,8 @@
                         }
                     },
                     "key": "address",
-                    "label": "This server's address",
-                    "line": "You open it at the server's address and the journal's port.",
+                    "label": "IP address",
+                    "line": "Open it at this server's IP address and port.",
                     "href": "",
                     "icon": "term",
                     "mark": null,
@@ -39,8 +39,8 @@
                         }
                     },
                     "key": "proxy",
-                    "label": "My own proxy",
-                    "line": "A web server of yours sends your domain to the journal's port.",
+                    "label": "Reverse proxy",
+                    "line": "Your own web server sends your domain to the journal.",
                     "href": "",
                     "icon": "term",
                     "mark": null,
@@ -57,8 +57,8 @@
                         }
                     },
                     "key": "served",
-                    "label": "Let the journal serve a domain",
-                    "line": "It answers on ports 80 and 443 and gets its certificate itself.",
+                    "label": "Domain with HTTPS",
+                    "line": "The journal serves your domain on ports 80 and 443.",
                     "href": "",
                     "icon": "term",
                     "mark": null,
@@ -69,7 +69,8 @@
             ],
             "pageSize": 0,
             "isChoosable": true,
-            "repeatFor": null
+            "repeatFor": null,
+            "hasLinesBelow": true
         },
         {
             "type": "keys",

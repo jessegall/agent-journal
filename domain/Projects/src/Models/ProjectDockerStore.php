@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
-use Domain\Projects\Enums\ProjectDockerState;
+use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Resources\ProjectDockerStoreResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -29,7 +29,7 @@ use PhpOption\Some;
  * @property string $project_id
  * @property string $storage_id
  * @property string $generation
- * @property ProjectDockerState $state
+ * @property ProjectDockerStatus $state
  * @property Option<string> $writer_id
  * @property Option<string> $actor_id
  * @property CarbonImmutable $used_at
@@ -66,7 +66,7 @@ final class ProjectDockerStore extends ChildModel
     protected function casts(): array
     {
         return [
-            'state' => ProjectDockerState::class,
+            'state' => ProjectDockerStatus::class,
             'writer_id' => OptionCast::class,
             'actor_id' => OptionCast::class,
             'used_at' => 'immutable_datetime',
@@ -104,7 +104,7 @@ final class ProjectDockerStore extends ChildModel
         $this->used_at = CarbonImmutable::now();
         $this->grant_version++;
 
-        $this->changeState(ProjectDockerState::Running);
+        $this->changeState(ProjectDockerStatus::Running);
     }
 
     /**
@@ -115,7 +115,7 @@ final class ProjectDockerStore extends ChildModel
         $this->writer_id = None::create();
         $this->actor_id = None::create();
 
-        $this->changeState(ProjectDockerState::Refused);
+        $this->changeState(ProjectDockerStatus::Refused);
     }
 
     /**
@@ -130,7 +130,7 @@ final class ProjectDockerStore extends ChildModel
         $this->writer_id = None::create();
         $this->actor_id = None::create();
 
-        $this->changeState(ProjectDockerState::Stopped);
+        $this->changeState(ProjectDockerStatus::Stopped);
     }
 
     // ----------[ Getters ]----------
@@ -176,7 +176,7 @@ final class ProjectDockerStore extends ChildModel
     /**
      * Saves the new state and raises its event.
      */
-    private function changeState(ProjectDockerState $state): void
+    private function changeState(ProjectDockerStatus $state): void
     {
         $this->state = $state;
 

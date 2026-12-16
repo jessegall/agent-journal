@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Scripting;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Dto\CreateMessageRequestedPayload;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
-use Domain\Core\Inboxes\Dto\CreateMessageRequestedPayload;
 
 /**
  * The moment before a user's message is written, when a script may refuse it with DENY.

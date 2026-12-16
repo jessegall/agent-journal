@@ -17,12 +17,18 @@ final readonly class RetryToolkitBuildHandler extends CommandHandler
     /**
      * Queues the build again with a worker job, or leaves it with the attempt it already has.
      *
+     * @param  ToolkitBuild  $build
+     * @param  RetryToolkitBuildData  $data
      * @return Generator<int, RunToolkitBuild, mixed, ToolkitBuild>
      */
-    public function handle(ToolkitBuild $build, RetryToolkitBuildData $data): Generator
+    public function handle(
+        RetryToolkitBuildCommand $command,
+        ToolkitBuild $build,
+        RetryToolkitBuildData $data,
+    ): Generator
     {
         if ($build->retry($data)) {
-            yield new RunToolkitBuild($build->id, $build->version);
+            yield new RunToolkitBuild($command->buildId, $build->version);
         }
 
         return $build;

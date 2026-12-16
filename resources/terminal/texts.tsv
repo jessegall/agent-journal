@@ -159,7 +159,7 @@ menu.show_details	show details
 menu.ssh_tunnel	Over SSH, first run on your own machine: ssh -L :port:localhost::port :user@:server
 menu.stopped	The install was stopped. Run the install line again to go on.
 menu.waiting_for_docker	Waiting for Docker
-menu.web_ports_taken	Ports 80 and 443 are in use by another web server. Stop it, or choose My own proxy.
+menu.web_ports_taken	Ports 80 and 443 are in use by another web server. Stop it, or choose Reverse proxy.
 menu.wsl_name	:name, Windows Subsystem for Linux
 stub.no_link	journal: this project has no confirmed server link.
 stub.not_linked	journal: :server is not a server linked to this project.

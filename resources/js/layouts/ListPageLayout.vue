@@ -106,7 +106,7 @@ const phoneTabs = computed(() => {
         : [];
 });
 
-const narrowShows = computed(() => {
+const phoneShows = computed(() => {
     if (!isReaderShown.value) return "list";
 
     return phoneTabs.value.length > 0 && phoneTab.value === "list" ? "list" : "reader";
@@ -185,7 +185,7 @@ function search(words: string): void {
 
 <template>
     <ListReaderLayout
-        :narrow-shows="narrowShows"
+        :narrow-shows="phoneShows"
         :back="phoneTabs.length > 0 ? undefined : back"
         :list-hidden="isListHidden"
         v-bind="$attrs"
@@ -199,7 +199,7 @@ function search(words: string): void {
                 :results="results"
                 :list-search="shownSearch"
                 :pending-action="pendingAction"
-                :is-list-hidden-on-phone="narrowShows === 'reader'"
+                :is-list-hidden-on-phone="phoneShows === 'reader'"
                 @search="search"
             >
                 <template v-if="$slots['header-actions']" #actions>

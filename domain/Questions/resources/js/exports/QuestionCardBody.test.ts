@@ -13,7 +13,7 @@ const { default: QuestionCardBody } = await import("./QuestionCardBody.vue");
 const card = {
     label: "Question 7",
     title: "Which database?",
-    icon: "question" as const,
+    icon: "help" as const,
     badge: { label: "Waiting for an answer", tone: "warn" as const },
     status: "waiting" as const,
     href: "/questions/q1",

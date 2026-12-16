@@ -24,6 +24,8 @@ final class ToolkitSchema
     /**
      * The keys an agent sent under the argument.
      *
+     * @param  Request  $request
+     * @param  string  $argument
      * @return list<string>
      */
     public static function namesIn(Request $request, string $argument): array

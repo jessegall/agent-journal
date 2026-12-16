@@ -50,8 +50,8 @@ const page = usePage();
 
 // ----------[ Computed ]----------
 
-const asked = computed(() => [name.value.trim(), ...chosen.value].join(" "));
-const review = computed(() => (props.editorReview?.asked === asked.value ? props.editorReview : null));
+const requested = computed(() => [name.value.trim(), ...chosen.value].join(" "));
+const review = computed(() => (props.editorReview?.requested === requested.value ? props.editorReview : null));
 const problem = computed(() => review.value?.problem || Object.values(page.props.errors ?? {})[0] || "");
 
 const summary = computed(() => {
@@ -69,7 +69,7 @@ const saveLabel = computed(() =>
 // ----------[ Watchers ]----------
 
 watch(() => props.editor, fill);
-watch(asked, askReviewSoon);
+watch(requested, requestReviewSoon);
 
 // ----------[ Lifecycle ]----------
 
@@ -82,12 +82,12 @@ function fill(editor: ToolkitEditorData | undefined): void {
     chosen.value = [...(editor?.held ?? [])];
 }
 
-function askReviewSoon(): void {
+function requestReviewSoon(): void {
     window.clearTimeout(timer);
-    timer = window.setTimeout(askReview, REVIEW_DELAY);
+    timer = window.setTimeout(requestReview, REVIEW_DELAY);
 }
 
-function askReview(): void {
+function requestReview(): void {
     router.reload({
         only: ["editorReview"],
         data: { mode: props.mode, named: name.value.trim(), picks: chosen.value },

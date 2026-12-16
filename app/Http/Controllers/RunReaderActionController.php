@@ -32,12 +32,12 @@ final readonly class RunReaderActionController
     private const string DONE = 'Done.';
 
     /**
-     * The verb every command that deletes a record starts with.
+     * The action word every command that deletes a record starts with.
      */
     private const string DELETE = 'Delete';
 
     /**
-     * The verb every command that creates a record starts with.
+     * The action word every command that creates a record starts with.
      */
     private const string CREATE = 'Create';
 
@@ -114,7 +114,7 @@ final readonly class RunReaderActionController
     }
 
     /**
-     * Whether the command creates a record, by the verb its name starts with.
+     * Whether the command creates a record, by the action word its name starts with.
      */
     private static function createsRecord(string $command): bool
     {

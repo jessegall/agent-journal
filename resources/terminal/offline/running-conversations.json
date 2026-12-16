@@ -27,7 +27,8 @@
             ],
             "pageSize": 0,
             "isChoosable": true,
-            "repeatFor": "running"
+            "repeatFor": "running",
+            "hasLinesBelow": false
         },
         {
             "type": "text",

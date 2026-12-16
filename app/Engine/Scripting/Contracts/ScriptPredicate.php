@@ -7,7 +7,7 @@ namespace App\Engine\Scripting\Contracts;
 use App\Engine\Scripting\Enums\ScriptType;
 
 /**
- * A question about one value, such as IS EMPTY.
+ * A yes or no test of one value, such as IS EMPTY.
  */
 interface ScriptPredicate extends ScriptCondition
 {

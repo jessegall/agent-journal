@@ -123,8 +123,7 @@ final class ActorFrame extends RootModel
         string $type,
         array $data,
         Option $parentId,
-    ): self
-    {
+    ): self {
         return self::createAt($actor, $position->depth, $type, $data, $parentId);
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Resources;
 
 use App\Engine\Data\JournalResource;
-use Domain\Projects\Enums\ProjectDockerState;
+use Domain\Projects\Enums\ProjectDockerStatus;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -18,6 +18,6 @@ final class ProjectDockerStoreResource extends JournalResource
         public readonly string $id,
         #[Ulid]
         public readonly string $projectId,
-        public readonly ProjectDockerState $state,
+        public readonly ProjectDockerStatus $state,
     ) {}
 }

@@ -18,7 +18,10 @@ final class SearchToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => '',
+        ]));
 
         JournalServer::tool(SearchTool::class, ['words' => 'socket'])
             ->assertHasNoErrors()

@@ -31,6 +31,7 @@ final readonly class ToolkitsApi implements DomainApi
      * The saved choice an image was built from, found by the digest of its attempt's proof, also once the profile's
      * selection is retired.
      *
+     * @param  string  $proofDigest
      * @return Option<ToolkitChoice>
      */
     public function choiceOfProof(string $proofDigest): Option

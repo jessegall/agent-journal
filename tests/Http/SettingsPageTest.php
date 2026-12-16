@@ -112,7 +112,10 @@ final class SettingsPageTest extends EngineTestCase
             ->has('setups.items.0.actions', 1)
             ->etc());
 
-        $this->dispatch(new RecordSetupProgressCommand('welcome', new RecordSetupProgressData(SetupRunChange::Skip, 1)));
+        $this->dispatch(new RecordSetupProgressCommand('welcome', RecordSetupProgressData::from([
+            'change' => SetupRunChange::Skip,
+            'stage' => 1,
+        ])));
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('setups.items.0.mark', 'ended')

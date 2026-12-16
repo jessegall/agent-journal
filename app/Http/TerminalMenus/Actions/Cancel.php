@@ -9,7 +9,7 @@ use App\Http\TerminalMenus\Keys\MenuKey;
 use Override;
 
 /**
- * Leaves a question before a deletion with nothing deleted, as going back does.
+ * Leaves a confirmation before a deletion with nothing deleted, as going back does.
  */
 final readonly class Cancel extends MenuAction
 {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\SelectionReviewer;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ImageDraftData;
@@ -17,11 +17,11 @@ use Domain\Toolkits\Http\Requests\ImageDraftRequest;
 use Domain\Toolkits\Http\Requests\ImageRequest;
 use Domain\Toolkits\Images\ImageBlockReader;
 use Domain\Toolkits\Models\ToolkitSelection;
-use Domain\Toolkits\Support\ListedWords;
+use Domain\Toolkits\Support\WordJoiner;
 use Override;
 
 /**
- * Reviews the toolkits a person put on the image and did not save yet.
+ * Reviews the toolkits a user put on the image and did not save yet.
  *
  * @implements PageResolver<ImageDraftData>
  */
@@ -42,9 +42,9 @@ final readonly class ImageDraftResolver implements PageResolver
         $profile = $this->request->record();
         $chosen = $this->draft->chosen();
         $selection = ToolkitSelection::query()->forProfile($profile->id)->active()->option()->getOrElse(null);
-        $saved = ProfileImage::of($selection, null);
-        $image = ProfileImage::ofPins($chosen, new CatalogEntrySource()->treeOfPins($chosen));
-        $base = new CatalogEntrySource()->baseCommands();
+        $saved = ProfileImage::of($selection);
+        $image = ProfileImage::ofPins($chosen, new CatalogueEntrySource()->treeOfPins($chosen));
+        $base = new CatalogueEntrySource()->baseCommands();
         $now = array_diff($image->commands(), $base);
         $before = array_diff($saved->commands(), $base);
         $problem = self::problemOf($image);
@@ -87,6 +87,6 @@ final readonly class ImageDraftResolver implements PageResolver
             return '';
         }
 
-        return trans_choice('toolkits.image.clash', count($commands), ['commands' => ListedWords::of($commands)]);
+        return trans_choice('toolkits.image.clash', count($commands), ['commands' => WordJoiner::of($commands)]);
     }
 }

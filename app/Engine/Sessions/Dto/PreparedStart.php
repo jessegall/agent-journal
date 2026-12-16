@@ -34,7 +34,7 @@ final readonly class PreparedStart
     ) {}
 
     /**
-     * What a chat keeps of the start for its dialog: the texts and who may read them.
+     * What a conversation keeps of the start for its dialog: the texts and who may read them.
      *
      * @return array{hook: string, file: string|null, subjects: list<string>, actorOnly: bool, unavailable: bool}
      */

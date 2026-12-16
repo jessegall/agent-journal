@@ -36,6 +36,9 @@ final readonly class SaveToolkitSelectionHandler extends CommandHandler
      * catalogue and records it on the selection; a choice it applies gets its build on the profile's driver, or an
      * observation of the driver's target first.
      *
+     * @param  SaveToolkitSelectionCommand  $command
+     * @param  Actor  $actor
+     * @param  SaveToolkitSelectionData  $data
      * @return Generator<int, object, mixed, ToolkitSelection>
      */
     public function handle(

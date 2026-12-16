@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Dto\TargetObservation;
@@ -34,7 +34,7 @@ final class ReconcileToolkitSelectionTest extends EngineTestCase
         $this->actor();
         $this->useDockerStandIn();
         $this->holdBuilds();
-        $this->dispatch(new ImportToolkitCatalogCommand());
+        $this->dispatch(new ImportToolkitCatalogueCommand());
     }
 
     public function test_a_save_with_a_known_target_queues_one_build_and_a_second_reconcile_adds_none(): void
@@ -92,7 +92,7 @@ final class ReconcileToolkitSelectionTest extends EngineTestCase
         $this->assertCount(0, $this->buildsOf($profile));
     }
 
-    public function test_two_profiles_with_equal_choices_each_get_their_own_build(): void
+    public function test_two_profiles_with_equal_choices_each_get_a_separate_build(): void
     {
         $first = $this->profile();
         $second = $this->profile(['name' => 'Reviewer']);

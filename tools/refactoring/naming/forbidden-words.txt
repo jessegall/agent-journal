@@ -215,6 +215,7 @@ name:rows	no name holds rows (owner 54006): items for what a list shows, records
 name:prop	says nothing (owner 53801): name the value for what it is, such as ChatWindowReader for a chat window's data
 helper	use subagent for a child agent and name other code for what it does (owner 50893)
 helpers	use subagents for child agents and name other code for what it does (owner 50893)
+allow:helper with:credential
 narrow	vague: say what is left (filter, limit, restrict to)
 name:construction	say what it is: making an object with new is instantiation, and a class that makes things is a factory (owner 56927, 56939)
 fence	vague: a scope declared on a class is a scope; name what it keeps or restricts (owner 58444)

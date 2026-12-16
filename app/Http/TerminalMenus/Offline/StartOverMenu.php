@@ -70,7 +70,7 @@ final class StartOverMenu extends InstallChoiceMenu
     }
 
     /**
-     * The folder, then the question framed in Danger with Keep it focused first.
+     * The folder, then the confirmation framed in Danger with Keep it focused first.
      */
     #[Override]
     protected function sections(): array

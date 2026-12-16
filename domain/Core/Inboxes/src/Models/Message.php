@@ -383,6 +383,7 @@ final class Message extends ChildModel
      * Orders the messages the actor has not read yet before the others, the oldest of them first.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function unreadFirstFor(Builder $query, Actor $actor): void
@@ -512,6 +513,7 @@ final class Message extends ChildModel
      * Keeps the messages written in an inbox since the actor joined it.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function writtenSinceJoinedBy(Builder $query, Actor $actor): void

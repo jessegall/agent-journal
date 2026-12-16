@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests;
 
 use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\Attributes\WritesRows;
+use App\Engine\Testing\Attributes\WritesRecords;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Data\ToolkitVersionData;
@@ -59,7 +59,7 @@ final class ToolkitTablesTest extends EngineTestCase
         $this->assertTrue(ToolkitEntry::query()->findOrFail($search->id)->archived_at->isDefined());
     }
 
-    public function test_a_profile_has_one_selection_and_a_build_one_row_per_choice_and_target(): void
+    public function test_a_profile_has_one_selection_and_a_build_one_record_per_choice_and_target(): void
     {
         $this->seedSelection('profile-1', []);
         $this->seedBuild('profile-1', str_repeat('e', 64));
@@ -78,7 +78,7 @@ final class ToolkitTablesTest extends EngineTestCase
     /**
      * Retires every selection, as a profile that was deleted.
      */
-    #[WritesRows('the table itself is under test, without the commands that keep it')]
+    #[WritesRecords('the table itself is under test, without the commands that keep it')]
     private function retireSelections(): void
     {
         DB::table('toolkit_selections')->update(['retired_at' => now()]);

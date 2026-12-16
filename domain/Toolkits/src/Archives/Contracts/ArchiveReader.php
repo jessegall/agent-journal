@@ -16,6 +16,7 @@ interface ArchiveReader
      * Every file the archive holds, in its order; refused when one has a path outside the archive, or when it holds more
      * than the limits allow.
      *
+     * @param  string  $path
      * @return list<ArchiveMember>
      *
      * @throws ArchiveRefused
@@ -24,6 +25,10 @@ interface ArchiveReader
 
     /**
      * Writes the one file of the archive to the destination.
+     *
+     * @param  string  $path
+     * @param  string  $member
+     * @param  string  $destination
      *
      * @throws ArchiveRefused
      */

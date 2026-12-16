@@ -32,7 +32,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 use Tests\Drivers\SeenDocker;
-use Tests\Drivers\SeenDownloads;
+use Tests\Drivers\SeenFileSource;
 
 #[PageTest(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
@@ -107,7 +107,7 @@ final class AgentShowPageTest extends EngineTestCase
             'effort' => 'low',
         ]));
 
-        $waiting = DeliveryObservation::from([
+        $observation = DeliveryObservation::from([
             'causeKey' => 'inbox:inbox-1:message-1',
             'messageIds' => [
                 'message-1',
@@ -116,7 +116,7 @@ final class AgentShowPageTest extends EngineTestCase
             'reason' => 'The folder is not ready.',
         ]);
 
-        $this->dispatch(new RecordTurnDeliveryCommand($participant->getKey(), 'inbox-1', $waiting));
+        $this->dispatch(new RecordTurnDeliveryCommand($participant->getKey(), 'inbox-1', $observation));
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.waiting'))
@@ -129,7 +129,7 @@ final class AgentShowPageTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
         $docker->output = "file\nsome-digest\n2048 notes.txt\n";
 

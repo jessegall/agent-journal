@@ -29,7 +29,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
         $this->assertSame('', $line);
     }
 
-    public function test_a_linked_record_the_reader_may_not_see_is_left_out(): void
+    public function test_a_linked_record_the_reader_cannot_see_is_left_out(): void
     {
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
@@ -46,7 +46,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
         $this->assertSame('', $line);
     }
 
-    public function test_a_linked_record_the_reader_may_see_is_named(): void
+    public function test_a_linked_record_the_reader_can_see_is_named(): void
     {
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);

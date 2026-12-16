@@ -40,9 +40,9 @@ final class ProfileImage extends JournalDto
      * @param  ToolkitBuild|null  $build
      * @return self
      */
-    public static function of(ToolkitSelection|null $selection, ToolkitBuild|null $build): self
+    public static function of(ToolkitSelection|null $selection = null, ToolkitBuild|null $build = null): self
     {
-        $tree = $selection?->tree() ?? new EntryTree([]);
+        $tree = $selection?->tree() ?? EntryTree::from(['entries' => []]);
 
         return new self($selection?->stack() ?? [], $tree, Option::fromValue($build));
     }
@@ -101,7 +101,7 @@ final class ProfileImage extends JournalDto
     }
 
     /**
-     * The build that ended without the whole image, so a person may want to do something about it.
+     * The build that ended without the whole image, so a user may want to do something about it.
      *
      * @return Option<ToolkitBuild>
      */
@@ -162,17 +162,20 @@ final class ProfileImage extends JournalDto
     /**
      * The first command of the toolkit another one on the image gives too, as another program.
      *
+     * @param  FrozenEntryData  $toolkit
      * @return Option<ToolkitClash>
      */
     public function clashOf(FrozenEntryData $toolkit): Option
     {
-        $own = array_values(array_intersect($this->tree->commandsUnder($toolkit), $this->clashingCommands()));
+        $toolkitCommands = array_values(
+            array_intersect($this->tree->commandsUnder($toolkit), $this->clashingCommands()),
+        );
 
         foreach ($this->stack as $other) {
-            $shared = array_intersect($own, $this->tree->commandsUnder($other));
+            $shared = array_intersect($toolkitCommands, $this->tree->commandsUnder($other));
 
             if ($shared !== [] && $other !== $toolkit) {
-                return new Some(new ToolkitClash(array_first($shared), $other->name));
+                return new Some(ToolkitClash::from(['command' => array_first($shared), 'rivalName' => $other->name]));
             }
         }
 
@@ -225,6 +228,7 @@ final class ProfileImage extends JournalDto
     /**
      * The first toolkit the install step belongs to.
      *
+     * @param  string  $step
      * @return Option<FrozenEntryData>
      */
     public function toolkitOfStep(string $step): Option

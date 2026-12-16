@@ -9,7 +9,7 @@ import type { ToolkitEntryShowPage } from "@/generated/types/toolkits";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<Required<ToolkitEntryShowPage>, "reader" | "placement">>();
+defineProps<Pick<Required<ToolkitEntryShowPage>, "reader" | "position">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -19,8 +19,8 @@ defineOptions({
 <template>
     <RecordReader :reader="reader" has-page-primary>
         <template #actions>
-            <template v-if="placement.block">
-                <AddToImage :block="placement.block" :images="placement.images" />
+            <template v-if="position.block">
+                <AddToImage :block="position.block" :images="position.images" />
             </template>
         </template>
     </RecordReader>

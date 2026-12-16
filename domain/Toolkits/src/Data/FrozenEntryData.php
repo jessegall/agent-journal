@@ -75,6 +75,9 @@ final class FrozenEntryData extends JournalData
     /**
      * The definition of a copy of this entry under the copy's key.
      *
+     * @param  EntryCopy  $copy
+     * @return EntryDefinition
+     *
      * @throws ToolkitRefused
      */
     public function copied(EntryCopy $copy): EntryDefinition
@@ -132,7 +135,7 @@ final class FrozenEntryData extends JournalData
     /**
      * Whether the step unpacks a release archive.
      */
-    public function fromArchive(): bool
+    public function isFromArchive(): bool
     {
         return $this->definition->stepSource()->is(StepSource::Archive);
     }

@@ -110,7 +110,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
     {
         $this->runWithSegment(self::SEGMENT_ID);
 
-        $other = new WrappedSegmentData(self::SECOND_SEGMENT_ID, 'npm test');
+        $other = WrappedSegmentData::from(['id' => self::SECOND_SEGMENT_ID, 'text' => 'npm test']);
 
         $this->dispatch(new RecordShellSegmentsCommand($this->actor()->getKey(), self::SECOND_CALL_ID, 'npm test', 'npm test', [$other]));
 
@@ -135,6 +135,10 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, self::CALL_ID, 'npm test', 'npm test', [new WrappedSegmentData($segmentId, 'npm test')]));
+
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, self::CALL_ID, 'npm test', 'npm test', [WrappedSegmentData::from([
+            'id' => $segmentId,
+            'text' => 'npm test',
+        ])]));
     }
 }

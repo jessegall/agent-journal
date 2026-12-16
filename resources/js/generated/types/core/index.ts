@@ -727,7 +727,7 @@ readonly GroupAdd?: string[],
 readonly MaskedPaths?: string[],
 readonly ReadonlyPaths?: string[],
 };
-export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolkit' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide';
+export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide';
 export type ImageChange = {
 readonly operation: ImageOperation,
 readonly installation: string,
@@ -740,6 +740,12 @@ readonly ownerHash: string,
 readonly expiresAt: string,
 readonly imageDigest: string | null,
 readonly useKey: string | null,
+};
+export type ImageDefinition = {
+readonly key: string,
+readonly folder: string,
+readonly sources: SourceImage[],
+readonly recipe: undefined,
 };
 export type ImageInspection = {
 readonly id: string,
@@ -757,18 +763,6 @@ readonly os: string,
 readonly architecture: string,
 };
 export type ImageOperation = 'reserve' | 'publish' | 'hold' | 'release' | 'retire' | 'stamp_removal';
-export type ImagePart = {
-readonly key: string,
-readonly reference: string,
-readonly directory: string,
-readonly digest: string,
-};
-export type ImagePlan = {
-readonly key: string,
-readonly directory: string,
-readonly parts: ImagePart[],
-readonly recipe: undefined,
-};
 export type InstallationData = {
 readonly name: string,
 readonly version: string,
@@ -994,7 +988,7 @@ readonly label: string,
 export type MenuConfirmData = {
 type: string,
 readonly key: string,
-readonly question: string,
+readonly prompt: string,
 readonly consequence: string,
 readonly items: TerminalMenuItemData[],
 };
@@ -1058,6 +1052,7 @@ readonly items: ListPageItemData[],
 readonly pageSize: number,
 readonly isChoosable: boolean,
 readonly repeatFor: string | null,
+readonly hasLinesBelow: boolean,
 };
 export type MenuMarkData = {
 type: string,
@@ -1300,9 +1295,9 @@ readonly id: string,
 readonly contentKey: string,
 readonly privateTag: string,
 readonly generation: number,
-readonly state: ProgramImageState,
+readonly state: ProgramImageStatus,
 };
-export type ProgramImageState = 'reserved' | 'published' | 'retired' | 'removed';
+export type ProgramImageStatus = 'reserved' | 'published' | 'retired' | 'removed';
 export type ProgramImageUseResource = {
 readonly id: string,
 readonly programImageId: string,
@@ -1761,7 +1756,7 @@ readonly title: string,
 readonly groupLabel: string,
 readonly href: string,
 readonly settings: SettingData[],
-readonly domainSwitch: DomainSwitchData | null,
+readonly domainSwitch?: DomainSwitchData,
 };
 export type SettingType = 'text' | 'number' | 'switch' | 'list';
 export type SettingValueResource = {
@@ -1908,6 +1903,12 @@ readonly at: string,
 export type SimpleCommandNode = {
 readonly segment: CommandSegment,
 readonly substitutions: CommandListNode[],
+};
+export type SourceImage = {
+readonly key: string,
+readonly reference: string,
+readonly folder: string,
+readonly digest: string,
 };
 export type StagedFile = {
 readonly source: string,

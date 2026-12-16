@@ -45,6 +45,8 @@ final readonly class PageCommandInput implements CommandInput
     /**
      * The id of the record the form chose or the address names, in a list when the parameter takes several.
      *
+     * @param  ReflectedParameter  $parameter
+     * @param  string  $name
      * @return string|list<string>
      */
     private function targetFor(ReflectedParameter $parameter, string $name): string|array

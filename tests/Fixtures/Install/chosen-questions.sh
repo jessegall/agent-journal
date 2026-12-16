@@ -36,6 +36,17 @@ main() {
             place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" localhost:1)
             place_value "$place" folder
             ;;
+        details)
+            # The progress screen opens with its details, shown twice as a second try does, and one D hides them for good.
+            DETAILS_FOLDER=$HOME
+            show_details "$HOME/progress"
+            show_details "$HOME/progress"
+            shown_details "$HOME/progress" && printf 'open\n'
+            action_toggle_details '' "$HOME/progress" || :
+            sleep 2
+            shown_details "$HOME/progress" || printf 'hidden\n'
+            stop_details_feeder "$HOME/progress"
+            ;;
     esac
 }
 

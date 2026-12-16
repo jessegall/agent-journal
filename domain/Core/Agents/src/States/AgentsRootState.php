@@ -18,12 +18,12 @@ use App\Engine\States\Contracts\ContextSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Scripting\AgentRecipient;
-use Domain\Core\Agents\Turns\CurrentInbox;
-use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
@@ -86,11 +86,11 @@ final class AgentsRootState extends ActorState implements ContextSource
     public function contextAccess(): ContextAccess
     {
         $noticesOutsideChats = array_diff_key($this->heldNotices, $this->heldInboxIds);
-        $isPrivate = $noticesOutsideChats !== [];
+        $isActorOnly = $noticesOutsideChats !== [];
         $inboxIds = array_values(array_unique($this->heldInboxIds));
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
 
-        return new ContextAccess($subjects, $isPrivate);
+        return new ContextAccess($subjects, $isActorOnly);
     }
 
     // ----------[ Lifecycle ]----------

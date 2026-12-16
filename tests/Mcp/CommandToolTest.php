@@ -23,7 +23,10 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => '',
+        ]));
 
         JournalServer::tool(UpdateTaskTool::class, [
             'task' => $task->id,
@@ -37,7 +40,11 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => '',
+        ]));
+
         $title = str_repeat('a', 201);
 
         JournalServer::tool(UpdateTaskTool::class, [
@@ -59,12 +66,21 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => '',
+        ]));
 
         JournalServer::tool(IndexTasksTool::class, [])->assertSee("\"task\":{$task->number}");
 
-        foreach ([$task->number, (string) $task->number] as $number) {
-            JournalServer::tool(UpdateTaskTool::class, ['task' => $number, 'title' => "Named {$number}"])->assertHasNoErrors();
+        foreach ([
+            $task->number,
+            (string) $task->number,
+        ] as $number) {
+            JournalServer::tool(UpdateTaskTool::class, [
+                'task' => $number,
+                'title' => "Named {$number}",
+            ])->assertHasNoErrors();
         }
 
         $this->assertDatabaseHas('tasks', ['id' => $task->id, 'title' => "Named {$task->number}"]);

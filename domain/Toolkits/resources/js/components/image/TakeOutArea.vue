@@ -16,7 +16,7 @@ const box = shallowRef<DOMRect | null>(null);
 const isTakingOut = computed(() => toolkitDrag.drag.value?.item.isFromImage === true);
 const isOver = computed(() => toolkitDrag.drag.value?.over?.zone === "list");
 
-const place = computed(() => ({
+const position = computed(() => ({
     left: `${box.value?.left ?? 0}px`,
     top: `${box.value?.top ?? 0}px`,
     width: `${box.value?.width ?? 0}px`,
@@ -34,9 +34,9 @@ watch(isTakingOut, (isNow) => {
     <template v-if="isTakingOut && box">
         <Teleport to="body">
             <div
-                class="pointer-events-none fixed z-30 grid place-items-center"
+                class="pointer-events-none fixed z-30 grid position-items-center"
                 :class="isOver ? 'bg-sel/85' : 'bg-bg/70'"
-                :style="place"
+                :style="position"
                 data-take-out-area
             >
                 <span class="rounded-field border border-dashed border-border-3 bg-bg px-3.5 py-2 text-field text-text">

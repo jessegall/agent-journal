@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\ReaderStateData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -34,6 +35,7 @@ final class ImageData extends JournalData
      * @param  string  $arrangeHref
      */
     public function __construct(
+        #[Ulid]
         public readonly string $profileId,
         public readonly string $name,
         public readonly string $meta,

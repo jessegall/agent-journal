@@ -151,13 +151,19 @@ def ticked_row($item; $focus):
         ($focus == $item.key));
 
 # The rows of a list: a check with its mark, an option with its circle, or an item with its line, the focused one bold
-# and, in a list that only reports, its label Muted beside its value.
+# and, in a list that only reports, its label Muted beside its value; a list with its lines below gives each line a
+# Muted row of its own under the label.
 def all_list_rows($section; $focus; $longest):
     [$section.items[]
         | . as $item
         | if ($item | is_check) then check_row($item)
           elif $item.mark == "chosen" or $item.mark == "option" then option_row($item; $focus)
           elif $item.mark == "ticked" or $item.mark == "unticked" then ticked_row($item; $focus)
+          elif $section.hasLinesBelow and $item.line then
+            row([(if $focus == $item.key then strong($item.label; "text") else piece($item.label; "text") end)];
+                (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
+                ($focus == $item.key)),
+            row([piece($item.line; "muted")]; []; false)
           else row(
             [(if $focus == $item.key then strong($item.label; "text")
               elif $section.isChoosable == false and $item.line then piece($item.label; "muted")
@@ -192,7 +198,7 @@ def list_rows($section; $focus; $room; $longest):
               false)]
       end;
 
-# A question before a deletion: a rounded frame in Danger around the question in bold, what it deletes in Muted, the
+# A question before a deletion: a rounded frame in Danger around its prompt in bold, what it deletes in Muted, the
 # two choices side by side four cells apart with the focused one filled, and the screen's keys; without colour the
 # frame is drawn in plain characters.
 def framed($inner):
@@ -217,7 +223,7 @@ def confirm_rows($section; $focus; $keys):
     | ($focus == $delete.key) as $deleteFocused
     | framed([
         gap,
-        ($section.question | clean | wrapped(column - 8) | .[] | row([strong(.; "title")]; []; false)),
+        ($section.prompt | clean | wrapped(column - 8) | .[] | row([strong(.; "title")]; []; false)),
         ($section.consequence | clean | wrapped(column - 8) | .[] | row([piece(.; "muted")]; []; false)),
         gap,
         row([choice_mark($keepFocused), piece(" "; "text"), choice_piece($keep; $keepFocused; false), piece("  "; "text"),

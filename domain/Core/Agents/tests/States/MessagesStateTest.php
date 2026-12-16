@@ -16,10 +16,10 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -35,7 +35,7 @@ final class MessagesStateTest extends EngineTestCase
 
     private const string TEXT = 'Use the blue one.';
 
-    private const string OTHER_TEXT = 'Use the red one.';
+    private const string SECOND_TEXT = 'Use the red one.';
 
     private Actor $agent;
 
@@ -124,14 +124,15 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->startTurnIn($this->inboxId);
 
-        $deletedId = $this->write($this->inboxId);
+        $messageId = $this->write($this->inboxId);
 
-        $this->write($this->inboxId, self::OTHER_TEXT);
-        $this->dispatch(new DeleteMessageCommand($this->inboxId, $deletedId));
+        $this->write($this->inboxId, self::SECOND_TEXT);
+
+        $this->dispatch(new DeleteMessageCommand($this->inboxId, $messageId));
 
         $context = $this->listen(HookType::ToolFinished)->context;
 
-        $this->assertStringContainsString(self::OTHER_TEXT, $context);
+        $this->assertStringContainsString(self::SECOND_TEXT, $context);
         $this->assertStringNotContainsString(self::TEXT, $context);
     }
 

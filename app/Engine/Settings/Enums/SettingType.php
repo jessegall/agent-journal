@@ -56,6 +56,7 @@ enum SettingType: string
     /**
      * The whole numbers of the text, each once and from low to high; the text itself when a part is no whole number.
      *
+     * @param  string  $text
      * @return string|list<int>
      */
     private static function numbersFrom(string $text): string|array

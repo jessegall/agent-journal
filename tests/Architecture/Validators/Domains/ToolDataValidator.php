@@ -29,10 +29,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
 
 /**
- * An MCP tool that builds a value class from its request by hand, or hands the request's values to a helper that gives
- * one. Every tool builds it with XData::from($request): the class reads the arguments by their own names, or in its
- * fromTool() when they are named or shaped differently. Each fault is "place<TAB>method() builds class", with
- * "through helper()" for a helper.
+ * An MCP tool that builds a value class from its request by hand, or passes the request's values to another method that
+ * gives one. Every tool builds it with XData::from($request), or in the class's fromTool(). Each fault is
+ * "place<TAB>method() builds class", with "through <method>()" for a call of another method.
  *
  * @extends CodeValidator<string>
  */
@@ -53,7 +52,7 @@ final readonly class ToolDataValidator extends CodeValidator
     /**
      * The names a class uses for itself in a static call.
      */
-    private const array OWN_CLASS_NAMES = [
+    private const array SELF_CLASS_NAMES = [
         'self',
         'static',
     ];
@@ -84,11 +83,11 @@ final readonly class ToolDataValidator extends CodeValidator
                 $faults[] = "{$file->path}:{$build->getStartLine()}\t{$method->name}() builds {$built}";
             }
 
-            foreach (self::helperBuildsIn($class, $file) as [$method, $call, $built]) {
-                $helper = $call->name instanceof Identifier ? $call->name->toString() : '';
-                $place = "{$file->path}:{$call->getStartLine()}";
+            foreach (self::callBuildsIn($class, $file) as [$method, $call, $built]) {
+                $calledName = $call->name instanceof Identifier ? $call->name->toString() : '';
+                $location = "{$file->path}:{$call->getStartLine()}";
 
-                $faults[] = "{$place}\t{$method->name}() builds {$built} through {$helper}()";
+                $faults[] = "{$location}\t{$method->name}() builds {$built} through {$calledName}()";
             }
         }
 
@@ -144,14 +143,14 @@ final readonly class ToolDataValidator extends CodeValidator
     }
 
     /**
-     * The calls in a tool that hand values of its request to a helper whose result is a value class, each with the
-     * method it stands in and the short name of the class the helper gives.
+     * The calls in a tool that hand values of its request to a support method whose result is a value class, each with the
+     * method it stands in and the short name of the class the support method gives.
      *
      * @param  Class_  $class
      * @param  ParsedFile  $file
      * @return list<array{ClassMethod, MethodCall|StaticCall, string}>
      */
-    private static function helperBuildsIn(Class_ $class, ParsedFile $file): array
+    private static function callBuildsIn(Class_ $class, ParsedFile $file): array
     {
         $isTool = str_ends_with($class->name?->toString() ?? '', self::TOOL);
         $builds = [];
@@ -160,7 +159,7 @@ final readonly class ToolDataValidator extends CodeValidator
             $request = self::requestNameOf($method);
             $requestValues = $request === null ? [] : self::requestValuesIn($method, $request);
 
-            foreach (self::helperCallsIn($method) as $call) {
+            foreach (self::methodCallsIn($method) as $call) {
                 $arguments = $call->getArgs();
                 $isFed = array_any($arguments, static fn (Arg $given): bool => self::holdsAny($given, $requestValues));
                 $built = $isFed ? self::valueClassOf($class, $call, $file) : null;
@@ -236,7 +235,7 @@ final readonly class ToolDataValidator extends CodeValidator
      * @param  ClassMethod  $method
      * @return list<MethodCall|StaticCall>
      */
-    private static function helperCallsIn(ClassMethod $method): array
+    private static function methodCallsIn(ClassMethod $method): array
     {
         $methodCalls = NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class);
         $calls = array_values(array_filter($methodCalls, self::takesArguments(...)));
@@ -253,7 +252,7 @@ final readonly class ToolDataValidator extends CodeValidator
     }
 
     /**
-     * Whether the call is handed arguments, which a first-class callable such as helper(...) is not.
+     * Whether the call is handed arguments, which a first-class callable such as $this->method(...) is not.
      */
     private static function takesArguments(MethodCall|StaticCall $call): bool
     {
@@ -261,7 +260,7 @@ final readonly class ToolDataValidator extends CodeValidator
     }
 
     /**
-     * The short name of the value class the call gives back; none when it gives back anything else or its helper is not
+     * The short name of the value class the call gives back; none when it gives back anything else or its support method is not
      * known.
      */
     private static function valueClassOf(Class_ $class, MethodCall|StaticCall $call, ParsedFile $file): string|null
@@ -287,23 +286,23 @@ final readonly class ToolDataValidator extends CodeValidator
      */
     private static function ownerOf(Class_ $class, MethodCall|StaticCall $call): string|null
     {
-        $own = $class->namespacedName?->toString();
+        $toolClass = $class->namespacedName?->toString();
 
         if ($call instanceof StaticCall) {
-            $isOwn = $call->class instanceof Name && in_array($call->class->toString(), self::OWN_CLASS_NAMES, true);
+            $isSelfCall = $call->class instanceof Name && in_array($call->class->toString(), self::SELF_CLASS_NAMES, true);
             $named = $call->class instanceof Name ? CodebaseTree::resolvedNameOf($call->class) : null;
 
-            return $isOwn ? $own : $named;
+            return $isSelfCall ? $toolClass : $named;
         }
 
         if ($call->var instanceof Variable && $call->var->name === 'this') {
-            return $own;
+            return $toolClass;
         }
 
-        $isOwnProperty = $call->var instanceof PropertyFetch && $call->var->var instanceof Variable
+        $isToolProperty = $call->var instanceof PropertyFetch && $call->var->var instanceof Variable
             && $call->var->var->name === 'this' && $call->var->name instanceof Identifier;
 
-        return $isOwnProperty ? self::propertyTypeOf($class, $call->var->name->toString()) : null;
+        return $isToolProperty ? self::propertyTypeOf($class, $call->var->name->toString()) : null;
     }
 
     /**
@@ -367,6 +366,7 @@ final readonly class ToolDataValidator extends CodeValidator
     /**
      * The classes a declared type names.
      *
+     * @param  DeclaredType  $type
      * @return list<string>
      */
     private static function classNamesOf(DeclaredType $type): array

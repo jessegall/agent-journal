@@ -76,7 +76,7 @@ final class LearnShellClassificationTest extends EngineTestCase
      */
     private function classify(string $segment, array $actions): void
     {
-        $data = new LearnShellClassificationData($segment, $actions);
+        $data = LearnShellClassificationData::from(['segment' => $segment, 'actions' => $actions]);
 
         $this->actor();
 

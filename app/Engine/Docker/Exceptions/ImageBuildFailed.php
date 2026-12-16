@@ -17,7 +17,7 @@ final class ImageBuildFailed extends RuntimeException
     }
 
     /**
-     * Fails for a build whose answer stopped before Docker said it built the image, or that left no image behind.
+     * Fails for a build whose answer stopped before Docker reported that it built the image, or that left no image behind.
      */
     public static function unfinished(string $image): self
     {

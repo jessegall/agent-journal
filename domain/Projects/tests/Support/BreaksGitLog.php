@@ -15,6 +15,7 @@ trait BreaksGitLog
     /**
      * The environment of a Git first on the path that cannot read a log, and the real Git it runs for everything else.
      *
+     * @param  string  $root
      * @return array<string, string>
      */
     private static function gitWithoutLog(string $root): array

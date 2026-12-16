@@ -32,7 +32,7 @@ final readonly class ProgramArchitecture
     /**
      * The platform this journal itself runs on, which is the one its images are built for.
      */
-    public static function ownPlatform(): string
+    public static function hostPlatform(): string
     {
         return match (php_uname('m')) {
             'arm64', 'aarch64' => 'linux/arm64',
@@ -42,6 +42,10 @@ final readonly class ProgramArchitecture
 
     /**
      * Refuses a program of another processor, or of another system than Linux.
+     *
+     * @param  string  $platform
+     * @param  string  $path
+     * @param  string  $member
      *
      * @throws ArchiveRefused
      */

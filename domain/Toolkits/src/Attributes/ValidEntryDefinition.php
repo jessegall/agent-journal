@@ -135,6 +135,7 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
     /**
      * The type given beside the checked value, as text or as its case.
      *
+     * @param  string  $attribute
      * @return Option<EntryType>
      */
     private function typeBeside(string $attribute): Option

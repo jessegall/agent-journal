@@ -16,12 +16,14 @@ final readonly class RepairToolkitBuildHandler extends CommandHandler
     /**
      * Queues the build with a worker job, unless it publishes another image by now.
      *
+     * @param  RepairToolkitBuildCommand  $command
+     * @param  ToolkitBuild  $build
      * @return Generator<int, RunToolkitBuild, mixed, ToolkitBuild>
      */
     public function handle(RepairToolkitBuildCommand $command, ToolkitBuild $build): Generator
     {
         if ($build->repair($command->missingDigest)) {
-            yield new RunToolkitBuild($build->id, $build->version);
+            yield new RunToolkitBuild($command->buildId, $build->version);
         }
 
         return $build;

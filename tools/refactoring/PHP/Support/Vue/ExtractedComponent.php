@@ -74,7 +74,7 @@ final readonly class ExtractedComponent
         $markup = $this->withNames($this->edited($first));
         $markup = SourceLayout::moved($markup, $first->indentAt($first->element->start), '    ');
         $markup = SourceLayout::withSlotsInLine($markup);
-        $script = $this->script($markup);
+        $script = $this->script();
 
         return "<script setup lang=\"ts\">\n{$script}</script>\n\n<template>\n    {$markup}\n</template>\n";
     }
@@ -247,7 +247,7 @@ final readonly class ExtractedComponent
     /**
      * The component's imports, what it is in a sentence, its props and its events.
      */
-    private function script(string $markup): string
+    private function script(): string
     {
         $first = $this->occurrences[0]->file;
         $imports = [];

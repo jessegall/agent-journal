@@ -26,7 +26,10 @@ final class FinishProcessTest extends AgentContainerTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new FinishProcessCommand($started->id, new FinishProcessData(self::OUTPUT, 0)));
+        $this->dispatch(new FinishProcessCommand($started->id, FinishProcessData::from([
+            'output' => self::OUTPUT,
+            'exitCode' => 0,
+        ])));
 
         $process = Process::query()->findOrFail($started->id);
 
@@ -42,10 +45,10 @@ final class FinishProcessTest extends AgentContainerTestCase
 
         $started = $this->startProcess();
 
-        $this->dispatch(new FinishProcessCommand($started->id, new FinishProcessData('done')));
+        $this->dispatch(new FinishProcessCommand($started->id, FinishProcessData::from(['output' => 'done'])));
 
         $this->expectException(ProcessRefused::class);
 
-        $this->dispatch(new FinishProcessCommand($started->id, new FinishProcessData('again')));
+        $this->dispatch(new FinishProcessCommand($started->id, FinishProcessData::from(['output' => 'again'])));
     }
 }

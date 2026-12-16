@@ -12,7 +12,7 @@
         {
             "type": "confirm",
             "key": "confirm",
-            "question": "Send your files?",
+            "prompt": "Send your files?",
             "consequence": "They replace the files your journal has.",
             "items": [
                 {

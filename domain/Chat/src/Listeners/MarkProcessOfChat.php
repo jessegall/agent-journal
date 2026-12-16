@@ -47,9 +47,9 @@ final readonly class MarkProcessOfChat implements DisplayOnly
      */
     private function mark(RunOrigin $origin, string $processId): void
     {
-        $program = $this->processes->commandOf($processId)->map($this->programOf(...))->getOrElse('');
+        $preview = $this->processes->commandOf($processId)->map($this->programOf(...))->getOrElse('');
         $source = new MarkSource($origin, self::class, MarkRegistry::PROCESS, MarkStep::Process, $processId);
-        $content = new MarkContent($program, ['id' => $processId]);
+        $content = new MarkContent($preview, ['id' => $processId]);
 
         foreach ($this->marks->commandOf($source, MarkRegistry::PROCESS, $content) as $command) {
             $this->commands->dispatch($command);

@@ -51,7 +51,7 @@ final class QuestionCardData extends RecordCardData
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 
-        parent::__construct($label, $title, Icon::Question, $badge, $status, $href, $body);
+        parent::__construct($label, $title, Icon::Help, $badge, $status, $href, $body);
     }
 
     /**

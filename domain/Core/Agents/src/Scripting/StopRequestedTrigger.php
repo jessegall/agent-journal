@@ -7,10 +7,10 @@ namespace Domain\Core\Agents\Scripting;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Dto\StopPayload;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
-use Domain\Core\Agents\Dto\StopPayload;
 
 /**
  * The hook StopRequested.

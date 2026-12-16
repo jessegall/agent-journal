@@ -9,7 +9,7 @@ use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\AgentImageResolver;
-use App\Engine\Drivers\Contracts\ProviderImagePlanner;
+use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\ProgramImage;
@@ -28,9 +28,9 @@ final readonly class IdleImageCleaner
 
     public function __construct(
         private DockerService $docker,
-        private ProgramImages $images,
+        private ProgramImageStore $images,
         private AgentImageResolver $resolver,
-        private ProviderImagePlanner $planner,
+        private ProviderImageDescriber $describer,
         private AccountProviderRegistry $providers,
     ) {}
 
@@ -95,6 +95,6 @@ final readonly class IdleImageCleaner
      */
     private function keyOf(AccountProvider $provider): string
     {
-        return $this->planner->plan($provider)->key;
+        return $this->describer->definition($provider)->key;
     }
 }

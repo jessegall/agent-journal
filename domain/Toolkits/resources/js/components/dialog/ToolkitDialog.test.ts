@@ -37,9 +37,9 @@ const editor: ToolkitEditorData = {
     version: 0,
 };
 
-function reviewOf(asked: string, values: Partial<ToolkitEditorReviewData> = {}): ToolkitEditorReviewData {
+function reviewOf(requested: string, values: Partial<ToolkitEditorReviewData> = {}): ToolkitEditorReviewData {
     return {
-        asked,
+        requested,
         key: "copy-of-python",
         commands: ["python", "python3"],
         problem: "",

@@ -58,6 +58,7 @@ final class StepRecipe extends JournalDto
     /**
      * The release files the step takes on the platform.
      *
+     * @param  string  $platform
      * @return list<ReleaseFile>
      */
     public function releaseFilesFor(string $platform): array

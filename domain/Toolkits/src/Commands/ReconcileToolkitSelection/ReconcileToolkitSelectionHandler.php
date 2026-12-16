@@ -28,6 +28,7 @@ final readonly class ReconcileToolkitSelectionHandler extends CommandHandler
      * Locks the profile and its selection in use, and applies what reconciling them changes; an observation the target
      * still waits for is queued after the commit.
      *
+     * @param  ReconcileToolkitSelectionCommand  $command
      * @return Generator<int, object, mixed, list<ToolkitSelection>>
      */
     public function handle(ReconcileToolkitSelectionCommand $command): Generator

@@ -17,7 +17,7 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 final readonly class ToolkitResolver
 {
     /**
-     * The manifest of the chosen kits, reading the entries of one frontier of pins at a time.
+     * The manifest of the chosen kits, reading the entries of the newest pins at a time.
      *
      * @param  list<EntryReferenceData>  $chosen
      * @param  callable(list<EntryReferenceData>): array<string, FrozenEntryData>  $entriesOf  the found entries by pin
@@ -60,20 +60,20 @@ final readonly class ToolkitResolver
     }
 
     /**
-     * Every entry the pins reach, keyed by pin, read one frontier of new pins per query.
+     * Every entry the pins reach, keyed by pin, read the newest pins per query.
      *
-     * @param  list<EntryReferenceData>  $frontier
+     * @param  list<EntryReferenceData>  $unvisited
      * @param  callable(list<EntryReferenceData>): array<string, FrozenEntryData>  $entriesOf
-     * @param  array<string, true>  $asked  the pins not to read
+     * @param  array<string, true>  $visited  the pins not to read
      * @return array<string, FrozenEntryData>
      *
      * @throws ToolkitRefused
      */
-    private function loaded(array $frontier, callable $entriesOf, array $asked): array
+    private function loaded(array $unvisited, callable $entriesOf, array $visited): array
     {
         $loaded = [];
-        $pending = $frontier;
-        $seen = $asked;
+        $pending = $unvisited;
+        $seen = $visited;
 
         while ($pending !== []) {
             foreach ($pending as $pin) {
@@ -101,10 +101,10 @@ final readonly class ToolkitResolver
      * The pins the entries name that were not read yet, each once.
      *
      * @param  array<string, FrozenEntryData>  $entries
-     * @param  array<string, true>  $asked
+     * @param  array<string, true>  $visited
      * @return list<EntryReferenceData>
      */
-    private function unaskedPins(array $entries, array $asked): array
+    private function unaskedPins(array $entries, array $visited): array
     {
         $pins = [];
 
@@ -115,7 +115,7 @@ final readonly class ToolkitResolver
             ];
         }
 
-        return array_values(array_diff_key($pins, $asked));
+        return array_values(array_diff_key($pins, $visited));
     }
 
     /**

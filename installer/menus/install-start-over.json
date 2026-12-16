@@ -12,7 +12,7 @@
         {
             "type": "confirm",
             "key": "confirm",
-            "question": "Start over here?",
+            "prompt": "Start over here?",
             "consequence": "This deletes the unfinished install in this folder, with its settings and data.",
             "items": [
                 {

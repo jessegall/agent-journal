@@ -13,5 +13,5 @@ interface PassingRefusal
     /**
      * How long what it refused is tried again, in seconds; longer than what it waits for takes.
      */
-    public function secondsToWait(): int;
+    public function retryAfterSeconds(): int;
 }

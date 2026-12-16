@@ -123,9 +123,10 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
 
         $tasks->update($finished->id, UpdateTaskData::from(['status' => TaskStatus::Completed, 'outcome' => 'Fixed.']));
+
         $tasks->delete($deleted->id);
 
-        $this->keepPlaceOfDeletedTask($plan->id, $phase->id, $deleted->id);
+        $this->keepPositionOfDeletedTask($plan->id, $phase->id, $deleted->id);
 
         $line = __('plans.progress_line.of_tasks_done', ['finished_task_count' => 1, 'task_count' => 2]);
 

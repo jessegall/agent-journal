@@ -12,7 +12,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * The domain people reach a journal on a server at, typed by its owner, with why the installer refused the last one.
+ * The domain users reach a journal on a server at, typed by its owner, with why the installer refused the last one.
  */
 #[Pregenerated('installer/menus/install-domain.json')]
 final class InstallDomainMenu extends TerminalMenu

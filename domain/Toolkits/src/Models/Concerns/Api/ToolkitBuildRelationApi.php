@@ -13,7 +13,7 @@ use App\Engine\Attributes\Generated;
 trait ToolkitBuildRelationApi
 {
     use ToolkitBuildAttemptsNumberedApi;
-    use ToolkitBuildChecksOfAttemptApi;
+    use ToolkitBuildProbesOfAttemptApi;
     use ToolkitBuildAttemptsApi;
-    use ToolkitBuildChecksApi;
+    use ToolkitBuildProbesApi;
 }

@@ -74,7 +74,7 @@ trait MakesArchives
     }
 
     /**
-     * The header block of one entry, with its checksum.
+     * The header block of one entry, with its digest.
      */
     private function tarHeader(string $name, int $size, string $type, string $target = ''): string
     {

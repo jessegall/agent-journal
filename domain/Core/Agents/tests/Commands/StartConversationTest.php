@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Drivers\Codex\AppServerDriver as CodexDriver;
+use App\Drivers\Codex;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -39,7 +39,7 @@ final class StartConversationTest extends EngineTestCase
         $this->actor();
 
         $local = $this->dispatch(new StartConversationCommand($this->accountId(), $this->nameless()));
-        $held = $this->dispatch(new StartConversationCommand($this->codexAccount('Held'), $this->nameless(CodexDriver::class)));
+        $held = $this->dispatch(new StartConversationCommand($this->codexAccount('Held'), $this->nameless(Codex\AppServerDriver::class)));
 
         $localAgent = $this->domain(AgentsApi::class)->forActorIds([$local->agentActorId])->firstOrFail();
         $heldAgent = $this->domain(AgentsApi::class)->forActorIds([$held->agentActorId])->firstOrFail();

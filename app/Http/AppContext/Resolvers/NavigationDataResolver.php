@@ -108,6 +108,7 @@ final readonly class NavigationDataResolver implements PageResolver
     /**
      * Where an entry stands: its section's order, then its place within the section.
      *
+     * @param  NavigationEntry  $entry
      * @return array{0: int, 1: int}
      */
     private static function positionOf(NavigationEntry $entry): array

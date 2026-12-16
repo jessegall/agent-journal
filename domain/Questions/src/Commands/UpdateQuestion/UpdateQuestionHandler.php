@@ -17,12 +17,12 @@ final readonly class UpdateQuestionHandler extends CommandHandler
     /**
      * Updates the question with the given changes, and takes it out of the docks when it ended.
      */
-    public function handle(Question $question, UpdateQuestionData $data): Generator
+    public function handle(UpdateQuestionCommand $command, Question $question, UpdateQuestionData $data): Generator
     {
         $question->updateWith($data);
 
         if ($question->status->isEnded()) {
-            yield new UndockQuestion($question->id);
+            yield new UndockQuestion($command->questionId);
         }
 
         return $question;

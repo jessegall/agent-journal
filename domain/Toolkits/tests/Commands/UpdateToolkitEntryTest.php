@@ -53,11 +53,11 @@ final class UpdateToolkitEntryTest extends EngineTestCase
     {
         $search = $this->seedSearch();
 
-        $first = $this->update($search, 1, ['rg@1']);
+        $data = $this->update($search, 1, ['rg@1']);
 
-        $this->dispatch(new UpdateToolkitEntryCommand($search->id, $first));
+        $this->dispatch(new UpdateToolkitEntryCommand($search->id, $data));
 
-        $stale = UpdateToolkitEntryData::from([...$first->toArray(), 'name' => 'Search again']);
+        $stale = UpdateToolkitEntryData::from([...$data->toArray(), 'name' => 'Search again']);
 
         $this->assertRefused(ToolkitRefused::stale(), $search, $stale);
         $this->assertSame(2, DB::table('toolkit_revisions')->where('toolkit_entry_id', $search->id)->count());
@@ -108,7 +108,12 @@ final class UpdateToolkitEntryTest extends EngineTestCase
      */
     private function update(ToolkitEntry $kit, int $version, array $tools): UpdateToolkitEntryData
     {
-        $fields = ['version' => $version, 'name' => $kit->name, 'contents' => $tools];
+        $fields = [
+            'version' => $version,
+            'name' => $kit->name,
+            'contents' => $tools,
+        ];
+
         $resource = $kit->asResource();
         $change = $this->app->make(ToolkitDrafter::class)->changeOf($resource, UpdateToolkitEntryData::from($fields));
         $review = $this->app->make(EntryReviewer::class)->change($resource, $change);

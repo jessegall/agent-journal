@@ -41,12 +41,14 @@ final class StreamCopierTest extends EngineTestCase
             fn () => $this->app->make(StreamCopier::class)->copy($this->sourceOf(self::PROGRAM), $destination, 600_000_000),
             ArchiveRefused::class,
         );
+
         $this->assertFalse(File::exists($destination));
     }
 
     /**
      * A stream that reads the text.
      *
+     * @param  string  $text
      * @return resource
      */
     private function sourceOf(string $text): mixed
@@ -54,6 +56,7 @@ final class StreamCopierTest extends EngineTestCase
         $source = fopen('php://memory', 'r+b');
 
         fwrite($source, $text);
+
         rewind($source);
 
         return $source;

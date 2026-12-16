@@ -132,6 +132,9 @@ final class ToolkitSelection extends RootModel
      * Records a reviewed Save: a draft keeps its manifest and author, a discard drops the draft, and a Save or a
      * restore appends a numbered choice that new starts use.
      *
+     * @param  Actor  $actor
+     * @param  SelectionReview  $review
+     *
      * @throws ToolkitRefused
      */
     public function saveChoice(Actor $actor, SelectionReview $review): void
@@ -223,7 +226,7 @@ final class ToolkitSelection extends RootModel
      */
     public function tree(): EntryTree
     {
-        return $this->latestChoice?->manifest->tree() ?? new EntryTree([]);
+        return $this->latestChoice?->manifest->tree() ?? EntryTree::from(['entries' => []]);
     }
 
     /**
@@ -265,6 +268,7 @@ final class ToolkitSelection extends RootModel
     /**
      * The choice of the number, when the selection saved it.
      *
+     * @param  int  $number
      * @return HasMany<ToolkitChoice, $this>
      */
     public function choicesNumbered(int $number): HasMany
@@ -275,6 +279,7 @@ final class ToolkitSelection extends RootModel
     /**
      * The choices saved last, newest first.
      *
+     * @param  int  $limit
      * @return HasMany<ToolkitChoice, $this>
      */
     public function newestChoices(int $limit): HasMany
@@ -297,6 +302,8 @@ final class ToolkitSelection extends RootModel
     /**
      * Refuses a Save made from an older version, one whose review changed since its author saw it, and a discard
      * without a draft.
+     *
+     * @param  SelectionReview  $review
      *
      * @throws ToolkitRefused
      */
@@ -322,21 +329,21 @@ final class ToolkitSelection extends RootModel
      */
     private function inArrangement(FrozenEntryData $first, FrozenEntryData $second): int
     {
-        return $this->placeOf($first) <=> $this->placeOf($second);
+        return $this->positionOf($first) <=> $this->positionOf($second);
     }
 
     /**
      * The place its owner gave the toolkit; before all others for one without a place.
      */
-    private function placeOf(FrozenEntryData $toolkit): int
+    private function positionOf(FrozenEntryData $toolkit): int
     {
-        $place = array_search($toolkit->reference->key, $this->arrangement, true);
+        $position = array_search($toolkit->reference->key, $this->arrangement, true);
 
-        if ($place === false) {
+        if ($position === false) {
             return -1;
         }
 
-        return (int) $place;
+        return (int) $position;
     }
 
     /**
@@ -398,6 +405,7 @@ final class ToolkitSelection extends RootModel
      * Limits the selections to the one of the profile.
      *
      * @param  Builder<self>  $query
+     * @param  string  $profileId
      */
     #[Scope]
     protected function forProfile(Builder $query, string $profileId): void
@@ -443,6 +451,7 @@ final class ToolkitSelection extends RootModel
      * Limits the selections to those whose applied choice reaches the key.
      *
      * @param  Builder<self>  $query
+     * @param  string  $key
      */
     #[Scope]
     protected function usingKey(Builder $query, string $key): void

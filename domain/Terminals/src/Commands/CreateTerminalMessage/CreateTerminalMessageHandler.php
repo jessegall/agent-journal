@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use PhpOption\None;
@@ -27,6 +27,7 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
     public function handle(CreateTerminalMessageCommand $command): MessageResource
     {
         $isTurnEnd = $command->isClosingWords && $this->run->isStopAccepted();
+
         $turn = $this->run->origin()
             ->filter(fn (RunOrigin $origin): bool => $this->isTurnInChat($command, $origin))
             ->filter(static fn (): bool => $isTurnEnd);

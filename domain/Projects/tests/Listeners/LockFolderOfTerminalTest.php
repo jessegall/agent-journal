@@ -16,7 +16,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Exceptions\ProjectRefused;

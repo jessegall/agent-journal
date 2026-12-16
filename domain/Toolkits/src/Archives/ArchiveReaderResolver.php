@@ -25,6 +25,9 @@ final readonly class ArchiveReaderResolver
     /**
      * The reader of the archive at the path; refused for any other file.
      *
+     * @param  string  $path
+     * @return ArchiveReader
+     *
      * @throws ArchiveRefused
      */
     public function readerOf(string $path): ArchiveReader

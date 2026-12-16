@@ -76,7 +76,7 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
         $this->loginResponseFor($agent, 'github.com')->assertNotFound();
     }
 
-    public function test_the_login_stops_the_moment_the_account_is_disconnected(): void
+    public function test_the_login_stops_once_the_account_is_disconnected(): void
     {
         $this->withExceptionHandling();
 
@@ -114,6 +114,7 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
         $agent = $this->agentActor();
 
         $this->accountId = $this->connectedAccount($owner)->id;
+
         $this->inboxWith($owner, $agent);
 
         $this->startRun($agent);
@@ -126,9 +127,9 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
      */
     private function startRun(Actor $agent): void
     {
-        $hash = DriverRun::hashOf($this->tokenOf($agent));
+        $tokenHash = DriverRun::hashOf($this->tokenOf($agent));
 
-        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:none', $hash, driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:none', $tokenHash, driver: StreamJsonDriver::class, workingFolder: None::create()));
     }
 
     /**

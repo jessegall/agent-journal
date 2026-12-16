@@ -11,7 +11,7 @@ import Field from "@components/form/Field.vue";
 import Select from "@components/form/Select.vue";
 import { useHostedActions } from "@/composables/usePageActions";
 import { translate } from "@shared/translate";
-import type { ArchiveCheckData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
+import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
 
 /**
  * Tools made of a release archive: its link and SHA-256, and the programs in it. The archive is checked first, and what
@@ -43,7 +43,7 @@ const COLUMNS = [
 // ----------[ State ]----------
 
 const isSending = ref(false);
-const form = reactive(valuesOf(props.archive.check));
+const form = reactive(valuesOf(props.archive.verification));
 
 // ----------[ Composables ]----------
 
@@ -55,18 +55,18 @@ const { choose } = useHostedActions();
 const errors = computed(() => (page.props.errors ?? {}) as Record<string, string>);
 const programsError = computed(() => Object.entries(errors.value).find(([field]) => field.startsWith("programs"))?.[1]);
 
-const check = computed(() => {
-    const checked = props.archive.check;
+const verification = computed(() => {
+    const checked = props.archive.verification;
 
     return checked && JSON.stringify(valuesOf(checked)) === JSON.stringify(form) ? checked : null;
 });
 
-const isChecking = computed(() => check.value?.status === "checking");
+const isChecking = computed(() => verification.value?.status === "checking");
 const isFilled = computed(() => Boolean(form.name.trim() && form.url.trim() && form.sha256.trim()));
 
 // ----------[ Methods ]----------
 
-function valuesOf(checked: ArchiveCheckData | null | undefined) {
+function valuesOf(checked: ArchiveVerificationData | null | undefined) {
     return {
         name: checked?.name ?? "",
         url: checked?.url ?? "",
@@ -84,10 +84,10 @@ function programOf(program: { member: string; command: string; arguments: string
     return { member: program.member, command: program.command, arguments: program.arguments };
 }
 
-function askCheck(): void {
+function askVerification(): void {
     trimValues();
 
-    useForm({ ...form }).post(props.archive.checkHref, {
+    useForm({ ...form }).post(props.archive.verificationHref, {
         preserveScroll: true,
         preserveState: true,
         onStart: () => (isSending.value = true),
@@ -107,9 +107,9 @@ function trimValues(): void {
 }
 
 function save(): void {
-    if (check.value?.status !== "checked") return;
+    if (verification.value?.status !== "checked") return;
 
-    choose(check.value.save);
+    choose(verification.value.save);
     emit("close");
 }
 </script>
@@ -155,27 +155,27 @@ function save(): void {
                 :error="programsError"
             />
         </div>
-        <template v-if="check" #secondary>
+        <template v-if="verification" #secondary>
             <template v-if="isChecking">
-                <LoadingText :text="check.line" />
+                <LoadingText :text="verification.line" />
             </template>
             <template v-else>
                 <p
                     class="line-clamp-3 text-small"
-                    :class="check.status === 'refused' ? 'text-danger' : 'text-text-2'"
+                    :class="verification.status === 'refused' ? 'text-danger' : 'text-text-2'"
                     aria-live="polite"
                     data-archive-result
                 >
-                    {{ check.line }}
+                    {{ verification.line }}
                 </p>
             </template>
         </template>
         <template #footer>
             <GhostButton @click="emit('close')">{{ translate("toolkits.frontend.archive.cancel") }}</GhostButton>
-            <SecondaryButton :disabled="!isFilled || isChecking || isSending" data-archive-check @click="askCheck">
-                {{ translate("toolkits.frontend.archive.check") }}
+            <SecondaryButton :disabled="!isFilled || isChecking || isSending" data-archive-verification @click="askVerification">
+                {{ translate("toolkits.frontend.archive.verification") }}
             </SecondaryButton>
-            <PrimaryButton :disabled="check?.status !== 'checked'" data-archive-save @click="save">
+            <PrimaryButton :disabled="verification?.status !== 'checked'" data-archive-save @click="save">
                 {{ translate("toolkits.frontend.archive.save") }}
             </PrimaryButton>
         </template>

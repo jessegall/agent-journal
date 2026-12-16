@@ -73,10 +73,10 @@ final readonly class NotificationsDomain implements ActionMarkProvider, Domain, 
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('notifications.mark.request'), Icon::Bell);
+        $line = new MarkPreview(__('notifications.mark.request'), Icon::Bell);
 
         return [
-            new ActionDefinition('notifications', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('notifications', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

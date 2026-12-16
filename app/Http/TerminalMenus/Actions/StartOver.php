@@ -7,7 +7,7 @@ namespace App\Http\TerminalMenus\Actions;
 use Override;
 
 /**
- * Deletes an unfinished install after one question, so a new one starts in its folder.
+ * Deletes an unfinished install after one confirmation, so a new one starts in its folder.
  */
 final readonly class StartOver extends ItemAction
 {

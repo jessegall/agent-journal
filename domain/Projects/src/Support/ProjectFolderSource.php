@@ -177,8 +177,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         ProjectCheckout $checkout,
         ProjectStorage $storage,
         ProjectStorageStatus $status,
-    ): void
-    {
+    ): void {
         $inspection = StorageInspectionData::of($storage, $status, None::create());
         $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
 

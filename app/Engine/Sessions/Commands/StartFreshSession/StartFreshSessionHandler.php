@@ -28,6 +28,10 @@ final readonly class StartFreshSessionHandler extends CommandHandler
     /**
      * Forgets the session under the agent's turn lock, refused while a turn holds it.
      *
+     * @param  StartFreshSessionCommand  $command
+     * @param  Actor  $agent
+     * @param  SessionVersionData  $data
+     *
      * @throws ProgramStartRefused
      */
     public function handle(StartFreshSessionCommand $command, Actor $agent, SessionVersionData $data): void

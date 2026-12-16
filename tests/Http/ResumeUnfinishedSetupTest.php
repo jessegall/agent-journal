@@ -32,7 +32,7 @@ final class ResumeUnfinishedSetupTest extends EngineTestCase
         $this->assertNotSame(route('setup.security'), $response->headers->get('Location'));
     }
 
-    public function test_a_person_who_never_started_a_setup_opens_the_journal(): void
+    public function test_a_user_who_never_started_a_setup_opens_the_journal(): void
     {
         $this->actor();
 

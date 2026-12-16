@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
-use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
+use Domain\Toolkits\Catalog\InstalledCatalogueReader;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
-use Domain\Toolkits\Data\ProgramCheckData;
+use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Models\ToolkitBuild;
@@ -33,23 +33,23 @@ trait WorksToolkitAttempts
      */
     protected function claimAt(ToolkitBuild $build, int $queuedVersion, string $secret): void
     {
-        $this->report($build, 'claim', $queuedVersion, 0, $secret, None::create(), false);
+        $this->sendObservation($build, 'claim', $queuedVersion, 0, $secret, None::create(), false);
     }
 
     /**
      * Reports the check of one program of the tool in the attempt.
      */
-    protected function check(
+    protected function probe(
         ToolkitBuild $build,
         int $number,
         string $secret,
         string $tool,
         string $status,
-        bool $essential = false,
+        bool $isEssential = false,
     ): void {
-        $check = new Some(ProgramCheckData::from([
+        $probe = new Some(ProgramProbeData::from([
             'key' => "{$tool}:{$tool}",
-            'essential' => $essential,
+            'isEssential' => $isEssential,
             'tool' => $tool,
             'alias' => $tool,
             'expectedPath' => "/opt/exports/{$tool}",
@@ -62,15 +62,15 @@ trait WorksToolkitAttempts
             'droppedLines' => 0,
         ]));
 
-        $this->report($build, 'checkpoint', 0, $number, $secret, $check, false);
+        $this->sendObservation($build, 'checkpoint', 0, $number, $secret, $probe, false);
     }
 
     /**
      * Reports the end of the attempt with the image it made.
      */
-    protected function finish(ToolkitBuild $build, int $number, string $secret, bool $installFailed = false): void
+    protected function finish(ToolkitBuild $build, int $number, string $secret, bool $hasFailedInstall = false): void
     {
-        $this->report($build, 'finish', 0, $number, $secret, None::create(), $installFailed);
+        $this->sendObservation($build, 'finish', 0, $number, $secret, None::create(), $hasFailedInstall);
     }
 
     /**
@@ -91,29 +91,29 @@ trait WorksToolkitAttempts
      * @param  int  $queuedVersion
      * @param  int  $number
      * @param  string  $secret
-     * @param  Option<ProgramCheckData>  $check
-     * @param  bool  $installFailed
+     * @param  Option<ProgramProbeData>  $probe
+     * @param  bool  $hasFailedInstall
      * @return void
      */
-    private function report(
+    private function sendObservation(
         ToolkitBuild $build,
         string $operation,
         int $queuedVersion,
         int $number,
         string $secret,
-        Option $check,
-        bool $installFailed,
+        Option $probe,
+        bool $hasFailedInstall,
     ): void {
         $observation = AttemptObservation::from([
             'operation' => $operation,
             'queuedVersion' => $queuedVersion,
             'number' => $number,
             'secret' => $secret,
-            'release' => $this->app->make(InstalledToolkitCatalog::class)->digest(),
+            'release' => $this->app->make(InstalledCatalogueReader::class)->digest(),
             'step' => None::create(),
-            'check' => $check,
+            'probe' => $probe,
             'imageDigest' => new Some('sha256:'.str_repeat('f', 64)),
-            'installFailed' => $installFailed,
+            'hasFailedInstall' => $hasFailedInstall,
         ]);
 
         $this->dispatch(new RecordToolkitAttemptCommand($build->id, $observation));

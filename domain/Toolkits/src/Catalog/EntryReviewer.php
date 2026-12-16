@@ -25,11 +25,14 @@ final readonly class EntryReviewer
 {
     public function __construct(
         private ToolkitResolver $resolver,
-        private CatalogEntrySource $catalog,
+        private CatalogueEntrySource $catalogue,
     ) {}
 
     /**
      * The review of a new local toolkit; one without the fingerprint its author saw, as an agent's, stands as its own.
+     *
+     * @param  EntryCreation  $creation
+     * @return EntryReview
      *
      * @throws ToolkitRefused
      */
@@ -45,6 +48,10 @@ final readonly class EntryReviewer
     /**
      * The review of the next revision of a toolkit; one without the fingerprint its author saw, as an agent's, stands
      * as its own.
+     *
+     * @param  ToolkitEntryResource  $entry
+     * @param  EntryChange  $change
+     * @return EntryReview
      *
      * @throws ToolkitRefused
      */
@@ -64,6 +71,10 @@ final readonly class EntryReviewer
      * The review of a copy of a revision under a new key: a kit keeps its pins, a tool offers its programs under the
      * names given, and an install step moves its files to the new key's folder.
      *
+     * @param  FrozenEntryData  $source
+     * @param  EntryCopy  $copy
+     * @return EntryReview
+     *
      * @throws ToolkitRefused
      */
     public function copy(FrozenEntryData $source, EntryCopy $copy): EntryReview
@@ -78,6 +89,9 @@ final readonly class EntryReviewer
     /**
      * The review of an entry the installed release ships, which nobody had to see first.
      *
+     * @param  FrozenEntryData  $candidate
+     * @return EntryReview
+     *
      * @throws ToolkitRefused
      */
     public function shipped(FrozenEntryData $candidate): EntryReview
@@ -87,6 +101,9 @@ final readonly class EntryReviewer
 
     /**
      * The review of an entry made of a checked release archive, whose commands no other tool may give.
+     *
+     * @param  FrozenEntryData  $candidate
+     * @return EntryReview
      *
      * @throws ToolkitRefused
      */
@@ -103,11 +120,13 @@ final readonly class EntryReviewer
      */
     public function archive(ToolkitEntryResource $entry, ToolkitVersionData $data): ArchiveReview
     {
-        $blockerCount = $this->catalog->countParentsOf($entry->key) + $this->catalog->countChoicesUsing($entry->key);
+        $blockerCount = $this->catalogue->countParentsOf(
+            $entry->key,
+        ) + $this->catalogue->countChoicesUsing($entry->key);
 
         $firstBlockers = [
-            ...$this->catalog->firstParentsOf($entry->key),
-            ...$this->catalog->firstChoicesUsing($entry->key),
+            ...$this->catalogue->firstParentsOf($entry->key),
+            ...$this->catalogue->firstChoicesUsing($entry->key),
         ];
 
         return ArchiveReview::from([
@@ -121,20 +140,24 @@ final readonly class EntryReviewer
      * The review of the candidate: what it reaches resolved against the catalogue, and its fingerprint over the
      * operation, the candidate, its closure and the current versions of every key it reaches.
      *
+     * @param  string  $operation
+     * @param  FrozenEntryData  $candidate
+     * @return EntryReview
+     *
      * @throws ToolkitRefused
      */
     private function review(string $operation, FrozenEntryData $candidate): EntryReview
     {
-        $closure = $this->resolver->closureOf($candidate, $this->catalog->entries(...));
+        $closure = $this->resolver->closureOf($candidate, $this->catalogue->entries(...));
 
         $fingerprint = ToolkitDigest::of([
             'operation' => $operation,
             'candidate' => $candidate->toArray(),
             'closure' => $closure->digest,
-            'heads' => $this->catalog->headsOf($closure->keys()),
+            'heads' => $this->catalogue->headsOf($closure->keys()),
         ]);
 
-        $isKeyTaken = $this->catalog->isKeyTaken($candidate->reference->key);
+        $isKeyTaken = $this->catalogue->isKeyTaken($candidate->reference->key);
 
         return EntryReview::of($candidate, $closure, $fingerprint, $isKeyTaken);
     }
@@ -142,6 +165,10 @@ final readonly class EntryReviewer
     /**
      * The definition of the copy: a tool's programs under their new names, which no other tool may offer, and an
      * install step's files moved to the new key; a kit as it is.
+     *
+     * @param  FrozenEntryData  $source
+     * @param  EntryCopy  $copy
+     * @return EntryDefinitionData
      *
      * @throws ToolkitRefused
      */
@@ -156,6 +183,8 @@ final readonly class EntryReviewer
 
     /**
      * Refuses a new revision of a tool or an install step: only a toolkit is changed by what goes in it.
+     *
+     * @param  ToolkitEntryResource  $entry
      *
      * @throws ToolkitRefused
      */
@@ -176,7 +205,7 @@ final readonly class EntryReviewer
      */
     private function assertProgramsFree(array $programs): void
     {
-        foreach ($this->catalog->programOwners($programs) as $program => $owner) {
+        foreach ($this->catalogue->programOwners($programs) as $program => $owner) {
             throw ToolkitRefused::programTaken($program, $owner);
         }
     }

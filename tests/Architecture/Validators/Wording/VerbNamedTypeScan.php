@@ -18,7 +18,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The classes, interfaces and enums a file declares whose name opens with a verb about what the implementer does
+ * The classes, interfaces and enums a file declares whose name opens with an action word about what the implementer does
  * (RunsPipelines, ProvidesPages), by full name. A type is named with a noun for what it is or the role it plays
  *; a trait or an attribute class may say what the class using it does, so neither is read.
  *
@@ -150,7 +150,7 @@ final readonly class VerbNamedTypeScan extends CodeValidator
     }
 
     /**
-     * Whether the name is a verb phrase: its first word is a verb and more words follow it.
+     * Whether the name is an action word phrase: its first word is an action word and more words follow it.
      */
     public static function isVerbPhrase(string $name): bool
     {
@@ -187,7 +187,7 @@ final readonly class VerbNamedTypeScan extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A class, interface or enum is named with a noun for what it is or the role it plays, never with a verb
+     * A class, interface or enum is named with a noun for what it is or the role it plays, never with an action word
      * phrase about what its implementer does; a trait or an attribute may say what the class using it does.
      */
     #[Override]

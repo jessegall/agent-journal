@@ -26,7 +26,6 @@ const sections: SettingSearchSectionData[] = [
         groupLabel: "Journal",
         href: "/settings",
         settings: [setting("agents.steps", "Steps before a check"), setting("offline", "Offline after")],
-        domainSwitch: null,
     },
     {
         title: "Memory",

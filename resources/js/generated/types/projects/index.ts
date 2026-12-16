@@ -360,11 +360,11 @@ readonly root: string,
 readonly storageId: string,
 readonly generation: string,
 };
-export type ProjectDockerState = 'off' | 'running' | 'stopped' | 'refused';
+export type ProjectDockerStatus = 'off' | 'running' | 'stopped' | 'refused';
 export type ProjectDockerStoreResource = {
 readonly id: string,
 readonly projectId: string,
-readonly state: ProjectDockerState,
+readonly state: ProjectDockerStatus,
 };
 export type ProjectLeftoverResource = {
 readonly id: string,

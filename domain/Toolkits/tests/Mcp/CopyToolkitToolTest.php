@@ -27,11 +27,11 @@ final class CopyToolkitToolTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
         $this->observeTarget('claude');
     }
 
-    public function test_an_agent_copies_a_toolkit_under_a_name_of_its_own(): void
+    public function test_an_agent_copies_a_toolkit_under_a_new_name(): void
     {
         JournalServer::tool(CopyToolkitTool::class, [
             'toolkit' => 'demo-kit',

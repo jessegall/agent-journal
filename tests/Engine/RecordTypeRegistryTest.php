@@ -21,7 +21,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $resource = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix it', ''));
+        $resource = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Fix it', 'brief' => '']));
         $task = $this->domain(TasksApi::class)->findOrFail($resource->id);
         $types = $this->app->make(RecordTypeRegistry::class);
 
@@ -34,7 +34,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix it', ''));
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Fix it', 'brief' => '']));
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $this->assertSame("task:{$task->id}", $types->referenceOf("task:{$task->number}")->toText());

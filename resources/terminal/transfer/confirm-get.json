@@ -12,7 +12,7 @@
         {
             "type": "confirm",
             "key": "confirm",
-            "question": "Get the files?",
+            "prompt": "Get the files?",
             "consequence": "They replace the files in this folder. The ones they replace are kept outside it.",
             "items": [
                 {

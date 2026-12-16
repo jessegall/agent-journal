@@ -19,7 +19,8 @@ final class ArchiveFindingsData extends JournalData
      * @param  string  $problem  empty when every program is fine
      */
     public function __construct(
-        #[Present, DataCollectionOf(ArchiveFileData::class)]
+        #[Present]
+        #[DataCollectionOf(ArchiveFileData::class)]
         public readonly array $programs,
         #[Present]
         public readonly string $problem,

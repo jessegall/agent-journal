@@ -25,11 +25,11 @@ use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
-use Domain\Toolkits\Commands\CheckToolkitArchive\CheckToolkitArchiveCommand;
+use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
 use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
@@ -43,9 +43,9 @@ use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Images\ProfileImageSource;
 use Domain\Toolkits\Images\RunningToolkitWork;
-use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
-use Domain\Toolkits\Jobs\ResumeToolkitBuilds;
-use Domain\Toolkits\Listeners\ReconcileProfileToolkits;
+use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
+use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
+use Domain\Toolkits\Listeners\ReconcileProfileSelection;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
 use Domain\Toolkits\Mcp\Tools\CopyToolkitTool;
 use Domain\Toolkits\Mcp\Tools\CreateToolkitTool;
@@ -97,10 +97,10 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
         return [
             CreateToolkitEntryCommand::class,
             UpdateToolkitEntryCommand::class,
-            CheckToolkitArchiveCommand::class,
+            VerifyToolkitArchiveCommand::class,
             CopyToolkitEntryCommand::class,
             ArchiveToolkitEntryCommand::class,
-            ImportToolkitCatalogCommand::class,
+            ImportToolkitCatalogueCommand::class,
             SaveToolkitSelectionCommand::class,
             ArrangeToolkitSelectionCommand::class,
             ReconcileToolkitSelectionCommand::class,
@@ -117,8 +117,8 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     public function scheduledJobs(): array
     {
         return [
-            ScheduledJob::from(['job' => RefreshToolkitCatalog::class, 'minutes' => 1]),
-            ScheduledJob::from(['job' => ResumeToolkitBuilds::class, 'minutes' => 1]),
+            ScheduledJob::from(['job' => ToolkitCatalogueRefresh::class, 'minutes' => 1]),
+            ScheduledJob::from(['job' => ToolkitBuildRecovery::class, 'minutes' => 1]),
         ];
     }
 
@@ -141,10 +141,10 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('toolkits.mark.request'), Icon::Toolkit);
+        $line = new MarkPreview(__('toolkits.mark.request'), Icon::Toolbox);
 
         return [
-            new ActionDefinition('toolkits', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('toolkits', MarkStep::Request, $line, isDefault: true),
         ];
     }
 
@@ -168,7 +168,7 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     {
         return [
             ProfileEvent::class => [
-                ReconcileProfileToolkits::class,
+                ReconcileProfileSelection::class,
             ],
         ];
     }
@@ -224,6 +224,6 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('toolkits.index', __('toolkits.title'), Icon::Toolkit, section: NavigationSection::Knowledge, position: 50));
+        return Navigation::of(new NavigationItem('toolkits.index', __('toolkits.title'), Icon::Toolbox, section: NavigationSection::Knowledge, position: 50));
     }
 }

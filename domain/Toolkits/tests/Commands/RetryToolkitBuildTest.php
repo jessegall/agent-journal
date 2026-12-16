@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Enums\BuildStatus;
@@ -32,7 +32,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
         $this->actor();
         $this->useDockerStandIn();
         $this->holdBuilds();
-        $this->dispatch(new ImportToolkitCatalogCommand());
+        $this->dispatch(new ImportToolkitCatalogueCommand());
 
         $profile = $this->profile();
 
@@ -50,10 +50,10 @@ final class RetryToolkitBuildTest extends EngineTestCase
         $this->finish($this->build, 1, 'secret-1');
 
         $version = $this->build->refresh()->version;
-        $retry = RetryToolkitBuildData::from(['version' => $version]);
+        $data = RetryToolkitBuildData::from(['version' => $version]);
 
-        $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $retry));
-        $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $retry));
+        $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $data));
+        $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $data));
 
         $build = $this->build->refresh();
 
@@ -66,8 +66,8 @@ final class RetryToolkitBuildTest extends EngineTestCase
     {
         $this->claim($this->build, 'secret-1');
 
-        $this->check($this->build, 1, 'secret-1', 'rg', 'passed');
-        $this->check($this->build, 1, 'secret-1', 'fd', 'failed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'fd', 'failed');
 
         $this->finish($this->build, 1, 'secret-1');
         $this->retryBuild($this->build);
@@ -77,30 +77,30 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->claim($this->build, 'secret-2');
 
-        $this->check($this->build, 2, 'secret-2', 'rg', 'passed');
-        $this->check($this->build, 2, 'secret-2', 'fd', 'passed');
+        $this->probe($this->build, 2, 'secret-2', 'rg', 'passed');
+        $this->probe($this->build, 2, 'secret-2', 'fd', 'passed');
 
         $this->finish($this->build, 2, 'secret-2');
 
-        $ready = RetryToolkitBuildData::from(['version' => $this->build->refresh()->version]);
+        $data = RetryToolkitBuildData::from(['version' => $this->build->refresh()->version]);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $ready)),
+            fn () => $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $data)),
             ToolkitRefused::class,
             ToolkitRefused::buildReady()->getMessage(),
         );
     }
 
-    public function test_a_retry_asked_at_an_older_version_is_refused(): void
+    public function test_a_retry_requested_at_an_older_version_is_refused(): void
     {
         $this->claim($this->build, 'secret-1');
 
         $this->finish($this->build, 1, 'secret-1');
 
-        $stale = RetryToolkitBuildData::from(['version' => 1]);
+        $data = RetryToolkitBuildData::from(['version' => 1]);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $stale)),
+            fn () => $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $data)),
             ToolkitRefused::class,
             ToolkitRefused::stale()->getMessage(),
         );

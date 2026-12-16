@@ -154,7 +154,7 @@ final readonly class PhpTextReader
         $isSentence = str_contains(trim($words), ' ');
         $isNamedText = $this->namesText($name);
         $line = $node->getStartLine();
-        $reason = $this->reasonToStay($holder, $name, $words);
+        $reason = $this->reasonToStay($holder, $words);
 
         if ($reason !== '') {
             if ($isSentence) {
@@ -221,6 +221,7 @@ final readonly class PhpTextReader
 
         $written = CodebaseTree::resolvedNameOf($call->class);
         $class = in_array($written, ['self', 'static'], true) ? self::classAround($holder) : $written;
+
         $isPageValue = preg_match('/\\\\Data\\\\\w+Data$/', $class) === 1
             || array_any(self::ancestorsOf($class), static fn (string $ancestor): bool => $ancestor === JournalData::class);
 
@@ -249,7 +250,7 @@ final readonly class PhpTextReader
     /**
      * Why nobody reads the text; empty when somebody may.
      */
-    private function reasonToStay(Node $holder, string $name, string $words): string
+    private function reasonToStay(Node $holder, string $words): string
     {
         $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
         $callName = $call === null ? '' : strtolower($this->callNameOf($call));

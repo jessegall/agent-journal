@@ -8,7 +8,7 @@ use Domain\Toolkits\Data\EntryReferenceData;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The toolkits a person put on an image and did not save yet, as the page sends them for a review.
+ * The toolkits a user put on an image and did not save yet, as the page sends them for a review.
  */
 final class ImageDraftRequest extends FormRequest
 {

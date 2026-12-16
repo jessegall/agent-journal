@@ -41,6 +41,7 @@ final class ContainerSummary extends JournalDto
         public readonly int $created,
         #[MapInputName('Labels')]
         public readonly array $labels,
+        #[ExternalId('Docker')]
         #[MapInputName('ImageID')]
         public readonly string $imageId = '',
     ) {}
@@ -56,9 +57,9 @@ final class ContainerSummary extends JournalDto
     /**
      * Whether the container only checks an image.
      */
-    public function isCheck(): bool
+    public function isProbe(): bool
     {
-        return isset($this->labels[ContainerStart::CHECK_LABEL]);
+        return isset($this->labels[ContainerStart::PROBE_LABEL]);
     }
 
     /**

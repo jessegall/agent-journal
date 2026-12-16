@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 /**
- * The naming rules, judged from the grammar of each name with the code's own verbs, so no list of names is kept: an
- * object is a noun, an action starts with its verb, an event says what happened, and a yes-or-no answer reads as a
+ * The naming rules, judged from the grammar of each name with the code's own action words, so no list of names is kept: an
+ * object is a noun, an action starts with its action word, an event says what happened, and a yes-or-no answer reads as a
  * question. tools/refactoring/naming/forbidden-words.txt adds the words no name may hold.
  */
 final class NameGrammar
 {
     /**
-     * The folders whose classes are actions, named with their verb first: steps, pipelines, commands, listeners and jobs.
+     * The folders whose classes are actions, named with their action word first: steps, pipelines, commands, listeners and jobs.
      * A console command is named subject first, as it is typed (ReportMakeCommand for report make).
      * What only helps the actions of such a folder sits in its Support subfolder and is named as a noun.
      */
@@ -40,7 +40,7 @@ final class NameGrammar
     ];
 
     /**
-     * The words that make "to" and a verb a noun phrase of their own: how to fix, what to answer.
+     * The words that make "to" and an action word a noun phrase of their own: how to fix, what to answer.
      */
     public const array INTERROGATIVE_WORDS = [
         'how',
@@ -171,8 +171,8 @@ final class NameGrammar
     }
 
     /**
-     * The words the code also uses inflected as verbs are (trusted, building), so a verb no command starts with yet is
-     * still known: a word is a verb when a name holds it with -ed or -ing.
+     * The words the code also uses inflected as action words are (trusted, building), so an action word no command starts with yet is
+     * still known: a word is an action word when a name holds it with -ed or -ing.
      *
      * @param  list<DeclaredName>  $names
      * @return array<string, true>
@@ -332,7 +332,7 @@ final class NameGrammar
     }
 
     /**
-     * An action's verb that has a better coding word: report says notify.
+     * An action's action word that has a better coding word: report says notify.
      *
      * @param  DeclaredName  $declared
      * @param  array<string, string>  $betterVerbs
@@ -355,8 +355,8 @@ final class NameGrammar
 
     /**
      * A name for what will be done with it ("step to run") instead of for what it is. An action, a question, a function
-     * that starts with its own verb, a participle (failed to start), an interrogative (how to fix) and a verb phrase (reply
-     * to message) may hold "to" and a verb.
+     * that starts with its own action word, a participle (failed to start), an interrogative (how to fix) and an action word phrase (reply
+     * to message) may hold "to" and an action word.
      *
      * @param  DeclaredName  $declared
      * @param  array<string, true>  $verbs
@@ -381,7 +381,7 @@ final class NameGrammar
             $before = $words[$at - 1] ?? '';
             $isState = preg_match('/(ed|ing)$/', $before) === 1;
             $isInterrogative = in_array($before, self::INTERROGATIVE_WORDS, true);
-            // A name that opens with a verb says what it does when no type is named for its verb, or when what follows "to"
+            // A name that opens with an action word says what it does when no type is named for its action word, or when what follows "to"
             // is a noun the code names a type for and a word naming the carrier comes after it: ReplyToMessageCall. One
             // that ends on that noun names what will be done with it (StepToRun).
             $after = $words[$at + 1] ?? '';
@@ -400,13 +400,13 @@ final class NameGrammar
     }
 
     /**
-     * An action class (a step, pipeline, command, listener or job) starts with the verb of what it does, not with a noun
+     * An action class (a step, pipeline, command, listener or job) starts with the action word of what it does, not with a noun
      * the code names a type for (ChatActivityRecorder is RecordChatActivity).
      *
      * @param  DeclaredName  $declared
      * @param  array<string, true>  $commandVerbs
      * @param  array<string, true>  $nouns
-     * @param  array<string, true>  $sharedVerbs  first words several action classes share, which is a verb's evidence
+     * @param  array<string, true>  $sharedVerbs  first words several action classes share, which is an action word's evidence
      * @return string|null
      */
     private static function actionClassFault(DeclaredName $declared, array $commandVerbs, array $nouns, array $sharedVerbs): string|null
@@ -425,7 +425,7 @@ final class NameGrammar
 
     /**
      * The first words two or more action classes start with (CastConstructorValues, CastPropertyValues): a word that
-     * several actions open with is their verb.
+     * several actions open with is their action word.
      *
      * @param  list<DeclaredName>  $names
      * @return array<string, true>
@@ -492,7 +492,7 @@ final class NameGrammar
     }
 
     /**
-     * A state says with the plain verb what the agent is to do (ReadMessageState), never with the gerund
+     * A state says with the plain action word what the agent is to do (ReadMessageState), never with the gerund
      * (ReadingMessageState); an -ing word is fine where it names the subject of an event (ClosingWordsOffered).
      *
      * @param  DeclaredName  $declared
@@ -545,8 +545,8 @@ final class NameGrammar
     }
 
     /**
-     * A name that holds a verb and a happening names the happening as an event is named: its subject, then its participle
-     * (NotifyReceiptsWithdrawn), never the participle between (NotifyWithdrawnReceipts), when its verb notifies someone or the
+     * A name that holds an action word and a happening names the happening as an event is named: its subject, then its participle
+     * (NotifyReceiptsWithdrawn), never the participle between (NotifyWithdrawnReceipts), when its action word notifies someone or the
      * pair is an event of the code.
      *
      * @param  DeclaredName  $declared
@@ -594,7 +594,7 @@ final class NameGrammar
         }
 
         // a participle before its noun says which one (restart changed mounts) unless the name notifies of a happening: its
-        // verb notifies someone (notify, announce), or the noun with its participle is an event of the code (BookShelved)
+        // action word notifies someone (notify, announce), or the noun with its participle is an event of the code (BookShelved)
         $isHappening = in_array($verb, self::TELLING_VERBS, true) || isset($happenings[implode(' ', [
             ...$happenedTo,
             $participle,
@@ -624,7 +624,7 @@ final class NameGrammar
     }
 
     /**
-     * Whether a word is a verb's past participle: a known verb with -ed (cancelled and the like are listed), never a word
+     * Whether a word is an action word's past participle: a known action word with -ed (cancelled and the like are listed), never a word
      * that only ends that way (speed, need).
      *
      * @param  string  $word
@@ -669,8 +669,8 @@ final class NameGrammar
     }
 
     /**
-     * A yes-or-no answer reads as a question: is, has, can and the like first, or a verb in its third person (allows,
-     * contains), which a first word ending in a single s is taken to be. A method that starts with a verb is a command
+     * A yes-or-no answer reads as a question: is, has, can and the like first, or an action word in its third person (allows,
+     * contains), which a first word ending in a single s is taken to be. A method that starts with an action word is a command
      * that answers whether it did its work.
      *
      * @param  DeclaredName  $declared
@@ -686,7 +686,7 @@ final class NameGrammar
         $first = $declared->firstWord();
 
         $isThirdPerson = self::stemOfThirdPerson($first, $verbs) !== null || preg_match('/[^s]s$/', $first) === 1;
-        // A method that starts with a verb acts and answers whether it did (claim, insertIfMissing): a command, not a question.
+        // A method that starts with an action word acts and answers whether it did (claim, insertIfMissing): a command, not a question.
         $isCommand = in_array($declared->declarationType, ['method', 'function'], true) && isset($verbs[$first]);
         // boolean() reads a value as a boolean, as string() and integer() read their own types: a typed accessor.
         $isTypedAccessor = $declared->declarationType === 'method' && $declared->words() === ['boolean'];
@@ -701,7 +701,7 @@ final class NameGrammar
     /**
      * A class, interface or enum names one item, never a group: the value it holds (ScopeSource) or the role it plays
      * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural; options and settings name one set of
-     * choices and are kept. A test is judged by its subject, and a trait or an attribute keeps a verb name.
+     * choices and are kept. A test is judged by its subject, and a trait or an attribute keeps an action word name.
      */
     private static function pluralTypeFault(DeclaredName $declared): string|null
     {
@@ -781,7 +781,7 @@ final class NameGrammar
 
     /**
      * A shell function is a step named verb_noun, or a question (is_archived); main is the script's entry. A first word
-     * the code knows as a noun or a past form (schema_changed) and not as a verb is refused.
+     * the code knows as a noun or a past form (schema_changed) and not as an action word is refused.
      *
      * @param  DeclaredName  $declared
      * @param  array<string, true>  $verbs
@@ -808,7 +808,7 @@ final class NameGrammar
     }
 
     /**
-     * The verb a word is the third person of (allows of allow, closes of close, carries of carry), or null when it is none.
+     * The action word a word is the third person of (allows of allow, closes of close, carries of carry), or null when it is none.
      *
      * @param  string  $word
      * @param  array<string, true>  $verbs
@@ -833,7 +833,7 @@ final class NameGrammar
 
     /**
      * The forbidden words, one to a line before a tab and the reason; a line starting with # is a comment, one starting
-     * with verb: names a better word for an action's verb, and one starting with name: holds a word names may not hold.
+     * with a better-word prefix names a better word for an action's action word, and one starting with name: holds a word names may not hold.
      *
      * @param  string  $file
      * @return array<string, string> word => the word with why it is forbidden
@@ -924,7 +924,7 @@ final class NameGrammar
     }
 
     /**
-     * The verbs forbidden-words.txt names a better word for, on its lines that start with verb:.
+     * The action words forbidden-words.txt names a better word for, on its lines that start with the better-word prefix.
      *
      * @param  string  $file
      * @return array<string, string> verb => why, with the better word

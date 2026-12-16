@@ -18,7 +18,7 @@ use PhpOption\Some;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Sends a signed-in person whose setup stopped halfway back to the page they reached, so the journal shows its setup
+ * Sends a signed-in user whose setup stopped halfway back to the page they reached, so the journal shows its setup
  * pages until each setup is finished or skipped.
  */
 final readonly class ResumeUnfinishedSetup
@@ -30,7 +30,7 @@ final readonly class ResumeUnfinishedSetup
     ) {}
 
     /**
-     * Handles a page of the journal, or sends the person to the setup page they stopped at.
+     * Handles a page of the journal, or sends the user to the setup page they stopped at.
      */
     public function handle(Request $request, Closure $next): Response
     {

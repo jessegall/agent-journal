@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
-use Domain\Projects\Enums\ProjectDockerState;
+use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 
@@ -37,7 +37,7 @@ final class GrantProjectDockerTest extends EngineTestCase
 
         $this->assertSame($first->id, $second->id);
         $this->assertSame('container-2', $store->writer_id->get());
-        $this->assertTrue($store->state->is(ProjectDockerState::Running));
+        $this->assertTrue($store->state->is(ProjectDockerStatus::Running));
         $this->assertSame(1, $this->dockerStores()->count());
         $this->assertRaised(ProjectDockerChanged::class);
     }

@@ -15,9 +15,8 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The journal's code reaches files only through an injected filesystem, so a test can swap it. The fault is a PHP
- * function that opens, reads, writes, lists or inspects a file by its path, or a new SplFileObject, anywhere in the app
- * or a domain's code but the engine's own JournalFilesystem; reading and writing a stream already open is no fault.
+ * The journal's code reaches files only through an injected filesystem. The fault is a PHP function that opens, reads,
+ * writes, lists or inspects a file by its path, or a new SplFileObject, outside the engine's JournalFilesystem.
  * Each finding is "line<TAB>function".
  *
  * @extends CodeValidator<string>
@@ -57,24 +56,30 @@ final readonly class FileFunctionValidator extends CodeValidator
 
     private const string FILE_OBJECT = 'SplFileObject';
 
-    private const string OWN_FILESYSTEM = 'app/Engine/Files/JournalFilesystem.php';
+    private const string JOURNAL_FILESYSTEM = 'app/Engine/Files/JournalFilesystem.php';
 
     private const string TEST_SUPPORT = 'app/Engine/Testing/';
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'file-functions:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $isOwn = str_ends_with($file->path, self::OWN_FILESYSTEM) || str_contains($file->path, self::TEST_SUPPORT);
+        $isAllowed = str_ends_with($file->path, self::JOURNAL_FILESYSTEM) || str_contains($file->path, self::TEST_SUPPORT);
 
-        if ($isOwn) {
+        if ($isAllowed) {
             return [];
         }
 
@@ -87,6 +92,9 @@ final readonly class FileFunctionValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -129,6 +137,9 @@ final readonly class FileFunctionValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
@@ -141,7 +152,10 @@ final readonly class FileFunctionValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a file read by its path is found, a stream already open is not', ['tests/Fixtures/FileFunctions'], ["13\tfile_get_contents", "18\tSplFileObject"]),
+                    new FixtureCase('a file read by its path is found, a stream already open is not', ['tests/Fixtures/FileFunctions'], [
+                        "13\tfile_get_contents",
+                        "18\tSplFileObject",
+                    ]),
                 ];
             }
         };

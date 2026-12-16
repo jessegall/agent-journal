@@ -54,7 +54,6 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
             'groupLabel' => __('core.pages.settings.search.journal_label'),
             'href' => route($routeName),
             'settings' => $this->settings->ofGroup($group),
-            'domainSwitch' => null,
         ]);
     }
 

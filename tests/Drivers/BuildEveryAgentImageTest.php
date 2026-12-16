@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Sessions\Models\ProgramImage;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Illuminate\Support\Facades\Queue as QueueFake;
+use Illuminate\Support\Facades;
 
 #[Tests(BuildEveryAgentImage::class)]
 final class BuildEveryAgentImageTest extends EngineTestCase
@@ -21,7 +21,7 @@ final class BuildEveryAgentImageTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
         $this->app->call($this->app->make(BuildEveryAgentImage::class)->handle(...));
 
@@ -42,10 +42,10 @@ final class BuildEveryAgentImageTest extends EngineTestCase
 
     public function test_the_artisan_command_queues_the_job(): void
     {
-        QueueFake::fake();
+        Facades\Queue::fake();
 
         $this->artisan('agent-images:build')->assertSuccessful();
 
-        QueueFake::assertPushed(BuildEveryAgentImage::class);
+        Facades\Queue::assertPushed(BuildEveryAgentImage::class);
     }
 }

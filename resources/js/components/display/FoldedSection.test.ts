@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 import { h } from "vue";
 
 describe("FoldedSection", () => {
-    it("shows what is in it only once a person opens it", async () => {
+    it("shows what is in it only once a user opens it", async () => {
         const section = mount(FoldedSection, {
             props: { title: "Details" },
-            slots: { default: () => h("p", { "data-inside": "" }, "python-toolkit") },
+            slots: { default: () => h("p", { "data-inside": "" }, "python-tools") },
         });
         const title = section.get("[data-folded-section]");
 
@@ -18,6 +18,6 @@ describe("FoldedSection", () => {
         await title.trigger("click");
 
         expect(title.attributes("aria-expanded")).toBe("true");
-        expect(section.get("[data-inside]").text()).toBe("python-toolkit");
+        expect(section.get("[data-inside]").text()).toBe("python-tools");
     });
 });

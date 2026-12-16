@@ -14,7 +14,7 @@ use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Domain\Toolkits\Images\ToolkitImageInstaller;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
-use Domain\Toolkits\Tests\Support\RefusingDownloads;
+use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Http\Client\ConnectionException;
@@ -37,11 +37,11 @@ final class RunToolkitBuildTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
-        $this->importCatalog('first');
+        $this->importCatalogue('first');
         $this->observeTarget('claude');
     }
 
-    public function test_saving_a_kit_leads_to_a_built_image_without_any_other_step(): void
+    public function test_saving_a_kit_leads_to_a_built_image_without_any_further_step(): void
     {
         $profile = $this->profile();
 
@@ -59,7 +59,7 @@ final class RunToolkitBuildTest extends EngineTestCase
 
     public function test_a_tool_whose_program_does_not_run_is_left_out_and_the_others_are_offered(): void
     {
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
 
         $this->docker()->containerExitCodes = [
             0,
@@ -119,7 +119,7 @@ final class RunToolkitBuildTest extends EngineTestCase
 
     public function test_dropping_one_kit_reuses_the_step_that_stays_and_only_assembles_again(): void
     {
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
 
         $profile = $this->profile();
 
@@ -135,9 +135,9 @@ final class RunToolkitBuildTest extends EngineTestCase
         $this->assertCount($installed + 1, $this->docker()->builtImages);
     }
 
-    public function test_files_other_than_the_reviewed_ones_fail_the_build_and_a_lost_connection_interrupts_it(): void
+    public function test_files_unlike_the_reviewed_ones_fail_the_build_and_a_lost_connection_interrupts_it(): void
     {
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
 
         $failed = $this->profile();
         $interrupted = $this->profile(['name' => 'Reviewer']);
@@ -154,7 +154,7 @@ final class RunToolkitBuildTest extends EngineTestCase
      */
     private function saveWhileDownloadsStop(ProfileResource $profile, Throwable $fault): void
     {
-        $this->app->instance(LockedFileSource::class, new RefusingDownloads($fault));
+        $this->app->instance(LockedFileSource::class, new RefusingFileSource($fault));
 
         $this->assertThrows(fn () => $this->saveKits($profile, 0, ['both-kit@1']), $fault::class);
     }

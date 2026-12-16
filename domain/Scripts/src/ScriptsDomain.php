@@ -143,10 +143,10 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('scripts.mark.request'), Icon::Command);
+        $line = new MarkPreview(__('scripts.mark.request'), Icon::Command);
 
         return [
-            new ActionDefinition('scripts', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('scripts', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

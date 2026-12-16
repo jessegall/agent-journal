@@ -10,10 +10,9 @@ export type CopyOutcome = "idle" | "copied" | "refused";
 const REFUSED_NOTICE = translate("core.frontend.shared.use_copy.could_not_copy_try");
 
 /**
- * Copies a text to the clipboard, also on a page served over plain http, where the browser has no clipboard to write
- * to and the text is copied as a selection. `outcome` says when it worked and when the browser refused, a refusal also
- * shows a notice, and the same `copy` can be called again to try once more. An answer that comes after the part is
- * gone is dropped.
+ * Copies a text to the clipboard, also on a page served over plain http, where the text is copied as a selection.
+ * `outcome` says when it worked and when the browser refused, which also shows a notice. An answer that comes after the
+ * part is gone is dropped.
  */
 export function useCopy(): { outcome: Ref<CopyOutcome>; copy: (text: string) => Promise<void> } {
     const outcome = ref<CopyOutcome>("idle");

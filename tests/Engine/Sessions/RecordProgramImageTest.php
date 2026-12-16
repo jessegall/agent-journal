@@ -9,7 +9,7 @@ use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Sessions\Commands\RecordProgramImage\RecordProgramImageCommand;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\ImageOperation;
-use App\Engine\Sessions\Enums\ProgramImageState;
+use App\Engine\Sessions\Enums\ProgramImageStatus;
 use App\Engine\Sessions\Exceptions\ProgramImageRefused;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\ProgramImage;
@@ -85,7 +85,7 @@ final class RecordProgramImageTest extends EngineTestCase
 
         $image = $this->record(ImageOperation::StampRemoval, 'journal-image-1', 'owner-1');
 
-        $this->assertSame(ProgramImageState::Removed, $image->state);
+        $this->assertSame(ProgramImageStatus::Removed, $image->state);
         $this->assertTrue($image->removed_at->isDefined());
     }
 
@@ -98,7 +98,10 @@ final class RecordProgramImageTest extends EngineTestCase
             'platform' => 'linux/arm64',
             'imageDigest' => 'sha256:d9e8',
             'proofDigest' => 'proof',
-            'programs' => ['rg', 'fd'],
+            'programs' => [
+                'rg',
+                'fd',
+            ],
         ]);
 
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-one', new Some($receipt));
@@ -147,7 +150,7 @@ final class RecordProgramImageTest extends EngineTestCase
      */
     private function winnerFor(ProgramImage $image): ProgramImage
     {
-        if ($image->state->is(ProgramImageState::Retired)) {
+        if ($image->state->is(ProgramImageStatus::Retired)) {
             return ProgramImage::query()->winnerFor($this->change)->option()->getOrElse($image);
         }
 

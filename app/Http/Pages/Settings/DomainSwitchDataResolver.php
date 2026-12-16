@@ -43,6 +43,7 @@ final readonly class DomainSwitchDataResolver implements PageResolver
     public function of(Domain $domain): DomainSwitchData
     {
         $isOn = $this->runs($domain);
+
         $values = [
             'domain' => DomainRegistry::keyOf($domain),
             'isOn' => (int) ! $isOn,

@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Dto;
 use App\Engine\Data\JournalDto;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * The work of the attempt a worker won: the build and attempt, the secret and release it reports with, the driver and
@@ -29,6 +30,7 @@ final class BuildWork extends JournalDto
      * @param  CarbonImmutable  $deadline
      */
     public function __construct(
+        #[Ulid]
         public readonly string $buildId,
         public readonly int $number,
         public readonly string $secret,

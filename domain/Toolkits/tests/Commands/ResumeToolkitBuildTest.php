@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
@@ -35,7 +35,7 @@ final class ResumeToolkitBuildTest extends EngineTestCase
         $this->actor();
         $this->useDockerStandIn();
         $this->holdBuilds();
-        $this->dispatch(new ImportToolkitCatalogCommand());
+        $this->dispatch(new ImportToolkitCatalogueCommand());
 
         $profile = $this->profile();
 
@@ -46,10 +46,10 @@ final class ResumeToolkitBuildTest extends EngineTestCase
         $this->build = $this->buildsOf($profile)->sole();
     }
 
-    public function test_a_build_left_halfway_is_interrupted_and_queued_once_more_with_its_checks_kept(): void
+    public function test_a_build_left_halfway_is_interrupted_and_queued_once_more_with_its_probes_kept(): void
     {
         $this->claim($this->build, 'secret-1');
-        $this->check($this->build, 1, 'secret-1', 'rg', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
 
         $this->travel(32)->minutes();
         $this->dispatch(new ResumeToolkitBuildCommand($this->build->id));
@@ -60,7 +60,7 @@ final class ResumeToolkitBuildTest extends EngineTestCase
         $this->assertTrue($build->status->is(BuildStatus::Queued));
         $this->assertTrue($attempt->status->is(BuildStatus::Interrupted));
         $this->assertTrue($attempt->ended_at->isDefined());
-        $this->assertCount(1, $build->getChecksOfAttempt(1));
+        $this->assertCount(1, $build->getProbesOfAttempt(1));
 
         Queue::assertPushed(
             RunToolkitBuild::class,
@@ -84,13 +84,13 @@ final class ResumeToolkitBuildTest extends EngineTestCase
     public function test_what_the_lost_worker_still_reports_changes_nothing(): void
     {
         $this->leaveHalfway('secret-1');
-        $this->check($this->build, 1, 'secret-1', 'rg', 'passed');
+        $this->probe($this->build, 1, 'secret-1', 'rg', 'passed');
         $this->finish($this->build, 1, 'secret-1');
 
         $build = $this->build->refresh();
 
         $this->assertTrue($build->status->is(BuildStatus::Queued));
-        $this->assertCount(0, $build->getChecksOfAttempt(1));
+        $this->assertCount(0, $build->getProbesOfAttempt(1));
     }
 
     public function test_a_build_whose_worker_still_has_time_is_left_alone(): void

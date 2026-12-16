@@ -22,12 +22,12 @@ final class ProfileMenuTest extends EngineTestCase
     {
         $frame = StartMenuTabFrame::from(['line' => 'Journal', 'tabItems' => []]);
 
-        $profiles = [
+        $profileItems = [
             TerminalMenuItemData::of('none', 'None', Icon::Terminal, ''),
             TerminalMenuItemData::of('reviewer', 'Reviewer', Icon::Terminal, ''),
         ];
 
-        $screen = new ProfileMenu($frame, $profiles)->toMenuResponse();
+        $screen = new ProfileMenu($frame, $profileItems)->toMenuResponse();
 
         $this->assertSame(ProfileMenu::KEY, $screen->key);
         $this->assertSame(['header', 'tabs', 'list', 'keys'], array_column($screen->sections, 'type'));

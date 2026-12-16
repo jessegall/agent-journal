@@ -14,6 +14,7 @@ interface InstructionFilter
     /**
      * The keys of the pieces the actor does not get.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function refusedKeys(Actor $actor): array;

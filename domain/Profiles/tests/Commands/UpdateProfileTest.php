@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\Attributes\WritesRows;
+use App\Engine\Testing\Attributes\WritesRecords;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
@@ -148,7 +148,7 @@ final class UpdateProfileTest extends EngineTestCase
     /**
      * Stores a model name the driver no longer offers on every profile.
      */
-    #[WritesRows('a model the driver no longer offers was stored by an older version; no command stores one now')]
+    #[WritesRecords('a model the driver no longer offers was stored by an older version; no command stores one now')]
     private function storeRetiredModel(): void
     {
         DB::table('profiles')->update(['model' => 'retired']);

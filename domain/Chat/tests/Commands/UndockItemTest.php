@@ -26,7 +26,9 @@ final class UndockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => ['isPinned' => true],
+            'state' => [
+                'isPinned' => true,
+            ],
         ])));
 
         $this->dispatch(new UndockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 2])));
@@ -44,7 +46,9 @@ final class UndockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => ['isPinned' => true],
+            'state' => [
+                'isPinned' => true,
+            ],
         ])));
 
         $closingPinned = fn () => $this->dispatch(new UndockItemCommand($inboxId, $pinned->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 2])));
@@ -61,7 +65,9 @@ final class UndockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => ['isPinned' => true],
+            'state' => [
+                'isPinned' => true,
+            ],
         ])));
 
         $this->dispatch(new UndockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));

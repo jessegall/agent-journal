@@ -10,7 +10,7 @@ use App\Http\TerminalMenus\Keys\NamedKey;
 use Override;
 
 /**
- * Goes back from the settings to the program the terminal runs, on the switch key the person chose.
+ * Goes back from the settings to the program the terminal runs, on the switch key the user chose.
  */
 final readonly class ReturnToProgram extends MenuAction
 {

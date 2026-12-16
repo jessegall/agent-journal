@@ -22,7 +22,7 @@ final readonly class SelectionReviewer
 {
     public function __construct(
         private ToolkitResolver $resolver,
-        private CatalogEntrySource $catalog,
+        private CatalogueEntrySource $catalogue,
     ) {}
 
     /**
@@ -46,7 +46,7 @@ final readonly class SelectionReviewer
             'version' => $data->version,
             'restore' => $data->restoreVersion,
             'manifest' => $manifest->digest,
-            'heads' => $this->catalog->headsOf($manifest->keys()),
+            'heads' => $this->catalogue->headsOf($manifest->keys()),
         ]);
 
         $givenFingerprint = $data->preview instanceof Optional ? $fingerprint : $data->preview;
@@ -86,12 +86,14 @@ final readonly class SelectionReviewer
             SelectionMode::Restore => $this->restoredChoice($profile, $data->restoreVersion),
         };
 
-        return $this->resolver->resolve($kept, $this->catalog->entries(...));
+        return $this->resolver->resolve($kept, $this->catalogue->entries(...));
     }
 
     /**
      * The kits an earlier choice of the profile chose.
      *
+     * @param  ProfileResource  $profile
+     * @param  int  $number
      * @return list<EntryReferenceData>
      *
      * @throws ToolkitRefused

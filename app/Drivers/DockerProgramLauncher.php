@@ -28,7 +28,7 @@ use App\Engine\Projects\Contracts\ProjectDocker;
 use App\Engine\Projects\Contracts\ProjectDockerProvider;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
-use App\Engine\Sessions\ProgramImages;
+use App\Engine\Sessions\ProgramImageStore;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonImmutable;
@@ -102,7 +102,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private DockerService $docker,
         private DomainRegistry $domains,
         private Container $container,
-        private ProgramImages $images,
+        private ProgramImageStore $images,
         private QueueingDispatcher $jobs,
         private AgentImageResolver $resolver,
         private Repository $cache,
@@ -284,6 +284,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * The id of the image the start runs on: the image of its receipt while Docker still holds it on this machine, or
      * the provider image for a start that brings none.
      *
+     * @param  ProgramStartOptions  $start
+     * @return string
+     *
      * @throws ProgramStartRefused
      */
     private function imageForStart(ProgramStartOptions $start): string
@@ -300,6 +303,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * The id of the image the start would run on, without building one: a start whose provider image is not built yet
      * queues its build and is refused, to be tried again once it is ready.
+     *
+     * @param  ProgramStartOptions  $start
+     * @return string
      *
      * @throws ProgramImagePreparing
      * @throws ProgramStartRefused
@@ -318,7 +324,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             return $image->digest;
         }
 
-        $this->askForImage(new PrepareProviderImage($provider->key()));
+        $this->requestImage(new PrepareProviderImage($provider->key()));
 
         throw ProgramImagePreparing::refusal();
     }
@@ -326,7 +332,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * Queues the build of an image, unless a build of it is queued or running already.
      */
-    private function askForImage(PrepareProviderImage $preparation): void
+    private function requestImage(PrepareProviderImage $preparation): void
     {
         $isFirst = new UniqueLock($this->cache)->acquire($preparation);
 

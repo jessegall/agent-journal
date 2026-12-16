@@ -13,6 +13,10 @@ use PhpOption\Option;
 final readonly class DriverRunStarted implements DriverRunEvent
 {
     /**
+     * @param  string  $runId
+     * @param  string  $actorId
+     * @param  string  $subject
+     * @param  DriverRunType  $type
      * @param  Option<string>  $workingFolder
      */
     public function __construct(

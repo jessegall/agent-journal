@@ -51,7 +51,9 @@ final readonly class ConnectGithubTokenSetupController
      */
     private function accountFor(Option $token): IntegrationAccountResource
     {
-        return $this->earlierAccount($token)->getOrCall(fn (): IntegrationAccountResource => $this->newAccount($token));
+        return $this->previousAccount($token)->getOrCall(
+            fn (): IntegrationAccountResource => $this->newAccount($token),
+        );
     }
 
     /**
@@ -60,7 +62,7 @@ final readonly class ConnectGithubTokenSetupController
      * @param  Option<string>  $token
      * @return Option<IntegrationAccountResource>
      */
-    private function earlierAccount(Option $token): Option
+    private function previousAccount(Option $token): Option
     {
         if ($token->isDefined()) {
             return None::create();

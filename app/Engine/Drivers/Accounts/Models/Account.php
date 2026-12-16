@@ -92,8 +92,7 @@ final class Account extends RootModel
         LoginFilePresence $login,
         DefaultAccountLabel $default,
         CreateAccountData $data,
-    ): self
-    {
+    ): self {
         self::assertLoginHeld($id, $data->provider, $login);
 
         $account = new self();
@@ -138,6 +137,7 @@ final class Account extends RootModel
      * refused when the folder holds no login.
      *
      * @param  AccountLogin  $login
+     * @param  DefaultAccountLabel  $default
      * @param  Option<string>  $accountName
      * @return self
      */

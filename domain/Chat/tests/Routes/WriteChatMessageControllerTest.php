@@ -11,7 +11,7 @@ use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -19,7 +19,7 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(WriteChatMessageController::class)]
 final class WriteChatMessageControllerTest extends EngineTestCase
 {
-    use ReadsMessages;
+    use ResolvesMessages;
 
     public function test_the_message_lands_in_the_chat_as_the_actor(): void
     {

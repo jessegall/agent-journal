@@ -8,10 +8,10 @@ use App\Drivers\ImageKeyCalculator;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
-use App\Engine\Sessions\Dto\ImagePart;
-use App\Engine\Sessions\ProgramImages;
+use App\Engine\Sessions\Dto\SourceImage;
+use App\Engine\Sessions\ProgramImageStore;
 use Domain\Profiles\ProfilesApi;
-use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
+use Domain\Toolkits\Catalog\InstalledCatalogueReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Dto\TargetObservation;
 use Domain\Toolkits\Models\ToolkitSelection;
@@ -27,10 +27,10 @@ final readonly class BuildTargetResolver
     private const string POLICY = 'checks/1';
 
     public function __construct(
-        private ProgramImages $images,
+        private ProgramImageStore $images,
         private DockerService $docker,
         private AccountProviderRegistry $providers,
-        private InstalledToolkitCatalog $catalog,
+        private InstalledCatalogueReader $catalogue,
         private ProfilesApi $profiles,
         private Repository $cache,
     ) {}
@@ -57,20 +57,21 @@ final readonly class BuildTargetResolver
 
         $this->cache->forever(self::cacheKeyOf($providerKey), $target->toArray());
 
-        return TargetObservation::from(['generation' => $this->catalog->digest(), 'target' => $target]);
+        return TargetObservation::from(['generation' => $this->catalogue->digest(), 'target' => $target]);
     }
 
     /**
      * The driver's target as it was last observed, while its agent image is still the one observed then; none once the
      * agent image changed or is not built yet.
      *
+     * @param  AccountProvider  $provider
      * @return Option<BuildTargetData>
      */
     public function currentTarget(AccountProvider $provider): Option
     {
         $digest = $this->images
             ->existingProviderImage($provider)
-            ->map(static fn (ImagePart $image): string => $image->digest)
+            ->map(static fn (SourceImage $image): string => $image->digest)
             ->getOrElse('');
 
         return $this->keptTarget($provider->key())
@@ -100,7 +101,7 @@ final readonly class BuildTargetResolver
      */
     public function targetOf(string $providerKey, Option $observation): Option
     {
-        $generation = $this->catalog->digest();
+        $generation = $this->catalogue->digest();
 
         $observed = $observation
             ->filter(static fn (TargetObservation $seen): bool => $seen->generation === $generation)
@@ -113,6 +114,7 @@ final readonly class BuildTargetResolver
     /**
      * The target kept from the driver's last observation.
      *
+     * @param  string  $providerKey
      * @return Option<BuildTargetData>
      */
     private function keptTarget(string $providerKey): Option

@@ -4,7 +4,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 
 /**
- * A titled part at the end of a page that stays shut until a person opens it, such as the details of a record.
+ * A titled part at the end of a page that stays shut until a user opens it, such as the details of a record.
  */
 
 // ----------[ Setup ]----------

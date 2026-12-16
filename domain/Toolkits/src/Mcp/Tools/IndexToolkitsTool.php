@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Mcp\Tools;
 
 use App\Mcp\IndexTool;
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,7 +31,7 @@ final class IndexToolkitsTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
-        $tree = new CatalogEntrySource()->treeOf([$record]);
+        $tree = new CatalogueEntrySource()->treeOf([$record]);
         $entry = $record->frozen();
 
         return [

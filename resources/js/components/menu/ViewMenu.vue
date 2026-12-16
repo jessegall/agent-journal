@@ -6,7 +6,7 @@ import MenuItem from "@components/menu/MenuItem.vue";
 import { translate } from "@shared/translate";
 
 /**
- * A menu of view options behind an icon: each group a question with its choices, the chosen one ticked.
+ * A menu of view options behind an icon: each group a setting with its choices, the chosen one ticked.
  */
 
 // ----------[ Types ]----------

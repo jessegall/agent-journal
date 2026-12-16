@@ -176,6 +176,7 @@ final class RouteExplorer
      * The route of the walk with each other move on each screen it showed after its own moves, for the screens this
      * walk is the known route to, so each move of each screen is walked once.
      *
+     * @param  WalkOutcome  $outcome
      * @return list<InstallerRoute>
      */
     private static function branchesOf(WalkOutcome $outcome): array

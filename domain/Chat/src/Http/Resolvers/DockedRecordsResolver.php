@@ -61,7 +61,9 @@ final readonly class DockedRecordsResolver implements PageResolver
     /**
      * Whether the docked item holds a record of the class.
      *
+     * @param  DockItem  $item
      * @param  class-string<RootModel>  $class
+     * @return bool
      */
     private function isOfClass(DockItem $item, string $class): bool
     {

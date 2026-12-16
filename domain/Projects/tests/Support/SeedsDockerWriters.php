@@ -27,7 +27,7 @@ use Domain\Projects\Support\ProjectFolderSource;
 use Illuminate\Support\Facades\File;
 use PhpOption\None;
 use Tests\Drivers\SeenDocker;
-use Tests\Drivers\SeenDownloads;
+use Tests\Drivers\SeenFileSource;
 
 /**
  * Makes agents on a profile with a ready checkout of a project's own folder, the writers a project's Docker is for.
@@ -98,7 +98,7 @@ trait SeedsDockerWriters
 
         $this->assertInstanceOf(SeenDocker::class, $docker);
 
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
         config(['journal.accounts.driver_stdio_root' => $stdioRoot]);
 

@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Override;
 
 /**
- * The value one method of the record the address names gives, such as the ids of the tasks a plan holds.
+ * The value one method of the record the address names gives, such as the ids of the members a group holds.
  */
 final readonly class RecordValue implements ScopeValue
 {

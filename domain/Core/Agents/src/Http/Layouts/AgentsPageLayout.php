@@ -86,7 +86,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     }
 
     /**
-     * Adding an account, as a card on the landing page; other domains add theirs, such as starting a chat.
+     * Adding an account, as a card on the landing page; other domains add their own cards, such as starting a chat.
      */
     #[Override]
     final protected function ways(): array

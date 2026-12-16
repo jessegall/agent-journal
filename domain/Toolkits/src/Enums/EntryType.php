@@ -20,7 +20,7 @@ enum EntryType: string
     case Step = 'step';
 
     /**
-     * What a person calls an entry of the type.
+     * What a user calls an entry of the type.
      */
     public function label(): string
     {
@@ -37,7 +37,7 @@ enum EntryType: string
     public function icon(): Icon
     {
         return match ($this) {
-            self::Toolkit => Icon::Toolkit,
+            self::Toolkit => Icon::Toolbox,
             self::Tool => Icon::Terminal,
             self::Step => Icon::Layers,
         };

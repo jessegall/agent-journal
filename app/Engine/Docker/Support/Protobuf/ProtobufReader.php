@@ -18,6 +18,7 @@ final class ProtobufReader
     /**
      * The fields of the message with these bytes.
      *
+     * @param  string  $bytes
      * @return list<ProtobufField>
      *
      * @throws ImageBuildFailed when the bytes are no protobuf message
@@ -32,7 +33,10 @@ final class ProtobufReader
             $number = $key >> 3;
             $type = WireType::tryFrom($key & 7) ?? throw ImageBuildFailed::unreadableTrace();
 
-            $fields = [...$fields, ...$reader->fieldOf($number, $type)];
+            $fields = [
+                ...$fields,
+                ...$reader->fieldOf($number, $type),
+            ];
         }
 
         return $fields;
@@ -49,6 +53,8 @@ final class ProtobufReader
     /**
      * The field of the number written in the type, or none for a fixed-size field, which is skipped.
      *
+     * @param  int  $number
+     * @param  WireType  $type
      * @return list<ProtobufField>
      */
     private function fieldOf(int $number, WireType $type): array
@@ -85,6 +91,8 @@ final class ProtobufReader
     /**
      * The byte at the position, which moves past it.
      *
+     * @return string
+     *
      * @throws ImageBuildFailed when the message ends first
      */
     private function byte(): string
@@ -112,6 +120,7 @@ final class ProtobufReader
     /**
      * Moves the position past a field of this many bytes.
      *
+     * @param  int  $length
      * @return list<ProtobufField>
      */
     private function skipped(int $length): array

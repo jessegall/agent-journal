@@ -7,11 +7,11 @@ namespace Domain\Chat\Scripting;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptPage;
+use Domain\Chat\Dto\ChatPageInput;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 use PhpOption\Option;
-use Domain\Chat\Dto\ChatPageInput;
 
 /**
  * A chat, which a script opens with REDIRECT Chat for a user who is in it.

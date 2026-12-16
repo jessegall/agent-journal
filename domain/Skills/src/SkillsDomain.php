@@ -101,15 +101,15 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('skills.mark.request'), Icon::Book);
-        $read = new MarkPreview(__('skills.mark.read'), Icon::Book);
+        $previewLine = new MarkPreview(__('skills.mark.request'), Icon::Book);
+        $readLine = new MarkPreview(__('skills.mark.read'), Icon::Book);
 
         return [
-            new ActionDefinition('skills', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('skills', MarkStep::Request, $previewLine, isDefault: true),
             new ActionDefinition(
                 MarkSkillRead::KEY,
                 MarkStep::Completed,
-                $read,
+                $readLine,
                 [
                     ReadSkillTool::class,
                 ],

@@ -59,7 +59,7 @@ final class ProcessScriptTest extends EngineTestCase
         ])->throw();
 
         $seconds = (hrtime(true) - $started) / 1e9;
-        $calls = $this->answeredCall($folder).$this->answeredCall($folder);
+        $calls = $this->repliedCall($folder).$this->repliedCall($folder);
 
         $this->assertLessThan(1, $seconds);
         $this->assertLessThan(strpos($calls, '"stopped"'), strpos($calls, '"started"'));
@@ -183,7 +183,7 @@ final class ProcessScriptTest extends EngineTestCase
     /**
      * Lets the held mock curl send its next call, as a journal that answers late, and gives back that call.
      */
-    private function answeredCall(string $folder): string
+    private function repliedCall(string $folder): string
     {
         file_put_contents("{$folder}/gate", '');
 

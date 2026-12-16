@@ -45,7 +45,7 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
     /**
      * The Docker double the runner uses.
      */
-    public function test_a_check_gives_its_exit_code_and_hands_on_what_it_printed(): void
+    public function test_a_probe_gives_its_exit_code_and_hands_on_what_it_printed(): void
     {
         $docker = $this->seenDocker();
 
@@ -54,7 +54,7 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
 
         $printed = [];
 
-        $exit = $this->app->make(ShortLivedContainerRunner::class)->checkImage($this->checkStart(), 15, static function (string $piece) use (&$printed): void {
+        $exit = $this->app->make(ShortLivedContainerRunner::class)->probeImage($this->probeStart(), 15, static function (string $piece) use (&$printed): void {
             $printed[] = $piece;
         });
 
@@ -64,7 +64,7 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
         $this->assertTrue($docker->startedContainers[0]->hasBoundedLogs);
     }
 
-    public function test_a_check_still_running_at_its_limit_is_stopped_and_its_output_still_read(): void
+    public function test_a_probe_still_running_at_its_limit_is_stopped_and_its_output_still_read(): void
     {
         $docker = $this->seenDocker();
 
@@ -73,7 +73,7 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
 
         $printed = [];
 
-        $exit = $this->app->make(ShortLivedContainerRunner::class)->checkImage($this->checkStart(), 15, static function (string $piece) use (&$printed): void {
+        $exit = $this->app->make(ShortLivedContainerRunner::class)->probeImage($this->probeStart(), 15, static function (string $piece) use (&$printed): void {
             $printed[] = $piece;
         });
 
@@ -85,9 +85,16 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
     /**
      * A check of an image Docker holds.
      */
-    private function checkStart(): ContainerStart
+    private function probeStart(): ContainerStart
     {
-        return ContainerStart::from(['image' => 'sha256:d9e8', 'name' => 'journal-check-1', 'command' => ['rg', '--version']]);
+        return ContainerStart::from([
+            'image' => 'sha256:d9e8',
+            'name' => 'journal-check-1',
+            'command' => [
+                'rg',
+                '--version',
+            ],
+        ]);
     }
 
     /**

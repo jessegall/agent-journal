@@ -24,11 +24,11 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         Queue::fake();
 
         $delivery = $this->waitingDelivery();
-        $version = DeliveryVersionData::from(['version' => 1]);
+        $data = DeliveryVersionData::from(['version' => 1]);
 
-        $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $version));
+        $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $data));
 
-        $this->assertThrows(fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $version)), AgentRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $data)), AgentRefused::class);
 
         Queue::assertPushed(ReplyToMessage::class, 1);
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2');
@@ -38,7 +38,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
     {
         $delivery = $this->waitingDelivery();
 
-        $taken = DeliveryObservation::from([
+        $observation = DeliveryObservation::from([
             'causeKey' => 'inbox:inbox-1:message-3',
             'messageIds' => [
                 'message-1',
@@ -48,7 +48,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
             'status' => TurnDeliveryStatus::Accepted,
         ]);
 
-        $this->dispatch(new RecordTurnDeliveryCommand($delivery->actor_id, 'inbox-1', $taken));
+        $this->dispatch(new RecordTurnDeliveryCommand($delivery->actor_id, 'inbox-1', $observation));
 
         $this->assertSame(TurnDeliveryStatus::Accepted, TurnDelivery::query()->findOrFail($delivery->id)->status);
 
@@ -63,7 +63,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
      */
     private function waitingDelivery(): TurnDelivery
     {
-        $waiting = DeliveryObservation::from([
+        $observation = DeliveryObservation::from([
             'causeKey' => 'inbox:inbox-1:message-2',
             'messageIds' => [
                 'message-1',
@@ -73,7 +73,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
             'reason' => 'The folder is not ready.',
         ]);
 
-        $id = $this->dispatch(new RecordTurnDeliveryCommand($this->actor()->getKey(), 'inbox-1', $waiting))->id;
+        $id = $this->dispatch(new RecordTurnDeliveryCommand($this->actor()->getKey(), 'inbox-1', $observation))->id;
 
         return TurnDelivery::query()->findOrFail($id);
     }

@@ -312,6 +312,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     /**
      * The class each column is cast to, by its short name, as the model's casts() returns them.
      *
+     * @param  Class_  $class
      * @return array<string, string>
      */
     private static function castsOf(Class_ $class): array
@@ -337,7 +338,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
-     * The short name of the class a cast names, Foo::class or Foo::class.':'.Bar::class; empty for any other cast.
+     * The short name of the class a cast names, such as Cast::class or Cast::class.':'.Other::class; empty for any other cast.
      */
     private static function castClassOf(Node $cast): string
     {

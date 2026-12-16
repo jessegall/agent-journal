@@ -8,6 +8,7 @@ use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Override;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A release archive as other code reads it.
@@ -21,6 +22,7 @@ final class ToolkitArchiveResource extends JournalResource implements ActionNoti
      * @param  list<array<string, string>>  $programs
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly ArchiveStatus $status,

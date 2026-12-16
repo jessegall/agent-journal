@@ -53,12 +53,18 @@ final readonly class PageRequestReadValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'page-request-reads:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -83,6 +89,9 @@ final readonly class PageRequestReadValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -93,17 +102,18 @@ final readonly class PageRequestReadValidator extends CodeValidator
     /**
      * The names of the properties, promoted or declared, typed with Laravel's plain request.
      *
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     private static function plainRequestPropertiesOf(ParsedFile $file): array
     {
         $names = [];
 
-        foreach (NodeIndex::findInstanceOf($file->statements, Param::class) as $param) {
-            $isPromoted = $param->flags !== 0 && $param->var instanceof Variable && is_string($param->var->name);
+        foreach (NodeIndex::findInstanceOf($file->statements, Param::class) as $parameter) {
+            $isPromoted = $parameter->flags !== 0 && $parameter->var instanceof Variable && is_string($parameter->var->name);
 
-            if ($isPromoted && self::isPlainRequest($param->type)) {
-                $names[] = $param->var->name;
+            if ($isPromoted && self::isPlainRequest($parameter->type)) {
+                $names[] = $parameter->var->name;
             }
         }
 
@@ -135,6 +145,7 @@ final readonly class PageRequestReadValidator extends CodeValidator
     {
         $isRead = $call->name instanceof Identifier && in_array($call->name->toString(), self::READS, true);
         $target = $call->var;
+
         $isOnRequest = $target instanceof PropertyFetch
             && $target->name instanceof Identifier
             && in_array($target->name->toString(), $plainRequests, true);
@@ -144,6 +155,9 @@ final readonly class PageRequestReadValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
@@ -156,7 +170,10 @@ final readonly class PageRequestReadValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a resolver that reads the plain request is caught, one on a named request is not', ['tests/Fixtures/PageRequestReads'], ["15\tquery", "17\troute"]),
+                    new FixtureCase('a resolver that reads the plain request is caught, one on a named request is not', ['tests/Fixtures/PageRequestReads'], [
+                        "15\tquery",
+                        "17\troute",
+                    ]),
                 ];
             }
         };

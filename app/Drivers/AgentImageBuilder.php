@@ -11,9 +11,9 @@ use App\Engine\Docker\Contracts;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Contracts\ProviderImagePlanner;
-use App\Engine\Sessions\Dto\ImagePart;
-use App\Engine\Sessions\Dto\ImagePlan;
+use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Sessions\Dto\ImageDefinition;
+use App\Engine\Sessions\Dto\SourceImage;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
@@ -22,7 +22,7 @@ use Override;
  * The agent image of a provider: the shared base recipe with the provider's own steps inserted at its marker, written
  * with both recipes' files and the locks of the machine's platform into a build folder.
  */
-final readonly class AgentImageBuilder implements ProviderImagePlanner
+final readonly class AgentImageBuilder implements ProviderImageDescriber
 {
     private const string PROVIDER_STEPS_MARKER = '# driver';
 
@@ -83,7 +83,7 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
      * {@inheritDoc}
      */
     #[Override]
-    public function plan(AccountProvider $provider): ImagePlan
+    public function definition(AccountProvider $provider): ImageDefinition
     {
         $platform = $this->docker->imageMachine()->platform();
         $contents = $this->contentsFor($provider, $platform);
@@ -99,17 +99,17 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
 
         $key = $this->keys->provider($inputs);
 
-        return ImagePlan::of($key, '/', [], $recipe);
+        return ImageDefinition::of($key, '/', [], $recipe);
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function prepare(AccountProvider $provider, ImagePlan $plan): void
+    public function prepare(AccountProvider $provider, ImageDefinition $definition): void
     {
         $platform = $this->docker->imageMachine()->platform();
-        $folder = $plan->recipe->contextFolder();
+        $folder = $definition->recipe->contextFolder();
 
         foreach ($this->locks->files($provider->resourceFolder(), $platform) as $file) {
             $this->lockedFiles->fetch($file, "{$folder}/{$file->path}");
@@ -140,8 +140,8 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
      * into /opt/exports on the PATH; the provider image as it is when there are no parts and no exports.
      *
      * @param  string  $tag
-     * @param  ImagePart  $provider
-     * @param  list<ImagePart>  $parts
+     * @param  SourceImage  $provider
+     * @param  list<SourceImage>  $sources
      * @param  array<string, string>  $exports  each command name with the absolute path of its program
      * @param  list<string>  $baseCommands  the commands the provider image already has
      * @return Contracts\DockerImage
@@ -150,19 +150,19 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
      */
     public function assembledImage(
         string $tag,
-        ImagePart $provider,
-        array $parts,
+        SourceImage $provider,
+        array $sources,
         array $exports,
         array $baseCommands,
     ): Contracts\DockerImage {
-        $this->assertExports($parts, $exports, $baseCommands);
+        $this->assertExports($sources, $exports, $baseCommands);
 
         $stages = '';
         $copies = '';
 
-        foreach ($parts as $index => $part) {
-            $stages .= "FROM {$part->reference} AS part{$index}\n";
-            $copies .= "COPY --from=part{$index} {$part->directory}/ {$part->directory}/\n";
+        foreach ($sources as $index => $source) {
+            $stages .= "FROM {$source->reference} AS part{$index}\n";
+            $copies .= "COPY --from=part{$index} {$source->folder}/ {$source->folder}/\n";
         }
 
         $exportSteps = self::exportSteps($exports);
@@ -214,14 +214,14 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
      * Refuses an export that is no plain name, that the journal keeps, that the base image or another export already
      * has, or whose program does not lie inside a copied part.
      *
-     * @param  list<ImagePart>  $parts
+     * @param  list<SourceImage>  $sources
      * @param  array<string, string>  $exports
      * @param  list<string>  $baseCommands
      * @return void
      *
      * @throws ImageContextRefused
      */
-    private function assertExports(array $parts, array $exports, array $baseCommands): void
+    private function assertExports(array $sources, array $exports, array $baseCommands): void
     {
         $seen = [];
 
@@ -241,7 +241,7 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
 
             $seen[$name] = true;
 
-            if (! self::liesInPart($parts, $absolute)) {
+            if (! self::liesInSource($sources, $absolute)) {
                 throw ImageContextRefused::exportOutside($alias, $absolute);
             }
         }
@@ -250,16 +250,16 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
     /**
      * Whether the path names a program inside the folder of one of the parts, never the folder itself or its bin.
      *
-     * @param  list<ImagePart>  $parts
+     * @param  list<SourceImage>  $sources
      * @param  string  $path
      * @return bool
      */
-    private static function liesInPart(array $parts, string $path): bool
+    private static function liesInSource(array $sources, string $path): bool
     {
         $isPlainPath = preg_match(self::ABSOLUTE_PATH, $path) === 1 && ! str_contains("{$path}/", '/../');
 
-        foreach ($parts as $part) {
-            if ($isPlainPath && str_starts_with($path, "{$part->directory}/") && ! str_ends_with($path, '/bin')) {
+        foreach ($sources as $source) {
+            if ($isPlainPath && str_starts_with($path, "{$source->folder}/") && ! str_ends_with($path, '/bin')) {
                 return true;
             }
         }
@@ -309,6 +309,9 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
     /**
      * Copies one regular file into the staging folder with its mode, and refuses it when its bytes or its mode are
      * not what was expected.
+     *
+     * @param  StagedFile  $file
+     * @param  string  $staging
      *
      * @throws ImageContextRefused
      */

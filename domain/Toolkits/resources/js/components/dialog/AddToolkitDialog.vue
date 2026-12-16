@@ -4,7 +4,7 @@ import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { translate } from "@shared/translate";
 import ToolkitListMark from "../list/ToolkitListMark.vue";
-import type { ToolkitAdditionsData, ToolkitEntryListItemData } from "@/generated/types/toolkits";
+import type { AddableToolkitsData, ToolkitEntryListItemData } from "@/generated/types/toolkits";
 
 /**
  * Every toolkit to add to the open image, with a search, where no list stands beside the image: a sheet on a phone. It
@@ -14,7 +14,7 @@ import type { ToolkitAdditionsData, ToolkitEntryListItemData } from "@/generated
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    additions?: ToolkitAdditionsData;
+    addable?: AddableToolkitsData;
 }>();
 
 const emit = defineEmits<{
@@ -27,7 +27,7 @@ const words = ref("");
 
 // ----------[ Computed ]----------
 
-const items = computed(() => (props.additions?.items ?? []).filter(matches));
+const items = computed(() => (props.addable?.items ?? []).filter(matches));
 
 // ----------[ Methods ]----------
 
@@ -39,7 +39,7 @@ function matches(item: ToolkitEntryListItemData): boolean {
 <template>
     <ReadingDialog
         :title="translate('toolkits.frontend.image.add_toolkit')"
-        only="additions"
+        only="addable"
         transient
         mobile-sheet
         :waiting-text="translate('toolkits.frontend.image.waiting')"
@@ -48,7 +48,7 @@ function matches(item: ToolkitEntryListItemData): boolean {
         <div class="border-b border-line px-3 py-2">
             <SearchField v-model="words" inset :label="translate('toolkits.frontend.image.search')" />
         </div>
-        <ul class="max-h-[60vh] overflow-y-auto" data-toolkit-additions>
+        <ul class="max-h-[60vh] overflow-y-auto" data-toolkit-addable>
             <template v-for="item in items" :key="item.key">
                 <li class="flex min-h-13 items-center gap-3 border-b border-line px-4 py-2">
                     <div class="min-w-0 flex-1">

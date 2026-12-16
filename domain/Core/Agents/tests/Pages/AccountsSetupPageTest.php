@@ -36,7 +36,12 @@ final class AccountsSetupPageTest extends EngineTestCase
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
-        $data = new CreateAccountData(new ClaudeAccountProvider(), 'Work', 'a-setup-token');
+
+        $data = CreateAccountData::from([
+            'provider' => new ClaudeAccountProvider(),
+            'label' => 'Work',
+            'secret' => 'a-setup-token',
+        ]);
 
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
@@ -89,7 +94,7 @@ final class AccountsSetupPageTest extends EngineTestCase
      */
     private function startedBy(Actor $actor): AccountLoginResource
     {
-        $data = new StartAccountLoginData(new CodexAccountProvider());
+        $data = StartAccountLoginData::from(['provider' => new CodexAccountProvider()]);
 
         return $this->asActor($actor, fn () => $this->dispatch(new StartAccountLoginCommand($data)));
     }

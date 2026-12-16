@@ -172,7 +172,7 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * An action that deletes a record through the command once its question is confirmed, and shows the notice.
+     * An action that deletes a record through the command once it is confirmed, and shows the notice.
      *
      * @param  class-string<Command>  $command
      * @param  string  $recordId
@@ -205,7 +205,7 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * The action with the question confirmed before it runs.
+     * The action with the confirmation it asks for before it runs.
      */
     public function withConfirm(string $confirm): self
     {

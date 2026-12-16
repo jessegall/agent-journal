@@ -15,7 +15,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A test never waits out real time: it travels in time, or waits for what it waits on, such as a pipe. The fault is a
- * call of sleep, usleep, time_nanosleep or time_sleep_until in a test class; the helpers that drive a real terminal
+ * call of sleep, usleep, time_nanosleep or time_sleep_until in a test class; the support methods that drive a real terminal
  * program are not test classes. Each finding is "line<TAB>function".
  *
  * @extends CodeValidator<string>
@@ -31,12 +31,18 @@ final readonly class WaitingTestValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'waiting-tests:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -45,6 +51,9 @@ final readonly class WaitingTestValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -54,6 +63,9 @@ final readonly class WaitingTestValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +74,9 @@ final readonly class WaitingTestValidator extends CodeValidator
         return array_values(array_map(self::findingOf(...), $waits));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -88,6 +103,9 @@ final readonly class WaitingTestValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

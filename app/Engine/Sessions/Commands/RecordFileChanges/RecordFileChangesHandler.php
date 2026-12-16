@@ -17,7 +17,7 @@ final readonly class RecordFileChangesHandler extends CommandHandler
      */
     public function handle(DriverRun $run, RecordFileChangesData $data): DriverRun
     {
-        $run->recordFileChanges($data->changes);
+        $run->recordFileChanges($data);
 
         return $run;
     }

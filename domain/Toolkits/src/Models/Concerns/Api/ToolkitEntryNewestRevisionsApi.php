@@ -18,6 +18,7 @@ trait ToolkitEntryNewestRevisionsApi
     /**
      * The records of newestRevisions(), in its order.
      *
+     * @param  int  $limit
      * @return Collection<int, ToolkitRevision>
      */
     public function getNewestRevisions(int $limit): Collection
@@ -28,6 +29,7 @@ trait ToolkitEntryNewestRevisionsApi
     /**
      * The first record of newestRevisions(); none when it holds none.
      *
+     * @param  int  $limit
      * @return Option<ToolkitRevision>
      */
     public function firstNewestRevision(int $limit): Option
@@ -38,6 +40,7 @@ trait ToolkitEntryNewestRevisionsApi
     /**
      * The ids of the records of newestRevisions(), in its order.
      *
+     * @param  int  $limit
      * @return list<string>
      */
     public function newestRevisionIds(int $limit): array
@@ -48,6 +51,7 @@ trait ToolkitEntryNewestRevisionsApi
     /**
      * Whether newestRevisions() holds any record.
      *
+     * @param  int  $limit
      * @return bool
      */
     public function hasNewestRevisions(int $limit): bool
@@ -58,6 +62,7 @@ trait ToolkitEntryNewestRevisionsApi
     /**
      * How many records newestRevisions() holds.
      *
+     * @param  int  $limit
      * @return int
      */
     public function countNewestRevisions(int $limit): int

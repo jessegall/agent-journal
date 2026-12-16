@@ -38,6 +38,8 @@ final class ToolIndex
 
     /**
      * @param  list<class-string<Tool>>  $engineTools
+     * @param  DomainRegistry  $domains
+     * @param  Container  $container
      */
     public function __construct(array $engineTools, DomainRegistry $domains, private Container $container)
     {

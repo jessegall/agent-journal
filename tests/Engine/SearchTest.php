@@ -18,10 +18,15 @@ final class SearchTest extends EngineTestCase
     public function test_words_are_found_across_domains(): void
     {
         $actor = $this->actor();
-        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', ''));
-        $rule = $this->domain(RulesApi::class)->create(new CreateRuleData('Close every socket you open.'));
 
-        $this->domain(TasksApi::class)->create(new CreateTaskData('Write the docs', ''));
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => '',
+        ]));
+
+        $rule = $this->domain(RulesApi::class)->create(CreateRuleData::from(['text' => 'Close every socket you open.']));
+
+        $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Write the docs', 'brief' => '']));
 
         $hits = $this->app->make(Search::class)->find('SOCKET');
         $records = array_map(static fn ($hit) => $hit->record->toText(), $hits);
@@ -34,8 +39,8 @@ final class SearchTest extends EngineTestCase
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
 
-        $tasks->create(new CreateTaskData('Socket one', ''));
-        $tasks->create(new CreateTaskData('Socket two', ''));
+        $tasks->create(CreateTaskData::from(['title' => 'Socket one', 'brief' => '']));
+        $tasks->create(CreateTaskData::from(['title' => 'Socket two', 'brief' => '']));
 
         $search = $this->app->make(Search::class);
 

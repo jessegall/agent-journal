@@ -252,7 +252,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
 
     /**
      * Whether a name holds a word of the map, or with --verb is an action (a method or function that returns nothing,
-     * or an action class) that starts with it, where an action keeps its verb.
+     * or an action class) that starts with it, where an action keeps its action word.
      */
     private function isChosen(DeclaredName $declared): bool
     {
@@ -320,7 +320,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The identifier with each whole run of the phrase replaced, or with a verb only its first, in the spelling of the
+     * The identifier with each whole run of the phrase replaced, or with an action word only its first, in the spelling of the
      * words it replaces (report, Report or REPORT).
      */
     private static function replacedPhrase(string $identifier, string $word, string $replacement, bool $isVerb): string

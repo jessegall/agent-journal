@@ -15,12 +15,12 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 
 #[Tests(ReplyToFinishedWait::class)]
 final class ReplyToFinishedWaitTest extends EngineTestCase
 {
-    use ReadsMessages;
+    use ResolvesMessages;
 
     /**
      * The words the recorded program was given.

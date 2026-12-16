@@ -5,8 +5,8 @@ import { read as readChat } from "@generated/routes/chats";
 const FLUSH_DELAY = 200;
 
 /**
- * Tells the server which messages of a chat the viewer has been shown, in the background and in batches, only while the
- * page is looked at. A message is told once; a failed batch is told again with the next one.
+ * Notifies the server which messages of a chat the viewer has been shown, in the background and in batches, only while
+ * the page is looked at. A message is sent once; a failed batch is sent again with the next one.
  */
 export function useReadReceipts(chatKey: () => string): { show: (ids: readonly string[]) => void } {
     let waiting = new Set<string>();

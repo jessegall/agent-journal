@@ -78,6 +78,10 @@ final class AgentSession extends RootModel
      * Forgets the session, so the agent's next turn on its driver begins a new one; refused when it is another actor's,
      * changed since it was shown, or while the agent works.
      *
+     * @param  Actor  $actor
+     * @param  SessionVersionData  $data
+     * @param  AgentActivity  $activity
+     *
      * @throws ProgramStartRefused
      */
     public function forgetFor(Actor $actor, SessionVersionData $data, AgentActivity $activity): void
@@ -104,6 +108,9 @@ final class AgentSession extends RootModel
     /**
      * Refuses a session of another actor, or one that changed since the version that was shown.
      *
+     * @param  Actor  $actor
+     * @param  SessionVersionData  $data
+     *
      * @throws ProgramStartRefused
      */
     private function assertShownTo(Actor $actor, SessionVersionData $data): void
@@ -115,6 +122,8 @@ final class AgentSession extends RootModel
 
     /**
      * Refuses to forget the session while the agent works.
+     *
+     * @param  AgentActivity  $activity
      *
      * @throws ProgramStartRefused
      */
@@ -205,6 +214,7 @@ final class AgentSession extends RootModel
      * Limits the sessions to those whose image has this digest.
      *
      * @param  Builder<self>  $query
+     * @param  string  $digest
      */
     #[Scope]
     protected function onImage(Builder $query, string $digest): void

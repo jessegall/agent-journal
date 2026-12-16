@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\InstallerWalk;
 
 /**
- * Makes the scenarios of the installer from its screens and its worlds: each world walked through as a person goes
+ * Makes the scenarios of the installer from its screens and its worlds: each world walked through as a user goes
  * on, Esc while each step of the install runs, and each move of each screen once, so a new screen or key is walked as
  * soon as its JSON exists.
  */
@@ -51,6 +51,7 @@ final class InstallerScenarioGenerator
     /**
      * The scenario with its name before it.
      *
+     * @param  InstallerScenario  $scenario
      * @return array{0: string, 1: InstallerScenario}
      */
     private static function named(InstallerScenario $scenario): array

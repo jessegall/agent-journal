@@ -50,6 +50,7 @@ final readonly class ProfilesApi implements DomainApi
     /**
      * The ids of the actors of the agents that work by the profile.
      *
+     * @param  string  $profileId
      * @return list<string>
      */
     public function agentActorIdsOf(string $profileId): array

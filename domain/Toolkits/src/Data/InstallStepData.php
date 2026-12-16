@@ -32,7 +32,8 @@ final class InstallStepData extends JournalData implements EntryDefinition
      * @param  array<string, mixed>  $inputs
      */
     public function __construct(
-        #[Present, DataCollectionOf(EntryReferenceData::class)]
+        #[Present]
+        #[DataCollectionOf(EntryReferenceData::class)]
         public readonly array $requires,
         public readonly array $platforms,
         public readonly StepSource $source,
@@ -44,7 +45,12 @@ final class InstallStepData extends JournalData implements EntryDefinition
     /**
      * The step that puts the programs of a checked archive into the folder of its key.
      *
+     * @param  string  $key
+     * @param  string  $url
+     * @param  string  $sha256
+     * @param  string  $platform
      * @param  list<ArchiveFileData>  $programs
+     * @return self
      */
     public static function ofArchive(string $key, string $url, string $sha256, string $platform, array $programs): self
     {
@@ -100,6 +106,10 @@ final class InstallStepData extends JournalData implements EntryDefinition
     /**
      * The step with every file it puts under the folder of one key moved to the folder of another; refused for a step
      * that was not checked from an archive, whose files cannot move.
+     *
+     * @param  string  $fromKey
+     * @param  string  $toKey
+     * @return self
      *
      * @throws ToolkitRefused
      */

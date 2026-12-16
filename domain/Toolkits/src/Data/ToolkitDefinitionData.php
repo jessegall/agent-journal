@@ -23,9 +23,11 @@ final class ToolkitDefinitionData extends JournalData implements EntryDefinition
      * @param  list<EntryReferenceData>  $includes
      */
     public function __construct(
-        #[Present, DataCollectionOf(EntryReferenceData::class)]
+        #[Present]
+        #[DataCollectionOf(EntryReferenceData::class)]
         public readonly array $tools,
-        #[Present, DataCollectionOf(EntryReferenceData::class)]
+        #[Present]
+        #[DataCollectionOf(EntryReferenceData::class)]
         public readonly array $includes,
     ) {}
 

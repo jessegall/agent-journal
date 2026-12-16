@@ -125,7 +125,7 @@ describe("PageActionHost", () => {
         expect(visit).not.toHaveBeenCalled();
     });
 
-    it("opens the form the action was chosen with, also when the scope's forms change before the question is answered", async () => {
+    it("opens the form the action was chosen with, also when the scope's forms change before the confirmation is answered", async () => {
         scopeForms.value = [editForm("Edit the first document")];
         await draw({ href: null, dialog: "documents.edit", confirm: "Edit it?" }).get("button").trigger("click");
         scopeForms.value = [editForm("Edit the second document")];
@@ -137,7 +137,7 @@ describe("PageActionHost", () => {
         expect(openedOther).not.toHaveBeenCalled();
     });
 
-    it("asks the question of an action first and sends it once", async () => {
+    it("asks to confirm an action first and sends it once", async () => {
         await draw({ confirm: "Delete this rule?" }).get("button").trigger("click");
         expect(visit).not.toHaveBeenCalled();
         expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain("Delete this rule?");
@@ -159,7 +159,7 @@ describe("PageActionHost", () => {
         expect(document.querySelector('[role="alertdialog"]')).toBeNull();
     });
 
-    it("keeps the question open when a visit comes back to the same page", async () => {
+    it("keeps the confirmation open when a visit comes back to the same page", async () => {
         await draw({ confirm: "Delete this rule?" }).get("button").trigger("click");
         await visitPath(window.location.pathname);
 

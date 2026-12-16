@@ -208,6 +208,7 @@ final class ProfileRootStateTest extends EngineTestCase
         $profile = $this->putOnProfile(['requirements' => [self::TESTS]]);
 
         $this->recordEvents();
+
         $this->changeFile();
 
         $decisions = array_map(fn (): HookDecision => $this->stop()->decision, range(1, 5));

@@ -134,7 +134,6 @@ return [
 
     'frontend.dialog.mark.close' => 'Close',
     'frontend.dialog.mark.reading' => 'Loading',
-    'frontend.dialog.mark.unavailable' => 'This part could not be shown. Refresh the page to try again.',
     'frontend.display.activity_panel.one_line_each' => 'One line each',
     'frontend.exports.process_mark.exit' => 'Exit :code',
     'frontend.exports.session_mark.empty' => 'Nothing was given.',

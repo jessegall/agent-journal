@@ -61,8 +61,8 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, ToolkitAttempt> $attempts
  * @property-read int|null $attempts_count
- * @property-read Collection<int, ToolkitCheck> $checks
- * @property-read int|null $checks_count
+ * @property-read Collection<int, ToolkitProbe> $probes
+ * @property-read int|null $probes_count
  * @property-read ToolkitSelection $selection
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forChoice(int $choiceVersion, string $targetDigest)
@@ -92,7 +92,7 @@ final class ToolkitBuild extends RootModel
     /**
      * How often a build is queued again by itself after its worker stopped halfway.
      */
-    private const int OWN_RECOVERIES_LIMIT = 1;
+    private const int AUTOMATIC_RECOVERY_LIMIT = 1;
 
     /**
      * The most of its output an attempt keeps.
@@ -169,6 +169,9 @@ final class ToolkitBuild extends RootModel
      * Queues the build again after it ended, unless it is already queued or running, which the retry then joins; new
      * starts stop using its image until an attempt publishes one again. Gives whether it queued the build.
      *
+     * @param  RetryToolkitBuildData  $data
+     * @return bool
+     *
      * @throws ToolkitRefused
      */
     public function retry(RetryToolkitBuildData $data): bool
@@ -219,14 +222,14 @@ final class ToolkitBuild extends RootModel
 
             $this->active_attempt = None::create();
 
-            $mayTryAgain = $this->recoveries < self::OWN_RECOVERIES_LIMIT;
+            $canTryAgain = $this->recoveries < self::AUTOMATIC_RECOVERY_LIMIT;
 
-            if ($mayTryAgain) {
+            if ($canTryAgain) {
                 $this->recoveries++;
                 $this->queued_at = new Some(now()->toIso8601String());
             }
 
-            $this->changeStatus($mayTryAgain ? BuildStatus::Queued : BuildStatus::Interrupted);
+            $this->changeStatus($canTryAgain ? BuildStatus::Queued : BuildStatus::Interrupted);
         }
 
         return $this->status->is(BuildStatus::Queued);
@@ -261,7 +264,7 @@ final class ToolkitBuild extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the build ended without the whole image, so a person may want to do something about it.
+     * Whether the build ended without the whole image, so a user may want to do something about it.
      */
     public function isIncomplete(): bool
     {
@@ -282,6 +285,8 @@ final class ToolkitBuild extends RootModel
      * The work of the build's active attempt when the claim won it: the steps of its choice that install files in build
      * order, the programs they offer and the commands the agent image already holds; none for a claim that lost.
      *
+     * @param  AttemptObservation  $claim
+     * @param  CarbonImmutable  $deadline
      * @return Option<BuildWork>
      */
     public function workOwnedBy(AttemptObservation $claim, CarbonImmutable $deadline): Option
@@ -313,10 +318,10 @@ final class ToolkitBuild extends RootModel
      */
     public function publishedTools(): array
     {
-        $checks = $this->publishedChecks();
+        $probes = $this->publishedProbes();
         $failed = $this->failedTools();
 
-        return $checks->where('essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
+        return $probes->where('essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
     }
 
     /**
@@ -330,22 +335,22 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * What went wrong in the newest attempt as a person reads it: each command that did not run as it should with the end
+     * What went wrong in the newest attempt as a user reads it: each command that did not run as it should with the end
      * of its output, and the end of what the build itself printed.
      */
     public function problemText(): string
     {
-        $parts = [];
+        $pieces = [];
 
         foreach ($this->newestAttempt() as $attempt) {
-            foreach ($this->getChecksOfAttempt($attempt->number)->reject->hasPassed() as $check) {
-                $parts[] = $check->problemText();
+            foreach ($this->getProbesOfAttempt($attempt->number)->reject->hasPassed() as $probe) {
+                $pieces[] = $probe->problemText();
             }
 
-            $parts[] = $attempt->tail;
+            $pieces[] = $attempt->tail;
         }
 
-        return trim(implode("\n\n", array_filter($parts)));
+        return trim(implode("\n\n", array_filter($pieces)));
     }
 
     /**
@@ -355,7 +360,7 @@ final class ToolkitBuild extends RootModel
      */
     public function leftOutCommands(): array
     {
-        return $this->publishedChecks()->whereIn('tool', $this->failedTools())->pluck('alias')->values()->all();
+        return $this->publishedProbes()->whereIn('tool', $this->failedTools())->pluck('alias')->values()->all();
     }
 
     /**
@@ -372,6 +377,7 @@ final class ToolkitBuild extends RootModel
     /**
      * The attempt of the number, when the build had it.
      *
+     * @param  int  $number
      * @return HasMany<ToolkitAttempt, $this>
      */
     public function attemptsNumbered(int $number): HasMany
@@ -382,11 +388,12 @@ final class ToolkitBuild extends RootModel
     /**
      * The checks of the attempt of the number, in the order they ended.
      *
-     * @return HasMany<ToolkitCheck, $this>
+     * @param  int  $attemptNumber
+     * @return HasMany<ToolkitProbe, $this>
      */
-    public function checksOfAttempt(int $attemptNumber): HasMany
+    public function probesOfAttempt(int $attemptNumber): HasMany
     {
-        return $this->checks()->where('attempt_number', $attemptNumber)->orderBy('created_at')->orderBy('id');
+        return $this->probes()->where('attempt_number', $attemptNumber)->orderBy('created_at')->orderBy('id');
     }
 
     /**
@@ -412,17 +419,19 @@ final class ToolkitBuild extends RootModel
     /**
      * Every program check of every attempt of the build.
      *
-     * @return HasMany<ToolkitCheck, $this>
+     * @return HasMany<ToolkitProbe, $this>
      */
-    public function checks(): HasMany
+    public function probes(): HasMany
     {
-        return $this->hasMany(ToolkitCheck::class);
+        return $this->hasMany(ToolkitProbe::class);
     }
 
     // ----------[ Asserts ]----------
 
     /**
      * Refuses a retry requested at an older version, or of a build whose attempt published an image every check passed.
+     *
+     * @param  RetryToolkitBuildData  $data
      *
      * @throws ToolkitRefused
      */
@@ -460,7 +469,7 @@ final class ToolkitBuild extends RootModel
     private function receiptOf(ToolkitAttempt $attempt): ProgramImageData
     {
         $tools = $this->publishedTools();
-        $names = $this->publishedChecks()->whereIn('tool', $tools)->pluck('alias')->sort()->values()->all();
+        $names = $this->publishedProbes()->whereIn('tool', $tools)->pluck('alias')->sort()->values()->all();
 
         return ProgramImageData::from([
             'selectionDigest' => $this->selection_digest,
@@ -484,11 +493,9 @@ final class ToolkitBuild extends RootModel
             return;
         }
 
-        $number = $this->countAttempts() + 1;
+        $attempt = $this->createAttempt($claim);
 
-        $this->createAttempt($number, $claim);
-
-        $this->active_attempt = new Some($number);
+        $this->active_attempt = new Some($attempt->number);
 
         $this->changeStatus(BuildStatus::Building);
     }
@@ -502,8 +509,8 @@ final class ToolkitBuild extends RootModel
             $attempt->recordStep(RecordAttemptStepData::from(['step' => $step]));
         }
 
-        foreach ($observed->check as $check) {
-            $this->createCheck($attempt->number, $check);
+        foreach ($observed->probe as $probe) {
+            $this->createProbe($attempt, $probe);
 
             if ($this->status->is(BuildStatus::Building)) {
                 $this->changeStatus(BuildStatus::Checking);
@@ -537,15 +544,15 @@ final class ToolkitBuild extends RootModel
      */
     private function checkedOutcome(ToolkitAttempt $attempt, AttemptObservation $observed): AttemptOutcomeData
     {
-        $checks = $this->getChecksOfAttempt($attempt->number);
-        $failed = $checks->filter->hasFailed();
-        $unfinished = $checks->reject->hasPassed();
-        $isMissing = $observed->imageDigest->isEmpty() || $checks->isEmpty();
-        $hasEssentialFailure = $failed->contains(static fn (ToolkitCheck $check): bool => $check->essential);
-        $withheld = $failed->pluck('tool')->unique()->sort()->values()->all();
+        $probes = $this->getProbesOfAttempt($attempt->number);
+        $failed = $probes->filter->hasFailed();
+        $unfinished = $probes->reject->hasPassed();
+        $isMissing = $observed->imageDigest->isEmpty() || $probes->isEmpty();
+        $hasIsEssentialFailure = $failed->contains(static fn (ToolkitProbe $probe): bool => $probe->essential);
+        $refused = $failed->pluck('tool')->unique()->sort()->values()->all();
 
         $status = match (true) {
-            $observed->installFailed, $hasEssentialFailure => BuildStatus::Failed,
+            $observed->hasFailedInstall, $hasIsEssentialFailure => BuildStatus::Failed,
             $isMissing, $unfinished->count() > $failed->count() => BuildStatus::Interrupted,
             $failed->isNotEmpty() => BuildStatus::Partial,
             default => BuildStatus::Ready,
@@ -555,12 +562,12 @@ final class ToolkitBuild extends RootModel
             'target' => $this->target_digest,
             'image' => $observed->imageDigest->getOrElse(''),
             'steps' => $attempt->steps,
-            'checks' => $checks->map(static fn (ToolkitCheck $check): array => $check->asResource()->toArray())->all(),
+            'checks' => $probes->map(static fn (ToolkitProbe $probe): array => $probe->asResource()->toArray())->all(),
         ];
 
         return AttemptOutcomeData::from([
             'status' => $status,
-            'withheldTools' => $withheld,
+            'refusedTools' => $refused,
             'imageDigest' => $observed->imageDigest,
             'proofDigest' => $this->proofDigestOf($status, $proof),
         ]);
@@ -589,18 +596,18 @@ final class ToolkitBuild extends RootModel
      */
     private function failedTools(): array
     {
-        return $this->publishedChecks()->reject->hasPassed()->pluck('tool')->unique()->values()->all();
+        return $this->publishedProbes()->reject->hasPassed()->pluck('tool')->unique()->values()->all();
     }
 
     /**
      * The checks of the published attempt; none while no attempt is published.
      *
-     * @return Collection<int, ToolkitCheck>
+     * @return Collection<int, ToolkitProbe>
      */
-    private function publishedChecks(): Collection
+    private function publishedProbes(): Collection
     {
         foreach ($this->published_attempt as $number) {
-            return $this->getChecksOfAttempt($number);
+            return $this->getProbesOfAttempt($number);
         }
 
         return new Collection();
@@ -717,6 +724,7 @@ final class ToolkitBuild extends RootModel
      * Limits the builds to those of the profile.
      *
      * @param  Builder<self>  $query
+     * @param  string  $profileId
      */
     #[Scope]
     protected function forProfile(Builder $query, string $profileId): void
@@ -728,6 +736,8 @@ final class ToolkitBuild extends RootModel
      * Limits the builds to the one of the choice's version and target.
      *
      * @param  Builder<self>  $query
+     * @param  int  $choiceVersion
+     * @param  string  $targetDigest
      */
     #[Scope]
     protected function forChoice(Builder $query, int $choiceVersion, string $targetDigest): void
@@ -872,6 +882,7 @@ final class ToolkitBuild extends RootModel
      * Limits the builds to the one an attempt of which has the proof.
      *
      * @param  Builder<self>  $query
+     * @param  string  $proofDigest
      */
     #[Scope]
     protected function withProof(Builder $query, string $proofDigest): void

@@ -206,7 +206,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
         $shapes = [];
 
-        foreach (self::scriptsOf($file->path, $file->code) as [$script, $base]) {
+        foreach (self::scriptsOf($file) as [$script, $base]) {
             array_push($shapes, ...self::shapesIn($file->code, $script, $base));
         }
 
@@ -280,22 +280,20 @@ final readonly class ScriptShapeValidator extends CodeValidator
     }
 
     /**
-     * @param  string  $path
-     * @param  string  $code
      * @return list<array{string, int}> the text of each script and where it starts in the file
      */
-    private static function scriptsOf(string $path, string $code): array
+    private static function scriptsOf(ParsedFile $file): array
     {
-        if (! str_ends_with($path, '.vue')) {
+        if (! str_ends_with($file->path, '.vue')) {
             return [
                 [
-                    $code,
+                    $file->code,
                     0,
                 ],
             ];
         }
 
-        self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_OFFSET_CAPTURE);
+        self::regexMatchAll(self::SCRIPT_BLOCK, $file->code, $blocks, PREG_OFFSET_CAPTURE);
 
         return array_values(array_map(static fn (array $block) => [
             (string) $block[0],

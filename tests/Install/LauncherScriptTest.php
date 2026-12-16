@@ -11,10 +11,8 @@ use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * The journal command's launcher, run for real: a chat's program folder lies in the project's own .journal with only the
- * journal's settings and the project's skills, the flags typed after journal reach the program unchanged, a name chosen
- * on the start screen is kept and a separate copy is a worktree, and the start screen drops an overtaken read, ends
- * quietly when left and shows a screen again after a refused or unreachable start.
+ * The journal command's launcher, run for real: the chat's program folder, the flags typed after journal, the name and
+ * separate copy of a start, and the start screen's reads, leaving and refused or unreachable starts.
  */
 #[ScriptTest('resources/terminal/launcher.sh')]
 final class LauncherScriptTest extends EngineTestCase
@@ -246,7 +244,7 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame((string) self::LEFT, $this->written($home, 'status'));
     }
 
-    // ----------[ Helpers ]----------
+    // ----------[ Runs ]----------
 
     /**
      * Starts the program in a project with skills and gives the home the run used.

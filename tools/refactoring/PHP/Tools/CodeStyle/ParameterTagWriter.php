@@ -69,7 +69,7 @@ final class ParameterTagWriter extends RefactorTool
             $name = ParameterTagValidator::nameOf($parameter);
 
             if (self::tagLineOf($lines, $name) === null) {
-                $position = self::positionFor($lines, $previous, $method);
+                $position = self::positionFor($lines, $previous);
                 $line = self::lineOf($file, $parameter, $indent);
 
                 array_splice($lines, $position, 0, [$line]);
@@ -92,7 +92,7 @@ final class ParameterTagWriter extends RefactorTool
      * @param  ClassMethod  $method
      * @return int
      */
-    private static function positionFor(array $lines, string|null $previous, ClassMethod $method): int
+    private static function positionFor(array $lines, string|null $previous = null): int
     {
         $previousLine = $previous === null ? null : self::tagLineOf($lines, $previous);
 

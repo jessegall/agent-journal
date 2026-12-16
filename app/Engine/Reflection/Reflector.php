@@ -164,7 +164,7 @@ final class Reflector implements Contracts\Reflector
 
     /**
      * The type that keeps a type of this name from loading: none for one that loads, the name itself when no autoloader
-     * knows it, or the parent, interface or trait it names that does not exist.
+     * can find it, or the parent, interface or trait it names that does not exist.
      *
      * @param  string  $name
      * @return Option<string>
@@ -445,7 +445,7 @@ final class Reflector implements Contracts\Reflector
     }
 
     /**
-     * The same questions turned around: $type->not()->is(X) answers whether it is no X.
+     * The same predicates turned around: $type->not()->is(X) returns whether it is no X.
      *
      * @return ReflectorNegation<T>
      */

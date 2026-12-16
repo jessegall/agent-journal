@@ -16,10 +16,10 @@ final readonly class DeleteQuestionHandler extends CommandHandler
     /**
      * Deletes the question and takes it out of the docks.
      */
-    public function handle(Question $question): Generator
+    public function handle(DeleteQuestionCommand $command, Question $question): Generator
     {
         $question->delete();
 
-        yield new UndockQuestion($question->id);
+        yield new UndockQuestion($command->questionId);
     }
 }

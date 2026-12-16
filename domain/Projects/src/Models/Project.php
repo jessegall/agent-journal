@@ -241,17 +241,18 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function dockerFolders(): array
     {
-        return array_values($this->dockerStores->map->folder()->all());
+        return $this->dockerStores->map->folder()->values()->all();
     }
 
     /**
      * The generations of the storage's folder that kept their own Docker.
      *
+     * @param  ProjectStorage  $storage
      * @return list<DockerStoreFolderData>
      */
     public function dockerFoldersOf(ProjectStorage $storage): array
     {
-        return array_values($this->dockerStores->where('storage_id', $storage->id)->map->folder()->all());
+        return $this->dockerStores->where('storage_id', $storage->id)->map->folder()->values()->all();
     }
 
     /**
@@ -1432,6 +1433,8 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     /**
      * The Docker store of one generation of a folder.
      *
+     * @param  string  $storageId
+     * @param  string  $generation
      * @return HasMany<ProjectDockerStore, $this>
      */
     public function dockerStoreOf(string $storageId, string $generation): HasMany

@@ -166,7 +166,7 @@ final class ScriptRegistry
     }
 
     /**
-     * Every comparison and question about one value the enabled domains add.
+     * Every comparison and predicate about one value the enabled domains add.
      *
      * @return list<ScriptCondition>
      */
@@ -200,7 +200,7 @@ final class ScriptRegistry
     }
 
     /**
-     * Every word and full name a script can use: the keywords, the comparisons and questions, and the full names of the
+     * Every word and full name a script can use: the keywords, the comparisons and predicates, and the full names of the
      * triggers, scopes, commands and pages.
      *
      * @return list<string>

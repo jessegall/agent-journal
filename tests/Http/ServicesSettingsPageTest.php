@@ -61,12 +61,12 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_a_check_of_an_image_is_not_listed_beside_the_agent_containers(): void
+    public function test_a_probe_of_an_image_is_not_listed_beside_the_agent_containers(): void
     {
         $docker = new SeenDocker();
 
         $docker->startContainer(ContainerStart::shortLived('journal-agent', [], []));
-        $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asCheck());
+        $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asProbe());
 
         $this->app->instance(DockerService::class, $docker);
 

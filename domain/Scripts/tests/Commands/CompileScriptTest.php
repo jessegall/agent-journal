@@ -9,7 +9,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Notifications\Tests\Support\ReadsNotifications;
+use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCompiled;
@@ -28,7 +28,7 @@ use Tests\Engine\Fixtures\EchoWordsDomain;
 #[CommandTest(CompileScriptCommand::class)]
 final class CompileScriptTest extends EngineTestCase
 {
-    use ReadsNotifications;
+    use ResolvesNotifications;
 
     private const string TRIGGER = 'Journal.Agents.Hooks.StopRequested';
 

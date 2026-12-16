@@ -54,7 +54,7 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
     {
         Queue::fake();
 
-        $data = new StartAccountLoginData($provider);
+        $data = StartAccountLoginData::from(['provider' => $provider]);
 
         $this->actor();
 

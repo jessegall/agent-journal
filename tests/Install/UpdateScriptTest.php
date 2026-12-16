@@ -380,7 +380,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertContains(self::SAMPLE_TAG_JOURNAL_FAKE, $this->docker()->calls());
     }
 
-    public function test_the_new_app_answers_beside_the_old_one_before_the_old_one_stops(): void
+    public function test_the_new_app_responds_beside_the_old_one_before_the_old_one_stops(): void
     {
         $this->installation();
 

@@ -141,7 +141,7 @@ final readonly class DeclaredType
     }
 
     /**
-     * The one name of a named type, without its question mark, such as int or App\Models\User.
+     * The one name of a named type, without its leading ? for null, such as int or App\Models\User.
      *
      * @return string
      *

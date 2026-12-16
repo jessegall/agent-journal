@@ -59,12 +59,12 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
      */
     private function dockedProcess(): string
     {
-        $chatId = $this->workingChat();
-        $processId = $this->commandIn($chatId, 'call-1');
+        $inboxId = $this->workingChat();
+        $processId = $this->commandIn($inboxId, 'call-1');
 
         $this->nameProcessServer($processId);
 
-        $this->dispatch(new DockRecordCommand($chatId, new DockableProcess($processId)));
+        $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
         return $processId;
     }

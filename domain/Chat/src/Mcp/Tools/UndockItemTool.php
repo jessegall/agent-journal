@@ -12,7 +12,7 @@ use Domain\Chat\Data\DockItemVersionData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Agents\Turns\CurrentInbox;
+use Domain\Core\Agents\CurrentInbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;

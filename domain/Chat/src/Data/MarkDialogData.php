@@ -13,6 +13,7 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
@@ -34,6 +35,7 @@ final class MarkDialogData extends JournalData
      * @param  string  $status  what became of what the mark stands for, in words; empty when it says nothing of that
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         #[DataCollectionOf(ChatMarkDetailData::class)]
         public readonly array $facts,

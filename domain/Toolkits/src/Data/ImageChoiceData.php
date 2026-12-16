@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Toolkits\Dto\NamedImage;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ImageChoiceData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $profileId,
         public readonly string $name,
         public readonly string $href,

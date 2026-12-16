@@ -25,7 +25,7 @@ final class MenuScreenScriptTest extends EngineTestCase
     private const string IMAGE_PULLED = 'Image pulled';
 
     /**
-     * A line longer than the narrow column, which breaks where the column ends.
+     * A line longer than the slim column, which breaks where the column ends.
      */
     private const string STEPS_LINE = 'Steps of the install run one after another, and each shows how far it came while it runs here.';
 
@@ -141,7 +141,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/>.*\[ Send 1 file \]/', $drawn);
     }
 
-    public function test_a_running_check_keeps_its_spinner_turning_and_finished_checks_do_not(): void
+    public function test_a_running_step_keeps_its_spinner_turning_and_finished_steps_do_not(): void
     {
         $turns = fn (string $mark): string => $this->spinnerTurns([
             'screen' => [
@@ -223,8 +223,13 @@ final class MenuScreenScriptTest extends EngineTestCase
 
     public function test_closed_details_draw_no_title_and_the_text_keeps_its_width_open_or_closed(): void
     {
-        $closed = explode("\n", $this->drawnScreen(140, 40, self::detailsScreen(null)));
-        $open = explode("\n", $this->drawnScreen(140, 40, self::detailsScreen([['source' => 'docker', 'text' => self::IMAGE_PULLED]])));
+        $closed = explode("\n", $this->drawnScreen(140, 40, self::detailsScreen()));
+
+        $open = explode("\n", $this->drawnScreen(140, 40, self::detailsScreen([[
+            'source' => 'docker',
+            'text' => self::IMAGE_PULLED,
+        ]])));
+
         $longLine = static fn (array $drawn): array => array_values(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'Steps')));
 
         $this->assertSame([], array_values(array_filter($closed, static fn (string $line): bool => str_contains($line, 'DETAILS'))));
@@ -238,7 +243,7 @@ final class MenuScreenScriptTest extends EngineTestCase
      * @param  list<array<string, string>>|null  $lines
      * @return array<string, mixed>
      */
-    private static function detailsScreen(array|null $lines): array
+    private static function detailsScreen(array|null $lines = null): array
     {
         return [
             'screen' => [
@@ -367,7 +372,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         ]);
     }
 
-    public function test_plain_lines_keep_each_notice_with_its_sign_and_each_check_as_a_line(): void
+    public function test_plain_lines_keep_each_notice_with_its_sign_and_each_step_as_a_line(): void
     {
         $docker = $this->world();
 
@@ -491,19 +496,27 @@ final class MenuScreenScriptTest extends EngineTestCase
             "\e[32mFROM alpine \u{2713} fertig\e[0m",
         ]);
 
-        $docker->run($this->script(), [
-            'RELEASE' => dirname(__DIR__, 2),
-            'STEP' => 'details',
-            'LOG_TEXT' => $log,
-        ]);
+        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'details', 'LOG_TEXT' => $log]);
 
         $lines = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertSame([
-            ['source' => 'web', 'text' => self::IMAGE_PULLED],
-            ['source' => 'web', 'text' => 'RUN make'],
-            ['source' => 'build', 'text' => 'load build definition from Dockerfile'],
-            ['source' => '', 'text' => "FROM alpine \u{2713} fertig"],
+            [
+                'source' => 'web',
+                'text' => self::IMAGE_PULLED,
+            ],
+            [
+                'source' => 'web',
+                'text' => 'RUN make',
+            ],
+            [
+                'source' => 'build',
+                'text' => 'load build definition from Dockerfile',
+            ],
+            [
+                'source' => '',
+                'text' => "FROM alpine \u{2713} fertig",
+            ],
         ], $lines);
     }
 
@@ -643,15 +656,19 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertStringContainsString('10:40', $items[1]['markLabel']);
     }
 
-    public function test_the_server_choice_has_one_row_for_each_linked_journal_that_chooses_it(): void
+    public function test_the_server_choice_has_one_item_for_each_linked_journal_that_chooses_it(): void
     {
         $docker = $this->world();
 
         $values = json_encode([
             'project' => 'atlas',
             'servers' => [
-                ['name' => 'first'],
-                ['name' => 'second'],
+                [
+                    'name' => 'first',
+                ],
+                [
+                    'name' => 'second',
+                ],
             ],
         ], JSON_THROW_ON_ERROR);
 
@@ -838,6 +855,7 @@ final class MenuScreenScriptTest extends EngineTestCase
      * Whether the menu library keeps the screen turning for its spinners.
      *
      * @param  array<string, mixed>  $state
+     * @return string
      */
     private function spinnerTurns(array $state): string
     {

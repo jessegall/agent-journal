@@ -28,13 +28,12 @@ final readonly class InstallerScenario
     }
 
     /**
-     * The route that shows the scenario's screen and then takes its move there.
+     * The route that shows the scenario's screen, takes its move there and stops once the next screen shows.
      */
     private function routeToMove(): InstallerRoute|null
     {
         $screen = InstallerScreenRegistry::of((string) $this->screen);
-        $route = RouteExplorer::routeTo($screen->key);
 
-        return $route?->then($screen, $screen->move((string) $this->move));
+        return RouteExplorer::routeTo($screen->key)?->thenStopping($screen, $screen->move((string) $this->move));
     }
 }

@@ -13,7 +13,7 @@ use Domain\Chat\Dto\PreviewLine;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
@@ -42,17 +42,17 @@ final class ClearAgentActivityTest extends EngineTestCase
         $line = new PreviewLine('make', None::create());
 
         $agentRunId = $this->startChatRun($agent, $chatId);
-        $otherRunId = $this->startChatRun($other, $chatId, 'other');
-        $otherOrigin = new RunOrigin($otherRunId, $other->getKey(), $subject);
+        $secondRunId = $this->startChatRun($other, $chatId, 'other');
+        $secondOrigin = new RunOrigin($secondRunId, $other->getKey(), $subject);
 
         $feed->add(new RunOrigin($agentRunId, $agent->getKey(), $subject), ChatAgentActivityData::ofLine('call-1', $agent->getKey(), $line));
-        $feed->add($otherOrigin, ChatAgentActivityData::ofLine('call-2', $other->getKey(), $line));
+        $feed->add($secondOrigin, ChatAgentActivityData::ofLine('call-2', $other->getKey(), $line));
 
         $this->startChatRun($agent, $chatId, 'next');
 
         $newest = $runs->newestOriginOf($agent->getKey(), $subject)->get();
 
         $this->assertSame([], $feed->recentOf($newest));
-        $this->assertCount(1, $feed->recentOf($otherOrigin));
+        $this->assertCount(1, $feed->recentOf($secondOrigin));
     }
 }

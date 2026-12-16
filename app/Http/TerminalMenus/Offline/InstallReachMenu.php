@@ -11,7 +11,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * How people reach a journal installed on a server: at the server's own address, through a proxy of the owner's in
+ * How users reach a journal installed on a server: at the server's own address, through a proxy of the owner's in
  * front of it, or at a domain the journal serves itself on the usual web ports.
  */
 #[Pregenerated('installer/menus/install-reach.json')]
@@ -56,7 +56,7 @@ final class InstallReachMenu extends TerminalMenu
 
         return [
             $this->header(),
-            Menu::list('reach', [
+            Menu::listWithLinesBelow('reach', [
                 $address->onSelect(new SetValue('reach', 'address')),
                 $proxy->onSelect(new SetValue('reach', 'proxy')),
                 $served->onSelect(new SetValue('reach', 'served')),

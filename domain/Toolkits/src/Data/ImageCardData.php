@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\ReaderStateData;
 use Domain\Toolkits\Dto\NamedImage;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,6 +27,7 @@ final class ImageCardData extends JournalData
      * @param  string  $description  the whole card in one line, for who does not see it
      */
     public function __construct(
+        #[Ulid]
         public readonly string $profileId,
         public readonly string $name,
         public readonly string $href,

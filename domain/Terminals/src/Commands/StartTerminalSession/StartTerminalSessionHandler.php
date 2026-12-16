@@ -21,7 +21,7 @@ use Domain\Core\Actors\Models;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartConversationData;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;

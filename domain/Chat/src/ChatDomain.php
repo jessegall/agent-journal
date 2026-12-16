@@ -154,40 +154,40 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('chat.mark.request'), Icon::Speech);
-        $start = new MarkPreview(__('chat.mark.start'), Icon::Done);
-        $compact = new MarkPreview(__('chat.mark.compact'), Icon::Restart);
-        $done = new MarkPreview(__('chat.mark.done'), Icon::Done);
-        $stopped = new MarkPreview(__('chat.mark.stopped'), Icon::Stop);
-        $process = new MarkPreview(__('chat.mark.process'), Icon::Terminal);
+        $previewLine = new MarkPreview(__('chat.mark.request'), Icon::Speech);
+        $startLine = new MarkPreview(__('chat.mark.start'), Icon::Done);
+        $compactLine = new MarkPreview(__('chat.mark.compact'), Icon::Restart);
+        $doneLine = new MarkPreview(__('chat.mark.done'), Icon::Done);
+        $stoppedLine = new MarkPreview(__('chat.mark.stopped'), Icon::Stop);
+        $processLine = new MarkPreview(__('chat.mark.process'), Icon::Terminal);
 
         return [
-            new ActionDefinition('chat', MarkStep::Request, $preview, isDefault: true),
-            new ActionDefinition('chat.working', MarkStep::Manual, $preview, [CreateChatMarkTool::class]),
+            new ActionDefinition('chat', MarkStep::Request, $previewLine, isDefault: true),
+            new ActionDefinition('chat.working', MarkStep::Manual, $previewLine, [CreateChatMarkTool::class]),
             new ActionDefinition(
                 MarkRegistry::START,
                 MarkStep::Lifecycle,
-                $start,
+                $startLine,
                 writer: MarkSessionStart::class,
                 dialog: SessionDialog::class,
             ),
             new ActionDefinition(
                 MarkRegistry::COMPACT,
                 MarkStep::Lifecycle,
-                $compact,
+                $compactLine,
                 writer: MarkSessionCompaction::class,
             ),
-            new ActionDefinition(MarkRegistry::DONE, MarkStep::Lifecycle, $done, writer: MarkTurnDone::class),
+            new ActionDefinition(MarkRegistry::DONE, MarkStep::Lifecycle, $doneLine, writer: MarkTurnDone::class),
             new ActionDefinition(
                 MarkRegistry::STOPPED,
                 MarkStep::Lifecycle,
-                $stopped,
+                $stoppedLine,
                 writer: MarkStoppedRun::class,
             ),
             new ActionDefinition(
                 MarkRegistry::PROCESS,
                 MarkStep::Process,
-                $process,
+                $processLine,
                 writer: MarkProcessOfChat::class,
                 dialog: ProcessDialog::class,
             ),

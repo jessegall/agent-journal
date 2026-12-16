@@ -26,7 +26,7 @@ const words = ref("");
 // ----------[ Computed ]----------
 
 const heldPicks = computed(() => props.picks.filter((pick) => props.held.includes(pick.pin)));
-const otherPicks = computed(() => props.picks.filter((pick) => !props.held.includes(pick.pin) && matches(pick)));
+const remainingPicks = computed(() => props.picks.filter((pick) => !props.held.includes(pick.pin) && matches(pick)));
 
 // ----------[ Methods ]----------
 
@@ -51,10 +51,10 @@ function matches(pick: ToolkitPickData): boolean {
                 {{ translate("toolkits.frontend.editor.others") }}
             </p>
         </template>
-        <template v-for="pick in otherPicks" :key="pick.pin">
+        <template v-for="pick in remainingPicks" :key="pick.pin">
             <ToolkitPick v-model="chosen" :pick="pick" />
         </template>
-        <template v-if="otherPicks.length === 0 && words">
+        <template v-if="remainingPicks.length === 0 && words">
             <p class="px-4 py-6 text-center text-small text-text-3" data-pick-none>
                 {{ translate("toolkits.frontend.editor.none", { words }) }}
             </p>

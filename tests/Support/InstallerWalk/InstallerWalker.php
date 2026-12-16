@@ -9,8 +9,8 @@ use Tests\Support\Terminal\TerminalSession;
 use Throwable;
 
 /**
- * The person at the keyboard: runs the real install.sh in a real terminal on a machine of the route's world, waits for
- * each screen, knows it by its fixed texts, and presses what the route says there, or what a person takes to go on.
+ * The user at the keyboard: runs the real install.sh in a real terminal on a machine of the route's world, waits for
+ * each screen, knows it by its fixed texts, and presses what the route says there, or what a user takes to go on.
  */
 final class InstallerWalker
 {
@@ -29,17 +29,17 @@ final class InstallerWalker
     private const string LINE_CLEAR = "\e[2K";
 
     /**
-     * How long a screen's text stays the same before the person reads it as drawn.
+     * How long a screen's text stays the same before the user reads it as drawn.
      */
     private const float SETTLED_SECONDS = 0.4;
 
     /**
-     * How long the person waits for the next screen, or for the installer to end, before calling the walk stuck.
+     * How long the user waits for the next screen, or for the installer to end, before calling the walk stuck.
      */
     private const float PATIENCE_SECONDS = 5.0;
 
     /**
-     * How often one screen may show before the person leaves it, so a question asked again and again ends.
+     * How often one screen may show before the user leaves it, so a question asked again and again ends.
      */
     private const int MOST_VISITS = 4;
 
@@ -64,6 +64,10 @@ final class InstallerWalker
     private int $screensStarted = 0;
 
     private string|null $lastScreen = null;
+
+    private bool $hasTakenLastMove = false;
+
+    private bool $isStopped = false;
 
     public function __construct(private readonly InstallerRoute $route)
     {
@@ -121,6 +125,7 @@ final class InstallerWalker
             $this->overridesTaken,
             $before,
             $this->machine->look(),
+            $this->isStopped,
         );
     }
 
@@ -138,6 +143,12 @@ final class InstallerWalker
 
             $this->visits[] = new ScreenVisit($screen->key);
 
+            if ($this->hasTakenLastMove && $this->route->stopsAtNextScreen) {
+                $this->stop($session);
+
+                return;
+            }
+
             $this->visitCounts[$screen->key] = ($this->visitCounts[$screen->key] ?? 0) + 1;
 
             $overridesBefore = $this->overridesTaken;
@@ -153,6 +164,8 @@ final class InstallerWalker
 
             $last = array_key_last($this->visits);
             $isRouteMove = $this->overridesTaken > $overridesBefore;
+
+            $this->hasTakenLastMove = $isRouteMove && $this->overridesTaken === count($this->route->overrides);
 
             $this->visits[$last] = $this->visits[$last]->withMove($move, $isRouteMove);
         }
@@ -227,7 +240,7 @@ final class InstallerWalker
         }
 
         if ($visits > self::MOST_VISITS + 2) {
-            throw new RuntimeException("The screen {$screen->key} keeps showing after the person left it.");
+            throw new RuntimeException("The screen {$screen->key} keeps showing after the user left it.");
         }
 
         return $visits > self::MOST_VISITS ? $screen->exitMove() : $screen->defaultMove();
@@ -250,7 +263,7 @@ final class InstallerWalker
     }
 
     /**
-     * Types what the person types in the screen's fields at this visit, field by field from the first.
+     * Types what the user types in the screen's fields at this visit, field by field from the first.
      */
     private function typeFields(TerminalSession $session, InstallerScreen $screen): void
     {
@@ -281,6 +294,16 @@ final class InstallerWalker
         $linesApart = (string) preg_replace('/\e\[\d+;\d+H/', "\n", $written);
 
         return (string) preg_replace('/\e\[[0-9;?]*[A-Za-z~]|\e\][^\a]*\a|\e[()][A-Z0-9]|\e[=>78]/', '', $linesApart);
+    }
+
+    /**
+     * Stops the installer with Ctrl+C, as a user may at any screen.
+     */
+    private function stop(TerminalSession $session): void
+    {
+        $session->press('ctrl+c');
+
+        $this->isStopped = true;
     }
 
     /**

@@ -7,7 +7,7 @@ namespace Tests\Support\InstallerWalk;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What a folder a person may choose for the journal holds.
+ * What a folder a user may choose for the journal holds.
  */
 enum FolderStatus: string
 {

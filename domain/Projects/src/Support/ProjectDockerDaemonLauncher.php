@@ -129,8 +129,9 @@ final readonly class ProjectDockerDaemonLauncher
      */
     private function serves(ContainerInspection $daemon, string $writerId): bool
     {
-        $writer = $daemon->config->labels[self::WRITER_LABEL] ?? '';
+        $labels = $daemon->config->labels;
+        $isWriter = array_key_exists(self::WRITER_LABEL, $labels) && $labels[self::WRITER_LABEL] === $writerId;
 
-        return $writer === $writerId && $daemon->isRunning();
+        return $isWriter && $daemon->isRunning();
     }
 }

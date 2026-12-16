@@ -55,7 +55,12 @@ final class TerminalCommandMenuTest extends EngineTestCase
         $launcher->shouldReceive('start')->andReturnTrue();
 
         $command = implode(' ', ['npm', 'start']);
-        $process = $this->dispatch(new CreateBackgroundProcessCommand(new CreateBackgroundProcessData('server', $command)));
+
+        $process = $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::from([
+            'name' => 'server',
+            'command' => $command,
+        ])));
+
         $groups = $this->open("{$chat->id}:{$process->id}", $actor)->get()->toArray()['groups'];
 
         $this->assertSame($command, $groups[1]['items'][0]['action']['text']);

@@ -14,7 +14,7 @@ const dropped = vi.fn();
 
 const Listener = defineComponent({
     setup() {
-        session.onDrop((item, place) => dropped(item, place.zone, place.index));
+        session.onDrop((item, position) => dropped(item, position.zone, position.index));
 
         return () => h("div");
     },

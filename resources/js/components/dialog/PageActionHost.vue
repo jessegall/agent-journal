@@ -11,7 +11,7 @@ import type { DialogDraftData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
 /**
- * Runs every action drawn on the page inside it, such as from a header, a menu or an item: it asks the question of one
+ * Runs every action drawn on the page inside it, such as from a header, a menu or an item: it asks to confirm one
  * that has it and opens the form the action was chosen with. Both close when the page's path changes.
  */
 
@@ -61,7 +61,7 @@ function closeOnNewPath(): void {
             :open="true"
             :title="pendingAction.confirm ?? pendingAction.label"
             initial-focus="[data-action-cancel]"
-            data-action-question
+            data-action-confirm
             @close="cancel"
         >
             <template #mark><Icon name="warning" :size="16" /></template>

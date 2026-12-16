@@ -57,20 +57,20 @@ final class ServiceLogPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_log_of_a_check_of_an_image_is_empty(): void
+    public function test_the_log_of_a_probe_of_an_image_is_empty(): void
     {
         $docker = new SeenDocker();
 
         $docker->output = 'printed by a check';
 
-        $check = $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asCheck());
+        $probe = $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asProbe());
 
         $this->app->instance(DockerService::class, $docker);
 
         $this->actor();
 
         $values = [
-            'container' => $check->name,
+            'container' => $probe->name,
             ServiceLogRequest::AGENT => '1',
         ];
 

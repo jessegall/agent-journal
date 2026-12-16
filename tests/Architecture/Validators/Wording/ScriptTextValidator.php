@@ -11,7 +11,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The installer's and the terminal's scripts write no text a person reads: every sentence stands in a language file and
+ * The installer's and the terminal's scripts write no text a user reads: every sentence stands in a language file and
  * a script looks it up by its key. A quoted text of three words or more, most of it words, is such a sentence. Each
  * fault is "<path>:<line>".
  *
@@ -102,7 +102,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Give each text a person reads a key in the language file and look it up with text_of; a script writes no sentence itself.';
+        return 'Give each text a user reads a key in the language file and look it up with text_of; a script writes no sentence itself.';
     }
 
     /**

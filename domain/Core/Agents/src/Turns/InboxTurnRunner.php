@@ -73,14 +73,14 @@ final readonly class InboxTurnRunner
      */
     public function keepWaiting(string $actorId, string $inboxId, array $messageIds, DomainRefusal $refusal): void
     {
-        $waiting = DeliveryObservation::from([
+        $observation = DeliveryObservation::from([
             'causeKey' => self::causeKeyOf($inboxId, $messageIds),
             'messageIds' => $messageIds,
             'status' => TurnDeliveryStatus::Waiting,
             'reason' => $refusal->getMessage(),
         ]);
 
-        $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $waiting));
+        $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $observation));
     }
 
     /**
@@ -106,10 +106,10 @@ final readonly class InboxTurnRunner
         $delivery = $this->deliveryOf($actorId, $inboxId, $messageIds);
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
-        foreach ($reply as $answer) {
-            $data = CreateMessageData::from(['body' => $answer->text]);
+        foreach ($reply as $reply) {
+            $data = CreateMessageData::from(['body' => $reply->text]);
 
-            $this->inboxes->createTurnReply($inboxId, $answer->origin, $newestId, $data);
+            $this->inboxes->createTurnReply($inboxId, $reply->origin, $newestId, $data);
         }
     }
 
@@ -148,14 +148,14 @@ final readonly class InboxTurnRunner
             return PromptDelivery::unfollowed();
         }
 
-        $sending = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
-        $accepted = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
+        $sendingObservation = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
+        $acceptedObservation = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
         $reading = $this->readingOf($inboxId, $messageIds);
 
         return new PromptDelivery(
-            fn () => $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $sending)),
-            function () use ($actorId, $inboxId, $accepted, $reading): void {
-                $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $accepted));
+            fn () => $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $sendingObservation)),
+            function () use ($actorId, $inboxId, $acceptedObservation, $reading): void {
+                $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $acceptedObservation));
 
                 $reading();
             },

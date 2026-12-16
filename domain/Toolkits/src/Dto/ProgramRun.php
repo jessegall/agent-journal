@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
-use Domain\Toolkits\Enums\CheckStatus;
+use Domain\Toolkits\Enums\ProbeStatus;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
@@ -46,16 +46,16 @@ final class ProgramRun extends JournalDto
      * The program's status: passed or failed when it ended by itself, interrupted when it was stopped or killed, as its
      * outcome is unknown then.
      */
-    public function status(): CheckStatus
+    public function status(): ProbeStatus
     {
         if (! $this->isStarted) {
-            return CheckStatus::NotRun;
+            return ProbeStatus::NotRun;
         }
 
         return match ($this->exitCode->getOrElse(self::KILLED)) {
-            0 => CheckStatus::Passed,
-            self::KILLED => CheckStatus::Interrupted,
-            default => CheckStatus::Failed,
+            0 => ProbeStatus::Passed,
+            self::KILLED => ProbeStatus::Interrupted,
+            default => ProbeStatus::Failed,
         };
     }
 
@@ -76,8 +76,8 @@ final class ProgramRun extends JournalDto
      */
     public function output(int $bytesLeft): BoundedProgramOutput
     {
-        $own = Str::after($this->printed, "\n");
+        $rest = Str::after($this->printed, "\n");
 
-        return BoundedProgramOutput::endOf($own, $bytesLeft);
+        return BoundedProgramOutput::endOf($rest, $bytesLeft);
     }
 }

@@ -97,6 +97,10 @@ final readonly class SessionRunner
     /**
      * How the driver starts the agent's turn, on the image the launcher gives the agent's program, if it runs one.
      *
+     * @param  Actor  $agent
+     * @param  SessionSettings  $settings
+     * @return DriverStartOptions
+     *
      * @throws ProgramStartRefused
      */
     private function imagedStartOf(Actor $agent, SessionSettings $settings): DriverStartOptions

@@ -10,7 +10,7 @@ import { useImageStack, useLastImage } from "../../composables/useImageStack";
 import type { ImageBlockData, ImageChoiceData } from "@/generated/types/toolkits";
 
 /**
- * Puts the open toolkit on an image, not saved yet, and opens that image: the one a person came from, or else one they
+ * Puts the open toolkit on an image, not saved yet, and opens that image: the one a user came from, or else one they
  * choose. Nothing shows when the image they came from has it.
  */
 

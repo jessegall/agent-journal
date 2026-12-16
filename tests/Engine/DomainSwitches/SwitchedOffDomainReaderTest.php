@@ -56,8 +56,8 @@ final class SwitchedOffDomainReaderTest extends EngineTestCase
     /**
      * The reader, told whether the code runs without a database.
      */
-    private function reader(bool $withoutDatabase): SwitchedOffDomainReader
+    private function reader(bool $skipsDatabase): SwitchedOffDomainReader
     {
-        return new SwitchedOffDomainReader($withoutDatabase);
+        return new SwitchedOffDomainReader($skipsDatabase);
     }
 }

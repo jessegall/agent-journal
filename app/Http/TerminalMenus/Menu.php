@@ -148,15 +148,15 @@ final class Menu
     }
 
     /**
-     * A question before a deletion, framed in Danger, with the choice that keeps everything focused first.
+     * A confirmation before a deletion, framed in Danger, with the choice that keeps everything focused first.
      */
     public static function confirm(
-        string $question,
+        string $prompt,
         string $consequence,
         TerminalMenuItemData $keep,
         TerminalMenuItemData $delete,
     ): MenuConfirmData {
-        return MenuConfirmData::of($question, $consequence, $keep, $delete);
+        return MenuConfirmData::of($prompt, $consequence, $keep, $delete);
     }
 
     /**
@@ -169,6 +169,18 @@ final class Menu
     public static function list(string $key, array $items): MenuListData
     {
         return MenuListData::of($key, $items, 0);
+    }
+
+    /**
+     * A list of the items, each with its line in Muted under its label.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $items
+     * @return MenuListData
+     */
+    public static function listWithLinesBelow(string $key, array $items): MenuListData
+    {
+        return MenuListData::withLinesBelow($key, $items);
     }
 
     /**

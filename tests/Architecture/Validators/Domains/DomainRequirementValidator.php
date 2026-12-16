@@ -301,6 +301,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     /**
      * The model of each id a contract's methods take, such as Project for $projectId.
      *
+     * @param  Interface_  $contract
      * @return list<Fact>
      */
     private static function contractIdFactsOf(Interface_ $contract): array

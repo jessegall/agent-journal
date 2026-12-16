@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Closure;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
@@ -38,7 +38,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->dispatch(new ImportToolkitCatalogCommand());
+        $this->dispatch(new ImportToolkitCatalogueCommand());
     }
 
     public function test_a_toolkit_shows_the_toolkits_in_it_and_that_the_base_has_it_all(): void
@@ -54,13 +54,13 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->where('reader.sections.0.lines.0.href', $this->addressOf('javascript'))
             ->where('reader.sections.0.lines.1.line', 'curl, jq, git')
             ->where('reader.sections.1.lines.0.text', __('toolkits.reader.images_base'))
-            ->missing('placement.block'));
+            ->missing('position.block'));
     }
 
     public function test_a_toolkit_shows_its_tools_the_images_that_have_it_and_the_images_it_can_go_on(): void
     {
         $this->useDockerStandIn();
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
         $this->observeTarget('claude');
 
         $reviewer = $this->profile(['name' => 'Reviewer']);
@@ -74,8 +74,8 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->where('reader.sections.1.lines.0.text', 'Reviewer')
             ->where('reader.sections.1.lines.0.href', route('toolkits.images.show', $reviewer->id))
             ->has('reader.factSections.0.lines.0.href')
-            ->where('placement.block.key', 'demo-kit')
-            ->where('placement.images', static fn ($images): bool => collect($images)
+            ->where('position.block.key', 'demo-kit')
+            ->where('position.images', static fn ($images): bool => collect($images)
                 ->whereIn('profileId', [$reviewer->id, $writer->id])
                 ->pluck('hasToolkit', 'name')
                 ->sortKeys()
@@ -100,7 +100,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ])));
     }
 
-    public function test_a_tool_shows_its_check_and_links_to_its_step_and_toolkits(): void
+    public function test_a_tool_shows_its_probe_and_links_to_its_step_and_toolkits(): void
     {
         $this->get($this->addressOf('python'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.subtitle', __('toolkits.reader.gives', ['commands' => 'python and python3']))
@@ -109,7 +109,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->where('reader.factSections.0.lines.0.href', $this->addressOf('python-runtime'))
             ->where('filters.choices.1.isCurrent', true)
             ->where('selectedKey', $this->entryWithKey('python')->id)
-            ->missing('placement.block'));
+            ->missing('position.block'));
     }
 
     public function test_a_step_shows_its_platforms_its_recipe_and_the_tools_it_brings(): void
@@ -124,11 +124,11 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->has('reader.sections.1.lines', 2));
     }
 
-    public function test_a_toolkit_that_holds_a_withdrawn_tool_still_opens_with_that_tool_unlinked(): void
+    public function test_a_toolkit_that_holds_a_retired_tool_still_opens_with_that_tool_unlinked(): void
     {
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
         $this->createEntry('mine', $this->kitValue(['extra@1']));
-        $this->importCatalog('first');
+        $this->importCatalogue('first');
 
         $this->get($this->addressOf('mine'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.lines.0.text', 'Extra')
@@ -137,7 +137,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
 
     public function test_an_entry_that_is_not_in_the_catalogue_is_not_found(): void
     {
-        $this->importCatalog('first');
+        $this->importCatalogue('first');
 
         $this->withExceptionHandling()->get($this->addressOf('search'))->assertNotFound();
     }

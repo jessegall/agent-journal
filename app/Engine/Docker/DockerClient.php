@@ -22,7 +22,7 @@ use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
-use App\Engine\Docker\Support\BuildLines;
+use App\Engine\Docker\Support\BuildLineReader;
 use App\Engine\Docker\Support\DockerLogText;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -96,11 +96,11 @@ final readonly class DockerClient
                 ->post('build')
                 ->throw();
 
-            $answer = $response->toPsrResponse()->getBody();
+            $response = $response->toPsrResponse()->getBody();
 
-            $answer->rewind();
+            $response->rewind();
 
-            $lines = new BuildLines($answer, self::BUILD_LINE_BYTES_LIMIT);
+            $lines = new BuildLineReader($response, self::BUILD_LINE_BYTES_LIMIT);
 
             foreach ($lines->read() as $line) {
                 yield from BuildStep::stepsOf($line);
@@ -119,7 +119,10 @@ final readonly class DockerClient
      */
     public function pruneBuildCache(int $keepBytes): void
     {
-        $this->endpoint()->withQueryParameters(['keep-storage' => $keepBytes, 'all' => 'true'])->post('build/prune')->throw();
+        $this->endpoint()->withQueryParameters([
+            'keep-storage' => $keepBytes,
+            'all' => 'true',
+        ])->post('build/prune')->throw();
     }
 
     /**
@@ -364,6 +367,10 @@ final readonly class DockerClient
     /**
      * Waits until the container's command ends, at most the seconds given, and returns its exit code.
      *
+     * @param  string  $containerId
+     * @param  int  $seconds
+     * @return int
+     *
      * @throws IncompleteDockerReply when Docker's answer holds no exit code or an error
      */
     public function waitForContainer(string $containerId, int $seconds): int
@@ -408,7 +415,7 @@ final readonly class DockerClient
      */
     public function machineCapacity(): MachineCapacityData
     {
-        return MachineCapacityData::from($this->info());
+        return MachineCapacityData::from($this->systemDetails());
     }
 
     /**
@@ -416,7 +423,7 @@ final readonly class DockerClient
      */
     public function imageMachine(): ImageMachine
     {
-        return ImageMachine::from($this->info());
+        return ImageMachine::from($this->systemDetails());
     }
 
     /**
@@ -424,7 +431,7 @@ final readonly class DockerClient
      *
      * @return array<string, mixed>
      */
-    private function info(): array
+    private function systemDetails(): array
     {
         return $this->endpoint()->get('info')->throw()->json();
     }

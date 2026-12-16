@@ -16,7 +16,9 @@ final class ImageKeyCalculatorTest extends EngineTestCase
         'recipe' => "FROM scratch\nCOPY rg /opt/programs/search-tools/bin/rg\n",
         'base' => 'scratch',
         'prefix' => '/opt/programs/search-tools',
-        'files' => ['rg' => 'a3f1'],
+        'files' => [
+            'rg' => 'a3f1',
+        ],
         'prerequisites' => [],
     ];
 
@@ -32,7 +34,11 @@ final class ImageKeyCalculatorTest extends EngineTestCase
     public function test_one_changed_byte_gives_another_key(): void
     {
         $calculator = new ImageKeyCalculator();
-        $changed = [...self::STEP, 'recipe' => self::STEP['recipe'].' '];
+
+        $changed = [
+            ...self::STEP,
+            'recipe' => self::STEP['recipe'].' ',
+        ];
 
         $this->assertNotSame($calculator->step(self::STEP), $calculator->step($changed));
     }
@@ -40,10 +46,36 @@ final class ImageKeyCalculatorTest extends EngineTestCase
     public function test_the_steps_of_a_final_image_count_by_key_not_by_their_order(): void
     {
         $calculator = new ImageKeyCalculator();
-        $first = ['key' => 'aaa', 'id' => 'sha256:1', 'prefix' => '/opt/programs/a'];
-        $second = ['key' => 'bbb', 'id' => 'sha256:2', 'prefix' => '/opt/programs/b'];
-        $inputs = ['provider' => 'sha256:0', 'steps' => [$first, $second], 'exports' => [], 'path' => '/usr/bin'];
-        $swapped = [...$inputs, 'steps' => [$second, $first]];
+
+        $first = [
+            'key' => 'aaa',
+            'id' => 'sha256:1',
+            'prefix' => '/opt/programs/a',
+        ];
+
+        $second = [
+            'key' => 'bbb',
+            'id' => 'sha256:2',
+            'prefix' => '/opt/programs/b',
+        ];
+
+        $inputs = [
+            'provider' => 'sha256:0',
+            'steps' => [
+                $first,
+                $second,
+            ],
+            'exports' => [],
+            'path' => '/usr/bin',
+        ];
+
+        $swapped = [
+            ...$inputs,
+            'steps' => [
+                $second,
+                $first,
+            ],
+        ];
 
         $this->assertSame($calculator->final($inputs), $calculator->final($swapped));
         $this->assertNotSame($calculator->final($inputs), $calculator->step(self::STEP));

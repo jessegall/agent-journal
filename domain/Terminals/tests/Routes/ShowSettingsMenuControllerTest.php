@@ -46,14 +46,14 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
 
         $run = $this->startedChat('first-token', 'first');
 
-        $prompt = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'Go on.'], ToolType::Other, None::create());
-        $stop = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $promptCall = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'Go on.'], ToolType::Other, None::create());
+        $stopCall = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
 
-        $this->dispatch(new ReceiveHookCallCommand($run->id, $prompt));
+        $this->dispatch(new ReceiveHookCallCommand($run->id, $promptCall));
 
         $working = $this->withToken('first-token')->getJson(self::SETTINGS);
 
-        $this->dispatch(new ReceiveHookCallCommand($run->id, $stop));
+        $this->dispatch(new ReceiveHookCallCommand($run->id, $stopCall));
 
         $idle = $this->withToken('first-token')->getJson(self::SETTINGS);
 

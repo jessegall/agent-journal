@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;

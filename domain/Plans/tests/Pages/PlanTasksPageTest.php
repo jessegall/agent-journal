@@ -29,6 +29,7 @@ final class PlanTasksPageTest extends EngineTestCase
         $planned = $this->task('Fix the socket');
 
         $this->task('Write the notes');
+
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $planned->id));
 
         $this->get(route('plans.tasks', $plan->id))->assertInertia(fn (AssertableInertia $page) => $page

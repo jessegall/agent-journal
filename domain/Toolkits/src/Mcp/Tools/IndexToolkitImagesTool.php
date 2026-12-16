@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Mcp\Tools;
 
 use App\Mcp\JournalTool;
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\NamedImage;
 use Domain\Toolkits\Images\ProfileImageReader;
@@ -21,10 +21,10 @@ final class IndexToolkitImagesTool extends JournalTool
      * Gives the commands every image has, then the image of every profile: its toolkits, the commands they add and where
      * its build is.
      */
-    public function handle(ProfileImageReader $images, CatalogEntrySource $catalog): Response
+    public function handle(ProfileImageReader $images, CatalogueEntrySource $catalogue): Response
     {
         return Response::json([
-            'baseCommands' => $catalog->baseCommands(),
+            'baseCommands' => $catalogue->baseCommands(),
             'items' => array_map(self::itemOf(...), $images->all()),
         ]);
     }
@@ -32,6 +32,7 @@ final class IndexToolkitImagesTool extends JournalTool
     /**
      * One image as the agent reads it.
      *
+     * @param  NamedImage  $named
      * @return array<string, mixed>
      */
     private static function itemOf(NamedImage $named): array

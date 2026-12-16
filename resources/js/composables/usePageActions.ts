@@ -51,11 +51,11 @@ const NO_SCOPE: ActionScope = {
 };
 
 /**
- * Runs the actions of every page in the shell: it asks the question of an action that has one, then opens the form the
+ * Runs the actions of every page in the shell: it asks to confirm an action that needs it, then opens the form the
  * action was chosen with, hands a dialog no form answers to its scope, or visits the action's address.
  */
 export function usePageActions() {
-    /** The action whose question is open; none while none is open. */
+    /** The action whose confirmation is open; none while none is open. */
     const pending = shallowRef<ChosenAction | null>(null);
 
     /** The form open in the host, with the action that opened it; none while none is open. */
@@ -84,7 +84,7 @@ export function usePageActions() {
         });
     }
 
-    /** Runs the action with the form of its dialog among the scope's forms, or asks its question first. */
+    /** Runs the action with the form of its dialog among the scope's forms, or asks to confirm it first. */
     function chooseWithForms(action: PageActionData, scope: ActionScope): void {
         const form = scope.forms().find((candidate) => candidate.dialog === action.dialog) ?? null;
         const chosen = { action, form, scope };

@@ -27,12 +27,13 @@
             ],
             "pageSize": 0,
             "isChoosable": false,
-            "repeatFor": "folders"
+            "repeatFor": "folders",
+            "hasLinesBelow": false
         },
         {
             "type": "confirm",
             "key": "confirm",
-            "question": "Remove these folders?",
+            "prompt": "Remove these folders?",
             "consequence": "Earlier chats left logins in them. Removing them deletes those logins.",
             "items": [
                 {

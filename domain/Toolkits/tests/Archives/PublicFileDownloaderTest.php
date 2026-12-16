@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Archives\DnsHostResolver;
 use Domain\Toolkits\Archives\PublicFileDownloader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
-use Domain\Toolkits\Tests\Support\NamedHosts;
+use Domain\Toolkits\Tests\Support\NamedHostResolver;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -25,7 +25,7 @@ final class PublicFileDownloaderTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->app->instance(DnsHostResolver::class, new NamedHosts([
+        $this->app->instance(DnsHostResolver::class, new NamedHostResolver([
             'releases.example' => [
                 '93.184.215.14',
             ],
@@ -84,7 +84,7 @@ final class PublicFileDownloaderTest extends EngineTestCase
         Http::assertSentCount(4);
     }
 
-    public function test_other_bytes_than_the_digest_says_are_refused_with_both_digests(): void
+    public function test_bytes_unlike_the_digest_are_refused_with_both_digests(): void
     {
         Http::fake([self::LINK => Http::response('changed')]);
 

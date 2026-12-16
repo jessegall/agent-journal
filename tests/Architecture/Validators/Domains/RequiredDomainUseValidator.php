@@ -118,6 +118,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
                 $required[$domain] = $class['required'];
             } elseif ($domain !== '') {
                 $usesByDomain[$domain][$class['name']] = $class['uses'];
+
                 $roots[$class['name']] = $class['isRoot'];
 
                 $parents[$class['name']] = $class['parent'];
@@ -202,9 +203,9 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
         $extras = [];
 
         foreach (array_keys($uses) as $class) {
-            $isPageOfOther = str_contains($class, self::PAGES) && self::domainOf($parents[$class] ?? '') !== $domain;
+            $isPageOfAnotherDomain = str_contains($class, self::PAGES) && self::domainOf($parents[$class] ?? '') !== $domain;
 
-            if (self::regexMatch(self::EXTRA, $class) === 1 && ! $isPageOfOther && ! ($roots[$class] ?? false)) {
+            if (self::regexMatch(self::EXTRA, $class) === 1 && ! $isPageOfAnotherDomain && ! ($roots[$class] ?? false)) {
                 $extras[$class] = true;
             }
         }
@@ -232,9 +233,9 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
                 $isState = $attribute->name->getLast() === 'State';
-                $rootArgs = array_filter($attribute->args, self::isRootArgument(...));
+                $rootArguments = array_filter($attribute->args, self::isRootArgument(...));
 
-                if ($isState && $rootArgs !== []) {
+                if ($isState && $rootArguments !== []) {
                     return true;
                 }
             }

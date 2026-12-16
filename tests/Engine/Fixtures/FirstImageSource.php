@@ -19,7 +19,7 @@ final class FirstImageSource implements AgentImageSource
     /**
      * The image the source gives, when a test set one.
      */
-    public static ProgramImageData|null $answer = null;
+    public static ProgramImageData|null $offer = null;
 
     /**
      * Whether the source still has the image a session is pinned to, and gives it back for the pin.
@@ -33,7 +33,7 @@ final class FirstImageSource implements AgentImageSource
             return $pin;
         }
 
-        return Option::fromValue(self::$answer);
+        return Option::fromValue(self::$offer);
     }
 
     #[Override]

@@ -7,7 +7,7 @@ import TextOutline from "@components/reader/TextOutline.vue";
 import type { RecordReaderData } from "@/generated/types/core";
 
 /**
- * The facts of a record: its outline, its settings, its fields and its fact sections, in a narrow column or over the
+ * The facts of a record: its outline, its settings, its fields and its fact sections, in a slim column or over the
  * whole width.
  */
 

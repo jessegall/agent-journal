@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
-use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
@@ -18,7 +18,7 @@ use Domain\Questions\QuestionsApi;
 #[Tests(UndockQuestion::class)]
 final class UndockQuestionTest extends EngineTestCase
 {
-    use ReadsMessages;
+    use ResolvesMessages;
     use SeedsChatQuestions;
 
     public function test_a_reworded_question_stays_and_a_cancelled_one_leaves(): void

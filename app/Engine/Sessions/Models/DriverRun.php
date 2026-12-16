@@ -9,11 +9,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\ProviderHooksRegistry;
+use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\CreateDriverRun;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
@@ -163,23 +163,23 @@ final class DriverRun extends RootModel
      */
     public function imageForSession(Actor $actor, string $driver): Option
     {
-        $isOwnOpenRun = ! $this->is_ended && $this->actor_id === $actor->getKey() && $this->driver === $driver;
+        $isActorsOpenRun = ! $this->is_ended && $this->actor_id === $actor->getKey() && $this->driver === $driver;
 
-        return $this->program_image->filter(static fn (): bool => $isOwnOpenRun);
+        return $this->program_image->filter(static fn (): bool => $isActorsOpenRun);
     }
 
     /**
      * Records the files the run's file watcher found changed.
      *
-     * @param  list<FileChangeData>  $changes
+     * @param  RecordFileChangesData  $data
      */
-    public function recordFileChanges(array $changes): void
+    public function recordFileChanges(RecordFileChangesData $data): void
     {
-        if ($changes === []) {
+        if ($data->changes === []) {
             return;
         }
 
-        foreach ($changes as $change) {
+        foreach ($data->changes as $change) {
             $this->createFileChange($change);
         }
 
@@ -778,6 +778,7 @@ final class DriverRun extends RootModel
      * Limits the runs to those whose image has this digest.
      *
      * @param  Builder<self>  $query
+     * @param  string  $digest
      */
     #[Scope]
     protected function onImage(Builder $query, string $digest): void

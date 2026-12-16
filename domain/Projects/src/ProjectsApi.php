@@ -108,7 +108,7 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function workingFolderOf(string $projectId): Option
     {
-        return Project::findLockedOrFail($projectId)->folderLocation();
+        return Project::query()->lockForUpdate()->findOrFail($projectId)->folderLocation();
     }
 
     /**

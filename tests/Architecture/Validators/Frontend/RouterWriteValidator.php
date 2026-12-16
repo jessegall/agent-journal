@@ -12,7 +12,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A component or script never writes through the router by itself: every change of a page runs through its one
- * PageActionHost, and what a person types is a form of its own. The fault is a call of router.post, put, patch or
+ * PageActionHost, and what a user types is a form of its own. The fault is a call of router.post, put, patch or
  * delete anywhere but a test. Each finding is "<path>:<line>".
  *
  * @extends CodeValidator<string>
@@ -90,7 +90,7 @@ final readonly class RouterWriteValidator extends CodeValidator
     public function message(): string
     {
         return 'Let the page send the change as an action and hand it to its PageActionHost with usePageActions(); '
-            .'what a person types is a form that posts with useForm or <Form>.';
+            .'what a user types is a form that posts with useForm or <Form>.';
     }
 
     // ----------[ Tests ]----------

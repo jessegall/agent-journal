@@ -8,9 +8,9 @@ use App\Engine\Bus\Command;
 use App\Engine\Scripting\Contracts\ScriptCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\CreateMessageInput;
 use Override;
 use PhpOption\None;
-use Domain\Core\Inboxes\Dto\CreateMessageInput;
 
 /**
  * A script writes a message in a chat, as the actor it runs for.

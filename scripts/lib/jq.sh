@@ -1,8 +1,8 @@
 #!/bin/sh
-# Brings jq where a machine lacks it: the pinned release for this system, checked against its checksum. Sourced by the
+# Brings jq where a machine lacks it: the pinned release for this system, checked against its digest. Sourced by the
 # installer and by a folder's link line, which both draw the journal's screens with it.
 
-# The screens need jq; a machine without it gets the pinned release for its system, checked by its sum, for this run.
+# The screens need jq; a machine without it gets the pinned release for its system, checked by its digest, for this run.
 provide_jq() {
     local asset sum
     command -v jq >/dev/null 2>&1 && return 0

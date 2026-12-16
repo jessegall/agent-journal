@@ -19,7 +19,7 @@ require_agent_user() {
     [ "$(id -un)" = agent ] || refuse "The image does not run as the agent user."
 }
 
-# Without the relay the journal hears nothing of what the agent does.
+# Without the relay the journal receives nothing of what the agent does.
 require_hook_relay() {
     command -v journal-hook > /dev/null || refuse "The image misses the hook relay."
 }

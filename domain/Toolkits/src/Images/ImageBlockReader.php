@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Images;
 
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ImageCommandData;
@@ -15,7 +15,7 @@ use Domain\Toolkits\Dto\ProfileImage;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Support\ListedWords;
+use Domain\Toolkits\Support\WordJoiner;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -34,18 +34,18 @@ final readonly class ImageBlockReader
     {
         $keys = array_map(static fn (FrozenEntryData $toolkit): string => $toolkit->reference->key, $image->stack);
         $entries = ToolkitEntry::query()->withKeys($keys)->get();
-        $newestTree = new CatalogEntrySource()->treeOf(array_values($entries->all()));
+        $newestTree = new CatalogueEntrySource()->treeOf($entries->values()->all());
         $heads = $entries->keyBy('key');
         $clashing = $image->clashingCommands();
         $addresses = $heads->map(ToolkitListFilter::addressOf(...))->all();
         $blocks = [];
 
-        foreach ($image->stack as $place => $toolkit) {
+        foreach ($image->stack as $position => $toolkit) {
             $head = $heads->get($toolkit->reference->key);
             $isOlder = $head !== null && $head->version > $toolkit->reference->version;
             $newest = $head?->frozen();
             $newer = $isOlder ? $newest : null;
-            $below = array_slice($image->stack, $place + 1);
+            $below = array_slice($image->stack, $position + 1);
             $clash = $image->clashOf($toolkit);
 
             $note = match (true) {
@@ -107,8 +107,8 @@ final readonly class ImageBlockReader
      */
     private static function noteOf(FrozenEntryData $toolkit, array $below, EntryTree $tree): string
     {
-        $included = ListedWords::of($tree->includedIn($toolkit));
-        $own = $tree->installedCommandsUnder($toolkit);
+        $included = WordJoiner::of($tree->includedIn($toolkit));
+        $toolkitCommands = $tree->installedCommandsUnder($toolkit);
         $sentences = [];
 
         if ($included !== '') {
@@ -116,10 +116,10 @@ final readonly class ImageBlockReader
         }
 
         foreach ($below as $other) {
-            $shared = array_values(array_intersect($own, $tree->installedCommandsUnder($other)));
+            $shared = array_values(array_intersect($toolkitCommands, $tree->installedCommandsUnder($other)));
 
             $values = [
-                'commands' => ListedWords::of($shared),
+                'commands' => WordJoiner::of($shared),
                 'name' => $other->name,
             ];
 
@@ -147,8 +147,8 @@ final readonly class ImageBlockReader
 
         $values = [
             'version' => $newer->reference->version,
-            'added' => ListedWords::of($added),
-            'removed' => ListedWords::of($removed),
+            'added' => WordJoiner::of($added),
+            'removed' => WordJoiner::of($removed),
         ];
 
         return match (true) {
@@ -162,6 +162,8 @@ final readonly class ImageBlockReader
     /**
      * Where the toolkit's installing is while the image is built, or what went wrong with it; none once all is well.
      *
+     * @param  FrozenEntryData  $toolkit
+     * @param  ProfileImage  $image
      * @return Option<ReaderStateData>
      */
     private static function markOf(FrozenEntryData $toolkit, ProfileImage $image): Option
@@ -173,7 +175,7 @@ final readonly class ImageBlockReader
         $status = $image->status();
         $isBuilt = $status->isOneOf(BuildStatus::Building, BuildStatus::Checking);
 
-        $leftOutLine = __('toolkits.blocks.left_out', ['commands' => ListedWords::of($leftOut)]);
+        $leftOutLine = __('toolkits.blocks.left_out', ['commands' => WordJoiner::of($leftOut)]);
 
         $mark = match (true) {
             $status->is(BuildStatus::Partial) && $leftOut !== [] => [

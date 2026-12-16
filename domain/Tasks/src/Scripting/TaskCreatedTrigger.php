@@ -6,11 +6,11 @@ namespace Domain\Tasks\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
+use Domain\Tasks\Dto\TaskCreatedPayload;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Models\Task;
 use Override;
 use PhpOption\Option;
-use Domain\Tasks\Dto\TaskCreatedPayload;
 
 /**
  * A task that was created, for agents and users alike.

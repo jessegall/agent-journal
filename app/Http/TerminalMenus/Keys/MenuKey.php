@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Keys;
 
 /**
- * A key a person presses on a terminal screen, shown in the key line by its name.
+ * A key a user presses on a terminal screen, shown in the key line by its name.
  */
 abstract readonly class MenuKey
 {

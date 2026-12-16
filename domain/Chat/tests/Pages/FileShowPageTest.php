@@ -118,7 +118,7 @@ final class FileShowPageTest extends EngineTestCase
                 ->where('preview.notice.title', __('core.file_preview.notice.missing_title'))));
     }
 
-    public function test_delete_asks_first_and_removes_the_file_from_the_list(): void
+    public function test_delete_confirms_first_and_removes_the_file_from_the_list(): void
     {
         Storage::fake('uploads');
 

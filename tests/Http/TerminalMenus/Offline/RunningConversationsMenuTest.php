@@ -26,6 +26,11 @@ final class RunningConversationsMenuTest extends EngineTestCase
         $this->assertSame(['running', 'running'], [$list->key, $list->repeatFor->get()]);
         $this->assertSame(['{row.key}', '{row.program}'], [$list->items[0]->key, $list->items[0]->label]);
         $this->assertStringContainsString('{row.started}', (string) $list->items[0]->markLabel);
-        $this->assertEquals([new Move()->hint(), new Choose()->hint(), new GoBack()->hint()], $response->sections[3]->keys);
+
+        $this->assertEquals([
+            new Move()->hint(),
+            new Choose()->hint(),
+            new GoBack()->hint(),
+        ], $response->sections[3]->keys);
     }
 }

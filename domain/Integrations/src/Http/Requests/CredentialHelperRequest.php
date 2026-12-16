@@ -7,7 +7,7 @@ namespace Domain\Integrations\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * A request a Git credential helper passes on: Git's key=value lines, read as they are.
+ * A request a Git credential support method passes on: Git's key=value lines, read as they are.
  */
 abstract class CredentialHelperRequest extends FormRequest
 {

@@ -52,7 +52,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     private const string VALUE = 'value';
 
     /**
-     * The class of the page Inertia's testing helper hands an assertion closure.
+     * The class of the page Inertia's testing support method hands an assertion closure.
      */
     private const string INERTIA_PAGE = 'AssertableInertia';
 
@@ -147,6 +147,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     /**
      * The locals an expected value compares: itself, or one in a list, a construction or a static call, at any depth.
      *
+     * @param  Expr  $value
      * @return list<string>
      */
     private static function comparedLocalsOf(Expr $value): array
@@ -157,17 +158,17 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             ];
         }
 
-        $parts = match (true) {
+        $pieces = match (true) {
             $value instanceof Expr\Array_ => array_map(static fn (Node\ArrayItem $item) => $item->value, $value->items),
             $value instanceof Expr\New_, $value instanceof Expr\StaticCall && ! $value->isFirstClassCallable() => array_map(static fn (Node\Arg $argument) => $argument->value, $value->getArgs()),
             default => [],
         };
 
-        return array_merge([], ...array_map(self::comparedLocalsOf(...), array_values($parts)));
+        return array_merge([], ...array_map(self::comparedLocalsOf(...), array_values($pieces)));
     }
 
     /**
-     * The calls of the statements that assert: an assert verb, or a where of a page.
+     * The calls of the statements that assert: an assert action word, or a where of a page.
      *
      * @param  array<Node>  $statements
      * @return list<Expr\MethodCall|Expr\StaticCall>
@@ -183,7 +184,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     }
 
     /**
-     * Whether the call asserts: an assert verb, or a where that compares a prop.
+     * Whether the call asserts: an assert action word, or a where that compares a prop.
      */
     private static function isAssertingCall(Expr\MethodCall|Expr\StaticCall $call): bool
     {
@@ -204,7 +205,9 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
      * Whether the sentence is one of the test's own texts: part of a text it writes elsewhere, or that text with its
      * values filled in.
      *
+     * @param  string  $sentence
      * @param  list<string>  $arranged
+     * @return bool
      */
     private static function isArranged(string $sentence, array $arranged): bool
     {
@@ -224,11 +227,13 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
      * The sentences the assertions of one method compare, with the sentences its locals hold and the Inertia pages
      * its closures assert on.
      *
+     * @param  Node\Stmt\ClassMethod  $method
      * @return list<array{line: int, sentence: string}>
      */
     private static function findingsIn(Node\Stmt\ClassMethod $method): array
     {
         $statements = $method->stmts ?? [];
+
         $calls = [
             ...NodeIndex::findInstanceOf($statements, Expr\MethodCall::class),
             ...NodeIndex::findInstanceOf($statements, Expr\StaticCall::class),
@@ -303,7 +308,9 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     /**
      * Whether the call is a where of Inertia's page assertions, made on one of the pages.
      *
+     * @param  Expr\MethodCall  $call
      * @param  list<string>  $pages
+     * @return bool
      */
     private static function isPageWhere(Expr\MethodCall $call, array $pages): bool
     {

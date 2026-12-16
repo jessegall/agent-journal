@@ -61,5 +61,5 @@ interface ShortLivedContainerRunner
      * @param  Closure(string): void  $receive
      * @return Option<int>
      */
-    public function checkImage(ContainerStart $start, int $seconds, Closure $receive): Option;
+    public function probeImage(ContainerStart $start, int $seconds, Closure $receive): Option;
 }

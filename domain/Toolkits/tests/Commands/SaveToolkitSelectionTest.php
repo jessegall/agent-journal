@@ -12,7 +12,7 @@ use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Catalog\SelectionReviewer;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\EntryReferenceData;
@@ -46,7 +46,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         $this->actor();
         $this->useDockerStandIn();
         $this->holdBuilds();
-        $this->dispatch(new ImportToolkitCatalogCommand());
+        $this->dispatch(new ImportToolkitCatalogueCommand());
 
         $this->worker = $this->profile();
     }
@@ -125,7 +125,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         $this->assertSame([], $selection->applied_keys);
     }
 
-    public function test_a_restore_appends_the_earlier_choice_again(): void
+    public function test_a_restore_appends_the_previous_choice_again(): void
     {
         $this->save('save', 0, ['python-toolkit@1']);
         $this->save('save', 1, ['search@1']);
@@ -241,9 +241,9 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     {
         $kit = $this->entryWithKey('my-kit');
 
-        $update = UpdateToolkitEntryData::from(['version' => 1, 'name' => 'My kit', 'contents' => ['rg@1', 'search@1']]);
+        $data = UpdateToolkitEntryData::from(['version' => 1, 'name' => 'My kit', 'contents' => ['rg@1', 'search@1']]);
 
-        $this->dispatch(new UpdateToolkitEntryCommand($kit->id, $update));
+        $this->dispatch(new UpdateToolkitEntryCommand($kit->id, $data));
     }
 
     /**

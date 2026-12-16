@@ -73,6 +73,8 @@ final readonly class MarkMemory implements DisplayOnly, Job
      * What the mark shows: how many memories were weighed, or the number of the agent's memory with its text; none for
      * a memory of another actor or one that is gone.
      *
+     * @param  RunOrigin  $origin
+     * @param  string  $key
      * @return Option<MarkContent>
      */
     private function contentFor(RunOrigin $origin, string $key): Option
@@ -96,9 +98,7 @@ final readonly class MarkMemory implements DisplayOnly, Job
      */
     private static function contentOf(Memory $memory): MarkContent
     {
-        $preview = __('memory.mark.number', ['number' => $memory->number]);
-
-        return new MarkContent($preview, [
+        return new MarkContent(__('memory.mark.number', ['number' => $memory->number]), [
             'number' => $memory->number,
             'text' => $memory->text,
         ]);

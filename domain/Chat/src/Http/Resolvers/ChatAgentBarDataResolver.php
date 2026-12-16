@@ -18,8 +18,8 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentWaitCache;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
@@ -61,6 +61,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * Whether the chat's agent, when it has one, has messages it has not read yet.
      *
      * @param  Option<Agent>  $foundAgent
+     * @param  Inbox  $inbox
+     * @return bool
      */
     private function hasUnreadFor(Option $foundAgent, Inbox $inbox): bool
     {
@@ -179,10 +181,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $settings = $this->agents->settings($agent->id);
 
         $lineKey = $this->agents->isLocal($agent->id) ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';
-        $line = __($lineKey, [
-            'driver' => $mark->label,
-            'model' => $agent->model->key(),
-        ]);
+        $line = __($lineKey, ['driver' => $mark->label, 'model' => $agent->model->key()]);
 
         return ChatAgentData::from([
             'actorId' => $agent->actor_id,

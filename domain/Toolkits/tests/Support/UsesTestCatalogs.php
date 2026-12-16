@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Support;
 
 use Domain\Toolkits\Catalog\EntryReviewer;
-use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Catalog\InstalledCatalogueReader;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Images\StepRecipeReader;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Filesystem\Filesystem;
@@ -19,23 +19,23 @@ trait UsesTestCatalogs
     /**
      * Makes the named test catalogue the one this release ships.
      */
-    protected function installCatalog(string $name): void
+    protected function installCatalogue(string $name): void
     {
         $folder = dirname(__DIR__)."/Fixtures/Catalogs/{$name}";
-        $catalog = new InstalledToolkitCatalog($this->app->make(Filesystem::class), $this->app->make(EntryReviewer::class), $folder);
+        $catalogue = new InstalledCatalogueReader($this->app->make(Filesystem::class), $this->app->make(EntryReviewer::class), $folder);
 
-        $this->app->instance(InstalledToolkitCatalog::class, $catalog);
+        $this->app->instance(InstalledCatalogueReader::class, $catalogue);
         $this->app->instance(StepRecipeReader::class, new StepRecipeReader($this->app->make(Filesystem::class), "{$folder}/steps"));
     }
 
     /**
      * Installs the named test catalogue and imports it.
      */
-    protected function importCatalog(string $name): void
+    protected function importCatalogue(string $name): void
     {
-        $this->installCatalog($name);
+        $this->installCatalogue($name);
 
-        $this->dispatch(new ImportToolkitCatalogCommand());
+        $this->dispatch(new ImportToolkitCatalogueCommand());
     }
 
     /**
@@ -49,6 +49,8 @@ trait UsesTestCatalogs
     /**
      * The pins of a kit's revision, written as key@version.
      *
+     * @param  ToolkitEntry  $kit
+     * @param  int  $number
      * @return list<string>
      */
     protected function pinsOf(ToolkitEntry $kit, int $number): array

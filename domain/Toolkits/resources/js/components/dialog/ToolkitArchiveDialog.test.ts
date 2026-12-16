@@ -3,7 +3,7 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 import type { PageActionData } from "@/generated/types/core";
-import type { ArchiveCheckData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
+import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
 
 const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
 const visit = vi.fn<(href: string, options: { method: string }) => void>();
@@ -41,7 +41,7 @@ const save: PageActionData = {
     key: "/actions/import",
 };
 
-const checked: ArchiveCheckData = {
+const checked: ArchiveVerificationData = {
     status: "checked",
     line: "duckdb can be saved.",
     save,
@@ -52,12 +52,12 @@ const checked: ArchiveCheckData = {
     programs: [{ member: "duckdb", command: "duckdb", arguments: "--version", sha256: "b".repeat(64) }],
 };
 
-function archiveWith(check: ArchiveCheckData | undefined): ToolkitArchiveFormData {
+function archiveWith(verification: ArchiveVerificationData | undefined): ToolkitArchiveFormData {
     return {
-        checkHref: "/actions/check",
+        verificationHref: "/actions/check",
         platforms: ["linux/arm64", "linux/amd64"],
         platform: "linux/arm64",
-        check,
+        verification,
     };
 }
 
@@ -73,8 +73,8 @@ describe("ToolkitArchiveDialog", () => {
     const find = (selector: string) => document.body.querySelector<HTMLElement>(selector);
     const button = (selector: string) => find(selector) as HTMLButtonElement;
 
-    async function open(check: ArchiveCheckData | undefined): Promise<void> {
-        dialog = mount(hosted(ToolkitArchiveDialog), { attachTo: document.body, props: { archive: archiveWith(check) } });
+    async function open(verification: ArchiveVerificationData | undefined): Promise<void> {
+        dialog = mount(hosted(ToolkitArchiveDialog), { attachTo: document.body, props: { archive: archiveWith(verification) } });
         await dialog.vm.$nextTick();
     }
 
@@ -89,14 +89,14 @@ describe("ToolkitArchiveDialog", () => {
     it("sends what is filled in to be checked, a pasted digest without its prefix", async () => {
         await open(undefined);
 
-        expect(button("[data-archive-check]").disabled).toBe(true);
+        expect(button("[data-archive-verification]").disabled).toBe(true);
 
         await fill("[data-archive-name]", " DuckDB ");
         await fill("[data-archive-url]", checked.url);
         await fill("[data-archive-sha256]", `sha256:${sha256}`);
         await fill('[data-entry-column="member"]', "duckdb");
         await fill('[data-entry-column="command"]', "duckdb");
-        button("[data-archive-check]").click();
+        button("[data-archive-verification]").click();
 
         expect(post).toHaveBeenCalledWith("/actions/check", {
             name: "DuckDB",

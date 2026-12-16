@@ -78,10 +78,10 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('rules.mark.request'), Icon::Lines);
+        $line = new MarkPreview(__('rules.mark.request'), Icon::Lines);
 
         return [
-            new ActionDefinition('rules', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('rules', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

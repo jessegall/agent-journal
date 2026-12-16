@@ -24,7 +24,11 @@ final class FinishBackgroundProcessTest extends AgentContainerTestCase
 
         $this->writeOutput($started, 'built');
 
-        $this->dispatch(new RecordShellSegmentSignalCommand($started->id, new RecordShellSegmentSignalData(ShellSegmentSignal::Stopped, microtime(true), 3)));
+        $this->dispatch(new RecordShellSegmentSignalCommand($started->id, RecordShellSegmentSignalData::from([
+            'signal' => ShellSegmentSignal::Stopped,
+            'at' => microtime(true),
+            'exitCode' => 3,
+        ])));
 
         $process = Process::query()->findOrFail($started->id);
 
@@ -39,7 +43,11 @@ final class FinishBackgroundProcessTest extends AgentContainerTestCase
 
         $started = $this->startProcess();
 
-        $this->dispatch(new RecordShellSegmentSignalCommand('01M9MCQ7XKAE84GJKJ86Z3DTC1', new RecordShellSegmentSignalData(ShellSegmentSignal::Stopped, microtime(true), 1)));
+        $this->dispatch(new RecordShellSegmentSignalCommand('01M9MCQ7XKAE84GJKJ86Z3DTC1', RecordShellSegmentSignalData::from([
+            'signal' => ShellSegmentSignal::Stopped,
+            'at' => microtime(true),
+            'exitCode' => 1,
+        ])));
 
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($started->id)->status);
     }

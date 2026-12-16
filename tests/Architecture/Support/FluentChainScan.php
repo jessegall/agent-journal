@@ -12,18 +12,18 @@ use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * A public method of a fluent class that hands back another fluent class switches the chain's
- * subject, and a verb naming an inner subject flattens it. A fluent class, neither a model nor a readonly value,
+ * subject, and an action word naming an inner subject flattens it. A fluent class, neither a model nor a readonly value,
  * declares a public method returning itself; a getter that ends a chain is named for what it gives back.
  */
 final readonly class FluentChainScan
 {
     /**
-     * The words of an inner subject a flattened verb carries in its name.
+     * The words of an inner subject a flattened action word carries in its name.
      */
     private const string FLATTENED = '/On(TestHost|HostProcess|Mock)|TestHost(?!$)|MockTurns/';
 
     /**
-     * Verbs that carry a subject's word as the scope verb of that subject itself.
+     * Action words that carry a subject's word as the scope action word of that subject itself.
      */
     private const array SCOPE_VERBS = [
         'runTestHost',

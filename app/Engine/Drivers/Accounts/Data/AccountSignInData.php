@@ -45,8 +45,13 @@ final class AccountSignInData extends JournalData
     /**
      * A sign-in by a pasted secret, with the steps that get it and the command they name.
      *
+     * @param  string  $title
+     * @param  string  $line
+     * @param  string  $aside
+     * @param  string  $secretLabel
      * @param  list<string>  $steps
      * @param  Option<string>  $command
+     * @return self
      */
     public static function bySecret(
         string $title,

@@ -81,9 +81,12 @@ final class ChatTerminalPageTest extends EngineTestCase
 
         $this->enterChatRun($runId);
 
-        $process = $this->dispatch(new CreateBackgroundProcessCommand(new CreateBackgroundProcessData('server', 'npm start')));
+        $process = $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::from([
+            'name' => 'server',
+            'command' => 'npm start',
+        ])));
 
-        $this->dispatch(new FinishProcessCommand($process->id, new FinishProcessData('ready')));
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from(['output' => 'ready'])));
 
         $this->useTool($runId, 'Bash', ToolType::Shell, 'pwd');
 

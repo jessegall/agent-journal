@@ -1,7 +1,7 @@
 import { computed, type ComputedRef, type Ref } from "vue";
 import { useStoredChoice } from "@shared/useStoredChoice";
 
-/** One question about how something is shown, with its choices and the one the viewer chose. */
+/** One setting of how something is shown, with its choices and the one the viewer chose. */
 export type ViewOption = {
     label: string;
     choices: readonly { key: string; label: string }[];
@@ -10,7 +10,7 @@ export type ViewOption = {
 };
 
 /**
- * A question about how something is shown, kept in the browser under the key. The choices a menu offers are the ones a
+ * A setting of how something is shown, kept in the browser under the key. The choices a menu offers are the ones a
  * stored choice is checked with, the first one being the one it starts with.
  */
 export function useViewOption<Key extends string>(

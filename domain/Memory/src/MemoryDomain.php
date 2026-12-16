@@ -91,17 +91,17 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('memory.mark.request'), Icon::Bulb);
-        $saved = new MarkPreview(__('memory.mark.saved'), Icon::Bulb);
-        $edited = new MarkPreview(__('memory.mark.edited'), Icon::Bulb);
-        $weighed = new MarkPreview(__('memory.mark.weighed'), Icon::Bulb);
+        $previewLine = new MarkPreview(__('memory.mark.request'), Icon::Bulb);
+        $savedLine = new MarkPreview(__('memory.mark.saved'), Icon::Bulb);
+        $editedLine = new MarkPreview(__('memory.mark.edited'), Icon::Bulb);
+        $weighedLine = new MarkPreview(__('memory.mark.weighed'), Icon::Bulb);
 
         return [
-            new ActionDefinition('memory', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('memory', MarkStep::Request, $previewLine, isDefault: true),
             new ActionDefinition(
                 MarkMemory::SAVED,
                 MarkStep::Completed,
-                $saved,
+                $savedLine,
                 [
                     CreateMemoryTool::class,
                 ],
@@ -111,7 +111,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
             new ActionDefinition(
                 MarkMemory::EDITED,
                 MarkStep::Completed,
-                $edited,
+                $editedLine,
                 [
                     UpdateMemoryTool::class,
                 ],
@@ -121,7 +121,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
             new ActionDefinition(
                 MarkMemory::WEIGHED,
                 MarkStep::Completed,
-                $weighed,
+                $weighedLine,
                 [
                     WeighMemoriesTool::class,
                 ],

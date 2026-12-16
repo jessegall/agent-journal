@@ -38,6 +38,7 @@ use Override;
 #[Table('plan_phase_tasks')]
 final class PhaseTask extends ChildModel
 {
+
     // ----------[ Constructors ]----------
 
     /**

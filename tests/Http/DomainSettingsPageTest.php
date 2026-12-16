@@ -27,7 +27,13 @@ final class DomainSettingsPageTest extends EngineTestCase
         $this->actor();
 
         $notice = __('core.pages.settings.domain_switch.switched_off', ['label' => __('memory.domain.title')]);
-        $values = ['domain' => 'memory', 'isOn' => 0, 'notice' => $notice];
+
+        $values = [
+            'domain' => 'memory',
+            'isOn' => 0,
+            'notice' => $notice,
+        ];
+
         $href = ReaderActionAddress::withoutRecord(UpdateDomainSwitchCommand::class, $values);
 
         $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page

@@ -1,13 +1,6 @@
 import { PageActionData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, StagedFile, CreationFormData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
-export type ArchiveCheckData = {
-readonly status: ArchiveStatus,
-readonly line: string,
-readonly save: PageActionData,
-readonly name: string,
-readonly url: string,
-readonly sha256: string,
-readonly platform: string,
-readonly programs: ArchiveFileData[],
+export type AddableToolkitsData = {
+readonly items: ToolkitEntryListItemData[],
 };
 export type ArchiveFileData = {
 readonly member: string,
@@ -29,6 +22,16 @@ readonly blockerCount: number,
 readonly firstBlockers: string[],
 };
 export type ArchiveStatus = 'checking' | 'checked' | 'refused' | 'saved';
+export type ArchiveVerificationData = {
+readonly status: ArchiveStatus,
+readonly line: string,
+readonly save: PageActionData,
+readonly name: string,
+readonly url: string,
+readonly sha256: string,
+readonly platform: string,
+readonly programs: ArchiveFileData[],
+};
 export type ArrangeToolkitSelectionData = {
 readonly arrangement: string[],
 };
@@ -39,15 +42,15 @@ readonly number: number,
 readonly secret: string,
 readonly release: string,
 readonly step: string | null,
-readonly check: ProgramCheckData | null,
+readonly probe: ProgramProbeData | null,
 readonly imageDigest: string | null,
-readonly installFailed: boolean,
+readonly hasFailedInstall: boolean,
 readonly output: string,
 };
 export type AttemptOperation = 'claim' | 'checkpoint' | 'finish';
 export type AttemptOutcomeData = {
 readonly status: BuildStatus,
-readonly withheldTools: string[],
+readonly refusedTools: string[],
 readonly imageDigest: string | null,
 readonly proofDigest: string | null,
 };
@@ -95,17 +98,9 @@ readonly programs: AvailableProgram[],
 readonly baseCommands: string[],
 readonly deadline: string,
 };
-export type CatalogChange = {
+export type CatalogueChange = {
 readonly previous: undefined | null,
 readonly review: EntryReview,
-};
-export type CheckStatus = 'passed' | 'failed' | 'interrupted' | 'not_run';
-export type CheckToolkitArchiveData = {
-readonly name: string,
-readonly url: string,
-readonly sha256: string,
-readonly platform: string,
-readonly programs: ArchiveFileData[],
 };
 export type CopyToolkitEntryData = {
 readonly name: string,
@@ -239,7 +234,7 @@ readonly images: ImageCardData[],
 };
 export type ImageRepairData = {
 readonly retry: PageActionData,
-readonly earlierSave?: number,
+readonly previousSave?: number,
 readonly output: string,
 };
 export type ImageSaveData = {
@@ -253,7 +248,7 @@ readonly blocks: ImageBlockData[],
 export type ImageShowPage = {
 image?: ImageData,
 draft?: ImageDraftData,
-additions?: ToolkitAdditionsData,
+addable?: AddableToolkitsData,
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
 archive?: ToolkitArchiveFormData,
@@ -288,6 +283,7 @@ readonly href: string,
 readonly version: number,
 readonly image: ProfileImage,
 };
+export type ProbeStatus = 'passed' | 'failed' | 'interrupted' | 'not_run';
 export type ProfileImage = {
 readonly stack: FrozenEntryData[],
 readonly tree: EntryTree,
@@ -298,14 +294,14 @@ readonly provider: string | null,
 readonly target: BuildTargetData | null,
 readonly isBuilt: boolean,
 };
-export type ProgramCheckData = {
+export type ProgramProbeData = {
 readonly key: string,
-readonly essential: boolean,
+readonly isEssential: boolean,
 readonly tool: string,
 readonly alias: string,
 readonly expectedPath: string,
 readonly resolvedPath: string | null,
-readonly status: CheckStatus,
+readonly status: ProbeStatus,
 readonly exitCode: number | null,
 readonly elapsedMs: number,
 readonly tail: string,
@@ -328,7 +324,10 @@ readonly sha256: string,
 readonly member: string | null,
 readonly memberSha256: string,
 readonly target: string,
-readonly isFromPerson: boolean,
+readonly isFromUser: boolean,
+};
+export type RetryToolkitBuildData = {
+readonly version?: number,
 };
 export type SaveToolkitSelectionData = {
 readonly version: number,
@@ -379,14 +378,11 @@ readonly programs: Record<string, string>,
 readonly arguments: string[],
 readonly group: string,
 };
-export type ToolkitAdditionsData = {
-readonly items: ToolkitEntryListItemData[],
-};
 export type ToolkitArchiveFormData = {
-readonly checkHref: string,
+readonly verificationHref: string,
 readonly platforms: string[],
 readonly platform: string,
-readonly check?: ArchiveCheckData,
+readonly verification?: ArchiveVerificationData,
 };
 export type ToolkitArchiveResource = {
 readonly id: string,
@@ -406,14 +402,6 @@ readonly profileName: string,
 readonly choiceVersion: number,
 readonly status: BuildStatus,
 readonly version: number,
-};
-export type ToolkitCheckResource = {
-readonly id: string,
-readonly attemptNumber: number,
-readonly checkKey: string,
-readonly tool: string,
-readonly alias: string,
-readonly status: CheckStatus,
 };
 export type ToolkitChoiceResource = {
 readonly id: string,
@@ -438,7 +426,7 @@ readonly saveHref: string,
 readonly version: number,
 };
 export type ToolkitEditorReviewData = {
-readonly asked: string,
+readonly requested: string,
 readonly key: string,
 readonly commands: string[],
 readonly problem: string,
@@ -494,7 +482,7 @@ readonly version: number,
 };
 export type ToolkitEntryShowPage = {
 reader?: RecordReaderData,
-placement?: ToolkitPlacementData,
+position?: ToolkitPositionData,
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
 archive?: ToolkitArchiveFormData,
@@ -522,9 +510,17 @@ readonly name: string,
 readonly type: string,
 readonly commands: string[],
 };
-export type ToolkitPlacementData = {
+export type ToolkitPositionData = {
 readonly block?: ImageBlockData,
 readonly images: ImageChoiceData[],
+};
+export type ToolkitProbeResource = {
+readonly id: string,
+readonly attemptNumber: number,
+readonly probeKey: string,
+readonly tool: string,
+readonly alias: string,
+readonly status: ProbeStatus,
 };
 export type ToolkitRevisionResource = {
 readonly id: string,
@@ -577,4 +573,11 @@ readonly version: number,
 readonly contents: string[],
 readonly name?: string,
 readonly preview?: string,
+};
+export type VerifyToolkitArchiveData = {
+readonly name: string,
+readonly url: string,
+readonly sha256: string,
+readonly platform: string,
+readonly programs: ArchiveFileData[],
 };

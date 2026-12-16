@@ -70,10 +70,10 @@ final readonly class RemindersDomain implements ActionMarkProvider, Domain, Scre
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('reminders.mark.request'), Icon::Reminder);
+        $line = new MarkPreview(__('reminders.mark.request'), Icon::Reminder);
 
         return [
-            new ActionDefinition('reminders', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('reminders', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

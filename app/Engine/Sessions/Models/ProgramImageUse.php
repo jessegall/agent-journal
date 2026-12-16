@@ -105,6 +105,7 @@ final class ProgramImageUse extends ChildModel
      * Limits the holds to the one of the use.
      *
      * @param  Builder<self>  $query
+     * @param  string  $reservationKey
      */
     #[Scope]
     protected function ofKey(Builder $query, string $reservationKey): void

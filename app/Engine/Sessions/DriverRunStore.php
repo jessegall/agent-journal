@@ -61,7 +61,9 @@ final readonly class DriverRunStore implements ResourceStore
         $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
         $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, self::READ_LIMIT));
 
-        return Option::fromValue($calls->first(static fn (DriverRunToolCall $call): bool => $call->request->id === $requestId));
+        return Option::fromValue(
+            $calls->first(static fn (DriverRunToolCall $call): bool => $call->request->id === $requestId),
+        );
     }
 
     /**
@@ -89,7 +91,9 @@ final readonly class DriverRunStore implements ResourceStore
         $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
         $change = $runs->flatMap->getNewestFileChanges(self::READ_LIMIT)->firstWhere('id', $changeId);
 
-        return Option::fromValue($change)->map(static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource());
+        return Option::fromValue($change)->map(
+            static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource(),
+        );
     }
 
     /**
@@ -243,7 +247,14 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function requestFor(HookCalled $call): Option
     {
-        return $this->database->transaction(fn (): Option => $this->lockedRequestFor($call));
+        return $this->database->transaction(fn (): Option => $this->requestIn(
+            DriverRun::query()
+                ->whereKey($call->runId)
+                ->withOrigin($call->actorId, $call->subject)
+                ->lockForUpdate()
+                ->option(),
+            $call,
+        ));
     }
 
     /**
@@ -294,17 +305,12 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * The id of the request the finish answers, read while its run is locked.
      *
+     * @param  Option<DriverRun>  $run
      * @param  HookCalled  $call
      * @return Option<string>
      */
-    private function lockedRequestFor(HookCalled $call): Option
+    private function requestIn(Option $run, HookCalled $call): Option
     {
-        $run = DriverRun::query()
-            ->whereKey($call->runId)
-            ->withOrigin($call->actorId, $call->subject)
-            ->lockForUpdate()
-            ->option();
-
         $isFinish = $call->isToolFinish();
 
         foreach ($run as $found) {

@@ -50,7 +50,7 @@ final class ProcessReaderTest extends TestDomainTestCase
         $this->listen($runId, 'PostToolUse', $call);
 
         $process = $this->app->make(ProcessReader::class)->findByToolCall($runId, $requestId)->get();
-        $finish = new FinishProcessCommand($process->id, new FinishProcessData(''));
+        $finish = new FinishProcessCommand($process->id, FinishProcessData::from(['output' => '']));
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);
     }

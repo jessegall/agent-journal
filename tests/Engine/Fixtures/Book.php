@@ -47,7 +47,7 @@ final class Book extends ChildModel
     #[Override]
     public function asResource(): BoxResource
     {
-        return new BoxResource($this->id, $this->title);
+        return BoxResource::from(['id' => $this->id, 'label' => $this->title]);
     }
 
     // ----------[ Relations ]----------

@@ -21,7 +21,7 @@ final class MenuDataTest extends EngineTestCase
 
     public function test_a_built_menu_sends_its_key_and_the_type_and_fields_of_each_action(): void
     {
-        $copy = MenuItemData::action('copy', 'Copy reference', new CopyTextMenuActionData(self::REFERENCE));
+        $copy = MenuItemData::action('copy', 'Copy reference', CopyTextMenuActionData::from(['text' => self::REFERENCE]));
         $menu = MenuData::forSubject('record/document:42', self::REFERENCE, [MenuGroupData::items('copy', [$copy])])->toArray();
 
         $this->assertSame('record/document:42', $menu['key']);

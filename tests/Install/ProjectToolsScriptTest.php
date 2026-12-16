@@ -30,7 +30,13 @@ final class ProjectToolsScriptTest extends EngineTestCase
 
         Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root, 'private'])->throw();
 
-        $result = Process::env(self::toolsEnvironment($root))->run(['sh', base_path(self::SCRIPT), 'send', 'transfer1', '--history']);
+        $result = Process::env(self::toolsEnvironment($root))->run([
+            'sh',
+            base_path(self::SCRIPT),
+            'send',
+            'transfer1',
+            '--history',
+        ]);
 
         File::deleteDirectory($root);
 
@@ -48,6 +54,7 @@ final class ProjectToolsScriptTest extends EngineTestCase
             ...self::toolsEnvironment($root),
             ...self::gitWithoutLog($root),
         ];
+
         $result = Process::env($environment)->run(['sh', base_path(self::SCRIPT), 'send', 'transfer1', '--history']);
 
         File::deleteDirectory($root);
@@ -59,6 +66,7 @@ final class ProjectToolsScriptTest extends EngineTestCase
     /**
      * What the project tools read: the bundle beside them and the project's folder, the machine's clone.
      *
+     * @param  string  $root
      * @return array<string, string>
      */
     private static function toolsEnvironment(string $root): array

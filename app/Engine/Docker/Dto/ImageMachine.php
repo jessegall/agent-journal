@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Records\Attributes\ExternalId;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -23,6 +24,7 @@ final class ImageMachine extends JournalDto
 
     public function __construct(
         #[MapInputName('ID')]
+        #[ExternalId('Docker')]
         public readonly string $id,
         #[MapInputName('OSType')]
         public readonly string $os,

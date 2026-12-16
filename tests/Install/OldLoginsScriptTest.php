@@ -37,7 +37,7 @@ final class OldLoginsScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist("{$docker->home}/project/.journal/server/chat-1");
     }
 
-    public function test_keeping_them_leaves_the_folders_in_place(): void
+    public function test_keeping_them_leaves_the_folders_where_they_are(): void
     {
         $docker = $this->worldWithOldLogin();
 
@@ -50,6 +50,7 @@ final class OldLoginsScriptTest extends EngineTestCase
     /**
      * The folders the screen was given to list.
      *
+     * @param  RecordedDocker  $docker
      * @return list<string>
      */
     private function listedFolders(RecordedDocker $docker): array

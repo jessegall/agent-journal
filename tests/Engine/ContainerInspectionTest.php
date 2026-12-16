@@ -29,16 +29,35 @@ final class ContainerInspectionTest extends EngineTestCase
         $this->assertSame('alpine:3.20', $inspection->config->image);
     }
 
-    public function test_a_container_with_the_wanted_labels_on_other_bytes_is_no_match(): void
+    public function test_a_container_with_the_wanted_labels_on_different_bytes_is_no_match(): void
     {
-        $wanted = ContainerStart::from(['image' => 'sha256:wanted', 'name' => 'journal-agent-1', 'command' => ['sleep']])->withDigestLabel();
+        $wanted = ContainerStart::from([
+            'image' => 'sha256:wanted',
+            'name' => 'journal-agent-1',
+            'command' => [
+                'sleep',
+            ],
+        ])->withDigestLabel();
+
         $labels = $wanted->labels;
 
         $running = static fn (string $image): ContainerInspection => ContainerInspection::from([
             'Id' => 'c1',
             'Image' => $image,
-            'State' => ['Running' => true, 'ExitCode' => 0, 'Status' => 'running', 'StartedAt' => '2026-12-16T08:00:00Z'],
-            'Config' => ['Image' => 'sha256:wanted', 'Cmd' => ['sleep'], 'WorkingDir' => '', 'Labels' => $labels],
+            'State' => [
+                'Running' => true,
+                'ExitCode' => 0,
+                'Status' => 'running',
+                'StartedAt' => '2026-12-16T08:00:00Z',
+            ],
+            'Config' => [
+                'Image' => 'sha256:wanted',
+                'Cmd' => [
+                    'sleep',
+                ],
+                'WorkingDir' => '',
+                'Labels' => $labels,
+            ],
             'Mounts' => [],
         ]);
 

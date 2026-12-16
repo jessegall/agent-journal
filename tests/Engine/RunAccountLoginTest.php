@@ -26,7 +26,7 @@ use Illuminate\Contracts;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 use Tests\Drivers\SeenDocker;
-use Tests\Drivers\SeenDownloads;
+use Tests\Drivers\SeenFileSource;
 
 #[EngineTest(RunAccountLogin::class)]
 final class RunAccountLoginTest extends EngineTestCase
@@ -171,7 +171,7 @@ final class RunAccountLoginTest extends EngineTestCase
         $docker->output = (string) file_get_contents(base_path("tests/Recordings/Accounts/{$recording}"));
 
         $this->app->instance(DockerService::class, $docker);
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
         return $docker;
     }
@@ -183,7 +183,7 @@ final class RunAccountLoginTest extends EngineTestCase
     {
         Queue::fake();
 
-        $data = new StartAccountLoginData($provider);
+        $data = StartAccountLoginData::from(['provider' => $provider]);
 
         $this->actor();
 

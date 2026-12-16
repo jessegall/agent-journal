@@ -36,7 +36,7 @@ describe("ignoreMissingReloads", () => {
         expect(raise("httpException", { response: { status: 404 } })).toBe(false);
     });
 
-    it("shows a missing partial reload that a person started", () => {
+    it("shows a missing partial reload that a user started", () => {
         raise("start", { visit: userReload });
 
         expect(raise("httpException", { response: { status: 404 } })).toBe(true);

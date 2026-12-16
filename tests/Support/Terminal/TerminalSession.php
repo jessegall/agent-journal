@@ -7,7 +7,7 @@ namespace Tests\Support\Terminal;
 use RuntimeException;
 
 /**
- * A program running in a real terminal of a fixed size, through script, with the test as the person at the keyboard:
+ * A program running in a real terminal of a fixed size, through script, with the test as the user at the keyboard:
  * it presses keys and reads the screen the program draws.
  */
 final class TerminalSession

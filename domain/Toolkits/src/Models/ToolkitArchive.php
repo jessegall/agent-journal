@@ -9,8 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Toolkits\Data\ArchiveFileData;
 use Domain\Toolkits\Data\ArchiveFindingsData;
-use Domain\Toolkits\Data\CheckToolkitArchiveData;
 use Domain\Toolkits\Data\InstallStepData;
+use Domain\Toolkits\Data\VerifyToolkitArchiveData;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Events\ToolkitArchiveChanged;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
@@ -24,7 +24,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * A release archive a person wants programs from: checked once by a job, and saved as tools only by who requested it.
+ * A release archive a user wants programs from: checked once by a job, and saved as tools only by who requested it.
  *
  * @property string $id
  * @property string $actor_id
@@ -79,12 +79,12 @@ final class ToolkitArchive extends RootModel
      *
      * @param  Actor  $actor
      * @param  array<string, string>  $owners  each command a tool here gives already, with the name of that tool
-     * @param  CheckToolkitArchiveData  $data
+     * @param  VerifyToolkitArchiveData  $data
      * @return self
      *
      * @throws ToolkitRefused
      */
-    public static function create(Actor $actor, array $owners, CheckToolkitArchiveData $data): self
+    public static function create(Actor $actor, array $owners, VerifyToolkitArchiveData $data): self
     {
         self::assertCommandsFree($owners, $data);
 
@@ -127,6 +127,8 @@ final class ToolkitArchive extends RootModel
 
     /**
      * Records that the programs are tools now, for the actor who had the archive checked.
+     *
+     * @param  Actor  $actor
      *
      * @throws ArchiveRefused
      */
@@ -172,12 +174,12 @@ final class ToolkitArchive extends RootModel
      * Refuses two programs under one command, or a command a tool here gives already.
      *
      * @param  array<string, string>  $owners
-     * @param  CheckToolkitArchiveData  $data
+     * @param  VerifyToolkitArchiveData  $data
      * @return void
      *
      * @throws ToolkitRefused
      */
-    private static function assertCommandsFree(array $owners, CheckToolkitArchiveData $data): void
+    private static function assertCommandsFree(array $owners, VerifyToolkitArchiveData $data): void
     {
         foreach ($owners as $command => $owner) {
             throw ToolkitRefused::programTaken($command, $owner);
@@ -188,6 +190,8 @@ final class ToolkitArchive extends RootModel
 
     /**
      * Refuses to save an archive that was not checked, was saved already, or that another actor had checked.
+     *
+     * @param  Actor  $actor
      *
      * @throws ArchiveRefused
      */
@@ -205,6 +209,7 @@ final class ToolkitArchive extends RootModel
     /**
      * One program as the row the JSON column keeps.
      *
+     * @param  ArchiveFileData  $program
      * @return array<string, mixed>
      */
     private static function rawProgram(ArchiveFileData $program): array
@@ -230,6 +235,7 @@ final class ToolkitArchive extends RootModel
      * Limits the archives to those the actor had checked.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofActor(Builder $query, string $actorId): void

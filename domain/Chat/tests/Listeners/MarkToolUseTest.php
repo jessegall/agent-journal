@@ -101,7 +101,7 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
     }
 
-    public function test_a_denied_request_draws_one_line_that_reads_request_refused(): void
+    public function test_a_refused_request_draws_one_line_that_reads_request_refused(): void
     {
         $this->request('mcp__journal__tasks_create', self::REQUEST_ID, HookDecision::Deny);
 
@@ -154,7 +154,7 @@ final class MarkToolUseTest extends EngineTestCase
     }
 
     /**
-     * Hears a request of the tool with the decision the journal gave it, under the id the journal gave the request.
+     * Listens to a request of the tool with the decision the journal gave it, under the id the journal gave the request.
      */
     private function request(string $toolName, string $hookId, HookDecision $decision): void
     {
@@ -164,7 +164,7 @@ final class MarkToolUseTest extends EngineTestCase
     }
 
     /**
-     * Hears the hook call, as the journal tells every listener of it.
+     * Listens to the hook call, as the journal sends it to every listener.
      */
     private function hookCalled(HookCalled $call): void
     {

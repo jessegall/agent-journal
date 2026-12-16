@@ -8,7 +8,7 @@ use Override;
 
 /**
  * A step on the machine, run when its row or key is chosen: a script of the release, named by its path from the
- * release's root. A step that ends with 3 shows its screen again, such as Back on a question it showed.
+ * release's root. A step that ends with 3 shows its screen again, such as Back on a confirmation it showed.
  */
 abstract readonly class RunStep extends ItemAction
 {

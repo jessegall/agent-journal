@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Contracts;
 
 /**
- * A domain that says how the chat shows what its tools are called to do: one default line, and the tools that show
+ * A domain that says how a conversation shows what its tools are called to do: one default line, and the tools that show
  * otherwise.
  */
 interface ActionMarkProvider

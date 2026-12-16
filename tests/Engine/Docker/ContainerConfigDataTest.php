@@ -26,7 +26,7 @@ final class ContainerConfigDataTest extends EngineTestCase
         $this->assertArrayNotHasKey('GroupAdd', $hostConfig);
     }
 
-    public function test_an_ordinary_container_asks_for_none_of_it_and_a_joined_group_is_added(): void
+    public function test_an_ordinary_container_requests_none_of_it_and_a_joined_group_is_added(): void
     {
         $start = ContainerStart::from(['image' => 'agent', 'name' => 'agent-1', 'command' => ['sleep']]);
 

@@ -39,10 +39,6 @@ let cancelSearch: (() => void) | null = null;
 
 const importError = usePageError("repository");
 
-// ----------[ Computed ]----------
-
-
-
 // ----------[ Methods ]----------
 
 function search(words: string): void {

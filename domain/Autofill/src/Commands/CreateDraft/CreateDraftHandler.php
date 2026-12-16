@@ -82,7 +82,7 @@ final readonly class CreateDraftHandler extends CommandHandler
             'effort' => $newChat->effort,
         ]);
 
-        return $this->chat->createChat($newChat->accountId, $data, None::create(), None::create(), None::create())->id;
+        return $this->chat->createChat($newChat->accountId, $data, None::create(), None::create(), None::create());
     }
 
     /**

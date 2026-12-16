@@ -102,8 +102,8 @@ trait ToolkitBuildAttemptsApi
      *
      * @return ToolkitAttempt
      */
-    protected function createAttempt(int $number, AttemptObservation $claim): ToolkitAttempt
+    protected function createAttempt(AttemptObservation $claim): ToolkitAttempt
     {
-        return ToolkitAttempt::create($this, $number, $claim);
+        return ToolkitAttempt::create($this, $claim);
     }
 }

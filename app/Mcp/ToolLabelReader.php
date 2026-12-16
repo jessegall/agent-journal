@@ -21,7 +21,7 @@ use PhpOption\Some;
 final readonly class ToolLabelReader
 {
     /**
-     * The past tense of each verb a journal tool name ends in.
+     * The past tense of each action word a journal tool name ends in.
      */
     private const array PAST_TENSES = [
         'create' => 'Created',
@@ -147,7 +147,7 @@ final readonly class ToolLabelReader
     }
 
     /**
-     * A journal tool's name as words, subject first and verb last: notes_create is Created a note.
+     * A journal tool's name as words, subject first and action word last: notes_create is Created a note.
      */
     private static function wordsOf(string $name): string
     {

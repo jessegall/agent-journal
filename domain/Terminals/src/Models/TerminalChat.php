@@ -385,6 +385,7 @@ final class TerminalChat extends RootModel
      * Orders the conversations by when they were last used, the latest first, and keeps the latest of them.
      *
      * @param  Builder<self>  $query
+     * @param  int  $count
      */
     #[Scope]
     protected function latestUsed(Builder $query, int $count): void

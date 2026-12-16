@@ -12,7 +12,7 @@ use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Sessions\Models\AgentSession;
-use App\Engine\Sessions\ProgramImages;
+use App\Engine\Sessions\ProgramImageStore;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -23,7 +23,7 @@ use PhpOption\Option;
 final readonly class AgentImageResolver
 {
     public function __construct(
-        private ProgramImages $images,
+        private ProgramImageStore $images,
         private DomainObjectResolver $objects,
     ) {}
 
@@ -67,23 +67,23 @@ final readonly class AgentImageResolver
             return None::create();
         }
 
-        $answers = [];
+        $offers = [];
 
         foreach ($this->sources() as $source) {
-            foreach ($source->imageFor($actor, $provider, $pin) as $answer) {
-                $answers[] = $answer;
+            foreach ($source->imageFor($actor, $provider, $pin) as $offer) {
+                $offers[] = $offer;
             }
         }
 
-        if (count($answers) > 1) {
+        if (count($offers) > 1) {
             throw ProgramStartRefused::ambiguousImage();
         }
 
-        if ($pin->isDefined() && $answers === []) {
+        if ($pin->isDefined() && $offers === []) {
             throw ProgramStartRefused::imageUnavailable();
         }
 
-        return Option::fromValue($answers[0] ?? null);
+        return Option::fromValue($offers[0] ?? null);
     }
 
     /**
@@ -119,6 +119,7 @@ final readonly class AgentImageResolver
     /**
      * The image sources a domain gives.
      *
+     * @param  AgentImageSourceProvider  $domain
      * @return list<class-string<AgentImageSource>>
      */
     private static function sourcesOf(AgentImageSourceProvider $domain): array
@@ -129,6 +130,7 @@ final readonly class AgentImageResolver
     /**
      * The image the session ran on.
      *
+     * @param  AgentSession  $session
      * @return Option<ProgramImageData>
      */
     private static function pinOf(AgentSession $session): Option

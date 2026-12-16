@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Records\Attributes\ExternalId;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -21,6 +22,7 @@ final class ImageInspection extends JournalDto
      */
     public function __construct(
         #[MapInputName('Id')]
+        #[ExternalId('Docker')]
         public readonly string $id,
         #[MapInputName('Os')]
         public readonly string $os,

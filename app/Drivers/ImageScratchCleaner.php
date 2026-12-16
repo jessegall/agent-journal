@@ -47,6 +47,7 @@ final readonly class ImageScratchCleaner
     /**
      * The folders inside the scratch folder; none when it is not there.
      *
+     * @param  string  $scratch
      * @return array<int, string>
      */
     private function foldersIn(string $scratch): array

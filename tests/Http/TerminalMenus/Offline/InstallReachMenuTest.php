@@ -12,7 +12,7 @@ use App\Http\TerminalMenus\Offline\InstallReachMenu;
 #[TerminalMenuTest(InstallReachMenu::class)]
 final class InstallReachMenuTest extends EngineTestCase
 {
-    public function test_each_way_people_reach_the_journal_sets_the_reach(): void
+    public function test_each_way_users_reach_the_journal_sets_the_reach(): void
     {
         $list = $this->app->make(InstallReachMenu::class)->toMenuResponse()->sections[1];
 

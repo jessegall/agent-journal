@@ -19,7 +19,7 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
@@ -60,7 +60,7 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
     }
 
-    public function test_a_requested_tool_tells_the_chat_s_members_to_read_again_with_no_text(): void
+    public function test_a_requested_tool_notifies_the_chat_s_members_to_read_again_with_no_text(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 

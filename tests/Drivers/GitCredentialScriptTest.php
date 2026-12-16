@@ -30,11 +30,11 @@ final class GitCredentialScriptTest extends EngineTestCase
 
     private const string SAMPLE_LOGIN = "username=x-access-token\npassword=a-fake-login\n";
 
-    public function test_the_journals_answer_is_what_git_reads_and_the_token_never_shows_in_the_arguments(): void
+    public function test_the_journals_response_is_what_git_reads_and_the_token_never_shows_in_the_arguments(): void
     {
         $folder = $this->world(self::SAMPLE_LOGIN);
 
-        $result = $this->ask($folder, 'get', self::SAMPLE_TOKEN);
+        $result = $this->request($folder, 'get', self::SAMPLE_TOKEN);
 
         $this->assertSame(0, $result->exitCode());
         $this->assertSame(self::SAMPLE_LOGIN, $result->output());
@@ -43,21 +43,21 @@ final class GitCredentialScriptTest extends EngineTestCase
         $this->assertStringContainsString('http://journal.test/integrations/git/credentials', File::get("{$folder}/arguments"));
     }
 
-    public function test_without_an_answer_from_the_journal_git_gets_nothing(): void
+    public function test_without_an_response_from_the_journal_git_gets_nothing(): void
     {
         $folder = $this->world('');
 
-        $result = $this->ask($folder, 'get', self::SAMPLE_TOKEN);
+        $result = $this->request($folder, 'get', self::SAMPLE_TOKEN);
 
         $this->assertSame(0, $result->exitCode());
         $this->assertSame('', $result->output());
     }
 
-    public function test_an_agent_without_a_token_never_asks(): void
+    public function test_an_agent_without_a_token_never_requests(): void
     {
         $folder = $this->world(self::SAMPLE_LOGIN);
 
-        $result = $this->ask($folder, 'get', '');
+        $result = $this->request($folder, 'get', '');
 
         $this->assertSame('', $result->output());
         $this->assertFileDoesNotExist("{$folder}/arguments");
@@ -67,8 +67,8 @@ final class GitCredentialScriptTest extends EngineTestCase
     {
         $folder = $this->world(self::SAMPLE_LOGIN);
 
-        $this->assertSame('', $this->ask($folder, 'store', self::SAMPLE_TOKEN)->output());
-        $this->assertSame('', $this->ask($folder, 'erase', self::SAMPLE_TOKEN)->output());
+        $this->assertSame('', $this->request($folder, 'store', self::SAMPLE_TOKEN)->output());
+        $this->assertSame('', $this->request($folder, 'erase', self::SAMPLE_TOKEN)->output());
         $this->assertFileDoesNotExist("{$folder}/arguments");
     }
 
@@ -85,14 +85,16 @@ final class GitCredentialScriptTest extends EngineTestCase
     /**
      * A folder with the journal's address file and a curl that records what it was given and prints the answer.
      */
-    private function world(string $answer): string
+    private function world(string $response): string
     {
         $folder = storage_path('framework/testing/git-credential-'.Str::ulid());
 
         File::ensureDirectoryExists("{$folder}/bin");
+
         File::put("{$folder}/origin", "http://journal.test\n");
-        File::put("{$folder}/answer", $answer);
+        File::put("{$folder}/answer", $response);
         File::put("{$folder}/bin/curl", "#!/bin/sh\nprintf '%s\\n' \"\$*\" > \"{$folder}/arguments\"\ncat > \"{$folder}/standard-input\"\ncat \"{$folder}/answer\"\n");
+
         chmod("{$folder}/bin/curl", 0755);
 
         return $folder;
@@ -101,7 +103,7 @@ final class GitCredentialScriptTest extends EngineTestCase
     /**
      * Runs the script as Git does for the action, with the token in the environment of the agent.
      */
-    private function ask(string $folder, string $action, string $token): ProcessResult
+    private function request(string $folder, string $action, string $token): ProcessResult
     {
         return Process::env([
             'PATH' => "{$folder}/bin:/usr/bin:/bin",

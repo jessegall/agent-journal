@@ -3,7 +3,7 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { translate } from "@shared/translate";
 
 /**
- * Tells which fields the draft suggests other text for, with a button that takes the draft's text.
+ * Names which fields the draft suggests other text for, with a button that takes the draft's text.
  */
 
 // ----------[ Setup ]----------

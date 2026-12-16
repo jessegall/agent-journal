@@ -20,7 +20,9 @@ final class ToolkitBuildScopesTest extends EngineTestCase
         $this->seedSelection('profile-2', []);
 
         $this->seedBuild('profile-1', str_repeat('a', 64));
+
         $this->travel(5)->minutes();
+
         $newest = $this->seedBuild('profile-1', str_repeat('b', 64), str_repeat('e', 64));
         $other = $this->seedBuild('profile-2', str_repeat('c', 64));
 

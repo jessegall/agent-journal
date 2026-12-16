@@ -39,12 +39,12 @@ final readonly class DeleteProjectHandler extends CommandHandler
     ): Generator {
         $contents = $this->storageContents->volumeContentsOf($project);
         $deleted = ProjectLeftover::create($actor, $project, $contents);
-        $dockerFolders = $project->dockerFolders();
+        $folders = $project->dockerFolders();
 
         $project->deleteAgreed($contents, $data);
 
         yield new RemoveProjectLeftover($deleted->id);
-        yield new RemoveProjectDocker($dockerFolders);
+        yield new RemoveProjectDocker($folders);
         yield new UndockProject($command->projectId);
 
         return $deleted;

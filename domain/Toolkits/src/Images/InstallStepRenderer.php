@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Images;
 
 use App\Drivers\AgentImageBuilder;
 use App\Drivers\ImageKeyCalculator;
-use App\Engine\Sessions\Dto\ImagePart;
-use App\Engine\Sessions\Dto\ImagePlan;
+use App\Engine\Sessions\Dto\ImageDefinition;
+use App\Engine\Sessions\Dto\SourceImage;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\BuildWork;
 
@@ -27,7 +27,7 @@ final readonly class InstallStepRenderer
     /**
      * The plan of one install step on the platform.
      */
-    public function plan(FrozenEntryData $step, string $platform): ImagePlan
+    public function plan(FrozenEntryData $step, string $platform): ImageDefinition
     {
         $recipe = $this->recipes->recipeOf($step);
         $prefix = "/opt/programs/{$step->reference->key}";
@@ -44,13 +44,13 @@ final readonly class InstallStepRenderer
         $tag = "journal-toolkit-step:{$step->reference->key}";
         $image = $this->builder->installImage($tag, $recipe->dockerfile, $recipe->reviewedFiles);
 
-        return ImagePlan::of($key, $prefix, [], $image);
+        return ImageDefinition::of($key, $prefix, [], $image);
     }
 
     /**
      * Fetches the step's release files on the platform into the plan's build folder.
      */
-    public function prepare(FrozenEntryData $step, string $platform, ImagePlan $plan): void
+    public function prepare(FrozenEntryData $step, string $platform, ImageDefinition $plan): void
     {
         foreach ($this->recipes->recipeOf($step)->releaseFilesFor($platform) as $file) {
             $this->downloads->fetch($file, $plan->recipe->contextFolder());
@@ -61,16 +61,16 @@ final readonly class InstallStepRenderer
      * The plan of the agent image: the driver's image with the steps' folders copied in and the offered programs linked
      * onto the PATH.
      *
-     * @param  ImagePart  $provider
-     * @param  list<ImagePart>  $parts
+     * @param  SourceImage  $provider
+     * @param  list<SourceImage>  $sources
      * @param  BuildWork  $work
-     * @return ImagePlan
+     * @return ImageDefinition
      */
-    public function assembly(ImagePart $provider, array $parts, BuildWork $work): ImagePlan
+    public function assembly(SourceImage $provider, array $sources, BuildWork $work): ImageDefinition
     {
         $key = $this->keys->final([
             'provider' => $provider->digest,
-            'steps' => array_map(self::keyedPart(...), $parts),
+            'steps' => array_map(self::keyedSource(...), $sources),
             'exports' => $work->exports,
             'path' => '',
         ]);
@@ -78,25 +78,26 @@ final readonly class InstallStepRenderer
         $image = $this->builder->assembledImage(
             'journal-toolkit-image',
             $provider,
-            $parts,
+            $sources,
             $work->exports,
             $work->baseCommands,
         );
 
-        return ImagePlan::of($key, '/', [$provider, ...$parts], $image);
+        return ImageDefinition::of($key, '/', [$provider, ...$sources], $image);
     }
 
     /**
      * An installed step as the final key names it: its own key, its image and its folder.
      *
+     * @param  SourceImage  $source
      * @return array{key: string, id: string, prefix: string}
      */
-    private static function keyedPart(ImagePart $part): array
+    private static function keyedSource(SourceImage $source): array
     {
         return [
-            'key' => $part->key,
-            'id' => $part->digest,
-            'prefix' => $part->directory,
+            'key' => $source->key,
+            'id' => $source->digest,
+            'prefix' => $source->folder,
         ];
     }
 }

@@ -25,6 +25,7 @@ return new class extends Migration
 
             $table->ulid('project_id')->index();
             $table->ulid('driver_run_id');
+
             $table->text('start_code')->unique();
             $table->timestampsTz();
         });

@@ -97,7 +97,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
-            'icon' => Icon::Toolkit,
+            'icon' => Icon::Toolbox,
             'title' => __('toolkits.empty_notice.title'),
             'text' => __('toolkits.empty_notice.text'),
         ]);

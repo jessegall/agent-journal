@@ -31,10 +31,10 @@ final class ChatDocumentPageTest extends EngineTestCase
     public function test_a_card_of_another_chat_is_not_found(): void
     {
         [, $dockItemId] = $this->dockedChat();
-        $otherChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Else']), [$this->actor()])->id;
+        $secondChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Else']), [$this->actor()])->id;
 
         $this->withExceptionHandling()
-            ->get(route('chats.documents.show', ['inbox' => $otherChatId, 'dock' => $dockItemId]))
+            ->get(route('chats.documents.show', ['inbox' => $secondChatId, 'dock' => $dockItemId]))
             ->assertNotFound();
     }
 

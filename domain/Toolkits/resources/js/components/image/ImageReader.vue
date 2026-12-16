@@ -12,7 +12,7 @@ import TakeOutArea from "./TakeOutArea.vue";
 import ToolkitDragGhost from "./ToolkitDragGhost.vue";
 import { pinOf, useImageStack } from "../../composables/useImageStack";
 import { translate } from "@shared/translate";
-import type { ImageData, ImageDraftData, ImageSaveData, ToolkitAdditionsData } from "@/generated/types/toolkits";
+import type { ImageData, ImageDraftData, ImageSaveData, AddableToolkitsData } from "@/generated/types/toolkits";
 
 /**
  * The image of one profile: whether agents have it, the card with its toolkits on the base, how far its build is and every
@@ -24,7 +24,7 @@ import type { ImageData, ImageDraftData, ImageSaveData, ToolkitAdditionsData } f
 const props = defineProps<{
     image: ImageData;
     draft?: ImageDraftData;
-    additions?: ToolkitAdditionsData;
+    addable?: AddableToolkitsData;
 }>();
 
 // ----------[ State ]----------
@@ -72,16 +72,16 @@ watch(
     { immediate: true },
 );
 
-watch(() => stack.pins.value.join(), askReview);
+watch(() => stack.pins.value.join(), requestReview);
 
 // ----------[ Lifecycle ]----------
 
-onMounted(askReview);
+onMounted(requestReview);
 onBeforeUnmount(stack.close);
 
 // ----------[ Methods ]----------
 
-function askReview(): void {
+function requestReview(): void {
     if (!stack.isChanged.value) return;
 
     router.reload({ only: ["draft"], data: { chosen: stack.pins.value }, preserveUrl: true, preserveErrors: false });
@@ -170,7 +170,7 @@ function restore(kept: ImageSaveData): void {
         <TakeOutArea />
         <ToolkitDragGhost />
         <template v-if="isAdding">
-            <AddToolkitDialog :additions="additions" @close="isAdding = false" />
+            <AddToolkitDialog :addable="addable" @close="isAdding = false" />
         </template>
     </article>
 </template>

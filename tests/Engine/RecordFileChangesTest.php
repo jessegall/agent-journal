@@ -26,7 +26,7 @@ final class RecordFileChangesTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
-        $entries = [new FileChangeEntryData(FileChangeEntryData::ADDED, 'new line')];
+        $entries = [FileChangeEntryData::from(['type' => FileChangeEntryData::ADDED, 'text' => 'new line'])];
 
         $changes = [
             new FileChangeData('notes.md', FileChangeType::Update, 1, 0, $entries),
@@ -35,7 +35,7 @@ final class RecordFileChangesTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new RecordFileChangesCommand($run->id, new RecordFileChangesData($changes)));
+        $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::from(['changes' => $changes])));
 
         $this->assertDatabaseHas('driver_run_file_changes', [
             'driver_run_id' => $run->id,
@@ -60,7 +60,7 @@ final class RecordFileChangesTest extends EngineTestCase
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
         $changes = [new FileChangeData('CLAUDE.md', FileChangeType::Update, 1, 1, [])];
 
-        $this->dispatch(new RecordFileChangesCommand($run->id, new RecordFileChangesData($changes)));
+        $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::from(['changes' => $changes])));
 
         Queue::assertPushed(CompareEachPublication::class);
     }

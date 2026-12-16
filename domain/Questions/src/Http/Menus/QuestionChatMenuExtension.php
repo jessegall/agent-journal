@@ -19,7 +19,7 @@ use Override;
 use PhpOption\Option;
 
 /**
- * Adds Open chat to the menu of a question asked in a chat: the chat with its questions beside it.
+ * Adds Open chat to the menu of a question created in a chat: the chat with its questions beside it.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class QuestionChatMenuExtension implements MenuExtension
@@ -71,7 +71,7 @@ final readonly class QuestionChatMenuExtension implements MenuExtension
     }
 
     /**
-     * The id of the chat the question was asked in; none for a question asked outside a chat.
+     * The id of the chat the question was created in; none for a question created outside a chat.
      *
      * @param  Question  $question
      * @return Option<string>

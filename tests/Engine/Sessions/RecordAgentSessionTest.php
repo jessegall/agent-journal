@@ -59,10 +59,10 @@ final class RecordAgentSessionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $other = $this->newActor();
-        $ended = $this->runWith($actor, StreamJsonDriver::class);
+        $runId = $this->runWith($actor, StreamJsonDriver::class);
 
-        $this->dispatch(new EndDriverRunCommand($ended));
-        $this->dispatch(new RecordAgentSessionCommand($actor->getKey(), StreamJsonDriver::class, 'after-end', $ended));
+        $this->dispatch(new EndDriverRunCommand($runId));
+        $this->dispatch(new RecordAgentSessionCommand($actor->getKey(), StreamJsonDriver::class, 'after-end', $runId));
 
         $this->assertTrue(AgentSession::query()->firstOrFail()->program_image->isEmpty());
 
@@ -77,7 +77,10 @@ final class RecordAgentSessionTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([RecordAgentSessionCommand::class, CreateDriverRunCommand::class] as $command) {
+        foreach ([
+            RecordAgentSessionCommand::class,
+            CreateDriverRunCommand::class,
+        ] as $command) {
             $this->withExceptionHandling()->post(ReaderActionAddress::of($command, 'nothing'))->assertNotFound();
         }
     }
@@ -85,7 +88,9 @@ final class RecordAgentSessionTest extends EngineTestCase
     /**
      * An open run of the actor on the driver, with the receipt.
      *
+     * @param  Actor  $actor
      * @param  class-string<Driver>  $driver
+     * @return string
      */
     private function runWith(Actor $actor, string $driver): string
     {

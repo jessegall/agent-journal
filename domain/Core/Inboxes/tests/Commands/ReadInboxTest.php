@@ -30,12 +30,12 @@ final class ReadInboxTest extends EngineTestCase
 
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Mine']));
 
-        $shown = $inboxes->unreadMessageIdsOf($inbox->id, $reader);
+        $messageIds = $inboxes->unreadMessageIdsOf($inbox->id, $reader);
 
         $this->recordEvents();
 
-        $this->dispatch(new ReadInboxCommand($inbox->id, $shown));
-        $this->dispatch(new ReadInboxCommand($inbox->id, $shown));
+        $this->dispatch(new ReadInboxCommand($inbox->id, $messageIds));
+        $this->dispatch(new ReadInboxCommand($inbox->id, $messageIds));
 
         $this->assertRaised(MessageRead::class, fn (MessageRead $read): bool => $read->readerId === $reader->getKey());
         $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $reader));

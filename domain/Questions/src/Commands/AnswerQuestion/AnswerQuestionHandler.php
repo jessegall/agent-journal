@@ -18,12 +18,12 @@ final readonly class AnswerQuestionHandler extends CommandHandler
     /**
      * Gives the question its answer, writes it in the chat of the question and takes the question out of the docks.
      */
-    public function handle(Question $question, AnswerQuestionData $data): Generator
+    public function handle(AnswerQuestionCommand $command, Question $question, AnswerQuestionData $data): Generator
     {
         $question->answer($data);
 
-        yield new WriteQuestionAnswer($question->id, $question->number, $data->answer);
-        yield new UndockQuestion($question->id);
+        yield new WriteQuestionAnswer($command->questionId, $question->number, $data->answer);
+        yield new UndockQuestion($command->questionId);
 
         return $question;
     }

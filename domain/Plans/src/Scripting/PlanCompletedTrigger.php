@@ -6,11 +6,11 @@ namespace Domain\Plans\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
+use Domain\Plans\Dto\PlanCompletedPayload;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Models\Plan;
 use Override;
 use PhpOption\Option;
-use Domain\Plans\Dto\PlanCompletedPayload;
 
 /**
  * A plan that was completed, for agents and users alike.

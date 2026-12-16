@@ -100,7 +100,7 @@ final class ShellLineControllerTest extends EngineTestCase
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
 
-        $segments = [new WrappedSegmentData('01JSEGMENTAAAAAAAAAAAAAAAA', 'npm ci')];
+        $segments = [WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm ci'])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::WRAPPED, $segments));
     }

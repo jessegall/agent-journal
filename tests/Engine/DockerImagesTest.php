@@ -72,14 +72,14 @@ final class DockerImagesTest extends EngineTestCase
         Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build/prune') && str_contains($request->url(), 'keep-storage='));
     }
 
-    public function test_a_build_that_fails_inside_a_successful_answer_fails(): void
+    public function test_a_build_that_fails_inside_a_successful_response_fails(): void
     {
         Http::fake(['docker/build*' => Http::response($this->recording('build-failed-inside.jsonl'))]);
 
         $this->assertThrows(fn () => $this->docker()->buildImage($this->image()), ImageBuildFailed::class);
     }
 
-    public function test_a_build_whose_answer_stops_inside_a_line_fails(): void
+    public function test_a_build_whose_response_stops_inside_a_line_fails(): void
     {
         Http::fake(['docker/build*' => Http::response($this->recording('build-cut.jsonl'))]);
 

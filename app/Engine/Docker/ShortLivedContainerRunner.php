@@ -68,11 +68,11 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
      * {@inheritDoc}
      */
     #[Override]
-    public function checkImage(ContainerStart $start, int $seconds, Closure $receive): Option
+    public function probeImage(ContainerStart $start, int $seconds, Closure $receive): Option
     {
-        $check = $this->checkWithin($seconds, $receive);
+        $probe = $this->probeWithin($seconds, $receive);
 
-        return $this->docker->withTemporaryContainer($start->asCheck(), $check);
+        return $this->docker->withTemporaryContainer($start->asProbe(), $probe);
     }
 
     /**
@@ -82,7 +82,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
      * @param  Closure(string): void  $receive
      * @return Closure(Container): Option<int>
      */
-    private function checkWithin(int $seconds, Closure $receive): Closure
+    private function probeWithin(int $seconds, Closure $receive): Closure
     {
         return fn (Container $container): Option => $this->checkedExit($container, $seconds, $receive);
     }

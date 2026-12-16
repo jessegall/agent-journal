@@ -23,7 +23,7 @@ final class ContainerStart extends JournalDto
     /**
      * The label of a container that only checks an image for a few seconds; no page lists it or shows its log.
      */
-    public const string CHECK_LABEL = 'journal.check';
+    public const string PROBE_LABEL = 'journal.check';
 
     /**
      * @param  string  $image
@@ -167,11 +167,11 @@ final class ContainerStart extends JournalDto
      * The same start for a check of an image: no network, and a small log, so a check that prints without end fills
      * nothing.
      */
-    public function asCheck(): self
+    public function asProbe(): self
     {
         $labels = [
             ...$this->labels,
-            self::CHECK_LABEL => 'yes',
+            self::PROBE_LABEL => 'yes',
         ];
 
         return clone ($this, ['isOffline' => true, 'hasBoundedLogs' => true, 'labels' => $labels]);

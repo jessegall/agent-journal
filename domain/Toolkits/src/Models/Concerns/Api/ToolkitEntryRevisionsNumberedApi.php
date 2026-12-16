@@ -18,6 +18,7 @@ trait ToolkitEntryRevisionsNumberedApi
     /**
      * The records of revisionsNumbered(), in its order.
      *
+     * @param  int  $number
      * @return Collection<int, ToolkitRevision>
      */
     public function getRevisionsNumbered(int $number): Collection
@@ -28,6 +29,7 @@ trait ToolkitEntryRevisionsNumberedApi
     /**
      * The first record of revisionsNumbered(); none when it holds none.
      *
+     * @param  int  $number
      * @return Option<ToolkitRevision>
      */
     public function firstRevisionsNumbered(int $number): Option
@@ -38,6 +40,7 @@ trait ToolkitEntryRevisionsNumberedApi
     /**
      * The ids of the records of revisionsNumbered(), in its order.
      *
+     * @param  int  $number
      * @return list<string>
      */
     public function revisionsNumberedIds(int $number): array
@@ -48,6 +51,7 @@ trait ToolkitEntryRevisionsNumberedApi
     /**
      * Whether revisionsNumbered() holds any record.
      *
+     * @param  int  $number
      * @return bool
      */
     public function hasRevisionsNumbered(int $number): bool
@@ -58,6 +62,7 @@ trait ToolkitEntryRevisionsNumberedApi
     /**
      * How many records revisionsNumbered() holds.
      *
+     * @param  int  $number
      * @return int
      */
     public function countRevisionsNumbered(int $number): int

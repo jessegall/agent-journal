@@ -9,27 +9,27 @@ use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Toolkits\Commands\CheckToolkitArchive\CheckToolkitArchiveCommand;
+use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
-use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Models\ToolkitArchive;
-use Domain\Toolkits\Tests\Support\ChecksArchives;
 use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ToolkitsIndexPage::class)]
 final class ToolkitsIndexPageTest extends EngineTestCase
 {
-    use ChecksArchives;
     use SavesToolkitChoices;
     use SeedsProfiles;
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
+    use VerifiesArchives;
 
     /**
      * @return void
@@ -40,7 +40,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->dispatch(new ImportToolkitCatalogCommand());
+        $this->dispatch(new ImportToolkitCatalogueCommand());
     }
 
     public function test_the_menu_offers_the_catalogue(): void
@@ -61,7 +61,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
                 'Web basics' => 'curl, jq, git',
                 'Web development' => 'curl, jq, git, node, npm, npx',
             ]))
-            ->where('results.items.0.icon', Icon::Toolkit->value)
+            ->where('results.items.0.icon', Icon::Toolbox->value)
             ->where('filters.choices.0.count', 5)
             ->where('filters.choices.1.count', 10)
             ->where('filters.choices.2.count', 0)
@@ -160,7 +160,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         ])->assertRedirect(route('toolkits.show', $this->entryWithKey('data-work')->id));
     }
 
-    public function test_the_review_says_what_stops_a_toolkit_and_gives_a_second_one_of_a_name_its_own_key(): void
+    public function test_the_review_says_what_stops_a_toolkit_and_gives_a_second_one_of_a_name_its_toolkit_key(): void
     {
         $this->assertSame('', $this->reviewOf(['mode' => 'create', 'named' => '', 'picks' => ['rg@1']])['preview']);
         $this->assertSame('', $this->reviewOf(['mode' => 'create', 'named' => 'Empty', 'picks' => []])['preview']);
@@ -227,6 +227,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
      * Whether the items are exactly these names, each with its line.
      *
      * @param  array<string, string>  $lines
+     * @return callable
      */
     private function hasLines(array $lines): callable
     {
@@ -254,22 +255,22 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         return $review;
     }
 
-    public function test_the_archive_dialog_starts_blank_and_shows_the_viewers_own_check_until_it_is_saved(): void
+    public function test_the_archive_dialog_starts_blank_and_shows_the_viewers_verification_until_it_is_saved(): void
     {
         $data = $this->servedArchive($this->zipOf(['duckdb' => $this->program('linux/arm64')]));
 
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.secondary.0.label', __('toolkits.actions.archive'))
-            ->missing('archive.check'));
+            ->missing('archive.verification'));
 
-        $this->post(ReaderActionAddress::withoutRecord(CheckToolkitArchiveCommand::class), $data->toArray())->assertSessionHasNoErrors();
+        $this->post(ReaderActionAddress::withoutRecord(VerifyToolkitArchiveCommand::class), $data->toArray())->assertSessionHasNoErrors();
 
         $archive = ToolkitArchive::query()->sole();
 
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('archive.check.status', ArchiveStatus::Checked->value)
-            ->where('archive.check.url', $data->url)
-            ->where('archive.check.line', __('toolkits.archive.checked', ['commands' => 'duckdb'])));
+            ->where('archive.verification.status', ArchiveStatus::Checked->value)
+            ->where('archive.verification.url', $data->url)
+            ->where('archive.verification.line', __('toolkits.archive.checked', ['commands' => 'duckdb'])));
 
         $this->post(ReaderActionAddress::of(ImportToolkitArchiveCommand::class, $archive->id))
             ->assertInertiaFlash('notice', trans_choice('toolkits.archive.saved', 1));
@@ -279,7 +280,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
             'search' => 'duckdb',
         ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
-            ->missing('archive.check'));
+            ->missing('archive.verification'));
     }
 
     public function test_the_archive_dialog_says_at_each_field_what_is_wrong_with_it(): void
@@ -299,7 +300,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         ];
 
         $this->withExceptionHandling()
-            ->post(ReaderActionAddress::withoutRecord(CheckToolkitArchiveCommand::class), $values)
+            ->post(ReaderActionAddress::withoutRecord(VerifyToolkitArchiveCommand::class), $values)
             ->assertSessionHasErrors(['url', 'sha256', 'programs.0.command']);
     }
 }

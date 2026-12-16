@@ -74,10 +74,10 @@ final readonly class AutofillDomain implements ActionMarkProvider, DialogDraftPr
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('autofill.mark.request'), Icon::Records);
+        $line = new MarkPreview(__('autofill.mark.request'), Icon::Records);
 
         return [
-            new ActionDefinition('autofill', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('autofill', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

@@ -12,7 +12,7 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\RecordCard;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Override;
 use PhpOption\Option;
 

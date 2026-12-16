@@ -22,7 +22,7 @@ final readonly class CopyToolkitEntryHandler extends CommandHandler
     public function handle(ToolkitEntry $entry, CopyToolkitEntryData $data): ToolkitEntry
     {
         $copy = $this->drafter->copyOf($entry->asResource(), $data);
-        $source = $entry->revisionToCopy($copy->revision);
+        $source = $entry->frozenRevision($copy->revision);
 
         return ToolkitEntry::create($this->reviewer->copy($source, $copy));
     }

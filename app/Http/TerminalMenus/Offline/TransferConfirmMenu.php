@@ -14,12 +14,12 @@ use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 
 /**
- * The question on this machine before files move: this folder, what the move replaces, and keeping the files first.
+ * The confirmation on this machine before files move: this folder, what the move replaces, and keeping the files first.
  */
 abstract class TransferConfirmMenu extends TerminalMenu
 {
     /**
-     * The folder, then the question with keeping the files first, and the keys.
+     * The folder, then the confirmation with keeping the files first, and the keys.
      *
      * @param  string  $consequence
      * @param  TerminalMenuItemData  $keep

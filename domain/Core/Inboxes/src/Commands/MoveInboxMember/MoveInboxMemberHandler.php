@@ -16,7 +16,6 @@ final readonly class MoveInboxMemberHandler extends CommandHandler
     /**
      * Moves the actor's tab of the inbox between the tabs of the two inboxes.
      *
-     * @param  MoveInboxMemberCommand  $command
      * @param  Inbox  $inbox
      * @param  Actor  $actor
      * @param  Option<Inbox>  $afterInbox
@@ -24,7 +23,6 @@ final readonly class MoveInboxMemberHandler extends CommandHandler
      * @return Inbox
      */
     public function handle(
-        MoveInboxMemberCommand $command,
         Inbox $inbox,
         Actor $actor,
         Option $afterInbox,

@@ -37,6 +37,7 @@ final class Target implements PropertyAttribute
      * The class of the record a command's parameter stands for; none for one without a target, or with an actor as its
      * target.
      *
+     * @param  ReflectedParameter  $parameter
      * @return Option<class-string<RootModel>>
      */
     public static function recordClassOf(ReflectedParameter $parameter): Option

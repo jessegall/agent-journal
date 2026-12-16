@@ -15,7 +15,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Dto\MarkBinding;
 use Domain\Chat\Dto\MarkWrite;
-use Domain\Chat\Dto\MarkWriteConditions;
+use Domain\Chat\Dto\MarkWriteContext;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
@@ -23,7 +23,7 @@ use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -126,6 +126,7 @@ final class ChatMark extends RootModel
      * @param  Actor  $actor
      * @param  Inbox  $inbox
      * @param  Option<string>  $toolCallId
+     * @param  MarkWriter  $writer
      * @param  CreateChatMarkData  $data
      * @return self
      */
@@ -160,7 +161,7 @@ final class ChatMark extends RootModel
      */
     public function updateWith(UpdateChatMarkData $data): void
     {
-        $this->setDetail($data->label, $data->value);
+        $this->setDetail($data);
 
         $this->save();
 
@@ -338,7 +339,7 @@ final class ChatMark extends RootModel
      * @param  Actor  $actor
      * @param  Inbox  $inbox
      * @param  Option<self>  $written
-     * @param  MarkWriteConditions  $conditions
+     * @param  MarkWriteContext  $conditions
      * @param  MarkWrite  $write
      * @return void
      */
@@ -346,7 +347,7 @@ final class ChatMark extends RootModel
         Actor $actor,
         Inbox $inbox,
         Option $written,
-        MarkWriteConditions $conditions,
+        MarkWriteContext $conditions,
         MarkWrite $write,
     ): void {
         foreach ($written as $found) {
@@ -362,7 +363,7 @@ final class ChatMark extends RootModel
      * Refuses a mark from a writer outside the chat or of an unknown run, and, for any line but a step of the run
      * itself, from a run somebody requested to stop.
      */
-    private static function assertWritable(MarkWriteConditions $conditions, MarkWrite $write): void
+    private static function assertWritable(MarkWriteContext $conditions, MarkWrite $write): void
     {
         if (! $conditions->isMember) {
             throw ChatMarkRefused::notMember();
@@ -431,11 +432,11 @@ final class ChatMark extends RootModel
     /**
      * Gives the mark the detail: a new one at the end, or a new value for one of the same label.
      */
-    private function setDetail(string $label, string $value): void
+    private function setDetail(UpdateChatMarkData $data): void
     {
         $details = array_column($this->details->toArray(), 'value', 'label');
 
-        $details[$label] = $value;
+        $details[$data->label] = $data->value;
 
         $this->details = ChatMarkDetailData::collect(ChatMarkDetailData::listOf($details), DataCollection::class);
     }
@@ -461,7 +462,7 @@ final class ChatMark extends RootModel
      * @param  Actor  $actor
      * @param  Inbox  $inbox
      * @param  Option<self>  $written  the mark written for the occurrence before; none for a new one
-     * @param  MarkWriteConditions  $conditions
+     * @param  MarkWriteContext  $conditions
      * @param  MarkWrite  $write
      * @return self
      */
@@ -469,7 +470,7 @@ final class ChatMark extends RootModel
         Actor $actor,
         Inbox $inbox,
         Option $written,
-        MarkWriteConditions $conditions,
+        MarkWriteContext $conditions,
         MarkWrite $write,
     ): self {
         self::assertRecordable($actor, $inbox, $written, $conditions, $write);

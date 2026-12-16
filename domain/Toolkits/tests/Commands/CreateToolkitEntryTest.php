@@ -35,7 +35,7 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->assertRaised(ToolkitEntryCreated::class, fn (ToolkitEntryCreated $event): bool => $event->entryId === $search->id);
     }
 
-    public function test_an_agent_names_what_goes_in_the_kit_and_a_second_kit_of_one_name_gets_its_own_key(): void
+    public function test_an_agent_names_what_goes_in_the_kit_and_a_second_kit_of_one_name_gets_its_toolkit_key(): void
     {
         $this->seedSearch();
 
@@ -46,7 +46,13 @@ final class CreateToolkitEntryTest extends EngineTestCase
 
         $this->assertSame('web', $first->key);
         $this->assertSame('web-2', $second->key);
-        $this->assertEqualsCanonicalizing(['rg-files', 'rg', 'search', 'web'], $first->firstRevision()->get()->reachable_keys);
+
+        $this->assertEqualsCanonicalizing([
+            'rg-files',
+            'rg',
+            'search',
+            'web',
+        ], $first->firstRevision()->get()->reachable_keys);
     }
 
     public function test_a_kit_whose_name_was_taken_since_its_author_reviewed_it_is_refused(): void
@@ -54,9 +60,9 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->seedSearch();
 
         $reviewed = $this->creation('web', $this->kitValue([], ['search@1']));
-        $agentData = CreateToolkitEntryData::from(['name' => 'Web', 'contents' => ['rg@1']]);
+        $data = CreateToolkitEntryData::from(['name' => 'Web', 'contents' => ['rg@1']]);
 
-        $this->dispatch(new CreateToolkitEntryCommand($agentData));
+        $this->dispatch(new CreateToolkitEntryCommand($data));
 
         $this->assertRefused(ToolkitRefused::previewChanged(), $reviewed);
         $this->assertSame(1, DB::table('toolkit_entries')->where('name', 'Web')->count());

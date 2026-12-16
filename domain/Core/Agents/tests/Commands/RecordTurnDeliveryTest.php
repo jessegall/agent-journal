@@ -17,10 +17,10 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 {
     public function test_a_delivery_moves_from_sending_to_accepted_one_version_at_a_time(): void
     {
-        $agentId = $this->actor()->getKey();
+        $actorId = $this->actor()->getKey();
 
-        $this->dispatch(new RecordTurnDeliveryCommand($agentId, 'inbox-1', $this->observed(TurnDeliveryStatus::Sending)));
-        $this->dispatch(new RecordTurnDeliveryCommand($agentId, 'inbox-1', $this->observed(TurnDeliveryStatus::Accepted)));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, 'inbox-1', $this->observed(TurnDeliveryStatus::Sending)));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, 'inbox-1', $this->observed(TurnDeliveryStatus::Accepted)));
 
         $delivery = TurnDelivery::query()->sole();
 
@@ -29,12 +29,12 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
     public function test_a_delivery_never_goes_back(): void
     {
-        $agentId = $this->actor()->getKey();
+        $actorId = $this->actor()->getKey();
 
-        $this->dispatch(new RecordTurnDeliveryCommand($agentId, 'inbox-1', $this->observed(TurnDeliveryStatus::Accepted)));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, 'inbox-1', $this->observed(TurnDeliveryStatus::Accepted)));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new RecordTurnDeliveryCommand($agentId, 'inbox-1', $this->observed(TurnDeliveryStatus::Sending))),
+            fn () => $this->dispatch(new RecordTurnDeliveryCommand($actorId, 'inbox-1', $this->observed(TurnDeliveryStatus::Sending))),
             AgentRefused::class,
         );
     }

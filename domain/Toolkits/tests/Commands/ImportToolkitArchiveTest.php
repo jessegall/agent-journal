@@ -11,14 +11,14 @@ use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Tests\Support\ChecksArchives;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
+use Domain\Toolkits\Tests\Support\VerifiesArchives;
 
 #[CommandTest(ImportToolkitArchiveCommand::class)]
 final class ImportToolkitArchiveTest extends EngineTestCase
 {
-    use ChecksArchives;
     use SeedsToolkitEntries;
+    use VerifiesArchives;
 
     protected function setUp(): void
     {

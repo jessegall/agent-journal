@@ -219,6 +219,7 @@ final readonly class InstructionComposer
     /**
      * The keys of the pieces any filter leaves out for the actor, each filter called once.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     private function refusedKeysFor(Actor $actor): array

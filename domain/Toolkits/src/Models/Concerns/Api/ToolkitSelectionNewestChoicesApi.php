@@ -18,6 +18,7 @@ trait ToolkitSelectionNewestChoicesApi
     /**
      * The records of newestChoices(), in its order.
      *
+     * @param  int  $limit
      * @return Collection<int, ToolkitChoice>
      */
     public function getNewestChoices(int $limit): Collection
@@ -28,6 +29,7 @@ trait ToolkitSelectionNewestChoicesApi
     /**
      * The first record of newestChoices(); none when it holds none.
      *
+     * @param  int  $limit
      * @return Option<ToolkitChoice>
      */
     public function firstNewestChoice(int $limit): Option
@@ -38,6 +40,7 @@ trait ToolkitSelectionNewestChoicesApi
     /**
      * The ids of the records of newestChoices(), in its order.
      *
+     * @param  int  $limit
      * @return list<string>
      */
     public function newestChoiceIds(int $limit): array
@@ -48,6 +51,7 @@ trait ToolkitSelectionNewestChoicesApi
     /**
      * Whether newestChoices() holds any record.
      *
+     * @param  int  $limit
      * @return bool
      */
     public function hasNewestChoices(int $limit): bool
@@ -58,6 +62,7 @@ trait ToolkitSelectionNewestChoicesApi
     /**
      * How many records newestChoices() holds.
      *
+     * @param  int  $limit
      * @return int
      */
     public function countNewestChoices(int $limit): int

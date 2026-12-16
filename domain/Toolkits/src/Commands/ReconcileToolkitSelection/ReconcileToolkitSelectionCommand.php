@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Commands\ReconcileToolkitSelection;
 
 use App\Engine\Bus\Contracts\InternalCommand;
-use Domain\Toolkits\Commands\CatalogCommand;
+use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Dto\TargetObservation;
 use PhpOption\Option;
 
@@ -13,7 +13,7 @@ use PhpOption\Option;
  * Brings a profile's selection in line with its profile and its target: retires it for a profile that is gone, and
  * requests the build its applied choice needs on the profile's driver.
  */
-final readonly class ReconcileToolkitSelectionCommand extends CatalogCommand implements InternalCommand
+final readonly class ReconcileToolkitSelectionCommand extends CatalogueCommand implements InternalCommand
 {
     /**
      * @param  string  $profileId

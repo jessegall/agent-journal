@@ -30,7 +30,7 @@ final readonly class ProfileImageSource implements AgentImageSource
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin): Option
     {
         if ($pin->isDefined()) {
-            return $pin->filter(self::isOurs(...));
+            return $pin->filter(self::isMadeHere(...));
         }
 
         return $this->profiles
@@ -58,7 +58,7 @@ final readonly class ProfileImageSource implements AgentImageSource
     /**
      * Whether an attempt of a build here made the image.
      */
-    private static function isOurs(ProgramImageData $receipt): bool
+    private static function isMadeHere(ProgramImageData $receipt): bool
     {
         return ToolkitBuild::query()->withProof($receipt->proofDigest)->exists();
     }

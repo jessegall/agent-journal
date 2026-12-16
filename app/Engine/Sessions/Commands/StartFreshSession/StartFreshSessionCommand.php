@@ -10,7 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Sessions\Data\SessionVersionData;
 
 /**
- * Forgets an agent's saved session on one driver, so its next turn begins a new one; its chats, files and its sessions
+ * Forgets an agent's saved session on one driver, so its next turn begins a new one; its conversations, files and its sessions
  * on other drivers stay.
  */
 final readonly class StartFreshSessionCommand extends Command

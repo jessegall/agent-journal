@@ -131,6 +131,7 @@ final class ListedEntrySource
     /**
      * The reference of a pin written as key@version.
      *
+     * @param  string  $pin
      * @return array{key: string, version: int}
      */
     private static function reference(string $pin): array

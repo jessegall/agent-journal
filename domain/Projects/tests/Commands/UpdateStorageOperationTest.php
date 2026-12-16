@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\Attributes\WritesRows;
+use App\Engine\Testing\Attributes\WritesRecords;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
@@ -153,7 +153,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
     /**
      * Gives the storage another generation, as files replaced while the work ran.
      */
-    #[WritesRows('files replaced under running work happen outside the journal; no command makes that')]
+    #[WritesRecords('files replaced under running work happen outside the journal; no command makes that')]
     private function replaceFilesUnder(ProjectStorage $storage): void
     {
         $storage->forceFill(['generation' => '01jz0000000000000000000000'])->save();

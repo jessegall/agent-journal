@@ -134,7 +134,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
         $faults = [];
 
-        foreach (self::scriptsOf($file->path, $file->code) as [$script, $base, $isPerInstance]) {
+        foreach (self::scriptsOf($file) as [$script, $base, $isPerInstance]) {
             foreach (self::faultsIn($file->path, $script, $isPerInstance) as [$offset, $fault]) {
                 $faults[] = [
                     1 + substr_count($file->code, "\n", 0, $base + $offset),
@@ -212,24 +212,22 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
-     * @param  string  $path
-     * @param  string  $code
      * @return list<array{string, int, bool}> the text of each script, where it starts in the file and whether it is a
      *                                        script setup, which belongs to one component instance
      */
-    private static function scriptsOf(string $path, string $code): array
+    private static function scriptsOf(ParsedFile $file): array
     {
-        if (! str_ends_with($path, '.vue')) {
+        if (! str_ends_with($file->path, '.vue')) {
             return [
                 [
-                    $code,
+                    $file->code,
                     0,
                     false,
                 ],
             ];
         }
 
-        self::regexMatchAll(self::SCRIPT_BLOCK, $code, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        self::regexMatchAll(self::SCRIPT_BLOCK, $file->code, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
         $scripts = [];
 

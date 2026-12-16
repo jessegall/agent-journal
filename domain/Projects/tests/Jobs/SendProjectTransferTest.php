@@ -43,7 +43,7 @@ final class SendProjectTransferTest extends EngineTestCase
     /**
      * A branch of the machine's from an earlier transfer.
      */
-    private const string EARLIER_BRANCH = 'refs/remotes/machine/earlier';
+    private const string PREVIOUS_BRANCH = 'refs/remotes/machine/earlier';
 
     public function test_the_chosen_files_arrive_in_a_copy_that_the_project_then_uses(): void
     {
@@ -197,20 +197,27 @@ final class SendProjectTransferTest extends EngineTestCase
         $this->assertSame('', $machineRefs);
     }
 
-    public function test_a_refused_history_leaves_the_machines_earlier_branches(): void
+    public function test_a_refused_history_leaves_the_machines_previous_branches(): void
     {
         $root = sys_get_temp_dir().'/history-'.Str::random(8);
 
         Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root, 'private'])->throw();
-        Process::path("{$root}/target")->run(['git', 'update-ref', self::EARLIER_BRANCH, 'HEAD'])->throw();
+
+        Process::path("{$root}/target")->run(['git', 'update-ref', self::PREVIOUS_BRANCH, 'HEAD'])->throw();
 
         $result = Process::env(self::historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)]);
-        $machineRefs = Process::path("{$root}/target")->run(['git', 'for-each-ref', '--format=%(refname)', 'refs/remotes/machine'])->throw()->output();
+
+        $machineRefs = Process::path("{$root}/target")->run([
+            'git',
+            'for-each-ref',
+            '--format=%(refname)',
+            'refs/remotes/machine',
+        ])->throw()->output();
 
         File::deleteDirectory($root);
 
         $this->assertFalse($result->successful());
-        $this->assertSame(self::EARLIER_BRANCH, trim($machineRefs));
+        $this->assertSame(self::PREVIOUS_BRANCH, trim($machineRefs));
     }
 
     public function test_a_history_git_cannot_read_is_refused_and_leaves_nothing(): void
@@ -220,13 +227,21 @@ final class SendProjectTransferTest extends EngineTestCase
         Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root])->throw();
 
         $before = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+
         $environment = [
             ...self::historyEnvironment($root),
             ...self::gitWithoutLog($root),
         ];
+
         $result = Process::env($environment)->run(['sh', base_path(self::APPLY_SCRIPT)]);
         $after = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
-        $machineRefs = Process::path("{$root}/target")->run(['git', 'for-each-ref', 'refs/remotes/machine', 'refs/incoming'])->throw()->output();
+
+        $machineRefs = Process::path("{$root}/target")->run([
+            'git',
+            'for-each-ref',
+            'refs/remotes/machine',
+            'refs/incoming',
+        ])->throw()->output();
 
         File::deleteDirectory($root);
 

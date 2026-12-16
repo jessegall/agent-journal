@@ -11,7 +11,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\ProfileAccessData;
-use Domain\Projects\Enums\ProjectDockerState;
+use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
@@ -34,7 +34,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         config(['journal.projects.docker_root' => storage_path('framework/testing/project-docker')]);
     }
 
-    public function test_an_agent_that_may_write_anywhere_gets_its_folders_docker_and_asking_writes_nothing(): void
+    public function test_an_agent_allowed_to_write_anywhere_gets_its_folders_docker_and_a_request_writes_nothing(): void
     {
         $agent = $this->dockerWriter();
         $checkout = $this->checkoutOf($agent);
@@ -132,7 +132,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $store = $this->dockerStores()->firstOrFail();
 
-        $this->assertTrue($store->state->is(ProjectDockerState::Refused));
+        $this->assertTrue($store->state->is(ProjectDockerStatus::Refused));
         $this->assertTrue($store->writer_id->isEmpty());
         $this->assertSame([], $this->startsNamed($docker, 'journal-project-docker-'));
     }
@@ -162,7 +162,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertEquals($firstDaemon->mounts, $nextDaemon->mounts);
     }
 
-    public function test_two_folders_each_run_their_docker_on_their_own_writers_network_so_one_port_fits_both(): void
+    public function test_two_folders_each_run_their_docker_on_a_separate_writers_network_so_one_port_fits_both(): void
     {
         $atlas = $this->dockerWriter();
         $borealis = $this->dockerWriter([], '/projects/borealis');
@@ -182,7 +182,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame($writerIds, $networks);
     }
 
-    public function test_a_separate_copy_gets_its_own_empty_store_beside_the_project_folders(): void
+    public function test_a_separate_copy_gets_a_separate_empty_store_beside_the_project_folders(): void
     {
         $writer = $this->dockerWriter();
         $project = Project::query()->findOrFail($this->checkoutOf($writer)->project_id);
@@ -201,6 +201,8 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     }
 
     /**
+     * @param  SeenDocker  $docker
+     * @param  ContainerStart  $start
      * @return string
      */
     private function idOf(SeenDocker $docker, ContainerStart $start): string
@@ -209,6 +211,8 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     }
 
     /**
+     * @param  SeenDocker  $docker
+     * @param  string  $prefix
      * @return ContainerStart
      */
     private function startedNamed(SeenDocker $docker, string $prefix): ContainerStart
@@ -219,6 +223,8 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     }
 
     /**
+     * @param  SeenDocker  $docker
+     * @param  string  $prefix
      * @return array<int, ContainerStart>
      */
     private function startsNamed(SeenDocker $docker, string $prefix): array

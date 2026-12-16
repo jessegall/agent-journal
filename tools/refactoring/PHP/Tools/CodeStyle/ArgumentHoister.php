@@ -137,7 +137,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     ];
 
     /**
-     * A name made of a verb and what follows it, such as withoutDropped or skippedBy, which no value is named for.
+     * A name made of an action word and what follows it, such as withoutDropped or skippedBy, which no value is named for.
      */
     private const string ACTION_NAME = '/^(with|without|to|is|has|can|should|apply|skip|skipped|resolve|make|build|render|find|read|write|run|start|stop|check|ensure|load|save|create|update|delete|remove|add|set|register|parse|format|describe|handle|map|filter|merge|split|join|ask|tell|send|open|close)([A-Z]|$)/';
 
@@ -833,7 +833,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $name = $name !== null && str_starts_with($name, 'get') && strlen($name) > 3 ? lcfirst(substr($name, 3)) : $name;
         $name = $name === null ? null : preg_replace('/(?<=[a-z])(In|Of|For)$/', '', $name);
 
-        // A name that starts with a verb says what is done, not what the value is.
+        // A name that starts with an action word says what is done, not what the value is.
         $isAction = $name !== null && preg_match(self::ACTION_NAME, $name) === 1;
 
         if ($name === null || $isAction || in_array($name, self::VAGUE_NAMES, true)) {

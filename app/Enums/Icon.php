@@ -30,7 +30,7 @@ enum Icon: string
     case Keyboard = 'keyboard';
     case Activity = 'activity';
     case Stop = 'stop';
-    case Question = 'question';
+    case Help = 'help';
     case Accounts = 'accounts';
     case Connections = 'connections';
     case Sequence = 'sequence';
@@ -44,7 +44,7 @@ enum Icon: string
     case Laptop = 'laptop';
     case File = 'file';
     case Terminal = 'term';
-    case Toolkit = 'toolkit';
+    case Toolbox = 'toolbox';
     case Layers = 'layers';
     case Restart = 'refresh';
     case Start = 'start';

@@ -349,10 +349,10 @@ final class ScriptParserTest extends EngineTestCase
     public function test_a_block_without_as_and_one_that_reads_another_name_are_refused(): void
     {
         $withoutAs = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  SEND \"Seen\"\nEND\n";
-        $otherName = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS message\n  SEND \"Seen {event.number}\"\nEND\n";
+        $secondName = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS message\n  SEND \"Seen {event.number}\"\nEND\n";
 
         $this->assertSame(5, $this->refusedLineOf($withoutAs));
-        $this->assertSame(6, $this->refusedLineOf($otherName));
+        $this->assertSame(6, $this->refusedLineOf($secondName));
     }
 
     public function test_the_classic_mistakes_are_refused_with_their_line(): void

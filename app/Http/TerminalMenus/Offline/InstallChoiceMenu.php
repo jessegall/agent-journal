@@ -14,12 +14,12 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * A question of the installer about the folder chosen: what stands there, and the choices with the safe one first.
+ * A choice of the installer about the folder chosen: what stands there, and the choices with the safe one first.
  */
 abstract class InstallChoiceMenu extends TerminalMenu
 {
     /**
-     * What the question is about, a line each.
+     * What the choice is about, a line each.
      *
      * @return list<string>
      */

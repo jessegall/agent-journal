@@ -84,6 +84,8 @@ final class TurnDelivery extends RootModel
     /**
      * Moves the delivery on to the observed status, one version up; refused when it would go back.
      *
+     * @param  DeliveryObservation  $observation
+     *
      * @throws AgentRefused
      */
     public function moveTo(DeliveryObservation $observation): void
@@ -99,6 +101,9 @@ final class TurnDelivery extends RootModel
     /**
      * Resumes the waiting delivery once: its version goes up, so a second press of the same Resume does nothing, and the
      * reply that hands its messages over is given back to be queued.
+     *
+     * @param  DeliveryVersionData  $data
+     * @return ReplyToMessage
      *
      * @throws AgentRefused
      */
@@ -144,6 +149,8 @@ final class TurnDelivery extends RootModel
     /**
      * Refuses a status before the one the delivery has.
      *
+     * @param  DeliveryObservation  $observation
+     *
      * @throws AgentRefused
      */
     private function assertForward(DeliveryObservation $observation): void
@@ -155,6 +162,8 @@ final class TurnDelivery extends RootModel
 
     /**
      * Refuses to resume a delivery that is not waiting, or whose version changed since it was shown.
+     *
+     * @param  DeliveryVersionData  $data
      *
      * @throws AgentRefused
      */
@@ -181,7 +190,7 @@ final class TurnDelivery extends RootModel
      * The delivery of the batch after what the turn observed: made at its first observation, moved on at each later one,
      * and refused when it would go back.
      *
-     * @param  Option<self>  $prior  the delivery of the batch so far, locked
+     * @param  Option<self>  $previous  the delivery of the batch so far, locked
      * @param  Actor  $actor
      * @param  string  $inboxId
      * @param  DeliveryObservation  $observation
@@ -189,9 +198,14 @@ final class TurnDelivery extends RootModel
      *
      * @throws AgentRefused
      */
-    public static function record(Option $prior, Actor $actor, string $inboxId, DeliveryObservation $observation): self
+    public static function record(
+        Option $previous,
+        Actor $actor,
+        string $inboxId,
+        DeliveryObservation $observation,
+    ): self
     {
-        foreach ($prior as $delivery) {
+        foreach ($previous as $delivery) {
             $delivery->moveTo($observation);
 
             return $delivery;
@@ -217,6 +231,7 @@ final class TurnDelivery extends RootModel
      * Limits the deliveries to the one of the batch.
      *
      * @param  Builder<self>  $query
+     * @param  string  $causeKey
      */
     #[Scope]
     protected function forCause(Builder $query, string $causeKey): void
@@ -228,6 +243,7 @@ final class TurnDelivery extends RootModel
      * Limits the deliveries to those in the inbox.
      *
      * @param  Builder<self>  $query
+     * @param  string  $inboxId
      */
     #[Scope]
     protected function inInbox(Builder $query, string $inboxId): void

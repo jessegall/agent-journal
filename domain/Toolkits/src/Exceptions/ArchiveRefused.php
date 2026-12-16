@@ -94,7 +94,7 @@ final class ArchiveRefused extends DomainRefusal
     }
 
     /**
-     * Refuses to save an archive that was not checked for this person, or that is saved already.
+     * Refuses to save an archive that was not checked for this user, or that is saved already.
      */
     public static function notChecked(): self
     {
@@ -105,6 +105,7 @@ final class ArchiveRefused extends DomainRefusal
      * The archive's files by name, the largest first, at most a handful, each with its size.
      *
      * @param  list<ArchiveMember>  $members
+     * @return string
      */
     private static function largestNamed(array $members): string
     {

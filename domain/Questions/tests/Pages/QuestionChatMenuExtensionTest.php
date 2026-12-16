@@ -14,7 +14,7 @@ final class QuestionChatMenuExtensionTest extends EngineTestCase
 {
     use SeedsChatQuestions;
 
-    public function test_a_question_asked_in_a_chat_opens_that_chat_with_its_questions(): void
+    public function test_a_question_put_in_a_chat_opens_that_chat_with_its_questions(): void
     {
         $actor = $this->actor();
         $chat = $this->chatOf($actor);
@@ -25,7 +25,7 @@ final class QuestionChatMenuExtensionTest extends EngineTestCase
         $this->assertSame(route('chats.questions', ['inbox' => $chat->id]), $href);
     }
 
-    public function test_a_question_asked_outside_a_chat_offers_no_chat(): void
+    public function test_a_question_put_outside_a_chat_offers_no_chat(): void
     {
         $this->actor();
 

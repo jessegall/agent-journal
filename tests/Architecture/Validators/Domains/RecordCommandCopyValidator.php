@@ -110,7 +110,7 @@ final readonly class RecordCommandCopyValidator extends CodeValidator
     }
 
     /**
-     * Whether the command does the generic command's job for one kind of record: same module, same leading verb.
+     * Whether the command does the generic command's job for one kind of record: same module, same leading action word.
      *
      * @param  Fact  $command
      * @param  Fact  $generic

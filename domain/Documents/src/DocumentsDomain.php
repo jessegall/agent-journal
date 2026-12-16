@@ -83,10 +83,10 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('documents.mark.request'), Icon::Documents);
+        $line = new MarkPreview(__('documents.mark.request'), Icon::Documents);
 
         return [
-            new ActionDefinition('documents', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('documents', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

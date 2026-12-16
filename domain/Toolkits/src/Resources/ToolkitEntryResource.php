@@ -11,6 +11,7 @@ use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -20,6 +21,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ToolkitEntryResource extends JournalResource implements CreatedAddress, CreatedNotice
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $key,
         public readonly EntryType $type,

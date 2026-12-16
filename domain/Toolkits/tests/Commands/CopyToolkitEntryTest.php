@@ -26,15 +26,15 @@ final class CopyToolkitEntryTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
-    public function test_a_copy_of_an_older_version_starts_at_one_with_its_pins_and_the_original_keeps_its_own(): void
+    public function test_a_copy_of_an_older_version_starts_at_one_with_its_pins_and_the_original_keeps_its_version(): void
     {
         $search = $this->seedSearch();
 
         $this->seedTool('jq', ['jq']);
 
-        $update = UpdateToolkitEntryData::from(['version' => 1, 'contents' => ['rg@1', 'jq@1']]);
+        $data = UpdateToolkitEntryData::from(['version' => 1, 'contents' => ['rg@1', 'jq@1']]);
 
-        $this->dispatch(new UpdateToolkitEntryCommand($search->id, $update));
+        $this->dispatch(new UpdateToolkitEntryCommand($search->id, $data));
 
         $copy = $this->entryOf($this->dispatch(new CopyToolkitEntryCommand($search->id, $this->copy($search, 1, 'my-search', []))));
 
@@ -71,7 +71,8 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
     public function test_a_shipped_install_step_cannot_be_copied_and_an_archive_step_moves_to_its_new_folder(): void
     {
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
+
         $this->seedTool('Tool', ['tool']);
 
         $shipped = ToolkitEntry::query()->withKeys(['demo-files'])->sole();
@@ -97,7 +98,7 @@ final class CopyToolkitEntryTest extends EngineTestCase
     {
         $unreviewed = $this->unreviewedCopy($revision, $key, $exports);
         $copy = $this->app->make(ToolkitDrafter::class)->copyOf($entry->asResource(), $unreviewed);
-        $source = $entry->revisionToCopy($revision);
+        $source = $entry->frozenRevision($revision);
         $review = $this->app->make(EntryReviewer::class)->copy($source, $copy);
 
         return CopyToolkitEntryData::from([...$unreviewed->toArray(), 'preview' => $review->fingerprint]);
@@ -113,11 +114,7 @@ final class CopyToolkitEntryTest extends EngineTestCase
      */
     private function unreviewedCopy(int $revision, string $key, array $exports): CopyToolkitEntryData
     {
-        return CopyToolkitEntryData::from([
-            'revision' => $revision,
-            'name' => ucfirst($key),
-            'commands' => $exports,
-        ]);
+        return CopyToolkitEntryData::from(['revision' => $revision, 'name' => ucfirst($key), 'commands' => $exports]);
     }
 
     /**

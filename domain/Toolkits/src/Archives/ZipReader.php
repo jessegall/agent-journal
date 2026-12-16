@@ -27,7 +27,7 @@ final readonly class ZipReader implements ArchiveReader
         $archive = self::open($path);
 
         try {
-            return ArchiveLimits::checked(self::filesOf($archive));
+            return ArchiveMemberValidator::checked(self::filesOf($archive));
         } finally {
             $archive->close();
         }
@@ -57,6 +57,9 @@ final readonly class ZipReader implements ArchiveReader
     /**
      * The archive, opened to read.
      *
+     * @param  string  $path
+     * @return ZipArchive
+     *
      * @throws ArchiveRefused
      */
     private static function open(string $path): ZipArchive
@@ -73,6 +76,7 @@ final readonly class ZipReader implements ArchiveReader
     /**
      * The files of the archive without its folders; an encrypted one is refused.
      *
+     * @param  ZipArchive  $archive
      * @return Generator<int, ArchiveMember>
      *
      * @throws ArchiveRefused

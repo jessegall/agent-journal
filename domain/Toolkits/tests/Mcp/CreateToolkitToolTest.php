@@ -27,7 +27,7 @@ final class CreateToolkitToolTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
         $this->observeTarget('claude');
     }
 

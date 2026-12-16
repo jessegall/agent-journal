@@ -20,6 +20,7 @@ final readonly class RecordAgentSessionCommand extends Command implements Intern
      * @param  string  $agentId
      * @param  class-string<Driver>  $driver
      * @param  string  $providerSessionId
+     * @param  string  $runId
      */
     public function __construct(
         #[Target(Actor::class)]

@@ -10,7 +10,7 @@ use App\Drivers\Dto\StagedFile;
 use App\Drivers\Exceptions\ImageContextRefused;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
-use App\Engine\Sessions\Dto\ImagePart;
+use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
@@ -66,9 +66,9 @@ final class AgentImageBuilderTest extends EngineTestCase
         }
     }
 
-    public function test_a_build_fetches_every_locked_file_of_the_machine_s_platform_and_no_other(): void
+    public function test_a_build_fetches_every_locked_file_of_the_machine_s_platform_only(): void
     {
-        $downloads = new SeenDownloads();
+        $downloads = new SeenFileSource();
 
         $this->app->instance(LockedFileSource::class, $downloads);
 
@@ -76,7 +76,7 @@ final class AgentImageBuilderTest extends EngineTestCase
 
         $builder = $this->app->make(AgentImageBuilder::class);
 
-        $builder->prepare($claude, $builder->plan($claude));
+        $builder->prepare($claude, $builder->definition($claude));
 
         $paths = array_keys($downloads->fetched);
 
@@ -90,7 +90,7 @@ final class AgentImageBuilderTest extends EngineTestCase
 
     public function test_every_agent_gets_the_docker_client_compose_buildx_and_make(): void
     {
-        $downloads = new SeenDownloads();
+        $downloads = new SeenFileSource();
 
         $this->app->instance(LockedFileSource::class, $downloads);
 
@@ -98,7 +98,7 @@ final class AgentImageBuilderTest extends EngineTestCase
 
         $builder = $this->app->make(AgentImageBuilder::class);
 
-        $builder->prepare($claude, $builder->plan($claude));
+        $builder->prepare($claude, $builder->definition($claude));
 
         $paths = array_keys($downloads->fetched);
 
@@ -120,20 +120,23 @@ final class AgentImageBuilderTest extends EngineTestCase
         $this->assertTrue(version_compare($lock['packages']['node_modules/@openai/codex']['version'], '0.177.0', '>='));
     }
 
-    public function test_an_assembled_image_copies_only_its_parts_and_links_only_the_named_programs(): void
+    public function test_an_assembled_image_copies_only_its_sources_and_links_only_the_named_programs(): void
     {
         $image = $this->app->make(AgentImageBuilder::class)->assembledImage(
             'journal-final-1',
-            $this->part('provider', '/'),
+            $this->source('provider', '/'),
             [
-                $this->part('search', '/opt/programs/search-tools'),
-                $this->part('python', '/opt/programs/python-runtime'),
+                $this->source('search', '/opt/programs/search-tools'),
+                $this->source('python', '/opt/programs/python-runtime'),
             ],
             [
                 'rg' => '/opt/programs/search-tools/bin/rg',
                 'python3' => '/opt/programs/python-runtime/bin/python3',
             ],
-            ['bash', 'git'],
+            [
+                'bash',
+                'git',
+            ],
         );
 
         $dockerfile = File::get($image->dockerfile());
@@ -146,9 +149,9 @@ final class AgentImageBuilderTest extends EngineTestCase
         $this->assertStringNotContainsString('/bin/ /', $dockerfile);
     }
 
-    public function test_an_assembled_image_without_parts_is_the_provider_image_as_it_is(): void
+    public function test_an_assembled_image_without_sources_is_the_provider_image_as_it_is(): void
     {
-        $image = $this->app->make(AgentImageBuilder::class)->assembledImage('journal-final-2', $this->part('provider', '/'), [], [], []);
+        $image = $this->app->make(AgentImageBuilder::class)->assembledImage('journal-final-2', $this->source('provider', '/'), [], [], []);
 
         $this->assertSame("FROM ref-provider\nUSER agent\nWORKDIR /home/agent\n", File::get($image->dockerfile()));
     }
@@ -156,10 +159,10 @@ final class AgentImageBuilderTest extends EngineTestCase
     #[DataProvider('refusedExports')]
     public function test_an_export_that_cannot_be_offered_is_refused(string $alias, string $path): void
     {
-        $search = $this->part('search', '/opt/programs/search-tools');
+        $search = $this->source('search', '/opt/programs/search-tools');
 
         $this->assertThrows(
-            fn () => $this->app->make(AgentImageBuilder::class)->assembledImage('journal-final-3', $this->part('provider', '/'), [$search], [
+            fn () => $this->app->make(AgentImageBuilder::class)->assembledImage('journal-final-3', $this->source('provider', '/'), [$search], [
                 'fd' => '/opt/programs/search-tools/bin/fd',
                 $alias => $path,
             ], ['git']),
@@ -169,20 +172,41 @@ final class AgentImageBuilderTest extends EngineTestCase
 
     /**
      * Exports the builder refuses: a reserved name, a base command, a sibling of another case, one outside the parts,
-     * a whole bin folder and one that climbs out.
+     * a whole bin folder and one that escapes its root.
      *
      * @return array<string, array{string, string}>
      */
     public static function refusedExports(): array
     {
         return [
-            'reserved' => ['journal-hook', '/opt/programs/search-tools/bin/x'],
-            'base command' => ['git', '/opt/programs/search-tools/bin/git'],
-            'sibling' => ['FD', '/opt/programs/search-tools/bin/fd'],
-            'outside the parts' => ['sh', '/usr/bin/sh'],
-            'whole bin' => ['all', '/opt/programs/search-tools/bin'],
-            'climbing out' => ['up', '/opt/programs/search-tools/../../etc/passwd'],
-            'not a plain name' => ['rg;rm', '/opt/programs/search-tools/bin/rg'],
+            'reserved' => [
+                'journal-hook',
+                '/opt/programs/search-tools/bin/x',
+            ],
+            'base command' => [
+                'git',
+                '/opt/programs/search-tools/bin/git',
+            ],
+            'sibling' => [
+                'FD',
+                '/opt/programs/search-tools/bin/fd',
+            ],
+            'outside the parts' => [
+                'sh',
+                '/usr/bin/sh',
+            ],
+            'whole bin' => [
+                'all',
+                '/opt/programs/search-tools/bin',
+            ],
+            'climbing out' => [
+                'up',
+                '/opt/programs/search-tools/../../etc/passwd',
+            ],
+            'not a plain name' => [
+                'rg;rm',
+                '/opt/programs/search-tools/bin/rg',
+            ],
         ];
     }
 
@@ -191,7 +215,12 @@ final class AgentImageBuilderTest extends EngineTestCase
         $source = $this->sourceFile('rg', 'the program');
 
         $image = $this->app->make(AgentImageBuilder::class)->installImage('journal-step-1', "FROM scratch\nCOPY rg /opt/rg\n", [
-            StagedFile::from(['source' => $source, 'destination' => 'rg', 'mode' => '0755', 'digest' => hash('sha256', 'the program')]),
+            StagedFile::from([
+                'source' => $source,
+                'destination' => 'rg',
+                'mode' => '0755',
+                'digest' => hash('sha256', 'the program'),
+            ]),
         ]);
 
         $copied = "{$image->contextFolder()}/rg";
@@ -201,7 +230,7 @@ final class AgentImageBuilderTest extends EngineTestCase
     }
 
     #[DataProvider('refusedFiles')]
-    public function test_a_file_that_may_not_enter_a_context_is_refused_and_nothing_is_left_staged(string $destination, string $mode, bool $isLink, bool $isChanged): void
+    public function test_a_file_kept_out_of_a_context_is_refused_and_nothing_is_left_staged(string $destination, string $mode, bool $isLink, bool $isChanged): void
     {
         $source = $this->sourceFile('fd', 'bytes');
 
@@ -218,8 +247,18 @@ final class AgentImageBuilderTest extends EngineTestCase
         $digest = $isChanged ? hash('sha256', 'other bytes') : hash('sha256', 'bytes');
 
         $files = [
-            StagedFile::from(['source' => $this->sourceFile('rg', 'rg'), 'destination' => 'rg', 'mode' => '0755', 'digest' => hash('sha256', 'rg')]),
-            StagedFile::from(['source' => $source, 'destination' => $destination, 'mode' => $mode, 'digest' => $digest]),
+            StagedFile::from([
+                'source' => $this->sourceFile('rg', 'rg'),
+                'destination' => 'rg',
+                'mode' => '0755',
+                'digest' => hash('sha256', 'rg'),
+            ]),
+            StagedFile::from([
+                'source' => $source,
+                'destination' => $destination,
+                'mode' => $mode,
+                'digest' => $digest,
+            ]),
         ];
 
         $this->assertThrows(fn () => $this->app->make(AgentImageBuilder::class)->installImage('journal-step-2', 'FROM scratch', $files), ImageContextRefused::class);
@@ -227,7 +266,7 @@ final class AgentImageBuilderTest extends EngineTestCase
     }
 
     /**
-     * Files the builder refuses: a link, one that climbs out, an absolute path, a second rg, a mode that is neither
+     * Files the builder refuses: a link, one that escapes its root, an absolute path, a second rg, a mode that is neither
      * readable nor runnable, and bytes that changed.
      *
      * @return array<string, array{string, string, bool, bool}>
@@ -235,21 +274,56 @@ final class AgentImageBuilderTest extends EngineTestCase
     public static function refusedFiles(): array
     {
         return [
-            'link' => ['fd', '0755', true, false],
-            'climbing out' => ['../fd', '0755', false, false],
-            'absolute' => ['/fd', '0755', false, false],
-            'duplicate' => ['rg', '0755', false, false],
-            'mode' => ['fd', '0777', false, false],
-            'changed bytes' => ['fd', '0755', false, true],
+            'link' => [
+                'fd',
+                '0755',
+                true,
+                false,
+            ],
+            'climbing out' => [
+                '../fd',
+                '0755',
+                false,
+                false,
+            ],
+            'absolute' => [
+                '/fd',
+                '0755',
+                false,
+                false,
+            ],
+            'duplicate' => [
+                'rg',
+                '0755',
+                false,
+                false,
+            ],
+            'mode' => [
+                'fd',
+                '0777',
+                false,
+                false,
+            ],
+            'changed bytes' => [
+                'fd',
+                '0755',
+                false,
+                true,
+            ],
         ];
     }
 
     /**
      * A checked part, its reference named after it.
      */
-    private function part(string $name, string $directory): ImagePart
+    private function source(string $name, string $folder): SourceImage
     {
-        return ImagePart::from(['key' => hash('sha256', $name), 'reference' => "ref-{$name}", 'directory' => $directory, 'digest' => "sha256:{$name}"]);
+        return SourceImage::from([
+            'key' => hash('sha256', $name),
+            'reference' => "ref-{$name}",
+            'folder' => $folder,
+            'digest' => "sha256:{$name}",
+        ]);
     }
 
     /**

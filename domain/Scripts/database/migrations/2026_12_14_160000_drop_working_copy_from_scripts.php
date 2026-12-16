@@ -42,7 +42,7 @@ return new class extends Migration
      * @param  string|null  $compiled
      * @return void
      */
-    private function addRevision(object $script, int $number, string $source, string|null $compiled): void
+    private function addRevision(object $script, int $number, string $source, string|null $compiled = null): void
     {
         DB::table('script_revisions')->insert([
             'id' => strtolower((string) Str::ulid()),

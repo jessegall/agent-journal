@@ -268,11 +268,12 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame(0600, fileperms("{$folder}/.env") & 0777);
     }
 
-    public function test_a_server_install_that_serves_its_domain_is_reached_there_and_answers_on_the_web_ports(): void
+    public function test_a_server_install_that_serves_its_domain_is_reached_there_and_responds_on_the_web_ports(): void
     {
         $docker = $this->installedDocker();
         $host = gethostbyname(gethostname());
         $port = (string) $this->freePort();
+
         $environment = [
             'APP_PORT' => $port,
             'JOURNAL_HOST' => $host,
@@ -289,11 +290,12 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringContainsString('COMPOSE_FILE=compose.yaml:compose.domain.yaml', $settings);
     }
 
-    public function test_a_server_behind_its_owners_proxy_is_reached_at_the_domain_on_the_journals_own_port(): void
+    public function test_a_server_behind_its_owners_proxy_is_reached_at_the_domain_on_the_journals_port(): void
     {
         $docker = $this->installedDocker();
         $host = gethostbyname(gethostname());
         $port = (string) $this->freePort();
+
         $environment = [
             'APP_PORT' => $port,
             'JOURNAL_HOST' => $host,
@@ -418,7 +420,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame('1000', $settings['AGENT_DAEMON_SOCKET_GROUP']);
     }
 
-    public function test_under_rootless_docker_a_short_id_range_gets_room_for_a_projects_own_docker(): void
+    public function test_under_rootless_docker_a_short_id_range_gets_capacity_for_a_projects_docker(): void
     {
         $docker = $this->rootlessDockerWithIds('65536');
 
@@ -518,20 +520,28 @@ final class InstallScriptTest extends EngineTestCase
         $this->docker = $docker;
 
         $closedAddress = 'http://127.0.0.1:'.$this->freePort().'/';
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_DOWNLOAD_SERVER' => $closedAddress]);
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_DOWNLOAD_SERVER' => $closedAddress,
+        ]);
 
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString($this->terminalText('install.download_server_unreachable'), $run->errorOutput);
     }
 
-    public function test_a_download_that_stops_while_the_server_answers_says_it_did_not_finish(): void
+    public function test_a_download_that_stops_while_the_server_responds_says_it_did_not_finish(): void
     {
         $docker = RecordedDocker::fromFiles([$this->recording('pull-failed'), $this->recording('installed')]);
 
         $this->docker = $docker;
 
-        $answeringAddress = $this->repositoryOf($docker)->address();
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_DOWNLOAD_SERVER' => $answeringAddress]);
+        $respondingAddress = $this->repositoryOf($docker)->address();
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_DOWNLOAD_SERVER' => $respondingAddress,
+        ]);
 
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString($this->terminalText('install.download_unfinished'), $run->errorOutput);

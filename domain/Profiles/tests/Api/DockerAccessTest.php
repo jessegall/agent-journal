@@ -25,7 +25,7 @@ final class DockerAccessTest extends EngineTestCase
         $this->actor();
     }
 
-    public function test_an_agent_that_may_write_anywhere_and_run_commands_may_use_docker(): void
+    public function test_an_agent_allowed_to_write_anywhere_and_run_commands_can_use_docker(): void
     {
         $agent = $this->agentActor();
 
@@ -34,7 +34,7 @@ final class DockerAccessTest extends EngineTestCase
         $this->assertTrue($this->docker()->allowsDocker($agent->getKey()));
     }
 
-    public function test_an_agent_held_to_some_folders_may_not(): void
+    public function test_an_agent_held_to_some_folders_is_refused(): void
     {
         $access = ProfileAccessData::from(['folders' => ['src']]);
         $agent = $this->agentActor();
@@ -44,7 +44,7 @@ final class DockerAccessTest extends EngineTestCase
         $this->assertFalse($this->docker()->allowsDocker($agent->getKey()));
     }
 
-    public function test_an_agent_that_may_not_run_commands_may_not(): void
+    public function test_an_agent_that_cannot_run_commands_is_refused(): void
     {
         $access = ProfileAccessData::from(['tools' => [ToolType::Write]]);
         $agent = $this->agentActor();
@@ -54,7 +54,7 @@ final class DockerAccessTest extends EngineTestCase
         $this->assertFalse($this->docker()->allowsDocker($agent->getKey()));
     }
 
-    public function test_an_actor_on_no_profile_may_not(): void
+    public function test_an_actor_on_no_profile_is_refused(): void
     {
         $this->assertFalse($this->docker()->allowsDocker(Str::ulid()->toString()));
     }

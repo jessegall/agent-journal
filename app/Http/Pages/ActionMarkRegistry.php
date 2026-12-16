@@ -193,11 +193,11 @@ final class ActionMarkRegistry
      */
     private static function processAction(): array
     {
-        $preview = new MarkPreview(__('core.action_marks.process'), Icon::Terminal);
+        $line = new MarkPreview(__('core.action_marks.process'), Icon::Terminal);
 
         return [
             ToolIndex::ENGINE => [
-                new ActionDefinition('process', MarkStep::Process, $preview, [StartProcessTool::class]),
+                new ActionDefinition('process', MarkStep::Process, $line, [StartProcessTool::class]),
             ],
         ];
     }
@@ -207,9 +207,9 @@ final class ActionMarkRegistry
      */
     private static function engineDefault(): ActionDefinition
     {
-        $preview = new MarkPreview(__('core.action_marks.journal'), Icon::Journal);
+        $line = new MarkPreview(__('core.action_marks.journal'), Icon::Journal);
 
-        return new ActionDefinition('journal', MarkStep::Request, $preview, isDefault: true);
+        return new ActionDefinition('journal', MarkStep::Request, $line, isDefault: true);
     }
 
     /**

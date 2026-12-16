@@ -29,7 +29,7 @@ use PhpOption\Some;
 
 /**
  * The one object a parse travels with: the tokens, the cursor and the nesting depth, the grammar rules reached through
- * the parser, and the questions the rules put about what comes next. Comments and here document bodies are left out.
+ * the parser, and the checks the rules make on what comes next. Comments and here document bodies are left out.
  *
  * @extends TokenCursor<Token>
  */
@@ -208,7 +208,7 @@ final class ParseCursor extends TokenCursor
         return $list;
     }
 
-    // ----------[ Questions ]----------
+    // ----------[ Lookahead ]----------
 
     /**
      * Whether a command list ends at the cursor: at the end, or at a ), a ;; or a } that closes it.

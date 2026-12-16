@@ -94,6 +94,8 @@ final class Resolution
     /**
      * Refuses a second version of an entry the choice already holds at another one.
      *
+     * @param  EntryReferenceData  $reference
+     *
      * @throws ToolkitRefused
      */
     public function assertOneVersion(EntryReferenceData $reference): void
@@ -126,6 +128,7 @@ final class Resolution
     /**
      * The number of levels below and including the entry, once it was resolved.
      *
+     * @param  EntryReferenceData  $reference
      * @return Option<int>
      */
     public function heightOf(EntryReferenceData $reference): Option
@@ -203,8 +206,8 @@ final class Resolution
     {
         $entries = $this->buildOrder();
 
-        $this->checkPrograms($entries);
-        $this->checkPlatforms($entries);
+        $this->assertPrograms($entries);
+        $this->assertPlatforms($entries);
 
         $roots = $this->sortedRoots($chosen);
         $stepKeys = $this->stepKeysOf($entries);
@@ -262,7 +265,7 @@ final class Resolution
      *
      * @throws ToolkitRefused
      */
-    private function checkPrograms(array $entries): void
+    private function assertPrograms(array $entries): void
     {
         $owners = [];
 
@@ -312,7 +315,7 @@ final class Resolution
      *
      * @throws ToolkitRefused
      */
-    private function checkPlatforms(array $entries): void
+    private function assertPlatforms(array $entries): void
     {
         $platformLists = [];
 

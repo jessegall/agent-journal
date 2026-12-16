@@ -52,7 +52,8 @@
             ],
             "pageSize": 0,
             "isChoosable": true,
-            "repeatFor": null
+            "repeatFor": null,
+            "hasLinesBelow": false
         },
         {
             "type": "keys",

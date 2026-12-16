@@ -17,7 +17,7 @@ final class ToolkitBuildPending extends DomainRefusal implements PassingRefusal
     /**
      * As long as a build may take, with the wait for a worker.
      */
-    private const int SECONDS_TO_WAIT = 35 * 60;
+    private const int RETRY_AFTER_SECONDS = 35 * 60;
 
     /**
      * The refusal of a start on the profile's image.
@@ -31,8 +31,8 @@ final class ToolkitBuildPending extends DomainRefusal implements PassingRefusal
      * {@inheritDoc}
      */
     #[Override]
-    public function secondsToWait(): int
+    public function retryAfterSeconds(): int
     {
-        return self::SECONDS_TO_WAIT;
+        return self::RETRY_AFTER_SECONDS;
     }
 }

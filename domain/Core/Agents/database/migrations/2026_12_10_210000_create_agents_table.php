@@ -20,6 +20,7 @@ return new class extends Migration
         Schema::create('agents', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->ulid('actor_id')->unique();
+
             $table->unsignedBigInteger('number')->unique();
 
             $table->string('name', 120);

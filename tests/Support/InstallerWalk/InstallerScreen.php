@@ -7,8 +7,8 @@ namespace Tests\Support\InstallerWalk;
 use RuntimeException;
 
 /**
- * One screen of the installer as its JSON file describes it: the fixed texts it shows, which tell it apart on a
- * terminal, the moves a person has on it, and the fields a person types in.
+ * One screen of the installer as its JSON file describes it: the fixed texts it shows, which separate it from others on a
+ * terminal, the moves a user has on it, and the fields a user types in.
  */
 final readonly class InstallerScreen
 {
@@ -34,7 +34,7 @@ final readonly class InstallerScreen
     private const int SHORTEST_CUT = 8;
 
     /**
-     * The action types a person takes to go on, best first, when a screen offers several.
+     * The action types a user takes to go on, best first, when a screen offers several.
      */
     private const array FORWARD = [
         'go_on',
@@ -102,7 +102,7 @@ final readonly class InstallerScreen
     }
 
     /**
-     * The move a person takes to go on; none on a screen that goes on by itself once its work is done.
+     * The move a user takes to go on; none on a screen that goes on by itself once its work is done.
      */
     public function defaultMove(): ScreenMove|null
     {
@@ -122,7 +122,7 @@ final readonly class InstallerScreen
     }
 
     /**
-     * The move a person takes to get away from a screen that keeps coming back: quit, else back or close.
+     * The move a user takes to get away from a screen that keeps coming back: quit, else back or close.
      */
     public function exitMove(): ScreenMove
     {
@@ -156,7 +156,7 @@ final readonly class InstallerScreen
     }
 
     /**
-     * Whether the shown text holds the start of the text cut off with an ellipsis, as a narrow column shows a long line.
+     * Whether the shown text holds the start of the text cut off with an ellipsis, as a slim column shows a long line.
      */
     private static function showsCut(string $shown, string $text): bool
     {
@@ -274,7 +274,7 @@ final readonly class InstallerScreen
     }
 
     /**
-     * A move for each row a person can choose, in the order the cursor reaches them.
+     * A move for each row a user can choose, in the order the cursor reaches them.
      *
      * @param  list<array<string, mixed>>  $sections
      * @return list<ScreenMove>

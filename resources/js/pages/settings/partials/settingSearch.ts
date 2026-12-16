@@ -29,7 +29,7 @@ function groupOf(section: SettingSearchSectionData, searched: string): SettingSe
     return {
         section,
         settings: isTitleHit ? section.settings : found,
-        showsSwitch: isTitleHit && section.domainSwitch !== null,
+        showsSwitch: isTitleHit && section.domainSwitch !== undefined,
     };
 }
 

@@ -73,7 +73,7 @@ final readonly class ServiceLogResolver implements PageResolver
     {
         $inspection = $this->docker->inspectNamed($container);
 
-        if ($inspection?->hasLabel(ContainerStart::CHECK_LABEL, 'yes') === true) {
+        if ($inspection?->hasLabel(ContainerStart::PROBE_LABEL, 'yes') === true) {
             return '';
         }
 

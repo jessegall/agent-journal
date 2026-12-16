@@ -89,6 +89,7 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
     /**
      * The range mounts agent-docker lacks in the compose file.
      *
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     private static function missingMountsOf(ParsedFile $file): array
@@ -104,6 +105,7 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
     /**
      * The lines of a range file that give the rootless user fewer ids than a nested Docker needs.
      *
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     private static function shortRangesOf(ParsedFile $file): array
@@ -138,7 +140,10 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('an agent daemon on the image ids is caught', ['tests/Fixtures/Architecture/Compose/agent-daemon-image-ids.yaml'], ['agent-docker does not mount ./.docker/agent/subuid:/etc/subuid:ro', 'agent-docker does not mount ./.docker/agent/subgid:/etc/subgid:ro']),
+                    new FixtureCase('an agent daemon on the image ids is caught', ['tests/Fixtures/Architecture/Compose/agent-daemon-image-ids.yaml'], [
+                        'agent-docker does not mount ./.docker/agent/subuid:/etc/subuid:ro',
+                        'agent-docker does not mount ./.docker/agent/subgid:/etc/subgid:ro',
+                    ]),
                     new FixtureCase('a range of one engine is caught', ['tests/Fixtures/Architecture/Compose/subuid'], ['rootless:100000:65536 gives fewer than 262144 ids']),
                 ];
             }

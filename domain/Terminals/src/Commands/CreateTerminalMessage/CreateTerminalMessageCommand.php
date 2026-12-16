@@ -9,7 +9,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\TerminalCommand;
 
 /**
- * Writes what was said in a terminal chat's program in its inbox, as the one who said it, and has the others who were
+ * Writes what was typed in a terminal chat's program in its inbox, as the one who typed it, and has the others who were
  * present read it.
  */
 #[Atomic]

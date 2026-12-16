@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\Enums\EntryOrigin;
@@ -16,7 +16,7 @@ use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Images\ProfileImageReader;
 use Domain\Toolkits\Images\StepRecipeReader;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Support\ListedWords;
+use Domain\Toolkits\Support\WordJoiner;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -37,13 +37,13 @@ final class ToolkitEntryReaderData extends RecordReaderData
      */
     public static function fromToolkitEntry(ToolkitEntry $entry): RecordReaderData
     {
-        $tree = new CatalogEntrySource()->treeOf([$entry]);
+        $tree = new CatalogueEntrySource()->treeOf([$entry]);
         $version = __('toolkits.reader.version', ['number' => $entry->version]);
 
         $reader = self::titled($entry->name)
             ->withIcon($entry->type->icon())
             ->withMeta(implode(self::SEPARATOR, [$entry->type->label(), $version]))
-            ->withSubtitle(self::aboutOf($entry, $tree))
+            ->withSubtitle(self::introductionOf($entry, $tree))
             ->withField(__('toolkits.reader.key'), $entry->key)
             ->withField(__('toolkits.reader.versions'), self::versionsOf($entry));
 
@@ -60,13 +60,13 @@ final class ToolkitEntryReaderData extends RecordReaderData
      * What to know about the entry before anything else: that the base has it all already, what a tool gives, or who
      * keeps it up to date.
      */
-    private static function aboutOf(ToolkitEntry $entry, EntryTree $tree): string
+    private static function introductionOf(ToolkitEntry $entry, EntryTree $tree): string
     {
         $isToolkit = $entry->type->is(EntryType::Toolkit);
 
         return match (true) {
             $entry->type->is(EntryType::Tool) => __('toolkits.reader.gives', [
-                'commands' => ListedWords::of($entry->availablePrograms()),
+                'commands' => WordJoiner::of($entry->availablePrograms()),
             ]),
             $entry->origin->is(EntryOrigin::Local) => __('toolkits.reader.about_local'),
             $isToolkit && $tree->isInBase($entry->frozen()) => __('toolkits.reader.about_base'),
@@ -94,9 +94,9 @@ final class ToolkitEntryReaderData extends RecordReaderData
         }
 
         $noImages = $tree->isInBase($frozen) ? 'toolkits.reader.images_base' : 'toolkits.reader.images_none';
-        $unheld = $described->withSection(__('toolkits.reader.images'), [ReaderLineData::from(['text' => __($noImages)])]);
+        $withoutImages = $described->withSection(__('toolkits.reader.images'), [ReaderLineData::from(['text' => __($noImages)])]);
 
-        return self::withInstaller($unheld, $tree->stepKeysUnder($frozen));
+        return self::withInstaller($withoutImages, $tree->stepKeysUnder($frozen));
     }
 
     /**
@@ -132,7 +132,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
     }
 
     /**
-     * An argument as a person would type it: in quotes when it holds a space.
+     * An argument as a user would type it: in quotes when it holds a space.
      */
     private static function quotedArgument(string $argument): string
     {
@@ -235,7 +235,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
      */
     private static function linesOf(Collection $entries): array
     {
-        $tree = new CatalogEntrySource()->treeOf(array_values($entries->all()));
+        $tree = new CatalogueEntrySource()->treeOf($entries->values()->all());
         $lines = [];
 
         foreach ($entries as $entry) {

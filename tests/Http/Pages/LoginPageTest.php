@@ -29,7 +29,7 @@ final class LoginPageTest extends EngineTestCase
             ->has('layout'));
     }
 
-    public function test_a_signed_in_person_is_sent_on(): void
+    public function test_a_signed_in_user_is_sent_on(): void
     {
         $this->actor();
 

@@ -49,7 +49,7 @@ final class ExistingInstallMenu extends InstallChoiceMenu
     }
 
     /**
-     * That the journal in the folder changed while the person looked, in Warning; nothing while it did not.
+     * That the journal in the folder changed while the user looked, in Warning; nothing while it did not.
      */
     #[Override]
     protected function notices(): array

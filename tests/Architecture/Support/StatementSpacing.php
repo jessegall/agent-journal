@@ -11,7 +11,7 @@ use Tests\Support\ScanCache\NodeIndex;
 
 /**
  * Finds where a blank line belongs between the statements of a body: between any two that do not set something on one
- * object, both make a local, both yield, call methods of one verb, or stand in a run of calls on one object.
+ * object, both make a local, both yield, call methods of one action word, or stand in a run of calls on one object.
  */
 final readonly class StatementSpacing
 {
@@ -122,7 +122,7 @@ final readonly class StatementSpacing
     }
 
     /**
-     * Whether the statement at the position and the one after it are calls of one verb, which are a list of their own.
+     * Whether the statement at the position and the one after it are calls of one action word, which are a list of their own.
      *
      * @param  list<array{sort: string, owner: string, verb: string}>  $groups
      * @param  int  $position
@@ -149,7 +149,7 @@ final readonly class StatementSpacing
     }
 
     /**
-     * What the statement does: its sort, the object it does it to and the verb of the method it calls.
+     * What the statement does: its sort, the object it does it to and the action word of the method it calls.
      *
      * @param  Stmt  $statement
      * @return array{sort: string, owner: string, verb: string}
@@ -179,7 +179,7 @@ final readonly class StatementSpacing
     }
 
     /**
-     * The group of a call: the object its chain starts at and the verb of the chain's first method.
+     * The group of a call: the object its chain starts at and the action word of the chain's first method.
      *
      * @param  Expr  $expression
      * @return array{sort: string, owner: string, verb: string}

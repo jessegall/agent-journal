@@ -14,7 +14,7 @@ import { translate } from "@shared/translate";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    question: { title: string; description: string };
+    prompt: { title: string; description: string };
     isUnsaved: () => boolean;
     within: string;
 }>();
@@ -66,14 +66,14 @@ function leave(): void {
 
 <template>
     <template v-if="wantedAddress">
-        <AlertDialog :open="true" v-bind="question" initial-focus="[data-leave-stay]" data-leave-question @close="stay">
+        <AlertDialog :open="true" v-bind="prompt" initial-focus="[data-leave-stay]" data-leave-confirmation @close="stay">
             <template #mark><Icon name="warning" :size="16" /></template>
             <template #footer>
                 <GhostButton data-leave-stay @click="stay">
-                    {{ translate("core.frontend.dialog.leave_question.stay") }}
+                    {{ translate("core.frontend.dialog.leave_confirmation.stay") }}
                 </GhostButton>
                 <DangerButton data-leave-go @click="leave">
-                    {{ translate("core.frontend.dialog.leave_question.leave") }}
+                    {{ translate("core.frontend.dialog.leave_confirmation.leave") }}
                 </DangerButton>
             </template>
         </AlertDialog>

@@ -292,6 +292,7 @@ final readonly class StartMenuReader
     /**
      * The folders a chat can work in: this one, and a separate copy of it where the folder is in a git repository.
      *
+     * @param  bool  $isGit
      * @return list<string>
      */
     private static function folderKeysOf(bool $isGit): array

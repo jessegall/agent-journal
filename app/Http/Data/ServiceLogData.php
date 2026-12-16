@@ -23,6 +23,6 @@ final class ServiceLogData extends JournalData
         public readonly string $container,
         #[DataCollectionOf(LogLineData::class)]
         public readonly array $lines,
-        public readonly string|null $cutNote,
+        public readonly string|null $cutNote = null,
     ) {}
 }

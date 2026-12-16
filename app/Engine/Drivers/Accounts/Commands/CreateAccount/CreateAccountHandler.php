@@ -31,7 +31,11 @@ final readonly class CreateAccountHandler extends CommandHandler
         ]);
 
         $base = DefaultAccountLabel::baseOf($data->provider);
-        $default = DefaultAccountLabel::from(['base' => $base, 'taken' => Account::query()->labelledLike($base)->count()]);
+
+        $default = DefaultAccountLabel::from([
+            'base' => $base,
+            'taken' => Account::query()->labelledLike($base)->count(),
+        ]);
 
         return Account::create($command->accountId, $presence, $default, $data);
     }

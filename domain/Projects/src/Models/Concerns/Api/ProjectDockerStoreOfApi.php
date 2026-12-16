@@ -18,6 +18,8 @@ trait ProjectDockerStoreOfApi
     /**
      * The records of dockerStoreOf(), in its order.
      *
+     * @param  string  $storageId
+     * @param  string  $generation
      * @return Collection<int, ProjectDockerStore>
      */
     public function getDockerStoreOf(string $storageId, string $generation): Collection
@@ -28,6 +30,8 @@ trait ProjectDockerStoreOfApi
     /**
      * The first record of dockerStoreOf(); none when it holds none.
      *
+     * @param  string  $storageId
+     * @param  string  $generation
      * @return Option<ProjectDockerStore>
      */
     public function firstDockerStoreOf(string $storageId, string $generation): Option
@@ -38,6 +42,8 @@ trait ProjectDockerStoreOfApi
     /**
      * The ids of the records of dockerStoreOf(), in its order.
      *
+     * @param  string  $storageId
+     * @param  string  $generation
      * @return list<string>
      */
     public function dockerStoreOfIds(string $storageId, string $generation): array
@@ -48,6 +54,8 @@ trait ProjectDockerStoreOfApi
     /**
      * Whether dockerStoreOf() holds any record.
      *
+     * @param  string  $storageId
+     * @param  string  $generation
      * @return bool
      */
     public function hasDockerStoreOf(string $storageId, string $generation): bool
@@ -58,6 +66,8 @@ trait ProjectDockerStoreOfApi
     /**
      * How many records dockerStoreOf() holds.
      *
+     * @param  string  $storageId
+     * @param  string  $generation
      * @return int
      */
     public function countDockerStoreOf(string $storageId, string $generation): int

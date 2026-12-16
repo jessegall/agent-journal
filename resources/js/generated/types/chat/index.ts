@@ -372,6 +372,9 @@ export type CreateDockItemData = {
 readonly record: string,
 readonly state: DockItemWaitingData,
 };
+export type CreateMarkReplyData = {
+readonly body: string,
+};
 export type DockItemActionPair = {
 readonly pin: PageActionData,
 readonly close: PageActionData,
@@ -470,7 +473,7 @@ readonly action: PageActionData | null,
 readonly isRunning: boolean,
 readonly status: string,
 };
-export type MarkWriteConditions = {
+export type MarkWriteContext = {
 readonly isMember: boolean,
 readonly isRunKnown: boolean,
 readonly isRunUnstopped: boolean,

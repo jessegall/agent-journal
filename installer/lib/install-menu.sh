@@ -288,8 +288,8 @@ install_with_progress() {
 
 # Shows the last lines the steps printed under the bars, or hides them again, and keeps the progress screen.
 action_toggle_details() {
-    if [ -f "$2.feeder" ]; then
-        stop_details_feeder "$2"
+    stop_details_feeder "$2"
+    if shown_details "$2"; then
         hide_details "$2"
     else
         show_details "$2"
@@ -297,8 +297,17 @@ action_toggle_details() {
     return 3
 }
 
-# The details open: the last lines the steps printed, kept current beside the screen's values.
+# Whether the screen shows its details now, by what its values say.
+shown_details() {
+    [ "$(jq -r '.details != null' "$1.more" 2> /dev/null)" = true ]
+}
+
+# The details open: the last lines the steps printed, kept current beside the screen's values by one feeder at a time.
 show_details() {
+    local label
+    stop_details_feeder "$1"
+    label=$(text_of menu.hide_details)
+    write_findings "$1.more" "$(jq -n -c --arg label "$label" '{details_label: $label, details: []}')"
     feed_details "$1" "$DETAILS_FOLDER" &
     printf '%s\n' "$!" > "$1.feeder"
 }

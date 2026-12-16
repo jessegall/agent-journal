@@ -18,7 +18,7 @@ export function useShellOverlays() {
 
 /**
  * The shortcuts that open them, for the shell to keep while it is mounted: Control or Command with K opens the search
- * palette and a question mark outside a field opens the help. A shortcut never opens a second dialog over an open one.
+ * palette and a ? outside a field opens the help. A shortcut never opens a second dialog over an open one.
  * Each is declared for the help as it is handled.
  */
 export function useShellShortcuts(): void {

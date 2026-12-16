@@ -100,6 +100,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
             base_path('domain'),
             base_path('resources/js'),
             base_path('install.sh'),
+            base_path('update.sh'),
             base_path('installer'),
             base_path('resources/terminal'),
             base_path('resources/host-scripts'),

@@ -4,9 +4,8 @@ import HighlightedText from "@components/text/HighlightedText.vue";
 
 /**
  * One setting in a SettingGroup: a title with its hint on one side and its control from the slot on the other, or below
- * it in a block row. A changed setting gets a dot in the row's left margin, named by the change label. The words
- * searched for are marked in the title and hint. The slot receives titleId and hintId, so a control can name itself
- * with them.
+ * it in a block row. A changed setting gets a dot in the row's left margin. The words searched for are marked in the
+ * title and hint; the slot receives titleId and hintId.
  */
 
 // ----------[ Setup ]----------

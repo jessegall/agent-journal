@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Listeners\UnfilledDraftRefuser;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 
 #[ListenerTest(UnfilledDraftRefuser::class)]
 final class UnfilledDraftRefuserTest extends EngineTestCase

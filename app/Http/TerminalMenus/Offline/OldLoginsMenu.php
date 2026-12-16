@@ -16,7 +16,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * Chats of an earlier layout left their logins inside the project: their folders, and whether to remove them, with
+ * Conversations of a previous layout left their logins inside the project: their folders, and whether to remove them, with
  * keeping them focused first.
  */
 #[Pregenerated('resources/terminal/offline/old-logins.json')]

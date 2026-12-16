@@ -89,11 +89,11 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Menu
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('questions.mark.request'), Icon::Question);
+        $line = new MarkPreview(__('questions.mark.request'), Icon::Help);
 
         return [
-            new ActionDefinition('questions', MarkStep::Request, $preview, isDefault: true),
-            new ActionDefinition('questions.question', MarkStep::Record, $preview, [CreateQuestionTool::class]),
+            new ActionDefinition('questions', MarkStep::Request, $line, isDefault: true),
+            new ActionDefinition('questions.question', MarkStep::Record, $line, [CreateQuestionTool::class]),
         ];
     }
 

@@ -124,10 +124,10 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('agents.mark.request'), Icon::Agents);
+        $line = new MarkPreview(__('agents.mark.request'), Icon::Agents);
 
         return [
-            new ActionDefinition('agents', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('agents', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

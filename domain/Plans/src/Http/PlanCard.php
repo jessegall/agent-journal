@@ -20,12 +20,18 @@ final readonly class PlanCard extends ModelRecordCard
 {
     public function __construct(private PlanProgressReader $progress) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function recordClass(): string
     {
         return Plan::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function cardDataClass(): string
     {
@@ -48,6 +54,9 @@ final readonly class PlanCard extends ModelRecordCard
         return $plans;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function invalidatedBy(): array
     {

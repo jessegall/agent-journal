@@ -1,7 +1,7 @@
 import { onBeforeUnmount, ref, type Ref } from "vue";
 
 /**
- * One thing an agent started, as the status line shows it: its title and a muted subject beside it.
+ * One activity an agent started, as the status line shows it: its title and a muted subject beside it.
  */
 export type ShownActivity = { key: string; title: string; subject: string };
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\InstallerWalk;
 
 /**
- * One thing a person can do on an installer screen: choose one of its rows or press one of its keys, with the keys a
+ * One action a user can take on an installer screen: choose one of its rows or press one of its keys, with the keys a
  * terminal session presses for it and the type of action the screen names for it.
  */
 final readonly class ScreenMove

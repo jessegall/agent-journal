@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\InstallerWalk;
 
 /**
- * One showing of a screen during a walk, with the move the person took on it, none while the screen worked on its own,
+ * One showing of a screen during a walk, with the move the user took on it, none while the screen worked on its own,
  * and whether the route named that move.
  */
 final readonly class ScreenVisit

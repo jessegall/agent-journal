@@ -20,7 +20,7 @@ final class RetryToolkitBuildData extends JournalData
     ) {}
 
     /**
-     * Whether the retry was asked for at another version than this one.
+     * Whether the retry was requested at another version than this one.
      */
     public function isStaleAt(int $version): bool
     {

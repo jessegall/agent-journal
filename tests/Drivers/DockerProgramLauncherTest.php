@@ -176,7 +176,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertSame($imageId, $docker->startedContainers[0]->image);
     }
 
-    public function test_a_start_whose_image_is_not_built_yet_asks_for_it_once_and_is_tried_again_later(): void
+    public function test_a_start_whose_image_is_not_built_yet_requests_it_once_and_is_tried_again_later(): void
     {
         $this->dockerMock();
 
@@ -353,7 +353,9 @@ final class DockerProgramLauncherTest extends EngineTestCase
             'platform' => 'linux/arm64',
             'imageDigest' => $imageDigest,
             'proofDigest' => 'proof-1',
-            'programs' => ['rg'],
+            'programs' => [
+                'rg',
+            ],
         ]);
     }
 
@@ -365,7 +367,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
         config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
 

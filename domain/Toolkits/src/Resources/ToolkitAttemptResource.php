@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Resources;
 use App\Engine\Data\JournalResource;
 use Domain\Toolkits\Enums\BuildStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -16,6 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ToolkitAttemptResource extends JournalResource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly BuildStatus $status,

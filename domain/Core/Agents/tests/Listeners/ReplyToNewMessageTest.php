@@ -24,7 +24,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
@@ -34,7 +34,7 @@ use RuntimeException;
 #[ListenerTest(ReplyToNewMessage::class)]
 final class ReplyToNewMessageTest extends EngineTestCase
 {
-    use ReadsMessages;
+    use ResolvesMessages;
 
     private const string QUESTION = 'Reply with exactly the word: apple';
 
@@ -184,13 +184,13 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
-        $sending = DeliveryObservation::from([
+        $observation = DeliveryObservation::from([
             'causeKey' => "inbox:{$inboxId}:{$messageIds[1]}",
             'messageIds' => $messageIds,
             'status' => TurnDeliveryStatus::Sending,
         ]);
 
-        $this->dispatch(new RecordTurnDeliveryCommand($agent->getKey(), $inboxId, $sending));
+        $this->dispatch(new RecordTurnDeliveryCommand($agent->getKey(), $inboxId, $observation));
 
         $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]), 'handle']);
 

@@ -22,6 +22,7 @@ final class EntryTree extends JournalDto
     /**
      * The tools the entry gives, itself when it is one.
      *
+     * @param  FrozenEntryData  $entry
      * @return list<FrozenEntryData>
      */
     public function toolsUnder(FrozenEntryData $entry): array
@@ -46,6 +47,7 @@ final class EntryTree extends JournalDto
     /**
      * The entries the entry names, its own tools before the toolkits in it.
      *
+     * @param  FrozenEntryData  $entry
      * @return list<FrozenEntryData>
      */
     private function toolsFirst(FrozenEntryData $entry): array
@@ -63,6 +65,7 @@ final class EntryTree extends JournalDto
     /**
      * The command names the entry gives.
      *
+     * @param  FrozenEntryData  $entry
      * @return list<string>
      */
     public function commandsUnder(FrozenEntryData $entry): array
@@ -82,6 +85,7 @@ final class EntryTree extends JournalDto
     /**
      * The command names of the entry that an install step brings, not the agent image.
      *
+     * @param  FrozenEntryData  $entry
      * @return list<string>
      */
     public function installedCommandsUnder(FrozenEntryData $entry): array
@@ -103,6 +107,7 @@ final class EntryTree extends JournalDto
     /**
      * The names of the toolkits in the entry itself.
      *
+     * @param  FrozenEntryData  $entry
      * @return list<string>
      */
     public function includedIn(FrozenEntryData $entry): array
@@ -129,6 +134,7 @@ final class EntryTree extends JournalDto
     /**
      * The install steps that bring the entry's tools; none for tools the agent image already holds.
      *
+     * @param  FrozenEntryData  $entry
      * @return list<string>
      */
     public function stepKeysUnder(FrozenEntryData $entry): array

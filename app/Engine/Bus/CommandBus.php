@@ -7,7 +7,7 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
-use App\Engine\Bus\Contracts\SerializesCommands;
+use App\Engine\Bus\Contracts\SerializedCommand;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
@@ -40,6 +40,7 @@ final class CommandBus implements Contracts\CommandBus
      * @param  Bus\Dispatcher  $jobs
      * @param  ReflectorFactory  $reflectors
      * @param  DomainRegistry  $domains  leaves out a yielded message marked for an optional domain that is off
+     * @param  DisplayDelivery  $displays
      * @param  list<class-string<CommandMiddleware>>  $middleware  the steps every command passes, in order; each is
      *                                                             made for the request that runs the command
      */
@@ -139,7 +140,7 @@ final class CommandBus implements Contracts\CommandBus
      */
     private function sendThroughMiddleware(Command $command): mixed
     {
-        if ($command instanceof SerializesCommands) {
+        if ($command instanceof SerializedCommand) {
             TransactionLock::named($this->database, $command::lockName())->acquire();
         }
 

@@ -24,8 +24,8 @@ final class RecordShellSegmentsTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
 
         $segments = [
-            new WrappedSegmentData(self::FIRST_ID, 'npm ci'),
-            new WrappedSegmentData(self::SECOND_ID, self::COMMAND),
+            WrappedSegmentData::from(['id' => self::FIRST_ID, 'text' => 'npm ci']),
+            WrappedSegmentData::from(['id' => self::SECOND_ID, 'text' => self::COMMAND]),
         ];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));

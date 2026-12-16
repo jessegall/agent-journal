@@ -8,7 +8,7 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\Attributes\WritesRows;
+use App\Engine\Testing\Attributes\WritesRecords;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -169,7 +169,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
     /**
      * Leaves the work at the step, as a worker that stopped there.
      */
-    #[WritesRows('work a crashed worker left halfway; no command stops work at a step')]
+    #[WritesRecords('work a crashed worker left halfway; no command stops work at a step')]
     private function stopAtStep(StorageOperation $operation, int $step): void
     {
         $operation->forceFill(['progress' => $step])->save();

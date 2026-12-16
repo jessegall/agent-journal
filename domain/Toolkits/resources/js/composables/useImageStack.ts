@@ -28,7 +28,7 @@ const waiting = new Map<string, ImageBlockData>();
 
 const openId = ref<string | null>(null);
 
-/** The image a person came from, until they go back to all images. */
+/** The image a user came from, until they go back to all images. */
 const lastId = ref<string | null>(null);
 
 export function pinOf(block: ImageBlockData): string {
@@ -59,10 +59,10 @@ export function useImageStack() {
         stacks.set(openId.value, stack.value.with(next));
     }
 
-    function add(block: ImageBlockData, place = 0): void {
+    function add(block: ImageBlockData, position = 0): void {
         if (blocks.value.some((held) => held.key === block.key)) return;
 
-        replace([...blocks.value.slice(0, place), block, ...blocks.value.slice(place)]);
+        replace([...blocks.value.slice(0, position), block, ...blocks.value.slice(position)]);
     }
 
     return {
@@ -102,14 +102,14 @@ export function useImageStack() {
         remove: (key: string): void => replace(blocks.value.filter((block) => block.key !== key)),
 
         /** Moves a toolkit to stand before the one at the place now, or last at the place after all. */
-        move(key: string, place: number): void {
+        move(key: string, position: number): void {
             const from = blocks.value.findIndex((block) => block.key === key);
             const moved = blocks.value[from];
 
             if (moved === undefined) return;
 
             const others = blocks.value.filter((block) => block.key !== key);
-            const to = Math.max(0, Math.min(others.length, place > from ? place - 1 : place));
+            const to = Math.max(0, Math.min(others.length, position > from ? position - 1 : position));
 
             replace([...others.slice(0, to), moved, ...others.slice(to)]);
         },

@@ -72,10 +72,10 @@ final readonly class CommentsDomain implements ActionMarkProvider, Domain, MenuE
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('comments.mark.request'), Icon::Reply);
+        $line = new MarkPreview(__('comments.mark.request'), Icon::Reply);
 
         return [
-            new ActionDefinition('comments', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('comments', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

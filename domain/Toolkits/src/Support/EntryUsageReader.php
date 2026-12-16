@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Support;
 
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ToolkitEntryListItemData;
 use Domain\Toolkits\Dto\EntryTree;
@@ -24,7 +24,7 @@ final readonly class EntryUsageReader
      */
     public function itemsOf(array $entries): array
     {
-        $source = new CatalogEntrySource();
+        $source = new CatalogueEntrySource();
         $tree = $source->treeOf($entries);
         $keys = array_map(static fn (ToolkitEntry $entry): string => $entry->key, $entries);
         $counts = $source->profileCounts($keys);

@@ -21,7 +21,7 @@
                         }
                     },
                     "key": "machine",
-                    "label": "On this machine",
+                    "label": "On my machine",
                     "line": "You open it at localhost, here.",
                     "href": "",
                     "icon": "term",
@@ -51,7 +51,8 @@
             ],
             "pageSize": 0,
             "isChoosable": true,
-            "repeatFor": null
+            "repeatFor": null,
+            "hasLinesBelow": true
         },
         {
             "type": "keys",

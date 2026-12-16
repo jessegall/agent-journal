@@ -6,7 +6,7 @@ namespace App\Engine\Sessions\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Sessions\ProgramImages;
+use App\Engine\Sessions\ProgramImageStore;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -48,7 +48,7 @@ final class PrepareProviderImage implements Job, ShouldBeUnique, ShouldQueue
     /**
      * Builds the provider's image, or holds it when another build published it first.
      */
-    public function handle(AccountProviderRegistry $providers, ProgramImages $images): void
+    public function handle(AccountProviderRegistry $providers, ProgramImageStore $images): void
     {
         $images->providerImage($providers->of($this->providerKey));
     }

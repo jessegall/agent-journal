@@ -37,7 +37,7 @@ final class AgentActionsData extends RecordActionsData
     }
 
     /**
-     * The actions with Go offline, which asks first and stops what the agent runs, while the agent is online.
+     * The actions with Go offline, which needs a confirmation and stops what the agent runs, while the agent is online.
      */
     private static function withGoOffline(Agent $agent, self $actions): self
     {

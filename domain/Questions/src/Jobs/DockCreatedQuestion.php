@@ -10,7 +10,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Docking\DockableQuestion;
 

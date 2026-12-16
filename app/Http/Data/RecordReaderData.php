@@ -298,7 +298,7 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
-     * The reader with its fields and fact sections below the main column, folded under the title until a person opens them.
+     * The reader with its fields and fact sections below the main column, folded under the title until a user opens them.
      */
     public function withFoldedFacts(string $title): static
     {

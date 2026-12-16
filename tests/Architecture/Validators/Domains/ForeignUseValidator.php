@@ -284,6 +284,8 @@ final readonly class ForeignUseValidator extends CodeValidator
      * The locals that hold the record of another domain's form request, by their name: $profile in
      * $profile = $this->request->record().
      *
+     * @param  ClassLike  $class
+     * @param  string  $domain
      * @return array<string, string>
      */
     private static function foreignRequestRecordsOf(ClassLike $class, string $domain): array
@@ -307,6 +309,8 @@ final readonly class ForeignUseValidator extends CodeValidator
     /**
      * The other domains' form requests the class is handed, by their name, with the domain that owns each.
      *
+     * @param  ClassLike  $class
+     * @param  string  $domain
      * @return array<string, string>
      */
     private static function foreignRequestsOf(ClassLike $class, string $domain): array
@@ -330,6 +334,8 @@ final readonly class ForeignUseValidator extends CodeValidator
      * A fault for each call on another domain's form request but the id of the record it names: record() and every
      * other read run that domain's query.
      *
+     * @param  ClassLike  $class
+     * @param  string  $domain
      * @return list<Fact>
      */
     private static function requestReadsOf(ClassLike $class, string $domain): array
@@ -396,10 +402,10 @@ final readonly class ForeignUseValidator extends CodeValidator
         $readers = [];
 
         foreach ($class->getMethods() as $method) {
-            $readsRelation = NodeIndex::findFirst($method->stmts ?? [], static fn (Node $node): bool => self::isOwnRelationRead($node, $relations)) !== null;
-            $isOwnRead = $method->isPublic() && ! $method->isStatic() && ! in_array($method->name->toString(), $relations, true);
+            $readsRelation = NodeIndex::findFirst($method->stmts ?? [], static fn (Node $node): bool => self::isRelationReadOnThis($node, $relations)) !== null;
+            $isInstanceRead = $method->isPublic() && ! $method->isStatic() && ! in_array($method->name->toString(), $relations, true);
 
-            if ($isOwnRead && $readsRelation) {
+            if ($isInstanceRead && $readsRelation) {
                 $readers[] = $method->name->toString();
             }
         }
@@ -410,9 +416,11 @@ final readonly class ForeignUseValidator extends CodeValidator
     /**
      * Whether the node reads one of the model's own relations, by its name or a generated read of it.
      *
+     * @param  Node  $node
      * @param  list<string>  $relations
+     * @return bool
      */
-    private static function isOwnRelationRead(Node $node, array $relations): bool
+    private static function isRelationReadOnThis(Node $node, array $relations): bool
     {
         $isOnSelf = ($node instanceof MethodCall || $node instanceof PropertyFetch)
             && $node->var instanceof Variable

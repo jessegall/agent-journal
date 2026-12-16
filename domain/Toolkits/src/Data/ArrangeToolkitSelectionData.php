@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
- * The order a person gave the toolkits of an image, from the top down.
+ * The order a user gave the toolkits of an image, from the top down.
  */
 final class ArrangeToolkitSelectionData extends JournalData
 {

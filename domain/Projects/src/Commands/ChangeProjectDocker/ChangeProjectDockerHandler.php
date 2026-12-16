@@ -18,14 +18,20 @@ final readonly class ChangeProjectDockerHandler extends CommandHandler
      * Changes whether the project allows Docker; turned off, its folders' daemons stop after the commit and keep their
      * data.
      *
+     * @param  Project  $project
+     * @param  ChangeProjectDockerData  $data
      * @return Generator<int, StopProjectDocker, mixed, Project>
      */
-    public function handle(Project $project, ChangeProjectDockerData $data): Generator
+    public function handle(
+        ChangeProjectDockerCommand $command,
+        Project $project,
+        ChangeProjectDockerData $data,
+    ): Generator
     {
         $project->changeDocker($data);
 
         if ($project->docker_allowed === false) {
-            yield new StopProjectDocker($project->id);
+            yield new StopProjectDocker($command->projectId);
         }
 
         return $project;

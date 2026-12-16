@@ -28,12 +28,12 @@ interface RecordCard
     public function cardsOf(array $recordIds): array;
 
     /**
-     * Whether the card of the record waits for you, as an open question does, so nothing pushes it out of a dock.
+     * Whether the card of the record waits for you, as an unanswered request does, so nothing pushes it out of a dock.
      */
     public function isWaiting(string $recordId): bool;
 
     /**
-     * Whether the card shows only in a conversation that holds a mark of its record, as a question shows only where it
+     * Whether the card shows only in a conversation that holds a mark of its record, as a request shows only where it
      * was put.
      */
     public static function showsOnlyWhereMarked(): bool;

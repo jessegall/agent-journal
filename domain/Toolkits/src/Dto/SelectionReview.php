@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Dto;
 use App\Engine\Data\JournalDto;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Enums\SelectionMode;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A checked Save of a profile's kits: what it does, the version it was made from, the frozen manifest it keeps, the
@@ -26,6 +27,7 @@ final class SelectionReview extends JournalDto
      * @param  string  $givenFingerprint
      */
     public function __construct(
+        #[Ulid]
         public readonly string $profileId,
         public readonly string $profileName,
         public readonly SelectionMode $mode,

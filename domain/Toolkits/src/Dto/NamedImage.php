@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
 use Domain\Profiles\Models\Profile;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * The image of a profile with the profile's name and the address of its page.
@@ -13,6 +14,7 @@ use Domain\Profiles\Models\Profile;
 final class NamedImage extends JournalDto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $profileId,
         public readonly int $profileNumber,
         public readonly string $name,

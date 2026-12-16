@@ -92,6 +92,7 @@ final class RouteMap
     /**
      * The values that describe the route.
      *
+     * @param  InstallerRoute  $route
      * @return array{world: string, overrides: list<array{screen: string, move: string, waitsForHold: bool}>}
      */
     private static function valuesOf(InstallerRoute $route): array

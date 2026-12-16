@@ -48,7 +48,7 @@ final class ProfileImageSourceTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
         $this->observeTarget('claude');
 
         $this->profile = $this->profile();
@@ -83,7 +83,7 @@ final class ProfileImageSourceTest extends EngineTestCase
         ]));
     }
 
-    public function test_a_profile_without_toolkits_and_an_agent_without_a_profile_get_no_image_of_their_own(): void
+    public function test_a_profile_without_toolkits_and_an_agent_without_a_profile_get_no_toolkit_image(): void
     {
         $this->assertTrue($this->imageFor(None::create())->isEmpty());
 
@@ -102,7 +102,7 @@ final class ProfileImageSourceTest extends EngineTestCase
         $this->imageFor(None::create());
     }
 
-    public function test_a_start_after_the_agent_image_changed_waits_and_asks_for_a_build_on_the_new_one(): void
+    public function test_a_start_after_the_agent_image_changed_waits_and_requests_a_build_on_the_new_one(): void
     {
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
 
@@ -169,7 +169,7 @@ final class ProfileImageSourceTest extends EngineTestCase
         $this->assertSame(['demo'], $this->imageFor(None::create())->get()->programs);
     }
 
-    public function test_a_session_of_an_image_nothing_here_made_is_not_answered(): void
+    public function test_a_session_of_an_image_nothing_here_made_is_not_resolved(): void
     {
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
 

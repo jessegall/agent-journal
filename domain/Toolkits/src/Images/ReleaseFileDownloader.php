@@ -31,6 +31,9 @@ final readonly class ReleaseFileDownloader
     /**
      * Fetches the release file into the build folder.
      *
+     * @param  ReleaseFile  $file
+     * @param  string  $buildFolder
+     *
      * @throws ReleaseFileRefused
      */
     public function fetch(ReleaseFile $file, string $buildFolder): void
@@ -50,6 +53,10 @@ final readonly class ReleaseFileDownloader
 
     /**
      * Takes one file out of a download and puts it at the destination, with the mode of a program.
+     *
+     * @param  ReleaseFile  $file
+     * @param  string  $member
+     * @param  string  $destination
      *
      * @throws ReleaseFileRefused
      */
@@ -82,7 +89,7 @@ final readonly class ReleaseFileDownloader
      */
     private function download(ReleaseFile $file, string $path): void
     {
-        if ($file->isFromPerson) {
+        if ($file->isFromUser) {
             $this->publicDownloads->fetch($file->url, $file->sha256, $path);
 
             return;

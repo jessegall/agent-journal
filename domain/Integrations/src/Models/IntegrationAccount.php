@@ -150,9 +150,9 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * The account, to seal a token for; refused unless it waits for the code given.
      */
-    public function acceptingCode(string $code): self
+    public function acceptingCode(UpdateIntegrationAccountData $data): self
     {
-        $this->assertAcceptsCode($code);
+        $this->assertAcceptsCode($data->code);
 
         return $this;
     }

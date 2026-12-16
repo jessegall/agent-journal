@@ -32,6 +32,10 @@ interface EntryDefinition extends Arrayable
     /**
      * The definition of a copy of the entry of one key under another key.
      *
+     * @param  string  $fromKey
+     * @param  EntryCopy  $copy
+     * @return self
+     *
      * @throws ToolkitRefused
      */
     public function copied(string $fromKey, EntryCopy $copy): self;

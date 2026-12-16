@@ -39,6 +39,9 @@ final readonly class BuildTrace
     /**
      * The trace of one base64 message.
      *
+     * @param  string  $encoded
+     * @return self
+     *
      * @throws ImageBuildFailed when the message is not a status of the builder
      */
     public static function of(string $encoded): self
@@ -52,7 +55,7 @@ final readonly class BuildTrace
         $trace = new self([], []);
 
         foreach (ProtobufReader::fieldsOf($bytes) as $field) {
-            $trace = $trace->with(self::partOf($field));
+            $trace = $trace->with(self::statusEntryOf($field));
         }
 
         return $trace;
@@ -69,7 +72,7 @@ final readonly class BuildTrace
     /**
      * What one field of the status says: a step, what a step printed, or nothing.
      */
-    private static function partOf(ProtobufField $field): self
+    private static function statusEntryOf(ProtobufField $field): self
     {
         return match (true) {
             $field->is(self::VERTEXES) => self::vertexOf($field->text()),

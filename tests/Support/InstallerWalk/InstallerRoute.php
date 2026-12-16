@@ -14,11 +14,13 @@ final readonly class InstallerRoute
      * @param  InstallerWorld  $world
      * @param  list<RouteOverride>  $overrides
      * @param  string|null  $heldCall
+     * @param  bool  $stopsAtNextScreen  whether the walk stops with Ctrl+C once the screen after its last move shows
      */
     public function __construct(
         public InstallerWorld $world,
         public array $overrides = [],
         public string|null $heldCall = null,
+        public bool $stopsAtNextScreen = false,
     ) {}
 
     /**
@@ -32,7 +34,7 @@ final readonly class InstallerRoute
     }
 
     /**
-     * This route, then the move at the next showing of the screen; the same route when the move is the one a person
+     * This route, then the move at the next showing of the screen; the same route when the move is the one a user
      * takes there anyway.
      */
     public function then(InstallerScreen $screen, ScreenMove $move): self
@@ -41,16 +43,26 @@ final readonly class InstallerRoute
             return $this;
         }
 
-        $overrides = [
+        return new self($this->world, [
             ...$this->overrides,
             new RouteOverride($screen->key, $move->key),
-        ];
-
-        return new self($this->world, $overrides, $this->heldCall);
+        ], $this->heldCall);
     }
 
     /**
-     * The route as one line, which tells two routes apart.
+     * This route, then the move at the next showing of the screen, also when a user takes it anyway, and a stop with
+     * Ctrl+C once the screen after it shows.
+     */
+    public function thenStopping(InstallerScreen $screen, ScreenMove $move): self
+    {
+        return new self($this->world, [
+            ...$this->overrides,
+            new RouteOverride($screen->key, $move->key),
+        ], $this->heldCall, stopsAtNextScreen: true);
+    }
+
+    /**
+     * The route as one line, which separates two routes apart.
      */
     public function name(): string
     {
@@ -61,6 +73,10 @@ final readonly class InstallerRoute
 
         if ($this->heldCall !== null) {
             $segments[] = "holding docker {$this->heldCall}";
+        }
+
+        if ($this->stopsAtNextScreen) {
+            $segments[] = 'stop';
         }
 
         return implode(' > ', $segments);

@@ -55,7 +55,7 @@ final class InstallWhereMenu extends TerminalMenu
 
         return [
             $this->header(),
-            Menu::list('where', [
+            Menu::listWithLinesBelow('where', [
                 $machine->onSelect(new SetValue('place', 'machine')),
                 $server->onSelect(new SetValue('place', 'server')),
             ]),

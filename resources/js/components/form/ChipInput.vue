@@ -7,7 +7,7 @@ import { translate } from "@shared/translate";
 /**
  * A field of small chips, each with a remove button, an Add input after them and the unit in a quiet addon at the end.
  * Enter or leaving the Add input adds what was typed, Backspace in an empty Add input removes the last chip, and Escape
- * clears what was typed. It only tells what was asked; the parent changes the items.
+ * clears what was typed. It only notifies what was asked; the parent changes the items.
  */
 
 // ----------[ Setup ]----------

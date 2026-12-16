@@ -24,6 +24,7 @@ final readonly class RecordPanelRegistry
     /**
      * The tab the route opens; none for a route of any other page.
      *
+     * @param  string  $route
      * @return Option<class-string<ChatRecordsPanelPageLayout>>
      */
     public function listPageOfRoute(string $route): Option
@@ -40,6 +41,7 @@ final readonly class RecordPanelRegistry
     /**
      * The address that opens the docked record in the panel of its chat; none for a record no domain gives a tab.
      *
+     * @param  DockItem  $item
      * @return Option<string>
      */
     public function addressOf(DockItem $item): Option

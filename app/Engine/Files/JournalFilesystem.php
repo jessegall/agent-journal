@@ -47,6 +47,7 @@ class JournalFilesystem extends Filesystem
     /**
      * The gzip-compressed file opened to read its plain bytes; none when it cannot be opened.
      *
+     * @param  string  $path
      * @return Option<resource>
      */
     public function openCompressed(string $path): Option
@@ -83,6 +84,7 @@ class JournalFilesystem extends Filesystem
     /**
      * Where the link at the path points; none when it is no link.
      *
+     * @param  string  $path
      * @return Option<string>
      */
     public function linkTarget(string $path): Option

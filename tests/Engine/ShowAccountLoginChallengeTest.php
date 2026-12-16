@@ -40,7 +40,7 @@ final class ShowAccountLoginChallengeTest extends EngineTestCase
     {
         Queue::fake();
 
-        $data = new StartAccountLoginData($provider);
+        $data = StartAccountLoginData::from(['provider' => $provider]);
 
         $this->actor();
 

@@ -29,6 +29,7 @@ trait UsesProgramImage
      * Limits the rows to those that ran on an image with the proof.
      *
      * @param  Builder<static>  $query
+     * @param  string  $proof
      */
     #[Scope]
     protected function usingProof(Builder $query, string $proof): void

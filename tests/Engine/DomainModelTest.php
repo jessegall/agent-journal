@@ -28,7 +28,7 @@ final class DomainModelTest extends TestDomainTestCase
         $seen = [];
         $box = new Box();
 
-        $box->setFrom(new LabelBoxData('Summer'), static function (string $value, string $property) use (&$seen): string {
+        $box->setFrom(LabelBoxData::from(['label' => 'Summer']), static function (string $value, string $property) use (&$seen): string {
             $seen[$property] = $value;
 
             return strtoupper($value);
@@ -42,7 +42,7 @@ final class DomainModelTest extends TestDomainTestCase
     {
         $box = new Box();
 
-        $box->setFrom(new LabelBoxData('Summer'), static function (): void {});
+        $box->setFrom(LabelBoxData::from(['label' => 'Summer']), static function (): void {});
 
         $this->assertSame('Summer', $box->label);
     }
@@ -51,7 +51,7 @@ final class DomainModelTest extends TestDomainTestCase
     {
         $box = new Box();
 
-        $box->setFrom(new LabelBoxData(), fn () => $this->fail());
+        $box->setFrom(LabelBoxData::from([]), fn () => $this->fail());
 
         $this->assertSame([], $box->getAttributes());
     }

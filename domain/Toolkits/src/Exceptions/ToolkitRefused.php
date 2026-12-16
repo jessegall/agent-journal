@@ -92,7 +92,7 @@ final class ToolkitRefused extends DomainRefusal
     /**
      * Refuses a release that ships a key a local entry already holds.
      */
-    public static function catalogCollision(string $key): self
+    public static function catalogueCollision(string $key): self
     {
         return new self('toolkit.catalog_collision', __('toolkits.refused.catalog_collision', ['key' => $key]));
     }
@@ -100,7 +100,7 @@ final class ToolkitRefused extends DomainRefusal
     /**
      * Refuses a release whose catalogue names an entry out of order or whose step files do not match their digest.
      */
-    public static function catalogDamaged(string $key): self
+    public static function catalogueDamaged(string $key): self
     {
         return new self('toolkit.catalog_damaged', __('toolkits.refused.catalog_damaged', ['key' => $key]));
     }

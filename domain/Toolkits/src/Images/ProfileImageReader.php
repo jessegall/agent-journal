@@ -26,7 +26,7 @@ final readonly class ProfileImageReader
     public function all(): array
     {
         $profiles = $this->profiles->all();
-        $profileIds = array_values($profiles->pluck('id')->all());
+        $profileIds = $profiles->pluck('id')->values()->all();
         $selections = ToolkitSelection::query()->forProfiles($profileIds)->active()->get()->load('latestChoice')->keyBy('profile_id');
         $builds = ToolkitBuild::query()->forProfiles($profileIds)->inUse()->newestPerProfile()->get()->keyBy('profile_id');
         $images = [];
@@ -44,6 +44,7 @@ final readonly class ProfileImageReader
     /**
      * The images the toolkit is on, each with its state and leading to its page.
      *
+     * @param  string  $toolkitKey
      * @return list<ReaderLineData>
      */
     public function linesHolding(string $toolkitKey): array

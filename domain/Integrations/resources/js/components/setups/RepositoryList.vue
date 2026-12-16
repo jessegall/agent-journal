@@ -10,8 +10,20 @@ import type { RepositoryPickerData, GithubRepositoriesSetupPage } from "@generat
 /**
  * The repositories of the connected account to choose from, in a place of one fixed height that scrolls, or why none show.
  */
-const props = defineProps<{ picker: RepositoryPickerData; listing?: GithubRepositoriesSetupPage["listing"] }>();
-const emit = defineEmits<{ retry: []; pick: [repository: string] }>();
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    picker: RepositoryPickerData;
+    listing?: GithubRepositoriesSetupPage["listing"];
+}>();
+
+const emit = defineEmits<{
+    retry: [];
+    pick: [repository: string];
+}>();
+
+// ----------[ Computed ]----------
 
 const choices = computed(() =>
     (props.listing?.repositories ?? []).map((repository) => ({

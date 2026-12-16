@@ -171,7 +171,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             $runner->refuse($this->inboxId, $refusal);
         }
 
-        $isTriedAgain = $refusal instanceof PassingRefusal && $this->secondsWaited() < $refusal->secondsToWait();
+        $isTriedAgain = $refusal instanceof PassingRefusal && $this->secondsWaited() < $refusal->retryAfterSeconds();
 
         if ($isTriedAgain) {
             $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());

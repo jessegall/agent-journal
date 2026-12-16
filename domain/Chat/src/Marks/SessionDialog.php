@@ -10,7 +10,7 @@ use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Data\SessionMarkData;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;
 use PhpOption\None;

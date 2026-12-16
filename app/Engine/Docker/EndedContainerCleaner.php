@@ -55,6 +55,6 @@ final readonly class EndedContainerCleaner
 
         $isOver = $inspection->state->isCreatedOnly() || $inspection->state->hasExitedBefore($time);
 
-        return $isOver || $container->isCheck();
+        return $isOver || $container->isProbe();
     }
 }

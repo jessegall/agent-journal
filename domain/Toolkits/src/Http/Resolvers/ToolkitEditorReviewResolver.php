@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
@@ -28,7 +28,7 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         private ToolkitEditorRequest $request,
         private ToolkitDrafter $drafter,
         private EntryReviewer $reviewer,
-        private CatalogEntrySource $catalog,
+        private CatalogueEntrySource $catalogue,
     ) {}
 
     /**
@@ -42,9 +42,9 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         $pins = array_map(static fn (EntryReferenceData $pick): string => $pick->pin(), $picks);
 
         $values = [
-            'asked' => implode(' ', [$name, ...$pins]),
+            'requested' => implode(' ', [$name, ...$pins]),
             'key' => $this->drafter->freeKeyFor($name),
-            'commands' => self::commandsOf($this->catalog->treeOfPins($picks), $pins),
+            'commands' => self::commandsOf($this->catalogue->treeOfPins($picks), $pins),
         ];
 
         if ($name === '' || $picks === []) {

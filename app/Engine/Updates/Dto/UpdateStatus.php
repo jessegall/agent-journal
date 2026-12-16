@@ -260,7 +260,7 @@ final class UpdateStatus extends JournalDto
     /**
      * Whether a bar was chosen.
      */
-    private static function isShown(UpdateBarStatus|null $state): bool
+    private static function isShown(UpdateBarStatus|null $state = null): bool
     {
         return $state !== null;
     }

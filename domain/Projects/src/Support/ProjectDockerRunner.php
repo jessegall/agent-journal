@@ -44,7 +44,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         private Container $container,
         private CommandBus $commands,
         private ProjectDockerDaemonLauncher $daemons,
-        private LinkKeyChecker $keys,
+        private LinkKeyFinder $keys,
         private DriverRunStore $runs,
         private ProcessReader $processes,
         private DiskSpaceReader $disks,
@@ -174,6 +174,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     /**
      * The mounts of the start's project folder and what is hidden in it, so the daemon sees its files where the agent does.
      *
+     * @param  ProgramStartOptions  $start
      * @return list<Mount>
      */
     private function projectMountsOf(ProgramStartOptions $start): array
@@ -203,6 +204,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     /**
      * The actor's ready checkout, when its project allows Docker and a domain lets the actor's agent use it.
      *
+     * @param  string  $actorId
      * @return Option<ProjectCheckout>
      */
     private function eligibleCheckout(string $actorId): Option

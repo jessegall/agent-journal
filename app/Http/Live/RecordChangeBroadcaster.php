@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Live;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Bus\MessagesSent;
 use App\Models\User;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -28,7 +27,7 @@ final readonly class RecordChangeBroadcaster
     /**
      * Broadcasts the change of each noted group to every user, each once however many events changed it.
      */
-    public function broadcast(MessagesSent $sent): void
+    public function broadcast(): void
     {
         $groups = $this->pending->pullAll();
 

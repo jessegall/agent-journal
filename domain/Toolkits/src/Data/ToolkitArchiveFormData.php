@@ -9,7 +9,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
 use Domain\Toolkits\Archives\ProgramArchitecture;
-use Domain\Toolkits\Commands\CheckToolkitArchive\CheckToolkitArchiveCommand;
+use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Models\ToolkitArchive;
 use PhpOption\Option;
@@ -26,16 +26,16 @@ final class ToolkitArchiveFormData extends JournalData
     public const string NAME = 'toolkits.archive';
 
     /**
-     * @param  string  $checkHref
+     * @param  string  $verificationHref
      * @param  list<string>  $platforms
      * @param  string  $platform
-     * @param  ArchiveCheckData|Optional  $check
+     * @param  ArchiveVerificationData|Optional  $verification
      */
     public function __construct(
-        public readonly string $checkHref,
+        public readonly string $verificationHref,
         public readonly array $platforms,
         public readonly string $platform,
-        public readonly ArchiveCheckData|Optional $check,
+        public readonly ArchiveVerificationData|Optional $verification,
     ) {}
 
     /**
@@ -47,10 +47,10 @@ final class ToolkitArchiveFormData extends JournalData
     public static function startingWith(Option $archive): self
     {
         return self::from([
-            'checkHref' => ReaderActionAddress::withoutRecord(CheckToolkitArchiveCommand::class, ['notice' => '']),
-            'platforms' => CheckToolkitArchiveData::PLATFORMS,
-            'platform' => ProgramArchitecture::ownPlatform(),
-            'check' => $archive->map(ArchiveCheckData::fromArchive(...))->getOrElse(Optional::create()),
+            'verificationHref' => ReaderActionAddress::withoutRecord(VerifyToolkitArchiveCommand::class, ['notice' => '']),
+            'platforms' => VerifyToolkitArchiveData::PLATFORMS,
+            'platform' => ProgramArchitecture::hostPlatform(),
+            'verification' => $archive->map(ArchiveVerificationData::fromArchive(...))->getOrElse(Optional::create()),
         ]);
     }
 

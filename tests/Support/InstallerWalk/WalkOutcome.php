@@ -20,6 +20,7 @@ final readonly class WalkOutcome
      * @param  int  $overridesTaken
      * @param  MachineState  $before
      * @param  MachineState  $after
+     * @param  bool  $isStopped  whether the walk stopped the installer with Ctrl+C once the screen after its route showed
      */
     public function __construct(
         public InstallerRoute $route,
@@ -31,6 +32,7 @@ final readonly class WalkOutcome
         public int $overridesTaken,
         public MachineState $before,
         public MachineState $after,
+        public bool $isStopped = false,
     ) {}
 
     /**
@@ -79,7 +81,7 @@ final readonly class WalkOutcome
     }
 
     /**
-     * Whether the person took the move on the screen.
+     * Whether the user took the move on the screen.
      */
     public function hasTaken(string $screen, string $move): bool
     {
@@ -93,7 +95,7 @@ final readonly class WalkOutcome
     }
 
     /**
-     * Whether the person confirmed deleting a journal that was there before.
+     * Whether the user confirmed deleting a journal that was there before.
      */
     public function hasConfirmedReplacing(): bool
     {
@@ -169,6 +171,7 @@ final readonly class WalkOutcome
     /**
      * The lines of everything the installer wrote that hold the pattern, such as a shell's error.
      *
+     * @param  string  $pattern
      * @return list<string>
      */
     public function outputLinesMatching(string $pattern): array

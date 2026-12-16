@@ -158,8 +158,8 @@ final class ToolkitResolverTest extends EngineTestCase
     {
         $entry = $this->searchCatalogue()->entries([EntryReferenceData::from(['key' => 'rg', 'version' => 1])])['rg@1'];
         $stored = json_encode($entry->definition->stored(), JSON_THROW_ON_ERROR);
-        $row = DB::selectOne('select ?::jsonb as definition', [$stored]);
-        $reloaded = EntryDefinitionData::from(json_decode($row->definition, true, flags: JSON_THROW_ON_ERROR));
+        $item = DB::selectOne('select ?::jsonb as definition', [$stored]);
+        $reloaded = EntryDefinitionData::from(json_decode($item->definition, true, flags: JSON_THROW_ON_ERROR));
 
         $this->assertEquals($entry->definition->typed(), $reloaded->typed());
     }
@@ -202,6 +202,7 @@ final class ToolkitResolverTest extends EngineTestCase
     /**
      * The pins of the manifest's entries, in its order.
      *
+     * @param  ToolkitManifestData  $manifest
      * @return list<string>
      */
     private function pinsOf(ToolkitManifestData $manifest): array

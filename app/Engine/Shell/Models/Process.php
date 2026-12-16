@@ -205,6 +205,10 @@ final class Process extends RootModel
     /**
      * Refuses a background process the actor's own run cannot hold, or whose container cannot start one now.
      *
+     * @param  Actor  $actor
+     * @param  DriverRun  $run
+     * @param  ContainerReadiness  $readiness
+     *
      * @throws ProcessRefused
      */
     private static function assertStartableIn(Actor $actor, DriverRun $run, ContainerReadiness $readiness): void

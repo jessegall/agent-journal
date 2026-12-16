@@ -43,6 +43,7 @@ final class ToolkitManifestData extends JournalData
     /**
      * The entries of the type, in build order.
      *
+     * @param  EntryType  $type
      * @return list<FrozenEntryData>
      */
     public function entriesOf(EntryType $type): array
@@ -63,7 +64,7 @@ final class ToolkitManifestData extends JournalData
             $entries[$entry->reference->pin()] = $entry;
         }
 
-        return new EntryTree($entries);
+        return EntryTree::from(['entries' => $entries]);
     }
 
     /**

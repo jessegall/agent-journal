@@ -126,10 +126,10 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('inboxes.mark.request'), Icon::Speech);
+        $line = new MarkPreview(__('inboxes.mark.request'), Icon::Speech);
 
         return [
-            new ActionDefinition('inboxes', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('inboxes', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

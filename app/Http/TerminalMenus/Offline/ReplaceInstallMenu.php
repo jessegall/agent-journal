@@ -13,7 +13,7 @@ use App\Http\TerminalMenus\Menu;
 use Override;
 
 /**
- * The installer's question whether the journal in the folder chosen may be deleted for the new one.
+ * The installer's confirmation whether the journal in the folder chosen may be deleted for the new one.
  */
 #[Pregenerated('installer/menus/install-replace.json')]
 final class ReplaceInstallMenu extends InstallChoiceMenu
@@ -70,7 +70,7 @@ final class ReplaceInstallMenu extends InstallChoiceMenu
     }
 
     /**
-     * The folder, then the question framed in Danger with Keep it focused first.
+     * The folder, then the confirmation framed in Danger with Keep it focused first.
      */
     #[Override]
     protected function sections(): array

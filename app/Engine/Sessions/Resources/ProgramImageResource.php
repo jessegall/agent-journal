@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Resources;
 
 use App\Engine\Data\JournalResource;
-use App\Engine\Sessions\Enums\ProgramImageState;
+use App\Engine\Sessions\Enums\ProgramImageStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -16,10 +17,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProgramImageResource extends JournalResource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $contentKey,
         public readonly string $privateTag,
         public readonly int $generation,
-        public readonly ProgramImageState $state,
+        public readonly ProgramImageStatus $state,
     ) {}
 }

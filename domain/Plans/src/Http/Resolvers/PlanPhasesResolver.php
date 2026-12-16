@@ -32,7 +32,7 @@ final readonly class PlanPhasesResolver implements PageResolver
     public function resolve(): PlanPhasesData
     {
         $plan = $this->request->record();
-        $phases = array_values($plan->phases()->inOrder()->get()->load('phaseTasks')->all());
+        $phases = $plan->phases()->inOrder()->get()->load('phaseTasks')->values()->all();
         $taskIds = $this->taskIdsOf($phases);
         $summaries = $this->tasks->summariesOf($taskIds);
         $openTasks = $this->tasks->firstOpen(self::OFFERED_TASK_MAXIMUM, $taskIds);

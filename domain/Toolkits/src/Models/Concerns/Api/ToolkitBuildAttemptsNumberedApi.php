@@ -18,6 +18,7 @@ trait ToolkitBuildAttemptsNumberedApi
     /**
      * The records of attemptsNumbered(), in its order.
      *
+     * @param  int  $number
      * @return Collection<int, ToolkitAttempt>
      */
     public function getAttemptsNumbered(int $number): Collection
@@ -28,6 +29,7 @@ trait ToolkitBuildAttemptsNumberedApi
     /**
      * The first record of attemptsNumbered(); none when it holds none.
      *
+     * @param  int  $number
      * @return Option<ToolkitAttempt>
      */
     public function firstAttemptsNumbered(int $number): Option
@@ -38,6 +40,7 @@ trait ToolkitBuildAttemptsNumberedApi
     /**
      * The ids of the records of attemptsNumbered(), in its order.
      *
+     * @param  int  $number
      * @return list<string>
      */
     public function attemptsNumberedIds(int $number): array
@@ -48,6 +51,7 @@ trait ToolkitBuildAttemptsNumberedApi
     /**
      * Whether attemptsNumbered() holds any record.
      *
+     * @param  int  $number
      * @return bool
      */
     public function hasAttemptsNumbered(int $number): bool
@@ -58,6 +62,7 @@ trait ToolkitBuildAttemptsNumberedApi
     /**
      * How many records attemptsNumbered() holds.
      *
+     * @param  int  $number
      * @return int
      */
     public function countAttemptsNumbered(int $number): int

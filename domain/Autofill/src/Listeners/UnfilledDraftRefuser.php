@@ -11,7 +11,7 @@ use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
 use Domain\Autofill\Data\UpdateDraftData;
 use Domain\Autofill\Models\Draft;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 
 /**
  * Refuses the drafts a drafter read and left unfilled when its run ends. One requested while it ran waits for the next run.

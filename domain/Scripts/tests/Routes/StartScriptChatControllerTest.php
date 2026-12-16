@@ -11,7 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Profiles\ProfilesApi;
 use Domain\Scripts\Http\Controllers\StartScriptChatController;
 use Domain\Scripts\Models\Script;
@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Queue;
 #[Tests(StartScriptChatController::class)]
 final class StartScriptChatControllerTest extends EngineTestCase
 {
-    use ReadsMessages;
+    use ResolvesMessages;
     use SeedsAccounts;
     use SeedsScripts;
 
@@ -56,6 +56,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
     public function test_a_message_without_a_word_starts_nothing(): void
     {
         $actor = $this->actor();
+
         $this->codexAccount('Work');
 
         $this->withExceptionHandling()->post(route('scripts.chat.store', $this->script()->id), ['body' => ''])->assertSessionHasErrors('body');

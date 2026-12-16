@@ -20,13 +20,13 @@ import type { ImageBlockData } from "@/generated/types/toolkits";
 
 const props = defineProps<{
     block: ImageBlockData;
-    place: number;
+    position: number;
     count: number;
     isAdded: boolean;
 }>();
 
 const emit = defineEmits<{
-    move: [place: number];
+    move: [position: number];
     remove: [];
     renew: [version: number];
 }>();
@@ -63,18 +63,18 @@ const frame = computed(() => {
 // ----------[ Methods ]----------
 
 function moveByKey(event: KeyboardEvent): void {
-    const places: Record<string, number> = { ArrowUp: props.place - 1, ArrowDown: props.place + 2 };
-    const place = places[event.key];
+    const positions: Record<string, number> = { ArrowUp: props.position - 1, ArrowDown: props.position + 2 };
+    const position = positions[event.key];
 
     if (event.key === "Delete" || event.key === "Backspace") {
         event.preventDefault();
         emit("remove");
     }
 
-    if (place === undefined || place < 0) return;
+    if (position === undefined || position < 0) return;
 
     event.preventDefault();
-    emit("move", place);
+    emit("move", position);
 }
 </script>
 
@@ -126,10 +126,10 @@ function moveByKey(event: KeyboardEvent): void {
         <ToolkitBlockMenu
             :name="block.name"
             :href="block.href"
-            :is-first="place === 0"
-            :is-last="place === count - 1"
-            @up="emit('move', place - 1)"
-            @down="emit('move', place + 2)"
+            :is-first="position === 0"
+            :is-last="position === count - 1"
+            @up="emit('move', position - 1)"
+            @down="emit('move', position + 2)"
             @remove="emit('remove')"
         />
         <IconButton

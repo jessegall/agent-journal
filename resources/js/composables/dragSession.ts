@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, readonly, shallowRef } from "vue";
 
 /** Where a drop would land: the name of the zone under the pointer, its element, and the place among its items. */
-export type DropPlace<TZone extends string> = {
+export type DropPosition<TZone extends string> = {
     zone: TZone;
     element: HTMLElement;
     index: number;
@@ -12,7 +12,7 @@ export type Drag<TItem, TZone extends string> = {
     item: TItem;
     x: number;
     y: number;
-    over: DropPlace<TZone> | null;
+    over: DropPosition<TZone> | null;
 };
 
 type SessionOptions<TZone extends string> = {
@@ -24,7 +24,7 @@ type SessionOptions<TZone extends string> = {
     handle: string;
 };
 
-type DropHandler<TItem, TZone extends string> = (item: TItem, place: DropPlace<TZone>) => void;
+type DropHandler<TItem, TZone extends string> = (item: TItem, position: DropPosition<TZone>) => void;
 
 const DRAG_DISTANCE = 5;
 
@@ -39,7 +39,7 @@ export function createDragSession<TItem, TZone extends string>(options: SessionO
 
     let pending: { item: TItem; x: number; y: number } | null = null;
 
-    function placeAt(x: number, y: number): DropPlace<TZone> | null {
+    function dropPositionAt(x: number, y: number): DropPosition<TZone> | null {
         const under = document.elementFromPoint(x, y);
 
         for (const zone of zoneNames) {
@@ -74,7 +74,7 @@ export function createDragSession<TItem, TZone extends string>(options: SessionO
 
         const { clientX: x, clientY: y } = event;
 
-        drag.value = { item: pending.item, x, y, over: placeAt(x, y) };
+        drag.value = { item: pending.item, x, y, over: dropPositionAt(x, y) };
     }
 
     function drop(): void {
@@ -128,7 +128,7 @@ export function createDragSession<TItem, TZone extends string>(options: SessionO
         drag: readonly(drag),
         start,
 
-        /** Tells the component where each item is dropped, while it is on the page. */
+        /** Notifies the component where each item is dropped, while it is on the page. */
         onDrop(handler: DropHandler<TItem, TZone>): void {
             onMounted(() => handlers.add(handler));
             onBeforeUnmount(() => handlers.delete(handler));

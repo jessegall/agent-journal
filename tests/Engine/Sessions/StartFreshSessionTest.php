@@ -19,7 +19,7 @@ use PhpOption\None;
 #[CommandTest(StartFreshSessionCommand::class)]
 final class StartFreshSessionTest extends EngineTestCase
 {
-    public function test_the_session_of_one_driver_is_forgotten_and_the_other_kept(): void
+    public function test_the_session_of_one_driver_is_forgotten_and_the_second_kept(): void
     {
         $agent = $this->actor();
         $claude = $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', None::create());

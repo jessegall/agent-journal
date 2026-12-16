@@ -16,7 +16,7 @@ final class ProgramImagePreparing extends DomainRefusal implements PassingRefusa
     /**
      * As long as building an image may take, with the wait for a worker.
      */
-    private const int SECONDS_TO_WAIT = 35 * 60;
+    private const int RETRY_AFTER_SECONDS = 35 * 60;
 
     /**
      * The refusal of a start whose image is not built yet.
@@ -30,8 +30,8 @@ final class ProgramImagePreparing extends DomainRefusal implements PassingRefusa
      * {@inheritDoc}
      */
     #[Override]
-    public function secondsToWait(): int
+    public function retryAfterSeconds(): int
     {
-        return self::SECONDS_TO_WAIT;
+        return self::RETRY_AFTER_SECONDS;
     }
 }

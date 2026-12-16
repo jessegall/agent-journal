@@ -24,10 +24,10 @@ final class ConnectionMenuTest extends EngineTestCase
     public function test_the_tab_shows_the_connection_and_the_ways_to_connect_under_the_tabs(): void
     {
         $frame = StartMenuTabFrame::from(['line' => 'Journal', 'tabItems' => []]);
-        $connected = [TerminalMenuItemData::of('journal', 'Journal', Icon::Terminal, '')];
-        $choices = [TerminalMenuItemData::of('github', 'GitHub', Icon::Terminal, '')];
+        $connectionItems = [TerminalMenuItemData::of('journal', 'Journal', Icon::Terminal, '')];
+        $choiceItems = [TerminalMenuItemData::of('github', 'GitHub', Icon::Terminal, '')];
 
-        $screen = new ConnectionMenu($frame, $connected, $choices)->toMenuResponse();
+        $screen = new ConnectionMenu($frame, $connectionItems, $choiceItems)->toMenuResponse();
 
         $this->assertSame('connection', $screen->key);
         $this->assertSame(ConnectionMenu::label(), $screen->title);

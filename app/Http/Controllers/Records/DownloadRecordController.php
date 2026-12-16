@@ -33,6 +33,7 @@ final readonly class DownloadRecordController
     public function __invoke(string $type, string $id): Response
     {
         $reference = new RecordReference($type, $id);
+
         $record = $this->records->find($reference, $this->actors->actor())
             ->flatMap(self::downloadableOf(...))
             ->getOrThrow(new NotFoundHttpException());

@@ -23,7 +23,7 @@ final class ChooseServerMenuTest extends EngineTestCase
         $this->assertSame(__('core.terminal_menus.offline.choose_server_menu.title'), $response->title);
     }
 
-    public function test_it_repeats_one_row_for_each_linked_journal_and_offers_move_choose_and_quit(): void
+    public function test_it_repeats_one_item_for_each_linked_journal_and_offers_move_choose_and_quit(): void
     {
         $sections = app(ChooseServerMenu::class)->toMenuResponse()->sections;
 

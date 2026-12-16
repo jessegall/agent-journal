@@ -35,8 +35,8 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $agentActorId = $agent->getKey();
-        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
-        $event = new ChatStartedInProject($chatId, $agentActorId, $project->id, FolderMode::SeparateCopy);
+        $inboxId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
+        $event = new ChatStartedInProject($inboxId, $agentActorId, $project->id, FolderMode::SeparateCopy);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
@@ -52,19 +52,19 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $holderData = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
         $storageId = $project->getFolderStorage()->id;
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $holderData));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
 
         $agent = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chatId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
-        $event = new ChatStartedInProject($chatId, $agent->getKey(), $project->id, FolderMode::ProjectFolder);
+        $inboxId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
+        $event = new ChatStartedInProject($inboxId, $agent->getKey(), $project->id, FolderMode::ProjectFolder);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
-        $written = $inboxes->messagesBefore($chatId, None::create(), 1)->sole();
+        $written = $inboxes->messagesBefore($inboxId, None::create(), 1)->sole();
 
         $this->assertSame(ProjectRefused::folderLockedBy('Ada')->getMessage(), $written->body);
         $this->assertSame($agent->getKey(), $written->actor_id);
@@ -78,13 +78,13 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chatId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
+        $inboxId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
         $secondChatId = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$agent])->id;
-        $event = new ChatStartedInProject($chatId, $agent->getKey(), $project->id, FolderMode::SeparateCopy);
+        $event = new ChatStartedInProject($inboxId, $agent->getKey(), $project->id, FolderMode::SeparateCopy);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
-        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+        $this->assertSame(1, DockItem::query()->openIn($inboxId)->count());
         $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
     }
 

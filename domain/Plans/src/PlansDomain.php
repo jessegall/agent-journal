@@ -102,10 +102,10 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('plans.mark.request'), Icon::Flag);
+        $line = new MarkPreview(__('plans.mark.request'), Icon::Flag);
 
         return [
-            new ActionDefinition('plans', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('plans', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

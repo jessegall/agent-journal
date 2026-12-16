@@ -31,7 +31,7 @@ final class InstallerMachine
     private const string DOCKER_STARTED_CALL = 'info --format {{.ServerVersion}}';
 
     /**
-     * The domain a person types where the installer asks how people reach a journal on a server.
+     * The domain a user types where the installer asks how users reach a journal on a server.
      */
     private const string DOMAIN = 'journal.example.com';
 
@@ -112,7 +112,7 @@ final class InstallerMachine
     }
 
     /**
-     * What a person types in the fields of the screen at its visit: what the world names the first time, and a fresh
+     * What a user types in the fields of the screen at its visit: what the world names the first time, and a fresh
      * folder and a free address each later time, so a question asked again gets a new answer.
      *
      * @param  InstallerScreen  $screen
@@ -127,17 +127,15 @@ final class InstallerMachine
             return ($this->firstTyped[$screen->key] ?? []) + $alwaysTyped;
         }
 
-        $fresh = [
+        return array_intersect_key([
             'folder' => $this->freshFolder($visit),
             'address' => 'localhost:'.$this->freePort(),
             'domain' => self::DOMAIN,
-        ];
-
-        return array_intersect_key($fresh, array_flip($screen->fields));
+        ], array_flip($screen->fields));
     }
 
     /**
-     * Every folder a person may choose for the journal on this machine.
+     * Every folder a user may choose for the journal on this machine.
      *
      * @return list<string>
      */
@@ -237,7 +235,7 @@ final class InstallerMachine
     }
 
     /**
-     * Puts files of the person's own in the folder the installer offers.
+     * Puts files of the user's own in the folder the installer offers.
      */
     public function fillDefaultFolder(): self
     {
@@ -284,7 +282,7 @@ final class InstallerMachine
     }
 
     /**
-     * Another program listens on a port, which the person types as the journal's address the first time it is asked.
+     * Another program listens on a port, which the user types as the journal's address the first time it is asked.
      */
     public function takePortForAddress(): self
     {
@@ -396,7 +394,7 @@ final class InstallerMachine
     }
 
     /**
-     * A folder of the person's home that no earlier visit named.
+     * A folder of the user's home that no earlier visit named.
      */
     private function freshFolder(int $visit): string
     {
@@ -444,6 +442,7 @@ final class InstallerMachine
     /**
      * The lines of a file, without blank ones; none when there is no such file.
      *
+     * @param  string  $file
      * @return list<string>
      */
     private function linesOf(string $file): array

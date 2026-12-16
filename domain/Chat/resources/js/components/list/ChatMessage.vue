@@ -58,7 +58,6 @@ const reactionChoices = shallowRef<MenuItemData[]>([]);
 // ----------[ Composables ]----------
 
 const { copy } = useCopy();
-
 const menuHost = useMenuHost();
 
 const messageTarget = useMenuTarget(() => ({

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection;
 
-use App\Engine\Reflection\Exceptions\QuestionNotNegatable;
+use App\Engine\Reflection\Exceptions\PredicateNotNegatable;
 
 /**
- * A Reflector's yes-or-no questions turned around, so a caller reads $type->not()->is(X) instead of a bang. It forwards
- * each question to the wrapped Reflector and returns the opposite; any other method is refused.
+ * A Reflector's yes-or-no predicates turned around, so a caller reads $type->not()->is(X) instead of a bang. It forwards
+ * each predicate to the wrapped Reflector and returns the opposite; any other method is refused.
  *
  * @template-covariant T of object
  *
@@ -22,20 +22,20 @@ final readonly class ReflectorNegation
     public function __construct(private Reflector $type) {}
 
     /**
-     * Answers a yes or no question of the type, turned around.
+     * Returns a yes or no predicate of the type, turned around.
      *
      * @param  string  $method
      * @param  list<mixed>  $arguments
      * @return bool
      *
-     * @throws QuestionNotNegatable
+     * @throws PredicateNotNegatable
      */
     public function __call(string $method, array $arguments): bool
     {
         $isTrue = $this->type->{$method}(...$arguments);
 
         if (! $this->isBooleanResult($isTrue)) {
-            throw QuestionNotNegatable::for($method);
+            throw PredicateNotNegatable::for($method);
         }
 
         return ! $isTrue;

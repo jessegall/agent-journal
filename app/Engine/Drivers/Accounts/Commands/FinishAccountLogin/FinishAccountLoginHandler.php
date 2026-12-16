@@ -33,7 +33,7 @@ final readonly class FinishAccountLoginHandler extends CommandHandler
         if ($isAlreadyConnected) {
             $account = $connected->get();
 
-            $this->logins->renew($account->id, $login->id, $login->provider);
+            $this->logins->renew($account->id, $command->loginId, $login->provider);
 
             $account->renewLogin();
 
@@ -46,7 +46,11 @@ final readonly class FinishAccountLoginHandler extends CommandHandler
 
         if ($command->isLoginHeld) {
             $base = DefaultAccountLabel::baseOf($login->provider);
-            $default = DefaultAccountLabel::from(['base' => $base, 'taken' => Account::query()->labelledLike($base)->count()]);
+
+            $default = DefaultAccountLabel::from([
+                'base' => $base,
+                'taken' => Account::query()->labelledLike($base)->count(),
+            ]);
 
             Account::createForLogin($login, $default, $command->accountName);
 

@@ -9,8 +9,8 @@ use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
-use Domain\Toolkits\Data\CheckToolkitArchiveData;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
+use Domain\Toolkits\Data\VerifyToolkitArchiveData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
@@ -19,11 +19,11 @@ use Illuminate\Support\Str;
 
 /**
  * Seeds catalogue entries for toolkit tests: kits through their command with the review their author would see, and
- * tools with their install step through a checked release archive, as a person adds them.
+ * tools with their install step through a checked release archive, as a user adds them.
  */
 trait SeedsToolkitEntries
 {
-    use ChecksArchives;
+    use VerifiesArchives;
 
     /**
      * Creates the Search kit: the tool rg through its install step rg-files.
@@ -67,7 +67,12 @@ trait SeedsToolkitEntries
     protected function creation(string $key, array $value): CreateToolkitEntryData
     {
         $contents = array_map(self::pinOf(...), [...$value['tools'], ...$value['includes']]);
-        $fields = ['name' => ucfirst($key), 'contents' => $contents];
+
+        $fields = [
+            'name' => ucfirst($key),
+            'contents' => $contents,
+        ];
+
         $creation = $this->app->make(ToolkitDrafter::class)->creationOf(CreateToolkitEntryData::from($fields));
         $review = $this->app->make(EntryReviewer::class)->creation($creation);
 
@@ -88,11 +93,11 @@ trait SeedsToolkitEntries
         $bytes = (string) file_get_contents($this->zipOf($files));
         $url = 'https://releases.example/'.Str::slug($name).'.zip';
 
-        $this->app->instance(DnsHostResolver::class, new NamedHosts(['releases.example' => ['93.184.215.14']]));
+        $this->app->instance(DnsHostResolver::class, new NamedHostResolver(['releases.example' => ['93.184.215.14']]));
 
         Http::fake([$url => Http::response($bytes)]);
 
-        $data = CheckToolkitArchiveData::from([
+        $data = VerifyToolkitArchiveData::from([
             'name' => $name,
             'url' => $url,
             'sha256' => hash('sha256', $bytes),
@@ -108,7 +113,7 @@ trait SeedsToolkitEntries
     /**
      * Has the archive checked and saves it, as the actor acting now.
      */
-    private function importArchive(CheckToolkitArchiveData $data): void
+    private function importArchive(VerifyToolkitArchiveData $data): void
     {
         $archive = $this->checkedArchive($data);
 
@@ -118,6 +123,7 @@ trait SeedsToolkitEntries
     /**
      * The program of an archive that is the file of the command's name, checked by its --version.
      *
+     * @param  string  $command
      * @return array{member: string, command: string, arguments: string}
      */
     private static function archivedProgramOf(string $command): array
@@ -133,6 +139,7 @@ trait SeedsToolkitEntries
      * The reference written as key@version.
      *
      * @param  array{key: string, version: int}  $reference
+     * @return string
      */
     private static function pinOf(array $reference): string
     {
@@ -157,6 +164,7 @@ trait SeedsToolkitEntries
     /**
      * The reference of a pin written as key@version.
      *
+     * @param  string  $pin
      * @return array{key: string, version: int}
      */
     private function referenceOf(string $pin): array

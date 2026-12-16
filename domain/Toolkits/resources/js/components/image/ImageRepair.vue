@@ -36,9 +36,9 @@ const { choose } = useHostedActions();
             <SecondaryButton data-image-retry @click="choose(repair.retry)">
                 {{ repair.retry.label }}
             </SecondaryButton>
-            <template v-if="repair.earlierSave">
-                <GhostButton data-image-earlier @click="$emit('restore', repair.earlierSave)">
-                    {{ translate("toolkits.frontend.image.earlier", { number: repair.earlierSave }) }}
+            <template v-if="repair.previousSave">
+                <GhostButton data-image-earlier @click="$emit('restore', repair.previousSave)">
+                    {{ translate("toolkits.frontend.image.earlier", { number: repair.previousSave }) }}
                 </GhostButton>
             </template>
             <template v-if="repair.output">

@@ -124,6 +124,7 @@ final class TerminalChatStateTest extends EngineTestCase
     }
 
     /**
+     * @param  TerminalChat  $chat
      * @return list<Message>
      */
     private function messagesOf(TerminalChat $chat): array
@@ -132,6 +133,8 @@ final class TerminalChatStateTest extends EngineTestCase
     }
 
     /**
+     * @param  TerminalChat  $chat
+     * @param  string  $event
      * @param  array<string, mixed>  $payload
      */
     private function hook(TerminalChat $chat, string $event, array $payload): void

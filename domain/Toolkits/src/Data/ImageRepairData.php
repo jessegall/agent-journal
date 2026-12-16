@@ -20,12 +20,12 @@ final class ImageRepairData extends JournalData
 {
     /**
      * @param  PageActionData  $retry  builds it again, at the version of the build it was asked at
-     * @param  int|Optional  $earlierSave  the number of the Save before, when the image could not be built at all
+     * @param  int|Optional  $previousSave  the number of the Save before, when the image could not be built at all
      * @param  string  $output  empty when nothing was printed
      */
     public function __construct(
         public readonly PageActionData $retry,
-        public readonly int|Optional $earlierSave,
+        public readonly int|Optional $previousSave,
         public readonly string $output,
     ) {}
 
@@ -41,8 +41,8 @@ final class ImageRepairData extends JournalData
 
         $retry = PageActionData::ofCommand(__('toolkits.image.retry'), RetryToolkitBuildCommand::class, $build->id, $values);
         $hasNothing = $build->status->is(BuildStatus::Failed) && $build->choice_version > 1;
-        $earlierSave = $hasNothing ? $build->choice_version - 1 : Optional::create();
+        $previousSave = $hasNothing ? $build->choice_version - 1 : Optional::create();
 
-        return new self($retry, $earlierSave, $build->problemText());
+        return new self($retry, $previousSave, $build->problemText());
     }
 }

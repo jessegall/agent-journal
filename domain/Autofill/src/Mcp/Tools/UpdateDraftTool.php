@@ -10,7 +10,7 @@ use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
 use Domain\Autofill\Data\UpdateDraftData;
 use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Models\Draft;
-use Domain\Core\Agents\Turns\CurrentInbox;
+use Domain\Core\Agents\CurrentInbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;

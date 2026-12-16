@@ -18,7 +18,7 @@ use Domain\Toolkits\Models\ToolkitSelection;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
-use Tests\Drivers\SeenDownloads;
+use Tests\Drivers\SeenFileSource;
 
 /**
  * Saves a profile's kits through the Save command with the review its author would see, over a Docker stand-in, and
@@ -32,7 +32,7 @@ trait SavesToolkitChoices
     protected function useDockerStandIn(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
     }
 
     /**
@@ -85,6 +85,7 @@ trait SavesToolkitChoices
     /**
      * The profile's builds.
      *
+     * @param  ProfileResource  $profile
      * @return Collection<int, ToolkitBuild>
      */
     protected function buildsOf(ProfileResource $profile): Collection

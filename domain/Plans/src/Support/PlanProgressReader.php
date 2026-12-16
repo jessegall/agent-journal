@@ -50,6 +50,7 @@ final readonly class PlanProgressReader
     /**
      * The ids of the tasks the plan holds.
      *
+     * @param  Plan  $plan
      * @return list<string>
      */
     private static function taskIdsOf(Plan $plan): array

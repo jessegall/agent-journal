@@ -20,12 +20,12 @@ use Laravel\Mcp\Server\Tool;
 interface Domain
 {
     /**
-     * The domain's name as people read it, such as Memory.
+     * The domain's name as users read it, such as Memory.
      */
     public function title(): string;
 
     /**
-     * A short introduction of what the domain does for a person, shown under its title.
+     * A short introduction of what the domain does for a user, shown under its title.
      */
     public function description(): string;
 

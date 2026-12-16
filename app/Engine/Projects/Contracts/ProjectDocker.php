@@ -16,6 +16,7 @@ interface ProjectDocker
      * The folder to mount at the agent's project-docker socket, or none when the start is not an eligible writer of a
      * project that allows Docker.
      *
+     * @param  ProgramStartOptions  $start
      * @return Option<string>
      */
     public function directoryFor(ProgramStartOptions $start): Option;

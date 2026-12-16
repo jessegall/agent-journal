@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Data\JournalDto;
 use Illuminate\Support\Str;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * Where one generation of a project folder keeps its own Docker: the socket its agent reaches, and the volume of the
@@ -17,6 +18,7 @@ final class ProjectDockerFolder extends JournalDto
 
     public function __construct(
         public readonly string $root,
+        #[Ulid]
         public readonly string $storageId,
         public readonly string $generation,
     ) {}

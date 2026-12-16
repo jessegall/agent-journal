@@ -207,10 +207,10 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('projects.mark.request'), Icon::Project);
+        $line = new MarkPreview(__('projects.mark.request'), Icon::Project);
 
         return [
-            new ActionDefinition('projects', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('projects', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

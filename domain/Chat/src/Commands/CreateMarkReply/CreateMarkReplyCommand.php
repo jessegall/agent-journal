@@ -8,8 +8,8 @@ use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Chat\Commands\ChatCommand;
+use Domain\Chat\Data\CreateMarkReplyData;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 
 /**
  * Writes a reply once in the chat of a record's mark, as the acting actor.
@@ -20,6 +20,6 @@ final readonly class CreateMarkReplyCommand extends ChatCommand implements Inter
     public function __construct(
         #[Target(ChatMark::class)]
         public string $markId,
-        public CreateMessageData $data,
+        public CreateMarkReplyData $data,
     ) {}
 }

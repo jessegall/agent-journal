@@ -31,7 +31,7 @@ final readonly class TarReader implements ArchiveReader
         $archive = $this->open($path);
 
         try {
-            return ArchiveLimits::checked(self::filesOf($archive));
+            return ArchiveMemberValidator::checked(self::filesOf($archive));
         } finally {
             gzclose($archive);
         }
@@ -63,6 +63,7 @@ final readonly class TarReader implements ArchiveReader
     /**
      * The archive, opened to read.
      *
+     * @param  string  $path
      * @return resource
      *
      * @throws ArchiveRefused

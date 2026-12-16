@@ -124,7 +124,7 @@ final readonly class HttpRequestScan extends CodeValidator
     }
 
     /**
-     * Whether the call sends a request: a send verb whose chain starts at the HTTP client with no send before it.
+     * Whether the call sends a request: a send method whose chain starts at the HTTP client with no send before it.
      *
      * @param  Expr\MethodCall|Expr\StaticCall  $call
      * @param  list<string>  $clientProperties

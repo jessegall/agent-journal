@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
-use Domain\Projects\Enums\ProjectDockerState;
+use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 
 #[CommandTest(ReleaseProjectDockerCommand::class)]
@@ -33,7 +33,7 @@ final class ReleaseProjectDockerTest extends EngineTestCase
         $store = $this->dockerStores()->firstOrFail();
 
         $this->assertTrue($store->writer_id->isEmpty());
-        $this->assertTrue($store->state->is(ProjectDockerState::Stopped));
+        $this->assertTrue($store->state->is(ProjectDockerStatus::Stopped));
     }
 
     public function test_another_container_lets_go_of_nothing(): void

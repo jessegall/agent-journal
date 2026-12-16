@@ -99,9 +99,10 @@ final class PlanShowPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $deleted->id));
 
         $tasks->update($finished->id, UpdateTaskData::from(['status' => TaskStatus::Completed]));
+
         $tasks->delete($deleted->id);
 
-        $this->keepPlaceOfDeletedTask($plan->id, $phase->id, $deleted->id);
+        $this->keepPositionOfDeletedTask($plan->id, $phase->id, $deleted->id);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('phases.phases.0.done', 1)

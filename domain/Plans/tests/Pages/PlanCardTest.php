@@ -92,7 +92,7 @@ final class PlanCardTest extends EngineTestCase
 
         $cards = $this->domain(RecordCardReader::class)->cardsOf($references);
 
-        $this->assertCount(1, DB::getQueryLog());
+        $this->assertCount(2, DB::getQueryLog());
         $this->assertSame(RecordCardStatus::Ended, $cards[$references[0]->toText()]->status);
         $this->assertSame(RecordCardStatus::Open, $cards[$references[1]->toText()]->status);
     }

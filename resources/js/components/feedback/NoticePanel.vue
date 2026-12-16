@@ -25,7 +25,7 @@ defineProps<{
     >
         <IconBlock>
             <template #icon>
-                <span :class="isDanger ? 'text-danger' : 'text-tone-warn'"><Icon name="question" :size="16" /></span>
+                <span :class="isDanger ? 'text-danger' : 'text-tone-warn'"><Icon name="help" :size="16" /></span>
             </template>
             <p class="font-semibold text-text">{{ title }}</p>
             <p class="text-text-2">{{ text }}</p>

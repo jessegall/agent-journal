@@ -18,6 +18,7 @@ final readonly class SingleWayRedirection
      * @param  list<SetupOptionData>  $options
      * @param  Option<SetupActionData>  $primary
      * @param  Option<string>  $back
+     * @param  bool  $isBackVisit
      */
     public function __construct(
         private array $options,

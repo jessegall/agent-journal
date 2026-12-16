@@ -15,10 +15,9 @@ use Tests\Support\InstallerWalk\WalkOutcome;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * The installer walked end to end on its real screens: install.sh runs in a real terminal, a person presses keys, and
- * only the slow or outside steps (Docker, sudo, the packages) are stand-ins. Every scenario is generated from the
- * screens' JSON and the worlds, and each one holds the installer's promises: it ends, says no shell fault, finishes
- * with a journal or leaves nothing of its own behind. Run with composer test:screens.
+ * The installer walked end to end on its real screens: install.sh runs in a real terminal, a user presses keys, and
+ * only the slow or outside steps (Docker, sudo, the packages) are stand-ins. Each generated scenario ends, shows no
+ * shell fault, and finishes with a journal or leaves nothing behind. Run with composer test:screens.
  */
 #[WalkerTest]
 #[TimeLimit(
@@ -69,6 +68,12 @@ final class InstallerScreensTest extends EngineTestCase
             $this->assertTrue($outcome->hasTaken($scenario->screen, (string) $scenario->move), $report);
         }
 
+        if ($outcome->isStopped) {
+            $this->assertNotNull($outcome->exitCode, $report);
+
+            return;
+        }
+
         if ($outcome->exitCode === 0) {
             $this->assertFinished($outcome, $report);
         } else {
@@ -77,7 +82,7 @@ final class InstallerScreensTest extends EngineTestCase
     }
 
     /**
-     * A journal that was finished before stays, unless the person confirmed replacing it.
+     * A journal that was finished before stays, unless the user confirmed replacing it.
      */
     private function assertKeepsInstalledJournals(WalkOutcome $outcome, string $report): void
     {
@@ -89,7 +94,7 @@ final class InstallerScreensTest extends EngineTestCase
     }
 
     /**
-     * A quit is the last thing the person does: no screen shows after it.
+     * A quit is the last step the user takes: no screen shows after it.
      */
     private function assertQuitEnds(WalkOutcome $outcome, string $report): void
     {

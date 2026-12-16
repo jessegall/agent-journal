@@ -46,7 +46,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
         $this->docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $this->docker);
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
     }
 
     /**
@@ -72,7 +72,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
      */
     protected function startProcess(string $command = 'npm test'): ProcessResource
     {
-        $data = new CreateBackgroundProcessData('tests', $command);
+        $data = CreateBackgroundProcessData::from(['name' => 'tests', 'command' => $command]);
 
         return $this->dispatch(new CreateBackgroundProcessCommand($data));
     }

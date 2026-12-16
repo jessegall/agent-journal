@@ -64,7 +64,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
         $this->assertSame('0755', $this->files->chmod("{$this->folder}/build/demo"));
     }
 
-    public function test_a_file_with_other_bytes_than_reviewed_is_refused_and_not_placed(): void
+    public function test_a_file_with_bytes_unlike_the_reviewed_ones_is_refused_and_not_stored(): void
     {
         $this->assertThrows(
             fn () => $this->fetch(new Some('demo-1.0/demo'), str_repeat('0', 64), 'demo'),

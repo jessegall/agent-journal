@@ -17,7 +17,7 @@ final class DataValidatorTest extends TestDomainTestCase
     {
         $validations = 0;
         $validator = $this->app->make(DataValidator::class);
-        $data = new LabelBoxData('Summer');
+        $data = LabelBoxData::from(['label' => 'Summer']);
 
         Validator::resolver(function ($translator, array $values, array $rules, array $messages, array $attributes) use (&$validations) {
             $validations++;
@@ -38,7 +38,7 @@ final class DataValidatorTest extends TestDomainTestCase
     public function test_a_refused_object_is_refused_again(): void
     {
         $validator = $this->app->make(DataValidator::class);
-        $data = new LabelBoxData('');
+        $data = LabelBoxData::from(['label' => '']);
 
         $this->assertThrows(static fn () => $validator->validate($data), ValidationException::class);
         $this->assertThrows(static fn () => $validator->validate($data), ValidationException::class);

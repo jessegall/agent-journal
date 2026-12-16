@@ -204,6 +204,7 @@ final readonly class TestSubjectValidator extends CodeValidator
             foreach ($group->attrs as $attribute) {
                 if (in_array($attribute->name->toString(), self::subjectAttributes(), true)) {
                     $attributes[] = $attribute->name->toString();
+
                     $subject = $subject ?: self::subjectOf($attribute)->getOrElse('');
                 }
             }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
-use App\Engine\Drivers\Contracts\DriverEffort;
-use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
@@ -79,8 +77,8 @@ final class AgentReaderData extends RecordReaderData
     public static function settingsOf(Agent $agent): array
     {
         return [
-            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model),
-            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort),
+            self::settingOf(__('agents.reader_model'), $agent, 'model'),
+            self::settingOf(__('agents.reader_effort'), $agent, 'effort'),
         ];
     }
 
@@ -89,16 +87,15 @@ final class AgentReaderData extends RecordReaderData
      */
     private static function settingOf(
         string $title,
-        string $agentId,
+        Agent $agent,
         string $setting,
-        DriverModel|DriverEffort $current,
     ): ReaderSettingData {
         $choices = [];
 
-        foreach ($current::cases() as $value) {
+        foreach ($agent->model::cases() as $value) {
             $key = $value->key();
-            $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agentId, [$setting => $key]);
-            $isCurrent = $key === $current->key();
+            $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agent->id, [$setting => $key]);
+            $isCurrent = $key === $agent->model->key();
 
             $choices[] = ReaderChoiceData::from(['label' => $key, 'action' => $action, 'isCurrent' => $isCurrent]);
         }
@@ -146,7 +143,7 @@ final class AgentReaderData extends RecordReaderData
         $providerClass = $session->driver::provider();
         $program = new $providerClass()->label();
         $programs = $session->program_image->map(self::programsOf(...))->getOrElse('');
-        $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->diffForHumans()]);
+        $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->since()]);
         $note = trim("{$programs} {$lastUsed}");
 
         $values = [

@@ -25,11 +25,11 @@ final readonly class UpdateMemoryHandler extends CommandHandler
      * @param  UpdateMemoryData  $data
      * @return Generator<int, MarkMemory, mixed, Memory>
      */
-    public function handle(Memory $memory, UpdateMemoryData $data): Generator
+    public function handle(UpdateMemoryCommand $command, Memory $memory, UpdateMemoryData $data): Generator
     {
         $memory->updateWith($data);
 
-        yield new MarkMemory($this->run->origin(), UpdateMemoryTool::class, [$memory->id]);
+        yield new MarkMemory($this->run->origin(), UpdateMemoryTool::class, [$command->memoryId]);
 
         return $memory;
     }

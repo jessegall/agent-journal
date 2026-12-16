@@ -19,7 +19,7 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Tests\Drivers\SeenDocker;
-use Tests\Drivers\SeenDownloads;
+use Tests\Drivers\SeenFileSource;
 use Tests\Engine\Fixtures\FirstImageSource;
 use Tests\Engine\Fixtures\ImageSourcesDomain;
 use Tests\Engine\Fixtures\SecondImageSource;
@@ -27,7 +27,7 @@ use Tests\Engine\Fixtures\SecondImageSource;
 #[EngineTest(AgentImageResolver::class)]
 final class AgentImageResolverTest extends EngineTestCase
 {
-    public function test_with_no_source_answering_a_new_start_runs_on_the_provider_image(): void
+    public function test_with_no_source_offering_a_new_start_runs_on_the_provider_image(): void
     {
         $receipt = $this->resolve(None::create());
 
@@ -35,22 +35,22 @@ final class AgentImageResolverTest extends EngineTestCase
         $this->assertStringStartsWith('sha256:', $receipt->imageDigest);
     }
 
-    public function test_one_answer_is_the_image_of_the_start(): void
+    public function test_one_offer_is_the_image_of_the_start(): void
     {
-        FirstImageSource::$answer = $this->selected('selection-1');
+        FirstImageSource::$offer = $this->selected('selection-1');
 
         $this->assertSame('selection-1', $this->resolve(None::create())->selectionDigest);
     }
 
-    public function test_two_answers_are_refused(): void
+    public function test_two_offers_are_refused(): void
     {
-        FirstImageSource::$answer = $this->selected('selection-1');
-        SecondImageSource::$answer = $this->selected('selection-2');
+        FirstImageSource::$offer = $this->selected('selection-1');
+        SecondImageSource::$offer = $this->selected('selection-2');
 
         $this->assertThrows(fn () => $this->resolve(None::create()), ProgramStartRefused::class);
     }
 
-    public function test_a_session_pinned_to_programs_no_source_answers_for_is_refused(): void
+    public function test_a_session_pinned_to_programs_no_source_offers_for_is_refused(): void
     {
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-1')));
 
@@ -59,17 +59,17 @@ final class AgentImageResolverTest extends EngineTestCase
 
     public function test_a_session_with_no_pin_runs_on_the_provider_image_whatever_a_source_offers(): void
     {
-        FirstImageSource::$answer = $this->selected('selection-1');
+        FirstImageSource::$offer = $this->selected('selection-1');
 
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', None::create());
 
         $this->assertSame('', $this->resolve(AgentSession::query()->option())->selectionDigest);
     }
 
-    public function test_a_resumed_session_keeps_its_image_while_a_fresh_one_gets_the_new_answer(): void
+    public function test_a_resumed_session_keeps_its_image_while_a_fresh_one_gets_the_new_offer(): void
     {
         FirstImageSource::$keepsPins = true;
-        FirstImageSource::$answer = $this->selected('selection-new');
+        FirstImageSource::$offer = $this->selected('selection-new');
 
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-old')));
 
@@ -96,18 +96,19 @@ final class AgentImageResolverTest extends EngineTestCase
     {
         parent::setUp();
 
-        FirstImageSource::$answer = null;
+        FirstImageSource::$offer = null;
         FirstImageSource::$keepsPins = false;
-        SecondImageSource::$answer = null;
+        SecondImageSource::$offer = null;
 
         $this->app->instance(DockerService::class, new SeenDocker());
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
     }
 
     /**
      * The image a start of the agent on Claude runs on, resuming the session.
      *
      * @param  Option<AgentSession>  $session
+     * @return ProgramImageData
      */
     private function resolve(Option $session): ProgramImageData
     {
@@ -128,7 +129,9 @@ final class AgentImageResolverTest extends EngineTestCase
             'platform' => 'linux/arm64',
             'imageDigest' => "sha256:{$selection}",
             'proofDigest' => 'proof',
-            'programs' => ['rg'],
+            'programs' => [
+                'rg',
+            ],
         ]);
     }
 }

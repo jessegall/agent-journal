@@ -13,7 +13,7 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
 
 /**
- * Downloads a file from a link a person gave: over https, from a public address only, through at most three redirects
+ * Downloads a file from a link a user gave: over https, from a public address only, through at most three redirects
  * that are checked the same way, and no more bytes than a release needs.
  */
 final readonly class PublicFileDownloader
@@ -37,6 +37,10 @@ final readonly class PublicFileDownloader
 
     /**
      * Writes the file of the link to the path, and checks that its bytes have the digest.
+     *
+     * @param  string  $url
+     * @param  string  $sha256
+     * @param  string  $path
      *
      * @throws ArchiveRefused
      */
@@ -63,6 +67,10 @@ final readonly class PublicFileDownloader
 
     /**
      * The answer of one address, its bytes written to the path.
+     *
+     * @param  string  $url
+     * @param  string  $path
+     * @return Response
      *
      * @throws ArchiveRefused
      */
@@ -96,6 +104,10 @@ final readonly class PublicFileDownloader
     /**
      * Refuses an answer that is no file, is too large, or has other bytes than the digest says; the caller removes what
      * was written.
+     *
+     * @param  Response  $response
+     * @param  string  $sha256
+     * @param  string  $path
      *
      * @throws ArchiveRefused
      */

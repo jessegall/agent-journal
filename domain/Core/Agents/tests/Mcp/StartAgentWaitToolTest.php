@@ -14,9 +14,9 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Agents\Turns\InboxSubject;
 
 #[ToolTest(StartAgentWaitTool::class)]
 final class StartAgentWaitToolTest extends EngineTestCase

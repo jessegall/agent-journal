@@ -8,7 +8,7 @@ use App\Engine\Bus\Command;
 use Domain\Toolkits\Data\ArrangeToolkitSelectionData;
 
 /**
- * Keeps the order a person gave the toolkits of a profile's image, which changes nothing for agents.
+ * Keeps the order a user gave the toolkits of a profile's image, which changes nothing for agents.
  */
 final readonly class ArrangeToolkitSelectionCommand extends Command
 {

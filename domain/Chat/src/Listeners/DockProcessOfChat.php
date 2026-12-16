@@ -10,7 +10,7 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Events\ProcessCreated;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Docking\DockableProcess;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 
 /**

@@ -49,12 +49,18 @@ final readonly class TestBaseValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'test-bases:3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -63,6 +69,9 @@ final readonly class TestBaseValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -72,6 +81,9 @@ final readonly class TestBaseValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -101,6 +113,9 @@ final readonly class TestBaseValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -140,6 +155,7 @@ final readonly class TestBaseValidator extends CodeValidator
     /**
      * The Docker, driver or HTTP client type the call mocks; none for any other call.
      *
+     * @param  MethodCall|StaticCall  $call
      * @return list<string>
      */
     private static function mockedTypeOf(MethodCall|StaticCall $call): array
@@ -167,6 +183,9 @@ final readonly class TestBaseValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
@@ -179,7 +198,10 @@ final readonly class TestBaseValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a plain PHPUnit test and a hand-mocked Docker are caught', ['tests/Fixtures/TestBases'], ["10\tdoes not extend EngineTestCase", "14\tmocks App\\Engine\\Docker\\Contracts\\DockerService"]),
+                    new FixtureCase('a plain PHPUnit test and a hand-mocked Docker are caught', ['tests/Fixtures/TestBases'], [
+                        "10\tdoes not extend EngineTestCase",
+                        "14\tmocks App\\Engine\\Docker\\Contracts\\DockerService",
+                    ]),
                 ];
             }
         };

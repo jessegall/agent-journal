@@ -25,10 +25,10 @@ const { forget } = useLastImage();
 
 // ----------[ Lifecycle ]----------
 
-toolkitDrag.onDrop((item, place) => {
-    const image = props.overview.images.find((card) => card.profileId === place.element.dataset.imageCard);
+toolkitDrag.onDrop((item, position) => {
+    const image = props.overview.images.find((card) => card.profileId === position.element.dataset.imageCard);
 
-    if (place.zone !== "card" || image === undefined) return;
+    if (position.zone !== "card" || image === undefined) return;
 
     stack.addOnOpen(image.profileId, item.block);
     router.visit(image.href);

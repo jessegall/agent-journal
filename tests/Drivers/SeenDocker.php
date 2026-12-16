@@ -192,9 +192,9 @@ final class SeenDocker implements DockerService
     #[Override]
     public function imageMachine(): ImageMachine
     {
-        $info = file_get_contents(base_path('tests/Recordings/DockerApi/info.json'));
+        $recordedDetails = file_get_contents(base_path('tests/Recordings/DockerApi/info.json'));
 
-        return ImageMachine::from(json_decode((string) $info, true, flags: JSON_THROW_ON_ERROR));
+        return ImageMachine::from(json_decode((string) $recordedDetails, true, flags: JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -218,7 +218,7 @@ final class SeenDocker implements DockerService
 
         $this->kept[$start->name] = self::inspectionOf($id, $start);
 
-        return new Container($id, $start->name);
+        return Container::from(['id' => $id, 'name' => $start->name]);
     }
 
     /**
@@ -541,7 +541,13 @@ final class SeenDocker implements DockerService
      */
     private static function inspectionOfImage(string $id): ImageInspection
     {
-        return ImageInspection::from(['Id' => $id, 'Os' => 'linux', 'Architecture' => 'arm64', 'Config' => [], 'RootFS' => []]);
+        return ImageInspection::from([
+            'Id' => $id,
+            'Os' => 'linux',
+            'Architecture' => 'arm64',
+            'Config' => [],
+            'RootFS' => [],
+        ]);
     }
 
     /**

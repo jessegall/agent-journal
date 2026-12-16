@@ -14,6 +14,7 @@ interface ScopeValue
     /**
      * The value for the request: one value, or a list such as the ids of the records the page lists.
      *
+     * @param  Request  $request
      * @return string|list<string>
      */
     public function of(Request $request): string|array;

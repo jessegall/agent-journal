@@ -89,6 +89,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
     /**
      * The messages written in the chat.
      *
+     * @param  string  $chatId
      * @return list<Message>
      */
     private function messagesIn(string $chatId): array

@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Settings\Data\SettingData;
 use App\Http\Data\DomainSwitchData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,7 +23,7 @@ final class SettingSearchSectionData extends JournalData
      * @param  string  $groupLabel
      * @param  string  $href
      * @param  list<SettingData>  $settings
-     * @param  DomainSwitchData|null  $domainSwitch
+     * @param  DomainSwitchData|Optional  $domainSwitch  the switch of the domain; left out for a section of the journal
      */
     public function __construct(
         public readonly string $title,
@@ -30,6 +31,6 @@ final class SettingSearchSectionData extends JournalData
         public readonly string $href,
         #[DataCollectionOf(SettingData::class)]
         public readonly array $settings,
-        public readonly DomainSwitchData|null $domainSwitch,
+        public readonly DomainSwitchData|Optional $domainSwitch = new Optional(),
     ) {}
 }

@@ -13,7 +13,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * The installer's question where the journal goes: its folder and its web address, filled in by the installer.
+ * The installer's screen for where the journal goes: its folder and its web address, filled in by the installer.
  */
 #[Pregenerated('installer/menus/install-location.json')]
 final class InstallLocationMenu extends TerminalMenu

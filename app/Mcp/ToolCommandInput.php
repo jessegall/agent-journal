@@ -52,7 +52,7 @@ final readonly class ToolCommandInput implements CommandInput
 
     /**
      * The class of the record the parameter names: the one of its target, or else of the record type it is named after, as
-     * a task's id of another domain; none for any other value.
+     * a record's id of another domain; none for any other value.
      *
      * @param  ReflectedParameter  $parameter
      * @param  string  $argument

@@ -20,7 +20,7 @@ final class ValidateDataMiddlewareTest extends TestDomainTestCase
     public function test_a_data_with_a_wrong_value_is_refused_before_its_handler(string $label): void
     {
         $box = $this->dispatch(new StockBoxCommand('Winter'));
-        $command = new LabelBoxCommand($box->id, new LabelBoxData($label));
+        $command = new LabelBoxCommand($box->id, LabelBoxData::from(['label' => $label]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseHas('engine_boxes', ['id' => $box->id, 'label' => 'Winter']);
@@ -30,7 +30,7 @@ final class ValidateDataMiddlewareTest extends TestDomainTestCase
     {
         $box = $this->dispatch(new StockBoxCommand('Winter'));
 
-        $labelled = $this->dispatch(new LabelBoxCommand($box->id, new LabelBoxData()));
+        $labelled = $this->dispatch(new LabelBoxCommand($box->id, LabelBoxData::from([])));
 
         $this->assertSame('Winter', $labelled->label);
     }

@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Archives;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 
 /**
- * An https link a person gave, with the one public address its request is sent to, so the name cannot lead to an inner
+ * An https link a user gave, with the one public address its request is sent to, so the name cannot lead to an inner
  * address between the check and the request.
  */
 final readonly class PublicLink
@@ -24,6 +24,10 @@ final readonly class PublicLink
     /**
      * The link with its address; refused when it is not https, holds a login or a port of its own, or leads to any address
      * that is not public.
+     *
+     * @param  string  $url
+     * @param  DnsHostResolver  $hosts
+     * @return self
      *
      * @throws ArchiveRefused
      */
@@ -50,15 +54,17 @@ final readonly class PublicLink
      * Whether the link is a plain https link to a bare host name, with no login and no port of its own.
      *
      * @param  array<string, mixed>  $fields
+     * @param  string  $host
+     * @return bool
      */
     private static function isPlainHttps(array $fields, string $host): bool
     {
         $isHttps = ($fields['scheme'] ?? '') === 'https';
         $hasLogin = isset($fields['user']) || isset($fields['pass']);
-        $ownPort = isset($fields['port']) && $fields['port'] !== self::HTTPS_PORT;
+        $linkPort = isset($fields['port']) && $fields['port'] !== self::HTTPS_PORT;
         $isBareName = preg_match(self::HOST_NAME, (string) $host) === 1;
 
-        return $isHttps && ! $hasLogin && ! $ownPort && $isBareName;
+        return $isHttps && ! $hasLogin && ! $linkPort && $isBareName;
     }
 
     /**

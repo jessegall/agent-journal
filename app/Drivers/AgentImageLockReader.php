@@ -72,6 +72,7 @@ final readonly class AgentImageLockReader
     /**
      * The Debian packages, each under debs in the build folder.
      *
+     * @param  string  $platform
      * @return list<LockedFile>
      */
     private function packages(string $platform): array
@@ -99,6 +100,8 @@ final readonly class AgentImageLockReader
      * The npm packages of the driver's lock that install on the platform, each under npm/tarballs; a package for musl
      * is left out, as the base image runs glibc.
      *
+     * @param  string  $providerFolder
+     * @param  string  $platform
      * @return list<LockedFile>
      */
     private function npmPackages(string $providerFolder, string $platform): array
@@ -148,6 +151,7 @@ final readonly class AgentImageLockReader
     /**
      * The fields of each line of a lock, its comment lines left out.
      *
+     * @param  string  $path
      * @return list<list<string>>
      */
     private function lockLines(string $path): array

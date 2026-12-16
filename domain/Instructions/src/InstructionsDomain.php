@@ -86,10 +86,10 @@ final readonly class InstructionsDomain implements ActionMarkProvider, Domain, I
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('instructions.mark.request'), Icon::Journal);
+        $line = new MarkPreview(__('instructions.mark.request'), Icon::Journal);
 
         return [
-            new ActionDefinition('instructions', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('instructions', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

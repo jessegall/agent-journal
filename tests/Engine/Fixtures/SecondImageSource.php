@@ -19,12 +19,12 @@ final class SecondImageSource implements AgentImageSource
     /**
      * The image the source gives, when a test set one.
      */
-    public static ProgramImageData|null $answer = null;
+    public static ProgramImageData|null $offer = null;
 
     #[Override]
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin): Option
     {
-        return Option::fromValue(self::$answer);
+        return Option::fromValue(self::$offer);
     }
 
     #[Override]

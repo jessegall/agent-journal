@@ -292,6 +292,7 @@ final class MemoryRootState extends ActorState implements ContextSource
      * Whether the actor has an active memory that is not among the ids.
      *
      * @param  list<string>  $memoryIds
+     * @return bool
      */
     private function hasActiveMemoryOutside(array $memoryIds): bool
     {

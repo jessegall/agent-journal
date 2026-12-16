@@ -66,10 +66,10 @@ final class InstallChosenFolderTest extends EngineTestCase
     {
         $docker = $this->recordedDocker();
 
-        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['server', 'offered']);
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['server', 'address', 'offered']);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
-        $this->assertSame(['install-where', 'install-location'], $this->shownScreens($docker));
+        $this->assertSame(['install-where', 'install-reach', 'install-location'], $this->shownScreens($docker));
         $this->assertStringContainsString('place="server"', $run->output);
         $this->assertStringNotContainsString('address="localhost', $run->output);
     }
@@ -80,13 +80,20 @@ final class InstallChosenFolderTest extends EngineTestCase
 
         $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", [
             'server',
+            'address',
             'server-localhost',
             'server-address',
         ]);
+        $screens = [
+            'install-where',
+            'install-reach',
+            'install-location',
+            'install-location',
+        ];
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
-        $this->assertSame(['install-where', 'install-location', 'install-location'], $this->shownScreens($docker));
-        $this->assertNotSame('', $this->valuesOfScreen($docker, 3)['address_error']);
+        $this->assertSame($screens, $this->shownScreens($docker));
+        $this->assertNotSame('', $this->valuesOfScreen($docker, 4)['address_error']);
     }
 
     public function test_an_install_on_the_machine_itself_keeps_localhost(): void
@@ -416,6 +423,16 @@ final class InstallChosenFolderTest extends EngineTestCase
             'STEP' => $step,
             'CHOSEN_FOLDER' => $folder,
         ]);
+    }
+
+    public function test_the_progress_details_open_at_first_and_one_press_hides_them(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'details', "{$docker->home}/absent", []);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame("open\nhidden\n", $run->output);
     }
 
     public function test_an_address_on_another_host_shows_the_location_screen_again_with_its_error(): void

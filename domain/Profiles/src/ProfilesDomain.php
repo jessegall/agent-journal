@@ -109,10 +109,10 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('profiles.mark.request'), Icon::IdCard);
+        $line = new MarkPreview(__('profiles.mark.request'), Icon::IdCard);
 
         return [
-            new ActionDefinition('profiles', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('profiles', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

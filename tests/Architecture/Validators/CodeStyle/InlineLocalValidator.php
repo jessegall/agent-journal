@@ -44,10 +44,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
 
 /**
- * A local that only the next return or yield hands on, that holds enum comparisons the next return or if condition
- * joins with && or ||, or that holds a call with plain arguments the next statement passes as an argument of a call over
- * several lines, written in place; a commented statement and a record read keep their line. Each fault is
- * "line<TAB>$variable".
+ * A local written in place: one only the next return or yield hands on, enum comparisons the next condition joins, or a
+ * call with plain arguments the next statement passes to a call over several lines. A commented statement and a record
+ * read keep their line. Each fault is "line<TAB>$variable".
  *
  * @extends CodeValidator<string>
  */
@@ -213,6 +212,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     private static function isSpreadArgument(Stmt $next, string $name, Expr $value): bool
     {
         $isPlain = InlineArgumentScan::isPlainCall($value) && $value->getStartLine() === $value->getEndLine();
+
         $hasClosure = NodeIndex::findInstanceOf([$next], Expr\Closure::class) !== []
             || NodeIndex::findInstanceOf([$next], Expr\ArrowFunction::class) !== [];
 

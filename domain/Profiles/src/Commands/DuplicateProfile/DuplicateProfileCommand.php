@@ -11,7 +11,7 @@ use Domain\Profiles\Commands\ProfileCommand;
 use Domain\Profiles\Models\Profile;
 
 /**
- * Creates a copy of a profile, with the next profile number, to start a variant from.
+ * Creates a copy of a profile, with the next profile number, to start another profile from.
  */
 final readonly class DuplicateProfileCommand extends ProfileCommand implements AuthenticatedCommand
 {

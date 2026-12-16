@@ -34,7 +34,7 @@ final readonly class StepRecipeReader
      */
     public function recipeOf(FrozenEntryData $step): StepRecipe
     {
-        if ($step->fromArchive()) {
+        if ($step->isFromArchive()) {
             return StepRecipe::ofArchive($step);
         }
 
@@ -75,6 +75,7 @@ final readonly class StepRecipeReader
      * The release files the step's lock names, one line per file with its fields split by tabs and comments left out;
      * none for a step without a lock.
      *
+     * @param  string  $stepFolder
      * @return list<ReleaseFile>
      */
     private function releaseFilesOf(string $stepFolder): array

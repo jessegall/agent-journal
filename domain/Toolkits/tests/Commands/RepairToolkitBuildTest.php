@@ -30,7 +30,7 @@ final class RepairToolkitBuildTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
         $this->observeTarget('claude');
 
         $profile = $this->profile();
@@ -44,10 +44,10 @@ final class RepairToolkitBuildTest extends EngineTestCase
     {
         $this->holdBuilds();
 
-        $digest = $this->build->publishedImage()->get()->imageDigest;
+        $missingDigest = $this->build->publishedImage()->get()->imageDigest;
 
-        $this->dispatch(new RepairToolkitBuildCommand($this->build->id, $digest));
-        $this->dispatch(new RepairToolkitBuildCommand($this->build->id, $digest));
+        $this->dispatch(new RepairToolkitBuildCommand($this->build->id, $missingDigest));
+        $this->dispatch(new RepairToolkitBuildCommand($this->build->id, $missingDigest));
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Queued));
         Queue::assertPushedTimes(RunToolkitBuild::class, 1);

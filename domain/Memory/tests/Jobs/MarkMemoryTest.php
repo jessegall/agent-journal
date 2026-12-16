@@ -84,7 +84,7 @@ final class MarkMemoryTest extends EngineTestCase
         $this->assertStringNotContainsString(self::SAMPLE_TEXT, (string) json_encode($mark->toArray()));
     }
 
-    public function test_an_edit_is_marked_as_a_line_of_its_kind_and_the_first_text_still_opens(): void
+    public function test_an_edit_is_marked_as_a_line_of_its_type_and_the_first_text_still_opens(): void
     {
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
@@ -129,8 +129,8 @@ final class MarkMemoryTest extends EngineTestCase
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
         $agentMemory = $this->saveMemory('Mine');
-        $foreignData = CreateMemoryData::from(['text' => 'Theirs', 'weight' => 5]);
-        $foreign = $this->asActor($this->user, fn (): MemoryResource => $this->dispatch(new CreateMemoryCommand($foreignData)));
+        $data = CreateMemoryData::from(['text' => 'Theirs', 'weight' => 5]);
+        $foreign = $this->asActor($this->user, fn (): MemoryResource => $this->dispatch(new CreateMemoryCommand($data)));
 
         $weights = [
             $agentMemory->number => 2,
@@ -151,6 +151,7 @@ final class MarkMemoryTest extends EngineTestCase
         $memory = $this->saveMemory(self::SAMPLE_TEXT);
 
         $this->assertDatabaseHas('memories', ['id' => $memory->id]);
+
         $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
     }
 

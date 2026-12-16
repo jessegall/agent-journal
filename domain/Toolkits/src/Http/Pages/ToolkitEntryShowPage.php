@@ -10,11 +10,11 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
 use App\Http\Screens\Attributes\Route;
 use Domain\Profiles\Events\ProfileEvent;
-use Domain\Toolkits\Data\ToolkitPlacementData;
+use Domain\Toolkits\Data\ToolkitPositionData;
 use Domain\Toolkits\Events\ToolkitSelectionEvent;
 use Domain\Toolkits\Http\Layouts\ToolkitsPageLayout;
 use Domain\Toolkits\Http\Requests\ToolkitEntryRequest;
-use Domain\Toolkits\Http\Resolvers\ToolkitPlacementResolver;
+use Domain\Toolkits\Http\Resolvers\ToolkitPositionResolver;
 use Inertia\LiveProp;
 use Override;
 use PhpOption\Option;
@@ -43,8 +43,8 @@ final class ToolkitEntryShowPage extends ToolkitsPageLayout
     /**
      * The images the toolkit can be put on.
      */
-    #[DataResolver(ToolkitPlacementResolver::class, invalidatedBy: [ToolkitSelectionEvent::class, ProfileEvent::class])]
-    public LiveProp|ToolkitPlacementData $placement;
+    #[DataResolver(ToolkitPositionResolver::class, invalidatedBy: [ToolkitSelectionEvent::class, ProfileEvent::class])]
+    public LiveProp|ToolkitPositionData $position;
 
     #[Override]
     protected function slotComponent(): Option

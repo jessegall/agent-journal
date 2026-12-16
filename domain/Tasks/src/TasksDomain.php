@@ -104,10 +104,10 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('tasks.mark.request'), Icon::Todos);
+        $line = new MarkPreview(__('tasks.mark.request'), Icon::Todos);
 
         return [
-            new ActionDefinition('tasks', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('tasks', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

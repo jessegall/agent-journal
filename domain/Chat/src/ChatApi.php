@@ -13,6 +13,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\CreateMarkReplyData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Data\UndockItemsData;
@@ -23,8 +24,6 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\ProfileAccountResolver;
 use Domain\Chat\Support\RecordChatReader;
-use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Http\UploadedFile;
 use PhpOption\None;
 use PhpOption\Option;
@@ -81,7 +80,7 @@ final readonly class ChatApi implements DomainApi
      * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
-     * @return InboxResource
+     * @return string the id of the chat's inbox
      */
     public function createChat(
         string $accountId,
@@ -89,10 +88,10 @@ final readonly class ChatApi implements DomainApi
         Option $projectId,
         Option $profileId,
         Option $subject,
-    ): InboxResource {
+    ): string {
         $command = new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject, None::create(), None::create());
 
-        return $this->commands->dispatch($command);
+        return $this->commands->dispatch($command)->id;
     }
 
     /**
@@ -118,7 +117,7 @@ final readonly class ChatApi implements DomainApi
      * Writes the message once in the chat that shows the record, as the actor who is acting; a record shown in no chat is
      * left alone, and so is one that was answered there before.
      */
-    public function writeReply(RecordReference $record, CreateMessageData $message): void
+    public function writeReply(RecordReference $record, CreateMarkReplyData $message): void
     {
         foreach (ChatMark::query()->ofRecord($record)->option() as $mark) {
             $this->commands->dispatch(new CreateMarkReplyCommand($mark->id, $message));
@@ -134,7 +133,7 @@ final readonly class ChatApi implements DomainApi
      * @param  array<string, mixed>  $profile  the values of the hidden profile
      * @param  string  $body  the first message
      * @param  list<UploadedFile>  $files  the files given with it
-     * @return InboxResource the new chat
+     * @return string the id of the new chat
      */
     public function startSubjectChat(
         RecordReference $subject,
@@ -143,7 +142,7 @@ final readonly class ChatApi implements DomainApi
         array $profile,
         string $body,
         array $files,
-    ): InboxResource {
+    ): string {
         $hidden = HiddenProfileData::from(['key' => $profileKey, 'profile' => $profile]);
         $chosen = $this->accounts->resolve($hidden->profile);
         $message = FirstMessageData::from(['body' => $body, 'files' => $files]);
@@ -158,11 +157,11 @@ final readonly class ChatApi implements DomainApi
             new Some($message),
         );
 
-        return $this->commands->dispatch($command);
+        return $this->commands->dispatch($command)->id;
     }
 
     /**
-     * The ids of the chats about the record; ask Inboxes which of them an actor is in.
+     * The ids of the chats about the record; Inboxes says which of them an actor is in.
      *
      * @param  RecordReference  $record
      * @return list<string>

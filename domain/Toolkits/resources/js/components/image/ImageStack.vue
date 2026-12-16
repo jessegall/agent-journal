@@ -53,22 +53,22 @@ const slotText = computed(() => {
 
 // ----------[ Lifecycle ]----------
 
-toolkitDrag.onDrop((item, place) => {
-    if (place.zone === "list" && item.isFromImage) stack.remove(item.block.key);
-    if (place.zone !== "image") return;
-    if (item.isFromImage) move(item.block.key, place.index);
-    else stack.add(item.block, place.index);
+toolkitDrag.onDrop((item, position) => {
+    if (position.zone === "list" && item.isFromImage) stack.remove(item.block.key);
+    if (position.zone !== "image") return;
+    if (item.isFromImage) move(item.block.key, position.index);
+    else stack.add(item.block, position.index);
 });
 
 // ----------[ Methods ]----------
 
-function move(key: string, place: number): void {
-    stack.move(key, place);
+function move(key: string, position: number): void {
+    stack.move(key, position);
     emit("moved", key);
 }
 
-function hasLineBefore(place: number): boolean {
-    return dropIndex.value === place && !isOverSlot.value;
+function hasLineBefore(position: number): boolean {
+    return dropIndex.value === position && !isOverSlot.value;
 }
 </script>
 
@@ -93,13 +93,13 @@ function hasLineBefore(place: number): boolean {
                     {{ translate("toolkits.frontend.image.add_toolkit") }}
                 </SecondaryButton>
             </div>
-            <template v-for="(block, place) in blocks" :key="block.key">
-                <template v-if="hasLineBefore(place)">
+            <template v-for="(block, position) in blocks" :key="block.key">
+                <template v-if="hasLineBefore(position)">
                     <div class="h-[3px] rounded-[2px] bg-tone-work" data-drop-line />
                 </template>
                 <ToolkitBlock
                     :block="block"
-                    :place="place"
+                    :position="position"
                     :count="blocks.length"
                     :is-added="stack.isAdded(block.key)"
                     @move="move(block.key, $event)"

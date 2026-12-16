@@ -112,7 +112,7 @@ final readonly class InboxesApi implements DomainApi
      */
     public function lockedInboxOf(string $inboxId): Inbox
     {
-        return Inbox::findLockedOrFail($inboxId);
+        return Inbox::query()->lockForUpdate()->findOrFail($inboxId);
     }
 
     /**
@@ -319,7 +319,7 @@ final readonly class InboxesApi implements DomainApi
         $unread = Message::queryUnder($memberInboxes)->unreadBy($actor);
         $messages = $unread->writtenSinceJoinedBy($actor)->oldestFirst()->get();
 
-        return $messages->map(self::waitingMessageOf(...))->values()->all();
+        return $messages->map(WaitingMessage::fromMessage(...))->values()->all();
     }
 
     /**
@@ -359,20 +359,9 @@ final readonly class InboxesApi implements DomainApi
     {
         $inboxes = Inbox::query()->whereKey($inboxIds)->get()->load('members');
 
-        return $inboxes->mapWithKeys(self::memberIdsEntryOf(...))->all();
-    }
-
-    /**
-     * The inbox's member ids under the inbox's id.
-     *
-     * @param  Inbox  $inbox
-     * @return array<string, list<string>>
-     */
-    private static function memberIdsEntryOf(Inbox $inbox): array
-    {
-        return [
-            $inbox->id => $inbox->memberActorIds(),
-        ];
+        return $inboxes->mapWithKeys(
+            static fn (Inbox $inbox): array => [$inbox->id => $inbox->memberActorIds()],
+        )->all();
     }
 
     /**
@@ -419,21 +408,25 @@ final readonly class InboxesApi implements DomainApi
     /**
      * The files given with the message.
      *
+     * @param  string  $inboxId
+     * @param  string  $messageId
      * @return Collection<int, Upload>
      */
     public function uploadsOfMessage(string $inboxId, string $messageId): Collection
     {
-        return $this->messageOf($inboxId, $messageId)->allUploads();
+        return Inbox::query()->findOrFail($inboxId)->getMessage($messageId)->allUploads();
     }
 
     /**
      * The message the message replies to; none when it replies to none.
      *
+     * @param  string  $inboxId
+     * @param  string  $messageId
      * @return Option<Message>
      */
     public function repliedMessageOf(string $inboxId, string $messageId): Option
     {
-        return $this->messageOf($inboxId, $messageId)->repliedMessage();
+        return Inbox::query()->findOrFail($inboxId)->getMessage($messageId)->repliedMessage();
     }
 
     /**
@@ -746,17 +739,5 @@ final readonly class InboxesApi implements DomainApi
         $data = MessageReactionData::from(['reaction' => $reaction]);
 
         return $this->commands->dispatch(new ToggleMessageReactionCommand($inboxId, $messageId, $data));
-    }
-
-    /**
-     * The message as one that waits for its reader.
-     */
-    private static function waitingMessageOf(Message $message): WaitingMessage
-    {
-        return WaitingMessage::from([
-            'inboxId' => $message->inbox_id,
-            'messageId' => $message->id,
-            'writerId' => $message->actor_id,
-        ]);
     }
 }

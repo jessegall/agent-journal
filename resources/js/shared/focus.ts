@@ -9,7 +9,7 @@ export function isFocusLeaving(event: FocusEvent): boolean {
 }
 
 /**
- * Focuses a component's own element once the change just made has rendered, such as the button a question shows.
+ * Focuses a component's own element once the change just made has rendered, such as the button a confirmation shows.
  */
 export async function focusAfterRender(component: Ref<ComponentPublicInstance | null | undefined>): Promise<void> {
     await nextTick();

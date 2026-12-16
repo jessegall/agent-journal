@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -33,7 +34,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
             Process::create($run, CreateProcess::of($hookCall->id, $shell));
         }
 
-        $run->recordFileChanges($this->changesOf($run, $command->call));
+        $run->recordFileChanges(RecordFileChangesData::from(['changes' => $this->changesOf($run, $command->call)]));
 
         return $hookCall;
     }

@@ -21,7 +21,12 @@ final class CreateAccountTest extends EngineTestCase
     public function test_a_pasted_setup_token_becomes_a_claude_account_with_its_login(): void
     {
         $root = $this->accountsRoot();
-        $data = new CreateAccountData(new ClaudeAccountProvider(), 'Main', 'a-setup-token');
+
+        $data = CreateAccountData::from([
+            'provider' => new ClaudeAccountProvider(),
+            'label' => 'Main',
+            'secret' => 'a-setup-token',
+        ]);
 
         $account = $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 
@@ -35,7 +40,12 @@ final class CreateAccountTest extends EngineTestCase
     public function test_a_pasted_api_key_becomes_a_codex_account_with_its_login(): void
     {
         $root = $this->accountsRoot();
-        $data = new CreateAccountData(new CodexAccountProvider(), 'Work', 'an-api-key');
+
+        $data = CreateAccountData::from([
+            'provider' => new CodexAccountProvider(),
+            'label' => 'Work',
+            'secret' => 'an-api-key',
+        ]);
 
         $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
 

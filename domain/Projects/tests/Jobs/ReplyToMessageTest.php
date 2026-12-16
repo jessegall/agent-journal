@@ -17,7 +17,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Exceptions\FolderPreparing;
@@ -31,7 +31,7 @@ use PhpOption\None;
 #[Tests(ReplyToMessage::class)]
 final class ReplyToMessageTest extends EngineTestCase
 {
-    use ReadsMessages;
+    use ResolvesMessages;
     use SeedsStorage;
 
     /**

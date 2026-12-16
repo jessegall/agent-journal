@@ -108,10 +108,10 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     #[Override]
     public function actionMarks(): array
     {
-        $preview = new MarkPreview(__('integrations.mark.request'), Icon::Connections);
+        $line = new MarkPreview(__('integrations.mark.request'), Icon::Connections);
 
         return [
-            new ActionDefinition('integrations', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('integrations', MarkStep::Request, $line, isDefault: true),
         ];
     }
 

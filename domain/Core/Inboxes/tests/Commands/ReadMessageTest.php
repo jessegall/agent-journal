@@ -48,6 +48,7 @@ final class ReadMessageTest extends EngineTestCase
             fn () => $this->asActor($stranger, fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id))),
             InboxRefused::class,
         );
+
         $this->assertDatabaseCount('message_readers', 0);
         $this->assertNotRaised(MessageRead::class);
     }
@@ -61,6 +62,7 @@ final class ReadMessageTest extends EngineTestCase
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
 
         $this->asActor($reader, fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)));
+
         $inboxes->removeMember($inbox->id, $reader);
 
         $this->assertThrows(

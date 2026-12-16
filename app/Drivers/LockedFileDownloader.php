@@ -50,6 +50,10 @@ final readonly class LockedFileDownloader implements LockedFileSource
     /**
      * Whether a file with the locked digest lies at the path.
      *
+     * @param  LockedFile  $file
+     * @param  string  $path
+     * @return bool
+     *
      * @phpstan-impure
      */
     private function holds(LockedFile $file, string $path): bool

@@ -22,11 +22,23 @@ final class RecordShellSegmentSignalTest extends EngineTestCase
 
     public function test_a_segment_records_its_start_then_its_stop_and_exit_code(): void
     {
-        $this->dispatch(new RecordShellSegmentsCommand($this->actor()->getKey(), 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData(self::FIRST_ID, 'make')]));
+        $this->dispatch(new RecordShellSegmentsCommand($this->actor()->getKey(), 'toolu_1', 'npm test', 'npm test', [WrappedSegmentData::from([
+            'id' => self::FIRST_ID,
+            'text' => 'make',
+        ])]));
+
         $this->recordEvents();
 
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, new RecordShellSegmentSignalData(ShellSegmentSignal::Started, 100.25)));
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, new RecordShellSegmentSignalData(ShellSegmentSignal::Stopped, 102.5, 1)));
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, RecordShellSegmentSignalData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 100.25,
+        ])));
+
+        $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, RecordShellSegmentSignalData::from([
+            'signal' => ShellSegmentSignal::Stopped,
+            'at' => 102.5,
+            'exitCode' => 1,
+        ])));
 
         $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_1')[0];
 

@@ -63,7 +63,7 @@ final readonly class HttpRequestCallScan
     }
 
     /**
-     * The body a request sends: its second argument, for a verb that takes one.
+     * The body a request sends: its second argument, for a request method that takes one.
      */
     public static function bodyOf(MethodCall $request): Node\Expr|null
     {
@@ -88,7 +88,7 @@ final readonly class HttpRequestCallScan
     }
 
     /**
-     * Whether a request chain begins at the client: each link before the verb is walked back to its start.
+     * Whether a request chain begins at the client: each link before the request method is walked back to its start.
      *
      * @param  Node\Expr  $link
      * @param  list<string>  $clientProperties

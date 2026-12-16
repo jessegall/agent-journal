@@ -8,9 +8,9 @@ describe("PageFilters", () => {
         const view = mount(PageFilters, {
             props: {
                 filters: [
-                    { label: "Toolkits", href: "/toolkits", isCurrent: true, count: 5 },
-                    { label: "Local", href: "/toolkits?filter=local", isCurrent: false, count: 0 },
-                    { label: "All", href: "/toolkits?filter=all", isCurrent: false },
+                    { label: "Rules", href: "/rules", isCurrent: true, count: 5 },
+                    { label: "Local", href: "/rules?filter=local", isCurrent: false, count: 0 },
+                    { label: "All", href: "/rules?filter=all", isCurrent: false },
                 ],
             },
         });

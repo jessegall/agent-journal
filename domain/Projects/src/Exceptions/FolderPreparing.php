@@ -16,7 +16,7 @@ final class FolderPreparing extends DomainRefusal implements PassingRefusal
     /**
      * As long as a copy of a large project takes.
      */
-    private const int SECONDS_TO_WAIT = 10 * 60;
+    private const int RETRY_AFTER_SECONDS = 10 * 60;
 
     /**
      * The refusal with what the agent says in its chat meanwhile.
@@ -30,8 +30,8 @@ final class FolderPreparing extends DomainRefusal implements PassingRefusal
      * {@inheritDoc}
      */
     #[Override]
-    public function secondsToWait(): int
+    public function retryAfterSeconds(): int
     {
-        return self::SECONDS_TO_WAIT;
+        return self::RETRY_AFTER_SECONDS;
     }
 }

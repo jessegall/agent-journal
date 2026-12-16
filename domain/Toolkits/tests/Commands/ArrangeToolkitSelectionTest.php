@@ -33,7 +33,7 @@ final class ArrangeToolkitSelectionTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
         $this->observeTarget('claude');
 
         $this->profile = $this->profile();
@@ -51,7 +51,7 @@ final class ArrangeToolkitSelectionTest extends EngineTestCase
         $this->assertCount(1, $this->buildsOf($this->profile));
     }
 
-    public function test_a_toolkit_without_a_place_stands_on_top(): void
+    public function test_a_toolkit_without_a_position_stands_on_top(): void
     {
         $this->saveKits($this->profile, 0, ['demo-kit@1', 'both-kit@1']);
         $this->arrange(['both-kit']);

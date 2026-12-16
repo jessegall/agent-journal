@@ -20,15 +20,15 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
-use Domain\Notifications\Tests\Support\ReadsNotifications;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
@@ -53,8 +53,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[StateTest(ScriptsRootState::class)]
 final class ScriptsRootStateTest extends EngineTestCase
 {
-    use ReadsMessages;
-    use ReadsNotifications;
+    use ResolvesMessages;
+    use ResolvesNotifications;
     use SeedsAccounts;
 
     private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
@@ -505,6 +505,7 @@ final class ScriptsRootStateTest extends EngineTestCase
     public function test_two_scripts_in_a_loop_stop_after_ten_and_the_writer_is_notified_once(): void
     {
         Queue::fake([ReplyToMessage::class]);
+
         $this->recordNotifications();
 
         $writer = $this->actor();

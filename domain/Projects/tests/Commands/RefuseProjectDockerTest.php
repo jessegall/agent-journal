@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
-use Domain\Projects\Enums\ProjectDockerState;
+use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 
@@ -34,7 +34,7 @@ final class RefuseProjectDockerTest extends EngineTestCase
 
         $store = $this->dockerStores()->firstOrFail();
 
-        $this->assertTrue($store->state->is(ProjectDockerState::Refused));
+        $this->assertTrue($store->state->is(ProjectDockerStatus::Refused));
         $this->assertTrue($store->writer_id->isEmpty());
         $this->assertRaised(ProjectDockerChanged::class);
     }

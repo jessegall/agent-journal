@@ -58,8 +58,8 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
      */
     public function failed(Throwable $exception): void
     {
-        $reason = __('core.engine.drivers.accounts.jobs.run_login.failed');
+        $failure = __('core.engine.drivers.accounts.jobs.run_login.failed');
 
-        app(CommandBus::class)->dispatch(new FinishAccountLoginCommand($this->loginId, false, $reason, None::create()));
+        app(CommandBus::class)->dispatch(new FinishAccountLoginCommand($this->loginId, false, $failure, None::create()));
     }
 }

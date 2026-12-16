@@ -18,6 +18,7 @@ trait ProgramImageUseOfKeyApi
     /**
      * The records of useOfKey(), in its order.
      *
+     * @param  string  $useKey
      * @return Collection<int, ProgramImageUse>
      */
     public function getUseOfKey(string $useKey): Collection
@@ -28,6 +29,7 @@ trait ProgramImageUseOfKeyApi
     /**
      * The first record of useOfKey(); none when it holds none.
      *
+     * @param  string  $useKey
      * @return Option<ProgramImageUse>
      */
     public function firstUseOfKey(string $useKey): Option
@@ -38,6 +40,7 @@ trait ProgramImageUseOfKeyApi
     /**
      * The ids of the records of useOfKey(), in its order.
      *
+     * @param  string  $useKey
      * @return list<string>
      */
     public function useOfKeyIds(string $useKey): array
@@ -48,6 +51,7 @@ trait ProgramImageUseOfKeyApi
     /**
      * Whether useOfKey() holds any record.
      *
+     * @param  string  $useKey
      * @return bool
      */
     public function hasUseOfKey(string $useKey): bool
@@ -58,6 +62,7 @@ trait ProgramImageUseOfKeyApi
     /**
      * How many records useOfKey() holds.
      *
+     * @param  string  $useKey
      * @return int
      */
     public function countUseOfKey(string $useKey): int

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
-use Domain\Toolkits\Data\ProgramCheckData;
+use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Enums\AttemptOperation;
 use PhpOption\None;
 use PhpOption\Option;
@@ -25,9 +25,9 @@ final class AttemptObservation extends JournalDto
      * @param  string  $secret
      * @param  string  $release
      * @param  Option<string>  $step  the key of an install step it finished
-     * @param  Option<ProgramCheckData>  $check
+     * @param  Option<ProgramProbeData>  $probe
      * @param  Option<string>  $imageDigest
-     * @param  bool  $installFailed
+     * @param  bool  $hasFailedInstall
      * @param  string  $output  the end of what was printed before it stopped
      */
     public function __construct(
@@ -37,9 +37,9 @@ final class AttemptObservation extends JournalDto
         public readonly string $secret,
         public readonly string $release,
         public readonly Option $step,
-        public readonly Option $check,
+        public readonly Option $probe,
         public readonly Option $imageDigest,
-        public readonly bool $installFailed,
+        public readonly bool $hasFailedInstall,
         public readonly string $output = '',
     ) {}
 
@@ -72,11 +72,11 @@ final class AttemptObservation extends JournalDto
     /**
      * The report that the work's attempt checked a program.
      */
-    public static function checked(BuildWork $work, ProgramCheckData $check): self
+    public static function checked(BuildWork $work, ProgramProbeData $probe): self
     {
         $report = self::ofWork($work, AttemptOperation::Checkpoint, None::create(), None::create(), false);
 
-        return clone ($report, ['check' => new Some($check)]);
+        return clone ($report, ['probe' => new Some($probe)]);
     }
 
     /**
@@ -90,9 +90,9 @@ final class AttemptObservation extends JournalDto
     /**
      * The report that the work's attempt ended without an image, because an install failed for good or it was stopped.
      */
-    public static function stopped(BuildWork $work, bool $installFailed, string $output): self
+    public static function stopped(BuildWork $work, bool $hasFailedInstall, string $output): self
     {
-        $report = self::ofWork($work, AttemptOperation::Finish, None::create(), None::create(), $installFailed);
+        $report = self::ofWork($work, AttemptOperation::Finish, None::create(), None::create(), $hasFailedInstall);
 
         return clone ($report, ['output' => $output]);
     }
@@ -104,7 +104,7 @@ final class AttemptObservation extends JournalDto
      * @param  AttemptOperation  $operation
      * @param  Option<string>  $step
      * @param  Option<string>  $imageDigest
-     * @param  bool  $installFailed
+     * @param  bool  $hasFailedInstall
      * @return self
      */
     private static function ofWork(
@@ -112,7 +112,7 @@ final class AttemptObservation extends JournalDto
         AttemptOperation $operation,
         Option $step,
         Option $imageDigest,
-        bool $installFailed,
+        bool $hasFailedInstall,
     ): self {
         return new self(
             $operation,
@@ -123,7 +123,7 @@ final class AttemptObservation extends JournalDto
             $step,
             None::create(),
             $imageDigest,
-            $installFailed,
+            $hasFailedInstall,
         );
     }
 

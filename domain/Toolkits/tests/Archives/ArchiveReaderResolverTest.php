@@ -50,7 +50,10 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     {
         $archive = $this->archiveOf($format, ['tool' => 'fine']);
 
-        $this->expectExceptionObject(ArchiveRefused::missing('other', [new ArchiveMember('tool', 4)]));
+        $this->expectExceptionObject(ArchiveRefused::missing('other', [ArchiveMember::from([
+            'path' => 'tool',
+            'bytes' => 4,
+        ])]));
 
         $this->readers()->readerOf($archive)->extract($archive, 'other', "{$archive}.out");
     }

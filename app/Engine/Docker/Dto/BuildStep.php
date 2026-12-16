@@ -59,6 +59,7 @@ final class BuildStep extends JournalDto
      * The build steps Docker reported on one line of its output: what the newer builder's progress message says, the
      * error that failed the build, or the id of the image it built.
      *
+     * @param  string  $line
      * @return list<self>
      */
     public static function stepsOf(string $line): array
@@ -66,14 +67,19 @@ final class BuildStep extends JournalDto
         $decoded = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
 
         if (($decoded['id'] ?? '') !== self::TRACE_ID) {
-            return [self::from($decoded)];
+            return [
+                self::from($decoded),
+            ];
         }
 
         $trace = BuildTrace::of((string) $decoded['aux']);
         $printed = array_map(self::printed(...), $trace->texts);
         $failed = array_map(self::failed(...), $trace->errors);
 
-        return [...$printed, ...$failed];
+        return [
+            ...$printed,
+            ...$failed,
+        ];
     }
 
     /**

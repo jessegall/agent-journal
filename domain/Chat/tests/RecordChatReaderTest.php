@@ -22,7 +22,12 @@ final class RecordChatReaderTest extends EngineTestCase
     public function test_only_a_link_to_a_chat_makes_a_chat_of_the_record(): void
     {
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()]);
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Fix the socket', 'brief' => 'It drops.']));
+
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+        ]));
+
         $record = RecordReference::to(Task::class, $task->id);
         $reader = $this->app->make(RecordChatReader::class);
 

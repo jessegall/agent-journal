@@ -16,8 +16,8 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The chains that make a record under a name and read it back by the same name at once: a call x('A', ...) followed
- * directly by xCalled('A'), each with its line, the naming verb and the name. A reader after other steps reads the
- * record as those steps left it, which a create verb cannot give, so it passes.
+ * directly by xCalled('A'), each with its line, the naming action word and the name. A reader after other steps reads the
+ * record as those steps left it, which a create action word cannot give, so it passes.
  *
  * @extends CodeValidator<array{line: int, verb: string, name: string}>
  */
@@ -79,7 +79,7 @@ final readonly class NamedTwiceScan extends CodeValidator
     }
 
     /**
-     * Whether the call just before the reader is the naming verb with the same first literal.
+     * Whether the call just before the reader is the naming action word with the same first literal.
      */
     private static function isMadeJustBefore(Expr $before, string $verb, string $name): bool
     {

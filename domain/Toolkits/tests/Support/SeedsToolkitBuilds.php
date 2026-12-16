@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
-use App\Engine\Testing\Attributes\WritesRows;
+use App\Engine\Testing\Attributes\WritesRecords;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -26,7 +26,7 @@ trait SeedsToolkitBuilds
      * @param  list<string>  $keys
      * @return string
      */
-    #[WritesRows('a choice in a given state, which only a run of the image worker reaches')]
+    #[WritesRecords('a choice in a given state, which only a run of the image worker reaches')]
     protected function seedSelection(string $profileId, array $keys): string
     {
         $selectionId = (string) Str::ulid();
@@ -67,7 +67,7 @@ trait SeedsToolkitBuilds
     /**
      * Writes a ready build of the profile's first choice with one attempt of the proof, and gives the build's id.
      */
-    #[WritesRows('a build in a given state of its life, which only the image worker reaches')]
+    #[WritesRecords('a build in a given state of its life, which only the image worker reaches')]
     protected function seedBuild(string $profileId, string $proofDigest, string $targetDigest = self::SEEDED_TARGET_DIGEST): string
     {
         $buildId = (string) Str::ulid();

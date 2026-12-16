@@ -18,6 +18,7 @@ trait ToolkitSelectionChoicesNumberedApi
     /**
      * The records of choicesNumbered(), in its order.
      *
+     * @param  int  $number
      * @return Collection<int, ToolkitChoice>
      */
     public function getChoicesNumbered(int $number): Collection
@@ -28,6 +29,7 @@ trait ToolkitSelectionChoicesNumberedApi
     /**
      * The first record of choicesNumbered(); none when it holds none.
      *
+     * @param  int  $number
      * @return Option<ToolkitChoice>
      */
     public function firstChoicesNumbered(int $number): Option
@@ -38,6 +40,7 @@ trait ToolkitSelectionChoicesNumberedApi
     /**
      * The ids of the records of choicesNumbered(), in its order.
      *
+     * @param  int  $number
      * @return list<string>
      */
     public function choicesNumberedIds(int $number): array
@@ -48,6 +51,7 @@ trait ToolkitSelectionChoicesNumberedApi
     /**
      * Whether choicesNumbered() holds any record.
      *
+     * @param  int  $number
      * @return bool
      */
     public function hasChoicesNumbered(int $number): bool
@@ -58,6 +62,7 @@ trait ToolkitSelectionChoicesNumberedApi
     /**
      * How many records choicesNumbered() holds.
      *
+     * @param  int  $number
      * @return int
      */
     public function countChoicesNumbered(int $number): int

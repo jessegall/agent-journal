@@ -10,7 +10,7 @@ use App\Http\Enums\DialogDraftStatus;
 use App\Mcp\JournalServer;
 use Domain\Autofill\Mcp\Tools\UpdateDraftTool;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 
 #[ToolTest(UpdateDraftTool::class)]
 final class UpdateDraftToolTest extends EngineTestCase

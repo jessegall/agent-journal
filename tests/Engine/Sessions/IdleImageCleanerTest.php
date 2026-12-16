@@ -8,19 +8,19 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\LockedFileSource;
-use App\Engine\Drivers\Contracts\ProviderImagePlanner;
-use App\Engine\Sessions\Dto\ImagePlan;
-use App\Engine\Sessions\Enums\ProgramImageState;
+use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Sessions\Dto\ImageDefinition;
+use App\Engine\Sessions\Enums\ProgramImageStatus;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Sessions\Models\ProgramImage;
-use App\Engine\Sessions\ProgramImages;
+use App\Engine\Sessions\ProgramImageStore;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Override;
 use Tests\Drivers\SeenDocker;
-use Tests\Drivers\SeenDownloads;
+use Tests\Drivers\SeenFileSource;
 
 #[EngineTest(IdleImageCleaner::class)]
 final class IdleImageCleanerTest extends EngineTestCase
@@ -38,7 +38,7 @@ final class IdleImageCleanerTest extends EngineTestCase
         $this->docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $this->docker);
-        $this->app->instance(LockedFileSource::class, new SeenDownloads());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
     }
 
     public function test_an_image_goes_after_a_week_without_use_and_its_removal_is_kept(): void
@@ -54,13 +54,13 @@ final class IdleImageCleanerTest extends EngineTestCase
         $this->clean();
 
         $this->assertArrayNotHasKey($image->private_tag, $this->docker->heldImages);
-        $this->assertTrue($image->refresh()->state->is(ProgramImageState::Removed));
+        $this->assertTrue($image->refresh()->state->is(ProgramImageStatus::Removed));
         $this->assertTrue($image->removed_at->isDefined());
     }
 
     public function test_the_image_a_driver_runs_on_now_stays(): void
     {
-        $image = $this->publishedImage($this->claudePlan());
+        $image = $this->publishedImage($this->claudeDefinition());
 
         $this->travel(30)->days();
         $this->clean();
@@ -109,33 +109,33 @@ final class IdleImageCleanerTest extends EngineTestCase
      */
     private function builtImage(string $key): ProgramImage
     {
-        $plan = ImagePlan::of(hash('sha256', $key), '/', [], $this->claudePlan()->recipe);
+        $definition = ImageDefinition::of(hash('sha256', $key), '/', [], $this->claudeDefinition()->recipe);
 
-        return $this->publishedImage($plan);
+        return $this->publishedImage($definition);
     }
 
     /**
      * The plan of the image Claude runs on now.
      */
-    private function claudePlan(): ImagePlan
+    private function claudeDefinition(): ImageDefinition
     {
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
 
-        return $this->app->make(ProviderImagePlanner::class)->plan($claude);
+        return $this->app->make(ProviderImageDescriber::class)->definition($claude);
     }
 
     /**
      * The image of the plan, built and published.
      */
-    private function publishedImage(ImagePlan $plan): ProgramImage
+    private function publishedImage(ImageDefinition $definition): ProgramImage
     {
-        $this->app->make(ProgramImages::class)->obtain(
-            $plan,
+        $this->app->make(ProgramImageStore::class)->obtain(
+            $definition,
             CarbonImmutable::now()->addMinutes(5),
             static function (): void {},
             static function (): void {},
         );
 
-        return ProgramImage::query()->where('content_key', $plan->key)->sole();
+        return ProgramImage::query()->where('content_key', $definition->key)->sole();
     }
 }

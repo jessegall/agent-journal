@@ -9,7 +9,7 @@ use App\Http\Enums\StateTone;
 
 /**
  * Where a build of a profile's programs stands: waiting for a worker, installing, checking its programs, or ended
- * ready, ready with some optional tools withheld, failed or interrupted.
+ * ready, ready with some optional tools refused, failed or interrupted.
  */
 enum BuildStatus: string
 {

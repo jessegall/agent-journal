@@ -324,6 +324,7 @@ final class CloneRepositoryTest extends EngineTestCase
     private function dockerEndingWith(int $exitCode, string $leftAttempt): DockerService
     {
         $this->docker = new SeenDocker();
+
         $this->docker->exitCode = $exitCode;
 
         if ($leftAttempt !== '') {
@@ -344,6 +345,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         foreach ($this->docker->removedContainers as $id) {
             $position = (int) substr($id, strlen('container-')) - 1;
+
             $names[] = $this->docker->startedContainers[$position]->name ?? $id;
         }
 

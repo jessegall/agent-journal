@@ -46,10 +46,10 @@ describe("ReaderLines", () => {
     });
 
     it("links a line about a record to it, and leaves another line plain", () => {
-        const lines = [{ text: "rg", line: "rg · search-tools", href: "/toolkits/1" }, { text: "Version 1" }];
+        const lines = [{ text: "rg", line: "rg · search-tools", href: "/records/1" }, { text: "Version 1" }];
         const items = mount(ReaderLines, { props: { lines } }).findAll("li");
 
-        expect(items[0]?.get("a").attributes("href")).toBe("/toolkits/1");
+        expect(items[0]?.get("a").attributes("href")).toBe("/records/1");
         expect(items[1]?.find("a").exists()).toBe(false);
     });
 

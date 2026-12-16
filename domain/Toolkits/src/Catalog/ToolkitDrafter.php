@@ -39,10 +39,13 @@ final readonly class ToolkitDrafter
      */
     private const string UNNAMED_KEY = 'toolkit';
 
-    public function __construct(private CatalogEntrySource $catalog) {}
+    public function __construct(private CatalogueEntrySource $catalogue) {}
 
     /**
      * A new toolkit as it is reviewed: a free key made of its name, and the definition its contents make.
+     *
+     * @param  CreateToolkitEntryData  $data
+     * @return EntryCreation
      *
      * @throws ToolkitRefused
      */
@@ -61,6 +64,10 @@ final readonly class ToolkitDrafter
     /**
      * The next revision of the toolkit as it is reviewed: the definition its contents make, under the name it keeps
      * when none is given.
+     *
+     * @param  ToolkitEntryResource  $toolkit
+     * @param  UpdateToolkitEntryData  $data
+     * @return EntryChange
      *
      * @throws ToolkitRefused
      */
@@ -97,6 +104,7 @@ final readonly class ToolkitDrafter
      * The entries a checked archive becomes: the install step that puts its programs in a folder of their own, then a tool
      * for each program.
      *
+     * @param  ToolkitArchive  $archive
      * @return Generator<int, FrozenEntryData>
      */
     public function entriesOf(ToolkitArchive $archive): Generator
@@ -129,6 +137,9 @@ final readonly class ToolkitDrafter
 
     /**
      * The toolkit, tool or install step of the key; refused when there is none.
+     *
+     * @param  string  $key
+     * @return ToolkitEntry
      *
      * @throws ToolkitRefused
      */
@@ -175,7 +186,7 @@ final readonly class ToolkitDrafter
      */
     private function definitionOf(array $contents): EntryDefinitionData
     {
-        $tree = $this->catalog->treeOfPins($contents);
+        $tree = $this->catalogue->treeOfPins($contents);
         $tools = [];
         $includes = [];
 
@@ -209,7 +220,7 @@ final readonly class ToolkitDrafter
         $key = $plain;
         $number = 2;
 
-        while ($this->catalog->isKeyTaken($key)) {
+        while ($this->catalogue->isKeyTaken($key)) {
             $key = "{$plain}-{$number}";
             $number++;
         }

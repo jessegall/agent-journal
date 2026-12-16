@@ -10,7 +10,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The switch of a domain on the settings page, named after the domain: whether it is on or always on, the line on what
- * goes off or comes on with it, the question before it is switched off, and the action that turns it the other way, with the
+ * goes off or comes on with it, the confirmation before it is switched off, and the action that turns it the other way, with the
  * notice it shows after.
  */
 #[TypeScript]

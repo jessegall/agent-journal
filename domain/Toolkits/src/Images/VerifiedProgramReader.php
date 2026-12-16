@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Images;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\ProgramImageData;
-use App\Engine\Sessions\ProgramImages;
+use App\Engine\Sessions\ProgramImageStore;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -25,7 +25,7 @@ final readonly class VerifiedProgramReader
 {
     public function __construct(
         private BuildTargetResolver $targets,
-        private ProgramImages $images,
+        private ProgramImageStore $images,
         private Dispatcher $jobs,
     ) {}
 

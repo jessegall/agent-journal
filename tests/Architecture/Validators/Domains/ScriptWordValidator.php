@@ -230,7 +230,7 @@ final readonly class ScriptWordValidator extends CodeValidator
      * @param  ClassMethod|null  $method
      * @return list<string>
      */
-    private static function classesReturnedBy(ClassMethod|null $method): array
+    private static function classesReturnedBy(ClassMethod|null $method = null): array
     {
         if ($method === null) {
             return [];

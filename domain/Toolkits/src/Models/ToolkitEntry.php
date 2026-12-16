@@ -142,6 +142,8 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * The entry with the review as its next revision; refused for a shipped or archived entry, or a review made from
      * an older version.
      *
+     * @param  EntryReview  $review
+     *
      * @throws ToolkitRefused
      */
     public function updateWith(EntryReview $review): void
@@ -156,7 +158,9 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     }
 
     /**
-     * The shipped entry with the installed release's review as its next revision, offered again if it was withdrawn.
+     * The shipped entry with the installed release's review as its next revision, offered again if it was cancelled.
+     *
+     * @param  EntryReview  $review
      *
      * @throws ToolkitRefused
      */
@@ -177,7 +181,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      *
      * @throws ToolkitRefused
      */
-    public function withdraw(): void
+    public function retire(): void
     {
         $this->assertShipped();
         $this->assertAvailable();
@@ -192,6 +196,8 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
 
     /**
      * Archives the local entry nothing uses any more; its revisions and every session that ran it stay.
+     *
+     * @param  ArchiveReview  $review
      *
      * @throws ToolkitRefused
      */
@@ -227,9 +233,12 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     /**
      * The revision of the number as a copy starts from; refused for an archived entry or a number it never had.
      *
+     * @param  int  $number
+     * @return FrozenEntryData
+     *
      * @throws ToolkitRefused
      */
-    public function revisionToCopy(int $number): FrozenEntryData
+    public function frozenRevision(int $number): FrozenEntryData
     {
         $this->assertAvailable();
 
@@ -282,6 +291,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     /**
      * The keys of the entries of the type this one names itself.
      *
+     * @param  EntryType  $type
      * @return list<string>
      */
     public function linkedKeys(EntryType $type): array
@@ -321,6 +331,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     /**
      * The newest revisions of the entry, the last one first.
      *
+     * @param  int  $limit
      * @return HasMany<ToolkitRevision, $this>
      */
     public function newestRevisions(int $limit): HasMany
@@ -351,6 +362,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     /**
      * The revision of the number, when the entry had it.
      *
+     * @param  int  $number
      * @return HasMany<ToolkitRevision, $this>
      */
     public function revisionsNumbered(int $number): HasMany
@@ -362,6 +374,8 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
 
     /**
      * Refuses a new entry under a taken key, or one whose review changed since its author saw it.
+     *
+     * @param  EntryReview  $review
      *
      * @throws ToolkitRefused
      */
@@ -376,6 +390,8 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
 
     /**
      * Refuses to change a shipped or archived entry, or one that changed since the review was read.
+     *
+     * @param  EntryReview  $review
      *
      * @throws ToolkitRefused
      */
@@ -393,6 +409,8 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     /**
      * Refuses a change whose review no longer matches the one its author saw.
      *
+     * @param  EntryReview  $review
+     *
      * @throws ToolkitRefused
      */
     private function assertSameReview(EntryReview $review): void
@@ -404,6 +422,8 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
 
     /**
      * Refuses to archive a shipped or archived entry, one that changed since it was checked, or one still in use.
+     *
+     * @param  ArchiveReview  $review
      *
      * @throws ToolkitRefused
      */
@@ -436,6 +456,8 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
 
     /**
      * Refuses a release revision of an entry that does not ship with the journal, or that changed since its review.
+     *
+     * @param  EntryReview  $review
      *
      * @throws ToolkitRefused
      */
@@ -531,6 +553,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * Limits the entries to those whose current revision reaches the key, other than the entry of the key itself.
      *
      * @param  Builder<self>  $query
+     * @param  string  $key
      */
     #[Scope]
     protected function reachingKey(Builder $query, string $key): void
@@ -586,6 +609,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * Limits the entries to those of the type.
      *
      * @param  Builder<self>  $query
+     * @param  EntryType  $type
      */
     #[Scope]
     protected function ofType(Builder $query, EntryType $type): void
@@ -609,6 +633,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * Limits the entries to those of the origin.
      *
      * @param  Builder<self>  $query
+     * @param  EntryOrigin  $origin
      */
     #[Scope]
     protected function ofOrigin(Builder $query, EntryOrigin $origin): void

@@ -9,7 +9,7 @@ use App\Engine\Sessions\AgentSessionReader;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Profiles\ProfilesApi;
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Data\FrozenEntryData;
@@ -25,7 +25,7 @@ use Domain\Toolkits\Images\ImageBlockReader;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitChoice;
 use Domain\Toolkits\Models\ToolkitSelection;
-use Domain\Toolkits\Support\ListedWords;
+use Domain\Toolkits\Support\WordJoiner;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -70,7 +70,7 @@ final readonly class ImageResolver implements PageResolver
             'repair' => $image->incompleteBuild()->map(ImageRepairData::ofBuild(...))->getOrElse(Optional::create()),
             'blocks' => $blocks,
             'baseLine' => __('toolkits.image.base'),
-            'baseCommands' => new CatalogEntrySource()->baseCommands(),
+            'baseCommands' => new CatalogueEntrySource()->baseCommands(),
             'saves' => $selection->map($this->savesOf(...))->getOrElse([]),
             'version' => $selection->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0),
             'saveHref' => ReaderActionAddress::withoutRecord(SaveToolkitSelectionCommand::class, [
@@ -94,7 +94,7 @@ final readonly class ImageResolver implements PageResolver
             ->map(static fn (FrozenEntryData $holder): string => $holder->name);
 
         $leftOut = $image->leftOutCommands();
-        $leftOutLine = ListedWords::of($leftOut);
+        $leftOutLine = WordJoiner::of($leftOut);
 
         return match ($image->status()) {
             BuildStatus::Ready => __('toolkits.image.ready'),
@@ -114,6 +114,7 @@ final readonly class ImageResolver implements PageResolver
     /**
      * How far the build is while one waits or runs: a step for each install step, and one to put it together and check it.
      *
+     * @param  ProfileImage  $image
      * @return Option<ImageStepsData>
      */
     private static function stepsOf(ProfileImage $image): Option
@@ -137,6 +138,7 @@ final readonly class ImageResolver implements PageResolver
     /**
      * The Saves of the image, newest first.
      *
+     * @param  ToolkitSelection  $selection
      * @return list<ImageSaveData>
      */
     private function savesOf(ToolkitSelection $selection): array
@@ -165,6 +167,7 @@ final readonly class ImageResolver implements PageResolver
     /**
      * The toolkits the Save held.
      *
+     * @param  ToolkitChoice  $choice
      * @return list<ImageBlockData>
      */
     private static function blocksOf(ToolkitChoice $choice): array

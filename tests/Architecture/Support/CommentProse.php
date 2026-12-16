@@ -58,7 +58,7 @@ final class CommentProse
         foreach (self::ruleLines($forbiddenWords) as $line) {
             [$word, $why] = explode("\t", $line) + [1 => ''];
 
-            // A verb: or name: word is refused in names only, and an allow: line only frees one; prose keeps them.
+            // A word with the prefix before its colon (name: or a forbidden-word kind) is refused in names only, and an allow: line only frees one; prose keeps them.
             if (! str_starts_with($word, 'verb:') && ! str_starts_with($word, 'name:') && ! str_starts_with($word, 'allow:')) {
                 $rules[] = [
                     'poetry',

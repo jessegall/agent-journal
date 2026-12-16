@@ -62,6 +62,8 @@ final class MoveInboxMemberTest extends EngineTestCase
     /**
      * The ids of the actor's open tabs from the first to the last.
      *
+     * @param  Actor  $actor
+     * @param  string  $openInboxId
      * @return list<string>
      */
     private function tabOrder(Actor $actor, string $openInboxId): array

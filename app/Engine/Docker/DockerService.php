@@ -128,7 +128,7 @@ final readonly class DockerService implements Contracts\DockerService
     /**
      * Drops what a build printed, for a build nobody reads the output of.
      */
-    private static function discard(string $printed): void {}
+    private static function discard(): void {}
 
     /**
      * {@inheritDoc}

@@ -52,11 +52,15 @@ final class TarHeader extends JournalDto
     /**
      * The header in the block, with the long path the entry before it gave, when there was one.
      *
+     * @param  string  $block
+     * @param  string  $longPath
+     * @return self
+     *
      * @throws ArchiveRefused
      */
     public static function fromBlock(string $block, string $longPath): self
     {
-        if (strlen($block) !== self::BLOCK_BYTES || ! self::hasRightChecksum($block)) {
+        if (strlen($block) !== self::BLOCK_BYTES || ! self::hasRightDigest($block)) {
             throw ArchiveRefused::unreadable();
         }
 
@@ -110,9 +114,9 @@ final class TarHeader extends JournalDto
     }
 
     /**
-     * Whether the block adds up to the checksum it carries, its own field counted as spaces.
+     * Whether the block adds up to the digest it carries, its own field counted as spaces.
      */
-    private static function hasRightChecksum(string $block): bool
+    private static function hasRightDigest(string $block): bool
     {
         $given = octdec(trim(substr($block, 148, 8), "\0 "));
         $counted = substr_replace($block, str_repeat(' ', 8), 148, 8);

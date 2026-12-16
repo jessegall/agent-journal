@@ -109,7 +109,7 @@ final readonly class ServicesDataResolver implements PageResolver
      */
     private static function isShown(ContainerSummary $container): bool
     {
-        return ! $container->isCheck();
+        return ! $container->isProbe();
     }
 
     /**

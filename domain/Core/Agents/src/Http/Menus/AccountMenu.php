@@ -72,6 +72,7 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
     /**
      * Signing in to the account again, for a login the journal holds, and showing the agents on it.
      *
+     * @param  Account  $account
      * @return list<PageActionData>
      */
     private static function actionsOf(Account $account): array
@@ -79,7 +80,9 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
         $agents = PageActionData::visit(__('agents.account.show_agents'), route('agents.account', $account->id));
 
         if ($account->isLocal()) {
-            return [$agents];
+            return [
+                $agents,
+            ];
         }
 
         return [

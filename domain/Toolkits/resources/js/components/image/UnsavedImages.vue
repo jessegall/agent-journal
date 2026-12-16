@@ -22,5 +22,5 @@ const { hasUnsaved, forget } = useUnsavedImages();
 </script>
 
 <template>
-    <LeaveQuestion :question="QUESTION" :is-unsaved="hasUnsaved" :within="TOOLKITS" @leave="forget" />
+    <LeaveQuestion :prompt="QUESTION" :is-unsaved="hasUnsaved" :within="TOOLKITS" @leave="forget" />
 </template>

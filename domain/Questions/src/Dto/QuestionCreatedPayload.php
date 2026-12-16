@@ -6,7 +6,7 @@ namespace Domain\Questions\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Scripting\Attributes\Help;
-use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

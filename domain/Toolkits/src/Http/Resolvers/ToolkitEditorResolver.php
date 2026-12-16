@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitEditorData;
@@ -23,7 +23,7 @@ use Override;
  */
 final readonly class ToolkitEditorResolver implements PageResolver
 {
-    public function __construct(private ToolkitEditorRequest $request, private CatalogEntrySource $catalog) {}
+    public function __construct(private ToolkitEditorRequest $request, private CatalogueEntrySource $catalogue) {}
 
     /**
      * The name and the contents of the toolkit it is about, and everything that can go in one.
@@ -73,7 +73,7 @@ final readonly class ToolkitEditorResolver implements PageResolver
      */
     private function changeNoteOf(ToolkitEntry $toolkit): string
     {
-        if ($this->catalog->profileCounts([$toolkit->key]) === []) {
+        if ($this->catalogue->profileCounts([$toolkit->key]) === []) {
             return '';
         }
 
@@ -85,22 +85,22 @@ final readonly class ToolkitEditorResolver implements PageResolver
      * command the base lacks, the toolkits first.
      *
      * @param  array<string, EntryReferenceData>  $held  by pin
-     * @param  string  $ownKey  the key of the toolkit itself, which cannot go in it; empty for a new one
+     * @param  string  $toolkitKey  the key of the toolkit itself, which cannot go in it; empty for a new one
      * @return list<ToolkitPickData>
      */
-    private function picksBeside(array $held, string $ownKey = ''): array
+    private function picksBeside(array $held, string $toolkitKey = ''): array
     {
         $heldKeys = array_map(static fn (EntryReferenceData $pin): string => $pin->key, array_values($held));
 
         $others = ToolkitEntry::query()
             ->available()
             ->ofTypes([EntryType::Toolkit, EntryType::Tool])
-            ->withoutKeys([...$heldKeys, $ownKey])
+            ->withoutKeys([...$heldKeys, $toolkitKey])
             ->orderedByName()
             ->get();
 
-        $tree = $this->catalog->treeOf(array_values($others->all()));
-        $heldTree = $this->catalog->treeOfPins(array_values($held));
+        $tree = $this->catalogue->treeOf($others->values()->all());
+        $heldTree = $this->catalogue->treeOfPins(array_values($held));
         $picks = [];
 
         foreach (array_keys($held) as $pin) {

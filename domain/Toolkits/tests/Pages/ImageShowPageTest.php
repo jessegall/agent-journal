@@ -14,7 +14,7 @@ use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Domain\Toolkits\Http\Pages\ImageShowPage;
-use Domain\Toolkits\Tests\Support\RefusingDownloads;
+use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
@@ -39,7 +39,7 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
-        $this->importCatalog('two-steps');
+        $this->importCatalogue('two-steps');
         $this->observeTarget('claude');
 
         $this->profile = $this->profile(['name' => 'Researcher']);
@@ -100,7 +100,7 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.steps.line', __('toolkits.image.step', ['step' => 1, 'count' => 3])));
     }
 
-    public function test_a_command_that_did_not_pass_its_check_is_shown_as_left_out(): void
+    public function test_a_command_that_did_not_pass_its_probe_is_shown_as_left_out(): void
     {
         $this->app->make(DockerService::class)->containerExitCodes = [
             0,
@@ -116,12 +116,12 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.blocks.0.commands.1', ['name' => 'extra', 'isLeftOut' => true, 'isClashing' => false])
             ->where('image.blocks.0.mark.label', __('toolkits.blocks.left_out', ['commands' => 'extra']))
             ->where('image.repair.output', "extra\nexit 127")
-            ->missing('image.repair.earlierSave'));
+            ->missing('image.repair.previousSave'));
     }
 
     public function test_a_toolkit_that_could_not_be_installed_is_named(): void
     {
-        $this->app->instance(LockedFileSource::class, new RefusingDownloads(ReleaseFileRefused::digest('extra')));
+        $this->app->instance(LockedFileSource::class, new RefusingFileSource(ReleaseFileRefused::digest('extra')));
 
         $this->assertThrows(fn () => $this->saveKits($this->profile, 0, ['both-kit@1']), ReleaseFileRefused::class);
 
@@ -143,7 +143,7 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.state.label', __('toolkits.states.failed'))
-            ->where('image.repair.earlierSave', 1));
+            ->where('image.repair.previousSave', 1));
     }
 
     public function test_a_change_is_reviewed_on_its_reload_with_what_it_adds_and_takes_away(): void
@@ -166,20 +166,20 @@ final class ImageShowPageTest extends EngineTestCase
                 ->where('draft.removed', ['demo'])));
     }
 
-    public function test_a_phone_reads_every_toolkit_to_add_only_when_it_asks_for_them(): void
+    public function test_a_phone_reads_every_toolkit_to_add_only_when_it_requests_them(): void
     {
         $this->get(route('toolkits.images.show', $this->profile->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('additions')
+            ->missing('addable')
             ->missing('frame.phoneTabs')
-            ->reloadOnly('additions', static fn (AssertableInertia $reload) => $reload
-                ->where('additions.items', static fn ($items): bool => collect($items)
+            ->reloadOnly('addable', static fn (AssertableInertia $reload) => $reload
+                ->where('addable.items', static fn ($items): bool => collect($items)
                     ->pluck('block.key')
                     ->contains('demo-kit'))));
     }
 
     public function test_two_toolkits_with_different_programs_under_one_name_cannot_be_saved(): void
     {
-        $this->importCatalog('same-command');
+        $this->importCatalogue('same-command');
 
         $this->createEntry('my-kit', $this->kitValue(['demo@1']));
         $this->createEntry('other-kit', $this->kitValue(['other-demo@1']));
@@ -192,7 +192,10 @@ final class ImageShowPageTest extends EngineTestCase
                 ->where('draft.problem', trans_choice('toolkits.image.clash', 1, ['commands' => 'demo']))
                 ->where('draft.preview', '')
                 ->where('draft.blocks.0.isClashing', true)
-                ->where('draft.blocks.0.note', __('toolkits.blocks.clash', ['command' => 'demo', 'name' => 'Other-kit']))
+                ->where('draft.blocks.0.note', __('toolkits.blocks.clash', [
+                    'command' => 'demo',
+                    'name' => 'Other-kit',
+                ]))
                 ->where('draft.blocks.0.commands.0.isClashing', true)));
     }
 
@@ -212,6 +215,7 @@ final class ImageShowPageTest extends EngineTestCase
      * The address of the image with toolkits that are not saved yet.
      *
      * @param  list<string>  $chosen
+     * @return string
      */
     private function draftAddress(array $chosen): string
     {
@@ -221,10 +225,10 @@ final class ImageShowPageTest extends EngineTestCase
     /**
      * Opens the page of the profile's image and checks what it sends.
      *
-     * @param  callable(AssertableInertia): AssertableInertia  $check
+     * @param  callable(AssertableInertia): AssertableInertia  $probe
      */
-    private function openImage(callable $check): void
+    private function openImage(callable $probe): void
     {
-        $this->get(route('toolkits.images.show', $this->profile->id))->assertInertia($check);
+        $this->get(route('toolkits.images.show', $this->profile->id))->assertInertia($probe);
     }
 }

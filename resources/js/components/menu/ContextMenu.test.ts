@@ -229,7 +229,7 @@ describe("ContextMenu", () => {
         expect(document.activeElement).toBe(first);
     });
 
-    it("asks an action's question in the page's dialog before it runs", async () => {
+    it("asks to confirm an action in the page's dialog before it runs", async () => {
         drawShell();
         rightClick("first");
         await answer(reloads[0], replyTo(reloads[0]!));

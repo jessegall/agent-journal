@@ -34,7 +34,6 @@ return [
     'frontend.image.leave_line' => 'An image has changes that are not saved. They are lost when you leave.',
     'frontend.image.empty' => 'Only the base image so far. Drag a toolkit here to give these agents more commands.',
     'frontend.image.add_toolkit' => 'Add toolkit',
-    'frontend.image.close' => 'Close',
     'frontend.image.waiting' => 'Reading the toolkits',
     'frontend.image.search' => 'Search toolkits',
     'frontend.image.slot' => 'Drag a toolkit here',
@@ -68,11 +67,11 @@ return [
     'frontend.placement.add' => 'Add to image',
     'frontend.placement.add_to' => 'Add to :name',
     'frontend.placement.has' => 'Has it',
+    'frontend.editor.create' => 'Create',
+    'frontend.editor.save' => 'Save',
     'frontend.editor.create_title' => 'New toolkit',
     'frontend.editor.copy_title' => 'Copy toolkit',
     'frontend.editor.edit_title' => 'Edit toolkit',
-    'frontend.editor.create' => 'Create',
-    'frontend.editor.save' => 'Save',
     'frontend.editor.cancel' => 'Cancel',
     'frontend.editor.waiting' => 'Reading the toolkits',
     'frontend.editor.name' => 'Name',
@@ -100,7 +99,7 @@ return [
     'frontend.archive.arguments_placeholder' => '--version',
     'frontend.archive.add' => 'Add a program',
     'frontend.archive.cancel' => 'Cancel',
-    'frontend.archive.check' => 'Check archive',
+    'frontend.archive.verification' => 'Check archive',
     'frontend.archive.save' => 'Save',
 
     // ----------[ Blocks ]----------
@@ -235,6 +234,7 @@ return [
     'reader.images_none' => 'No image uses it yet.',
     'reader.images_base' => 'Every image has these commands already: they are in the base image.',
     'reader.installed_by' => 'Installed by',
+    'reader.installs' => 'Installs',
     'reader.base' => 'the base image',
     'reader.check' => 'Check',
     'reader.in_kits' => 'Toolkits',
@@ -247,7 +247,6 @@ return [
 
     // ----------[ Actions ]----------
 
-    'actions.create' => 'New toolkit',
     'actions.archive' => 'New tool from an archive',
     'actions.copy' => 'Copy',
     'actions.edit' => 'Edit',
@@ -268,7 +267,7 @@ return [
     'mcp.tools.index.description' => 'Lists the toolkits, or the tools that can go in one, with the commands each gives and what is in it.',
     'mcp.tools.images.description' => 'Lists the image of every profile: the toolkits on it, the commands they add to those every image has, and whether it is ready.',
     'mcp.tools.create.description' => 'Makes a toolkit of tools and other toolkits. It is on no image until you put it on one with toolkits_save.',
-    'mcp.tools.create.name' => 'What a person calls it, such as Data work.',
+    'mcp.tools.create.name' => 'What a user calls it, such as Data work.',
     'mcp.tools.create.contents' => 'The tools and toolkits in it, each by its key from toolkits_index.',
     'mcp.tools.update.description' => 'Changes a custom toolkit, as its next version. Images that have it keep the version they were saved with.',
     'mcp.tools.update.toolkit' => 'The key of the toolkit.',

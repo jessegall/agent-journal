@@ -16,6 +16,10 @@ final readonly class ArrangeToolkitSelectionHandler extends CommandHandler
     /**
      * Keeps the order on the profile's selection.
      *
+     * @param  ArrangeToolkitSelectionCommand  $command
+     * @param  ArrangeToolkitSelectionData  $data
+     * @return ToolkitSelection
+     *
      * @throws ToolkitRefused
      */
     public function handle(ArrangeToolkitSelectionCommand $command, ArrangeToolkitSelectionData $data): ToolkitSelection

@@ -66,7 +66,7 @@ abstract class TokenCursor
     }
 
     /**
-     * Whether there is a next token for which the question holds.
+     * Whether there is a next token for which the condition holds.
      *
      * @param  callable(T): bool  $holds
      * @return bool
