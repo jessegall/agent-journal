@@ -13,6 +13,11 @@ use Symfony\Component\Process\Process;
  */
 final class ReleaseRepository
 {
+    /**
+     * The mode git gives a file that runs as a program.
+     */
+    private const string PROGRAM_MODE = '100755';
+
     private readonly string $source;
 
     private readonly Filesystem $files;
@@ -117,6 +122,24 @@ final class ReleaseRepository
         ]);
 
         return $commit;
+    }
+
+    /**
+     * Every file of the release by its path, with whether git keeps it as a program.
+     *
+     * @return array<string, bool>
+     */
+    public function publishedFiles(): array
+    {
+        $files = [];
+
+        foreach (array_filter(explode("\n", $this->git(['ls-tree', '-r', 'HEAD']))) as $line) {
+            [$mode, , , $path] = preg_split('/\s+/', $line, 4) ?: [];
+
+            $files[$path] = $mode === self::PROGRAM_MODE;
+        }
+
+        return $files;
     }
 
     /**

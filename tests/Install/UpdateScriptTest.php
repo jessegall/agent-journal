@@ -19,6 +19,11 @@ use Symfony\Component\Process\Process;
 #[ScriptTest('update.sh')]
 final class UpdateScriptTest extends EngineTestCase
 {
+    /**
+     * The bit of a file's mode that lets every user read it.
+     */
+    private const int READABLE_BY_OTHERS = 0004;
+
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
 
     private const string SAMPLE_COMPOSE_BUILD_WEB = 'compose build web';
@@ -175,6 +180,19 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
         $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, array_slice($this->docker()->calls(), $before));
+    }
+
+    public function test_every_file_of_the_new_release_is_readable_after_an_update(): void
+    {
+        $this->installation();
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+        $unreadable = array_filter(array_keys($this->repository()->publishedFiles()), $this->isUnreadableByOthers(...));
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame([], array_values($unreadable));
     }
 
     public function test_the_projects_folder_and_the_backups_stay_through_an_update(): void
@@ -648,5 +666,13 @@ final class UpdateScriptTest extends EngineTestCase
         $process->wait();
 
         return $pid;
+    }
+
+    /**
+     * Whether the installed file of the release is one only its owner can read.
+     */
+    private function isUnreadableByOthers(string $path): bool
+    {
+        return (fileperms($this->folder().'/'.$path) & self::READABLE_BY_OTHERS) !== self::READABLE_BY_OTHERS;
     }
 }

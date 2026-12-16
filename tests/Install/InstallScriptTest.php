@@ -24,6 +24,11 @@ final class InstallScriptTest extends EngineTestCase
      */
     private const int READABLE_BY_OTHERS = 0004;
 
+    /**
+     * The bit of a file's mode that lets its owner run it.
+     */
+    private const int RUNNABLE_BY_OWNER = 0100;
+
     private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --no-build';
 
     /**
@@ -250,7 +255,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringContainsString("http://{$host}:{$port}/setup", $run->output);
     }
 
-    public function test_the_release_keeps_the_modes_of_its_files_so_the_agent_daemon_can_read_its_id_maps(): void
+    public function test_every_file_of_the_release_is_readable_and_the_folder_and_its_settings_stay_private(): void
     {
         $docker = $this->installedDocker();
         $port = (string) $this->freePort();
@@ -259,8 +264,8 @@ final class InstallScriptTest extends EngineTestCase
         $folder = $this->folder($docker);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertSame(self::READABLE_BY_OTHERS, fileperms("{$folder}/.docker/agent/subuid") & self::READABLE_BY_OTHERS);
-        $this->assertSame(self::READABLE_BY_OTHERS, fileperms("{$folder}/.docker/agent/subgid") & self::READABLE_BY_OTHERS);
+        $this->assertSame([], $this->wrongModesIn($folder, $this->repositoryOf($docker)->publishedFiles()));
+        $this->assertSame(0700, fileperms($folder) & 0777);
         $this->assertSame(0600, fileperms("{$folder}/.env") & 0777);
     }
 
@@ -900,5 +905,30 @@ final class InstallScriptTest extends EngineTestCase
         $settings = (string) file_get_contents($folder.'/.env');
 
         return Str::of($settings)->match('/^COMPOSE_PROJECT_NAME=(.+)$/m')->toString();
+    }
+
+    /**
+     * The installed files of the release that someone other than their owner cannot read, or that lost their program
+     * mode, each as "path mode".
+     *
+     * @param  string  $folder
+     * @param  array<string, bool>  $published
+     * @return list<string>
+     */
+    private function wrongModesIn(string $folder, array $published): array
+    {
+        $wrong = [];
+
+        foreach ($published as $path => $isProgram) {
+            $mode = fileperms("{$folder}/{$path}") & 0777;
+            $isReadable = ($mode & self::READABLE_BY_OTHERS) === self::READABLE_BY_OTHERS;
+            $keepsProgram = ! $isProgram || ($mode & self::RUNNABLE_BY_OWNER) === self::RUNNABLE_BY_OWNER;
+
+            if (! $isReadable || ! $keepsProgram) {
+                $wrong[] = sprintf('%s %o', $path, $mode);
+            }
+        }
+
+        return $wrong;
     }
 }

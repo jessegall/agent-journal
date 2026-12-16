@@ -203,7 +203,7 @@ add_missing_entries() {
         [ -e "$1/$entry" ] || continue
         [ -e "$entry" ] || { mv -- "$1/$entry" "$entry"; continue; }
         # An existing file is never replaced, which cp -n reports as a failure on some systems.
-        cp -Rn "$1/$entry/." "$entry/" 2>/dev/null || true
+        cp -Rnp "$1/$entry/." "$entry/" 2>/dev/null || true
     done
 }
 
