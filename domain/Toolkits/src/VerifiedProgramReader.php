@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits;
+
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Data\ProgramImageData;
+use Domain\Toolkits\Data\BuildTargetData;
+use Domain\Toolkits\Exceptions\ToolkitBuildPending;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Jobs\ObserveToolkitTarget;
+use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Models\ToolkitSelection;
+use Illuminate\Contracts\Bus\Dispatcher;
+use PhpOption\Option;
+
+/**
+ * Reads the image a new session of a profile starts on: only one whose programs were proven, built on the agent image
+ * the driver has now.
+ */
+final readonly class VerifiedProgramReader
+{
+    public function __construct(private BuildTargetResolver $targets, private Dispatcher $jobs) {}
+
+    /**
+     * The checked image of the profile on the provider; none for a profile without toolkits.
+     *
+     * @param  string  $profileId
+     * @param  AccountProvider  $provider
+     * @return Option<ProgramImageData>
+     *
+     * @throws ToolkitBuildPending
+     * @throws ToolkitRefused
+     */
+    public function imageOf(string $profileId, AccountProvider $provider): Option
+    {
+        return ToolkitSelection::query()
+            ->forProfile($profileId)
+            ->active()
+            ->withPrograms()
+            ->option()
+            ->map(fn (ToolkitSelection $selection): ProgramImageData => $this->imageFor($selection, $provider));
+    }
+
+    /**
+     * The image of the selection's applied choice. A choice without a build for the driver's image of now asks for one
+     * first.
+     */
+    private function imageFor(ToolkitSelection $selection, AccountProvider $provider): ProgramImageData
+    {
+        $build = $this->targets
+            ->currentTarget($provider)
+            ->flatMap(static fn (BuildTargetData $target): Option => ToolkitBuild::query()
+                ->forProfile($selection->profile_id)
+                ->forChoice($selection->applied_version, $target->digest())
+                ->option());
+
+        if ($build->isEmpty()) {
+            $this->jobs->dispatch(new ObserveToolkitTarget($selection->profile_id, $provider->key()));
+
+            throw ToolkitBuildPending::forStart();
+        }
+
+        $found = $build->get();
+
+        if ($found->isInProgress()) {
+            throw ToolkitBuildPending::forStart();
+        }
+
+        return $found->publishedImage()->getOrThrow(ToolkitRefused::buildFailed($found->profile_name));
+    }
+}

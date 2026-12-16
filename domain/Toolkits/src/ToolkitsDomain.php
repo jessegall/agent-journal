@@ -12,6 +12,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
+use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -39,7 +40,7 @@ use Override;
 /**
  * Toolkits: the command-line programs each profile chooses for its agents, from a catalogue of kits and tools.
  */
-final readonly class ToolkitsDomain implements Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
+final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -99,6 +100,14 @@ final readonly class ToolkitsDomain implements Domain, RunningWorkSourceProvider
                 'job' => ResumeToolkitBuilds::class,
                 'minutes' => 1,
             ]),
+        ];
+    }
+
+    #[Override]
+    public function agentImageSources(): array
+    {
+        return [
+            ProfileImageSource::class,
         ];
     }
 

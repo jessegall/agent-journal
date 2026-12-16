@@ -275,6 +275,17 @@ final class ToolkitSelection extends RootModel
     }
 
     /**
+     * Limits the selections to those whose applied choice holds any entry.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withPrograms(Builder $query): void
+    {
+        $query->whereJsonLength('applied_keys', '>', 0);
+    }
+
+    /**
      * Limits the selections to those whose applied choice reaches the key.
      *
      * @param  Builder<self>  $query

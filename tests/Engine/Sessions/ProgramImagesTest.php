@@ -75,9 +75,7 @@ final class ProgramImagesTest extends EngineTestCase
         $images = $this->app->make(ProgramImages::class);
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
         $plan = $this->app->make(ProviderImagePlanner::class)->plan($claude);
-        $machine = $this->docker->imageMachine();
-        $installation = $this->app->make(InstallationId::class)->value();
-        $lockName = "program-image:{$installation}:{$machine->id}:{$machine->platform()}:{$plan->key}";
+        $lockName = $this->lockNameOf($plan->key);
 
         $this->assertThrows(
             fn () => $images->obtain($plan, CarbonImmutable::now()->addMinutes(5), static fn () => Cache::lock($lockName)->forceRelease(), static function (): void {}),
@@ -85,6 +83,17 @@ final class ProgramImagesTest extends EngineTestCase
         );
 
         $this->assertTrue(ProgramImage::query()->winnerFor($this->lookup($plan->key))->option()->isEmpty());
+    }
+
+    public function test_a_finished_image_is_used_while_a_lost_worker_still_holds_the_lock_of_its_key(): void
+    {
+        $images = $this->app->make(ProgramImages::class);
+        $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
+        $plan = $this->app->make(ProviderImagePlanner::class)->plan($claude);
+        $first = $images->providerImage($claude);
+
+        $this->assertTrue(Cache::lock($this->lockNameOf($plan->key), 1800)->get());
+        $this->assertSame($first->reference, $images->providerImage($claude)->reference);
     }
 
     #[Override]
@@ -96,6 +105,17 @@ final class ProgramImagesTest extends EngineTestCase
 
         $this->app->instance(DockerService::class, $this->docker);
         $this->app->instance(LockedFileSource::class, new SeenDownloads());
+    }
+
+    /**
+     * The name of the lock a build of the key holds.
+     */
+    private function lockNameOf(string $key): string
+    {
+        $machine = $this->docker->imageMachine();
+        $installation = $this->app->make(InstallationId::class)->value();
+
+        return "program-image:{$installation}:{$machine->id}:{$machine->platform()}:{$key}";
     }
 
     /**

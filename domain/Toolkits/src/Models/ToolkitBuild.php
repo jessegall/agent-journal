@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Data\ProgramImageData;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Toolkits\Data\AttemptOutcomeData;
@@ -248,6 +249,19 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
+     * The image new starts run on, with the command names whose tools passed every check; none while no attempt is
+     * published.
+     *
+     * @return Option<ProgramImageData>
+     */
+    public function publishedImage(): Option
+    {
+        return $this->published_attempt
+            ->flatMap(fn (int $number): Option => $this->firstAttemptsNumbered($number))
+            ->map($this->receiptOf(...));
+    }
+
+    /**
      * The tools new starts get from the published attempt: those whose every check passed, sorted.
      *
      * @return list<string>
@@ -318,6 +332,25 @@ final class ToolkitBuild extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The receipt a session keeps of the attempt's image.
+     */
+    private function receiptOf(ToolkitAttempt $attempt): ProgramImageData
+    {
+        $tools = $this->publishedTools();
+        $names = $this->publishedChecks()->whereIn('tool', $tools)->pluck('alias')->sort()->values()->all();
+
+        return ProgramImageData::from([
+            'selectionDigest' => $this->selection_digest,
+            'providerDigest' => $this->target['providerDigest'],
+            'machine' => $this->target['machine'],
+            'platform' => $this->target['platform'],
+            'imageDigest' => $attempt->image_digest->get(),
+            'proofDigest' => $attempt->proof_digest->get(),
+            'programs' => $names,
+        ]);
+    }
 
     /**
      * Starts the next attempt when the build is queued at the version the worker was handed.
@@ -615,6 +648,33 @@ final class ToolkitBuild extends RootModel
             BuildStatus::Building,
             BuildStatus::Checking,
         ]);
+    }
+
+    /**
+     * Limits the builds to those of the choice a profile has now.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inUse(Builder $query): void
+    {
+        $query->whereHas('selection', static function (Builder $selections): void {
+            $selections->active()->whereColumn('applied_version', 'toolkit_builds.choice_version');
+        });
+    }
+
+    /**
+     * Limits the builds to those whose published attempt made any of the images.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $digests
+     */
+    #[Scope]
+    protected function publishing(Builder $query, array $digests): void
+    {
+        $query->whereHas('attempts', static function (Builder $attempts) use ($digests): void {
+            $attempts->whereIn('image_digest', $digests)->whereColumn('number', 'toolkit_builds.published_attempt');
+        });
     }
 
     /**

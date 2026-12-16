@@ -6,7 +6,9 @@ namespace Domain\Toolkits;
 
 use App\Drivers\ImageKeyCalculator;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Sessions\Dto\ImagePart;
 use App\Engine\Sessions\ProgramImages;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
@@ -64,6 +66,23 @@ final readonly class BuildTargetResolver
             'generation' => $this->catalog->digest(),
             'target' => $target,
         ]);
+    }
+
+    /**
+     * The driver's target as it was last observed, while its agent image is still the one observed then; none once the
+     * agent image changed or is not built yet.
+     *
+     * @return Option<BuildTargetData>
+     */
+    public function currentTarget(AccountProvider $provider): Option
+    {
+        $digest = $this->images
+            ->existingProviderImage($provider)
+            ->map(static fn (ImagePart $image): string => $image->digest)
+            ->getOrElse('');
+
+        return $this->keptTarget($provider->key())
+            ->filter(static fn (BuildTargetData $target): bool => $target->providerImage === $digest);
     }
 
     /**

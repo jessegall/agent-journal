@@ -78,6 +78,28 @@ final class ReplyToMessageTest extends EngineTestCase
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
 
+    public function test_a_reply_is_tried_less_often_after_a_minute_and_no_more_once_the_wait_is_over(): void
+    {
+        Queue::fake();
+
+        $user = $this->actor();
+        $agentActor = $this->agentWithCopyOf($this->readyProject());
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
+
+        foreach ([12, 39] as $attempt) {
+            $this->app->call([
+                new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, $attempt),
+                'handle',
+            ]);
+        }
+
+        $tried = Queue::pushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt > 0);
+
+        $this->assertSame([13], $tried->pluck('attempt')->all());
+    }
+
     public function test_an_agent_whose_copy_failed_replies_with_why_it_failed(): void
     {
         $user = $this->actor();

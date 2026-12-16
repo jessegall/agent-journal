@@ -28,14 +28,19 @@ use Illuminate\Queue\Attributes\Tries;
 final readonly class ReplyToMessage implements Job, ShouldQueue
 {
     /**
-     * How many times a reply refused for a while is tried again, a minute in all.
-     */
-    private const int ATTEMPTS = 12;
-
-    /**
-     * The seconds between two tries of a reply refused for a while.
+     * The seconds between two tries of a reply refused for a while, for the first tries.
      */
     private const int RETRY_SECONDS = 5;
+
+    /**
+     * How many tries follow each other that soon, a minute in all.
+     */
+    private const int SOON_ATTEMPTS = 12;
+
+    /**
+     * The seconds between two tries after those.
+     */
+    private const int LATER_RETRY_SECONDS = 20;
 
     public function __construct(
         public string $actorId,
@@ -166,15 +171,34 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             $runner->refuse($this->inboxId, $refusal);
         }
 
-        $isTriedAgain = $refusal instanceof PassingRefusal && $this->attempt < self::ATTEMPTS;
+        $isTriedAgain = $refusal instanceof PassingRefusal && $this->secondsWaited() < $refusal->secondsToWait();
 
         if ($isTriedAgain) {
-            $queues->connection(TurnQueue::CONNECTION)->later(self::RETRY_SECONDS, $this->nextAttempt());
+            $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
 
             return;
         }
 
         $runner->keepWaiting($this->actorId, $this->inboxId, $waitingIds, $refusal);
+    }
+
+    /**
+     * How long the reply was tried again by now.
+     */
+    private function secondsWaited(): int
+    {
+        $soon = min($this->attempt, self::SOON_ATTEMPTS);
+        $later = $this->attempt - $soon;
+
+        return $soon * self::RETRY_SECONDS + $later * self::LATER_RETRY_SECONDS;
+    }
+
+    /**
+     * How long the next try waits.
+     */
+    private function secondsToNextTry(): int
+    {
+        return $this->attempt < self::SOON_ATTEMPTS ? self::RETRY_SECONDS : self::LATER_RETRY_SECONDS;
     }
 
     /**

@@ -106,9 +106,9 @@ final readonly class ProgramImages
     }
 
     /**
-     * The image of the plan: the published one of its key, held, while Docker still holds its bytes; else built under
-     * a private tag reserved first, its sources checked before and after the build, then published and held. Losing
-     * the key's lock before the end publishes nothing.
+     * The image of the plan: the published one of its key, held, while Docker still holds its bytes, without waiting for
+     * a lock a lost worker left; else built under a private tag reserved first, its sources checked before and after the
+     * build, then published and held. Losing the key's lock before the end publishes nothing.
      *
      * @param  ImagePlan  $plan
      * @param  CarbonImmutable  $deadline
@@ -122,8 +122,14 @@ final readonly class ProgramImages
     public function obtain(ImagePlan $plan, CarbonImmutable $deadline, Closure $prepare, Closure $receive): ImagePart
     {
         $machine = $this->docker->imageMachine();
+        $wanted = $this->lookupOf($plan, $machine);
+
+        foreach ($this->verifiedWinner($wanted) as $winner) {
+            return $this->held($plan, $winner);
+        }
+
         $seconds = max(1, (int) CarbonImmutable::now()->diffInSeconds($deadline)) + self::LOCK_MARGIN_SECONDS;
-        $lock = $this->keyLock(self::lockNameOf($this->lookupOf($plan, $machine)), $seconds);
+        $lock = $this->keyLock(self::lockNameOf($wanted), $seconds);
 
         $lock->block($seconds);
 
