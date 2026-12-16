@@ -156,6 +156,10 @@ readonly state: string,
 readonly lastUsedLabel: string,
 readonly lastUsed: string,
 };
+export type DockerStoreFolderData = {
+readonly storageId: string,
+readonly generation: string,
+};
 export type FolderAccessReading = {
 readonly givenIds: string[],
 readonly refusals: Record<string, string>,
@@ -347,7 +351,7 @@ readonly root: string,
 readonly storageId: string,
 readonly generation: string,
 };
-export type ProjectDockerState = 'off' | 'running' | 'stopped';
+export type ProjectDockerState = 'off' | 'running' | 'stopped' | 'refused';
 export type ProjectDockerStoreResource = {
 readonly id: string,
 readonly projectId: string,

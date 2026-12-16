@@ -75,7 +75,7 @@ return [
 
     // ----------[ Dock Item ]----------
 
-    'dock_item.created_notice' => 'Docked in :chat.',
+    'dock_item.created_notice' => 'Shown in the chat.',
 
     // ----------[ Chat Mark Refused ]----------
 

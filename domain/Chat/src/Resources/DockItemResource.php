@@ -27,11 +27,10 @@ final class DockItemResource extends JournalResource implements CreatedNotice
         public readonly bool $isPinned,
         public readonly bool $isWaiting,
         public readonly int $version,
-        public readonly string $inboxLabel,
     ) {}
 
     /**
-     * The docked item, with the label of its chat.
+     * The docked item.
      */
     public static function fromDockItem(DockItem $item): self
     {
@@ -42,7 +41,6 @@ final class DockItemResource extends JournalResource implements CreatedNotice
             $item->is_pinned,
             $item->is_waiting,
             $item->version,
-            $item->inbox->label,
         );
     }
 
@@ -52,6 +50,6 @@ final class DockItemResource extends JournalResource implements CreatedNotice
     #[Override]
     public function createdNotice(): string
     {
-        return __('chat.dock_item.created_notice', ['chat' => $this->inboxLabel]);
+        return __('chat.dock_item.created_notice');
     }
 }

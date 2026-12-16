@@ -237,6 +237,9 @@ export type ContainerLimit = {
 readonly nanoCpus: number,
 readonly memoryBytes: number,
 };
+export type ContainerReadiness = {
+readonly canStart: boolean,
+};
 export type ContainerResult = {
 readonly exitCode: number | null,
 readonly output: string,
@@ -702,6 +705,8 @@ CgroupPermissions: string,
 }[],
 readonly SecurityOpt?: string[],
 readonly GroupAdd?: string[],
+readonly MaskedPaths?: string[],
+readonly ReadonlyPaths?: string[],
 };
 export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolkit' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal';
 export type ImageChange = {

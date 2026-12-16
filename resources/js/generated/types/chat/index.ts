@@ -171,6 +171,9 @@ readonly type: ChatMarkType,
 readonly subject: string,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
+export type ChatMembership = {
+readonly isMember: boolean,
+};
 export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
@@ -386,7 +389,6 @@ readonly record: string,
 readonly isPinned: boolean,
 readonly isWaiting: boolean,
 readonly version: number,
-readonly inboxLabel: string,
 };
 export type DockItemVersionData = {
 readonly version: number,

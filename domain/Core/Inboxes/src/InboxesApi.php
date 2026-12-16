@@ -116,6 +116,18 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The inboxes among these ids the actor is a member of, by their id.
+     *
+     * @param  Actor  $member
+     * @param  list<string>  $inboxIds
+     * @return array<string, Inbox>
+     */
+    public function memberInboxesById(Actor $member, array $inboxIds): array
+    {
+        return Inbox::query()->withMember($member)->findMany($inboxIds)->keyBy('id')->all();
+    }
+
+    /**
      * Whether the actor is a member of the inbox.
      */
     public function isMember(string $inboxId, Actor $actor): bool

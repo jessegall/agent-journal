@@ -22,7 +22,6 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
@@ -42,7 +41,6 @@ use PhpOption\Some;
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -263,16 +261,6 @@ final class DockItem extends RootModel
     // ----------[ Relations ]----------
 
     /**
-     * The chat the record is docked in.
-     *
-     * @return BelongsTo<Inbox, $this>
-     */
-    public function inbox(): BelongsTo
-    {
-        return $this->belongsTo(Inbox::class);
-    }
-
-    /**
      * Whether a later close leaves the card: it is pinned, or it changed since the version the close was requested at.
      */
     private function isKeptFrom(UndockItemsData $data): bool
@@ -480,15 +468,14 @@ final class DockItem extends RootModel
     }
 
     /**
-     * The open cards of any of the inboxes.
+     * Keeps the items that are open, in any chat.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $inboxIds
      */
     #[Scope]
-    protected function openInAny(Builder $query, array $inboxIds): void
+    protected function open(Builder $query): void
     {
-        $query->whereIn('inbox_id', $inboxIds)->whereNull('closed_at');
+        $query->whereNull('closed_at');
     }
 
     /**
