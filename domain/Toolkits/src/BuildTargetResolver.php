@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits;
 
+use App\Drivers\ImageKeyCalculator;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Sessions\ProgramImages;
@@ -27,8 +28,6 @@ use PhpOption\Some;
  */
 final readonly class BuildTargetResolver
 {
-    private const string RENDERER = 'toolkit-steps/1';
-
     private const string POLICY = 'checks/1';
 
     public function __construct(
@@ -55,7 +54,7 @@ final readonly class BuildTargetResolver
             'provider' => $providerKey,
             'providerDigest' => $image->key,
             'providerImage' => $image->digest,
-            'renderer' => self::RENDERER,
+            'renderer' => ImageKeyCalculator::RENDERER,
             'policy' => self::POLICY,
         ]);
 

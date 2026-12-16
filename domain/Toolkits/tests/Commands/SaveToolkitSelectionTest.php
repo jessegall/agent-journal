@@ -43,6 +43,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
+        $this->holdBuilds();
         $this->dispatch(new ImportToolkitCatalogCommand());
 
         $this->worker = $this->profile();

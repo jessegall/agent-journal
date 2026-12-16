@@ -9,6 +9,7 @@ use Domain\Toolkits\Contracts\EntryDefinition;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Enums\StepSource;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 
 /**
@@ -78,6 +79,43 @@ final class FrozenEntryData extends JournalData
     public function copied(CopyToolkitEntryData $copy): EntryDefinition
     {
         return $this->definition->typed()->copied($this->reference->key, $copy);
+    }
+
+    /**
+     * The digest of an install step's reviewed folder.
+     */
+    public function recipeDigest(): string
+    {
+        return (string) $this->definition->value['recipeDigest'];
+    }
+
+    /**
+     * The program names an install step offers, each with its absolute path in an image.
+     *
+     * @return array<string, string>
+     */
+    public function stepExports(): array
+    {
+        return $this->definition->value['inputs']['exports'] ?? [];
+    }
+
+    /**
+     * Whether an install step has the program and an image can offer it under the name: one the agent image already
+     * holds keeps its own name.
+     */
+    public function runsAs(string $name, string $program): bool
+    {
+        $isHeld = array_key_exists($program, $this->stepExports());
+
+        return $isHeld && ($this->installsFiles() || $name === $program);
+    }
+
+    /**
+     * Whether the entry is an install step that installs files, not one whose programs the agent image already holds.
+     */
+    public function installsFiles(): bool
+    {
+        return $this->hasType(EntryType::Step) && $this->definition->value['source'] !== StepSource::Base->value;
     }
 
     /**

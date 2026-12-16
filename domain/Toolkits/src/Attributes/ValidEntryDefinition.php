@@ -32,7 +32,8 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
     ];
 
     /**
-     * The keys of each type's value, and which of them hold a list of references, one reference or a list of texts.
+     * The keys of each type's value, and which of them hold a list of references, one reference, a
+     * list of texts or a map of texts.
      */
     private const array SHAPES = [
         'toolkit' => [
@@ -40,18 +41,21 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
             'referenceLists' => ['tools', 'includes'],
             'references' => [],
             'textLists' => [],
+            'textMaps' => [],
         ],
         'tool' => [
             'keys' => ['step', 'programs', 'arguments', 'group'],
             'referenceLists' => [],
             'references' => ['step'],
-            'textLists' => ['programs', 'arguments'],
+            'textLists' => ['arguments'],
+            'textMaps' => ['programs'],
         ],
         'step' => [
             'keys' => ['requires', 'platforms', 'source', 'recipeDigest', 'inputs'],
             'referenceLists' => ['requires'],
             'references' => [],
             'textLists' => ['platforms'],
+            'textMaps' => [],
         ],
     ];
 
@@ -167,6 +171,12 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
             }
         }
 
+        foreach ($shape['textMaps'] as $key) {
+            if (! self::isTextMap($value[$key])) {
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -180,6 +190,22 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
     private static function isListOf(mixed $value, callable $test): bool
     {
         return is_array($value) && array_is_list($value) && array_all($value, $test);
+    }
+
+    /**
+     * Whether the value is a map of texts by name.
+     */
+    private static function isTextMap(mixed $value): bool
+    {
+        return is_array($value) && array_all($value, self::isNamedText(...));
+    }
+
+    /**
+     * Whether an item of a map is a text under a name.
+     */
+    private static function isNamedText(mixed $text, mixed $name): bool
+    {
+        return is_string($name) && is_string($text);
     }
 
     /**

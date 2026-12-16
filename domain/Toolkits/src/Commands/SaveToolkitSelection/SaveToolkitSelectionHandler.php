@@ -11,6 +11,7 @@ use Domain\Profiles\ProfilesApi;
 use Domain\Toolkits\BuildTargetResolver;
 use Domain\Toolkits\Data\SaveToolkitSelectionData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Domain\Toolkits\SelectionReviewer;
@@ -53,7 +54,9 @@ final readonly class SaveToolkitSelectionHandler extends CommandHandler
             $selection->reconcile($change);
 
             foreach ($change->request as $request) {
-                ToolkitBuild::create($request);
+                $build = ToolkitBuild::create($request);
+
+                yield new RunToolkitBuild($build->id, $build->version);
             }
 
             yield from $change->observation;

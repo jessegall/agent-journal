@@ -41,7 +41,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'rg',
+                    'rg' => 'rg',
                 ],
                 'arguments' => [
                     '--version',
@@ -61,7 +61,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'fd',
+                    'fd' => 'fd',
                 ],
                 'arguments' => [
                     '--version',
@@ -102,11 +102,11 @@ return [
                     'linux/arm64',
                 ],
                 'source' => 'shipped',
-                'recipeDigest' => 'b9c514b8a5fea56f53da0416cda427653c13a2920817c717c5fb1e1cf2a6259a',
+                'recipeDigest' => 'f2a86740881b8dbbcff9f1a91f81447e6b8a0e29d9f8ddc984c80fc2a40a1ecf',
                 'inputs' => [
                     'exports' => [
-                        'python' => '/opt/programs/python-runtime/bin/python3',
-                        'python3' => '/opt/programs/python-runtime/bin/python3',
+                        'python' => '/opt/programs/python-runtime/python/bin/python3',
+                        'python3' => '/opt/programs/python-runtime/python/bin/python3',
                         'pip' => '/opt/programs/python-runtime/launchers/pip',
                         'pip3' => '/opt/programs/python-runtime/launchers/pip3',
                     ],
@@ -125,8 +125,8 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'python',
-                    'python3',
+                    'python' => 'python',
+                    'python3' => 'python3',
                 ],
                 'arguments' => [
                     '--version',
@@ -146,8 +146,8 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'pip',
-                    'pip3',
+                    'pip' => 'pip',
+                    'pip3' => 'pip3',
                 ],
                 'arguments' => [
                     '--version',
@@ -213,7 +213,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'curl',
+                    'curl' => 'curl',
                 ],
                 'arguments' => [
                     '--version',
@@ -233,7 +233,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'git',
+                    'git' => 'git',
                 ],
                 'arguments' => [
                     '--version',
@@ -253,7 +253,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'jq',
+                    'jq' => 'jq',
                 ],
                 'arguments' => [
                     '--version',
@@ -273,7 +273,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'node',
+                    'node' => 'node',
                 ],
                 'arguments' => [
                     '--version',
@@ -293,7 +293,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'npm',
+                    'npm' => 'npm',
                 ],
                 'arguments' => [
                     '--version',
@@ -313,7 +313,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'npx',
+                    'npx' => 'npx',
                 ],
                 'arguments' => [
                     '--version',

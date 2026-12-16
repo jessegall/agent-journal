@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits;
+
+use App\Drivers\AgentImageBuilder;
+use App\Drivers\ImageKeyCalculator;
+use App\Engine\Sessions\Dto\ImagePart;
+use App\Engine\Sessions\Dto\ImagePlan;
+use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Dto\BuildWork;
+
+/**
+ * Renders install steps and the final assembly into image plans: a step from its reviewed recipe with its release files
+ * fetched into the build folder only when it is built, and the assembly from the driver's image and the steps' folders.
+ */
+final readonly class InstallStepRenderer
+{
+    public function __construct(
+        private StepRecipeReader $recipes,
+        private AgentImageBuilder $builder,
+        private ImageKeyCalculator $keys,
+        private ReleaseFileDownloader $downloads,
+    ) {}
+
+    /**
+     * The plan of one install step on the platform.
+     */
+    public function plan(FrozenEntryData $step, string $platform): ImagePlan
+    {
+        $recipe = $this->recipes->recipeOf($step);
+        $prefix = "/opt/programs/{$step->reference->key}";
+        $key = $this->keys->step([
+            'platform' => $platform,
+            'recipe' => $step->recipeDigest(),
+            'base' => 'scratch',
+            'prefix' => $prefix,
+            'files' => [],
+            'prerequisites' => [],
+        ]);
+        $tag = "journal-toolkit-step:{$step->reference->key}";
+        $image = $this->builder->installImage($tag, $recipe->dockerfile, $recipe->reviewedFiles);
+
+        return ImagePlan::of($key, $prefix, [], $image);
+    }
+
+    /**
+     * Fetches the step's release files on the platform into the plan's build folder.
+     */
+    public function prepare(FrozenEntryData $step, string $platform, ImagePlan $plan): void
+    {
+        foreach ($this->recipes->recipeOf($step)->releaseFilesFor($platform) as $file) {
+            $this->downloads->fetch($file, $plan->recipe->contextFolder());
+        }
+    }
+
+    /**
+     * The plan of the agent image: the driver's image with the steps' folders copied in and the offered programs linked
+     * onto the PATH.
+     *
+     * @param  ImagePart  $provider
+     * @param  list<ImagePart>  $parts
+     * @param  BuildWork  $work
+     * @return ImagePlan
+     */
+    public function assembly(ImagePart $provider, array $parts, BuildWork $work): ImagePlan
+    {
+        $key = $this->keys->final([
+            'provider' => $provider->digest,
+            'steps' => array_map(self::keyedPart(...), $parts),
+            'exports' => $work->exports,
+            'path' => '',
+        ]);
+        $image = $this->builder->assembledImage(
+            'journal-toolkit-image',
+            $provider,
+            $parts,
+            $work->exports,
+            $work->baseCommands,
+        );
+
+        return ImagePlan::of($key, '/', [$provider, ...$parts], $image);
+    }
+
+    /**
+     * An installed step as the final key names it: its own key, its image and its folder.
+     *
+     * @return array{key: string, id: string, prefix: string}
+     */
+    private static function keyedPart(ImagePart $part): array
+    {
+        return [
+            'key' => $part->key,
+            'id' => $part->digest,
+            'prefix' => $part->directory,
+        ];
+    }
+}

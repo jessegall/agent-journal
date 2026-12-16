@@ -10,10 +10,12 @@ use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\BuildTargetResolver;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Data\SaveToolkitSelectionData;
+use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Domain\Toolkits\SelectionReviewer;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenDownloads;
 
@@ -30,6 +32,16 @@ trait SavesToolkitChoices
     {
         $this->app->instance(DockerService::class, new SeenDocker());
         $this->app->instance(LockedFileSource::class, new SeenDownloads());
+    }
+
+    /**
+     * Keeps builds queued instead of running them, for a test about the request rather than the build.
+     */
+    protected function holdBuilds(): void
+    {
+        Queue::fake([
+            RunToolkitBuild::class,
+        ]);
     }
 
     /**

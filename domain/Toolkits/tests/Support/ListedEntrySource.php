@@ -14,6 +14,17 @@ use Domain\Toolkits\Enums\EntryOrigin;
 final class ListedEntrySource
 {
     /**
+     * The programs every step of this catalogue has.
+     */
+    private const array STEP_PROGRAMS = [
+        'jq',
+        'pip',
+        'python',
+        'rg',
+        'ripgrep',
+    ];
+
+    /**
      * @var array<string, FrozenEntryData>
      */
     private array $entries = [];
@@ -49,7 +60,7 @@ final class ListedEntrySource
     {
         return $this->add($pin, 'tool', [
             'step' => self::reference($step),
-            'programs' => $programs,
+            'programs' => array_combine($programs, $programs),
             'arguments' => $arguments,
             'group' => 'Search',
         ]);
@@ -70,7 +81,9 @@ final class ListedEntrySource
             'platforms' => $platforms,
             'source' => 'shipped',
             'recipeDigest' => str_repeat('a', 64),
-            'inputs' => [],
+            'inputs' => [
+                'exports' => array_fill_keys(self::STEP_PROGRAMS, '/opt/programs/listed/bin/program'),
+            ],
         ]);
     }
 

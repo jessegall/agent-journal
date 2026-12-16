@@ -7,7 +7,9 @@ namespace Domain\Toolkits\Dto;
 use App\Engine\Data\JournalDto;
 use Domain\Toolkits\Data\ProgramCheckData;
 use Domain\Toolkits\Enums\AttemptOperation;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What a worker reports about its attempt: the operation, the build version it was queued at, the attempt's number and
@@ -38,6 +40,78 @@ final class AttemptObservation extends JournalDto
         public readonly Option $imageDigest,
         public readonly bool $installFailed,
     ) {}
+
+    /**
+     * The claim of a build at the version it was queued at.
+     */
+    public static function claim(int $queuedVersion, string $secret, string $release): self
+    {
+        return new self(
+            AttemptOperation::Claim,
+            $queuedVersion,
+            0,
+            $secret,
+            $release,
+            None::create(),
+            None::create(),
+            None::create(),
+            false,
+        );
+    }
+
+    /**
+     * The report that the work's attempt finished an install step.
+     */
+    public static function stepFinished(BuildWork $work, string $stepKey): self
+    {
+        return self::ofWork($work, AttemptOperation::Checkpoint, new Some($stepKey), None::create(), false);
+    }
+
+    /**
+     * The report that the work's attempt made its image.
+     */
+    public static function built(BuildWork $work, string $imageDigest): self
+    {
+        return self::ofWork($work, AttemptOperation::Finish, None::create(), new Some($imageDigest), false);
+    }
+
+    /**
+     * The report that the work's attempt ended without an image, because an install failed for good or it was stopped.
+     */
+    public static function stopped(BuildWork $work, bool $installFailed): self
+    {
+        return self::ofWork($work, AttemptOperation::Finish, None::create(), None::create(), $installFailed);
+    }
+
+    /**
+     * A report of the work's attempt.
+     *
+     * @param  BuildWork  $work
+     * @param  AttemptOperation  $operation
+     * @param  Option<string>  $step
+     * @param  Option<string>  $imageDigest
+     * @param  bool  $installFailed
+     * @return self
+     */
+    private static function ofWork(
+        BuildWork $work,
+        AttemptOperation $operation,
+        Option $step,
+        Option $imageDigest,
+        bool $installFailed,
+    ): self {
+        return new self(
+            $operation,
+            0,
+            $work->number,
+            $work->secret,
+            $work->release,
+            $step,
+            None::create(),
+            $imageDigest,
+            $installFailed,
+        );
+    }
 
     /**
      * Whether the worker claims the queued build.

@@ -112,6 +112,13 @@ final class ToolkitResolverTest extends EngineTestCase
         $this->assertRefused($badName, 'toolkit.program_name', 'Run Me', 'box@1');
     }
 
+    public function test_a_program_the_install_step_does_not_have_is_refused_naming_the_step(): void
+    {
+        $source = new ListedEntrySource()->kit('box@1', ['xsv@1'])->tool('xsv@1', 'files@1', ['xsv'])->step('files@1');
+
+        $this->assertRefused($source, 'toolkit.program_missing', 'files@1', 'box@1');
+    }
+
     public function test_steps_that_share_no_platform_are_refused(): void
     {
         $source = $this->searchCatalogue()->step('rg-files@1', [], ['linux/amd64'])

@@ -98,7 +98,7 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
 
         $key = $this->keys->provider($inputs);
 
-        return ImagePlan::from(['key' => $key, 'directory' => '/', 'parts' => [], 'recipe' => $recipe]);
+        return ImagePlan::of($key, '/', [], $recipe);
     }
 
     /**

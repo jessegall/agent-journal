@@ -8,6 +8,7 @@ use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\EntryReviewer;
 use Domain\Toolkits\InstalledToolkitCatalog;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\StepRecipeReader;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -24,6 +25,7 @@ trait UsesTestCatalogs
         $catalog = new InstalledToolkitCatalog($this->app->make(Filesystem::class), $this->app->make(EntryReviewer::class), $folder);
 
         $this->app->instance(InstalledToolkitCatalog::class, $catalog);
+        $this->app->instance(StepRecipeReader::class, new StepRecipeReader($this->app->make(Filesystem::class), "{$folder}/steps"));
     }
 
     /**

@@ -18,7 +18,12 @@ return [
                 ],
                 'source' => 'shipped',
                 'recipeDigest' => 'deec2acb00e8df55749a6d5efedfdf4704062b5345631c1aa73216d20222dad1',
-                'inputs' => [],
+                'inputs' => [
+                    'exports' => [
+                        'demo' => '/opt/programs/demo-files/bin/demo',
+                        'demo-two' => '/opt/programs/demo-files/bin/demo-two',
+                    ],
+                ],
             ],
         ],
     ],
@@ -33,7 +38,7 @@ return [
                     'version' => 1,
                 ],
                 'programs' => [
-                    'demo',
+                    'demo' => 'demo',
                 ],
                 'arguments' => [
                     '--version',

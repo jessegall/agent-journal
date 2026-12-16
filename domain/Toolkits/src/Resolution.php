@@ -190,7 +190,7 @@ final class Resolution
 
     /**
      * The manifest of the choice: its entries in build order, its install steps and its digest; refused when two tools
-     * offer one program, a program or argument breaks the rules, or the steps share no platform.
+     * offer one program, a program or argument breaks the rules, a step does not have the program a tool names, or the steps share no platform.
      *
      * @param  list<EntryReferenceData>  $chosen
      * @return ToolkitManifestData
@@ -269,7 +269,9 @@ final class Resolution
                 continue;
             }
 
-            foreach ($definition->programs as $program) {
+            $step = $this->loaded[$definition->step->pin()];
+
+            foreach ($definition->programs as $program => $source) {
                 $isCommandName = preg_match(self::PROGRAM_NAME, $program) === 1;
 
                 if (! $isCommandName || in_array($program, self::RESERVED_PROGRAMS, true)) {
@@ -278,6 +280,10 @@ final class Resolution
 
                 foreach (Option::fromArraysValue($owners, $program) as $owner) {
                     throw ToolkitRefused::programTwice($program, $owner, $entry->reference->pin());
+                }
+
+                if (! $step->runsAs($program, $source)) {
+                    throw ToolkitRefused::programMissing($program, $source, $step->reference->pin());
                 }
 
                 $owners[$program] = $entry->reference->pin();

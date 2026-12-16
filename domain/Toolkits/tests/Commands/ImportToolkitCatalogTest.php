@@ -99,7 +99,7 @@ final class ImportToolkitCatalogTest extends EngineTestCase
 
         $this->assertSame(3, $tool->version);
         $this->assertInstanceOf(ToolDefinitionData::class, $typed);
-        $this->assertSame(['demo'], $typed->programs);
+        $this->assertSame(['demo'], $typed->offeredPrograms());
         $this->assertSame(['demo@3'], $this->pinsOf($kit, 3));
         $this->assertSame(['demo@2'], $this->pinsOf($kit, 2));
         $this->assertTrue($this->entryWithKey('old-kit')->archived_at->isEmpty());

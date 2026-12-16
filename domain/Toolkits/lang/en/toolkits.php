@@ -22,6 +22,7 @@ return [
     'refused.not_shipped' => 'Only the journal changes the entries it ships.',
     'refused.preview_changed' => 'The catalogue changed since you reviewed this. Review it again, then save.',
     'refused.profile_unavailable' => 'This profile is not available. Choose another profile.',
+    'refused.program_missing' => ':step cannot offer :program as :name. Pick a program it installs, or keep the name of one the agent already has.',
     'refused.program_name' => ':name cannot be a program name. Use small letters, digits, dots, dashes or plus signs.',
     'refused.program_taken' => ':owner already offers the program :name. Choose another name.',
     'refused.program_twice' => 'The program :name comes from both :first and :second. Remove one of them.',
@@ -36,6 +37,7 @@ return [
     'refused.no_choice' => 'This profile has no saved choice :number. Pick one from its history.',
     'refused.no_draft' => 'There is no draft to discard. Reload to see the profile as it is.',
     'refused.not_relocatable' => 'This install step ships with the journal and cannot be copied. Copy the tool that uses it instead.',
+    'refused.release_file_digest' => 'The release file :member does not match the one its install step was reviewed with. Install the release again.',
     'refused.shipped' => 'This entry ships with the journal. Copy it to change it.',
     'refused.stale' => 'This entry changed since you opened it. Look again, then save.',
 

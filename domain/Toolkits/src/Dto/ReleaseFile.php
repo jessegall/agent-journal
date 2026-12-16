@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Dto;
+
+use App\Engine\Data\JournalDto;
+use PhpOption\Option;
+
+/**
+ * One release file an install step takes on one platform: where the download comes from and its SHA-256, the file taken
+ * from it with its own SHA-256, and its name in the step's build folder. Without a file taken, the download goes in
+ * whole.
+ */
+final class ReleaseFile extends JournalDto
+{
+    /**
+     * @param  string  $platform
+     * @param  string  $url
+     * @param  string  $sha256
+     * @param  Option<string>  $member  the path of the file in the download
+     * @param  string  $memberSha256  the SHA-256 of that file; empty for a whole download
+     * @param  string  $target
+     */
+    public function __construct(
+        public readonly string $platform,
+        public readonly string $url,
+        public readonly string $sha256,
+        public readonly Option $member,
+        public readonly string $memberSha256,
+        public readonly string $target,
+    ) {}
+}

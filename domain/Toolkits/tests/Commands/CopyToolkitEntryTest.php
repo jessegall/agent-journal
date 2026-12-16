@@ -74,7 +74,7 @@ final class CopyToolkitEntryTest extends EngineTestCase
         $typed = $copy->definition->typed();
 
         $this->assertInstanceOf(ToolDefinitionData::class, $typed);
-        $this->assertSame(['ripgrep'], $typed->programs);
+        $this->assertSame(['ripgrep' => 'rg'], $typed->programs);
         $this->assertRefused(ToolkitRefused::programTaken('rg', 'rg'), $rg, $this->unreviewedCopy(1, 'rg-two', ['rg' => 'rg']));
         $this->assertRefused(ToolkitRefused::exports(), $rg, $this->unreviewedCopy(1, 'rg-three', []));
     }

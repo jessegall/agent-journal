@@ -22,7 +22,7 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
 {
     /**
      * @param  EntryReferenceData  $step
-     * @param  list<string>  $programs  the command names it offers
+     * @param  array<string, string>  $programs  each command name it offers, with the program of its step that name runs
      * @param  list<string>  $arguments  what its check runs the first program with, such as --version
      * @param  string  $group
      */
@@ -61,16 +61,22 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
     public function renamedPrograms(array $exports): self
     {
         $given = array_keys($exports);
-        $offered = $this->programs;
+        $offered = $this->offeredPrograms();
 
         sort($given);
         sort($offered);
 
-        if ($given !== $offered) {
+        $hasOneNameEach = count(array_unique($exports)) === count($exports);
+
+        if ($given !== $offered || ! $hasOneNameEach) {
             throw ToolkitRefused::exports();
         }
 
-        $renamed = array_map(static fn (string $program): string => $exports[$program], $this->programs);
+        $renamed = [];
+
+        foreach ($this->programs as $name => $source) {
+            $renamed[$exports[$name]] = $source;
+        }
 
         return self::from([
             ...$this->toArray(),
@@ -92,6 +98,6 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
     #[Override]
     public function offeredPrograms(): array
     {
-        return $this->programs;
+        return array_keys($this->programs);
     }
 }

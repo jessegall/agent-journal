@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /opt/programs/python-runtime/python/bin/python3 -m pip "$@"

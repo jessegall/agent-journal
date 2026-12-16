@@ -28,6 +28,7 @@ final class ReconcileProfileToolkitsTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
+        $this->holdBuilds();
         $this->dispatch(new ImportToolkitCatalogCommand());
     }
 

@@ -234,6 +234,18 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a tool that offers a program its install step does not have, or renames one the agent image holds.
+     */
+    public static function programMissing(string $name, string $program, string $step): self
+    {
+        return new self('toolkit.program_missing', __('toolkits.refused.program_missing', [
+            'name' => $name,
+            'program' => $program,
+            'step' => $step,
+        ]));
+    }
+
+    /**
      * Refuses a program two tools of one choice offer.
      */
     public static function programTwice(string $name, string $first, string $second): self

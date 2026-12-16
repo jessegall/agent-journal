@@ -462,7 +462,7 @@ final class ToolkitEntry extends RootModel
     {
         $query->where('type', EntryType::Tool)->where(static function (Builder $tools) use ($programs): void {
             foreach ($programs as $program) {
-                $tools->orWhereJsonContains('definition->value->programs', $program);
+                $tools->orWhereRaw("jsonb_exists(definition->'value'->'programs', ?)", [$program]);
             }
         });
     }

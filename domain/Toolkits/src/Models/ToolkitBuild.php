@@ -6,11 +6,16 @@ namespace Domain\Toolkits\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
+use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\AttemptOutcomeData;
+use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\BuildRequest;
+use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitBuildChanged;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitBuildRelationApi;
@@ -134,14 +139,14 @@ final class ToolkitBuild extends RootModel
 
     /**
      * Queues the build again after it ended, unless it is already queued or running, which the retry then joins; new
-     * starts stop using its image until an attempt publishes one again.
+     * starts stop using its image until an attempt publishes one again. Gives whether it queued the build.
      *
      * @throws ToolkitRefused
      */
-    public function retry(ToolkitVersionData $data): void
+    public function retry(ToolkitVersionData $data): bool
     {
         if ($this->isInProgress()) {
-            return;
+            return false;
         }
 
         $this->assertRetryable($data);
@@ -153,6 +158,8 @@ final class ToolkitBuild extends RootModel
         $this->queued_at = new Some(now()->toIso8601String());
 
         $this->changeStatus(BuildStatus::Queued);
+
+        return true;
     }
 
     /**
@@ -182,6 +189,21 @@ final class ToolkitBuild extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The work of the build's active attempt when the claim won it: the steps of its choice that install files in build
+     * order, the programs they offer and the commands the agent image already holds; none for a claim that lost.
+     *
+     * @return Option<BuildWork>
+     */
+    public function workOwnedBy(AttemptObservation $claim, CarbonImmutable $deadline): Option
+    {
+        $won = $this->active_attempt
+            ->flatMap(fn (int $number): Option => $this->firstAttemptsNumbered($number))
+            ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->owns($claim, $claim->release));
+
+        return $won->map(fn (ToolkitAttempt $attempt): BuildWork => $this->workOf($attempt, $claim, $deadline));
+    }
 
     /**
      * The tools new starts get from the published attempt: those whose every check passed, sorted.
@@ -375,6 +397,87 @@ final class ToolkitBuild extends RootModel
         }
 
         return new Collection();
+    }
+
+    /**
+     * The work of an attempt: what the build's choice installs on its target, under the claim's secret and release.
+     */
+    private function workOf(ToolkitAttempt $attempt, AttemptObservation $claim, CarbonImmutable $deadline): BuildWork
+    {
+        $entries = $this->selection->getChoicesNumbered($this->choice_version)->sole()->manifest->entries;
+
+        $steps = array_filter($entries, static fn (FrozenEntryData $entry): bool => $entry->installsFiles());
+
+        return BuildWork::from([
+            'buildId' => $this->id,
+            'number' => $attempt->number,
+            'secret' => $claim->secret,
+            'release' => $claim->release,
+            'provider' => $this->target['provider'],
+            'platform' => $this->target['platform'],
+            'steps' => array_values($steps),
+            'exports' => self::exportsOf($entries),
+            'baseCommands' => self::baseCommandsOf($entries),
+            'deadline' => $deadline,
+        ]);
+    }
+
+    /**
+     * Every program the choice's tools offer from steps that install files, with its absolute path.
+     *
+     * @param  list<FrozenEntryData>  $entries
+     * @return array<string, string>
+     */
+    private static function exportsOf(array $entries): array
+    {
+        $steps = [];
+        $exports = [];
+
+        foreach ($entries as $entry) {
+            $steps[$entry->reference->pin()] = $entry;
+        }
+
+        foreach ($entries as $entry) {
+            $definition = $entry->definition->typed();
+
+            if (! $definition instanceof ToolDefinitionData) {
+                continue;
+            }
+
+            $step = $steps[$definition->step->pin()];
+
+            if (! $step->installsFiles()) {
+                continue;
+            }
+
+            foreach ($definition->programs as $name => $program) {
+                $exports[$name] = $step->stepExports()[$program];
+            }
+        }
+
+        return $exports;
+    }
+
+    /**
+     * The commands the agent image already holds, as the choice's steps that install nothing name them.
+     *
+     * @param  list<FrozenEntryData>  $entries
+     * @return list<string>
+     */
+    private static function baseCommandsOf(array $entries): array
+    {
+        $commands = [];
+
+        foreach ($entries as $entry) {
+            if ($entry->hasType(EntryType::Step) && ! $entry->installsFiles()) {
+                $commands = [
+                    ...$commands,
+                    ...array_keys($entry->stepExports()),
+                ];
+            }
+        }
+
+        return $commands;
     }
 
     /**

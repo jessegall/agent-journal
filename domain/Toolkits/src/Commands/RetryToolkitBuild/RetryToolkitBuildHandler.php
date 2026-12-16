@@ -7,17 +7,23 @@ namespace Domain\Toolkits\Commands\RetryToolkitBuild;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Data\ToolkitVersionData;
+use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
+use Generator;
 
 #[Handles(RetryToolkitBuildCommand::class)]
 final readonly class RetryToolkitBuildHandler extends CommandHandler
 {
     /**
-     * Queues the build again, or leaves it with the attempt it already has.
+     * Queues the build again with a worker job, or leaves it with the attempt it already has.
+     *
+     * @return Generator<int, RunToolkitBuild, mixed, ToolkitBuild>
      */
-    public function handle(ToolkitBuild $build, ToolkitVersionData $data): ToolkitBuild
+    public function handle(ToolkitBuild $build, ToolkitVersionData $data): Generator
     {
-        $build->retry($data);
+        if ($build->retry($data)) {
+            yield new RunToolkitBuild($build->id, $build->version);
+        }
 
         return $build;
     }

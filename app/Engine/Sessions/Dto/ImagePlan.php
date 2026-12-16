@@ -25,4 +25,18 @@ final class ImagePlan extends JournalDto
         public readonly array $parts,
         public readonly DockerImage $recipe,
     ) {}
+
+    /**
+     * The plan of an image: its key, the folder it fills, the images it is made from and its recipe.
+     *
+     * @param  string  $key
+     * @param  string  $directory
+     * @param  list<ImagePart>  $parts
+     * @param  DockerImage  $recipe
+     * @return self
+     */
+    public static function of(string $key, string $directory, array $parts, DockerImage $recipe): self
+    {
+        return new self($key, $directory, $parts, $recipe);
+    }
 }

@@ -91,6 +91,10 @@ trait SeedsToolkitEntries
      */
     protected function seedStep(string $key, string $source = 'shipped', array $inputs = []): void
     {
+        $inputs['exports'] = [
+            'rg' => "/opt/programs/{$key}/bin/rg",
+            'jq' => "/opt/programs/{$key}/bin/jq",
+        ];
         $definition = [
             'type' => 'step',
             'value' => [
@@ -146,7 +150,7 @@ trait SeedsToolkitEntries
                 'key' => $step,
                 'version' => 1,
             ],
-            'programs' => $programs,
+            'programs' => array_combine($programs, $programs),
             'arguments' => [
                 '--version',
             ],

@@ -31,6 +31,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->actor();
         $this->useDockerStandIn();
+        $this->holdBuilds();
         $this->dispatch(new ImportToolkitCatalogCommand());
 
         $profile = $this->profile();
