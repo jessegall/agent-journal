@@ -78,8 +78,10 @@ final readonly class InboxTurnRunner
         $newestId = Option::fromValue(array_last($messageIds));
         $reply = $this->sessions->request($actor, $settings, $prompt, $this->readingOf($inboxId, $messageIds));
 
-        foreach ($reply as $text) {
-            $this->reply($inboxId, $text, $newestId);
+        foreach ($reply as $answer) {
+            $data = CreateMessageData::from(['body' => $answer->text]);
+
+            $this->inboxes->createTurnReply($inboxId, $answer->origin, $newestId, $data);
         }
     }
 

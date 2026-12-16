@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\DriverRunStore;
@@ -11,52 +12,40 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Inboxes\Events\MessageCreated;
-use PhpOption\None;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use PhpOption\Some;
 
 /**
- * Marks an agent's turn done once it writes its reply in a chat, so the mark follows the reply.
+ * Marks an agent's turn done once the reply it ended with is written in the chat its run worked in, so the mark
+ * follows that reply and no message the agent merely sent elsewhere.
  */
 final readonly class MarkTurnDone implements DisplayOnly
 {
     public function __construct(
-        private AgentsApi $agents,
+        private CurrentActor $current,
         private CommandBus $commands,
         private DriverRunStore $runs,
     ) {}
 
     /**
-     * Creates the done mark after an agent's message, unless its turn was stopped; a message of anyone else gets none.
+     * Creates one done mark after the reply a turn ended with, in the chat its run worked in, unless the run was asked
+     * to stop; a reply heard again writes no second one.
      */
-    public function handle(MessageCreated $created): void
+    public function handle(TurnReplyWritten $written): void
     {
-        $isAgentReply = $this->agents->isAgent($created->writerId);
-        $isStopped = $this->isStoppedTurn($created);
+        $isRunOfChat = $written->origin->subject === InboxSubject::of($written->inboxId);
+        $occurrence = "reply/{$written->messageId}";
 
-        $endsTurn = $isAgentReply && ! $isStopped;
+        $isDone = $isRunOfChat
+            && $this->runs->isUnstoppedRun($written->origin)
+            && ChatMark::query()->inInbox($written->inboxId)->ofToolCall($occurrence)->doesntExist();
 
-        if ($endsTurn) {
+        if ($isDone) {
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Done]);
+            $command = new CreateChatMarkCommand($written->inboxId, $data, new Some($occurrence));
 
-            $this->commands->dispatch(
-                new CreateChatMarkCommand($created->inboxId, $data, None::create()),
-            );
+            $this->current->actingAs($written->origin->actorId, fn (): mixed => $this->commands->dispatch($command));
         }
-    }
-
-    /**
-     * Whether the message ends a turn that was stopped: its writer's open run was stopped, or it has none left as the
-     * stopped run ended.
-     */
-    private function isStoppedTurn(MessageCreated $created): bool
-    {
-        foreach (ChatMark::query()->turnStoppedIn($created->inboxId)->option() as $stop) {
-            $run = $this->runs->openRunOfActor($created->writerId);
-
-            return $run->isEmpty() || $stop->stopsRunStartedAt($run->get()->created_at);
-        }
-
-        return false;
     }
 }

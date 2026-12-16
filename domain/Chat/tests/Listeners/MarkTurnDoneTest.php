@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
-use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
-use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Facades\DB;
+use Override;
 use PhpOption\None;
 
 #[ListenerTest(MarkTurnDone::class)]
@@ -26,86 +26,104 @@ final class MarkTurnDoneTest extends EngineTestCase
 {
     use SeedsToolCalls;
 
-    public function test_an_agents_reply_is_followed_by_the_done_mark_and_the_viewers_is_not(): void
+    private Actor $user;
+
+    private Actor $agent;
+
+    private string $chatId;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
     {
-        $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
+        parent::setUp();
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
-
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
-
-        $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
-
-        $this->assertDatabaseMissing('chat_marks', ['type' => 'done']);
-
-        $inboxes->addMember($chat->id, $agent);
-
-        $this->asActor($agent, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hi'])));
-
-        $this->assertDatabaseHas('chat_marks', [
-            'inbox_id' => $chat->id,
-            'type' => 'done',
-            'actor_id' => $agent->getKey(),
-        ]);
+        $this->user = $this->actor();
+        $this->agent = $this->newActor();
+        $this->chatId = $this->chatWithAgent('Talk');
     }
 
-    public function test_a_stopped_turn_gets_no_done_mark(): void
+    public function test_the_reply_a_turn_ends_with_is_followed_by_one_done_mark(): void
     {
-        $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
+        $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->replyOfTurn($runId, $this->chatId, 'Done it');
 
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
-
-        $this->asActor($agent, fn () => $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Stopped]), None::create())));
-
-        $this->asActor($agent, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Partly done'])));
-
-        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $chat->id, 'type' => 'done']);
+        $this->assertSame(1, $this->doneCountIn($this->chatId));
     }
 
-    public function test_a_turn_after_a_stop_shows_its_tool_and_its_done_mark(): void
+    public function test_a_message_the_agent_sends_into_another_chat_gets_no_done_mark(): void
     {
-        $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
+        $secondChatId = $this->chatWithAgent('Other');
+        $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
-            'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
-            'model' => 'haiku',
-            'effort' => 'low',
-        ]));
+        $this->asActor($this->agent, fn () => $this->domain(InboxesApi::class)->createMessage($secondChatId, CreateMessageData::from(['body' => 'FYI'])));
+        $this->replyOfTurn($runId, $secondChatId, 'Answered over there');
 
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
+        $this->assertSame(0, $this->doneCountIn($secondChatId));
+    }
 
-        $this->startChatRun($agent, $chat->id, 'stopped');
-        $this->asActor($agent, fn () => $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Stopped]), None::create())));
-        $this->travel(1)->minutes();
+    public function test_an_ordinary_message_of_the_agent_gets_no_done_mark(): void
+    {
+        $this->startChatRun($this->agent, $this->chatId);
 
-        $runId = $this->startChatRun($agent, $chat->id, 'next');
+        $this->asActor($this->agent, fn () => $this->domain(InboxesApi::class)->createMessage($this->chatId, CreateMessageData::from(['body' => 'An answer'])));
 
-        $this->useTool($runId, 'Read', ToolType::Other, 'src/A.php');
-        $this->asActor($agent, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Done now'])));
+        $this->assertSame(0, $this->doneCountIn($this->chatId));
+    }
 
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chat->id, 'type' => 'using', 'subject' => 'Read']);
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chat->id, 'type' => 'done']);
+    public function test_a_stopped_run_s_reply_gets_no_done_mark(): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        $this->dispatch(new StopDriverRunCommand($runId));
+        $this->replyOfTurn($runId, $this->chatId, 'Partly done');
+
+        $this->assertSame(0, $this->doneCountIn($this->chatId));
+    }
+
+    public function test_a_reply_heard_again_writes_no_second_done_mark(): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+        $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
+        $message = $this->replyOfTurn($runId, $this->chatId, 'Done it');
+
+        $this->app->make(Dispatcher::class)->dispatch(new TurnReplyWritten($this->chatId, $origin, $message));
+
+        $this->assertSame(1, $this->doneCountIn($this->chatId));
+    }
+
+    /**
+     * A chat of the user and the agent; gives its id.
+     */
+    private function chatWithAgent(string $label): string
+    {
+        $members = [
+            $this->user,
+            $this->agent,
+        ];
+
+        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => $label]), $members)->id;
+    }
+
+    /**
+     * Writes the reply the run's turn ended with in the chat, as the agent; gives the message's id.
+     */
+    private function replyOfTurn(string $runId, string $chatId, string $body): string
+    {
+        $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
+        $data = CreateMessageData::from(['body' => $body]);
+
+        return $this->asActor($this->agent, fn () => $this->domain(InboxesApi::class)->createTurnReply($chatId, $origin, None::create(), $data))->id;
+    }
+
+    /**
+     * How many done marks the chat holds.
+     */
+    private function doneCountIn(string $chatId): int
+    {
+        return DB::table('chat_marks')->where('inbox_id', $chatId)->where('type', 'done')->count();
     }
 }

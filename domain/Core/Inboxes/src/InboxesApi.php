@@ -8,12 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Filters\Contracts\ListFilter;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Commands\CreateTurnReply\CreateTurnReplyCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
@@ -583,6 +585,24 @@ final readonly class InboxesApi implements DomainApi
     public function createReply(string $inboxId, Option $repliesToMessageId, CreateMessageData $data): MessageResource
     {
         return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
+    }
+
+    /**
+     * Writes the reply the run's turn ended with in the inbox, as the acting actor.
+     *
+     * @param  string  $inboxId
+     * @param  RunOrigin  $origin
+     * @param  Option<string>  $repliesToMessageId
+     * @param  CreateMessageData  $data
+     * @return MessageResource
+     */
+    public function createTurnReply(
+        string $inboxId,
+        RunOrigin $origin,
+        Option $repliesToMessageId,
+        CreateMessageData $data,
+    ): MessageResource {
+        return $this->commands->dispatch(new CreateTurnReplyCommand($inboxId, $origin, $data, $repliesToMessageId));
     }
 
     /**

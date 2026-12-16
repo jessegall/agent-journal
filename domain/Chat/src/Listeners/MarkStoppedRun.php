@@ -11,9 +11,10 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
+use PhpOption\Some;
 
 /**
  * Marks a chat's agent as stopped as soon as someone asks its run to stop.
@@ -27,13 +28,18 @@ final readonly class MarkStoppedRun implements DisplayOnly
     ) {}
 
     /**
-     * Creates the stopped mark in the chat the run works for; a run for anything else gets none.
+     * Creates the one stopped mark of the run in the chat it works for; a second stop of the run, and a run for anything
+     * else, gets none.
      */
     public function handle(DriverRunStopRequested $stop): void
     {
-        foreach (InboxSubject::inboxIdOf($stop->subject)->filter($this->inboxes->exists(...)) as $inboxId) {
+        $occurrence = "stop/{$stop->runId}";
+        $isMarked = static fn (string $inboxId): bool => ChatMark::query()->inInbox($inboxId)->ofToolCall($occurrence)->exists();
+        $unmarkedChat = InboxSubject::inboxIdOf($stop->subject)->filter($this->inboxes->exists(...))->filterNot($isMarked);
+
+        foreach ($unmarkedChat as $inboxId) {
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Stopped]);
-            $command = new CreateChatMarkCommand($inboxId, $data, None::create());
+            $command = new CreateChatMarkCommand($inboxId, $data, new Some($occurrence));
 
             // A user stops the run, and the mark stands among what the stopped agent did.
             $this->current->actingAs($stop->actorId, fn (): mixed => $this->commands->dispatch($command));

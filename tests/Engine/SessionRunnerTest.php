@@ -79,10 +79,11 @@ final class SessionRunnerTest extends EngineTestCase
 
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $this->whenTaken(...));
 
-        $texts = explode("\n\n", $reply->get());
+        $texts = explode("\n\n", $reply->get()->text);
 
         $this->assertTrue($this->isTaken);
         $this->assertSame([self::REFUSED_STOP_TEXT, 'apple'], $texts);
+        $this->assertSame('inbox:chat', $reply->get()->origin->subject);
     }
 
     public function test_the_tokens_of_a_turn_are_added_to_its_accounts_week(): void

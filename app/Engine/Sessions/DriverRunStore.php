@@ -174,6 +174,18 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * Whether the origin names a run of that actor in that subject that nobody asked to stop, ended or not.
+     */
+    public function isUnstoppedRun(RunOrigin $origin): bool
+    {
+        return DriverRun::query()
+            ->whereKey($origin->runId)
+            ->withOrigin($origin->actorId, $origin->subject)
+            ->notStopRequested()
+            ->exists();
+    }
+
+    /**
      * Where the actor's newest run in the subject works; none when the actor never ran there.
      *
      * @param  string  $actorId

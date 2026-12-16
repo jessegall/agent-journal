@@ -644,6 +644,17 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Limits the runs to those nobody asked to stop.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notStopRequested(Builder $query): void
+    {
+        $query->where('is_stop_requested', false);
+    }
+
+    /**
      * Limits the runs to those that have not ended and that nobody asked to stop.
      *
      * @param  Builder<self>  $query

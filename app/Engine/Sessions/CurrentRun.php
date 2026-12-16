@@ -23,6 +23,8 @@ final readonly class CurrentRun
 
     private const string RUN_ID = 'acting_run_id';
 
+    private const string ACCEPTED_STOP = 'acting_run_accepted_stop';
+
     public function __construct(private Repository $context, private CurrentActor $current) {}
 
     /**
@@ -35,6 +37,22 @@ final readonly class CurrentRun
             self::ACTOR_ID => $run->actor_id,
             self::RUN_ID => $run->id,
         ]);
+    }
+
+    /**
+     * Notes that the run's program asked to stop and the journal let it, so the words it closed with end its turn.
+     */
+    public function acceptStop(): void
+    {
+        $this->context->addHidden(self::ACCEPTED_STOP, true);
+    }
+
+    /**
+     * Whether the run's program asked to stop in the current request and the journal let it.
+     */
+    public function isStopAccepted(): bool
+    {
+        return $this->context->getHidden(self::ACCEPTED_STOP) === true;
     }
 
     /**

@@ -17,6 +17,8 @@ use App\Engine\Publishing\AgentPublicationRunner;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -56,14 +58,15 @@ final readonly class SessionRunner
     }
 
     /**
-     * Sends the agent the prompt and returns its reply, if it gave one, resuming its session on the driver when it has one.
+     * Sends the agent the prompt and returns its reply with the run it worked in, if it gave one, resuming its session on
+     * the driver when it has one.
      * The given work is done once the program runs and takes the prompt, so never for a turn that did not start.
      *
      * @param  Actor  $agent
      * @param  SessionSettings  $settings
      * @param  string  $prompt
      * @param  Closure(): void  $whenTaken
-     * @return Option<string>
+     * @return Option<TurnReply>
      */
     public function request(Actor $agent, SessionSettings $settings, string $prompt, Closure $whenTaken): Option
     {
@@ -77,7 +80,7 @@ final readonly class SessionRunner
 
         $this->recordUsage($settings, $collector);
 
-        return $collector->reply();
+        return $collector->turnReply();
     }
 
     /**
@@ -143,6 +146,8 @@ final readonly class SessionRunner
         $tokenedStart = $start->withEnvironment([DriverStartOptions::TOKEN_VARIABLE => $token]);
 
         $runId = $driverRun->id;
+
+        $collector->origin = new Some(new RunOrigin($runId, $driverRun->actorId, $driverRun->subject));
 
         try {
             $sessionId = $this->runProgram($tokenedStart, $settings->driver, $runId, $prompt, $whenTaken, $collector);

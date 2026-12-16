@@ -83,7 +83,7 @@ final class TerminalChatState extends ActorState
         foreach (TerminalChat::query()->ofAgent($this->actorId)->option() as $chat) {
             $this->lastWrittenWords = $words;
 
-            yield new WriteTerminalMessage($this->actorId, $chat->inbox_id, $words, []);
+            yield new WriteTerminalMessage($this->actorId, $chat->inbox_id, $words, [], isClosingWords: true);
         }
     }
 

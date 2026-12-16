@@ -82,7 +82,7 @@ use Domain\Chat\Scripting\ChatScriptPage;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
-use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
 use Override;
@@ -179,7 +179,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             DriverRunStopRequested::class => [
                 MarkStoppedRun::class,
             ],
-            MessageCreated::class => [
+            TurnReplyWritten::class => [
                 MarkTurnDone::class,
             ],
             ProcessCreated::class => [

@@ -7,14 +7,19 @@ namespace Domain\Terminals\Tests\States;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Facades\Event;
 use PhpOption\None;
 
 #[StateTest(TerminalChatState::class)]
@@ -84,6 +89,30 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->assertCount(0, $this->messagesOf($chat));
     }
 
+    public function test_the_closing_words_of_a_stop_the_journal_lets_through_are_the_reply_of_the_turn(): void
+    {
+        Event::fake([TurnReplyWritten::class]);
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        Event::assertDispatched(TurnReplyWritten::class, static fn (TurnReplyWritten $written): bool => $written->inboxId === $chat->inbox_id);
+    }
+
+    public function test_a_typed_prompt_is_no_reply_of_a_turn(): void
+    {
+        Event::fake([TurnReplyWritten::class]);
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TYPED]);
+
+        Event::assertNotDispatched(TurnReplyWritten::class);
+    }
+
     /**
      * @return TerminalChat
      */
@@ -110,5 +139,24 @@ final class TerminalChatStateTest extends EngineTestCase
         $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
 
         $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
+    }
+
+    /**
+     * Sends the hook call through the run, as the program's request to the journal does.
+     *
+     * @param  string  $runId
+     * @param  TerminalChat  $chat
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     */
+    private function receivedHook(string $runId, TerminalChat $chat, string $event, array $payload): void
+    {
+        $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+
+        $this->asActor($agent, function () use ($runId, $call): void {
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+            $this->dispatch(new ReceiveHookCallCommand($runId, $call));
+        });
     }
 }

@@ -11,6 +11,7 @@ use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Facades\DB;
 use Override;
 
 #[ListenerTest(MarkStoppedRun::class)]
@@ -33,5 +34,16 @@ final class MarkStoppedRunTest extends EngineTestCase
         $this->app->make(Dispatcher::class)->dispatch(new DriverRunStopRequested('run', $actorId, "inbox:{$this->chatId}"));
 
         $this->assertDatabaseHas('chat_marks', ['inbox_id' => $this->chatId, 'type' => 'stopped']);
+    }
+
+    public function test_a_second_stop_of_the_same_run_draws_no_second_mark(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $events = $this->app->make(Dispatcher::class);
+
+        $events->dispatch(new DriverRunStopRequested('run', $actorId, "inbox:{$this->chatId}"));
+        $events->dispatch(new DriverRunStopRequested('run', $actorId, "inbox:{$this->chatId}"));
+
+        $this->assertSame(1, DB::table('chat_marks')->where('inbox_id', $this->chatId)->where('type', 'stopped')->count());
     }
 }

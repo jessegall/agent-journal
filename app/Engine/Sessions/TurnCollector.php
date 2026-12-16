@@ -10,6 +10,8 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnReply;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -35,6 +37,18 @@ final class TurnCollector implements DriverListener
      * The tokens the program reported for the turn.
      */
     public int $usedTokens = 0;
+
+    /**
+     * The run the turn works in, once it is opened.
+     *
+     * @var Option<RunOrigin>
+     */
+    public Option $origin;
+
+    public function __construct()
+    {
+        $this->origin = None::create();
+    }
 
     /**
      * Stores the text of the last output that ends the turn, and whether the turn completed.
@@ -90,6 +104,20 @@ final class TurnCollector implements DriverListener
         }
 
         return new Some(implode("\n\n", $written));
+    }
+
+    /**
+     * The reply the turn ended with, with the run it worked in; none for a turn without a reply or without a run.
+     *
+     * @return Option<TurnReply>
+     */
+    public function turnReply(): Option
+    {
+        foreach ($this->origin as $origin) {
+            return $this->reply()->map(static fn (string $text): TurnReply => new TurnReply($origin, $text));
+        }
+
+        return None::create();
     }
 
     /**
