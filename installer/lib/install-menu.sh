@@ -283,13 +283,20 @@ feed_details() {
     done
 }
 
-# The last 13 lines the steps printed, each as its source and its message: an image or container is the source of its
-# own line, a network or volume is Compose's, and any other line stands alone.
+# The last 13 lines with words the steps printed, each as its source and its message: an image or container is the source of its
+# own line, a build step is its service's, a network or volume is Compose's, and any other line stands alone; colour
+# codes go and other text, Unicode too, stays.
 detail_lines() {
-    tail -n 13 "$1" 2> /dev/null | tr -cd '\11\12\40-\176' |
+    local escape
+    escape=$(printf '\033')
+    sed "s/${escape}\[[0-9;]*[A-Za-z]//g" "$1" 2> /dev/null | tr -d '\000-\010\013-\037\177' |
+        grep -v '^[[:space:]]*$' | tail -n 13 |
         jq -R -s -c --arg project "$2" '[split("\n")[] | select(. != "")
             | (first(capture("^ *(?<kind>Image|Container|Network|Volume) (?<name>[^ ]+) +(?<status>.+)$")) // null) as $found
-            | if $found == null then {source: "", text: .}
+            | (first(capture("^#[0-9]+ \\[(?<name>[^\\] ]+)[^\\]]*\\] *(?<step>.*)$")) // null) as $built
+            | if $found == null and $built != null then
+                {source: (if $built.name == "internal" then "build" else $built.name end), text: $built.step}
+              elif $found == null then {source: "", text: .}
               elif $found.kind == "Network" or $found.kind == "Volume" then
                 {source: "compose", text: ($found.kind + " " + $found.name + " " + ($found.status | ascii_downcase | rtrimstr(" ")))}
               else {source: ($found.name | sub("^" + $project + "[-_]"; "") | sub(":.*$"; "") | sub("^.*/"; "") | sub("-[0-9]+$"; "")),

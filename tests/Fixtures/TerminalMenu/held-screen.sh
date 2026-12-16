@@ -20,6 +20,10 @@ main() {
         held) menu_held run_slow_screens ;;
         stopped) menu_held stop_between_screens ;;
         chosen) draw_chosen_row ;;
+        details) printf '%s' "$LOG_TEXT" > "$HOME/steps.log"
+            # shellcheck disable=SC1091
+            . "$RELEASE/installer/lib/install-menu.sh"
+            detail_lines "$HOME/steps.log" journal-fake > "$HOME/result" ;;
         enter) press_enter_on "$RELEASE/installer/menus/$SCREEN.json" ;;
         fill) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
             jq -c '[.sections[] | select(.type == "text" or .type == "details") | .lines[]]' > "$HOME/result" ;;

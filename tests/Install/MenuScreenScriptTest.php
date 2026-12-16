@@ -296,6 +296,33 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertSame(['first', 'second'], $lines);
     }
 
+    public function test_the_details_give_each_line_its_source_and_keep_its_words_whole(): void
+    {
+        $docker = $this->world();
+        $log = implode("\n", [
+            ' Image journal-fake-web Pulled ',
+            '',
+            '#2 [web 2/2] RUN make',
+            '#1 [internal] load build definition from Dockerfile',
+            "\e[32mFROM alpine \u{2713} fertig\e[0m",
+        ]);
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'details',
+            'LOG_TEXT' => $log,
+        ]);
+
+        $lines = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame([
+            ['source' => 'web', 'text' => 'Image pulled'],
+            ['source' => 'web', 'text' => 'RUN make'],
+            ['source' => 'build', 'text' => 'load build definition from Dockerfile'],
+            ['source' => '', 'text' => "FROM alpine \u{2713} fertig"],
+        ], $lines);
+    }
+
     public function test_ctrl_u_clears_the_field_the_cursor_stands_on(): void
     {
         $state = $this->pressedOn('install-location', ['ctrl+u']);
