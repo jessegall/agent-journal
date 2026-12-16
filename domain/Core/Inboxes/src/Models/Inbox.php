@@ -237,6 +237,16 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * Records the actor as a reader of the message; only a member opens one.
+     */
+    public function readMessage(Actor $actor, Message $message): void
+    {
+        $this->assertMember($actor);
+
+        $message->read($actor);
+    }
+
+    /**
      * Records the actor as a reader of the messages.
      *
      * @param  Actor  $actor
