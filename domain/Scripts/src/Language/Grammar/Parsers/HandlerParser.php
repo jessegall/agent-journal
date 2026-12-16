@@ -7,7 +7,6 @@ namespace Domain\Scripts\Language\Grammar\Parsers;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
-use Domain\Scripts\Language\Lexing\ScriptTokenType;
 use PhpOption\None;
 
 /**
@@ -31,12 +30,12 @@ final readonly class HandlerParser
 
         $cursor->expect(OnKeyword::words(), $reason);
 
-        $triggerName = $this->nameAt($cursor, $reason);
+        $triggerName = $cursor->expectName($reason);
         $asReason = __('scripts.language.grammar.parsers.handler.names_its_value', ['trigger' => $triggerName]);
 
         $cursor->expect(self::AS_WORD, $asReason);
 
-        $valuesName = $this->nameAt($cursor, $asReason);
+        $valuesName = $cursor->expectName($asReason);
 
         $cursor->expectLineEnd($asReason);
 
@@ -52,17 +51,5 @@ final readonly class HandlerParser
             $endLine,
             $position->line,
         );
-    }
-
-    /**
-     * The name at the cursor, refused for anything else.
-     */
-    private function nameAt(ParseCursor $cursor, string $reason): string
-    {
-        if (! $cursor->isAtType(ScriptTokenType::Name)) {
-            $cursor->refuse($reason);
-        }
-
-        return $cursor->next()->text;
     }
 }

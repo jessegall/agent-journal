@@ -286,6 +286,18 @@ final class ParseCursor extends TokenCursor
     }
 
     /**
+     * Takes the name at the cursor and gives its text, refusing anything else for the reason.
+     */
+    public function expectName(string $reason): string
+    {
+        if (! $this->isAtType(ScriptTokenType::Name)) {
+            $this->refuse($reason);
+        }
+
+        return $this->next()->text;
+    }
+
+    /**
      * Reads the words, one token each.
      */
     public function expectWords(string $words): void

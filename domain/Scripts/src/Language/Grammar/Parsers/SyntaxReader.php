@@ -72,7 +72,7 @@ final readonly class SyntaxReader
             ],
             SyntaxPieceType::Condition => $this->condition($piece, $cursor),
             SyntaxPieceType::Name => [
-                $piece->name => $this->name($cursor, __('scripts.language.grammar.parsers.syntax_reader.takes_name')),
+                $piece->name => $cursor->expectName(__('scripts.language.grammar.parsers.syntax_reader.takes_name')),
             ],
             SyntaxPieceType::Arguments => [
                 $piece->name => $this->arguments($cursor),
@@ -215,7 +215,7 @@ final readonly class SyntaxReader
     private function argument(ParseCursor $cursor): ArgumentNode
     {
         $position = $cursor->here();
-        $name = $this->name($cursor, __('scripts.language.grammar.parsers.syntax_reader.takes_named_value'));
+        $name = $cursor->expectName(__('scripts.language.grammar.parsers.syntax_reader.takes_named_value'));
 
         $cursor->expect(':', __('scripts.language.grammar.parsers.syntax_reader.takes_named_value'));
 
@@ -240,24 +240,12 @@ final readonly class SyntaxReader
     }
 
     /**
-     * The name at the cursor, refusing anything else for the reason.
-     */
-    private function name(ParseCursor $cursor, string $reason): string
-    {
-        if (! $cursor->isAtType(ScriptTokenType::Name)) {
-            $cursor->refuse($reason);
-        }
-
-        return $cursor->next()->text;
-    }
-
-    /**
      * A name the line gives a value, which is one word without a dot.
      */
     private function newName(ParseCursor $cursor): string
     {
         $reason = __('scripts.language.grammar.parsers.syntax_reader.takes_new_name');
-        $name = $this->name($cursor, $reason);
+        $name = $cursor->expectName($reason);
 
         if (str_contains($name, '.')) {
             $cursor->refuse($reason);
