@@ -206,4 +206,8 @@ return [
     // ----------[ Panel Of ]----------
 
     'panel_of.label' => 'Agent panels',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Agent request',
 ];

@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Contracts;
+
+/**
+ * A domain that says how the chat shows what its tools are asked to do: one default line, and the tools that show
+ * otherwise.
+ */
+interface ActionMarkProvider
+{
+    /**
+     * The domain's lines: its default, and one for each group of tools that shows at another moment.
+     *
+     * @return list<ActionMark>
+     */
+    public function actionMarks(): array;
+}

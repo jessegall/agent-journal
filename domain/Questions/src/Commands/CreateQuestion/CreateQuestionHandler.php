@@ -27,7 +27,9 @@ final readonly class CreateQuestionHandler extends CommandHandler
         $origin = QuestionOrigin::from(['runSubject' => $this->run->subject()]);
         $question = Question::create($actor, $origin, $data);
 
-        yield new DockCreatedQuestion($question->id, $origin->runSubject);
+        foreach ($this->run->origin() as $source) {
+            yield new DockCreatedQuestion($question->id, $source);
+        }
 
         return $question;
     }

@@ -156,6 +156,7 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $this->asActor($agent, function () use ($runId, $call): void {
             $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+
             $this->dispatch(new ReceiveHookCallCommand($runId, $call));
         });
     }

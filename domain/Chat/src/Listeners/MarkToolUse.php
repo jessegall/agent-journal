@@ -6,15 +6,18 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\States\Enums\HookType;
+use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\ActionMarkRegistry;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
-use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
@@ -29,78 +32,84 @@ final readonly class MarkToolUse implements DisplayOnly
     public function __construct(
         private CommandBus $commands,
         private ToolLabelReader $labels,
+        private ActionMarkRegistry $actions,
         private InboxesApi $inboxes,
         private DriverRunStore $runs,
     ) {}
 
     /**
-     * Creates a chat mark for a tool an agent asks to use in a chat, unless its turn was stopped.
+     * Writes one line for a tool an agent asks to use in a chat: in the words of the domain that owns it when it is a
+     * request that shows at its request, or Request refused when the journal refused it; nothing for a stopped run, a
+     * stop, a shell call or a tool whose line shows at another moment.
      */
     public function handle(HookCalled $call): void
     {
-        $this->addResult($call);
+        $isStopped = $call->wasStopped || $call->decision->is(HookDecision::Stop);
 
-        $chat = InboxSubject::inboxIdOf($call->subject)
-            ->filter($this->inboxes->exists(...))
-            ->filterNot(fn (string $inboxId): bool => $this->isRunStoppedIn($inboxId, $call->runId));
+        if ($isStopped) {
+            return;
+        }
 
-        foreach ($chat as $inboxId) {
-            foreach (self::markTypeOf($call->event) as $type) {
-                $details = self::detailsOf($call);
+        if ($call->isToolFinish()) {
+            $this->addResult($call);
 
-                $data = CreateChatMarkData::from([
-                    'type' => $type,
-                    'subject' => $call->toolName,
-                    'details' => $details,
-                ]);
+            return;
+        }
 
-                $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($call->hookId)));
+        $chat = InboxSubject::inboxIdOf($call->subject)->filter($this->inboxes->exists(...));
+        $isToolRequest = $call->isToolRequest();
+
+        foreach ($chat->filter(static fn (): bool => $isToolRequest) as $inboxId) {
+            if ($call->decision->is(HookDecision::Deny)) {
+                $this->markRefusal($inboxId, $call);
+
+                return;
+            }
+
+            if ($this->isShownAtRequest($call)) {
+                $this->markRequest($inboxId, $call);
             }
         }
     }
 
     /**
-     * The mark a hook moment shows: using a tool; none for any other moment, as a turn ends with the agent's reply.
-     *
-     * @param  string  $event
-     * @return Option<ChatMarkType>
+     * Whether the tool's line shows at its request: a call that is no shell call, of a tool whose action is a request,
+     * or of a tool the journal does not know, which shows as a plain request.
      */
-    private static function markTypeOf(string $event): Option
+    private function isShownAtRequest(HookCalled $call): bool
     {
-        $type = match (HookType::tryFrom($event)) {
-            HookType::ToolRequested => ChatMarkType::Using,
-            default => null,
-        };
+        $moment = $this->actions->actionOf($call->toolName)->map(self::momentOf(...))->getOrElse(MarkMoment::Request);
 
-        return Option::fromValue($type);
+        return $call->shell->isEmpty() && $moment->is(MarkMoment::Request);
     }
 
     /**
-     * The mark's details: the few words of the tool's input that say what the call does; none when it says nothing.
-     *
-     * @param  HookCalled  $call
-     * @return array<string, string>
+     * Writes the line of the request in the words its action gives at display.
      */
-    private static function detailsOf(HookCalled $call): array
+    private function markRequest(string $inboxId, HookCalled $call): void
     {
-        if ($call->detail->isEmpty()) {
-            return [];
-        }
+        $icon = $this->actions->actionOf($call->toolName)->map(self::iconOf(...))->getOrElse(Icon::Activity);
 
-        return [
-            __('chat.listeners.mark_tool_use.detail_label') => $call->detail->get(),
-        ];
+        $data = CreateChatMarkData::requestOf($call->toolName, $icon);
+
+        $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($call->hookId)));
     }
 
     /**
-     * Gives the mark of a finished tool what the tool answered, when the tool can say that in a few words.
+     * Writes the line of a request the journal refused, with the plain reason only.
+     */
+    private function markRefusal(string $inboxId, HookCalled $call): void
+    {
+        $data = CreateChatMarkData::refusalOf($call->toolName);
+
+        $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($call->hookId)));
+    }
+
+    /**
+     * Gives the line of a finished request what the tool answered, when the tool says that in a few words of its own.
      */
     private function addResult(HookCalled $call): void
     {
-        if (HookType::tryFrom($call->event)->isNot(HookType::ToolFinished)) {
-            return;
-        }
-
         $summary = $call->response->flatMap(
             fn (string $output): Option => $this->labels->summaryOf($call->toolName, $output),
         );
@@ -118,19 +127,23 @@ final readonly class MarkToolUse implements DisplayOnly
     }
 
     /**
-     * Whether the newest mark of the chat stops this run; a run that started after the stop is a new turn.
+     * When the action's line shows.
      */
-    private function isRunStoppedIn(string $inboxId, string $runId): bool
+    private static function momentOf(ActionDefinition $action): MarkMoment
     {
-        foreach (ChatMark::query()->turnStoppedIn($inboxId)->option() as $stop) {
-            return $stop->stopsRunStartedAt($this->runs->startOf($runId));
-        }
-
-        return false;
+        return $action->moment();
     }
 
     /**
-     * The mark drawn for a tool request; none when none was drawn.
+     * The icon the action's line shows.
+     */
+    private static function iconOf(ActionDefinition $action): Icon
+    {
+        return $action->preview()->icon;
+    }
+
+    /**
+     * The line drawn for a tool request; none when none was drawn.
      *
      * @param  string  $toolCallId
      * @return Option<ChatMark>

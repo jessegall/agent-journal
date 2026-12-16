@@ -16,6 +16,10 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -37,7 +41,7 @@ use Override;
 /**
  * Registers the Instructions domain: the pieces of instructions a user writes for every agent.
  */
-final readonly class InstructionsDomain implements Domain, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
+final readonly class InstructionsDomain implements ActionMarkProvider, Domain, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -75,6 +79,16 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
             CreateUserInstructionCommand::class,
             UpdateUserInstructionCommand::class,
             DeleteUserInstructionCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('instructions.mark.request'), Icon::Journal);
+
+        return [
+            new ActionDefinition('instructions', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

@@ -11,6 +11,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
+use App\Http\Pages\ActionMarkRegistry;
 use App\Http\Pages\Contracts\RecordCard;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
@@ -23,7 +24,10 @@ use App\Http\Screens\PageRouteRegistrar;
 use App\Http\Support\AgentFilesDeletionReader;
 use App\Http\Support\Contracts;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
+use App\Mcp\JournalServer;
+use App\Mcp\ToolIndex;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
@@ -46,11 +50,24 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->singleton(RecordCardRegistry::class);
 
         $this->app->scoped(LiveGroupCollector::class);
+        $this->app->scoped(ActionMarkRegistry::class);
+
+        $this->app->singleton(ToolIndex::class, self::toolIndexOf(...));
 
         $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);
         $this->app->bind(RecordCards\Contracts\RecordCardReader::class, RecordCards\RecordCardReader::class);
 
         $this->registerConsoleCommands();
+    }
+
+    /**
+     * The index of the journal's tools: the engine's own and those of every enabled domain.
+     */
+    private static function toolIndexOf(Application $app): ToolIndex
+    {
+        $domains = $app->make(DomainRegistry::class);
+
+        return new ToolIndex(JournalServer::ENGINE_TOOLS, $domains, $app);
     }
 
     /**

@@ -39,4 +39,24 @@ final class CreateChatMarkData extends JournalData
     {
         return new self(ChatMarkType::Record, $dockable->record()->toText());
     }
+
+    /**
+     * The line of a request of the tool, in the words its owner gives at display, with its owner's icon.
+     */
+    public static function requestOf(string $toolName, Icon $icon): self
+    {
+        return new self(ChatMarkType::Using, $toolName, $icon);
+    }
+
+    /**
+     * The line of a request of the tool the journal refused, with the plain reason only.
+     */
+    public static function refusalOf(string $toolName): self
+    {
+        $details = [
+            __('chat.mark.refusal_label') => __('chat.mark_summary.request_refused'),
+        ];
+
+        return new self(ChatMarkType::Refused, $toolName, details: $details);
+    }
 }

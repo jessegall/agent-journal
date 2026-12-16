@@ -124,4 +124,8 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Write down something every agent should remember.',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Memory request',
 ];

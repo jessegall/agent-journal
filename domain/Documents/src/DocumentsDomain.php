@@ -11,7 +11,11 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -30,7 +34,7 @@ use Override;
 /**
  * The Documents domain: lasting knowledge about the project, revised and referred to later.
  */
-final readonly class DocumentsDomain implements Domain, RecordCardProvider, ScreenProvider
+final readonly class DocumentsDomain implements ActionMarkProvider, Domain, RecordCardProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -70,6 +74,16 @@ final readonly class DocumentsDomain implements Domain, RecordCardProvider, Scre
             CreateDocumentCommand::class,
             UpdateDocumentCommand::class,
             DeleteDocumentCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('documents.mark.request'), Icon::Documents);
+
+        return [
+            new ActionDefinition('documents', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

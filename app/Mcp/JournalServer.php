@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
-use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\DomainRegistry;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
@@ -32,7 +30,7 @@ final class JournalServer extends Server
      *
      * @var list<class-string<Tool>>
      */
-    private const array ENGINE_TOOLS = [
+    public const array ENGINE_TOOLS = [
         CreateLinkTool::class,
         LearnShellClassificationTool::class,
         DeleteLinkTool::class,
@@ -74,11 +72,7 @@ final class JournalServer extends Server
      */
     public static function toolNames(): array
     {
-        $names = array_map(self::nameOf(...), self::toolClasses());
-
-        sort($names);
-
-        return $names;
+        return Container::getInstance()->make(ToolIndex::class)->names();
     }
 
     /**
@@ -89,20 +83,9 @@ final class JournalServer extends Server
      */
     public static function toolNamed(string $name): Option
     {
-        $class = array_find(self::toolClasses(), static fn (string $tool): bool => self::nameOf($tool) === $name);
+        $container = Container::getInstance();
 
-        return Option::fromValue($class)->map(Container::getInstance()->make(...));
-    }
-
-    /**
-     * The name an agent calls the tool by.
-     *
-     * @param  class-string<Tool>  $tool
-     * @return string
-     */
-    private static function nameOf(string $tool): string
-    {
-        return Container::getInstance()->make($tool)->name();
+        return $container->make(ToolIndex::class)->classNamed($name)->map($container->make(...));
     }
 
     /**
@@ -112,11 +95,6 @@ final class JournalServer extends Server
      */
     private static function toolClasses(): array
     {
-        $tools = Container::getInstance()->make(DomainRegistry::class)->classesOf(
-            Domain::class,
-            static fn (Domain $domain): array => $domain->tools(),
-        );
-
-        return array_merge(self::ENGINE_TOOLS, $tools);
+        return Container::getInstance()->make(ToolIndex::class)->classes();
     }
 }

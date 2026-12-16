@@ -163,4 +163,8 @@ return [
     // ----------[ Timeline ]----------
 
     'timeline.day_format' => 'D MMMM',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Task request',
 ];

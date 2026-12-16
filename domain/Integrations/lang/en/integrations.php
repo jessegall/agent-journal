@@ -163,4 +163,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Integrations',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Integration request',
 ];

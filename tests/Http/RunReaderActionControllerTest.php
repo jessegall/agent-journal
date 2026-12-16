@@ -42,7 +42,10 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([CreateChatMarkCommand::class, ShowRecordCommand::class] as $command) {
+        foreach ([
+            CreateChatMarkCommand::class,
+            ShowRecordCommand::class,
+        ] as $command) {
             $this->withExceptionHandling()->post(ReaderActionAddress::of($command, 'nothing'))->assertNotFound();
         }
 

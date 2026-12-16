@@ -11,6 +11,10 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
@@ -26,7 +30,7 @@ use Override;
 /**
  * The Reminders domain: something to do at a time: a title and when it is due.
  */
-final readonly class RemindersDomain implements Domain, ScreenProvider
+final readonly class RemindersDomain implements ActionMarkProvider, Domain, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -59,6 +63,16 @@ final readonly class RemindersDomain implements Domain, ScreenProvider
             CreateReminderCommand::class,
             UpdateReminderCommand::class,
             DeleteReminderCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('reminders.mark.request'), Icon::Reminder);
+
+        return [
+            new ActionDefinition('reminders', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

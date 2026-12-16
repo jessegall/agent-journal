@@ -10,7 +10,12 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\DialogDraftProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
 use Domain\Autofill\Listeners\UnfilledDraftRefuser;
@@ -24,7 +29,7 @@ use Override;
 /**
  * The Autofill domain: an agent drafts a creation dialog from a sentence, and the dialog fills with its reply.
  */
-final readonly class AutofillDomain implements DialogDraftProvider, Domain
+final readonly class AutofillDomain implements ActionMarkProvider, DialogDraftProvider, Domain
 {
     #[Override]
     public function title(): string
@@ -62,6 +67,16 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
         return [
             CreateDraftCommand::class,
             UpdateDraftCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('autofill.mark.request'), Icon::Records);
+
+        return [
+            new ActionDefinition('autofill', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

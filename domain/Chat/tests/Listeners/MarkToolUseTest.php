@@ -13,6 +13,8 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Enums\Icon;
+use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -57,15 +59,65 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertDatabaseHas('chat_marks', ['inbox_id' => $this->chatId, 'type' => 'using', 'subject' => 'Bash']);
     }
 
-    public function test_a_tool_calls_mark_keeps_the_id_the_journal_gave_the_request(): void
+    public function test_a_shell_call_draws_no_line_as_its_process_shows(): void
     {
         $actorId = $this->actor()->getKey();
-        $runId = $this->workInRun($this->actor(), "inbox:{$this->chatId}")->id;
         $shell = ShellCall::requested(self::REQUEST_ID, 'npm test');
 
-        $this->app->make(Dispatcher::class)->dispatch(new HookCalled($runId, $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', new Some($shell), new Some('npm test'), new Some('toolu_7'), None::create(), None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: false, isAfterCompaction: false));
+        $this->hookCalled(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', new Some($shell), new Some('npm test'), new Some('toolu_7'), None::create(), None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: false, isAfterCompaction: false));
 
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $this->chatId, 'tool_call_id' => self::REQUEST_ID]);
+        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
+    }
+
+    public function test_a_task_request_draws_one_line_with_the_task_icon_and_none_of_its_input(): void
+    {
+        $this->request('mcp__journal__tasks_create', self::REQUEST_ID, HookDecision::Neutral);
+
+        $mark = ChatMark::query()->ofToolCall(self::REQUEST_ID)->firstOrFail();
+
+        $this->assertSame([
+            ChatMarkType::Using,
+            Icon::Todos->value,
+            [],
+        ], [
+            $mark->type,
+            $mark->icon->get(),
+            $mark->details->toArray(),
+        ]);
+    }
+
+    public function test_the_same_request_made_twice_draws_two_lines(): void
+    {
+        $this->request('mcp__journal__tasks_create', self::REQUEST_ID, HookDecision::Neutral);
+        $this->request('mcp__journal__tasks_create', self::SECOND_REQUEST_ID, HookDecision::Neutral);
+
+        $this->assertSame(2, ChatMark::query()->inInbox($this->chatId)->count());
+    }
+
+    public function test_asking_a_question_draws_no_request_line(): void
+    {
+        $this->request('mcp__journal__questions_create', self::REQUEST_ID, HookDecision::Neutral);
+
+        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
+    }
+
+    public function test_a_denied_request_draws_one_line_that_reads_request_refused(): void
+    {
+        $this->request('mcp__journal__tasks_create', self::REQUEST_ID, HookDecision::Deny);
+
+        $mark = ChatMark::query()->ofToolCall(self::REQUEST_ID)->firstOrFail();
+
+        $this->assertSame(ChatMarkType::Refused, $mark->type);
+        $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
+    }
+
+    public function test_a_stopped_run_draws_nothing(): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        $this->hookCalled(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'mcp__journal__tasks_create', None::create(), None::create(), None::create(), None::create(), None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Neutral, wasStopped: true, isAfterCompaction: false));
+
+        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
     }
 
     public function test_a_finished_journal_search_gives_its_mark_the_number_of_results(): void
@@ -99,6 +151,24 @@ final class MarkToolUseTest extends EngineTestCase
         $details = ChatMark::query()->ofToolCall(self::REQUEST_ID)->firstOrFail()->details->toArray();
 
         $this->assertNotContains(__('chat.listeners.mark_tool_use.result_label'), array_column($details, 'label'));
+    }
+
+    /**
+     * Hears a request of the tool with the decision the journal gave it, under the id the journal gave the request.
+     */
+    private function request(string $toolName, string $hookId, HookDecision $decision): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        $this->hookCalled(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', $toolName, None::create(), None::create(), None::create(), None::create(), None::create(), hookId: $hookId, decision: $decision, wasStopped: false, isAfterCompaction: false));
+    }
+
+    /**
+     * Hears the hook call, as the journal tells every listener of it.
+     */
+    private function hookCalled(HookCalled $call): void
+    {
+        $this->app->make(Dispatcher::class)->dispatch($call);
     }
 
     /**

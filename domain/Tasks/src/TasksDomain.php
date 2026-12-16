@@ -14,7 +14,11 @@ use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -40,7 +44,7 @@ use Override;
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
+final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -87,6 +91,16 @@ final readonly class TasksDomain implements Domain, MenuExtensionProvider, Recor
             UpdateTaskCommand::class,
             DeleteTaskCommand::class,
             CreateTaskLogCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('tasks.mark.request'), Icon::Todos);
+
+        return [
+            new ActionDefinition('tasks', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

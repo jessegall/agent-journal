@@ -10,6 +10,11 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Scripting\Contracts\ScriptCommandProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -58,7 +63,7 @@ use Override;
 /**
  * The Inboxes domain: inboxes, their members and their messages.
  */
-final readonly class InboxesDomain implements CoreDomain, ScreenProvider, ScriptCommandProvider, ScriptTriggerProvider
+final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, ScreenProvider, ScriptCommandProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -112,6 +117,16 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider, Script
             RemoveMessageReaderCommand::class,
             CreateUploadCommand::class,
             UpdateUploadCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('inboxes.mark.request'), Icon::Speech);
+
+        return [
+            new ActionDefinition('inboxes', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

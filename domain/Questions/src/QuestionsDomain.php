@@ -9,7 +9,12 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -33,7 +38,7 @@ use Override;
 /**
  * The Questions domain: a choice only the user can make, asked with its context and answered once.
  */
-final readonly class QuestionsDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
+final readonly class QuestionsDomain implements ActionMarkProvider, Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -75,6 +80,17 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider, Scre
             UpdateQuestionCommand::class,
             AnswerQuestionCommand::class,
             DeleteQuestionCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('questions.mark.request'), Icon::Question);
+
+        return [
+            new ActionDefinition('questions', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('questions.question', MarkMoment::Record, $preview, [CreateQuestionTool::class]),
         ];
     }
 

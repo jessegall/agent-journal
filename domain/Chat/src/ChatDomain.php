@@ -17,7 +17,6 @@ use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ShellSegmentStarted;
@@ -27,15 +26,19 @@ use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Layouts\Contracts\LandingWayProvider;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
+use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\CreateMarkReply\CreateMarkReplyCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
-use Domain\Chat\Commands\RefuseChatMark\RefuseChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
@@ -70,8 +73,8 @@ use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Listeners\MarkJournalAction;
-use Domain\Chat\Listeners\MarkRefusedTool;
 use Domain\Chat\Listeners\MarkStoppedRun;
+use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
@@ -90,7 +93,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, LandingWayProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, SharedPropsProvider
+final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvider, Domain, InstructionSourceProvider, LandingWayProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, SharedPropsProvider
 {
     #[Override]
     public function title(): string
@@ -131,7 +134,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
             UpdateChatMarkCommand::class,
-            RefuseChatMarkCommand::class,
             CreateDockItemCommand::class,
             UpdateDockItemCommand::class,
             UndockItemCommand::class,
@@ -139,6 +141,17 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             DockRecordCommand::class,
             UndockItemsCommand::class,
             CreateMarkReplyCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('chat.mark.request'), Icon::Speech);
+
+        return [
+            new ActionDefinition('chat', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('chat.working', MarkMoment::Manual, $preview, [CreateChatMarkTool::class]),
         ];
     }
 
@@ -161,9 +174,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
                 MarkToolUse::class,
                 LogAgentToolCall::class,
             ],
-            HookCallRefused::class => [
-                MarkRefusedTool::class,
-            ],
             DriverRunStarted::class => [
                 ClearAgentActivity::class,
             ],
@@ -175,6 +185,9 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ],
             ActorActivity::class => [
                 MarkJournalAction::class,
+            ],
+            ToolRefused::class => [
+                MarkToolRefusal::class,
             ],
             DriverRunStopRequested::class => [
                 MarkStoppedRun::class,

@@ -14,7 +14,11 @@ use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -54,7 +58,7 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
+final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, MenuExtensionProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
 {
     #[Override]
     public function title(): string
@@ -96,6 +100,16 @@ final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider
             UpdateRepositoryImportCommand::class,
             StartCloneAttemptCommand::class,
             StartRepositoryReimportCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('integrations.mark.request'), Icon::Connections);
+
+        return [
+            new ActionDefinition('integrations', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

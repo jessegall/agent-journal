@@ -373,4 +373,8 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Write a script that runs when something happens.',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Script request',
 ];

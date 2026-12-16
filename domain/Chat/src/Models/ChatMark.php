@@ -13,7 +13,6 @@ use App\Enums\Icon;
 use Carbon\CarbonInterface;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Chat\Data\RefuseChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Enums\ChatMarkType;
@@ -121,20 +120,6 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Mutations ]----------
-
-    /**
-     * Marks the tool call as refused, keeping the reason among its details.
-     */
-    public function refuse(RefuseChatMarkData $data): void
-    {
-        $this->type = ChatMarkType::Refused;
-
-        $this->setDetail(__('chat.mark.refusal_label'), $data->reason);
-
-        $this->save();
-
-        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
-    }
 
     /**
      * Gives the mark the detail: a new one at the end, or a new value for one of the same label.
@@ -313,6 +298,7 @@ final class ChatMark extends RootModel
         }
 
         $chatSubject = InboxSubject::of($inbox->id);
+
         $isWrongChat = $writer->runSubject
             ->filterNot(static fn (string $subject): bool => $subject === $chatSubject)
             ->isDefined();

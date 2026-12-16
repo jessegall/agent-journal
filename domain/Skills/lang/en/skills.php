@@ -107,4 +107,8 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Teach agents how to do a job.',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Skill request',
 ];

@@ -23,9 +23,13 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
@@ -108,7 +112,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements ActionMarkProvider, Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function title(): string
@@ -177,6 +181,16 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             CopyProjectStorageCommand::class,
             SwitchProjectStorageCommand::class,
             RestoreProjectLeftoverCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('projects.mark.request'), Icon::Project);
+
+        return [
+            new ActionDefinition('projects', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

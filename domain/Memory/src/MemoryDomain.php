@@ -13,7 +13,11 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -36,7 +40,7 @@ use Override;
 /**
  * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
  */
-final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenProvider
+final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordCardProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -76,6 +80,21 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenP
             DeleteMemoryCommand::class,
             WeighMemoriesCommand::class,
             FadeMemoriesCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('memory.mark.request'), Icon::Bulb);
+
+        return [
+            new ActionDefinition('memory', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('memory.saved', MarkMoment::Completed, $preview, [
+                CreateMemoryTool::class,
+                UpdateMemoryTool::class,
+                WeighMemoriesTool::class,
+            ]),
         ];
     }
 

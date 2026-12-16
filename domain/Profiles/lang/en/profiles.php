@@ -186,4 +186,8 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Choose what an agent may use and do.',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Profile request',
 ];

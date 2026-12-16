@@ -9,6 +9,9 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Sessions\CurrentRun;
+use App\Mcp\Events\ToolRefused;
+use Illuminate\Contracts\Events\Dispatcher;
 use JsonException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -27,20 +30,27 @@ abstract class CommandTool extends JournalTool
     abstract protected string $command { get; }
 
     /**
-     * Runs the tool's command and answers with what it gave back, as JSON, or with why it was refused.
+     * Runs the tool's command and answers with what it gave back, as JSON, or with why it was refused, which it also
+     * raises for the run that called it.
      *
      * @param  Request  $request
      * @param  CommandBus  $commands
+     * @param  CurrentRun  $run
+     * @param  Dispatcher  $events
      * @return Response
      *
      * @throws JsonException when what the command gave back cannot be written as JSON
      */
-    final public function handle(Request $request, CommandBus $commands): Response
+    final public function handle(Request $request, CommandBus $commands, CurrentRun $run, Dispatcher $events): Response
     {
         try {
             $command = $this->commandFor($request);
             $result = $commands->dispatch($command);
         } catch (DomainRefusal $refusal) {
+            foreach ($run->origin() as $origin) {
+                $events->dispatch(new ToolRefused($this->name(), $origin));
+            }
+
             return Response::error($refusal->getMessage());
         }
 

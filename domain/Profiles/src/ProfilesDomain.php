@@ -18,6 +18,10 @@ use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Events\UserCreated;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -51,7 +55,7 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider
+final readonly class ProfilesDomain implements ActionMarkProvider, Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider
 {
     #[Override]
     public function title(): string
@@ -93,6 +97,16 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
             AddProfileAgentCommand::class,
             CreateHiddenProfileCommand::class,
             AddHiddenProfileAgentCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('profiles.mark.request'), Icon::IdCard);
+
+        return [
+            new ActionDefinition('profiles', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

@@ -54,10 +54,24 @@ final class ChatActivityData extends JournalData
         $icon = self::iconOf($request->toolType);
 
         if ($request->toolType->is(ToolType::Journal)) {
-            return new self($request->id, $label, None::create(), $icon, None::create(), None::create());
+            return new self(
+                $request->id,
+                $label,
+                None::create(),
+                $icon,
+                None::create(),
+                None::create(),
+            );
         }
 
-        return new self($request->id, $label, $request->detail, $icon, new Some($call->input), $call->output);
+        return new self(
+            $request->id,
+            $label,
+            $request->detail,
+            $icon,
+            new Some($call->input),
+            $call->output,
+        );
     }
 
     /**

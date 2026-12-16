@@ -339,15 +339,9 @@ final class ChatShowPageTest extends EngineTestCase
             'effort' => 'low',
         ]));
 
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [
-            $actor,
-            $participant,
-        ]);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor, $participant]);
 
-        $secondChat = $inboxes->create(CreateInboxData::from(['label' => 'Other talk']), [
-            $actor,
-            $participant,
-        ]);
+        $secondChat = $inboxes->create(CreateInboxData::from(['label' => 'Other talk']), [$actor, $participant]);
 
         $runId = $this->startChatRun($participant, $chat->id);
 
@@ -478,7 +472,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.0.closeUrl', route('chats.close', $kept->id)));
     }
 
-    public function test_a_tool_mark_says_what_the_tool_did(): void
+    public function test_a_tool_mark_reads_in_the_words_of_its_owner(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
@@ -497,8 +491,8 @@ final class ChatShowPageTest extends EngineTestCase
         $labels = $this->domain(ToolLabelReader::class);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.items.0.text', $labels->labelOf('mcp__journal__memories_create'))
-            ->where('entries.items.1.text', $labels->labelOf('mcp__journal__search'))
+            ->where('entries.items.0.text', __('memory.mark.request'))
+            ->where('entries.items.1.text', __('core.action_marks.journal'))
             ->where('entries.items.2.text', $labels->labelOf('Bash'))
             ->where('entries.items.3.text', __('chat.mark_summary.unknown_tool')));
     }

@@ -112,4 +112,8 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Write a document for you and your agents to read.',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Document request',
 ];

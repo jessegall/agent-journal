@@ -991,4 +991,9 @@ return [
     // ----------[ Types ]----------
 
     'types.owner_module.export_line_of' => 'export * from "./:owner";',
+
+    // ----------[ Action Marks ]----------
+
+    'action_marks.journal' => 'Journal request',
+    'action_marks.process' => 'Process',
 ];

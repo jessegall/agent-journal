@@ -16,7 +16,11 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -43,7 +47,7 @@ use Override;
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, InstructionPreviewExtensionProvider, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
+final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSourceProvider, Domain, InstructionPreviewExtensionProvider, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -82,6 +86,17 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
             ReadSkillCommand::class,
             UpdateSkillCommand::class,
             DeleteSkillCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('skills.mark.request'), Icon::Book);
+
+        return [
+            new ActionDefinition('skills', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('skills.read', MarkMoment::Completed, $preview, [ReadSkillTool::class]),
         ];
     }
 

@@ -86,4 +86,8 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Set a standing instruction that agents follow.',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Rule request',
 ];

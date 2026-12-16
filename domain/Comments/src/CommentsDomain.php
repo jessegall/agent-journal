@@ -8,8 +8,13 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
@@ -27,7 +32,7 @@ use Override;
 /**
  * The Comments domain: a remark written on a record of any domain, such as a task or a document.
  */
-final readonly class CommentsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ScreenProvider
+final readonly class CommentsDomain implements ActionMarkProvider, Domain, MenuExtensionProvider, ReaderExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -60,6 +65,16 @@ final readonly class CommentsDomain implements Domain, MenuExtensionProvider, Re
             CreateCommentCommand::class,
             UpdateCommentCommand::class,
             DeleteCommentCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('comments.mark.request'), Icon::Reply);
+
+        return [
+            new ActionDefinition('comments', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

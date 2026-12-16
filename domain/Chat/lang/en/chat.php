@@ -179,6 +179,7 @@ return [
 
     'mark.refusal_label' => 'Refused',
     'mark.text' => 'This :type was deleted.',
+    'mark.request' => 'Chat request',
 
     // ----------[ Mark Menu ]----------
 
@@ -293,5 +294,5 @@ return [
     // ----------[ Mark Summary ]----------
 
     'mark_summary.request_refused' => 'Request refused',
-    'mark_summary.unknown_tool' => 'Used a tool',
+    'mark_summary.unknown_tool' => 'Tool request',
 ];

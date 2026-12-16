@@ -480,4 +480,8 @@ return [
     'storage.label.earlier' => 'Earlier files, from :time',
     'storage.label.moved' => 'Files copied :time',
     'storage.label.restored' => 'Files restored :time',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Project request',
 ];

@@ -106,6 +106,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'ls'])];
 
         $this->dispatch(new RecordShellSegmentsCommand($this->agent->getKey(), 'toolu_unknown', 'ls', 'ls', $segments));
+
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
@@ -124,6 +125,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $command])];
 
         $this->dispatch(new RecordShellSegmentsCommand($this->agent->getKey(), $request->id, $command, $command, $segments));
+
         $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,

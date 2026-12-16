@@ -21,6 +21,10 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\ContextMenuProvider;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkMoment;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -64,7 +68,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
+final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -107,6 +111,16 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
             MoveAgentsToAccountCommand::class,
             SwitchAgentAccountCommand::class,
             HoldAgentNoticeCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('agents.mark.request'), Icon::Agents);
+
+        return [
+            new ActionDefinition('agents', MarkMoment::Request, $preview, isDefault: true),
         ];
     }
 

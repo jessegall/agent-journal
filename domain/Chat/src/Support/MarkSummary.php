@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\ActionMarkRegistry;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Models\ChatMark;
@@ -14,7 +16,11 @@ use Domain\Chat\Models\ChatMark;
  */
 final readonly class MarkSummary
 {
-    public function __construct(private MarkPreviewFilter $previews, private ToolLabelReader $labels) {}
+    public function __construct(
+        private MarkPreviewFilter $previews,
+        private ToolLabelReader $labels,
+        private ActionMarkRegistry $actions,
+    ) {}
 
     /**
      * The title the mark's line shows and Copy gives: a used tool's words when the tool is known, a plain line for an
@@ -42,11 +48,17 @@ final readonly class MarkSummary
 
         foreach ($mark->shownDetails() as $detail) {
             if ($detail->label === __('chat.listeners.mark_tool_use.result_label')) {
-                $details[] = ChatMarkDetailData::from(['label' => $detail->label, 'value' => $this->previews->title($detail->value)]);
+                $details[] = ChatMarkDetailData::from([
+                    'label' => $detail->label,
+                    'value' => $this->previews->title($detail->value),
+                ]);
             }
 
             if ($detail->label === __('chat.mark.refusal_label')) {
-                $details[] = ChatMarkDetailData::from(['label' => $detail->label, 'value' => __('chat.mark_summary.request_refused')]);
+                $details[] = ChatMarkDetailData::from([
+                    'label' => $detail->label,
+                    'value' => __('chat.mark_summary.request_refused'),
+                ]);
             }
         }
 
@@ -54,11 +66,23 @@ final readonly class MarkSummary
     }
 
     /**
-     * The words of a tool the journal or a driver knows; a plain line that names no tool for any other.
+     * The words of a request of a tool: those of the domain that owns a journal tool, a driver's words for its own tool,
+     * and a plain line that names no tool for any other.
      */
     private function toolTitle(string $toolName): string
     {
-        return $this->labels->knownLabelOf($toolName)->getOrCall(self::unknownToolLine(...));
+        return $this->actions->actionOf($toolName)
+            ->map(self::titleOf(...))
+            ->orElse($this->labels->knownLabelOf($toolName))
+            ->getOrCall(self::unknownToolLine(...));
+    }
+
+    /**
+     * The words the action's line shows.
+     */
+    private static function titleOf(ActionDefinition $action): string
+    {
+        return $action->preview()->title;
     }
 
     /**

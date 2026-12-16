@@ -312,7 +312,18 @@ final class MenuScreenScriptTest extends TestCase
 
     public function test_left_and_right_move_the_cursor_and_typing_and_backspace_act_at_it(): void
     {
-        $state = $this->pressedOn('install-location', ['ctrl+u', 'text:abcd', 'left', 'left', 'backspace', 'text:X', 'right', 'right', 'right', 'text:Y']);
+        $state = $this->pressedOn('install-location', [
+            'ctrl+u',
+            'text:abcd',
+            'left',
+            'left',
+            'backspace',
+            'text:X',
+            'right',
+            'right',
+            'right',
+            'text:Y',
+        ]);
 
         $this->assertSame('aXcdY', $state['values']['folder']);
     }

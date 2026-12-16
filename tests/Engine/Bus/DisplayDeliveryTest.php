@@ -31,7 +31,10 @@ final class DisplayDeliveryTest extends EngineTestCase
 
         $this->assertSame([DrawnMark::class], $delivered);
 
-        $log->shouldHaveReceived('warning')->once()->with(Mockery::any(), ['class' => DrawnMark::class, 'failure' => LogicException::class]);
+        $log->shouldHaveReceived('warning')->once()->with(Mockery::any(), [
+            'class' => DrawnMark::class,
+            'failure' => LogicException::class,
+        ]);
     }
 
     public function test_work_that_fails_still_fails(): void

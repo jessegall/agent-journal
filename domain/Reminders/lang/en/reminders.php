@@ -76,4 +76,8 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Be reminded of something at a set time.',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Reminder request',
 ];

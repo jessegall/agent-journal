@@ -127,4 +127,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Inboxes',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Message request',
 ];
