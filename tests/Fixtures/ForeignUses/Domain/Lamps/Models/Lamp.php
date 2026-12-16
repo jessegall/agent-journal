@@ -15,6 +15,14 @@ final class Lamp extends RootModel
         return $this->hasMany(Bulb::class);
     }
 
+    /**
+     * @return list<string>
+     */
+    public function bulbIds(): array
+    {
+        return $this->bulbs->pluck('id')->all();
+    }
+
     public function asResource(): Resource
     {
         return LampResource::from($this);

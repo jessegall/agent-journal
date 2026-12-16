@@ -8,6 +8,7 @@ use Tests\Fixtures\ForeignUses\Domain\Lamps\Commands\DimLampCommand;
 use Tests\Fixtures\ForeignUses\Domain\Lamps\Data\LampData;
 use Tests\Fixtures\ForeignUses\Domain\Lamps\Enums\LampStatus;
 use Tests\Fixtures\ForeignUses\Domain\Lamps\Events\LampLit;
+use Tests\Fixtures\ForeignUses\Domain\Lamps\Http\Requests\LampRequest;
 use Tests\Fixtures\ForeignUses\Domain\Lamps\LampsApi;
 use Tests\Fixtures\ForeignUses\Domain\Lamps\Models\Lamp;
 use Tests\Fixtures\ForeignUses\Domain\Lamps\Support\WattReader;
@@ -38,6 +39,21 @@ final readonly class ShadeReader
 
     public function bulbsOf(Lamp $lamp): iterable
     {
+        return $lamp->getBulbs();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function bulbIdsOf(?Lamp $lamp): array
+    {
+        return $lamp?->bulbIds() ?? [];
+    }
+
+    public function bulbsOfRequested(LampRequest $request): iterable
+    {
+        $lamp = $request->record();
+
         return $lamp->getBulbs();
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use Domain\Core\Agents\Uploads\UploadMountResolver;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 
@@ -13,7 +14,11 @@ use Domain\Core\Inboxes\Models\Upload;
  */
 final readonly class MessageTextWriter
 {
-    public function __construct(private UploadMountResolver $uploads, private LinkedRecordWriter $records) {}
+    public function __construct(
+        private UploadMountResolver $uploads,
+        private LinkedRecordWriter $records,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * A message as the agent reads it, after the line naming the record its chat is about and the message it answers as
@@ -21,7 +26,8 @@ final readonly class MessageTextWriter
      */
     public function textOf(Message $message): string
     {
-        $quote = $message->repliedMessage()->map(self::quoteOf(...))->getOrElse('');
+        $replied = $this->inboxes->repliedMessageOf($message->inbox_id, $message->id);
+        $quote = $replied->map(self::quoteOf(...))->getOrElse('');
         $files = $message->allUploads()->map($this->attachmentOf(...))->all();
         $subject = $this->records->lineOf($message->root);
 

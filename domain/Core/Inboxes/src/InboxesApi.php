@@ -390,6 +390,18 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The message the message replies to; none when it replies to none.
+     *
+     * @return Option<Message>
+     */
+    public function repliedMessageOf(string $inboxId, string $messageId): Option
+    {
+        $message = $this->messageOf($inboxId, $messageId);
+
+        return $message->repliedMessage();
+    }
+
+    /**
      * The inbox when the viewer is shown it; none for one the viewer is not in, has hidden, or that is gone.
      *
      * @param  Actor  $viewer

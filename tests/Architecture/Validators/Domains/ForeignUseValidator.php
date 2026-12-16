@@ -7,12 +7,15 @@ namespace Tests\Architecture\Validators\Domains;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -79,7 +82,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-use:1';
+        return 'foreign-use:2';
     }
 
     /**
@@ -99,7 +102,12 @@ final readonly class ForeignUseValidator extends CodeValidator
             }
 
             if (str_starts_with($path, 'Models\\')) {
-                $facts[] = self::fact('children', $domain, self::relationNamesOf($class));
+                $relations = self::relationNamesOf($class);
+
+                $facts[] = self::fact('children', $domain, [
+                    ...$relations,
+                    ...self::relationReadersOf($class, $relations),
+                ]);
             }
 
             array_push($facts, ...self::usesOf($class, $domain));
@@ -226,8 +234,13 @@ final readonly class ForeignUseValidator extends CodeValidator
         $held = [];
         $facts = [];
 
+        foreach (self::foreignRequestRecordsOf($class, $domain) as $name => $owner) {
+            $held[$name] = $owner;
+        }
+
         foreach (NodeIndex::findInstanceOf($class, Param::class) as $parameter) {
-            $type = $parameter->type instanceof Name ? DomainDependencyReader::fullNameOf($parameter->type) : '';
+            $typeName = $parameter->type instanceof NullableType ? $parameter->type->type : $parameter->type;
+            $type = $typeName instanceof Name ? DomainDependencyReader::fullNameOf($typeName) : '';
             [$owner, $path] = self::pathOf($type);
 
             $isForeignRecord = $owner !== '' && $owner !== $domain && str_starts_with($path, 'Models\\');
@@ -243,6 +256,7 @@ final readonly class ForeignUseValidator extends CodeValidator
 
         $reads = [
             ...NodeIndex::findInstanceOf($class, MethodCall::class),
+            ...NodeIndex::findInstanceOf($class, NullsafeMethodCall::class),
             ...NodeIndex::findInstanceOf($class, PropertyFetch::class),
         ];
 
@@ -258,6 +272,41 @@ final readonly class ForeignUseValidator extends CodeValidator
         }
 
         return $facts;
+    }
+
+    /**
+     * The locals that hold the record of another domain's form request, by their name: $profile in
+     * $profile = $this->request->record().
+     *
+     * @return array<string, string>
+     */
+    private static function foreignRequestRecordsOf(ClassLike $class, string $domain): array
+    {
+        $requests = [];
+
+        foreach (NodeIndex::findInstanceOf($class, Param::class) as $parameter) {
+            $type = $parameter->type instanceof Name ? DomainDependencyReader::fullNameOf($parameter->type) : '';
+            [$owner, $path] = self::pathOf($type);
+            $isForeignRequest = $owner !== '' && $owner !== $domain && str_starts_with($path, 'Http\\Requests\\');
+
+            if ($isForeignRequest && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
+                $requests[$parameter->var->name] = $owner;
+            }
+        }
+
+        $records = [];
+
+        foreach (NodeIndex::findInstanceOf($class, Assign::class) as $assign) {
+            $value = $assign->expr;
+            $isRecordRead = $value instanceof MethodCall && $value->name instanceof Identifier && $value->name->toString() === 'record';
+            $owner = $isRecordRead ? $requests[self::heldNameOf($value->var)] ?? '' : '';
+
+            if ($owner !== '' && $assign->var instanceof Variable && is_string($assign->var->name)) {
+                $records[$assign->var->name] = $owner;
+            }
+        }
+
+        return $records;
     }
 
     /**
@@ -289,6 +338,44 @@ final readonly class ForeignUseValidator extends CodeValidator
         $relations = array_filter($class->getMethods(), self::isRelation(...));
 
         return array_values(array_map(static fn (ClassMethod $method): string => $method->name->toString(), $relations));
+    }
+
+    /**
+     * The model's public methods that read one of its relations, such as memberActorIds over members.
+     *
+     * @param  ClassLike  $class
+     * @param  list<string>  $relations
+     * @return list<string>
+     */
+    private static function relationReadersOf(ClassLike $class, array $relations): array
+    {
+        $readers = [];
+
+        foreach ($class->getMethods() as $method) {
+            $readsRelation = NodeIndex::findFirst($method->stmts ?? [], static fn (Node $node): bool => self::isOwnRelationRead($node, $relations)) !== null;
+            $isOwnRead = $method->isPublic() && ! $method->isStatic() && ! in_array($method->name->toString(), $relations, true);
+
+            if ($isOwnRead && $readsRelation) {
+                $readers[] = $method->name->toString();
+            }
+        }
+
+        return $readers;
+    }
+
+    /**
+     * Whether the node reads one of the model's own relations, by its name or a generated read of it.
+     *
+     * @param  list<string>  $relations
+     */
+    private static function isOwnRelationRead(Node $node, array $relations): bool
+    {
+        $isOnSelf = ($node instanceof MethodCall || $node instanceof PropertyFetch)
+            && $node->var instanceof Variable
+            && $node->var->name === 'this'
+            && $node->name instanceof Identifier;
+
+        return $isOnSelf && self::isReadOf($node->name->toString(), $relations);
     }
 
     /**
@@ -374,17 +461,19 @@ final readonly class ForeignUseValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a helper, a status, a command, a relation and a read below a record are found; the API, an event, a value, a record\'s own column and a command a state yields are not',
+                        'a helper, a status, a command, a relation and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found; the API, an event, a value, a record\'s own column and a command a state yields are not',
                         [
                             'tests/Fixtures/ForeignUses',
                         ],
                         [
                             "16\tShades relates its records to Lamps's Lamp",
-                            "21\tShades uses Lamps's Support\\WattReader",
-                            "26\tShades uses Lamps's Enums\\LampStatus",
-                            "31\tShades uses Lamps's Commands\\DimLampCommand",
-                            "36\tShades reads bulbs of Lamps's record",
-                            "41\tShades reads getBulbs of Lamps's record",
+                            "22\tShades uses Lamps's Support\\WattReader",
+                            "27\tShades uses Lamps's Enums\\LampStatus",
+                            "32\tShades uses Lamps's Commands\\DimLampCommand",
+                            "37\tShades reads bulbs of Lamps's record",
+                            "42\tShades reads getBulbs of Lamps's record",
+                            "57\tShades reads getBulbs of Lamps's record",
+                            "50\tShades reads bulbIds of Lamps's record",
                         ],
                     ),
                 ];

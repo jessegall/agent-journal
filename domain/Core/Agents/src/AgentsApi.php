@@ -48,6 +48,16 @@ final readonly class AgentsApi implements DomainApi
     }
 
     /**
+     * Whether the agent works on a local account, in a terminal on a user's own machine.
+     */
+    public function isLocal(string $agentId): bool
+    {
+        $agent = $this->findOrFail($agentId);
+
+        return $agent->isLocal();
+    }
+
+    /**
      * Returns the agent with the id, and fails when there is none.
      */
     public function findOrFail(string $id): Agent

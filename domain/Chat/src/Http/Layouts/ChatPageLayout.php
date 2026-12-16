@@ -193,13 +193,21 @@ abstract class ChatPageLayout extends PageObject implements Screen
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
             $isOnline = $agent->filter(fn (Agent $chatAgent): bool => $this->presence->isOnline($chatAgent->actor_id))->isDefined();
-            $isLocal = $agent->filter(static fn (Agent $chatAgent): bool => $chatAgent->isLocal())->isDefined();
+            $isLocal = $agent->filter($this->isLocalAgent(...))->isDefined();
             $isOpen = $inbox->id === $openInboxId;
 
             $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking, $isOnline, $isLocal, $isOpen);
         }
 
         return $tabs;
+    }
+
+    /**
+     * Whether the agent works on a local account.
+     */
+    private function isLocalAgent(Agent $agent): bool
+    {
+        return $this->agents->isLocal($agent->id);
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Presence\PresenceReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 
@@ -18,6 +19,7 @@ final readonly class ChatAgentReader
 {
     public function __construct(
         private AgentsApi $agents,
+        private InboxesApi $inboxes,
         private AgentRunnerResolver $runners,
         private PresenceReader $presence,
     ) {}
@@ -30,7 +32,7 @@ final readonly class ChatAgentReader
      */
     public function agentOf(Inbox $inbox): Option
     {
-        return $this->agents->newestOfActorIds($inbox->memberActorIds());
+        return $this->agents->newestOfActorIds($this->inboxes->memberIdsOf($inbox->id));
     }
 
     /**
