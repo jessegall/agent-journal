@@ -55,7 +55,7 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The menu of the file: Download first, then its other actions, then copying its name.
+     * The menu of the file: Download first, then its other actions, then copying its name, and Delete last.
      */
     public static function menuOf(Upload $upload): MenuData
     {
@@ -67,6 +67,7 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
             MenuGroupData::ofActions('primary', $actions->primaryActions),
             MenuGroupData::ofActions('related', $actions->actions),
             MenuGroupData::items('copy', [$copy]),
+            MenuGroupData::ofDelete($actions->delete),
         ]);
     }
 }

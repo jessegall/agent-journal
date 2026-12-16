@@ -54,6 +54,7 @@ return [
     // ----------[ Controllers ]----------
 
     'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',
+    'controllers.delete_upload.invoke.after_delete' => 'File deleted.',
 
     // ----------[ Dock ]----------
 
@@ -105,6 +106,7 @@ return [
     'file_actions.download' => 'Download',
     'file_actions.move_to_shared' => 'Move to shared folder',
     'file_actions.open_chat' => 'Open chat',
+    'file_actions.delete_confirm' => 'Delete this file? It cannot be brought back.',
 
     // ----------[ File Menu ]----------
 

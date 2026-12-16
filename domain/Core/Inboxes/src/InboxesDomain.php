@@ -25,6 +25,7 @@ use Domain\Core\Inboxes\Commands\CreateTurnReply\CreateTurnReplyCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -98,6 +99,7 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
     public function commands(): array
     {
         return [
+            DeleteUploadCommand::class,
             CreateInboxCommand::class,
             UpdateInboxCommand::class,
             DeleteInboxCommand::class,

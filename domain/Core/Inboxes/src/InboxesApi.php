@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateTurnReply\CreateTurnReplyCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -676,6 +677,14 @@ final readonly class InboxesApi implements DomainApi
         $command = new UpdateUploadCommand($inboxId, $uploadId);
 
         return $this->commands->dispatch($command);
+    }
+
+    /**
+     * Deletes the upload of the inbox with its stored copy.
+     */
+    public function deleteUpload(string $inboxId, string $uploadId): void
+    {
+        $this->commands->dispatch(new DeleteUploadCommand($inboxId, $uploadId));
     }
 
     /**

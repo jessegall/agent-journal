@@ -7,6 +7,7 @@ import CloseChatTabController from './CloseChatTabController'
 import ToggleChatReactionController from './ToggleChatReactionController'
 import DownloadChatUploadController from './DownloadChatUploadController'
 import ShareChatUploadController from './ShareChatUploadController'
+import DeleteChatUploadController from './DeleteChatUploadController'
 
 const Controllers = {
     ShowFileContentController: Object.assign(ShowFileContentController, ShowFileContentController),
@@ -18,6 +19,7 @@ const Controllers = {
     ToggleChatReactionController: Object.assign(ToggleChatReactionController, ToggleChatReactionController),
     DownloadChatUploadController: Object.assign(DownloadChatUploadController, DownloadChatUploadController),
     ShareChatUploadController: Object.assign(ShareChatUploadController, ShareChatUploadController),
+    DeleteChatUploadController: Object.assign(DeleteChatUploadController, DeleteChatUploadController),
 }
 
 export default Controllers

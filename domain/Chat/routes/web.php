@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Domain\Chat\Http\Controllers\CloseChatTabController;
 use Domain\Chat\Http\Controllers\CreateChatController;
+use Domain\Chat\Http\Controllers\DeleteChatUploadController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Chat\Http\Controllers\ReadChatController;
@@ -25,3 +26,4 @@ Route::post('/chats/{inbox}/messages/{message}/reactions', ToggleChatReactionCon
 
 Route::get('/chats/{inbox}/uploads/{upload}', DownloadChatUploadController::class)->name('chats.uploads.show');
 Route::post('/chats/{inbox}/uploads/{upload}/share', ShareChatUploadController::class)->name('chats.uploads.share');
+Route::post('/chats/{inbox}/uploads/{upload}/delete', DeleteChatUploadController::class)->name('chats.uploads.delete');

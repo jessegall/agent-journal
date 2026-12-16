@@ -14,6 +14,7 @@ use App\Http\Support\ShownFileHeaderBuilder;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadAttached;
 use Domain\Core\Inboxes\Events\UploadCreated;
+use Domain\Core\Inboxes\Events\UploadDeleted;
 use Domain\Core\Inboxes\Events\UploadUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Resources\UploadResource;
@@ -164,6 +165,20 @@ final class Upload extends ChildModel implements PreviewableFile
         $this->save();
 
         $this->raise(new UploadUpdated($this->inbox_id, $this->id));
+    }
+
+    /**
+     * Deletes the file and its stored copy on behalf of a member of its inbox.
+     */
+    public function deleteBy(Inbox $inbox, Actor $actor): void
+    {
+        $inbox->assertMember($actor);
+
+        Storage::disk(self::DISK)->delete($this->stored_path);
+
+        $this->delete();
+
+        $this->raise(new UploadDeleted($this->inbox_id, $this->id));
     }
 
     // ----------[ Predicates ]----------

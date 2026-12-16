@@ -118,6 +118,24 @@ final class FileShowPageTest extends EngineTestCase
                 ->where('preview.notice.title', __('core.file_preview.notice.missing_title'))));
     }
 
+    public function test_delete_asks_first_and_removes_the_file_from_the_list(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->chat();
+        $notes = $this->upload($chat, UploadedFile::fake()->createWithContent('notes.md', 'Hello'));
+        $delete = route('chats.uploads.delete', [$chat->id, $notes->id]);
+        $menu = $this->get(route('files.show', $notes->id))->inertiaProps('reader.menu.groups');
+        $deleteItem = array_find(array_merge(...array_column($menu, 'items')), static fn (array $item): bool => ($item['action']['page']['href'] ?? null) === $delete);
+
+        $this->assertSame(__('chat.file_actions.delete_confirm'), $deleteItem['action']['page']['confirm']);
+
+        $this->from(route('files.show', $notes->id))->post($delete)->assertRedirect(route('files.index'));
+
+        $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 0));
+    }
+
     public function test_a_file_of_a_chat_the_viewer_is_not_in_is_not_found(): void
     {
         Storage::fake('uploads');
