@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Docker;
 
 use App\Drivers\DockerProgramLauncher;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Projects\Enums\ProjectDockerState;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
@@ -112,6 +114,24 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $terminal->close();
 
         $this->assertSame(0, $this->dockerStores()->heldBy($terminalId)->count());
+    }
+
+    public function test_a_folder_that_holds_a_link_key_gets_no_docker_and_its_store_says_why(): void
+    {
+        $agent = $this->dockerWriter();
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $docker->exitCode = 3;
+
+        $this->runner()->register($this->startOf($agent), 'container-1');
+
+        $store = $this->dockerStores()->firstOrFail();
+
+        $this->assertTrue($store->state->is(ProjectDockerState::Refused));
+        $this->assertTrue($store->writer_id->isEmpty());
+        $this->assertSame([], $this->startsNamed($docker, 'journal-project-docker-'));
     }
 
     public function test_an_unused_daemon_stops_and_keeps_its_data_and_the_next_turn_starts_it_on_the_same_data(): void

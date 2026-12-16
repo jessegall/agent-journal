@@ -8,6 +8,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Data\DockerFolderData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectDockerData;
+use Domain\Projects\Enums\ProjectDockerState;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectDockerStore;
@@ -75,6 +76,10 @@ final readonly class ProjectDockerResolver implements PageResolver
      */
     private function stateOf(ProjectDockerStore $store): string
     {
+        if ($store->state->is(ProjectDockerState::Refused)) {
+            return __('projects.docker.refused');
+        }
+
         if ($this->docker->isRunning($store)) {
             return __('projects.docker.running');
         }

@@ -108,6 +108,17 @@ final class ProjectDockerStore extends ChildModel
     }
 
     /**
+     * Refuses the store while its folder holds a journal link key; no container holds it.
+     */
+    public function refuse(): void
+    {
+        $this->writer_id = None::create();
+        $this->actor_id = None::create();
+
+        $this->changeState(ProjectDockerState::Refused);
+    }
+
+    /**
      * Lets the container go when it holds the store; the store keeps its data.
      */
     public function release(string $containerId): void

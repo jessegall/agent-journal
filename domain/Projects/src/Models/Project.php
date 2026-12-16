@@ -218,6 +218,19 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * Refuses the folder's own Docker store, made the first time it is asked for, while the folder holds a link key.
+     */
+    public function refuseDocker(ProjectStorage $storage): ProjectDockerStore
+    {
+        $store = $this->firstDockerStoreOf($storage->id, $storage->generation)
+            ->getOrCall(fn (): ProjectDockerStore => $this->createDockerStore($storage));
+
+        $store->refuse();
+
+        return $store;
+    }
+
+    /**
      * Every folder generation of the project that kept its own Docker.
      *
      * @return list<DockerStoreFolderData>

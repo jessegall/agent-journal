@@ -16,6 +16,7 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\ProcessReader;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
+use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -43,6 +44,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         private Container $container,
         private CommandBus $commands,
         private ProjectDockerDaemonLauncher $daemons,
+        private LinkKeyChecker $keys,
         private DriverRunStore $runs,
         private ProcessReader $processes,
         private DiskSpaceReader $disks,
@@ -64,12 +66,19 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     }
 
     /**
-     * Records that the start's container is the folder's live writer.
+     * Records that the start's container is the folder's live writer and starts its Docker; a folder that holds a journal
+     * link key its Docker could reach gets none, and its store says why.
      */
     #[Override]
     public function register(ProgramStartOptions $start, string $containerId): void
     {
         foreach ($this->eligibleCheckout($start->actorId) as $checkout) {
+            if ($this->keys->holdsKey($this->projectMountsOf($start))) {
+                $this->commands->dispatch(new RefuseProjectDockerCommand($checkout->project_id, $checkout->storage_id));
+
+                return;
+            }
+
             $grant = new GrantProjectDockerCommand(
                 $checkout->project_id,
                 $checkout->storage_id,

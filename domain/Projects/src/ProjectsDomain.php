@@ -58,6 +58,7 @@ use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
+use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
@@ -163,6 +164,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function commands(): array
     {
         return [
+            RefuseProjectDockerCommand::class,
             ChangeProjectDockerCommand::class,
             GrantProjectDockerCommand::class,
             ReleaseProjectDockerCommand::class,

@@ -508,6 +508,7 @@ return [
     'docker.state' => 'Docker',
     'docker.running' => 'Running',
     'docker.stopped' => 'Stopped',
+    'docker.refused' => 'Not started: the folder holds a journal key, such as in a .journal.bak folder. Delete it and start the agent again.',
     'docker.last_used' => 'Last used',
     'docker.not_used' => 'Docker hasn’t run in this project yet. It starts when an agent uses it.',
     'docker.off' => 'Docker is off. Turn it on in this project.',
