@@ -8,7 +8,7 @@ use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 
 /**
- * A card a domain adds to the landing page of another domain's list page, such as starting a chat on the agents page.
+ * A card a domain adds to the landing page of another domain's list page, such as a way to start something new.
  */
 interface LandingWay
 {

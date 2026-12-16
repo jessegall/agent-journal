@@ -8,17 +8,17 @@ use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 
 /**
- * How the chat shows a kind of action: its stable key, the moment its line is written, and its safe words.
+ * How a page shows a kind of action in its history: its stable key, the moment its line is written, and its safe words.
  */
 interface ActionMark
 {
     /**
-     * The action's stable key, such as task.
+     * The action's stable key, such as the name of its command.
      */
     public function key(): string;
 
     /**
-     * When the chat writes the action's line, such as at the request.
+     * When the action's line is written, such as at the request.
      */
     public function step(): MarkStep;
 

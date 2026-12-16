@@ -202,7 +202,7 @@ final class AgentSession extends RootModel
     }
 
     /**
-     * Limits the sessions to those on the image Docker holds under the digest.
+     * Limits the sessions to those whose image has this digest.
      *
      * @param  Builder<self>  $query
      */

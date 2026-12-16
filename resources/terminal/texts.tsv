@@ -171,8 +171,10 @@ tools.files_not_downloaded	The files could not be downloaded. Get them again.
 tools.files_not_listed	The files of this folder could not be listed.
 tools.files_not_packed	The journal could not pack the files. Look again and get.
 tools.files_not_taken	The journal did not take the files. Look again and send.
+tools.history_heading	History to send:
 tools.history_holds_private_file	The history holds a private file such as CLAUDE.local.md. Send without --history.
 tools.history_not_read	The history could not be read. Send without --history, or try again.
+tools.history_summary	:commits commits, :bytes bytes, digest :digest
 tools.journal_asked_for_file	The journal asked for a file that is not offered: :path
 tools.journal_files_unlisted	The journal could not list its own files. Try again.
 tools.journal_still_listing_files	The journal is still listing its files. Try again in a minute.
@@ -196,3 +198,32 @@ tools.usage_journal_tools_start	Usage: journal tools start send|get.
 transfer.failed_title	Files not moved
 transfer.stopping	Stopping the transfer.
 transfer.unmoved	Your files could not be moved.
+update.already_newest	Already at the newest commit: :commit
+update.app_unhealthy	The new app did not become healthy.
+update.backing_up	Backing up the database to :file
+update.backup_failed	The database could not be backed up, so it was not migrated.
+update.backups_folder_failed	The backups folder could not be made.
+update.building	Building :service
+update.busy	Another update is running (process :process): wait for it, then run this again.
+update.compose_rejected	Compose does not accept the new release's compose.yaml.
+update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
+update.docker_silent	Docker does not answer: start Docker, then run this again.
+update.download_empty	The download holds no commit, so nothing changed.
+update.download_failed	The branch could not be downloaded, so nothing changed. Retry when the network is back.
+update.earlier_stopped	An earlier update stopped at: :phase. The installed commit is :commit.
+update.failed	Update failed: :reason
+update.image_not_built	The :service image did not build.
+update.journal_silent	The journal does not answer at port :port after the update.
+update.migration_failed	The migration failed. The database backup is in :folder.
+update.no_image_changed	No image changed: nothing to build.
+update.no_installed_commit	This folder has no .installed-commit: it was not installed with install.sh.
+update.not_stopped	The journal could not stop taking new work, so nothing changed.
+update.old_release_back	The installed commit is still :commit; the files are the old release again.
+update.restarting	Restarting the services
+update.services_not_restarted	The old services could not be restarted: run docker compose up -d.
+update.services_not_started	The services did not start.
+update.tool_needed	:tool is needed to update the journal: install it first.
+update.updated	Updated to :tip
+update.updating	Updating :installed to :tip
+update.work_runs	Work still runs, so nothing changed: :answer. Run the update again once it has ended.
+update.work_unknown	The journal could not say whether work runs, so nothing changed: :answer. Start it with docker compose up -d, then run the update again.

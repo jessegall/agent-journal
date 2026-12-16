@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Listeners;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Models\Plan;
@@ -15,15 +14,13 @@ use Domain\Tasks\Events\TaskDeleted;
  */
 final readonly class RemoveTaskFromPlan
 {
-    public function __construct(private CommandBus $commands, private CurrentActor $current) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * Removes the deleted task from every plan that holds it.
      */
     public function handle(TaskDeleted $event): void
     {
-        $actor = $this->current->actor();
-
         foreach (Plan::query()->holdingTask($event->taskId)->get() as $plan) {
             $this->removeFrom($plan, $event->taskId);
         }

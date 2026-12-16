@@ -37,7 +37,7 @@ final readonly class AgentActivityFeed
     public function __construct(private Dispatcher $events, private CacheManager $cache, private InboxesApi $inboxes) {}
 
     /**
-     * Adds the activity to its run's latest and sends the open pages of the run's chat a message to read them again.
+     * Adds the activity to its run's latest and requests a refresh of the open pages of the run's chat.
      */
     public function add(RunOrigin $origin, ChatAgentActivityData $activity): void
     {

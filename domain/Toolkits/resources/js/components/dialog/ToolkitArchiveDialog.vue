@@ -34,9 +34,9 @@ const emit = defineEmits<{
 const PLATFORMS = props.archive.platforms.map((platform) => ({ value: platform, label: platform }));
 
 const COLUMNS = [
-    { name: "member", label: translate("toolkits.frontend.archive.member"), placeholder: "duckdb" },
-    { name: "command", label: translate("toolkits.frontend.archive.command"), placeholder: "duckdb" },
-    { name: "arguments", label: translate("toolkits.frontend.archive.arguments"), placeholder: "--version" },
+    { name: "member", label: translate("toolkits.frontend.archive.member"), placeholder: translate("toolkits.frontend.archive.member_placeholder") },
+    { name: "command", label: translate("toolkits.frontend.archive.command"), placeholder: translate("toolkits.frontend.archive.command_placeholder") },
+    { name: "arguments", label: translate("toolkits.frontend.archive.arguments"), placeholder: translate("toolkits.frontend.archive.arguments_placeholder") },
 ];
 
 // ----------[ State ]----------
@@ -129,7 +129,7 @@ function send(href: string, values: object, onSuccess?: () => void): void {
                     :label="translate('toolkits.frontend.archive.name')"
                     :error="errors.name"
                     :maxlength="120"
-                    placeholder="DuckDB"
+                    :placeholder="translate('toolkits.frontend.archive.name_placeholder')"
                     data-archive-name
                 />
                 <Field :label="translate('toolkits.frontend.archive.platform')">

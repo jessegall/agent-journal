@@ -170,10 +170,10 @@ bundle_history() {
     bundle=$(mktemp)
     git -C "$JOURNAL_PROJECT_ROOT" bundle create -q "$bundle" --all > /dev/null 2>&1 || return 1
     {
-        printf 'History to send:\n'
+        text_of tools.history_heading
         git -C "$JOURNAL_PROJECT_ROOT" bundle list-heads "$bundle"
-        printf '%s commits, %s bytes, digest %s\n' "$(git -C "$JOURNAL_PROJECT_ROOT" rev-list --count --all)" \
-            "$(wc -c < "$bundle" | tr -d ' ')" "$(sha256_of < "$bundle")"
+        text_of tools.history_summary commits "$(git -C "$JOURNAL_PROJECT_ROOT" rev-list --count --all)" \
+            bytes "$(wc -c < "$bundle" | tr -d ' ')" digest "$(sha256_of < "$bundle")"
     } >&2
     printf '%s' "$bundle"
 }

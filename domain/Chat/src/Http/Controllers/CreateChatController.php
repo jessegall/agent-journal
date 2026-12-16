@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Http\Requests\CreateChatRequest;
@@ -19,7 +18,6 @@ final readonly class CreateChatController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private Redirector $redirect,
     ) {}
 
@@ -28,8 +26,6 @@ final readonly class CreateChatController
      */
     public function __invoke(CreateChatRequest $request): RedirectResponse
     {
-        $actor = $this->current->actor();
-
         $command = new CreateChatCommand(
             $request->accountId(),
             $request->chat(),

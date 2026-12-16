@@ -32,8 +32,6 @@ use stdClass;
  */
 final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationServiceProvider
 {
-    private const string DEPRECATED_FOLDER = 'Deprecated';
-
     /**
      * An Option is sent as its value or null; an Option named without its value's type holds a string.
      */
@@ -73,16 +71,13 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     }
 
     /**
-     * Every folder of the app but the one holding code marked `@deprecated`, which no longer loads.
+     * Every folder of the app.
      *
      * @return list<string>
      */
     private function appSources(): array
     {
-        $folders = $this->app->make('files')->directories(app_path());
-        $oldFiles = app_path(self::DEPRECATED_FOLDER);
-
-        return array_values(array_diff($folders, [$oldFiles]));
+        return array_values($this->app->make('files')->directories(app_path()));
     }
 
     /**

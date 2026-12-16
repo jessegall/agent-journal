@@ -774,7 +774,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those on the image Docker names by the digest.
+     * Limits the runs to those whose image has this digest.
      *
      * @param  Builder<self>  $query
      */

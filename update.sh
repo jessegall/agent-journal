@@ -10,7 +10,7 @@ main() {
     cd "$folder"
     load_libraries
     require_tools
-    installed=$(read_installed_commit) || fail "This folder has no .installed-commit: it was not installed with install.sh."
+    installed=$(read_installed_commit) || fail "$(text_of update.no_installed_commit)"
     work=$folder/.update/work
     lock=$folder/.update/lock
     mkdir -p "$folder/.update"
@@ -25,14 +25,14 @@ main() {
     ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || exit 1
     clear_work "$work"
     mark_phase "$lock" download
-    tip=$(fetch_tip "$work/branch.tar.gz") || fail "The branch could not be downloaded, so nothing changed. Retry when the network is back."
+    tip=$(fetch_tip "$work/branch.tar.gz") || fail "$(text_of update.download_failed)"
     if [ "$tip" = "$installed" ]; then
-        echo "Already at the newest commit: $installed"
+        text_of update.already_newest commit "$installed"
         clear_work "$work"
         exit 0
     fi
-    [ -n "$tip" ] || fail "The download holds no commit, so nothing changed."
-    echo "Updating $installed to $tip"
+    [ -n "$tip" ] || fail "$(text_of update.download_empty)"
+    text_of update.updating installed "$installed" tip "$tip"
     unpack_release "$work/branch.tar.gz" "$work/candidate"
     hold_new_work
     ensure_idle 0 || { release_new_work; exit 1; }
@@ -40,7 +40,7 @@ main() {
     mark_phase "$lock" "swap to $tip"
     swap_in_candidate "$work"
     allow_live_origins
-    config=$(docker compose config) || abort_update "$work" "Compose does not accept the new release's compose.yaml."
+    config=$(docker compose config) || abort_update "$work" "$(text_of update.compose_rejected)"
     rebuilt=$(changed_images "$config" "$work/previous")
     mark_phase "$lock" "build $tip"
     build_images "$work" "$rebuilt"
@@ -54,7 +54,7 @@ main() {
     # The one step that decides: from here the new release holds, its files, its images and its mark.
     write_installed_commit "$tip"
     clear_work "$work"
-    echo "Updated to $tip"
+    text_of update.updated tip "$tip"
     exit 0
 }
 
@@ -64,8 +64,8 @@ ensure_idle() {
     answer=$(wait_for_idle_journal "$1") || status=$?
     case $status in
         0) return 0 ;;
-        1) echo "Work still runs, so nothing changed: $answer. Run the update again once it has ended." >&2 ;;
-        *) echo "The journal could not say whether work runs, so nothing changed: $answer. Start it with docker compose up -d, then run the update again." >&2 ;;
+        1) text_of update.work_runs answer "$answer" >&2 ;;
+        *) text_of update.work_unknown answer "$answer" >&2 ;;
     esac
     return 1
 }
@@ -86,7 +86,7 @@ wait_for_idle_journal() {
 
 # Starts no new work while the files are exchanged: the journal takes no request and runs no queued job.
 hold_new_work() {
-    docker compose exec -T app php artisan down >/dev/null || fail "The journal could not stop taking new work, so nothing changed."
+    docker compose exec -T app php artisan down >/dev/null || fail "$(text_of update.not_stopped)"
 }
 
 # Lets the journal take work again; a journal that does not run has nothing to let go.
@@ -113,10 +113,10 @@ load_libraries() {
 require_tools() {
     local tool
     for tool in curl tar gzip head grep sed find sort cksum cat mv rm mkdir date; do
-        command -v "$tool" >/dev/null 2>&1 || fail "$tool is needed to update the journal: install it first."
+        command -v "$tool" >/dev/null 2>&1 || fail "$(text_of update.tool_needed tool "$tool")"
     done
-    command -v docker >/dev/null 2>&1 || fail "Docker is needed: install Docker Desktop or Docker Engine first."
-    docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "Docker does not answer: start Docker, then run this again."
+    command -v docker >/dev/null 2>&1 || fail "$(text_of update.docker_needed)"
+    docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "$(text_of update.docker_silent)"
 }
 
 # The branch's tip commit: the tarball is kept in the work folder and the commit is read from it.
@@ -128,7 +128,7 @@ fetch_tip() {
 }
 
 busy() {
-    echo "Another update is running (process $(cat "$1/pid")): wait for it, then run this again." >&2
+    text_of update.busy process "$(cat "$1/pid")" >&2
     exit 3
 }
 
@@ -144,14 +144,14 @@ clear_work() {
 # holds and only its work goes; before that, its files and images go back to the release .installed-commit names.
 recover_interrupted_update() {
     local target
-    [ -z "$3" ] || echo "An earlier update stopped at: $3. The installed commit is $2."
+    [ -z "$3" ] || text_of update.earlier_stopped phase "$3" commit "$2"
     target=$(cat "$1/target" 2>/dev/null || true)
     if [ -n "$target" ] && [ "$target" = "$2" ]; then
         clear_work "$1"
     elif [ -d "$1/previous" ]; then
         restore_images "$1"
         restore_previous "$1"
-        docker compose up -d >/dev/null 2>&1 || echo "The old services could not be restarted: run docker compose up -d." >&2
+        docker compose up -d >/dev/null 2>&1 || text_of update.services_not_restarted >&2
     fi
     [ -z "$3" ] || release_new_work
 }
@@ -300,12 +300,12 @@ build_images() {
         [ -n "$service" ] || continue
         echo "$service $image" >> "$1/rebuilt"
         docker tag "$image" "$image:previous" 2>/dev/null || true
-        echo "Building $service"
-        docker compose build "$service" || abort_update "$1" "The $service image did not build."
+        text_of update.building service "$service"
+        docker compose build "$service" || abort_update "$1" "$(text_of update.image_not_built service "$service")"
     done <<EOF_IMAGES
 $2
 EOF_IMAGES
-    [ -n "$2" ] || echo "No image changed: nothing to build."
+    [ -n "$2" ] || text_of update.no_image_changed
 }
 
 # A database dump of what the old release left, kept in the backups folder.
@@ -316,15 +316,15 @@ back_up_database() {
     user=$(read_setting DB_USERNAME)
     database=$(read_setting DB_DATABASE)
     mkdir -p "$1"
-    echo "Backing up the database to $file"
+    text_of update.backing_up file "$file"
     docker compose exec -T postgres pg_dump -U "${user:-journal}" -d "${database:-journal}" > "$file" ||
-        { rm -f "$file"; abort_update "$3" "The database could not be backed up, so it was not migrated."; }
+        { rm -f "$file"; abort_update "$3" "$(text_of update.backup_failed)"; }
 }
 
 # Runs the new release's migrations in a one-off container of the new image, never from scratch.
 migrate_database() {
     docker compose run --rm app php artisan migrate --force ||
-        abort_update "$1" "The migration failed. The database backup is in $2."
+        abort_update "$1" "$(text_of update.migration_failed folder "$2")"
 }
 
 # Has the new release's agent images built in the background; a failed start only means they build when first needed.
@@ -335,13 +335,13 @@ build_agent_images() {
 start_services() {
     local port seconds=${JOURNAL_UPDATE_WAIT:-600}
     port=$(read_setting APP_PORT)
-    echo "Restarting the services"
-    prepare_backups_folder || abort_update "$1" "The backups folder could not be made." restart
-    roll_app "$seconds" || abort_update "$1" "The new app did not become healthy." restart
-    docker compose up -d || abort_update "$1" "The services did not start." restart
+    text_of update.restarting
+    prepare_backups_folder || abort_update "$1" "$(text_of update.backups_folder_failed)" restart
+    roll_app "$seconds" || abort_update "$1" "$(text_of update.app_unhealthy)" restart
+    docker compose up -d || abort_update "$1" "$(text_of update.services_not_started)" restart
     release_new_work
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||
-        abort_update "$1" "The journal does not answer at port ${port:-54700} after the update." restart
+        abort_update "$1" "$(text_of update.journal_silent port "${port:-54700}")" restart
 }
 
 # Starts the new app beside the running one and stops the old one once the new one is healthy, so the front door always
@@ -361,12 +361,12 @@ roll_app() {
 
 # Gives the old release back (its files and the images it was built from) and ends the update, naming what failed.
 abort_update() {
-    echo "Update failed: $2" >&2
+    text_of update.failed reason "$2" >&2
     restore_images "$1"
     [ ! -d "$1/previous" ] || restore_previous "$1"
-    echo "The installed commit is still $(read_installed_commit); the files are the old release again." >&2
+    text_of update.old_release_back commit "$(read_installed_commit)" >&2
     if [ -n "${3:-}" ]; then
-        docker compose up -d >/dev/null 2>&1 || echo "The old services could not be restarted: run docker compose up -d." >&2
+        docker compose up -d >/dev/null 2>&1 || text_of update.services_not_restarted >&2
     fi
     release_new_work
     exit 1

@@ -15,7 +15,7 @@ interface AddressedRecord
     public function address(): string;
 
     /**
-     * What opening the record is called, such as Open task.
+     * What opening the record is called, such as Open record.
      */
     public function openLabel(): string;
 }
