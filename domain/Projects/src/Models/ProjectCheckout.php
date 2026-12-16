@@ -61,6 +61,7 @@ final class ProjectCheckout extends RootModel
     protected $attributes = [
         'start_commit' => '',
         'branch' => '',
+        'status' => ProjectCheckoutStatus::Preparing->value,
     ];
 
     /**
@@ -97,7 +98,6 @@ final class ProjectCheckout extends RootModel
         $checkout->actor_id = $actor->getKey();
         $checkout->storage_id = $storage->id;
         $checkout->source_id = $source->id;
-        $checkout->status = ProjectCheckoutStatus::Preparing;
         $checkout->operation_id = $operation->id;
         $checkout->generation = $storage->generation;
 

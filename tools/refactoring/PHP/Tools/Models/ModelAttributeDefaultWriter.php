@@ -8,9 +8,12 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -20,6 +23,7 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -33,6 +37,11 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ModelAttributeDefaultWriter extends RefactorTool
 {
+    /**
+     * The short name of the cast that turns a column into an Option.
+     */
+    private const string OPTION_CAST = 'OptionCast';
+
     private const array MODEL_BASES = [
         'RootModel',
         'ChildModel',
@@ -155,6 +164,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
         }
 
         $item = self::newItemName($create->stmts);
+        $casts = self::castsOf($class);
         $found = [];
 
         foreach ($create->stmts as $statement) {
@@ -166,7 +176,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
                 && $assign->var->var->name === $item
                 && $assign->var->name instanceof Identifier;
 
-            if ($isItemColumn && self::isConstant($assign->expr)) {
+            if ($isItemColumn && self::isConstant($assign->expr, $casts[$assign->var->name->toString()] ?? '')) {
                 $found[] = $statement;
             }
         }
@@ -257,24 +267,106 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
+     * Whether the value is the same on every new row: a literal, an empty Option of a column cast to an Option, or a
+     * case of the enum the column is cast to.
+     *
      * @param  Node  $value
+     * @param  string  $cast  the class the column is cast to, as the model's casts() names it; empty for none
      * @return bool
      */
-    private static function isConstant(Node $value): bool
+    private static function isConstant(Node $value, string $cast): bool
     {
         return $value instanceof String_
             || $value instanceof Int_
             || $value instanceof Float_
             || ($value instanceof ConstFetch && in_array($value->name->toLowerString(), ['true', 'false'], true))
-            || ($value instanceof Array_ && $value->items === []);
+            || ($value instanceof Array_ && $value->items === [])
+            || ($cast === self::OPTION_CAST && self::isNoneCreated($value))
+            || ($cast !== '' && self::isCaseOf($value, $cast));
     }
 
     /**
-     * The default as the code writes it.
+     * Whether the value is None::create().
+     */
+    private static function isNoneCreated(Node $value): bool
+    {
+        return $value instanceof StaticCall
+            && $value->class instanceof Name
+            && $value->class->getLast() === 'None'
+            && $value->name instanceof Identifier
+            && $value->name->toString() === 'create';
+    }
+
+    /**
+     * Whether the value is a case of the class the column is cast to.
+     */
+    private static function isCaseOf(Node $value, string $cast): bool
+    {
+        return $value instanceof ClassConstFetch
+            && $value->class instanceof Name
+            && $value->class->getLast() === $cast
+            && $value->name instanceof Identifier
+            && $value->name->toString() !== 'class';
+    }
+
+    /**
+     * The class each column is cast to, by its short name, as the model's casts() returns them.
+     *
+     * @return array<string, string>
+     */
+    private static function castsOf(Class_ $class): array
+    {
+        $casts = [];
+        $returns = new NodeFinder()->findInstanceOf($class->getMethod('casts')?->stmts ?? [], Return_::class);
+
+        foreach ($returns as $return) {
+            if (! $return->expr instanceof Array_) {
+                continue;
+            }
+
+            foreach ($return->expr->items as $item) {
+                $cast = self::castClassOf($item->value);
+
+                if ($item->key instanceof String_ && $cast !== '') {
+                    $casts[$item->key->value] = $cast;
+                }
+            }
+        }
+
+        return $casts;
+    }
+
+    /**
+     * The short name of the class a cast names, Foo::class or Foo::class.':'.Bar::class; empty for any other cast.
+     */
+    private static function castClassOf(Node $cast): string
+    {
+        $named = $cast instanceof Concat ? $cast->left : $cast;
+
+        if ($named instanceof ClassConstFetch && $named->class instanceof Name) {
+            return $named->class->getLast();
+        }
+
+        return '';
+    }
+
+    /**
+     * The default as $attributes holds it: the value as the code writes it, null for an empty Option, and the stored
+     * value of an enum case.
      */
     private function defaultText(Node $value, string $code): string
     {
-        return substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
+        if (self::isNoneCreated($value)) {
+            return 'null';
+        }
+
+        $text = substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
+
+        if ($value instanceof ClassConstFetch) {
+            return "{$text}->value";
+        }
+
+        return $text;
     }
 
     /**
@@ -355,6 +447,13 @@ final class ModelAttributeDefaultWriter extends RefactorTool
                         [
                             'tests/Fixtures/RefactorTools/ModelAttributeDefaults/Shelf.php',
                             'tests/Fixtures/RefactorTools/ModelAttributeDefaults/Crate.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a case of the enum a column is cast to and an empty Option of an Option column move too',
+                        new ModelAttributeDefaultWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/ModelAttributeDefaults/Bin.php',
                         ],
                     ),
                 ];

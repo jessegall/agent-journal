@@ -109,6 +109,7 @@ final class ToolkitBuild extends RootModel
         'recoveries' => 0,
         'availability' => 'absent',
         'last_line' => '',
+        'status' => BuildStatus::Queued->value,
     ];
 
     /**
@@ -150,7 +151,6 @@ final class ToolkitBuild extends RootModel
         $build->selection_digest = $request->selectionDigest;
         $build->target = $request->target->toArray();
         $build->target_digest = $request->targetDigest;
-        $build->status = BuildStatus::Queued;
         $build->queued_at = new Some(now()->toIso8601String());
 
         $build->save();

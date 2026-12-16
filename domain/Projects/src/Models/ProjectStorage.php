@@ -66,6 +66,11 @@ final class ProjectStorage extends ChildModel
     protected $attributes = [
         'purpose' => 'repository',
         'format' => StorageFormat::CURRENT,
+        'status' => ProjectStorageStatus::NotChecked->value,
+        'free_bytes' => null,
+        'total_bytes' => null,
+        'checked_at' => null,
+        'identity' => null,
     ];
 
     /**
@@ -101,12 +106,7 @@ final class ProjectStorage extends ChildModel
 
         $storage->project_id = $project->id;
         $storage->generation = Str::lower((string) Str::ulid());
-        $storage->status = ProjectStorageStatus::NotChecked;
-        $storage->free_bytes = None::create();
-        $storage->total_bytes = None::create();
-        $storage->checked_at = None::create();
         $storage->volume = None::create();
-        $storage->identity = None::create();
 
         $storage->save();
 

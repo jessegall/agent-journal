@@ -55,6 +55,8 @@ final class ProjectDockerStore extends ChildModel
     protected $attributes = [
         'state' => 'off',
         'grant_version' => 0,
+        'writer_id' => null,
+        'actor_id' => null,
     ];
 
     /**
@@ -83,8 +85,6 @@ final class ProjectDockerStore extends ChildModel
         $store->project_id = $project->id;
         $store->storage_id = $storage->id;
         $store->generation = $storage->generation;
-        $store->writer_id = None::create();
-        $store->actor_id = None::create();
         $store->used_at = CarbonImmutable::now();
 
         $store->save();

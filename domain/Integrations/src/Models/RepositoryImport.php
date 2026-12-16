@@ -73,6 +73,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         'attempt' => 0,
         'note' => '',
         'folder' => '',
+        'status' => RepositoryImportStatus::Waiting->value,
     ];
 
     use MatchesNumber;
@@ -113,7 +114,6 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         $import->account_id = $account->id;
         $import->project_id = new Some($fill->projectId);
         $import->fill_operation_id = new Some($fill->id);
-        $import->status = RepositoryImportStatus::Waiting;
 
         $import->save();
 

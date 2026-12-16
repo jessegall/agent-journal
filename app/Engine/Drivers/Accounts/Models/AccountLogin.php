@@ -19,7 +19,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -49,6 +48,9 @@ final class AccountLogin extends RootModel
 {
     protected $attributes = [
         'status' => AccountLoginStatus::Starting->value,
+        'challenge_url' => null,
+        'challenge_code' => null,
+        'failure' => null,
     ];
 
     /**
@@ -78,9 +80,6 @@ final class AccountLogin extends RootModel
         $login->fillFromData($data);
 
         $login->actor_id = $actor->getKey();
-        $login->challenge_url = None::create();
-        $login->challenge_code = None::create();
-        $login->failure = None::create();
 
         $login->save();
 

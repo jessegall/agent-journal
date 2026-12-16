@@ -55,6 +55,8 @@ final class SetupRun extends RootModel
      */
     protected $attributes = [
         'stage' => 1,
+        'status' => SetupRunStatus::InProgress->value,
+        'completed_at' => null,
     ];
 
     /**
@@ -85,9 +87,7 @@ final class SetupRun extends RootModel
         $run->fillFromData($data);
 
         $run->actor_id = $actor->getKey();
-        $run->status = SetupRunStatus::InProgress;
         $run->status_changed_at = Carbon::now()->toImmutable();
-        $run->completed_at = None::create();
 
         $run->save();
 

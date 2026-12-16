@@ -48,6 +48,15 @@ use PhpOption\Some;
 final class ToolkitArchive extends RootModel
 {
     /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => ArchiveStatus::Checking->value,
+    ];
+
+    /**
      * @column status \Domain\Toolkits\Enums\ArchiveStatus
      * @column problem \PhpOption\Option<string>
      *
@@ -84,7 +93,6 @@ final class ToolkitArchive extends RootModel
         $archive->fillFromData($data);
 
         $archive->actor_id = $actor->getKey();
-        $archive->status = ArchiveStatus::Checking;
 
         $archive->save();
 

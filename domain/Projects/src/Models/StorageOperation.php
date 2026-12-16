@@ -58,6 +58,7 @@ final class StorageOperation extends ChildModel
     protected $attributes = [
         'progress' => 0,
         'outcome' => '',
+        'status' => StorageOperationStatus::Running->value,
     ];
 
     /**
@@ -90,7 +91,6 @@ final class StorageOperation extends ChildModel
         $operation->project_id = $project->id;
         $operation->storage_id = $storage->id;
         $operation->generation = $storage->generation;
-        $operation->status = StorageOperationStatus::Running;
 
         $operation->save();
 

@@ -94,6 +94,15 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     private const int CODE_MINUTES = 10;
 
     /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => IntegrationAccountStatus::Waiting->value,
+    ];
+
+    /**
      * @return array<string, mixed>
      */
     #[Override]
@@ -125,7 +134,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account->actor_id = $actor->getKey();
         $account->number = NumberAllocator::of(self::class)->next();
         $account->provider = $data->provider;
-        $account->status = IntegrationAccountStatus::Waiting;
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
         $account->code_digest = new Some(self::digestOf($account->codeValue()));
 

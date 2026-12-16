@@ -66,6 +66,7 @@ final class ToolkitAttempt extends ChildModel
         'tail' => '',
         'dropped_bytes' => 0,
         'dropped_lines' => 0,
+        'status' => BuildStatus::Building->value,
     ];
 
     /**
@@ -116,7 +117,6 @@ final class ToolkitAttempt extends ChildModel
         $attempt->lease_hash = new Some($claim->secretHash());
         $attempt->lease_until = new Some(now()->addSeconds(self::LEASE_SECONDS)->toIso8601String());
         $attempt->release = $claim->release;
-        $attempt->status = BuildStatus::Building;
         $attempt->started_at = now();
 
         $attempt->save();
