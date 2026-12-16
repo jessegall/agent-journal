@@ -1,0 +1,351 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Domains\RootModel;
+use App\Engine\Sessions\Dto\ImageChange;
+use App\Engine\Sessions\Enums\ImageOperation;
+use App\Engine\Sessions\Enums\ProgramImageState;
+use App\Engine\Sessions\Exceptions\ProgramImageRefused;
+use App\Engine\Sessions\Models\Concerns\Api\ProgramImageRelationApi;
+use App\Engine\Sessions\Resources\ProgramImageResource;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Override;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * A built image of the inventory: reserved under its private tag before it is built, published as the one image of its
+ * key on its installation, machine and platform, held while something uses it, retired and at last removed.
+ *
+ * @property string $id
+ * @property string $installation
+ * @property string $machine
+ * @property string $platform
+ * @property string $content_key
+ * @property string $private_tag
+ * @property int $generation
+ * @property string|null $owner_hash
+ * @property CarbonImmutable|null $expires_at
+ * @property ProgramImageState $state
+ * @property Option<string> $image_digest
+ * @property Option<string> $last_used_at
+ * @property Option<string> $removed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, ProgramImageUse> $uses
+ * @property-read int|null $uses_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> winnerFor(\App\Engine\Sessions\Dto\ImageChange $change)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTag(string $tag)
+ *
+ * @mixin \Eloquent
+ */
+#[Table('program_images')]
+final class ProgramImage extends RootModel
+{
+    use ProgramImageRelationApi;
+
+    /**
+     * @column state \App\Engine\Sessions\Enums\ProgramImageState
+     * @column image_digest \PhpOption\Option<string>
+     * @column last_used_at \PhpOption\Option<string>
+     * @column removed_at \PhpOption\Option<string>
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'state' => ProgramImageState::class,
+            'generation' => 'integer',
+            'expires_at' => 'immutable_datetime',
+            'image_digest' => OptionCast::class,
+            'last_used_at' => OptionCast::class,
+            'removed_at' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The image after the change: a reservation made or renewed, the winner of its key once published, a use held or
+     * let go, retired or stamped as removed. A change by another owner, after the reservation ran out or under an older
+     * generation is refused.
+     *
+     * @param  Option<self>  $current  the image of the change's tag, when the inventory holds one
+     * @param  Option<self>  $winner  the image published for the change's key, when there is one
+     * @param  ImageChange  $change
+     * @return self
+     *
+     * @throws ProgramImageRefused
+     */
+    public static function record(Option $current, Option $winner, ImageChange $change): self
+    {
+        return match ($change->operation) {
+            ImageOperation::Reserve => self::reserve($current, $change),
+            ImageOperation::Publish => self::existing($current, $change)->publish($winner, $change),
+            ImageOperation::Hold => self::existing($current, $change)->hold($change),
+            ImageOperation::Release => self::existing($current, $change)->release($change),
+            ImageOperation::Retire => self::existing($current, $change)->retire(),
+            ImageOperation::StampRemoval => self::existing($current, $change)->stampRemoval(),
+        };
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Publishes the image as the one of its key; when another won first, this one is retired and the winner given back.
+     *
+     * @param  Option<self>  $winner
+     * @param  ImageChange  $change
+     * @return self
+     *
+     * @throws ProgramImageRefused
+     */
+    public function publish(Option $winner, ImageChange $change): self
+    {
+        $this->assertOwnedBy($change);
+
+        foreach ($winner->filter(fn (self $published): bool => $published->isNot($this)) as $published) {
+            $this->retire();
+
+            return $published;
+        }
+
+        $this->state = ProgramImageState::Published;
+        $this->image_digest = $change->imageDigest;
+        $this->last_used_at = new Some(now()->toIso8601String());
+        $this->owner_hash = null;
+        $this->expires_at = null;
+
+        $this->save();
+
+        return $this;
+    }
+
+    /**
+     * Holds the published image for the use until the change's time, renewing a hold the use had.
+     *
+     * @throws ProgramImageRefused
+     */
+    public function hold(ImageChange $change): self
+    {
+        $this->assertPublished($change);
+
+        $useKey = $change->useKey->getOrThrow(ProgramImageRefused::missing($change->tag));
+
+        foreach ($this->firstUseOfKey($useKey) as $use) {
+            $use->renew($change);
+
+            return $this;
+        }
+
+        $this->createUse($change);
+
+        $this->last_used_at = new Some(now()->toIso8601String());
+
+        $this->save();
+
+        return $this;
+    }
+
+    /**
+     * Lets go of the use's hold on the image.
+     */
+    public function release(ImageChange $change): self
+    {
+        foreach ($change->useKey as $useKey) {
+            foreach ($this->firstUseOfKey($useKey) as $use) {
+                $use->delete();
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * Retires the image, so no new start takes it and its tag can be removed.
+     */
+    public function retire(): self
+    {
+        $this->state = ProgramImageState::Retired;
+
+        $this->save();
+
+        return $this;
+    }
+
+    /**
+     * Records that Docker no longer holds the image's tag.
+     */
+    public function stampRemoval(): self
+    {
+        $this->state = ProgramImageState::Removed;
+        $this->removed_at = new Some(now()->toIso8601String());
+
+        $this->save();
+
+        return $this;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ProgramImageResource
+    {
+        return ProgramImageResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The holds that keep the image from removal.
+     *
+     * @return HasMany<ProgramImageUse, $this>
+     */
+    public function uses(): HasMany
+    {
+        return $this->hasMany(ProgramImageUse::class);
+    }
+
+    /**
+     * The hold of one use.
+     *
+     * @return HasMany<ProgramImageUse, $this>
+     */
+    public function useOfKey(string $useKey): HasMany
+    {
+        return $this->uses()->ofKey($useKey);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * A reservation of the change's tag: made anew, or renewed by the owner who made it.
+     *
+     * @param  Option<self>  $current
+     * @param  ImageChange  $change
+     * @return self
+     *
+     * @throws ProgramImageRefused
+     */
+    private static function reserve(Option $current, ImageChange $change): self
+    {
+        foreach ($current as $image) {
+            $image->assertOwnedBy($change);
+
+            $image->expires_at = $change->expiresAt;
+
+            $image->save();
+
+            return $image;
+        }
+
+        $image = new self();
+
+        $image->installation = $change->installation;
+        $image->machine = $change->machine;
+        $image->platform = $change->platform;
+        $image->content_key = $change->key;
+        $image->private_tag = $change->tag;
+        $image->generation = $change->generation;
+        $image->owner_hash = $change->ownerHash;
+        $image->expires_at = $change->expiresAt;
+        $image->state = ProgramImageState::Reserved;
+
+        $image->save();
+
+        return $image;
+    }
+
+    /**
+     * The image of the change's tag; refused when the inventory holds none.
+     *
+     * @param  Option<self>  $current
+     * @param  ImageChange  $change
+     * @return self
+     *
+     * @throws ProgramImageRefused
+     */
+    private static function existing(Option $current, ImageChange $change): self
+    {
+        return $current->getOrThrow(ProgramImageRefused::missing($change->tag));
+    }
+
+    /**
+     * Refuses a change by another owner, under an older generation, or after the reservation ran out.
+     *
+     * @throws ProgramImageRefused
+     */
+    private function assertOwnedBy(ImageChange $change): void
+    {
+        if ($this->owner_hash !== $change->ownerHash) {
+            throw ProgramImageRefused::notOwner($this->private_tag);
+        }
+
+        if ($this->generation !== $change->generation) {
+            throw ProgramImageRefused::staleGeneration($this->private_tag);
+        }
+
+        if ($this->expires_at === null || $this->expires_at->isPast()) {
+            throw ProgramImageRefused::expired($this->private_tag);
+        }
+    }
+
+    /**
+     * Refuses a hold on an image that is not published.
+     *
+     * @throws ProgramImageRefused
+     */
+    private function assertPublished(ImageChange $change): void
+    {
+        if ($this->state->isNot(ProgramImageState::Published)) {
+            throw ProgramImageRefused::missing($change->tag);
+        }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the images to the one of the private tag.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withTag(Builder $query, string $tag): void
+    {
+        $query->where('private_tag', $tag);
+    }
+
+    /**
+     * Limits the images to the one published for the change's key on its installation, machine and platform.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function winnerFor(Builder $query, ImageChange $change): void
+    {
+        $query->where('installation', $change->installation)
+            ->where('machine', $change->machine)
+            ->where('platform', $change->platform)
+            ->where('content_key', $change->key)
+            ->where('state', ProgramImageState::Published);
+    }
+}

@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
 use App\Engine\Sessions\Resources\AgentSessionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\Option;
 
 /**
  * An actor's session with one provider program, stored so the next message resumes it.
@@ -25,6 +29,8 @@ use Override;
  * @property string $provider_session_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<ProgramImageData> $program_image
+ * @property int $version
  *
  * @method static \App\Engine\Domains\ModelQuery<static> lastUsedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -33,6 +39,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> onDriver(class-string<\App\Engine\Drivers\Contracts\Driver> $driver)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> usingImages(list<string> $digests)
+ * @method static \App\Engine\Domains\ModelQuery<static> usingProof(string $proof)
  *
  * @mixin \Eloquent
  */
@@ -40,8 +48,10 @@ use Override;
 final class AgentSession extends RootModel
 {
     use BelongsToOneActor;
+    use UsesProgramImage;
 
     /**
+     * @column program_image \PhpOption\Option<\App\Engine\Drivers\Data\ProgramImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      *
      * @return array<string, string>
@@ -50,6 +60,7 @@ final class AgentSession extends RootModel
     protected function casts(): array
     {
         return [
+            'program_image' => OptionCast::class.':'.ProgramImageData::class,
             'driver' => DriverCast::class,
         ];
     }

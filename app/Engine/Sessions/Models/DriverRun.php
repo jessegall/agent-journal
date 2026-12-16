@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -27,6 +28,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
+use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
@@ -56,6 +58,7 @@ use PhpOption\Option;
  * @property DriverRunType $type
  * @property Option<string> $working_folder
  * @property bool $is_stop_requested
+ * @property Option<ProgramImageData> $program_image
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
@@ -78,6 +81,8 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> usingImages(list<string> $digests)
+ * @method static \App\Engine\Domains\ModelQuery<static> usingProof(string $proof)
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withOrigin(string $actorId, string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
@@ -91,6 +96,7 @@ use PhpOption\Option;
 final class DriverRun extends RootModel
 {
     use DriverRunRelationApi;
+    use UsesProgramImage;
 
     /**
      * The most requests, and the most finishes, read of one tool call id: two tell a reused id from a single one.
@@ -103,6 +109,7 @@ final class DriverRun extends RootModel
     ];
 
     /**
+     * @column program_image \PhpOption\Option<\App\Engine\Drivers\Data\ProgramImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      *
      * @return array<string, string>
@@ -111,6 +118,7 @@ final class DriverRun extends RootModel
     protected function casts(): array
     {
         return [
+            'program_image' => OptionCast::class.':'.ProgramImageData::class,
             'type' => DriverRunType::class,
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',

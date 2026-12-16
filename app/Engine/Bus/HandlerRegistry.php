@@ -42,6 +42,7 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\RecordProgramImage\RecordProgramImageCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
@@ -75,6 +76,7 @@ final class HandlerRegistry
         CreateLinkCommand::class,
         DeleteLinkCommand::class,
         RecordAgentSessionCommand::class,
+        RecordProgramImageCommand::class,
         CreateAccountCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,

@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions\Dto;
+
+use App\Engine\Data\JournalDto;
+use App\Engine\Sessions\Enums\ImageOperation;
+use Carbon\CarbonImmutable;
+use PhpOption\Option;
+
+/**
+ * One change to the inventory of built images: what it does, the image's key, machine, platform and installation, its
+ * private tag, the generation and owner the change was made by, until when it holds, and what Docker reported.
+ */
+final class ImageChange extends JournalDto
+{
+    /**
+     * @param  ImageOperation  $operation
+     * @param  string  $installation
+     * @param  string  $machine
+     * @param  string  $platform
+     * @param  string  $key  the image's logical key
+     * @param  string  $tag  the private tag Docker holds the image under
+     * @param  int  $generation  the generation of the reservation the change was made under
+     * @param  string  $ownerHash  the hash of the secret of whoever reserved it
+     * @param  CarbonImmutable  $expiresAt  until when a reservation or a hold lasts
+     * @param  Option<string>  $imageDigest  the id Docker gave the image, once inspected
+     * @param  Option<string>  $useKey  the use a hold is for
+     */
+    public function __construct(
+        public readonly ImageOperation $operation,
+        public readonly string $installation,
+        public readonly string $machine,
+        public readonly string $platform,
+        public readonly string $key,
+        public readonly string $tag,
+        public readonly int $generation,
+        public readonly string $ownerHash,
+        public readonly CarbonImmutable $expiresAt,
+        public readonly Option $imageDigest,
+        public readonly Option $useKey,
+    ) {}
+}

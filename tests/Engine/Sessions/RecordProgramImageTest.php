@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Sessions;
+
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Sessions\Commands\RecordProgramImage\RecordProgramImageCommand;
+use App\Engine\Sessions\Dto\ImageChange;
+use App\Engine\Sessions\Enums\ImageOperation;
+use App\Engine\Sessions\Enums\ProgramImageState;
+use App\Engine\Sessions\Exceptions\ProgramImageRefused;
+use App\Engine\Sessions\Models\AgentSession;
+use App\Engine\Sessions\Models\ProgramImage;
+use App\Engine\Testing\Attributes\CommandTest;
+use App\Engine\Testing\EngineTestCase;
+use Carbon\CarbonImmutable;
+use PhpOption\None;
+use PhpOption\Some;
+
+#[CommandTest(RecordProgramImageCommand::class)]
+final class RecordProgramImageTest extends EngineTestCase
+{
+    private const string KEY = 'a3f1c0de00000000000000000000000000000000000000000000000000000001';
+
+    private ImageChange $change;
+
+    public function test_two_reservations_of_one_key_leave_one_published_winner(): void
+    {
+        $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
+        $this->record(ImageOperation::Reserve, 'journal-image-2', 'owner-2');
+
+        $first = $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1');
+        $second = $this->record(ImageOperation::Publish, 'journal-image-2', 'owner-2');
+
+        $states = ProgramImage::query()->pluck('state', 'private_tag')->map->value->all();
+
+        $this->assertSame($first->id, $second->id);
+        $this->assertSame(['journal-image-1' => 'published', 'journal-image-2' => 'retired'], $states);
+    }
+
+    public function test_another_owner_is_refused(): void
+    {
+        $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
+
+        $this->assertThrows(fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-2'), ProgramImageRefused::class);
+    }
+
+    public function test_an_owner_whose_reservation_ran_out_is_refused(): void
+    {
+        $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
+
+        $this->travel(2)->hours();
+
+        $this->assertThrows(fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1'), ProgramImageRefused::class);
+    }
+
+    public function test_a_change_under_an_older_generation_is_refused(): void
+    {
+        $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1', 2);
+
+        $this->assertThrows(fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1', 1), ProgramImageRefused::class);
+    }
+
+    public function test_a_use_holds_a_published_image_once_and_is_let_go(): void
+    {
+        $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
+        $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1');
+        $this->record(ImageOperation::Hold, 'journal-image-1', 'owner-1', useKey: 'run-1');
+
+        $image = $this->record(ImageOperation::Hold, 'journal-image-1', 'owner-1', useKey: 'run-1');
+
+        $this->assertSame(1, $image->countUses());
+
+        $released = $this->record(ImageOperation::Release, 'journal-image-1', 'owner-1', useKey: 'run-1');
+
+        $this->assertSame(0, $released->countUses());
+    }
+
+    public function test_a_removed_image_is_stamped(): void
+    {
+        $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
+        $this->record(ImageOperation::Retire, 'journal-image-1', 'owner-1');
+
+        $image = $this->record(ImageOperation::StampRemoval, 'journal-image-1', 'owner-1');
+
+        $this->assertSame(ProgramImageState::Removed, $image->state);
+        $this->assertTrue($image->removed_at->isDefined());
+    }
+
+    public function test_a_session_keeps_its_image_receipt_through_the_database(): void
+    {
+        $receipt = ProgramImageData::from([
+            'selectionDigest' => 'sel',
+            'providerDigest' => 'prov',
+            'machine' => 'machine-1',
+            'platform' => 'linux/arm64',
+            'imageDigest' => 'sha256:d9e8',
+            'proofDigest' => 'proof',
+            'programs' => ['rg', 'fd'],
+        ]);
+
+        $session = AgentSession::record($this->actor(), StreamJsonDriver::class, 'session-one');
+
+        $session->program_image = new Some($receipt);
+
+        $session->save();
+
+        $read = AgentSession::query()->usingImages(['sha256:d9e8'])->firstOrFail();
+
+        $this->assertSame($receipt->toArray(), $read->program_image->get()->toArray());
+        $this->assertSame(1, AgentSession::query()->usingProof('proof')->count());
+    }
+
+    public function test_a_session_from_before_has_no_receipt(): void
+    {
+        $session = AgentSession::record($this->actor(), StreamJsonDriver::class, 'session-one');
+
+        $this->assertTrue($session->fresh()->program_image->isEmpty());
+    }
+
+    /**
+     * Records one change by the owner, under the generation, for the use.
+     */
+    private function record(ImageOperation $operation, string $tag, string $owner, int $generation = 1, string|null $useKey = null): ProgramImage
+    {
+        $change = ImageChange::from([
+            'operation' => $operation,
+            'installation' => 'installation-1',
+            'machine' => 'machine-1',
+            'platform' => 'linux/arm64',
+            'key' => self::KEY,
+            'tag' => $tag,
+            'generation' => $generation,
+            'ownerHash' => hash('sha256', $owner),
+            'expiresAt' => CarbonImmutable::now()->addHour(),
+            'imageDigest' => new Some('sha256:'.$tag),
+            'useKey' => $useKey === null ? None::create() : new Some($useKey),
+        ]);
+
+        $this->change = $change;
+
+        $this->dispatch(new RecordProgramImageCommand($change));
+
+        return ProgramImage::query()->withTag($tag)->option()->map($this->winnerFor(...))->get();
+    }
+
+    /**
+     * The image the inventory gives for the tag: the winner of its key when it lost, else itself.
+     */
+    private function winnerFor(ProgramImage $image): ProgramImage
+    {
+        if ($image->state->is(ProgramImageState::Retired)) {
+            return ProgramImage::query()->winnerFor($this->change)->option()->getOrElse($image);
+        }
+
+        return $image;
+    }
+}
