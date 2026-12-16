@@ -11,6 +11,7 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsApi;
 use Override;
 use PhpOption\Option;
+use Domain\Questions\Dto\QuestionCreatedPayload;
 
 /**
  * A question that was created, with the chat it was created in, for agents and users alike.

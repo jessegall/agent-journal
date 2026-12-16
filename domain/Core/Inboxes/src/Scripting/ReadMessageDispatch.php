@@ -9,6 +9,7 @@ use App\Engine\Scripting\Contracts\ScriptCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
+use Domain\Core\Inboxes\Dto\ReadMessageInput;
 
 /**
  * A script marks a message read, as the actor it runs for.

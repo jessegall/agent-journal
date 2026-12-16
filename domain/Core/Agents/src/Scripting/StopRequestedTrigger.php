@@ -10,6 +10,7 @@ use App\Engine\States\Enums\HookType;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
+use Domain\Core\Agents\Dto\StopPayload;
 
 /**
  * The hook StopRequested.

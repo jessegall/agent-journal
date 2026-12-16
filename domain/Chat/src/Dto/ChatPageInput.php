@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Scripting;
+namespace Domain\Chat\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Scripting\Attributes\Help;

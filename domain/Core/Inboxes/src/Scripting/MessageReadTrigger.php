@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
 use PhpOption\Option;
+use Domain\Core\Inboxes\Dto\MessageReadPayload;
 
 /**
  * A message read in a chat. A script reads it only for a member of that chat.

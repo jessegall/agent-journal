@@ -23,7 +23,7 @@ use App\Http\TerminalMenus\Actions\Start;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\Sections\MenuNoticeData;
+use App\Http\TerminalMenus\Data\MenuNoticeData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;

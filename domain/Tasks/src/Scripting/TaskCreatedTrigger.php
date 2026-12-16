@@ -10,6 +10,7 @@ use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Models\Task;
 use Override;
 use PhpOption\Option;
+use Domain\Tasks\Dto\TaskCreatedPayload;
 
 /**
  * A task that was created, for agents and users alike.

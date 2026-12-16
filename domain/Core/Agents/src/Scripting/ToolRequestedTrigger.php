@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Scripting;
 
 use App\Engine\States\Enums\HookType;
 use Override;
+use Domain\Core\Agents\Dto\ToolPayload;
 
 /**
  * The hook ToolRequested.

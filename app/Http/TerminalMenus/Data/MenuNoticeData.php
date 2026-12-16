@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\TerminalMenus\Sections;
+namespace App\Http\TerminalMenus\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageNoticeData;

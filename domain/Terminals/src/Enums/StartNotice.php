@@ -9,7 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\Sections\MenuNoticeData;
+use App\Http\TerminalMenus\Data\MenuNoticeData;
 
 /**
  * A notice the start screen shows on top, named by the terminal that requests the screen again.

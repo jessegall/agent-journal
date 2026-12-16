@@ -7,7 +7,7 @@ namespace Domain\Terminals\Dto;
 use App\Engine\Data\JournalDto;
 use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Sections\MenuNoticeData;
+use App\Http\TerminalMenus\Data\MenuNoticeData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**

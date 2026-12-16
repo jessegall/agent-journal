@@ -11,7 +11,7 @@ use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\Sections\MenuFieldData;
+use App\Http\TerminalMenus\Data\MenuFieldData;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
