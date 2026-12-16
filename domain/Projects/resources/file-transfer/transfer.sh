@@ -80,22 +80,44 @@ fetch_history() {
     local head
     cd "$TARGET"
     git_over file bundle verify -q "$BUNDLE" > /dev/null 2>&1 || { echo "refused bundle"; exit 1; }
-    git_over file fetch -q "$BUNDLE" '+refs/heads/*:refs/remotes/machine/*' || exit 1
+    git_over file fetch -q "$BUNDLE" '+refs/heads/*:refs/incoming/*' || exit 1
     refuse_private_history
+    publish_incoming
     head=$(git_over file bundle list-heads "$BUNDLE" | sed -n 's/^\([^ ]*\) HEAD$/\1/p')
     [ -n "$head" ] && git_over file merge -q --ff-only "$head" 2> /dev/null || :
 }
 
-# CLAUDE.local.md or the .journal folder anywhere in the machine's history, also deleted later, refuses all of it.
+# CLAUDE.local.md or the .journal folder anywhere in the incoming history, also deleted later, refuses all of it, and
+# so does a history Git cannot read; the machine's earlier branches stay as they were.
 refuse_private_history() {
-    local reference
-    if git_over file log --remotes=machine --format= --name-only | grep -qE '(^|/)CLAUDE\.local\.md$|^\.journal/'; then
-        git_over file for-each-ref --format='%(refname)' refs/remotes/machine | while IFS= read -r reference; do
-            git_over file update-ref -d "$reference"
-        done
+    local names
+    if ! names=$(git_over file log --glob=refs/incoming --format= --name-only); then
+        drop_incoming
+        echo "unread history"
+        exit 1
+    fi
+    if printf '%s\n' "$names" | grep -qE '(^|/)CLAUDE\.local\.md$|^\.journal/'; then
+        drop_incoming
         echo "refused private"
         exit 1
     fi
+}
+
+# The incoming branches thrown away.
+drop_incoming() {
+    local reference
+    git_over file for-each-ref --format='%(refname)' refs/incoming | while IFS= read -r reference; do
+        git_over file update-ref -d "$reference"
+    done
+}
+
+# The checked incoming branches moved beside the journal's own as the machine's.
+publish_incoming() {
+    local reference object
+    git_over file for-each-ref --format='%(refname) %(objectname)' refs/incoming | while read -r reference object; do
+        git_over file update-ref "refs/remotes/machine/${reference#refs/incoming/}" "$object"
+        git_over file update-ref -d "$reference"
+    done
 }
 
 # Git with no prompt, stored login or hook, reaching only over the protocol named first: https for a remote, file for a bundle.

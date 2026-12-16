@@ -66,7 +66,7 @@ send_files() {
     while [ "$#" -gt 0 ]; do
         case "$1" in
             --copy) copy=1 ;;
-            --history) history=$(bundle_history) || fail "$(text_of tools.history_holds_private_file)" ;;
+            --history) history=$(bundle_history) || refuse_history $? ;;
             *) break ;;
         esac
         shift
@@ -159,11 +159,12 @@ post_files() {
     curl "$@" "$origin/projects/transfers/$transfer/files"
 }
 
-# A git bundle of the folder's whole history after showing its branches, commits, size and digest; refused when any
-# commit holds CLAUDE.local.md or the .journal folder, also one deleted later.
+# A git bundle of the folder's whole history after showing its branches, commits, size and digest; refused with 1 when
+# any commit holds CLAUDE.local.md or the .journal folder, also one deleted later, and with 2 when Git cannot read it.
 bundle_history() {
-    local bundle
-    if git -C "$JOURNAL_PROJECT_ROOT" log --all --format= --name-only | grep -qE '(^|/)CLAUDE\.local\.md$|^\.journal/'; then
+    local bundle names
+    names=$(git -C "$JOURNAL_PROJECT_ROOT" log --all --format= --name-only) || return 2
+    if printf '%s\n' "$names" | grep -qE '(^|/)CLAUDE\.local\.md$|^\.journal/'; then
         return 1
     fi
     bundle=$(mktemp)
@@ -175,6 +176,14 @@ bundle_history() {
             "$(wc -c < "$bundle" | tr -d ' ')" "$(sha256_of < "$bundle")"
     } >&2
     printf '%s' "$bundle"
+}
+
+# Stops the send, saying why the history is not sent: a private file in it, or a history Git could not read.
+refuse_history() {
+    case "$1" in
+        1) fail "$(text_of tools.history_holds_private_file)" ;;
+        *) fail "$(text_of tools.history_not_read)" ;;
+    esac
 }
 
 sent_message() {

@@ -18,6 +18,7 @@ use Domain\Projects\Jobs\SendFirstProjectTransfer;
 use Domain\Projects\Jobs\SendProjectTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Tests\Support\BreaksGitLog;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
@@ -28,6 +29,7 @@ use Tests\Drivers\SeenDocker;
 #[Tests(SendProjectTransfer::class)]
 final class SendProjectTransferTest extends EngineTestCase
 {
+    use BreaksGitLog;
     use SeedsTransfers;
 
     private const string MACHINE_LIST = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME";
@@ -37,6 +39,11 @@ final class SendProjectTransferTest extends EngineTestCase
     private const string APPLY_SCRIPT = 'domain/Projects/resources/file-transfer/transfer.sh';
 
     private const string HISTORY_FOLDERS_SCRIPT = 'domain/Projects/tests/Support/scripts/history-folders.sh';
+
+    /**
+     * A branch of the machine's from an earlier transfer.
+     */
+    private const string EARLIER_BRANCH = 'refs/remotes/machine/earlier';
 
     public function test_the_chosen_files_arrive_in_a_copy_that_the_project_then_uses(): void
     {
@@ -182,6 +189,44 @@ final class SendProjectTransferTest extends EngineTestCase
             'for-each-ref',
             'refs/remotes/machine',
         ])->throw()->output();
+
+        File::deleteDirectory($root);
+
+        $this->assertFalse($result->successful());
+        $this->assertSame($before, $after);
+        $this->assertSame('', $machineRefs);
+    }
+
+    public function test_a_refused_history_leaves_the_machines_earlier_branches(): void
+    {
+        $root = sys_get_temp_dir().'/history-'.Str::random(8);
+
+        Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root, 'private'])->throw();
+        Process::path("{$root}/target")->run(['git', 'update-ref', self::EARLIER_BRANCH, 'HEAD'])->throw();
+
+        $result = Process::env(self::historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)]);
+        $machineRefs = Process::path("{$root}/target")->run(['git', 'for-each-ref', '--format=%(refname)', 'refs/remotes/machine'])->throw()->output();
+
+        File::deleteDirectory($root);
+
+        $this->assertFalse($result->successful());
+        $this->assertSame(self::EARLIER_BRANCH, trim($machineRefs));
+    }
+
+    public function test_a_history_git_cannot_read_is_refused_and_leaves_nothing(): void
+    {
+        $root = sys_get_temp_dir().'/history-'.Str::random(8);
+
+        Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root])->throw();
+
+        $before = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+        $environment = [
+            ...self::historyEnvironment($root),
+            ...self::gitWithoutLog($root),
+        ];
+        $result = Process::env($environment)->run(['sh', base_path(self::APPLY_SCRIPT)]);
+        $after = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+        $machineRefs = Process::path("{$root}/target")->run(['git', 'for-each-ref', 'refs/remotes/machine', 'refs/incoming'])->throw()->output();
 
         File::deleteDirectory($root);
 
