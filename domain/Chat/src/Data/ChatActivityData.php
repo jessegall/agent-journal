@@ -11,7 +11,6 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Enums\Icon;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -28,7 +27,7 @@ final class ChatActivityData extends JournalData
      * @param  string  $label
      * @param  Option<string>  $line
      * @param  Icon  $icon
-     * @param  Option<string>  $input  none for a tool whose input is not shown
+     * @param  string  $input
      * @param  Option<string>  $output
      */
     public function __construct(
@@ -38,38 +37,26 @@ final class ChatActivityData extends JournalData
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $line,
         public readonly Icon $icon,
-        #[WithCastAndTransformer(OptionCast::class)]
-        public readonly Option $input,
+        public readonly string $input,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $output,
     ) {}
 
     /**
-     * The activity line of a tool call, under the words for its tool, with what the tool answered, if it has finished;
-     * a call of one of the journal's own tools shows by its words alone, as its input and answer can hold a record's text.
+     * The activity line of a tool call, under the words for its tool, with its whole input and what the tool answered,
+     * if it has finished.
      */
     public static function ofToolCall(DriverRunToolCall $call, string $label): self
     {
         $request = $call->request;
         $icon = self::iconOf($request->toolType);
 
-        if ($request->toolType->is(ToolType::Journal)) {
-            return new self(
-                $request->id,
-                $label,
-                None::create(),
-                $icon,
-                None::create(),
-                None::create(),
-            );
-        }
-
         return new self(
             $request->id,
             $label,
             $request->detail,
             $icon,
-            new Some($call->input),
+            $call->input,
             $call->output,
         );
     }

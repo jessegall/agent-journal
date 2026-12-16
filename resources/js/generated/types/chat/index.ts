@@ -5,7 +5,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly input: string | null,
+readonly input: string,
 readonly output: string | null,
 };
 export type ChatActivityPage = {
