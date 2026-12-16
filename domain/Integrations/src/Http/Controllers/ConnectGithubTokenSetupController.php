@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\GithubTokenRequest;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -24,18 +27,49 @@ final readonly class ConnectGithubTokenSetupController
     public function __construct(
         private CommandBus $commands,
         private Redirector $redirect,
+        private CurrentActor $current,
     ) {}
 
     /**
-     * Creates the account and keeps it for the next steps, or goes back with why GitHub refused the token.
+     * Creates the account, or for the command way takes the one made on an earlier try, keeps it for the next steps, or
+     * goes back with why GitHub refused the token.
      */
     public function __invoke(GithubTokenRequest $request): RedirectResponse
     {
-        $account = $this->createAccount($request->token());
+        $account = $this->accountFor($request->token());
 
         SetupGithubData::from(['accountId' => $account->id])->keepIn($request->session());
 
         return $this->redirect->to($request->nextAddress());
+    }
+
+    /**
+     * The account the step goes on with: the earlier one for the command way, or a new one.
+     *
+     * @param  Option<string>  $token
+     * @return IntegrationAccountResource
+     */
+    private function accountFor(Option $token): IntegrationAccountResource
+    {
+        return $this->earlierAccount($token)->getOrCall(fn (): IntegrationAccountResource => $this->newAccount($token));
+    }
+
+    /**
+     * The actor's GitHub account from an earlier try, for the command way; none with a token, which makes its own.
+     *
+     * @param  Option<string>  $token
+     * @return Option<IntegrationAccountResource>
+     */
+    private function earlierAccount(Option $token): Option
+    {
+        if ($token->isDefined()) {
+            return None::create();
+        }
+
+        $actorId = $this->current->actor()->getKey();
+
+        return IntegrationAccount::query()->ofActor($actorId)->ofProvider(IntegrationProvider::Github)->option()
+            ->map(static fn (IntegrationAccount $account): IntegrationAccountResource => $account->asResource());
     }
 
     /**
@@ -44,7 +78,7 @@ final readonly class ConnectGithubTokenSetupController
      * @param  Option<string>  $token
      * @return IntegrationAccountResource
      */
-    private function createAccount(Option $token): IntegrationAccountResource
+    private function newAccount(Option $token): IntegrationAccountResource
     {
         $data = new CreateIntegrationAccountData(IntegrationProvider::Github, $token);
 

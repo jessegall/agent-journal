@@ -99,9 +99,9 @@ return [
     // ----------[ Pages ]----------
 
     'pages.setups.github.line' => 'Choose how to connect.',
-    'pages.setups.github.options.line.paste_a_token' => 'Paste a token from GitHub.',
-    'pages.setups.github.options.line.run_one_command' => 'Run one command on your machine.',
-    'pages.setups.github.options.title.github_cli_on' => 'GitHub CLI on your machine',
+    'pages.setups.github.options.line.paste_a_token' => 'Connect with a token you create on GitHub and paste here.',
+    'pages.setups.github.options.line.run_one_command' => 'Connect the GitHub account you use on your machine by running one command there.',
+    'pages.setups.github.options.title.github_cli_on' => 'GitHub on your machine',
     'pages.setups.github.options.title.personal_access_token' => 'Personal access token',
     'pages.setups.github.title' => 'Connect to GitHub',
     'pages.setups.github_command.command_line' => 'Run this on your machine, where the GitHub CLI is signed in:',
@@ -110,7 +110,7 @@ return [
     'pages.setups.github_command.copy_label' => 'Copy',
     'pages.setups.github_command.expires_label' => 'Expires at',
     'pages.setups.github_command.line' => 'Run one command where the GitHub CLI is signed in.',
-    'pages.setups.github_command.title' => 'GitHub CLI on your machine',
+    'pages.setups.github_command.title' => 'GitHub on your machine',
     'pages.setups.github_command.waiting_label' => 'Waiting for you to run the command',
     'pages.setups.github_connecting.continue_label' => 'Continue',
     'pages.setups.github_connecting.failed_text' => 'The repository could not be cloned.',
