@@ -135,7 +135,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
      */
     private static function sourceOf(string $text): string
     {
-        return "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested\n  SEND \"{$text}\"\nEND\n";
+        return "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"{$text}\"\nEND\n";
     }
 
     /**

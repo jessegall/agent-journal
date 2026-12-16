@@ -25,7 +25,7 @@ final class ProfileScriptsPageTest extends EngineTestCase
 
         $this->post(route('scripts.create'), [
             'name' => 'For the profile',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
             'binding' => $this->bindingOf($profile->id),
         ])->assertRedirect();
 

@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 it("shows the message of a problem under the line the cursor is on", () => {
-    const view = editorOf("ON Nowhere\nEND");
+    const view = editorOf("ON Nowhere AS event\nEND");
     view.dispatch({
         effects: showProblems.of([{ line: 1, column: 1, length: 0, message: "Unknown trigger Nowhere.", fix: null }]),
     });
@@ -32,7 +32,7 @@ it("leaves out a problem on a line that is gone", () => {
 });
 
 it("marks the lines someone else changed until the viewer types", () => {
-    const view = editorOf('ON StopRequested\n  SEND "a"\nEND');
+    const view = editorOf('ON StopRequested AS hook\n  SEND "a"\nEND');
     view.dispatch({ effects: showChangedLines.of({ from: 2, to: 2 }) });
     expect(view.dom.querySelectorAll(".cm-script-changed")).toHaveLength(1);
 

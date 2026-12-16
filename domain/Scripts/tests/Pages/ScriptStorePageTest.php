@@ -27,7 +27,7 @@ final class ScriptStorePageTest extends EngineTestCase
 
         $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Counting',
-            'source' => "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
         $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($actor->getKey()), None::create(), self::valueOf('stops', 3)));
@@ -60,7 +60,7 @@ final class ScriptStorePageTest extends EngineTestCase
 
         $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Plain',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
         $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)));
@@ -88,7 +88,7 @@ final class ScriptStorePageTest extends EngineTestCase
 
         $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Counting',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
         $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf('runs', 7)));

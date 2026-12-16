@@ -19,11 +19,11 @@ trait SeedsScripts
     private const string GREETING = 'Read the diff.';
 
     private const string SOURCE = <<<'SCRIPT'
-        ON Journal.Agents.Hooks.PromptSubmitted
+        ON Journal.Agents.Hooks.PromptSubmitted AS hook
           SEND "Read the diff."
         END
 
-        ON Journal.Agents.Hooks.StopRequested
+        ON Journal.Agents.Hooks.StopRequested AS hook
           IF hook.closingWords IS NOT "done"
             DENY "Finish first."
           END

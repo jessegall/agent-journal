@@ -30,9 +30,9 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
 
-    private const string BROKEN_SOURCE = "ON Nowhere\nEND\n";
+    private const string BROKEN_SOURCE = "ON Nowhere AS event\nEND\n";
 
-    private const string CHANGED_SOURCE = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff twice.\"\nEND\n";
+    private const string CHANGED_SOURCE = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff twice.\"\nEND\n";
 
     public function test_the_segments_given_change(): void
     {
@@ -81,15 +81,15 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Counting',
-            'source' => "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
         $labelling = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Labelling',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
-        $data = UpdateScriptData::from(['source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
+        $data = UpdateScriptData::from(['source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n"]);
 
         $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, None::create(), $data)), ScriptRefused::class);
     }
@@ -97,7 +97,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_source_that_does_not_read_is_refused(): void
     {
         $script = $this->script();
-        $data = UpdateScriptData::from(['source' => "ON Nowhere\nEND\n"]);
+        $data = UpdateScriptData::from(['source' => "ON Nowhere AS event\nEND\n"]);
         $command = new UpdateScriptCommand($script->id, None::create(), $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
@@ -108,8 +108,8 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $script = $this->script();
         $started = $script->source;
-        $firstData = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"theirs\"\nEND\n"]);
-        $secondData = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"mine\"\nEND\n"]);
+        $firstData = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n"]);
+        $secondData = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n"]);
 
         $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $firstData));
 
@@ -119,7 +119,7 @@ final class UpdateScriptTest extends EngineTestCase
 
     private function script(): ScriptResource
     {
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n";
 
         $this->actor();
 
@@ -135,7 +135,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $dataData = CreateScriptData::from([
             'name' => 'Bound',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]);
 
         $binding = RecordReference::to(Profile::class, $this->profile()->id);

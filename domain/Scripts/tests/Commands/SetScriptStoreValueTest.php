@@ -22,7 +22,7 @@ final class SetScriptStoreValueTest extends EngineTestCase
 
         $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Count',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
         $first = $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($actor->getKey()), None::create(), self::valueOf(1)));
@@ -44,7 +44,7 @@ final class SetScriptStoreValueTest extends EngineTestCase
 
         $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Count',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
         $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf(1)));

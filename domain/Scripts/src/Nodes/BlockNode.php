@@ -20,6 +20,7 @@ final class BlockNode extends JournalData
     /**
      * @param  Option<string>  $scope  the full name of the scope; none when the block names none, so it runs for nobody
      * @param  string  $trigger  the full name of the trigger, such as Journal.Agents.Hooks.StopRequested
+     * @param  string  $valuesName  the name the block gives its trigger's values, with AS
      * @param  list<ScriptNode>  $children
      * @param  int  $line
      */
@@ -27,6 +28,7 @@ final class BlockNode extends JournalData
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $scope,
         public readonly string $trigger,
+        public readonly string $valuesName,
         #[DataCollectionOf(ScriptNode::class)]
         public readonly array $children,
         public readonly int $line,
@@ -52,13 +54,14 @@ final class BlockNode extends JournalData
      *
      * @param  Option<string>  $scope
      * @param  string  $trigger
+     * @param  string  $valuesName
      * @param  list<ScriptNode>  $children
      * @param  int  $line
      * @return self
      */
-    public static function of(Option $scope, string $trigger, array $children, int $line): self
+    public static function of(Option $scope, string $trigger, string $valuesName, array $children, int $line): self
     {
-        return new self($scope, $trigger, $children, $line);
+        return new self($scope, $trigger, $valuesName, $children, $line);
     }
 
     /**

@@ -17,7 +17,7 @@ final class UpdateScriptControllerTest extends EngineTestCase
     public function test_a_post_saves_the_script_and_goes_back(): void
     {
         $script = $this->script();
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Run the tests.\"\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Run the tests.\"\nEND\n";
 
         $response = $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", [
             'name' => 'Review',
@@ -43,7 +43,7 @@ final class UpdateScriptControllerTest extends EngineTestCase
 
     private function script(): ScriptResource
     {
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n";
 
         $this->actor();
 

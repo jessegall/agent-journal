@@ -49,19 +49,19 @@ describe("scriptCompletion", () => {
     });
 
     it("offers the next words of a comparison after IS", () => {
-        expect(offersAt("ON TaskCreated\n  IF event.title IS ")).toEqual(["NOT", "EMPTY", "ONE"]);
+        expect(offersAt("ON TaskCreated AS event\n  IF event.title IS ")).toEqual(["NOT", "EMPTY", "ONE"]);
     });
 
     it("offers the values of the block's trigger with their type and help", () => {
-        expect(offersAt("ON TaskCreated\n  SEND event.")).toEqual(["title"]);
+        expect(offersAt("ON TaskCreated AS event\n  SEND event.")).toEqual(["title"]);
     });
 
     it("offers the pages after REDIRECT and the values of a command in its parentheses", () => {
-        expect(offersAt("ON TaskCreated\n  REDIRECT ")).toEqual(["Journal.Chat.Pages.Chat"]);
-        expect(offersAt("ON TaskCreated\n  DISPATCH CreateMessage(")).toEqual(["body"]);
+        expect(offersAt("ON TaskCreated AS event\n  REDIRECT ")).toEqual(["Journal.Chat.Pages.Chat"]);
+        expect(offersAt("ON TaskCreated AS event\n  DISPATCH CreateMessage(")).toEqual(["body"]);
     });
 
     it("offers a word of a test domain among the words", () => {
-        expect(offersAt("ON TaskCreated\n  S")).toContain("STARTS WITHOUT");
+        expect(offersAt("ON TaskCreated AS event\n  S")).toContain("STARTS WITHOUT");
     });
 });

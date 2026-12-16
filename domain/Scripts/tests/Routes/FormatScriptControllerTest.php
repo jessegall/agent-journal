@@ -20,10 +20,10 @@ final class FormatScriptControllerTest extends EngineTestCase
 
         $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Format',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
-        $typed = "ON StopRequested\n  STOP\nEND\nUSE Journal.Agents.Hooks\n";
+        $typed = "ON StopRequested AS hook\n  STOP\nEND\nUSE Journal.Agents.Hooks\n";
 
         $this->from("/scripts/{$script->id}")
             ->post("/scripts/{$script->id}/format", ['text' => $typed])

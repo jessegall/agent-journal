@@ -42,7 +42,7 @@ const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const { default: ScriptReader } = await import("./ScriptReader.vue");
 
-const source = 'ON PromptSubmitted\n  SEND "Read the diff."\nEND';
+const source = 'ON PromptSubmitted AS hook\n  SEND "Read the diff."\nEND';
 const flow = {
     trigger: "PromptSubmitted",
     line: 1,
@@ -241,7 +241,7 @@ it("offers each panel at its own address", async () => {
 
 it("takes over what an agent changed, and offers it when something was typed since", async () => {
     const view = await editor();
-    const script = { id: "s1", actorId: "a1", name: "Review", source: "ON StopRequested\nEND" };
+    const script = { id: "s1", actorId: "a1", name: "Review", source: "ON StopRequested AS hook\nEND" };
     const content = () => view.get("[data-script-editor] .cm-content").text();
 
     await view.setProps({ script });
@@ -250,7 +250,7 @@ it("takes over what an agent changed, and offers it when something was typed sin
 
     const typed = EditorView.findFromDOM(view.get(".cm-editor").element as HTMLElement);
     typed?.dispatch({ changes: { from: 0, insert: "ON " } });
-    await view.setProps({ script: { ...script, source: "ON SessionStarted\nEND" } });
+    await view.setProps({ script: { ...script, source: "ON SessionStarted AS hook\nEND" } });
     expect(content()).not.toContain("SessionStarted");
 
     await view.get("[data-script-take-over]").trigger("click");
@@ -317,7 +317,7 @@ async function typeInto(view: Awaited<ReturnType<typeof editor>>, insert: string
 const content = (view: Awaited<ReturnType<typeof editor>>) => view.get("[data-script-editor] .cm-content").text();
 
 it("never starts from the text another viewer typed for the same script", async () => {
-    keepDraft({ viewer: "bob", authority: "user" }, "s1", "ON BobsText\nEND", source);
+    keepDraft({ viewer: "bob", authority: "user" }, "s1", "ON BobsText AS event\nEND", source);
 
     const view = await editor();
 
@@ -329,16 +329,16 @@ it("keeps what was typed when the saved text changes after the local copy was ke
     const view = await editor();
     await typeInto(view, "ON ");
     await new Promise((resolve) => setTimeout(resolve, 700));
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted\nEND" } });
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" } });
 
-    expect(content(view)).toContain("ON ON PromptSubmitted");
+    expect(content(view)).toContain("ON ON PromptSubmitted AS hook");
     expect(view.find("[data-script-offered]").exists()).toBe(true);
 
     await view.get("[data-script-take-over]").trigger("click");
     await typeInto(view, "\n", 0);
     await view.get("[data-script-save]").trigger("click");
 
-    expect(sent.at(-1)).toMatchObject({ baseSource: "ON SessionStarted\nEND" });
+    expect(sent.at(-1)).toMatchObject({ baseSource: "ON SessionStarted AS hook\nEND" });
     expect(newestDraft(ANN, "s1")?.base).not.toBe(source);
     view.unmount();
 });
@@ -372,7 +372,7 @@ it("shows a save over a newer version as a conflict and keeps the typing", async
     const view = await editor();
     await typeInto(view, "\n", source.length);
     await view.get("[data-script-save]").trigger("click");
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted\nEND" } });
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" } });
     pending[0].onError?.();
     pending[0].onFinish?.();
     await flushPromises();

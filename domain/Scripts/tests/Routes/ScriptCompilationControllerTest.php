@@ -19,11 +19,11 @@ final class ScriptCompilationControllerTest extends EngineTestCase
 
         $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Check',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]));
 
         $this->from("/scripts/{$script->id}")
-            ->post('/scripts/compile', ['text' => "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n"])
+            ->post('/scripts/compile', ['text' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  NOTHING\nEND\n"])
             ->assertInertiaFlash('scriptCompilation.problems.0.line', 2);
 
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);

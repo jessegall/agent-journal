@@ -28,7 +28,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/ScriptReader')
             ->where('reader.title', 'Review')
             ->where('reader.meta', 'Script')
-            ->where('script.source', "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n")
+            ->where('script.source', "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n")
             ->where('vocabulary.keywords.0.words', 'USE')
             ->where('vocabulary.triggers', static fn (Collection $triggers): bool => $triggers->contains('name', 'Journal.Agents.Hooks.PromptSubmitted')));
     }
@@ -97,7 +97,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
 
         return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
         ]));
     }
 

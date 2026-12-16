@@ -17,6 +17,11 @@ use PhpOption\None;
 final readonly class HandlerParser
 {
     /**
+     * The word that names the value of a handler: ON StopRequested AS hook.
+     */
+    public const string AS_WORD = 'AS';
+
+    /**
      * Parses the handler at the cursor.
      */
     public function parse(ParseCursor $cursor): HandlerNode
@@ -26,12 +31,21 @@ final readonly class HandlerParser
 
         $cursor->expect(OnKeyword::words(), $reason);
 
-        $triggerName = $this->triggerName($cursor, $reason);
+        $triggerName = $this->nameAt($cursor, $reason);
+        $asReason = __('scripts.language.grammar.parsers.handler.names_its_value', ['trigger' => $triggerName]);
+
+        $cursor->expect(self::AS_WORD, $asReason);
+
+        $valuesName = $this->nameAt($cursor, $asReason);
+
+        $cursor->expectLineEnd($asReason);
+
         $statements = $cursor->statements();
         $endLine = $cursor->close(OnKeyword::words(), $position);
 
         return HandlerNode::of(
             $triggerName,
+            $valuesName,
             None::create(),
             $statements,
             $position,
@@ -41,18 +55,14 @@ final readonly class HandlerParser
     }
 
     /**
-     * The name of the trigger, alone on the rest of the line.
+     * The name at the cursor, refused for anything else.
      */
-    private function triggerName(ParseCursor $cursor, string $reason): string
+    private function nameAt(ParseCursor $cursor, string $reason): string
     {
         if (! $cursor->isAtType(ScriptTokenType::Name)) {
             $cursor->refuse($reason);
         }
 
-        $name = $cursor->next()->text;
-
-        $cursor->expectLineEnd($reason);
-
-        return $name;
+        return $cursor->next()->text;
     }
 }

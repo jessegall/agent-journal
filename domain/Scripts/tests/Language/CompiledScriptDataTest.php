@@ -61,7 +61,7 @@ final class CompiledScriptDataTest extends EngineTestCase
         $source = <<<'SCRIPT'
             GLOBAL SCOPE Journal.Actors.Scope.Agent
 
-            ON Journal.Agents.Hooks.StopRequested
+            ON Journal.Agents.Hooks.StopRequested AS hook
               IF hook.closingWords IS "done"
                 SEND "This is your third stop. Write a handover."
               END
@@ -99,7 +99,7 @@ final class CompiledScriptDataTest extends EngineTestCase
             USE Journal.Inboxes.Commands
             GLOBAL SCOPE Journal.Actors.Scope.Agent
 
-            ON Journal.Agents.Hooks.StopRequested
+            ON Journal.Agents.Hooks.StopRequested AS hook
               DISPATCH CreateMessage(inboxId: "chat", body: "Stopped.")
             END
             SCRIPT;
@@ -142,12 +142,12 @@ final class CompiledScriptDataTest extends EngineTestCase
         }
 
         if (! $syntax->isBlock) {
-            return "ON Journal.Agents.Hooks.ToolRequested\n  {$line}\nEND\n";
+            return "ON Journal.Agents.Hooks.ToolRequested AS hook\n  {$line}\nEND\n";
         }
 
         $otherwise = $syntax->piecesAfterBlock() === [] ? '' : "  ELSE\n    SEND \"otherwise\"\n";
 
-        return "ON Journal.Agents.Hooks.ToolRequested\n  {$line}\n    SEND \"inside\"\n{$otherwise}  END\nEND\n";
+        return "ON Journal.Agents.Hooks.ToolRequested AS hook\n  {$line}\n    SEND \"inside\"\n{$otherwise}  END\nEND\n";
     }
 
     /**

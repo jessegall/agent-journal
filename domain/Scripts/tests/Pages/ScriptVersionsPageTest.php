@@ -17,9 +17,9 @@ use PhpOption\None;
 #[PageTest(ScriptVersionsPage::class)]
 final class ScriptVersionsPageTest extends EngineTestCase
 {
-    private const string FIRST = "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
+    private const string FIRST = "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
 
-    private const string SECOND = "ON Journal.Agents.Hooks.StopRequested\n  SEND \"done\"\nEND\n";
+    private const string SECOND = "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"done\"\nEND\n";
 
     public function test_every_version_shows_newest_first_with_the_text_before_it(): void
     {

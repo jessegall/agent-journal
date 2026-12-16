@@ -1,10 +1,74 @@
 [
   {
+    "id": "refuse-a-stop-until-the-tests-pass",
+    "group": "Common jobs",
+    "level": "Beginner",
+    "title": "Refuse a stop until the tests pass",
+    "source": "# Keep the agent working until it says the tests pass.\nON Journal.Agents.Hooks.StopRequested AS stop\n  IF NOT stop.closingWords CONTAINS \"tests pass\"\n    DENY \"Run the tests and say they pass before you stop.\"\n  END\nEND\n",
+    "scenario": {
+      "protocol": "claude-code",
+      "steps": [
+        {
+          "trigger": "stop",
+          "payload": "{\"last_assistant_message\":\"done\"}"
+        }
+      ]
+    }
+  },
+  {
+    "id": "remind-before-a-deploy",
+    "group": "Common jobs",
+    "level": "Beginner",
+    "title": "Remind before a deploy",
+    "source": "# Point the agent to the checklist whenever a prompt mentions a deploy.\nON Journal.Agents.Hooks.PromptSubmitted AS prompt\n  IF prompt.prompt CONTAINS \"deploy\"\n    SEND \"Read the rollout checklist before you deploy.\"\n  END\nEND\n",
+    "scenario": {
+      "protocol": "claude-code",
+      "steps": [
+        {
+          "trigger": "prompt",
+          "payload": "{\"prompt\":\"please deploy the fix\"}"
+        }
+      ]
+    }
+  },
+  {
+    "id": "answer-a-status-question",
+    "group": "Common jobs",
+    "level": "Beginner",
+    "title": "Answer a status question",
+    "source": "# Tell the agent how to answer a message that asks for the status.\nON Journal.Inboxes.Events.MessageCreated AS message\n  IF message.body CONTAINS \"status?\"\n    SEND \"Reply with where the work stands and what comes next.\"\n  END\nEND\n",
+    "scenario": {
+      "protocol": "claude-code",
+      "steps": [
+        {
+          "trigger": "EVENT Core.Messages.Events.MessageCreated",
+          "payload": "{\"inboxId\":\"team\",\"messageId\":\"message\",\"number\":1,\"authorId\":\"owner\",\"body\":\"status?\"}"
+        }
+      ]
+    }
+  },
+  {
+    "id": "count-stops-in-a-store",
+    "group": "Common jobs",
+    "level": "Intermediate",
+    "title": "Count stops in a store",
+    "source": "# Keep a count for each agent and speak up at the third stop.\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested AS stop\n  SET stops = stops + 1\n  IF stops IS 3\n    SEND \"This is your third stop; say what still blocks you.\"\n  END\nEND\n",
+    "scenario": {
+      "protocol": "claude-code",
+      "steps": [
+        {
+          "trigger": "stop",
+          "payload": "{\"last_assistant_message\":\"done\"}"
+        }
+      ]
+    }
+  },
+  {
     "id": "review-a-working-tree",
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Review a working tree",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff before approving the changes.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff before approving the changes.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -20,7 +84,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Summarize a run",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"summary\"\n    SEND \"Give the result, the failing step, and the next action.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"summary\"\n    SEND \"Give the result, the failing step, and the next action.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -36,7 +100,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Prepare a handover",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"handover\"\n    SEND \"Name what remains and the next user who can take it.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"handover\"\n    SEND \"Name what remains and the next user who can take it.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -52,7 +116,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Explain a decision",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"decision\"\n    SEND \"State the decision and cite the evidence behind it.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"decision\"\n    SEND \"State the decision and cite the evidence behind it.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -68,7 +132,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Begin a planning turn",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"plan\"\n    SEND \"List the desired outcome and the first reversible step.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"plan\"\n    SEND \"List the desired outcome and the first reversible step.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -84,7 +148,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Check a release note",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"release\"\n    SEND \"Include the user-facing changes and any upgrade steps.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"release\"\n    SEND \"Include the user-facing changes and any upgrade steps.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -100,7 +164,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Review an accessibility change",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"accessibility\"\n    SEND \"Check keyboard navigation and the focus order.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"accessibility\"\n    SEND \"Check keyboard navigation and the focus order.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -116,7 +180,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Check a migration",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"migration\"\n    SEND \"Check rollback and existing rows before running the migration.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"migration\"\n    SEND \"Check rollback and existing rows before running the migration.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -132,7 +196,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Start a debugging turn",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"debug\"\n    SEND \"Reproduce the observed behavior before changing code.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"debug\"\n    SEND \"Reproduce the observed behavior before changing code.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -148,7 +212,7 @@
     "group": "Prompt guidance",
     "level": "Beginner",
     "title": "Request a status update",
-    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"status\"\n    SEND \"Say what is done and what is currently waiting.\"\n  END\nEND\n",
+    "source": "# Match the prompt exactly before offering guidance.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"status\"\n    SEND \"Say what is done and what is currently waiting.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -164,7 +228,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Check a clean workspace",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE NOT workspace.dirty\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE NOT workspace.dirty\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -188,7 +252,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Review local changes",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  IF workspace.dirty\n    SEND \"Read the local diff before stopping.\"\n  END\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  IF workspace.dirty\n    SEND \"Read the local diff before stopping.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -212,7 +276,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Ignore a clean diff",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  IF workspace.dirty\n    SEND \"Read the local diff before stopping.\"\n  END\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  IF workspace.dirty\n    SEND \"Read the local diff before stopping.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -236,7 +300,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Stop after a clean check",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  IF workspace.dirty IS false\n  END\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  IF workspace.dirty IS false\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -260,7 +324,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Require local evidence",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE workspace.dirty\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE workspace.dirty\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -284,7 +348,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Report when the tree is clean",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  IF NOT workspace.dirty\n    SEND \"The workspace is clean.\"\n  END\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  IF NOT workspace.dirty\n    SEND \"The workspace is clean.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -308,7 +372,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Use boolean equality",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE workspace.dirty IS false\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE workspace.dirty IS false\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -332,7 +396,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Use boolean inequality",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE workspace.dirty IS NOT true\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE workspace.dirty IS NOT true\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -356,7 +420,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Skip guidance on the dirty branch",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  IF NOT workspace.dirty\n    SEND \"Report that the workspace is clean.\"\n  END\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  IF NOT workspace.dirty\n    SEND \"Report that the workspace is clean.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -380,7 +444,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Check before offering review guidance",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE workspace.dirty\n  SEND \"Summarize the changes you made.\"\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE workspace.dirty\n  SEND \"Summarize the changes you made.\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -404,7 +468,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Check a final answer",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS \"done\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS \"done\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -420,7 +484,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Accept a short handover",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS \"ready\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS \"ready\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -436,7 +500,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Refuse an empty reply",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS NOT \"\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS NOT \"\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -452,7 +516,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Allow an explanation to continue",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS NOT \"abandoned\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS NOT \"abandoned\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -468,7 +532,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Recognize a review marker",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS \"reviewed\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS \"reviewed\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -484,7 +548,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Recognize a repair marker",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS \"repaired\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS \"repaired\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -500,7 +564,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Check the original stop",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.isAfterRefusedStop IS false\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.isAfterRefusedStop IS false\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -516,7 +580,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Detect a repeated stop",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.isAfterRefusedStop IS true\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.isAfterRefusedStop IS true\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -532,7 +596,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Filter a known refusal word",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS NOT \"blocked\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS NOT \"blocked\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -548,7 +612,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Filter an incomplete report",
-    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS NOT \"incomplete\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS NOT \"incomplete\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -564,7 +628,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Open a review thread",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"review\"\n    SEND \"Look for the latest unresolved review item.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"review\"\n    SEND \"Look for the latest unresolved review item.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -580,7 +644,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Read an incident inbox",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"incident\"\n    SEND \"Check the incident timeline and the current owner.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"incident\"\n    SEND \"Check the incident timeline and the current owner.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -596,7 +660,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Read deployment feedback",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"deployment\"\n    SEND \"Review the rollout status before replying.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"deployment\"\n    SEND \"Review the rollout status before replying.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -612,7 +676,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Pick up a support handover",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"support\"\n    SEND \"Identify the customer request in the handover.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"support\"\n    SEND \"Identify the customer request in the handover.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -628,7 +692,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Read a design decision",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"design\"\n    SEND \"Check the newest proposal and its decision.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"design\"\n    SEND \"Check the newest proposal and its decision.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -644,7 +708,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Read a bug triage thread",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"triage\"\n    SEND \"Confirm the failing path and how to reproduce it.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"triage\"\n    SEND \"Confirm the failing path and how to reproduce it.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -660,7 +724,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Check a documentation inbox",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"docs\"\n    SEND \"Verify the link in the latest documentation note.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"docs\"\n    SEND \"Verify the link in the latest documentation note.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -676,7 +740,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Read a test report thread",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"tests\"\n    SEND \"Find the first failing assertion and its input.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"tests\"\n    SEND \"Find the first failing assertion and its input.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -692,7 +756,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Read a release thread",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"release\"\n    SEND \"Identify the next release checkpoint.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"release\"\n    SEND \"Identify the next release checkpoint.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -708,7 +772,7 @@
     "group": "Inbox routing",
     "level": "Beginner",
     "title": "Read a follow up thread",
-    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead\n  IF event.inboxId IS \"follow-up\"\n    SEND \"Find the oldest unanswered follow-up.\"\n  END\nEND\n",
+    "source": "# Read the inbox ID from the message event.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.inboxId IS \"follow-up\"\n    SEND \"Find the oldest unanswered follow-up.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -724,7 +788,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Find a user reader",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.type IS \"user\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.type IS \"user\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -740,7 +804,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Find an agent reader",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.type IS \"agent\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.type IS \"agent\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -756,7 +820,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Match an assigned reviewer",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.id IS \"architect\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.id IS \"architect\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -772,7 +836,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Skip the coordinator",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.id IS NOT \"coordinator\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.id IS NOT \"coordinator\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -788,7 +852,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Match the original request",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF event.messageId IS \"request\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.messageId IS \"request\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -804,7 +868,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Ignore an automated receipt",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF NOT event.messageId IS \"receipt\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF NOT event.messageId IS \"receipt\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -820,7 +884,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Route an agent in the review inbox",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.type IS \"agent\" AND event.inboxId IS \"review\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.type IS \"agent\" AND event.inboxId IS \"review\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -836,7 +900,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Route a named reviewer or owner",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.id IS \"owner\" OR event.reader.id IS \"reviewer\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.id IS \"owner\" OR event.reader.id IS \"reviewer\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -852,7 +916,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Reject a message from another inbox",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF NOT (event.inboxId IS \"review\" OR event.inboxId IS \"triage\")\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF NOT (event.inboxId IS \"review\" OR event.inboxId IS \"triage\")\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -868,7 +932,7 @@
     "group": "Readers and branches",
     "level": "Intermediate",
     "title": "Find an agent outside the review inbox",
-    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.type IS \"agent\" AND NOT event.inboxId IS \"review\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
+    "source": "# Inspect the nested reader identity, then follow the matching branch.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.type IS \"agent\" AND NOT event.inboxId IS \"review\"\n    SEND \"Review the matching receipt.\"\n  ELSE\n    SEND \"Continue without the receipt.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -884,7 +948,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Confirm a handover",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"handover\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The handover was seen.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"handover\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The handover was seen.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -909,7 +973,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Confirm a review request",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"review\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The review request was read.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"review\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The review request was read.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -934,7 +998,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Send an incident receipt",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"incident\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"coordination\", body: \"The incident handover was read.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"incident\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"coordination\", body: \"The incident handover was read.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -959,7 +1023,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Notify a release reader",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"release\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The latest release note was opened.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"release\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The latest release note was opened.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -984,7 +1048,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Acknowledge a design note",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"design\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The design note reached a reader.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"design\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The design note reached a reader.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1009,7 +1073,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Route completed triage",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"triage\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"support\", body: \"The triage summary is ready for follow-up.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"triage\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"support\", body: \"The triage summary is ready for follow-up.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1034,7 +1098,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Hand off a test report",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"tests\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"engineering\", body: \"The test report was opened.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"tests\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"engineering\", body: \"The test report was opened.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1059,7 +1123,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Confirm a deployment note",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"deployment\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"operations\", body: \"The deployment note was reviewed.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"deployment\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"operations\", body: \"The deployment note was reviewed.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1084,7 +1148,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Acknowledge the documentation check",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"docs\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The documentation note was read.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"docs\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The documentation note was read.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1109,7 +1173,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Forward a support update",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"support\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"coordination\", body: \"The latest support update was seen.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"support\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"coordination\", body: \"The latest support update was seen.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1134,7 +1198,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Find the first output",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.number IS 1\n    SEND \"Open the first output.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.number IS 1\n    SEND \"Open the first output.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1150,7 +1214,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Skip an earlier output",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.number IS NOT 1\n    SEND \"Read the newest output.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.number IS NOT 1\n    SEND \"Read the newest output.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1166,7 +1230,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Find the test run",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.runId IS \"tests\"\n    SEND \"Read the test output.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.runId IS \"tests\"\n    SEND \"Read the test output.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1182,7 +1246,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Find the build owner",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.owner.id IS \"builder\"\n    SEND \"Show the builder the output.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.owner.id IS \"builder\"\n    SEND \"Show the builder the output.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1198,7 +1262,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Find a specific build output",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.number IS 12 AND event.owner.id IS \"builder\"\n    SEND \"Read build output 12.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.number IS 12 AND event.owner.id IS \"builder\"\n    SEND \"Read build output 12.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1214,7 +1278,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Route a named run or output",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.runId IS \"release\" OR event.number IS 6\n    SEND \"Review this output for the release.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.runId IS \"release\" OR event.number IS 6\n    SEND \"Review this output for the release.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1230,7 +1294,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Inspect a run outside smoke tests",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF NOT event.runId IS \"smoke\"\n    SEND \"Read the full test output.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF NOT event.runId IS \"smoke\"\n    SEND \"Read the full test output.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1246,7 +1310,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Identify an agent owned output",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.owner.type IS \"agent\" AND event.number IS NOT 0\n    SEND \"Open the numbered output.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.owner.type IS \"agent\" AND event.number IS NOT 0\n    SEND \"Open the numbered output.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1262,7 +1326,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Filter a command output by owner",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.owner.id IS NOT \"operator\"\n    SEND \"Send the operator an output summary.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.owner.id IS NOT \"operator\"\n    SEND \"Send the operator an output summary.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1278,7 +1342,7 @@
     "group": "Process output",
     "level": "Intermediate",
     "title": "Route output to release review",
-    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered\n  IF event.runId IS \"release\" AND NOT event.number IS 1\n    SEND \"Review later output before deployment.\"\n  END\nEND\n",
+    "source": "# Read the assigned output number from the event.\nON Journal.Processes.Events.ProcessOutputNumbered AS event\n  IF event.runId IS \"release\" AND NOT event.number IS 1\n    SEND \"Review later output before deployment.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1294,7 +1358,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Observe a Bash command",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.tool IS \"Bash\"\n    SEND \"Review commands before relying on their output.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.tool IS \"Bash\"\n    SEND \"Review commands before relying on their output.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1310,7 +1374,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Observe a Read tool call",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.tool IS \"Read\"\n    SEND \"Check what file the tool read.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.tool IS \"Read\"\n    SEND \"Check what file the tool read.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1326,7 +1390,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Observe a Write tool call",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.tool IS \"Write\"\n    SEND \"Review the new file before committing it.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.tool IS \"Write\"\n    SEND \"Review the new file before committing it.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1342,7 +1406,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Observe an Edit tool call",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.tool IS \"Edit\"\n    SEND \"Read the changed lines after the edit.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.tool IS \"Edit\"\n    SEND \"Read the changed lines after the edit.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1358,7 +1422,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Observe a skill check",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.tool IS \"Skill\"\n    SEND \"Use the instructions in the loaded skill.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.tool IS \"Skill\"\n    SEND \"Use the instructions in the loaded skill.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1374,7 +1438,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Observe native hook events",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.event IS \"PostToolUse\"\n    SEND \"Check the finished tool result.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.event IS \"PostToolUse\"\n    SEND \"Check the finished tool result.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1390,7 +1454,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Ignore a different tool",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF NOT hook.tool IS \"Write\"\n    SEND \"Read the returned content before editing.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF NOT hook.tool IS \"Write\"\n    SEND \"Read the returned content before editing.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1406,7 +1470,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Filter a native hook by protocol",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.protocol IS \"claude-code\" AND hook.tool IS \"Bash\"\n    SEND \"Check the Bash tool call.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.protocol IS \"claude-code\" AND hook.tool IS \"Bash\"\n    SEND \"Check the Bash tool call.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1422,7 +1486,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Route read and edit calls",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.tool IS \"Read\" OR hook.tool IS \"Edit\"\n    SEND \"Check file paths for read and edit calls.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.tool IS \"Read\" OR hook.tool IS \"Edit\"\n    SEND \"Check file paths for read and edit calls.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1438,7 +1502,7 @@
     "group": "Recorded hook observations",
     "level": "Intermediate",
     "title": "Distinguish a read from a write",
-    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved\n  IF hook.tool IS \"Write\" AND hook.tool IS NOT \"Read\"\n    SEND \"Review the new file contents.\"\n  END\nEND\n",
+    "source": "# The recording supplies these native tool fields.\nON NativeHookObserved AS hook\n  IF hook.tool IS \"Write\" AND hook.tool IS NOT \"Read\"\n    SEND \"Review the new file contents.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1454,7 +1518,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Combine a reviewed ID and an inbox",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF event.messageId IS \"reviewed\" AND (event.inboxId IS \"review\" OR event.inboxId IS \"triage\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.messageId IS \"reviewed\" AND (event.inboxId IS \"review\" OR event.inboxId IS \"triage\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1470,7 +1534,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Exclude a bot and a stale receipt",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF NOT (event.reader.id IS \"bot\" OR event.messageId IS \"stale\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF NOT (event.reader.id IS \"bot\" OR event.messageId IS \"stale\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1486,7 +1550,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Select an owner or a delegated agent",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.id IS \"owner\" OR (event.reader.type IS \"agent\" AND event.inboxId IS \"coordination\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.id IS \"owner\" OR (event.reader.type IS \"agent\" AND event.inboxId IS \"coordination\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1502,7 +1566,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Group the inbox switch",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF (event.inboxId IS \"work\" OR event.inboxId IS \"review\") AND event.reader.id IS NOT \"blocked\"\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF (event.inboxId IS \"work\" OR event.inboxId IS \"review\") AND event.reader.id IS NOT \"blocked\"\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1518,7 +1582,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Require a pending reply",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF event.messageId IS \"pending\" AND NOT (event.reader.type IS \"user\" AND event.inboxId IS \"archive\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.messageId IS \"pending\" AND NOT (event.reader.type IS \"user\" AND event.inboxId IS \"archive\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1534,7 +1598,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Find a reader outside two inboxes",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF NOT (event.inboxId IS \"archive\" OR event.inboxId IS \"retired\") AND event.reader.type IS \"agent\"\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF NOT (event.inboxId IS \"archive\" OR event.inboxId IS \"retired\") AND event.reader.type IS \"agent\"\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1550,7 +1614,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Match an owner without inbox restrictions",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF event.reader.id IS \"owner\" OR event.inboxId IS \"review\" AND event.reader.type IS \"agent\"\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.reader.id IS \"owner\" OR event.inboxId IS \"review\" AND event.reader.type IS \"agent\"\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1566,7 +1630,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Escalate a new receipt",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF event.messageId IS NOT \"already-seen\" AND (event.inboxId IS \"incident\" OR event.reader.id IS \"owner\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF event.messageId IS NOT \"already-seen\" AND (event.inboxId IS \"incident\" OR event.reader.id IS \"owner\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1582,7 +1646,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Exclude a receipt for a closed thread",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF NOT (event.messageId IS \"closed\" AND event.inboxId IS \"review\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF NOT (event.messageId IS \"closed\" AND event.inboxId IS \"review\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1598,7 +1662,7 @@
     "group": "Compound logic",
     "level": "Advanced",
     "title": "Use nested negation",
-    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead\n  IF NOT (event.reader.id IS NOT \"reviewer\" OR NOT event.inboxId IS \"review\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
+    "source": "# Parentheses change which comparisons are evaluated together.\nON Journal.Inboxes.Events.MessageRead AS event\n  IF NOT (event.reader.id IS NOT \"reviewer\" OR NOT event.inboxId IS \"review\")\n    SEND \"Follow up on the matching message.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1614,7 +1678,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Review across two triggers",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    SEND \"Check open review comments.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"review\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Check open review comments.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"review\"\n    SEND \"Check open review comments.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"review\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Check open review comments.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1634,7 +1698,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Work through an incident",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"incident\"\n    SEND \"Check the incident timeline.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"incident\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Check the incident timeline.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"incident\"\n    SEND \"Check the incident timeline.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"incident\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Check the incident timeline.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1654,7 +1718,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Coordinate a deployment",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"deploy\"\n    SEND \"Review the rollout checklist.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"deployment\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Review the rollout checklist.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"deploy\"\n    SEND \"Review the rollout checklist.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"deployment\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Review the rollout checklist.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1674,7 +1738,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Triage a report",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"triage\"\n    SEND \"Reproduce the reported issue.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"triage\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Reproduce the reported issue.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"triage\"\n    SEND \"Reproduce the reported issue.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"triage\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Reproduce the reported issue.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1694,7 +1758,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Handle a support request",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"support\"\n    SEND \"Confirm the requested outcome.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"support\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Confirm the requested outcome.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"support\"\n    SEND \"Confirm the requested outcome.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"support\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Confirm the requested outcome.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1714,7 +1778,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Prepare release updates",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"release\"\n    SEND \"Check the latest release milestone.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"release\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Check the latest release milestone.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"release\"\n    SEND \"Check the latest release milestone.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"release\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Check the latest release milestone.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1734,7 +1798,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Track integration failures",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"integration\"\n    SEND \"Find the first failing integration step.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"integration\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Find the first failing integration step.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"integration\"\n    SEND \"Find the first failing integration step.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"integration\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Find the first failing integration step.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1754,7 +1818,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Review a migration handover",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"migration\"\n    SEND \"Check what ran against existing rows.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"migration\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Check what ran against existing rows.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"migration\"\n    SEND \"Check what ran against existing rows.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"migration\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Check what ran against existing rows.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1774,7 +1838,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Validate a documentation change",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"docs\"\n    SEND \"Read the changed documentation.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"docs\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Read the changed documentation.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"docs\"\n    SEND \"Read the changed documentation.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"docs\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Read the changed documentation.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1794,7 +1858,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Coordinate a design handover",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"design\"\n    SEND \"Review the accepted design before building.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead\n  REQUIRE event.inboxId IS \"design\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Review the accepted design before building.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"design\"\n    SEND \"Review the accepted design before building.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON Journal.Inboxes.Events.MessageRead AS event\n  REQUIRE event.inboxId IS \"design\"\n  IF event.reader.type IS \"agent\"\n    SEND \"Review the accepted design before building.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [

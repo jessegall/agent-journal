@@ -390,7 +390,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
             $objects = [
                 ...$storeValues,
-                $trigger->valuesName() => $values,
+                $cached->block->valuesName => $values,
                 'actor' => $payload,
             ];
 

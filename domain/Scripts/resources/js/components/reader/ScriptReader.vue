@@ -45,7 +45,7 @@ const EXAMPLE = `USE Journal.Agents.Hooks
 
 GLOBAL SCOPE Journal.Actors.Scope.Agent
 
-ON StopRequested
+ON StopRequested AS hook
   IF hook.closingWords IS EMPTY
     SEND "Say in one line what you did."
   END

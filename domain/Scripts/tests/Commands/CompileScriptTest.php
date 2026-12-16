@@ -151,7 +151,7 @@ final class CompileScriptTest extends EngineTestCase
     {
         $data = CreateScriptData::from([
             'name' => 'Echo',
-            'source' => "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested\n  ECHO \"stopped\"\nEND\n",
+            'source' => "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  ECHO \"stopped\"\nEND\n",
         ]);
 
         return $this->domain(ScriptsApi::class)->create($data)->id;

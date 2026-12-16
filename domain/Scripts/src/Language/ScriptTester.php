@@ -13,6 +13,7 @@ use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dto\ActorPayload;
+use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use PhpOption\None;
@@ -90,10 +91,11 @@ final readonly class ScriptTester
 
         $blocks = $script->blocksOf($trigger->name());
         $starts = self::startsOf($script);
+        $valuesNames = array_map(self::valuesNameOf(...), $blocks);
 
         $objects = [
             ...$stores,
-            $trigger->valuesName() => $values,
+            ...array_fill_keys($valuesNames, $values),
             'actor' => $this->testActor($case->actorTypeKey()),
         ];
 
@@ -198,5 +200,13 @@ final readonly class ScriptTester
             'name' => __('scripts.language.script_tester.test_agent'),
             'type' => $type,
         ]);
+    }
+
+    /**
+     * The name the block gives its trigger's values.
+     */
+    private static function valuesNameOf(BlockNode $block): string
+    {
+        return $block->valuesName;
     }
 }

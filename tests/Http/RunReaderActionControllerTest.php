@@ -214,7 +214,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
      */
     public static function creations(): array
     {
-        $script = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND";
+        $script = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND";
 
         return [
             'rule' => [

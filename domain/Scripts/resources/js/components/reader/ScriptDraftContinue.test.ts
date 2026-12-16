@@ -25,7 +25,7 @@ describe("ScriptDraftContinue", () => {
     });
 
     it("offers to go on with the new script the browser holds, by its name", () => {
-        keepDraft(ANN, NEW_SCRIPT, "ON StopRequested", "", "Greeting");
+        keepDraft(ANN, NEW_SCRIPT, "ON StopRequested AS hook", "", "Greeting");
 
         const offer = mount(ScriptDraftContinue).find("[data-script-draft-continue]");
 
@@ -34,7 +34,7 @@ describe("ScriptDraftContinue", () => {
     });
 
     it("shows nothing of a new script another viewer typed", () => {
-        keepDraft({ viewer: "bob", authority: "user" }, NEW_SCRIPT, "ON StopRequested", "", "Greeting");
+        keepDraft({ viewer: "bob", authority: "user" }, NEW_SCRIPT, "ON StopRequested AS hook", "", "Greeting");
 
         expect(mount(ScriptDraftContinue).find("[data-script-draft-continue]").exists()).toBe(false);
     });

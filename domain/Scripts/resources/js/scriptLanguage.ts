@@ -23,6 +23,7 @@ export type ScriptDiagnosticRange = {
 type Opening = {
     keyword: string;
     trigger: ScriptNameData | undefined;
+    valuesName: string;
 };
 
 const ACTOR_NAME = "actor";
@@ -91,12 +92,12 @@ function openingOf(source: string, vocabulary: ScriptVocabulary): Opening | unde
     let depth = 0;
 
     for (const line of source.split("\n")) {
-        const handler = /^\s*ON\s+([\w.]+)/.exec(line);
+        const handler = /^\s*ON\s+([\w.]+)(?:\s+AS\s+(\w+))?/.exec(line);
 
         if (handler) {
             const named = handler[1];
             const trigger = vocabulary.triggers.find((found) => found.name === named || found.key === named);
-            opening = { keyword: "ON", trigger };
+            opening = { keyword: "ON", trigger, valuesName: handler[2] ?? "" };
             depth = 1;
         } else if (opening && /^\s*(IF|FOR EACH)\s+/.test(line)) {
             depth++;
@@ -221,7 +222,7 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
                 return { from: memberFrom, options: ACTOR_VALUES.map((name) => ({ label: name, type: "property" })) };
             }
 
-            if (opening?.trigger && member[1] === opening.trigger.valuesName) {
+            if (opening?.trigger && member[1] === opening.valuesName) {
                 return { from: memberFrom, options: opening.trigger.values.map((value) => valueOption(value)) };
             }
         }
@@ -232,7 +233,7 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
 
         if (word === null && !context.explicit) return null;
 
-        const values = opening?.trigger ? [opening.trigger.valuesName, ACTOR_NAME] : [];
+        const values = opening?.trigger ? [opening.valuesName, ACTOR_NAME].filter((name) => name !== "") : [];
 
         return {
             from,

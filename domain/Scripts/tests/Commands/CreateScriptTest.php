@@ -26,13 +26,13 @@ final class CreateScriptTest extends EngineTestCase
 {
     use SeedsProfiles;
 
-    private const string STOP_SOURCE = "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
+    private const string STOP_SOURCE = "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
 
     public function test_a_script_that_reads_is_saved(): void
     {
         $this->recordEvents();
 
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
 
         $this->actor();
 
@@ -48,7 +48,7 @@ final class CreateScriptTest extends EngineTestCase
 
     public function test_the_saved_version_holds_the_script_compiled(): void
     {
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n";
 
         $this->actor();
 
@@ -87,7 +87,7 @@ final class CreateScriptTest extends EngineTestCase
     {
         $data = CreateScriptData::from([
             'name' => 'Broken',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\n",
         ]);
 
         $this->actor();
@@ -105,12 +105,12 @@ final class CreateScriptTest extends EngineTestCase
 
         $unknownData = CreateScriptData::from([
             'name' => 'Dirty',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE NOT workspace.dirty\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE NOT workspace.dirty\nEND\n",
         ]);
 
         $runData = CreateScriptData::from([
             'name' => 'Run',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  RUN tests\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  RUN tests\nEND\n",
         ]);
 
         $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand(None::create(), $unknownData)), ValidationException::class);
@@ -123,7 +123,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $command = new CreateScriptCommand(None::create(), CreateScriptData::from([
             'name' => '  ',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\nEND\n",
         ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
@@ -134,7 +134,7 @@ final class CreateScriptTest extends EngineTestCase
      */
     private static function sharedStoreScript(string $start): string
     {
-        return "GLOBAL STORE reviews = {$start}\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
+        return "GLOBAL STORE reviews = {$start}\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
     }
 
     public function test_a_script_of_a_profile_stays_out_of_the_list_and_keeps_its_record(): void

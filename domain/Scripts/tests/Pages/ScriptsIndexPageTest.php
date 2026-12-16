@@ -34,7 +34,7 @@ final class ScriptsIndexPageTest extends EngineTestCase
 
         return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
         ]));
     }
 

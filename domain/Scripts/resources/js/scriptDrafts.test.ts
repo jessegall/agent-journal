@@ -12,9 +12,9 @@ describe("scriptDrafts", () => {
     });
 
     it("gives back the text typed before the tab was closed", () => {
-        keepDraft(ANN, "script-1", "ON StopRequested", "saved");
+        keepDraft(ANN, "script-1", "ON StopRequested AS hook", "saved");
 
-        expect(newestDraft(ANN, "script-1")?.text).toBe("ON StopRequested");
+        expect(newestDraft(ANN, "script-1")?.text).toBe("ON StopRequested AS hook");
         expect(newestDraft(ANN, "script-1")?.base).toBe("saved");
     });
 

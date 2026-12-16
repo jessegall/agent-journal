@@ -37,7 +37,7 @@ final class ScriptParserTest extends EngineTestCase
             $this->assertNotSame([], $script->handlers, $example['id']);
         }
 
-        $this->assertCount(100, $examples);
+        $this->assertCount(104, $examples);
     }
 
     public function test_a_handler_reads_its_trigger_and_nested_statements(): void
@@ -45,7 +45,7 @@ final class ScriptParserTest extends EngineTestCase
         $source = <<<'SCRIPT'
             # A comment.
             USE Journal.Inboxes.Events
-            ON MessageCreated
+            ON MessageCreated AS event
               IF event.inboxId IS "handover" AND NOT (event.number IS 1 OR event.number IS 2)
                 DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: "Seen, thanks.")
               ELSE
@@ -59,7 +59,7 @@ final class ScriptParserTest extends EngineTestCase
 
         $this->assertSame('MessageCreated', $handler->triggerName);
         $this->assertSame('Journal.Inboxes.Events.MessageCreated', $handler->trigger->get()->name());
-        $this->assertSame('event', $handler->trigger->get()->valuesName());
+        $this->assertSame('event', $handler->valuesName);
         $this->assertInstanceOf(IfNode::class, $branch);
         $this->assertInstanceOf(DispatchNode::class, $branch->children[0]);
         $this->assertSame(['inboxId', 'body'], array_column($branch->children[0]->arguments, 'name'));
@@ -88,7 +88,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_the_values_of_a_command_stand_on_several_lines(): void
     {
-        $source = "ON Journal.Agents.Hooks.StopRequested\n  DISPATCH Some.Command(\n    title: \"One, two\",\n    count: 2,\n  )\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested AS hook\n  DISPATCH Some.Command(\n    title: \"One, two\",\n    count: 2,\n  )\nEND";
         $handler = ScriptParser::parse($source)->handlers[0];
         $dispatch = $handler->statements[0];
 
@@ -100,50 +100,50 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_var_is_known_in_its_block_and_unknown_after_its_end(): void
     {
-        $source = "ON Journal.Agents.Hooks.StopRequested\n  FOR EACH word IN (\"a\", \"b\")\n    VAR shown = word\n    SEND \"{shown}\"\n  END\n  SEND \"{shown}\"\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested AS hook\n  FOR EACH word IN (\"a\", \"b\")\n    VAR shown = word\n    SEND \"{shown}\"\n  END\n  SEND \"{shown}\"\nEND";
 
         $this->assertSame(6, $this->refusedLineOf($source));
     }
 
     public function test_a_loop_over_what_is_no_list_is_refused(): void
     {
-        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH word IN \"a\"\n    SEND word\n  END\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  FOR EACH word IN \"a\"\n    SEND word\n  END\nEND"));
     }
 
     public function test_set_takes_only_a_store_of_the_script_and_a_value_of_its_type(): void
     {
-        $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested\n  SET stops = \"many\"\nEND"));
-        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  SET stops = 1\nEND"));
-        $this->assertSame(4, $this->refusedLineOf("LOCAL STORE label = \"a\"\n\nON Journal.Agents.Hooks.StopRequested\n  SET label = label + 1\nEND"));
+        $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  SET stops = \"many\"\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  SET stops = 1\nEND"));
+        $this->assertSame(4, $this->refusedLineOf("LOCAL STORE label = \"a\"\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  SET label = label + 1\nEND"));
     }
 
     public function test_clear_takes_only_a_store_the_script_declares_with_the_same_words(): void
     {
-        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  CLEAR LOCAL STORE stops\nEND"));
-        $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested\n  CLEAR LOCAL STORE stops\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  CLEAR LOCAL STORE stops\nEND"));
+        $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  CLEAR LOCAL STORE stops\nEND"));
     }
 
     public function test_each_name_stands_for_one_value_in_a_script(): void
     {
-        $handler = "\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND";
+        $handler = "\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND";
 
         $this->assertSame(3, $this->refusedLineOf("GLOBAL STORE reviews = 0\n\nLOCAL STORE reviews = 0".$handler));
         $this->assertSame(3, $this->refusedLineOf("LOCAL STORE reviews AS a = 0\n\nLOCAL STORE reviews AS b = 0".$handler));
-        $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested\n  VAR stops = 1\nEND"));
-        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH word IN (\"a\")\n    VAR word = 1\n  END\nEND"));
-        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  VAR count = 1\n  SET count = 2\nEND"));
+        $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  VAR stops = 1\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  FOR EACH word IN (\"a\")\n    VAR word = 1\n  END\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  VAR count = 1\n  SET count = 2\nEND"));
     }
 
     public function test_a_var_stands_in_two_blocks_side_by_side_and_as_names_a_second_store(): void
     {
-        $source = "GLOBAL STORE reviews = 0\n\nLOCAL STORE reviews AS local_reviews = 0\n\nON Journal.Agents.Hooks.StopRequested\n  IF true\n    VAR total = 1\n  END\n  IF true\n    VAR total = 2\n  END\n  SET local_reviews = reviews + 1\nEND";
+        $source = "GLOBAL STORE reviews = 0\n\nLOCAL STORE reviews AS local_reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  IF true\n    VAR total = 1\n  END\n  IF true\n    VAR total = 2\n  END\n  SET local_reviews = reviews + 1\nEND";
 
         $this->assertSame([], ScriptValidator::problemsOf(ScriptParser::parse($source)));
     }
 
     public function test_the_validator_gives_every_problem_with_its_line(): void
     {
-        $source = "ON Journal.Agents.Hooks.StopRequested\n  IF task.id\n  END\n  DISPATCH No.Command()\n  IF hook.nothing\n  END\nEND\n\nON No.Such.Trigger\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested AS hook\n  IF task.id\n  END\n  DISPATCH No.Command()\n  IF hook.nothing\n  END\nEND\n\nON No.Such.Trigger AS hook\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
         $this->assertSame([2, 4, 5, 9], array_column($problems, 'scriptLine'));
@@ -151,8 +151,8 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_trigger_is_found_by_its_short_name_once_a_use_names_its_group(): void
     {
-        $short = ScriptParser::parse("USE Journal.Agents.Hooks\n\nON ToolRequested\n  IF hook.command\n  END\nEND");
-        $full = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested\nEND");
+        $short = ScriptParser::parse("USE Journal.Agents.Hooks\n\nON ToolRequested AS hook\n  IF hook.command\n  END\nEND");
+        $full = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested AS hook\nEND");
 
         $this->assertSame([], ScriptValidator::problemsOf($short));
         $this->assertSame([], ScriptValidator::problemsOf($full));
@@ -161,7 +161,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_short_name_without_its_use_says_which_use_to_add(): void
     {
-        $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON MessageCreated\nEND"));
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON MessageCreated AS event\nEND"));
 
         $expected = __('scripts.language.script_name_resolver.problem_with.add_use', [
             'name' => 'MessageCreated',
@@ -173,7 +173,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_short_name_two_used_groups_share_is_written_out(): void
     {
-        $source = "USE Journal.Inboxes.Events\nUSE Journal.EchoWords.Events\n\nON MessageCreated\nEND";
+        $source = "USE Journal.Inboxes.Events\nUSE Journal.EchoWords.Events\n\nON MessageCreated AS event\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
         $expected = __('scripts.language.script_name_resolver.problem_with.two_groups', ['name' => 'MessageCreated']);
 
@@ -182,30 +182,30 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_word_of_a_comparison_without_the_words_it_needs_is_refused(): void
     {
-        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords ENDS \"x\"\nEND"));
-        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  REQUIRE EMPTY\nEND"));
-        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords == \"x\"\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords ENDS \"x\"\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE EMPTY\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords == \"x\"\nEND"));
     }
 
     public function test_a_field_of_a_value_that_has_none_is_refused_at_its_line(): void
     {
-        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  VAR words = hook.event\n  SEND hook.closingWords.first\nEND"));
-        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  VAR words = hook.event\n  SEND words.first\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  VAR words = hook.event\n  SEND hook.closingWords.first\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  VAR words = hook.event\n  SEND words.first\nEND"));
     }
 
     public function test_the_item_of_a_list_value_has_the_type_of_its_items(): void
     {
-        $source = "ON Journal.Agents.Hooks.StopRequested\n  FOR EACH file IN hook.changedFiles\n    REQUIRE file STARTS WITH \"src/\"\n  END\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    REQUIRE file STARTS WITH \"src/\"\n  END\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
         $this->assertSame([], $problems);
-        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH file IN hook.changedFiles\n    REQUIRE file > 2\n  END\nEND"));
-        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH file IN hook.changedFiles\n    SEND file.name\n  END\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    REQUIRE file > 2\n  END\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    SEND file.name\n  END\nEND"));
     }
 
     public function test_null_is_no_value_but_a_field_the_script_does_not_have(): void
     {
-        $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS null\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS null\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
         $this->assertSame([2], array_column($problems, 'scriptLine'));
@@ -213,7 +213,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_comparison_of_values_it_does_not_take_is_refused(): void
     {
-        $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.isAfterRefusedStop STARTS WITH \"x\"\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.isAfterRefusedStop STARTS WITH \"x\"\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
         $expected = __('scripts.language.grammar.nodes.comparison.type', [
@@ -234,7 +234,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_every_mistake_is_listed_with_its_line(): void
     {
-        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\nLOCAL SCOPE Agent\n\nON StopRequested\n  SEND unquoted\n  SEND \"Fine.\"\n  REQUIRE hook.closingWords ENDS \"x\"\nEND";
+        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\nLOCAL SCOPE Agent\n\nON StopRequested AS hook\n  SEND unquoted\n  SEND \"Fine.\"\n  REQUIRE hook.closingWords ENDS \"x\"\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
         $localScope = __('scripts.language.script_layout_validator.local_scope');
 
@@ -244,7 +244,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_mistake_names_its_column_and_length(): void
     {
-        $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  SEND \"a\" \"b\"\nEND"));
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"a\" \"b\"\nEND"));
 
         $this->assertSame([2, 12, 3], [$problems[0]->scriptLine, $problems[0]->column, $problems[0]->length]);
     }
@@ -252,25 +252,25 @@ final class ScriptParserTest extends EngineTestCase
     public function test_blank_lines_say_what_belongs_together(): void
     {
         $cases = [
-            "USE Journal.Agents.Hooks\n\nUSE Journal.Actors.Scope\n\nON StopRequested\nEND" => [
+            "USE Journal.Agents.Hooks\n\nUSE Journal.Actors.Scope\n\nON StopRequested AS hook\nEND" => [
                 3,
             ],
-            "USE Journal.Agents.Hooks\nON StopRequested\nEND" => [
+            "USE Journal.Agents.Hooks\nON StopRequested AS hook\nEND" => [
                 2,
             ],
-            "USE Journal.Agents.Hooks\n\nON StopRequested\nEND\nON PromptSubmitted\nEND" => [
+            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\nON PromptSubmitted AS hook\nEND" => [
                 5,
             ],
-            "USE Journal.Agents.Hooks\n\nON StopRequested\nEND\n\n\nON PromptSubmitted\nEND" => [
+            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\n\n\nON PromptSubmitted AS hook\nEND" => [
                 7,
             ],
-            "USE Journal.Agents.Hooks\n\nON StopRequested\nEND\n\nUSE Journal.Actors.Scope" => [
+            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\n\nUSE Journal.Actors.Scope" => [
                 6,
             ],
-            "USE Journal.Agents.Hooks\n\nON StopRequested\nEND\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent" => [
+            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent" => [
                 6,
             ],
-            "USE Journal.Agents.Hooks\n\n# A note.\nON StopRequested\nEND\n\n# Another.\nON PromptSubmitted\nEND" => [],
+            "USE Journal.Agents.Hooks\n\n# A note.\nON StopRequested AS hook\nEND\n\n# Another.\nON PromptSubmitted AS hook\nEND" => [],
         ];
 
         foreach ($cases as $source => $lines) {
@@ -282,7 +282,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_deny_and_stop_only_stand_in_a_hook_handler(): void
     {
-        $source = "USE Journal.Inboxes.Events\n\nON MessageCreated\n  DENY \"No.\"\n  STOP\n  SEND \"Seen {event.body} and {event.nothing}.\"\nEND";
+        $source = "USE Journal.Inboxes.Events\n\nON MessageCreated AS event\n  DENY \"No.\"\n  STOP\n  SEND \"Seen {event.body} and {event.nothing}.\"\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
         $this->assertSame([4, 5, 6], array_column($problems, 'scriptLine'));
@@ -308,7 +308,7 @@ final class ScriptParserTest extends EngineTestCase
         ];
 
         foreach ($cases as $line => $lines) {
-            $source = "USE Journal.Inboxes.Events\n\nON MessageCreated\n{$line}\nEND";
+            $source = "USE Journal.Inboxes.Events\n\nON MessageCreated AS event\n{$line}\nEND";
             $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
             $this->assertSame($lines, array_column($problems, 'scriptLine'), $line);
@@ -317,7 +317,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_script_has_one_global_scope(): void
     {
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested\nEND";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested AS hook\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
         $this->assertSame([3], array_column($problems, 'scriptLine'));
@@ -325,7 +325,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_an_unknown_scope_is_refused_on_the_line_of_its_handler(): void
     {
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Nobody\n\nON Journal.Agents.Hooks.StopRequested\nEND";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Nobody\n\nON Journal.Agents.Hooks.StopRequested AS hook\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
         $expected = __('scripts.language.script_name_resolver.problem_with.unknown_scope', ['name' => 'Journal.Actors.Scope.Nobody']);
 
@@ -334,21 +334,39 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_on_and_use_stand_only_at_the_top_of_a_script(): void
     {
-        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  USE Journal.Agents.Hooks\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested AS hook\n  USE Journal.Agents.Hooks\nEND"));
+    }
+
+    public function test_a_block_names_its_values_freely_with_as(): void
+    {
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS myVarlol\n  IF myVarlol.body CONTAINS \"status\"\n    SEND \"Seen {myVarlol.number}\"\n  END\nEND\n";
+        $script = ScriptParser::parse($source);
+
+        $this->assertSame('myVarlol', $script->handlers[0]->valuesName);
+        $this->assertSame([], ScriptValidator::problemsOf($script));
+    }
+
+    public function test_a_block_without_as_and_one_that_reads_another_name_are_refused(): void
+    {
+        $withoutAs = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  SEND \"Seen\"\nEND\n";
+        $otherName = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS message\n  SEND \"Seen {event.number}\"\nEND\n";
+
+        $this->assertSame(5, $this->refusedLineOf($withoutAs));
+        $this->assertSame(6, $this->refusedLineOf($otherName));
     }
 
     public function test_the_classic_mistakes_are_refused_with_their_line(): void
     {
         $mistakes = [
-            1 => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"No end.\"\n",
+            1 => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"No end.\"\n",
             2 => "\nON\nEND\n",
             3 => "\n\nELSE\n",
-            4 => "\n\nON Journal.Agents.Hooks.StopRequested\n  SEND unquoted\nEND\n",
-            5 => "\n\n\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS\nEND\n",
-            6 => "ON Journal.Agents.Hooks.StopRequested\n  IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n END\n END\n END\n END\n END\nEND\n",
-            7 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n  REQUIRE (a IS 1\nEND\n",
-            8 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n  DISPATCH Some.Command(title)\nEND\n",
-            9 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n\n  SEND \"Done.\" # note\nEND\n",
+            4 => "\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  SEND unquoted\nEND\n",
+            5 => "\n\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE hook.closingWords IS\nEND\n",
+            6 => "ON Journal.Agents.Hooks.StopRequested AS hook\n  IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n END\n END\n END\n END\n END\nEND\n",
+            7 => "ON Journal.Agents.Hooks.StopRequested AS hook\n\n\n\n\n\n  REQUIRE (a IS 1\nEND\n",
+            8 => "ON Journal.Agents.Hooks.StopRequested AS hook\n\n\n\n\n\n\n  DISPATCH Some.Command(title)\nEND\n",
+            9 => "ON Journal.Agents.Hooks.StopRequested AS hook\n\n\n\n\n\n\n\n  SEND \"Done.\" # note\nEND\n",
         ];
 
         $this->assertSame(array_keys($mistakes), array_values(array_map($this->refusedLineOf(...), $mistakes)));
@@ -359,9 +377,9 @@ final class ScriptParserTest extends EngineTestCase
      */
     public function test_a_line_that_cannot_work_for_an_actor_of_the_block_is_refused(): void
     {
-        $redirectForAgents = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  REDIRECT Chat event.inboxId\nEND\n";
-        $stopForUsers = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON MessageCreated\n  STOP\nEND\n";
-        $redirectForAny = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  REDIRECT Chat event.inboxId\nEND\n";
+        $redirectForAgents = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS event\n  REDIRECT Chat event.inboxId\nEND\n";
+        $stopForUsers = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON MessageCreated AS event\n  STOP\nEND\n";
+        $redirectForAny = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated AS event\n  REDIRECT Chat event.inboxId\nEND\n";
 
         $this->assertSame(7, $this->refusedLineOf($redirectForAgents));
         $this->assertSame(6, $this->refusedLineOf($stopForUsers));
@@ -370,11 +388,11 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_an_if_on_the_actor_type_narrows_its_branch_and_its_else_to_the_rest(): void
     {
-        $inIf = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.User\"\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
-        $inElse = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND event.number IS 1\n    SEND \"First\"\n  ELSE\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
-        $throughOr = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.User\" OR event.number IS 1\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
+        $inIf = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated AS event\n  IF actor.type IS \"Journal.Actors.Scope.User\"\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
+        $inElse = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated AS event\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND event.number IS 1\n    SEND \"First\"\n  ELSE\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
+        $throughOr = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated AS event\n  IF actor.type IS \"Journal.Actors.Scope.User\" OR event.number IS 1\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
 
-        $plainElse = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.Agent\"\n    SEND \"First\"\n  ELSE\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
+        $plainElse = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated AS event\n  IF actor.type IS \"Journal.Actors.Scope.Agent\"\n    SEND \"First\"\n  ELSE\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
 
         $this->assertSame([], ScriptValidator::problemsOf(ScriptParser::parse($inIf)));
         $this->assertSame([], ScriptValidator::problemsOf(ScriptParser::parse($plainElse)));
@@ -384,15 +402,15 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_block_before_a_command_changes_nothing(): void
     {
-        $source = "USE Journal.Inboxes.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nLOCAL STORE tries = 0\n\nON CreateMessageRequested\n  SET tries = tries + 1\nEND\n";
+        $source = "USE Journal.Inboxes.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nLOCAL STORE tries = 0\n\nON CreateMessageRequested AS hook\n  SET tries = tries + 1\nEND\n";
 
         $this->assertSame(8, $this->refusedLineOf($source));
     }
 
     public function test_a_value_of_a_fixed_set_that_does_not_exist_is_refused(): void
     {
-        $known = "USE Journal.Tasks.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON TaskCreated\n  IF event.status IS Journal.Tasks.Enums.Status.Open\n    SEND \"Open\"\n  END\nEND\n";
-        $unknown = "USE Journal.Tasks.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON TaskCreated\n  IF event.status IS Journal.Tasks.Enums.Status.Done\n    SEND \"Done\"\n  END\nEND\n";
+        $known = "USE Journal.Tasks.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON TaskCreated AS event\n  IF event.status IS Journal.Tasks.Enums.Status.Open\n    SEND \"Open\"\n  END\nEND\n";
+        $unknown = "USE Journal.Tasks.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON TaskCreated AS event\n  IF event.status IS Journal.Tasks.Enums.Status.Done\n    SEND \"Done\"\n  END\nEND\n";
 
         $this->assertSame([], ScriptValidator::problemsOf(ScriptParser::parse($known)));
         $this->assertSame(6, $this->refusedLineOf($unknown));
@@ -418,7 +436,7 @@ final class ScriptParserTest extends EngineTestCase
      */
     private function conditionOf(string $text): ConditionNode
     {
-        $statement = ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  IF {$text}\n  END\nEND")->handlers[0]->statements[0];
+        $statement = ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested AS hook\n  IF {$text}\n  END\nEND")->handlers[0]->statements[0];
 
         $this->assertInstanceOf(IfNode::class, $statement);
 

@@ -79,7 +79,7 @@ final class ScriptValidator implements ScriptValidation
     ];
 
     /**
-     * The name the values of the handler being validated have in it: hook or event.
+     * The name the values of the handler being validated have in it, as its AS gives it.
      */
     private string $valuesName = '';
 
@@ -628,7 +628,7 @@ final class ScriptValidator implements ScriptValidation
             self::sharedTypes($scopeTypes, $trigger->trigger->recipients()),
         ];
 
-        $this->valuesName = $trigger->valuesName();
+        $this->valuesName = $handler->valuesName;
         $this->isBeforeCommand = Reflector::isStrictSubtype(self::sourceNameOf($trigger), Command::class);
         $this->valueNames = self::valueNamesOf($trigger);
         $this->valueTypes = self::valueTypesOf($trigger);

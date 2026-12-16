@@ -17,7 +17,7 @@ final class UpdateScriptToolTest extends EngineTestCase
 {
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
 
-    private const string BROKEN = "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n";
+    private const string BROKEN = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  NOTHING\nEND\n";
 
     public function test_the_script_changes(): void
     {
@@ -49,7 +49,7 @@ final class UpdateScriptToolTest extends EngineTestCase
 
         return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
         ]));
     }
 }

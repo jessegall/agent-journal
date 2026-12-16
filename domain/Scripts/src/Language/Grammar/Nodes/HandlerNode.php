@@ -23,6 +23,7 @@ final class HandlerNode extends ScriptNode implements Node
 {
     /**
      * @param  string  $triggerName
+     * @param  string  $valuesName  the name AS gives the trigger's values in the block
      * @param  Option<RegisteredTrigger>  $trigger
      * @param  list<ScriptNode>  $statements
      * @param  SourcePositionData  $position
@@ -31,6 +32,7 @@ final class HandlerNode extends ScriptNode implements Node
      */
     public function __construct(
         public readonly string $triggerName,
+        public readonly string $valuesName,
         public readonly Option $trigger,
         public readonly array $statements,
         public readonly SourcePositionData $position,
@@ -39,9 +41,10 @@ final class HandlerNode extends ScriptNode implements Node
     ) {}
 
     /**
-     * ON the trigger as it was written, with the statements it runs.
+     * ON the trigger as it was written, AS the name of its values, with the statements it runs.
      *
      * @param  string  $triggerName
+     * @param  string  $valuesName
      * @param  Option<RegisteredTrigger>  $trigger
      * @param  list<ScriptNode>  $statements
      * @param  SourcePositionData  $position
@@ -51,6 +54,7 @@ final class HandlerNode extends ScriptNode implements Node
      */
     public static function of(
         string $triggerName,
+        string $valuesName,
         Option $trigger,
         array $statements,
         SourcePositionData $position,
@@ -59,6 +63,7 @@ final class HandlerNode extends ScriptNode implements Node
     ): self {
         return new self(
             $triggerName,
+            $valuesName,
             $trigger,
             $statements,
             $position,
@@ -115,6 +120,7 @@ final class HandlerNode extends ScriptNode implements Node
     {
         return self::of(
             $this->triggerName,
+            $this->valuesName,
             $trigger,
             $this->statements,
             $this->position,
@@ -139,7 +145,7 @@ final class HandlerNode extends ScriptNode implements Node
         );
 
         $blocks = $this->trigger->map(fn (RegisteredTrigger $trigger): array => [
-            BlockNode::of($scope, $trigger->name(), $children, $this->line),
+            BlockNode::of($scope, $trigger->name(), $this->valuesName, $children, $this->line),
         ]);
 
         return $blocks->getOrElse([]);

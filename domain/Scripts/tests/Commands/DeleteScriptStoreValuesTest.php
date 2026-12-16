@@ -40,7 +40,7 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
     {
         $data = CreateScriptData::from([
             'name' => $name,
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
         ]);
 
         return $this->domain(ScriptsApi::class)->create($data)->id;

@@ -24,14 +24,14 @@ use PhpOption\None;
 final class ScriptRunnerTest extends EngineTestCase
 {
     private const string SOURCE = <<<'SCRIPT'
-        ON Journal.Agents.Hooks.PromptSubmitted
+        ON Journal.Agents.Hooks.PromptSubmitted AS hook
           IF hook.prompt IS "review"
             SEND "Read the diff."
           ELSE
             SEND "Say what you will do."
           END
         END
-        ON Journal.Agents.Hooks.StopRequested
+        ON Journal.Agents.Hooks.StopRequested AS hook
           REQUIRE hook.closingWords IS "done"
           DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: "01ARZ3NDEKTSV4RRFFQ69G5FAV", body: hook.closingWords)
         END
@@ -163,7 +163,7 @@ final class ScriptRunnerTest extends EngineTestCase
         ];
 
         foreach ($cases as [$condition, $hook, $expected]) {
-            $script = ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  IF {$condition}\n    SEND \"yes\"\n  END\nEND");
+            $script = ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested AS hook\n  IF {$condition}\n    SEND \"yes\"\n  END\nEND");
 
             $yields = [
                 ...new ScriptRunner()->run(self::blocksOf($script, HookType::StopRequested), $script->names, ['hook' => $hook], None::create(), ScriptDelivery::inReply(), []),
@@ -175,7 +175,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
     public function test_an_agent_is_refused_a_forced_push(): void
     {
-        $source = "ON Journal.Agents.Hooks.ToolRequested\n  REQUIRE hook.command IS NOT EMPTY\n  IF hook.command CONTAINS \"push --force\"\n    DENY \"Never push by force. Pull first, then push.\"\n  END\nEND";
+        $source = "ON Journal.Agents.Hooks.ToolRequested AS hook\n  REQUIRE hook.command IS NOT EMPTY\n  IF hook.command CONTAINS \"push --force\"\n    DENY \"Never push by force. Pull first, then push.\"\n  END\nEND";
         $script = ScriptParser::parse($source);
         $handlers = self::blocksOf($script, HookType::ToolRequested);
 
@@ -194,7 +194,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
     public function test_an_agent_must_say_what_it_did(): void
     {
-        $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE NOT hook.isAfterRefusedStop\n  IF hook.closingWords IS EMPTY\n    DENY \"Say in one sentence what you did.\"\n  END\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE NOT hook.isAfterRefusedStop\n  IF hook.closingWords IS EMPTY\n    DENY \"Say in one sentence what you did.\"\n  END\nEND";
         $script = ScriptParser::parse($source);
         $handlers = self::blocksOf($script, HookType::StopRequested);
 
@@ -219,7 +219,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
     public function test_an_agent_starts_with_the_handover(): void
     {
-        $script = ScriptParser::parse("ON Journal.Agents.Hooks.SessionStarted\n  SEND \"Read the handover before you start.\"\nEND");
+        $script = ScriptParser::parse("ON Journal.Agents.Hooks.SessionStarted AS hook\n  SEND \"Read the handover before you start.\"\nEND");
 
         $yields = [
             ...new ScriptRunner()->run(self::blocksOf($script, HookType::SessionStarted), $script->names, ['hook' => []], None::create(), ScriptDelivery::inReply(), []),
@@ -230,7 +230,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
     public function test_a_loop_runs_once_for_each_item_with_a_var_in_each_round(): void
     {
-        $source = "ON Journal.Agents.Hooks.ToolRequested\n  FOR EACH file IN hook.files\n    VAR shown = file\n    SEND \"Changed {shown}\"\n  END\nEND";
+        $source = "ON Journal.Agents.Hooks.ToolRequested AS hook\n  FOR EACH file IN hook.files\n    VAR shown = file\n    SEND \"Changed {shown}\"\n  END\nEND";
 
         $this->assertEquals([
             new ContextLine('Changed a.php'),
@@ -243,7 +243,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
     public function test_a_loop_stops_after_a_hundred_rounds(): void
     {
-        $source = "ON Journal.Agents.Hooks.ToolRequested\n  FOR EACH file IN hook.files\n    SEND file\n  END\nEND";
+        $source = "ON Journal.Agents.Hooks.ToolRequested AS hook\n  FOR EACH file IN hook.files\n    SEND file\n  END\nEND";
         $files = array_map(strval(...), range(1, ForEachNode::ROUND_LIMIT + 50));
 
         $this->assertCount(ForEachNode::ROUND_LIMIT, $this->runWith($source, $files));
@@ -251,7 +251,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
     public function test_a_loop_inside_a_loop_keeps_each_name(): void
     {
-        $source = "ON Journal.Agents.Hooks.ToolRequested\n  FOR EACH first IN hook.files\n    FOR EACH second IN hook.files\n      SEND \"{first}{second}\"\n    END\n  END\nEND";
+        $source = "ON Journal.Agents.Hooks.ToolRequested AS hook\n  FOR EACH first IN hook.files\n    FOR EACH second IN hook.files\n      SEND \"{first}{second}\"\n    END\n  END\nEND";
         $texts = array_column($this->runWith($source, ['a', 'b']), 'text');
 
         $this->assertSame(['aa', 'ab', 'ba', 'bb'], $texts);
@@ -259,7 +259,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
     public function test_a_text_puts_in_the_value_of_each_name(): void
     {
-        $script = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested\n  SEND \"You ran {hook.command} with {hook.tool}.\"\nEND");
+        $script = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested AS hook\n  SEND \"You ran {hook.command} with {hook.tool}.\"\nEND");
 
         $yields = [
             ...new ScriptRunner()->run(self::blocksOf($script, HookType::ToolRequested), $script->names, ['hook' => [
@@ -273,7 +273,7 @@ final class ScriptRunnerTest extends EngineTestCase
 
     public function test_stop_ends_the_turn(): void
     {
-        $script = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested\n  STOP\nEND");
+        $script = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested AS hook\n  STOP\nEND");
 
         $yields = [
             ...new ScriptRunner()->run(self::blocksOf($script, HookType::ToolRequested), $script->names, ['hook' => []], None::create(), ScriptDelivery::inReply(), []),

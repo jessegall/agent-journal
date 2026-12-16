@@ -36,7 +36,7 @@ final class DeleteScriptTest extends EngineTestCase
 
         return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
         ]));
     }
 
@@ -44,7 +44,7 @@ final class DeleteScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $source = "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
+        $source = "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
 
         $first = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'First',

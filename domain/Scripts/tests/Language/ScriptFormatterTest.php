@@ -11,9 +11,9 @@ use Domain\Scripts\Language\ScriptFormatter;
 #[Tests(ScriptFormatter::class)]
 final class ScriptFormatterTest extends EngineTestCase
 {
-    private const string OUT_OF_ORDER = "ON StopRequested\n  SEND \"stop\"\nEND\nGLOBAL STORE stops = 0\n\n\nUSE Journal.Agents.Hooks\n# the agents\nGLOBAL SCOPE Journal.Actors.Scope.Agent\nLOCAL SCOPE Journal.Actors.Scope.Agent\n\nON ToolRequested\n  IF hook.tool IS \"Bash\"\n    SET stops = stops + 1\n  END\nEND\nUSE Journal.Actors.Scope\n";
+    private const string OUT_OF_ORDER = "ON StopRequested AS hook\n  SEND \"stop\"\nEND\nGLOBAL STORE stops = 0\n\n\nUSE Journal.Agents.Hooks\n# the agents\nGLOBAL SCOPE Journal.Actors.Scope.Agent\nLOCAL SCOPE Journal.Actors.Scope.Agent\n\nON ToolRequested AS hook\n  IF hook.tool IS \"Bash\"\n    SET stops = stops + 1\n  END\nEND\nUSE Journal.Actors.Scope\n";
 
-    private const string IN_ORDER = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\n# the agents\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL STORE stops = 0\n\nON StopRequested\n  SEND \"stop\"\nEND\n\nLOCAL SCOPE Journal.Actors.Scope.Agent\nON ToolRequested\n  IF hook.tool IS \"Bash\"\n    SET stops = stops + 1\n  END\nEND\n";
+    private const string IN_ORDER = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\n# the agents\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL STORE stops = 0\n\nON StopRequested AS hook\n  SEND \"stop\"\nEND\n\nLOCAL SCOPE Journal.Actors.Scope.Agent\nON ToolRequested AS hook\n  IF hook.tool IS \"Bash\"\n    SET stops = stops + 1\n  END\nEND\n";
 
     public function test_every_section_is_put_in_its_order_with_one_blank_line_between_them(): void
     {
@@ -30,7 +30,7 @@ final class ScriptFormatterTest extends EngineTestCase
 
     public function test_a_block_without_its_end_keeps_every_line(): void
     {
-        $broken = "USE Journal.Agents.Hooks\nON StopRequested\n  SEND \"stop\"\n";
+        $broken = "USE Journal.Agents.Hooks\nON StopRequested AS hook\n  SEND \"stop\"\n";
 
         $this->assertSame(self::wordsOf($broken), self::wordsOf(ScriptFormatter::format($broken)));
     }
