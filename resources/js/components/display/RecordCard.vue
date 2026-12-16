@@ -47,7 +47,9 @@ const cardTarget = useMenuTarget(() => ({
             </template>
             <slot name="controls" />
         </p>
-        <p class="text-body font-medium text-text">{{ card.title }}</p>
+        <p class="text-body font-medium text-text">
+            <Link :href="card.href" class="hover:underline" data-record-card-title>{{ card.title }}</Link>
+        </p>
         <template v-if="card.body && !isFolded">
             <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
         </template>
