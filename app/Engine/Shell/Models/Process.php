@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Dto\ContainerReadiness;
 use App\Engine\Shell\Dto\CreateProcess;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -109,8 +110,14 @@ final class Process extends RootModel
     /**
      * Creates a process that runs beside the agent's turns; its own id stands in for the tool call a shell command has.
      */
-    public static function createInBackground(Actor $actor, DriverRun $run, CreateBackgroundProcessData $data): self
-    {
+    public static function createInBackground(
+        Actor $actor,
+        DriverRun $run,
+        ContainerReadiness $readiness,
+        CreateBackgroundProcessData $data,
+    ): self {
+        self::assertStartableIn($actor, $run, $readiness);
+
         $process = new self();
 
         $process->fillFromData($data);
@@ -193,6 +200,18 @@ final class Process extends RootModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a background process the actor's own run cannot hold, or whose container cannot start one now.
+     *
+     * @throws ProcessRefused
+     */
+    private static function assertStartableIn(Actor $actor, DriverRun $run, ContainerReadiness $readiness): void
+    {
+        if ($run->actor_id !== $actor->getKey() || ! $readiness->canStart) {
+            throw ProcessRefused::noContainer();
+        }
+    }
 
     /**
      * Refuses a process that has ended already.

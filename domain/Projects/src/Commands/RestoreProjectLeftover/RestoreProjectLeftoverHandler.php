@@ -10,8 +10,6 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Docker\VolumeDiskReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
-use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
-use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LeftoverBackupData;
@@ -24,6 +22,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\StorageOperation;
+use Domain\Projects\Support\BackupKeyReader;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
@@ -32,6 +31,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
 {
     public function __construct(
         private SecretStorage $secrets,
+        private BackupKeyReader $keys,
         private VolumeDiskReader $disk,
         private InstallationId $installation,
         #[Config('journal.projects.volume_bytes')]
@@ -48,7 +48,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
     public function handle(Actor $actor, ProjectLeftover $leftover): Generator
     {
         $facts = $leftover->newestBackup()->getOrThrow(ProjectRefused::backupUnsaved());
-        $key = $this->keyOf($facts->keyReference, $leftover->project_id);
+        $key = $this->keys->keyOf($facts->keyReference, $leftover->project_id);
         $data = CreateProjectData::from(['name' => $leftover->project_name, 'folder' => '']);
 
         $project = Project::create($actor, $data);
@@ -98,17 +98,5 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
         $backup->markTested($project, TestedRestoreData::from(['isRestoreTested' => $facts->isRestoreTested]));
 
         $backup->restoreWith($project, $operation);
-    }
-
-    /**
-     * The key that opens the backup, kept under the deleted project; a refusal when it cannot be read.
-     */
-    private function keyOf(string $reference, string $projectId): string
-    {
-        try {
-            return $this->secrets->open($reference, RecordReference::to(Project::class, $projectId)->toText());
-        } catch (SecretServiceUnreachable|SecretUnreadable $failure) {
-            throw ProjectRefused::restoreKeyMissing($failure);
-        }
     }
 }

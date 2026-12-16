@@ -8,6 +8,7 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -33,7 +34,7 @@ final readonly class HandlerAssertValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'handler-assert:1';
+        return 'handler-assert:2';
     }
 
     /**
@@ -55,6 +56,10 @@ final readonly class HandlerAssertValidator extends CodeValidator
 
                 $faults[] = "{$call->getStartLine()}\t{$class->name} calls {$name}";
             }
+
+            foreach (NodeIndex::findInstanceOf($class->stmts, Throw_::class) as $throw) {
+                $faults[] = "{$throw->getStartLine()}\t{$class->name} throws";
+            }
         }
 
         return $faults;
@@ -66,8 +71,8 @@ final readonly class HandlerAssertValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A handler asserts nothing: call the assert inside the model\'s constructor or change the handler calls, '
-            .'so the model checks its own rules.';
+        return 'A handler asserts and throws nothing: call the assert inside the model\'s constructor or change the handler '
+            .'calls, so the model checks its own rules; a refusal from outside comes from the class that reads it.';
     }
 
     /**
@@ -121,6 +126,15 @@ final readonly class HandlerAssertValidator extends CodeValidator
                         [
                             "14\tFlyKiteHandler calls assertTied",
                             "15\tFlyKiteHandler calls assertLaunchable",
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a handler that checks and throws itself is found',
+                        [
+                            'tests/Fixtures/HandlerThrows',
+                        ],
+                        [
+                            "15\tLandKiteHandler throws",
                         ],
                     ),
                 ];

@@ -117,6 +117,7 @@ final readonly class TestBaseValidator extends CodeValidator
             return false;
         }
 
+        /** @var class-string $name */
         $name = $class->namespacedName->toString();
 
         return self::holdsTests($class) && ! ParsedFile::reflectionOf($name)->isSubclassOf(EngineTestCase::class);
