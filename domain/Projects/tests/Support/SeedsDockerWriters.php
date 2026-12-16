@@ -9,6 +9,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerProgramLauncher;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Projects\Enums\FolderMode;
@@ -21,6 +22,8 @@ use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectDockerStore;
+use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Support\ProjectFolderSource;
 use Illuminate\Support\Facades\File;
 use PhpOption\None;
 use Tests\Drivers\SeenDocker;
@@ -44,16 +47,43 @@ trait SeedsDockerWriters
      */
     private function dockerWriter(array $profile = [], string $folder = '/projects/atlas'): Actor
     {
-        $agent = $this->agentActor();
-
-        $this->dispatch(new AddProfileAgentCommand($this->profile($profile)->id, $agent->getKey()));
-
+        $agent = $this->dockerAgent($profile);
         $project = $this->readyProject($folder);
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
         $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create())));
         $prepared = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
         $this->confirmCheckout(Project::query()->findOrFail($project->id)->getCheckout($created->id), $prepared);
+
+        return $agent;
+    }
+
+    /**
+     * An agent on a profile with the given values.
+     *
+     * @param  array<string, mixed>  $profile
+     * @return Actor
+     */
+    private function dockerAgent(array $profile = []): Actor
+    {
+        $agent = $this->agentActor();
+
+        $this->dispatch(new AddProfileAgentCommand($this->profile($profile)->id, $agent->getKey()));
+
+        return $agent;
+    }
+
+    /**
+     * An agent on a profile that may write anywhere, holding a ready separate copy of the project's folder.
+     */
+    private function copyWriter(Project $project): Actor
+    {
+        $agent = $this->dockerAgent();
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $this->asActor($agent, fn (): ProjectStorage => $this->readyCopy($project, $docker));
 
         return $agent;
     }
@@ -84,7 +114,14 @@ trait SeedsDockerWriters
      */
     private function startOf(Actor $agent): ProgramStartOptions
     {
-        return new ProgramStartOptions($agent->getKey(), 'claude', ['--print'], '/projects/atlas', None::create());
+        $folder = Mount::writable("/srv/journal/projects/{$agent->getKey()}", ProjectFolderSource::FOLDER);
+        $mask = Mount::mask(ProjectFolderSource::FOLDER.'/.journal/server');
+        $mounts = [
+            $folder,
+            $mask,
+        ];
+
+        return new ProgramStartOptions($agent->getKey(), 'claude', ['--print'], ProjectFolderSource::FOLDER, None::create(), mounts: $mounts);
     }
 
     /**

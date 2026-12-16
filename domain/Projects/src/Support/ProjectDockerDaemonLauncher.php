@@ -44,10 +44,15 @@ final readonly class ProjectDockerDaemonLauncher
     ) {}
 
     /**
-     * Starts the daemon on the network of the writer's container, in place of one started for an earlier writer; a
-     * daemon that already serves the writer stays as it is.
+     * Starts the daemon on the network of the writer's container with the writer's project folder mounted where the
+     * writer has it, in place of one started for an earlier writer; a daemon that already serves the writer stays.
+     *
+     * @param  ProjectDockerFolder  $folder
+     * @param  string  $writerId
+     * @param  list<Mount>  $projectMounts
+     * @return void
      */
-    public function start(ProjectDockerFolder $folder, string $writerId): void
+    public function start(ProjectDockerFolder $folder, string $writerId, array $projectMounts): void
     {
         $daemon = Option::fromValue($this->docker->inspectNamed($folder->daemonName()));
         $serving = $daemon->filter(fn (ContainerInspection $found): bool => $this->serves($found, $writerId));
@@ -73,6 +78,7 @@ final readonly class ProjectDockerDaemonLauncher
             'mounts' => [
                 Mount::writable($folder->socket(), self::SOCKET_FOLDER),
                 Mount::writable($folder->data(), self::DATA_FOLDER),
+                ...$projectMounts,
             ],
             'labels' => [
                 self::WRITER_LABEL => $writerId,

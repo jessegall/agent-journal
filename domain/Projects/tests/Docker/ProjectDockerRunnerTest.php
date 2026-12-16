@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Tests\Drivers\SeenDocker;
@@ -79,6 +80,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(['1000'], $agentStart->groups);
         $this->assertDirectoryExists($folder);
         $this->assertTrue($daemonStart->runsDocker);
+        $this->assertEquals($this->startOf($agent)->mounts, array_slice($daemonStart->mounts, -2));
         $this->assertSame($agentId, $daemonStart->networkOf);
         $this->assertSame(1, $this->dockerStores()->heldBy($agentId)->count());
 
@@ -134,6 +136,24 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $networks = array_map(static fn (ContainerStart $daemon): string|null => $daemon->networkOf, $daemons);
 
         $this->assertSame($writerIds, $networks);
+    }
+
+    public function test_a_separate_copy_gets_its_own_empty_store_beside_the_project_folders(): void
+    {
+        $writer = $this->dockerWriter();
+        $project = Project::query()->findOrFail($this->checkoutOf($writer)->project_id);
+        $copyWriter = $this->copyWriter($project);
+
+        $this->runner()->register($this->startOf($writer), 'container-1');
+        $this->runner()->register($this->startOf($copyWriter), 'container-2');
+
+        $folder = $this->runner()->directoryFor($this->startOf($writer))->get();
+        $copyFolder = $this->runner()->directoryFor($this->startOf($copyWriter))->get();
+
+        $this->assertNotSame($folder, $copyFolder);
+        $this->assertSame(2, $this->dockerStores()->count());
+        $this->assertSame(1, $this->dockerStores()->heldBy('container-1')->count());
+        $this->assertSame(1, $this->dockerStores()->heldBy('container-2')->count());
     }
 
     private function idOf(SeenDocker $docker, ContainerStart $start): string

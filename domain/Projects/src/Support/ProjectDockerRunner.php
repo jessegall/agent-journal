@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Projects\Contracts\DockerAccessProvider;
@@ -72,7 +73,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
 
             $this->commands->dispatch($grant);
 
-            $this->daemons->start($this->folderOf($checkout), $containerId);
+            $this->daemons->start($this->folderOf($checkout), $containerId, $this->projectMountsOf($start));
         }
     }
 
@@ -117,6 +118,24 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The mounts of the start's project folder and what is hidden in it, so the daemon sees its files where the agent does.
+     *
+     * @return list<Mount>
+     */
+    private function projectMountsOf(ProgramStartOptions $start): array
+    {
+        return array_values(array_filter($start->mounts, self::isInProjectFolder(...)));
+    }
+
+    /**
+     * Whether the mount stands at or under the project folder.
+     */
+    private static function isInProjectFolder(Mount $mount): bool
+    {
+        return str_starts_with($mount->target, ProjectFolderSource::FOLDER);
+    }
 
     /**
      * Whether the agent holding the store has a turn that has not ended or a command running in the background.
