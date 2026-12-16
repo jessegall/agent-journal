@@ -152,18 +152,20 @@ def ticked_row($item; $focus):
 
 # The rows of a list: a check with its mark, an option with its circle, or an item with its line, the focused one bold
 # and, in a list that only reports, its label Muted beside its value; a list with its lines below gives each line a
-# Muted row of its own under the label.
+# Muted line under the label, wrapped to the column, and an empty row between two such items.
 def all_list_rows($section; $focus; $longest):
-    [$section.items[]
-        | . as $item
+    [$section.items | to_entries[]
+        | .key as $index
+        | .value as $item
         | if ($item | is_check) then check_row($item)
           elif $item.mark == "chosen" or $item.mark == "option" then option_row($item; $focus)
           elif $item.mark == "ticked" or $item.mark == "unticked" then ticked_row($item; $focus)
           elif $section.hasLinesBelow and $item.line then
+            (if $index > 0 then gap else empty end),
             row([(if $focus == $item.key then strong($item.label; "text") else piece($item.label; "text") end)];
                 (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
                 ($focus == $item.key)),
-            row([piece($item.line; "muted")]; []; false)
+            ($item.line | clean | wrapped(column - 1) | .[] | row([piece(.; "muted")]; []; false))
           else row(
             [(if $focus == $item.key then strong($item.label; "text")
               elif $section.isChoosable == false and $item.line then piece($item.label; "muted")

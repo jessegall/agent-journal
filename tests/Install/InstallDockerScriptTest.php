@@ -130,6 +130,62 @@ final class InstallDockerScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$docker->home}/work/docker-installed");
     }
 
+    public function test_quitting_never_touches_a_docker_that_was_there_before(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work", 'INSTALLED' => 'none']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/ran");
+    }
+
+    public function test_quitting_never_removes_docker_packages_that_were_there_before_the_run(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work", 'DOCKER_PRESENT' => 'yes']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/ran");
+    }
+
+    public function test_quitting_after_adding_only_compose_removes_compose_and_keeps_docker(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work", 'INSTALLED' => 'apt-compose']);
+
+        $ran = (string) file_get_contents("{$docker->home}/ran");
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertStringContainsString('docker-compose-plugin', $ran);
+        $this->assertStringNotContainsString('docker-ce', $ran);
+    }
+
+    public function test_a_removal_that_fails_still_lets_the_stop_finish(): void
+    {
+        $docker = $this->world();
+
+        $environment = ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work", 'FAIL_AT' => 'removal'];
+        $run = $this->step($docker, 'remove', $environment);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/work/docker-installed");
+    }
+
+    public function test_without_administrator_rights_the_removal_is_left_to_the_user(): void
+    {
+        $docker = $this->world();
+
+        $environment = ['USER_ID' => '1000', 'SUDO_REMEMBERS' => 'no', 'INSTALL_WORK' => "{$docker->home}/work"];
+        $run = $this->step($docker, 'remove', $environment);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/ran");
+        $this->assertFileDoesNotExist("{$docker->home}/work/docker-installed");
+    }
+
     public function test_removing_docker_waits_for_a_package_step_still_running(): void
     {
         $docker = $this->world();

@@ -46,7 +46,8 @@ main() {
             ;;
         remove | keep)
             as_admin() { keep_admin_command "$@"; }
-            remember_installed_docker apt
+            # INSTALLED names what this run installed, none for a Docker that was there before.
+            [ "${INSTALLED:-apt}" = none ] || remember_installed_docker "${INSTALLED:-apt}"
             [ "$STEP" = remove ] || keep_installed_docker
             remove_installed_docker
             ;;
@@ -62,6 +63,9 @@ screen_run() {
 docker_work_folder() { printf '%s\n' "$HOME"; }
 
 docker_values() { printf '%s\n' "$1"; }
+
+# Docker's packages are on the machine when the test says they were there before the run.
+dpkg() { [ "${DOCKER_PRESENT:-no}" = yes ]; }
 
 # The user's id is the one the test names: 0 for root.
 id() { printf '%s\n' "${USER_ID:-0}"; }
@@ -85,7 +89,10 @@ install_apt_docker_packages() {
 systemctl() { printf 'docker-%s\n' "$1"; }
 
 # Removing Docker is kept: each command it runs with administrator rights.
-keep_admin_command() { printf '%s\n' "$*" >> "$HOME/ran"; }
+keep_admin_command() {
+    printf '%s\n' "$*" >> "$HOME/ran"
+    [ "${FAIL_AT:-}" != removal ]
+}
 
 install_apt_compose_package() { printf 'compose-installed\n'; }
 

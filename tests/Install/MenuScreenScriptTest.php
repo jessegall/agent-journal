@@ -88,6 +88,38 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertLessThan(strpos($longLine, 'Running'), strrpos($longLine, '~'));
     }
 
+    public function test_options_with_a_line_below_stand_apart_with_an_empty_row_between_them(): void
+    {
+        $items = [
+            ['key' => 'first', 'label' => 'First', 'line' => 'Under first', 'markLabel' => null],
+            ['key' => 'second', 'label' => 'Second', 'line' => 'Under second', 'markLabel' => null],
+        ];
+        $list = ['type' => 'list', 'key' => 'list', 'isChoosable' => true, 'hasLinesBelow' => true, 'items' => $items];
+        $screen = ['screen' => ['sections' => [$list]], 'focus' => 'first'];
+
+        $drawn = array_map(trim(...), explode("\n", $this->drawnScreen(60, 12, $screen)));
+        $firstLine = array_search('Under first', $drawn, true);
+
+        $this->assertIsInt($firstLine);
+        $this->assertSame('', $drawn[$firstLine + 1]);
+        $this->assertStringContainsString('Second', $drawn[$firstLine + 2]);
+    }
+
+    public function test_a_long_line_below_an_option_wraps_whole_instead_of_being_cut(): void
+    {
+        $line = str_repeat('word ', 20);
+        $items = [['key' => 'only', 'label' => 'Only', 'line' => $line, 'markLabel' => null]];
+        $list = ['type' => 'list', 'key' => 'list', 'isChoosable' => true, 'hasLinesBelow' => true, 'items' => $items];
+        $screen = ['screen' => ['sections' => [$list]], 'focus' => 'only'];
+
+        $drawn = $this->drawnScreen(80, 12, $screen);
+        $wordRows = array_filter(explode("\n", $drawn), static fn (string $row): bool => str_contains($row, 'word'));
+
+        $this->assertStringNotContainsString('~', $drawn);
+        $this->assertCount(2, $wordRows);
+        $this->assertSame(20, substr_count($drawn, 'word'));
+    }
+
     public function test_a_short_small_window_keeps_the_focused_item_its_detail_and_the_keys(): void
     {
         $items = array_map(static fn (int $at): array => self::item("i{$at}", "Item {$at}", 'On'), range(0, 9));
@@ -488,13 +520,13 @@ final class MenuScreenScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $log = implode("\n", [
-            ' Image journal-fake-web Pulled ',
-            '',
-            '#2 [web 2/2] RUN make',
-            '#1 [internal] load build definition from Dockerfile',
-            "\e[32mFROM alpine \u{2713} fertig\e[0m",
-        ]);
+        $log = <<<LOG
+             Image journal-fake-web Pulled\x20
+
+            #2 [web 2/2] RUN make
+            #1 [internal] load build definition from Dockerfile
+            \e[32mFROM alpine \u{2713} fertig\e[0m
+            LOG;
 
         $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'details', 'LOG_TEXT' => $log]);
 

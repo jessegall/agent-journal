@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
+use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
@@ -106,7 +107,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $before = count($this->docker()->calls());
 
-        is_dir($this->folder().'/storage') || mkdir($this->folder().'/storage');
+        File::ensureDirectoryExists($this->folder().'/storage', 0777);
 
         file_put_contents($this->folder().'/storage/keep.txt', 'mine');
 
@@ -251,7 +252,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         mkdir($this->folder().'/projects/atlas', 0777, true);
 
-        is_dir($this->folder().'/backups/projects') || mkdir($this->folder().'/backups/projects', 0777, true);
+        File::ensureDirectoryExists($this->folder().'/backups/projects', 0777);
 
         file_put_contents($this->folder().'/projects/atlas/notes.txt', "kept\n");
         file_put_contents($this->folder().'/backups/projects/b1.tar.age', "kept\n");

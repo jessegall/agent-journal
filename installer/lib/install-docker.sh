@@ -188,9 +188,23 @@ set_up_docker_desktop() {
     } > "$2" 2>&1
 }
 
-# What this run installs of Docker, kept until the install is done, so quitting before then removes it again.
+# What this run installs of Docker, kept until the install is done, so quitting before then removes it again; what
+# was there before the run is never kept, so it is never removed.
 remember_installed_docker() {
+    ! is_docker_present "$1" || return 0
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$1" > "$INSTALL_WORK/docker-installed"
+}
+
+# Whether the Docker the run is about to install is on the machine already.
+is_docker_present() {
+    case "$1" in
+        mac) [ -e /Applications/Docker.app ] ;;
+        apt) dpkg -s docker-ce > /dev/null 2>&1 ;;
+        dnf) rpm -q docker-ce > /dev/null 2>&1 ;;
+        apt-compose) dpkg -s docker-compose-plugin > /dev/null 2>&1 ;;
+        dnf-compose) rpm -q docker-compose-plugin > /dev/null 2>&1 ;;
+        *) return 1 ;;
+    esac
 }
 
 # The install is done, so the Docker it installed stays.

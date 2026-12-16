@@ -156,7 +156,8 @@ final class InstallScriptTest extends EngineTestCase
             'JOURNAL_FOLDER' => $second,
         ], hasFolder: false);
 
-        $this->assertTrue($firstRun->hasSucceeded() && $secondRun->hasSucceeded(), $firstRun->errorOutput.$secondRun->errorOutput);
+        $this->assertTrue($firstRun->hasSucceeded(), $firstRun->errorOutput);
+        $this->assertTrue($secondRun->hasSucceeded(), $secondRun->errorOutput);
 
         $firstName = $this->composeNameOf($first);
 
