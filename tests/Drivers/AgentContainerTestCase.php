@@ -6,6 +6,7 @@ namespace Tests\Drivers;
 
 use App\Drivers\AgentContainer;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
@@ -45,6 +46,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
         $this->docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $this->docker);
+        $this->app->instance(LockedFileSource::class, new SeenDownloads());
     }
 
     /**

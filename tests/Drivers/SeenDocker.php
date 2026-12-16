@@ -173,7 +173,9 @@ final class SeenDocker implements DockerService
     #[Override]
     public function imageMachine(): ImageMachine
     {
-        throw self::notMade(__FUNCTION__);
+        $info = file_get_contents(base_path('tests/Recordings/DockerApi/info.json'));
+
+        return ImageMachine::from(json_decode((string) $info, true, flags: JSON_THROW_ON_ERROR));
     }
 
     /**

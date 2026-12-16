@@ -28,6 +28,7 @@ use Carbon\CarbonImmutable;
 use Generator;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Psr7\BufferStream;
+use GuzzleHttp\Psr7\LazyOpenStream;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Factory;
@@ -38,6 +39,7 @@ use PharData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * The Docker Engine API on the agent daemon's socket: one method for each endpoint the journal calls, which builds the
@@ -64,8 +66,8 @@ final readonly class DockerClient
     ) {}
 
     /**
-     * Builds the image from its Dockerfile with the Dockerfile's folder as the context, and gives each line of Docker's
-     * answer as it comes, until the deadline.
+     * Builds the image from its Dockerfile with the Dockerfile's folder as the context before the deadline, and gives
+     * each line of Docker's answer, which is written to a scratch file rather than held in memory.
      *
      * @param  DockerImage  $image
      * @param  CarbonImmutable  $deadline
@@ -80,25 +82,35 @@ final readonly class DockerClient
             'dockerfile' => $image->dockerfileName(),
         ];
 
-        $context = $this->contextOf($image->contextFolder());
+        $scratch = storage_path('framework/docker-contexts/'.Str::ulid());
         $seconds = max(1, (int) ceil(CarbonImmutable::now()->diffInSeconds($deadline)));
 
-        $response = $this->endpoint()
-            ->timeout($seconds)
-            ->withOptions(['stream' => true])
-            ->withQueryParameters($query)
-            ->withBody($context, 'application/x-tar')
-            ->post('build')
-            ->throw();
+        try {
+            $context = $this->contextIn($image->contextFolder(), $scratch);
 
-        $lines = new BuildLines($response->toPsrResponse()->getBody(), self::BUILD_LINE_BYTES_LIMIT);
+            $response = $this->endpoint()
+                ->timeout($seconds)
+                ->sink("{$scratch}/answer.jsonl")
+                ->withQueryParameters($query)
+                ->withBody($context, 'application/x-tar')
+                ->post('build')
+                ->throw();
 
-        foreach ($lines->read() as $line) {
-            yield BuildStep::fromLine($line);
-        }
+            $answer = $response->toPsrResponse()->getBody();
 
-        if ($lines->wasCut()) {
-            throw ImageBuildFailed::truncated($image->name());
+            $answer->rewind();
+
+            $lines = new BuildLines($answer, self::BUILD_LINE_BYTES_LIMIT);
+
+            foreach ($lines->read() as $line) {
+                yield BuildStep::fromLine($line);
+            }
+
+            if ($lines->wasCut()) {
+                throw ImageBuildFailed::truncated($image->name());
+            }
+        } finally {
+            $this->files->deleteDirectory($scratch);
         }
     }
 
@@ -460,23 +472,18 @@ final readonly class DockerClient
     }
 
     /**
-     * The folder as the tar archive Docker takes for a build's context.
+     * The folder as the tar archive Docker takes for a build's context, written into the scratch folder and read as it
+     * is sent, so a context of some hundred megabytes never lies in memory.
      */
-    private function contextOf(string $folder): string
+    private function contextIn(string $folder, string $scratch): StreamInterface
     {
-        $scratch = storage_path('framework/docker-contexts/'.Str::ulid());
-
         $this->files->ensureDirectoryExists($scratch);
 
         $archive = "{$scratch}/context.tar";
 
         new PharData($archive)->buildFromDirectory($folder);
 
-        $context = $this->files->get($archive);
-
-        $this->files->deleteDirectory($scratch);
-
-        return $context;
+        return new LazyOpenStream($archive, 'r');
     }
 
     /**

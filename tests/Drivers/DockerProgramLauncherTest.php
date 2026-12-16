@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\AgentContainer;
+use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerProgramLauncher;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -299,6 +300,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
+        $this->app->instance(LockedFileSource::class, new SeenDownloads());
 
         config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
 

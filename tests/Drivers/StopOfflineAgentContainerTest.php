@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerProgramLauncher;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Engine\Docker\Contracts\DockerService;
@@ -76,6 +77,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
+        $this->app->instance(LockedFileSource::class, new SeenDownloads());
         $this->app->instance(ProgramLauncher::class, $this->app->make(DockerProgramLauncher::class));
 
         config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);

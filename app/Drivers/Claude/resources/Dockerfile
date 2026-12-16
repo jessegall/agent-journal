@@ -1,9 +1,13 @@
-# Claude Code, installed from npm, with its settings already written so it asks nothing on its first start: the
-# journal's hooks and MCP server, permissions bypassed inside the container, and the workspaces trusted.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends nodejs npm \
-    && npm install -g @anthropic-ai/claude-code \
-    && rm -rf /var/lib/apt/lists/* /root/.npm
+# Claude Code, installed offline from its npm lock and the packages checked against it, with its settings already
+# written so it asks nothing on its first start: the journal's hooks and MCP server, permissions bypassed inside the
+# container, and the workspaces trusted. Its own install step only puts its native program in place.
+COPY npm/ /opt/provider/
+RUN cd /opt/provider \
+    && for tarball in tarballs/*.tgz; do npm cache add "./$tarball" --cache ./cache --offline > /dev/null; done \
+    && npm ci --offline --cache ./cache --ignore-scripts --no-audit --no-fund \
+    && npm rebuild @anthropic-ai/claude-code --offline --cache ./cache \
+    && rm -rf cache tarballs \
+    && ln -s /opt/provider/node_modules/.bin/claude /usr/local/bin/claude
 COPY managed-settings.json managed-mcp.json /etc/claude-code/
 COPY context-usage.jq /etc/journal/
 # Its own folder, where it keeps its native sessions and the account's login is mounted, belongs to the agent.

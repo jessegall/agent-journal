@@ -1,8 +1,11 @@
 # The base of every agent image: what each agent needs. A driver's own Dockerfile steps go in at the driver marker.
-FROM debian:bookworm-slim
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends bash ca-certificates curl git jq socat \
-    && rm -rf /var/lib/apt/lists/*
+# Nothing is fetched while it builds: the base is pinned by digest (base.ref), and the packages and Node.js lie in the
+# build folder, each checked against its lock first.
+FROM {{ base }}
+COPY debs/ /tmp/debs/
+RUN apt-get install -y --no-install-recommends /tmp/debs/*.deb && rm -rf /tmp/debs
+COPY node.tar.xz /tmp/node.tar.xz
+RUN tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --no-same-owner && rm /tmp/node.tar.xz
 RUN useradd --create-home --uid 10001 agent
 # A session in no project works in its own scratch folder, a volume the agent's user owns.
 RUN mkdir -p /projects/scratch && chown agent:agent /projects/scratch

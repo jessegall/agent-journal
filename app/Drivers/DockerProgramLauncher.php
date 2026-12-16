@@ -169,9 +169,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     private function startTerminalContainer(ProgramStartOptions $start): ContainerSocket
     {
-        $image = $this->images->imageFor($this->providers->of($start->program));
-
-        $this->docker->buildImage($image);
+        $image = $this->images->buildFor($this->providers->of($start->program));
 
         $startId = strtolower((string) Str::ulid());
         $source = "{$this->stdioRoot}/{$startId}";
@@ -204,9 +202,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     private function agentContainerFor(ProgramStartOptions $start): string
     {
-        $image = $this->images->imageFor($this->providers->of($start->program));
-
-        $this->docker->buildImage($image);
+        $image = $this->images->buildFor($this->providers->of($start->program));
 
         $stdioSource = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot);
 

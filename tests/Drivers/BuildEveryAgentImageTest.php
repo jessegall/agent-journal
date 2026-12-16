@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Jobs\BuildEveryAgentImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
@@ -19,6 +20,7 @@ final class BuildEveryAgentImageTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
+        $this->app->instance(LockedFileSource::class, new SeenDownloads());
 
         $this->app->call($this->app->make(BuildEveryAgentImage::class)->handle(...));
 

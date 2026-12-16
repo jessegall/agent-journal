@@ -6,7 +6,6 @@ namespace App\Drivers\Jobs;
 
 use App\Drivers\AgentImageBuilder;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -28,10 +27,10 @@ final class BuildEveryAgentImage implements BusMessage, ShouldQueue
     /**
      * Builds the image of each provider.
      */
-    public function handle(AccountProviderRegistry $providers, AgentImageBuilder $images, DockerService $docker): void
+    public function handle(AccountProviderRegistry $providers, AgentImageBuilder $images): void
     {
         foreach ($providers->all() as $provider) {
-            $docker->buildImage($images->imageFor($provider));
+            $images->buildFor($provider);
         }
     }
 }

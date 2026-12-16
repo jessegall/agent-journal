@@ -4,29 +4,40 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Filesystem\Filesystem;
 
 /**
  * The agent image of a provider: the shared base recipe with the provider's own steps inserted at its marker, written
- * with both recipes' files into a build folder.
+ * with both recipes' files and the locks of the machine's platform into a build folder.
  */
 final readonly class AgentImageBuilder
 {
     private const string PROVIDER_STEPS_MARKER = '# driver';
 
+    private const string BASE_MARKER = '{{ base }}';
+
     private const string IMAGE_PREFIX = 'journal-agent-';
 
-    public function __construct(private Filesystem $files) {}
+    public function __construct(
+        private Filesystem $files,
+        private DockerService $docker,
+        private AgentImageLockReader $locks,
+        private LockedFileSource $lockedFiles,
+    ) {}
 
     /**
-     * Gives the Docker image for a provider's agent program, built from the shared and the provider's own files.
+     * Gives the Docker image for a provider's agent program, its recipe written from the shared and the provider's own
+     * files and the locks of the machine's platform.
      */
     public function imageFor(AccountProvider $provider): Contracts\DockerImage
     {
-        $contents = $this->contentsFor($provider);
+        $platform = $this->docker->imageMachine()->platform();
+        $contents = $this->contentsFor($provider, $platform);
         $key = $provider->key();
         $folder = storage_path("app/agent-images/{$key}/".self::digestOf($contents));
 
@@ -36,24 +47,50 @@ final readonly class AgentImageBuilder
     }
 
     /**
-     * The image's files by name: the shared ones, the provider's own and the recipe that joins both.
+     * Builds the provider's agent image from its locks: every package, Node.js and npm package is put into the build
+     * folder, checked against its lock, before Docker builds it without fetching anything.
+     */
+    public function buildFor(AccountProvider $provider): Contracts\DockerImage
+    {
+        $image = $this->imageFor($provider);
+        $platform = $this->docker->imageMachine()->platform();
+        $folder = $image->contextFolder();
+
+        foreach ($this->locks->files($provider->resourceFolder(), $platform) as $file) {
+            $this->lockedFiles->fetch($file, "{$folder}/{$file->path}");
+        }
+
+        $this->docker->buildImage($image);
+
+        return $image;
+    }
+
+    /**
+     * The image's files by name: the shared ones, the provider's own, the locks of the platform and the recipe that
+     * joins both on the locked base.
      *
      * @param  AccountProvider  $provider
+     * @param  string  $platform
      * @return array<string, string>
      */
-    private function contentsFor(AccountProvider $provider): array
+    private function contentsFor(AccountProvider $provider, string $platform): array
     {
         $base = __DIR__.'/resources';
         $providerFolder = $provider->resourceFolder();
         $baseFiles = $this->filesIn($base);
         $localFiles = $this->filesIn($providerFolder);
 
+        $lockTexts = $this->locks->texts($providerFolder, $platform);
+
         $contents = [
             ...$baseFiles,
             ...$localFiles,
+            ...$lockTexts,
         ];
 
-        $contents['Dockerfile'] = $this->dockerfileFor($base, $providerFolder);
+        $dockerfile = $this->dockerfileFor($base, $providerFolder);
+
+        $contents['Dockerfile'] = str_replace(self::BASE_MARKER, $this->locks->base($platform), $dockerfile);
 
         return $contents;
     }
@@ -69,7 +106,10 @@ final readonly class AgentImageBuilder
         $this->files->ensureDirectoryExists($folder);
 
         foreach ($contents as $name => $text) {
-            $this->files->put("{$folder}/{$name}", $text);
+            $path = "{$folder}/{$name}";
+
+            $this->files->ensureDirectoryExists(dirname($path));
+            $this->files->put($path, $text);
         }
     }
 

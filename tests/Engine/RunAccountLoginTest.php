@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
@@ -23,6 +24,7 @@ use Illuminate\Contracts;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 use Tests\Drivers\SeenDocker;
+use Tests\Drivers\SeenDownloads;
 
 #[EngineTest(RunAccountLogin::class)]
 final class RunAccountLoginTest extends EngineTestCase
@@ -158,6 +160,7 @@ final class RunAccountLoginTest extends EngineTestCase
         $docker->output = (string) file_get_contents(base_path("tests/Recordings/Accounts/{$recording}"));
 
         $this->app->instance(DockerService::class, $docker);
+        $this->app->instance(LockedFileSource::class, new SeenDownloads());
 
         return $docker;
     }
