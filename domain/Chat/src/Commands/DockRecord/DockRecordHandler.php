@@ -14,6 +14,7 @@ use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ResolvesDock;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
 use PhpOption\None;
@@ -25,17 +26,20 @@ final readonly class DockRecordHandler extends CommandHandler
 {
     use ResolvesDock;
 
-    public function __construct(private RecordCardReader $cards, private DriverRunStore $runs) {}
+    public function __construct(
+        private RecordCardReader $cards,
+        private DriverRunStore $runs,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * Docks the record when it fits, and gives back the new card, or none; a record that is not ready yet is offered
      * again once its wait is over.
      *
      * @param  DockRecordCommand  $command
-     * @param  Inbox  $inbox
      * @return Generator<int, BusMessage, mixed, Option<DockItem>>
      */
-    public function handle(DockRecordCommand $command, Inbox $inbox): Generator
+    public function handle(DockRecordCommand $command): Generator
     {
         $dockable = $command->dockable;
 
@@ -45,18 +49,18 @@ final readonly class DockRecordHandler extends CommandHandler
             return None::create();
         }
 
-        return $this->dockNow($command, $inbox);
+        return $this->dockNow($command);
     }
 
     /**
      * The new card of the record that is ready, when it fits quietly, or none.
      *
      * @param  DockRecordCommand  $command
-     * @param  Inbox  $inbox
      * @return Option<DockItem>
      */
-    private function dockNow(DockRecordCommand $command, Inbox $inbox): Option
+    private function dockNow(DockRecordCommand $command): Option
     {
+        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $record = $command->dockable->record();
         $existing = $this->existingItemIn($command->inboxId, $record);
         $openItems = $this->openItemsIn($this->cards, $command->inboxId);

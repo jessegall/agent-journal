@@ -108,6 +108,22 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The inbox with the id, locked until the command that reads it ends; fails when there is none.
+     */
+    public function lockedInboxOf(string $inboxId): Inbox
+    {
+        return Inbox::findLockedOrFail($inboxId);
+    }
+
+    /**
+     * Whether the actor is a member of the inbox.
+     */
+    public function isMember(string $inboxId, Actor $actor): bool
+    {
+        return Inbox::query()->withMember($actor)->whereKey($inboxId)->exists();
+    }
+
+    /**
      * The inboxes the actor is a member of.
      *
      * @param  Actor  $actor

@@ -11,12 +11,12 @@ use App\Engine\Sessions\CurrentRun;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\InboxesApi;
 
 #[Handles(CreateChatMarkCommand::class)]
 final readonly class CreateChatMarkHandler extends CommandHandler
 {
-    public function __construct(private CurrentRun $run) {}
+    public function __construct(private CurrentRun $run, private InboxesApi $inboxes) {}
 
     /**
      * Creates the chat mark for the actor.
@@ -24,10 +24,11 @@ final readonly class CreateChatMarkHandler extends CommandHandler
     public function handle(
         CreateChatMarkCommand $command,
         Actor $actor,
-        Inbox $inbox,
         CreateChatMarkData $data,
     ): ChatMark {
-        $writer = MarkWriter::from(['isMember' => $inbox->hasMember($actor), 'runSubject' => $this->run->subject()]);
+        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
+        $isMember = $this->inboxes->isMember($command->inboxId, $actor);
+        $writer = MarkWriter::from(['isMember' => $isMember, 'runSubject' => $this->run->subject()]);
 
         return ChatMark::create($actor, $inbox, $command->toolCallId, $writer, $data);
     }

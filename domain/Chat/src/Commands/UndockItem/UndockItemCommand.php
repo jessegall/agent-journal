@@ -11,7 +11,6 @@ use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\DockItemVersionData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Closes a docked card in one chat, unless it changed since the page showed it.
@@ -21,7 +20,6 @@ final readonly class UndockItemCommand extends ChatCommand implements Authentica
     use HasAuthenticatedActor;
 
     public function __construct(
-        #[Target(Inbox::class)]
         public string $inboxId,
         #[Target(DockItem::class)]
         public string $dockItemId,

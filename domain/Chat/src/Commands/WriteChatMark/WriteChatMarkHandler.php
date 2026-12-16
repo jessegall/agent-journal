@@ -10,20 +10,21 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\DriverRunStore;
 use Domain\Chat\Dto\MarkWriteConditions;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\InboxesApi;
 
 #[Handles(WriteChatMarkCommand::class)]
 final readonly class WriteChatMarkHandler extends CommandHandler
 {
-    public function __construct(private DriverRunStore $runs) {}
+    public function __construct(private DriverRunStore $runs, private InboxesApi $inboxes) {}
 
     /**
      * Writes the mark once, or gives back the one written before for the same occurrence.
      */
-    public function handle(WriteChatMarkCommand $command, Actor $actor, Inbox $inbox): ChatMark
+    public function handle(WriteChatMarkCommand $command, Actor $actor): ChatMark
     {
+        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $conditions = MarkWriteConditions::from([
-            'isMember' => $inbox->hasMember($actor),
+            'isMember' => $this->inboxes->isMember($command->inboxId, $actor),
             'isRunKnown' => $this->runs->isRunOf($command->write->origin),
             'isRunUnstopped' => $this->runs->isUnstoppedRun($command->write->origin),
         ]);

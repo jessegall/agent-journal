@@ -11,8 +11,10 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Dto\ChatMembership;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ResolvesDock;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 
@@ -21,17 +23,22 @@ final readonly class CreateDockItemHandler extends CommandHandler
 {
     use ResolvesDock;
 
-    public function __construct(private RecordCardReader $cards, private DriverRunStore $runs) {}
+    public function __construct(
+        private RecordCardReader $cards,
+        private DriverRunStore $runs,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * Docks the record in the chat, or shows its closed card again, and gives back the card.
      */
     public function handle(
         CreateDockItemCommand $command,
-        Inbox $inbox,
         Actor $actor,
         CreateDockItemData $data,
     ): DockItem {
+        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
+        $membership = ChatMembership::from(['isMember' => $this->inboxes->isMember($command->inboxId, $actor)]);
         $record = RecordReference::fromText($data->record);
 
         $openItems = $this->openItemsIn($this->cards, $command->inboxId);
@@ -39,7 +46,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
 
         $docked = CreateDockItemData::from([...$data->toArray(), 'isWaiting' => $this->cards->isWaiting($record)]);
 
-        return $this->dockedItem($existing, $inbox, $actor, $docked, $openItems);
+        return $this->dockedItem($existing, $inbox, $membership, $docked, $openItems);
     }
 
     /**
@@ -48,7 +55,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
      *
      * @param  Option<DockItem>  $existing
      * @param  Inbox  $inbox
-     * @param  Actor  $actor
+     * @param  ChatMembership  $membership
      * @param  CreateDockItemData  $data
      * @param  array<int, DockItem>  $openItems
      * @return DockItem
@@ -56,7 +63,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
     private function dockedItem(
         Option $existing,
         Inbox $inbox,
-        Actor $actor,
+        ChatMembership $membership,
         CreateDockItemData $data,
         array $openItems,
     ): DockItem {
@@ -66,11 +73,11 @@ final readonly class CreateDockItemHandler extends CommandHandler
         if ($existing->isDefined()) {
             $item = $existing->get();
 
-            $item->showAgain($inbox, $actor, $openItems, $dockRestriction, $data);
+            $item->showAgain($inbox, $membership, $openItems, $dockRestriction, $data);
 
             return $item;
         }
 
-        return DockItem::createForMember($inbox, $actor, $openItems, $dockRestriction, $data);
+        return DockItem::createForMember($inbox, $membership, $openItems, $dockRestriction, $data);
     }
 }

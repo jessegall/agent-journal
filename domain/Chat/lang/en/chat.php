@@ -92,6 +92,7 @@ return [
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',
     'dock_item_refused.no_chat' => 'You are not working in a chat, so there is nowhere to dock this.',
     'dock_item_refused.no_room' => 'This chat has no room for another card. Close or unpin one.',
+    'dock_item_refused.not_member' => 'You are not in this chat, so you cannot change its cards.',
     'dock_item_refused.not_docked' => 'This is not docked in your chat.',
     'dock_item_refused.pinned' => 'This card is pinned. Ask the user to close it.',
     'dock_item_refused.waiting' => 'This card waits for the user. It closes when they answer.',

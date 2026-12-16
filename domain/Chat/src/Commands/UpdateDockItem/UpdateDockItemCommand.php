@@ -10,7 +10,6 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Pins a docked card, unless it changed since the page showed it.
@@ -20,7 +19,6 @@ final readonly class UpdateDockItemCommand extends ChatCommand implements Authen
     use HasAuthenticatedActor;
 
     public function __construct(
-        #[Target(Inbox::class)]
         public string $inboxId,
         #[Target(DockItem::class)]
         public string $dockItemId,

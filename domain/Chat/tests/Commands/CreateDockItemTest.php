@@ -18,7 +18,6 @@ use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Questions\Models\Question;
 use Illuminate\Validation\ValidationException;
 
@@ -123,6 +122,6 @@ final class CreateDockItemTest extends EngineTestCase
         $outsider = $this->newActor();
         $docking = fn () => $this->asActor($outsider, fn () => $this->dispatch(new CreateDockItemCommand($inboxId, $data)));
 
-        $this->assertThrows($docking, InboxRefused::class);
+        $this->assertThrows($docking, DockItemRefused::class);
     }
 }

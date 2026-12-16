@@ -53,6 +53,7 @@ final class DockItemData extends JournalData
     public static function ofActions(DockItem $item): DockItemActionPair
     {
         $values = [
+            'inbox' => $item->inbox_id,
             'dockItem' => $item->id,
             'version' => $item->version,
         ];

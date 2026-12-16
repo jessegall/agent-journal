@@ -20,6 +20,14 @@ final class DockItemRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for someone outside the chat changing its cards.
+     */
+    public static function notMember(): self
+    {
+        return new self('dock_item.not_member', __('chat.dock_item_refused.not_member'));
+    }
+
+    /**
      * The refusal for a record that belongs to another chat.
      */
     public static function wrongChat(): self

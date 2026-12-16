@@ -13,27 +13,28 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\InboxesApi;
 use Generator;
 use PhpOption\None;
 
 #[Handles(ShowRecordCommand::class)]
 final readonly class ShowRecordHandler extends CommandHandler
 {
-    public function __construct(private CurrentRun $run) {}
+    public function __construct(private CurrentRun $run, private InboxesApi $inboxes) {}
 
     /**
      * Creates the record's mark, and offers its card once the mark is committed.
      *
      * @param  ShowRecordCommand  $command
      * @param  Actor  $actor
-     * @param  Inbox  $inbox
      * @return Generator<int, BusMessage, mixed, ChatMark>
      */
-    public function handle(ShowRecordCommand $command, Actor $actor, Inbox $inbox): Generator
+    public function handle(ShowRecordCommand $command, Actor $actor): Generator
     {
+        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
+        $isMember = $this->inboxes->isMember($command->inboxId, $actor);
         $data = CreateChatMarkData::from($command->dockable);
-        $writer = MarkWriter::from(['isMember' => $inbox->hasMember($actor), 'runSubject' => $this->run->subject()]);
+        $writer = MarkWriter::from(['isMember' => $isMember, 'runSubject' => $this->run->subject()]);
 
         $mark = ChatMark::create($actor, $inbox, None::create(), $writer, $data);
 

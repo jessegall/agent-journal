@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Models;
 
 use App\Casts\OptionCast;
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
+use Domain\Chat\Dto\ChatMembership;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Events\DockItemClosed;
@@ -95,7 +95,7 @@ final class DockItem extends RootModel
      * Docks the record in the inbox for a member of it; anyone else is refused.
      *
      * @param  Inbox  $inbox
-     * @param  Actor  $actor
+     * @param  ChatMembership  $membership
      * @param  array<int, DockItem>  $openItems
      * @param  DockRestriction  $dockRestriction
      * @param  CreateDockItemData  $data
@@ -103,12 +103,12 @@ final class DockItem extends RootModel
      */
     public static function createForMember(
         Inbox $inbox,
-        Actor $actor,
+        ChatMembership $membership,
         array $openItems,
         DockRestriction $dockRestriction,
         CreateDockItemData $data,
     ): self {
-        $inbox->assertMember($actor);
+        self::assertMember($membership);
 
         return self::create($inbox, $openItems, $dockRestriction, $data);
     }
@@ -171,19 +171,19 @@ final class DockItem extends RootModel
      * inbox; a card that shows stays where it is.
      *
      * @param  Inbox  $inbox
-     * @param  Actor  $actor
+     * @param  ChatMembership  $membership
      * @param  array<int, self>  $openItems  the inbox's open cards
      * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @param  CreateDockItemData  $data
      */
     public function showAgain(
         Inbox $inbox,
-        Actor $actor,
+        ChatMembership $membership,
         array $openItems,
         DockRestriction $dockRestriction,
         CreateDockItemData $data,
     ): void {
-        $inbox->assertMember($actor);
+        self::assertMember($membership);
 
         self::assertDockableIn($inbox->id, $dockRestriction);
 
@@ -206,9 +206,9 @@ final class DockItem extends RootModel
     /**
      * Pins or unpins the card, unless it changed since the version the page showed.
      */
-    public function updateWith(Inbox $inbox, Actor $actor, UpdateDockItemData $data): void
+    public function updateWith(Inbox $inbox, ChatMembership $membership, UpdateDockItemData $data): void
     {
-        $inbox->assertMember($actor);
+        self::assertMember($membership);
         $this->assertIn($inbox);
 
         $isStale = $this->version !== $data->version;
@@ -228,9 +228,9 @@ final class DockItem extends RootModel
     /**
      * Closes the card, unless it changed since the version the page showed; an agent may not close a pinned or waiting card.
      */
-    public function close(Inbox $inbox, Actor $actor, DockItemCloser $closer, int $shownVersion): void
+    public function close(Inbox $inbox, ChatMembership $membership, DockItemCloser $closer, int $shownVersion): void
     {
-        $inbox->assertMember($actor);
+        self::assertMember($membership);
         $this->assertIn($inbox);
 
         $isStale = $this->version !== $shownVersion;
@@ -284,6 +284,16 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses someone outside the chat.
+     */
+    private static function assertMember(ChatMembership $membership): void
+    {
+        if (! $membership->isMember) {
+            throw DockItemRefused::notMember();
+        }
+    }
 
     /**
      * Fails for a record that may not be docked in this chat.
