@@ -113,6 +113,13 @@ final class AgentImageBuilderTest extends EngineTestCase
         $this->assertStringContainsString('ENV DOCKER_HOST=unix:///var/run/docker.sock', $dockerfile);
     }
 
+    public function test_claude_keeps_no_memory_of_its_own_beside_the_journal_s(): void
+    {
+        $settings = File::json(app_path('Drivers/Claude/resources/managed-settings.json'));
+
+        $this->assertFalse($settings['autoMemoryEnabled']);
+    }
+
     public function test_the_codex_lock_keeps_the_version_its_newest_model_needs(): void
     {
         $lock = File::json(app_path('Drivers/Codex/resources/locks/linux-arm64/package-lock.json'));
@@ -230,8 +237,12 @@ final class AgentImageBuilderTest extends EngineTestCase
     }
 
     #[DataProvider('refusedFiles')]
-    public function test_a_file_kept_out_of_a_context_is_refused_and_nothing_is_left_staged(string $destination, string $mode, bool $isLink, bool $isChanged): void
-    {
+    public function test_a_file_kept_out_of_a_context_is_refused_and_nothing_is_left_staged(
+        string $destination,
+        string $mode,
+        bool $isLink,
+        bool $isChanged,
+    ): void {
         $source = $this->sourceFile('fd', 'bytes');
 
         if ($isLink) {

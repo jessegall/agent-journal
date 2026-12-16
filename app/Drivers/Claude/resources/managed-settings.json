@@ -3,6 +3,7 @@
         "defaultMode": "bypassPermissions"
     },
     "skipDangerousModePermissionPrompt": true,
+    "autoMemoryEnabled": false,
     "statusLine": {
         "type": "command",
         "command": "journal-status-line"
