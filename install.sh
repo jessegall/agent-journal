@@ -280,6 +280,7 @@ report_while() {
     "$@" > "$log" 2>&1 &
     worker=$!
     total=$(image_count)
+    report_amount 0 "$total"
     while kill -0 "$worker" 2> /dev/null; do
         done=$(images_ready "$log")
         if [ "$done" != "$shown" ]; then
@@ -290,6 +291,7 @@ report_while() {
         sleep 1
     done
     wait "$worker" || status=$?
+    [ "$status" -ne 0 ] || report_amount "$total" "$total"
     print_new_lines "$log" "$printed" > /dev/null
     rm -f -- "$log"
     return "$status"
