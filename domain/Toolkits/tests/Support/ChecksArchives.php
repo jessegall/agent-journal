@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
-use Domain\Toolkits\Archives\Contracts\HostResolver;
+use Domain\Toolkits\Archives\DnsHostResolver;
 use Domain\Toolkits\Commands\CheckToolkitArchive\CheckToolkitArchiveCommand;
 use Domain\Toolkits\Data\CheckToolkitArchiveData;
 use Domain\Toolkits\Models\ToolkitArchive;
@@ -28,7 +28,7 @@ trait ChecksArchives
     {
         $bytes = (string) file_get_contents($archive);
 
-        $this->app->instance(HostResolver::class, new NamedHosts(['releases.example' => ['93.184.215.14']]));
+        $this->app->instance(DnsHostResolver::class, new NamedHosts(['releases.example' => ['93.184.215.14']]));
         Http::fake(['https://releases.example/*' => Http::response($bytes)]);
 
         return CheckToolkitArchiveData::from([

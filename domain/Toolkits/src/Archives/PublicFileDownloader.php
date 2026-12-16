@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
-use Domain\Toolkits\Archives\Contracts\HostResolver;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use GuzzleHttp\Psr7\UriResolver;
 use GuzzleHttp\Psr7\Utils;
@@ -33,7 +32,7 @@ final readonly class PublicFileDownloader
     public function __construct(
         private Factory $http,
         private Filesystem $files,
-        private HostResolver $hosts,
+        private DnsHostResolver $hosts,
     ) {}
 
     /**

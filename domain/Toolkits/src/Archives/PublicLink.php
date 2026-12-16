@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
-use Domain\Toolkits\Archives\Contracts\HostResolver;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 
 /**
@@ -28,7 +27,7 @@ final readonly class PublicLink
      *
      * @throws ArchiveRefused
      */
-    public static function of(string $url, HostResolver $hosts): self
+    public static function of(string $url, DnsHostResolver $hosts): self
     {
         $fields = parse_url($url) ?: [];
         $host = $fields['host'] ?? '';

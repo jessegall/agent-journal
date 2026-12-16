@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
-use Domain\Toolkits\Archives\Contracts\HostResolver;
-use Override;
-
 /**
- * Looks addresses up in DNS; a name that cannot be looked up has none.
+ * Looks up the addresses a host name leads to; a name that cannot be looked up has none. A test resolver subclasses
+ * this to answer from a fixed set.
  */
-final readonly class DnsHostResolver implements HostResolver
+readonly class DnsHostResolver
 {
-    #[Override]
+    /**
+     * Every IPv4 and IPv6 address of the host; none for a name that leads nowhere.
+     *
+     * @return list<string>
+     */
     public function addressesOf(string $host): array
     {
         $records = @dns_get_record($host, DNS_A | DNS_AAAA) ?: [];

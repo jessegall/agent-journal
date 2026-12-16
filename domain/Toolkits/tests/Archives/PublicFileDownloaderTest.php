@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Tests\Archives;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Toolkits\Archives\Contracts\HostResolver;
+use Domain\Toolkits\Archives\DnsHostResolver;
 use Domain\Toolkits\Archives\PublicFileDownloader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Tests\Support\NamedHosts;
@@ -22,7 +22,7 @@ final class PublicFileDownloaderTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->app->instance(HostResolver::class, new NamedHosts([
+        $this->app->instance(DnsHostResolver::class, new NamedHosts([
             'releases.example' => ['93.184.215.14'],
             'files.example' => ['93.184.215.15'],
             'inner.example' => ['10.0.0.1'],
