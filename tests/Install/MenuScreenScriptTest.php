@@ -494,6 +494,16 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertSame('address', $state['focus']);
     }
 
+    public function test_left_and_right_move_between_the_buttons_of_a_question(): void
+    {
+        $first = $this->pressedOn('install-replace', [])['focus'];
+        $right = $this->pressedOn('install-replace', ['right'])['focus'];
+        $back = $this->pressedOn('install-replace', ['right', 'left'])['focus'];
+
+        $this->assertNotSame($first, $right);
+        $this->assertSame($first, $back);
+    }
+
     public function test_typed_text_goes_into_the_field_the_cursor_stands_on(): void
     {
         $state = $this->pressedOn('install-location', ['ctrl+u', 'text:a', 'paste:bc']);

@@ -73,6 +73,11 @@ def chose($state; $at):
 # The tabs the cursor stands on, or null.
 def tabs_at($state): [$state.screen.sections[] | select(.type == "tabs" and .key == $state.focus)][0];
 
+# Whether the cursor stands on a button or a choice of a question, which sit beside each other on one line.
+def on_buttons($state):
+    [$state.screen.sections[] | (select(.type == "confirm") | .items[]?), select(.type == "button") | select(.key == $state.focus)]
+    | length > 0;
+
 # The tab beside the open one, by the step, is opened; the loop then asks the journal for that tab's screen.
 def switched($state; $tabs; $step):
     [$tabs.tabItems[].key] as $keys
@@ -149,7 +154,9 @@ def acted($state; $binding; $key):
       elif $type == "next" then moved($state; 1)
       elif $type == "previous_tab" or $type == "next_tab" then
         (if $type == "previous_tab" then -1 else 1 end) as $step
-        | if tabs_at($state) then switched($state; tabs_at($state); $step) else $state end
+        | if tabs_at($state) then switched($state; tabs_at($state); $step)
+          elif on_buttons($state) then moved($state; $step)
+          else $state end
       elif $type == "choose" then chosen($state; $key)
       elif $type == "toggle_option" then (if choice_at($state) then chose($state; choice_at($state)) else $state end)
       elif $type == "delete_character" or $type == "clear_field" then (if is_field($state) then edited($state; $type) else $state end)
