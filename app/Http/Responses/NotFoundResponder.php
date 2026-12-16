@@ -17,6 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class NotFoundResponder
 {
+    /**
+     * The component.
+     */
     private const string COMPONENT = 'errors/NotFound';
 
     public function __construct(private ResponseFactory $inertia, private UrlGenerator $urls) {}

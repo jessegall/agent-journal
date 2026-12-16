@@ -61,6 +61,9 @@ final class Upload extends ChildModel implements PreviewableFile
 {
     use MatchesWords;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'name';
 
     /**
@@ -82,6 +85,9 @@ final class Upload extends ChildModel implements PreviewableFile
      */
     private const int READABLE_SIZE_LIMIT = 100_000;
 
+    /**
+     * The updated at.
+     */
     public const string|null UPDATED_AT = null;
 
     /**

@@ -22,6 +22,9 @@ use PhpOption\Some;
 #[CommandTest(RecordProgramImageCommand::class)]
 final class RecordProgramImageTest extends EngineTestCase
 {
+    /**
+     * The key.
+     */
     private const string KEY = 'a3f1c0de00000000000000000000000000000000000000000000000000000001';
 
     private ImageChange $change;

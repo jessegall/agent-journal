@@ -90,6 +90,9 @@ final readonly class StringLiteralScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The computer.
+             */
             private const string COMPUTER = '/\bcomputers?\b/i';
 
             public function test_screen_texts_call_a_machine_a_machine(): void

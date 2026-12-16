@@ -19,8 +19,14 @@ use PhpOption\Some;
  */
 final readonly class MarkSeal
 {
+    /**
+     * The binding.
+     */
     private const string BINDING = 'binding';
 
+    /**
+     * The payload.
+     */
     private const string PAYLOAD = 'payload';
 
     public function __construct(private Encrypter $encrypter) {}

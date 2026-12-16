@@ -34,11 +34,17 @@ final class ProfileRootStateTest extends EngineTestCase
 {
     use SeedsProfiles;
 
+    /**
+     * The tests.
+     */
     private const array TESTS = [
         'name' => 'Tests',
         'command' => 'composer test:affected',
     ];
 
+    /**
+     * The style.
+     */
     private const array STYLE = [
         'name' => 'Style',
         'command' => 'vendor/bin/pint --test',

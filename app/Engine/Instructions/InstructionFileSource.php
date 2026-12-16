@@ -24,6 +24,9 @@ use PhpOption\None;
  */
 final readonly class InstructionFileSource implements AgentFileSource
 {
+    /**
+     * The file name.
+     */
     private const string FILE_NAME = 'AGENTS.md';
 
     public function __construct(

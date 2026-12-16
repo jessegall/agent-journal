@@ -18,6 +18,9 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(InboxShowPage::class)]
 final class InboxShowPageTest extends EngineTestCase
 {
+    /**
+     * The greeting.
+     */
     private const string GREETING = 'Hello team';
 
     public function test_the_inbox_shows_beside_the_list_with_its_messages(): void

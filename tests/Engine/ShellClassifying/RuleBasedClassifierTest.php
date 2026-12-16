@@ -21,8 +21,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[EngineTest(RuleBasedClassifier::class)]
 final class RuleBasedClassifierTest extends EngineTestCase
 {
+    /**
+     * The cases.
+     */
     private const string CASES = __DIR__.'/../Fixtures/ShellCorpus/cases.jsonl';
 
+    /**
+     * The shown differences.
+     */
     private const int SHOWN_DIFFERENCES = 25;
 
     /**

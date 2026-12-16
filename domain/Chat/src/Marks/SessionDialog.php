@@ -19,6 +19,9 @@ use PhpOption\Option;
  */
 final readonly class SessionDialog implements MarkDialog
 {
+    /**
+     * The component.
+     */
     private const string COMPONENT = 'exports/SessionMark';
 
     /**

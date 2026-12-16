@@ -13,5 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class CopyMessageMenuActionData extends MenuActionData
 {
+    /**
+     * The typename.
+     */
     public const string TYPENAME = 'chat.copy';
 }

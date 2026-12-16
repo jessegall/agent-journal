@@ -13,6 +13,9 @@ use App\Engine\Publishing\Exceptions\PublicationRefused;
  */
 final class PublicationPath extends JournalDto
 {
+    /**
+     * The refused names.
+     */
     private const array REFUSED_NAMES = [
         '..',
         '.git',

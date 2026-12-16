@@ -198,6 +198,9 @@ final readonly class NamedIfScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The unnamed conditions.
+             */
             private const array UNNAMED_CONDITIONS = [
                 '$version !== null && ! ctype_digit($version)',
                 '$version === $previous',

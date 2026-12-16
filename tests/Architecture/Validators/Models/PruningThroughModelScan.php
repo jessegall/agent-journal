@@ -24,6 +24,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PruningThroughModelScan extends CodeValidator
 {
+    /**
+     * The keeping name.
+     */
     private const string KEEPING_NAME = '/(Retention|Expiry)$/';
 
     // ----------[ Rule ]----------
@@ -107,8 +110,14 @@ final readonly class PruningThroughModelScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The fixtures.
+             */
             private const string FIXTURES = 'tests/Fixtures/PruningThroughModels';
 
+            /**
+             * The fix.
+             */
             private const string FIX = 'Give the model Prunable or MassPrunable with its prunable() query, so PruneModels prunes it:';
 
             public function test_a_retention_class_that_deletes_is_found_and_a_prunable_model_is_not(): void

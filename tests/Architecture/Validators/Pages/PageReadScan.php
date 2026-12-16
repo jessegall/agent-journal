@@ -41,6 +41,9 @@ final readonly class PageReadScan extends CodeValidator
      */
     private const string REFUSAL_FLASH_KEY = 'refusal_code';
 
+    /**
+     * The refusal methods.
+     */
     private const array REFUSAL_METHODS = [
         'get',
         'put',
@@ -50,6 +53,9 @@ final readonly class PageReadScan extends CodeValidator
         'share',
     ];
 
+    /**
+     * The refusal statics.
+     */
     private const array REFUSAL_STATICS = [
         'get',
         'put',
@@ -58,6 +64,9 @@ final readonly class PageReadScan extends CodeValidator
         'share',
     ];
 
+    /**
+     * The alias depth.
+     */
     private const int ALIAS_DEPTH = 5;
 
     // ----------[ Rule ]----------

@@ -21,6 +21,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageTextValidator extends CodeValidator
 {
+    /**
+     * The list page layout.
+     */
     private const string LIST_PAGE_LAYOUT = '<ListPageLayout';
 
     /**

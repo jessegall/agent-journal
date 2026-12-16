@@ -14,10 +14,19 @@ use App\Engine\Instructions\Exceptions\InstructionRefused;
  */
 final readonly class PlaceholderFiller
 {
+    /**
+     * The code block.
+     */
     private const string CODE_BLOCK = '```';
 
+    /**
+     * The placeholder.
+     */
     private const string PLACEHOLDER = '/\{\{\s*([a-z][a-z_]*(?:\.[a-z][a-z_]*)+)\s*\}\}/';
 
+    /**
+     * The code span.
+     */
     private const string CODE_SPAN = '/`[^`]*`/';
 
     /**

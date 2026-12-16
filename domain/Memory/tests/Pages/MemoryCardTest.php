@@ -20,8 +20,14 @@ use Domain\Memory\Models\Memory;
 #[Tests(MemoryCard::class)]
 final class MemoryCardTest extends EngineTestCase
 {
+    /**
+     * The text.
+     */
     private const string TEXT = 'Run only the domain tests.';
 
+    /**
+     * The changed text.
+     */
     private const string CHANGED_TEXT = 'Run the engine tests too.';
 
     public function test_a_memory_shows_its_text_and_its_address(): void

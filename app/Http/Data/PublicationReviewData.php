@@ -17,6 +17,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PublicationReviewData extends JournalData
 {
+    /**
+     * The dialog component.
+     */
     private const string DIALOG_COMPONENT = 'components/publishing/PublicationReviewDialog';
 
     /**

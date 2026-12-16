@@ -16,6 +16,9 @@ use Override;
  */
 final readonly class PanelMenu implements ContextMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'panel';
 
     /**

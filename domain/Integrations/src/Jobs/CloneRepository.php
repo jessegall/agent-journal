@@ -36,12 +36,24 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 
     public int $tries = 30;
 
+    /**
+     * The volume wait seconds.
+     */
     private const int VOLUME_WAIT_SECONDS = 5;
 
+    /**
+     * The exit commit gone.
+     */
     private const int EXIT_COMMIT_GONE = 3;
 
+    /**
+     * The exit incomplete.
+     */
     private const int EXIT_INCOMPLETE = 4;
 
+    /**
+     * The token length.
+     */
     private const int TOKEN_LENGTH = 48;
 
     public function __construct(public readonly string $importId) {}

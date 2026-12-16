@@ -36,12 +36,24 @@ final readonly class MarkRegistry
      */
     public const string START = 'start';
 
+    /**
+     * The compact.
+     */
     public const string COMPACT = 'compact';
 
+    /**
+     * The done.
+     */
     public const string DONE = 'done';
 
+    /**
+     * The stopped.
+     */
     public const string STOPPED = 'stopped';
 
+    /**
+     * The process.
+     */
     public const string PROCESS = 'chat.process';
 
     public function __construct(

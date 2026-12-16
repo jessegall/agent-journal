@@ -34,6 +34,9 @@ use Override;
 #[Table('request_log_entries')]
 final class RequestLogEntry extends RootModel
 {
+    /**
+     * The updated at.
+     */
     public const null UPDATED_AT = null;
 
     /**

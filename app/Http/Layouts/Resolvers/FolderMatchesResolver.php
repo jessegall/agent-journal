@@ -18,6 +18,9 @@ use Override;
  */
 final readonly class FolderMatchesResolver implements PageResolver
 {
+    /**
+     * The words.
+     */
     public const string WORDS = 'words';
 
     public function __construct(private FolderBrowseRequest $request, private SystemBridge $bridge) {}

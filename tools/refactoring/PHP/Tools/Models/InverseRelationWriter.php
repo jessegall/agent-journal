@@ -24,8 +24,14 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class InverseRelationWriter extends RefactorTool implements FailureSkipper
 {
+    /**
+     * The relations.
+     */
     private const string RELATIONS = 'Illuminate\\Database\\Eloquent\\Relations\\';
 
+    /**
+     * The relations divider.
+     */
     private const string RELATIONS_DIVIDER = '    // ----------[ Relations ]----------';
 
     /**

@@ -15,6 +15,9 @@ use PhpOption\Option;
  */
 final class FieldNode extends OperandNode
 {
+    /**
+     * The word.
+     */
     public const string WORD = 'field';
 
     /**

@@ -9,6 +9,9 @@ namespace Tests\Architecture\Support;
  */
 final readonly class PublicOwner
 {
+    /**
+     * The core.
+     */
     private const string CORE = 'Core';
 
     public function __construct(

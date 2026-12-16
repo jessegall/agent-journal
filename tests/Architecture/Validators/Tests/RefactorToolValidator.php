@@ -51,6 +51,9 @@ final readonly class RefactorToolValidator extends CodeValidator
      */
     private const string FIXTURE_RECORDER = 'PHP/Tools/Tests/ToolFixtureRecorder.php';
 
+    /**
+     * The runner classes.
+     */
     private const array RUNNER_CLASSES = [
         CodebaseTree::class,
         Committer::class,
@@ -266,6 +269,9 @@ final readonly class RefactorToolValidator extends CodeValidator
                 ];
             }
 
+            /**
+             * The fixture.
+             */
             private const string FIXTURE = 'tests/Fixtures/RefactorToolLayout';
 
             public function test_every_way_out_of_the_framework_is_found_and_a_kept_step_passes(): void

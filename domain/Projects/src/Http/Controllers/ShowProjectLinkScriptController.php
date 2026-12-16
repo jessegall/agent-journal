@@ -19,10 +19,19 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShowProjectLinkScriptController
 {
+    /**
+     * The script view path.
+     */
     private const string SCRIPT_VIEW_PATH = 'resources/views/project-link-script.blade.php';
 
+    /**
+     * The project stub path.
+     */
     private const string PROJECT_STUB_PATH = 'resources/host-scripts/journal-stub.sh';
 
+    /**
+     * The launcher path.
+     */
     private const string LAUNCHER_PATH = 'resources/host-scripts/journal-launcher.sh';
 
     public function __construct(

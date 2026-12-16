@@ -37,6 +37,9 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
      */
     private const string OPTION_TYPE = 'string | null';
 
+    /**
+     * The object type.
+     */
     private const string OBJECT_TYPE = 'Record<string, unknown>';
 
     /**

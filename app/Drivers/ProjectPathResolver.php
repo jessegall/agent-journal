@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
  */
 final readonly class ProjectPathResolver
 {
+    /**
+     * The parent.
+     */
     private const string PARENT = '..';
 
     /**

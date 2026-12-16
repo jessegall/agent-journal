@@ -10,6 +10,9 @@ namespace Tests\Architecture\Support;
  */
 final class ShellScript
 {
+    /**
+     * The skipped folders.
+     */
     private const array SKIPPED_FOLDERS = [
         'vendor',
         'node_modules',
@@ -20,10 +23,19 @@ final class ShellScript
         'testdata',
     ];
 
+    /**
+     * The name.
+     */
     private const string NAME = '[A-Za-z_][A-Za-z0-9_]*';
 
+    /**
+     * The statement start.
+     */
     private const string STATEMENT_START = '(?:^|[;{(]|&&|\|\||\bthen\b|\bdo\b|\belse\b)\s*';
 
+    /**
+     * The different languages.
+     */
     private const array DIFFERENT_LANGUAGES = [
         'python3 -c',
         'python -c',
@@ -32,6 +44,9 @@ final class ShellScript
         'perl -e',
     ];
 
+    /**
+     * The sentence words.
+     */
     private const array SENTENCE_WORDS = [
         'the',
         'a',
@@ -41,8 +56,14 @@ final class ShellScript
         'which',
     ];
 
+    /**
+     * The comment line limit.
+     */
     private const int COMMENT_LINE_LIMIT = 3;
 
+    /**
+     * The main call.
+     */
     private const string MAIN_CALL = 'main "$@"';
 
     /**

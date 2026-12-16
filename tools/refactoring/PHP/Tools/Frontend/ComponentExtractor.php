@@ -32,6 +32,9 @@ use Tools\Refactoring\PHP\Support\Vue\VueFileRewriter;
  */
 final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
 {
+    /**
+     * The frontend folders.
+     */
     private const array FRONTEND_FOLDERS = [
         'resources/js',
         'domain',
@@ -51,8 +54,14 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
      */
     private const int VALUE_LIMIT = 6;
 
+    /**
+     * The slot limit.
+     */
     private const int SLOT_LIMIT = 3;
 
+    /**
+     * The classes limit.
+     */
     private const int CLASSES_LIMIT = 1;
 
     /**
@@ -60,6 +69,9 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
      */
     private const int ELEMENT_MINIMUM = 2;
 
+    /**
+     * The single class minimum.
+     */
     private const int SINGLE_CLASS_MINIMUM = 5;
 
     // ----------[ Steps ]----------

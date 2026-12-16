@@ -25,6 +25,9 @@ final readonly class ImageInstructionValidator extends CodeValidator
     public const string BUILDKIT_STEP = '~^\s*(?:(?:COPY|ADD)\b.*--(?:chmod|link)\b'
         .'|RUN\b.*--mount=)~mi';
 
+    /**
+     * The instruction copy.
+     */
     public const string INSTRUCTION_COPY = '~^\s*(?:COPY|ADD)\b.*'
         .'(?:SKILL\.md|CLAUDE\.md|AGENTS\.md|/skills\b|instructions)~mi';
 
@@ -44,6 +47,9 @@ final readonly class ImageInstructionValidator extends CodeValidator
      */
     public const string AGENT_IMAGE_RECIPE = '#^(?:app/Drivers/(?:[^/]+/)?resources|domain/[^/]+/resources/steps/.+)/Dockerfile$#';
 
+    /**
+     * The driver folders.
+     */
     private const string DRIVER_FOLDERS = '.docker/drivers/';
 
     /**

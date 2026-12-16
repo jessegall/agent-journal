@@ -15,6 +15,9 @@ final class NewChatRequest extends FormRequest
 {
     use ParsesOptionalInput;
 
+    /**
+     * The project.
+     */
     private const string PROJECT = 'project';
 
     /**

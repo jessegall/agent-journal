@@ -32,8 +32,14 @@ final class RuleTestSectionWriter extends TestSectionWriter
     {
         return new class extends RefactorToolTestCase
         {
+            /**
+             * The rules.
+             */
             private const string RULES = 'tests/Architecture/Validators/';
 
+            /**
+             * The empty tests.
+             */
             private const string EMPTY_TESTS = "    // ----------[ Tests ]----------\n\n"
                 ."    /**\n"
                 ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"

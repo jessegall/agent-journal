@@ -32,6 +32,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class EagerPageValueScan extends CodeValidator
 {
+    /**
+     * The scalar types.
+     */
     private const array SCALAR_TYPES = [
         'string',
         'int',
@@ -43,6 +46,9 @@ final readonly class EagerPageValueScan extends CodeValidator
         'Optional',
     ];
 
+    /**
+     * The lazy types.
+     */
     private const array LAZY_TYPES = [
         'ClosureLazy',
         'InertiaLazy',

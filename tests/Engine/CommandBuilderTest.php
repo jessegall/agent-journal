@@ -20,6 +20,9 @@ use Tests\Fixtures\CommandBuilder\PaintCommand;
 #[EngineTest(CommandBuilder::class)]
 final class CommandBuilderTest extends EngineTestCase
 {
+    /**
+     * The data.
+     */
     private const array DATA = ['body' => 'Hello'];
 
     public function test_each_value_is_taken_by_its_name_and_a_data_is_filled_by_its_class(): void

@@ -14,6 +14,9 @@ use App\Engine\Testing\EngineTestCase;
 #[CommandTest(RecordServedRequestCommand::class)]
 final class RecordServedRequestTest extends EngineTestCase
 {
+    /**
+     * The entries limit.
+     */
     private const int ENTRIES_LIMIT = 3;
 
     public function test_it_creates_the_entry_of_the_request(): void

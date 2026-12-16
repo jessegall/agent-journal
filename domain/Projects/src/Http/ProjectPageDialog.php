@@ -14,10 +14,19 @@ use Domain\Projects\Http\Pages\ProjectShowPage;
  */
 abstract readonly class ProjectPageDialog
 {
+    /**
+     * The name.
+     */
     protected const string NAME = '';
 
+    /**
+     * The component.
+     */
     protected const string COMPONENT = '';
 
+    /**
+     * The value.
+     */
     protected const string VALUE = '';
 
     /**

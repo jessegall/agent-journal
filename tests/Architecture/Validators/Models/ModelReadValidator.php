@@ -31,6 +31,9 @@ use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
  */
 final readonly class ModelReadValidator extends CodeValidator
 {
+    /**
+     * The model bases.
+     */
     private const array MODEL_BASES = [
         'App\Engine\Domains\RootModel',
         'App\Engine\Domains\ChildModel',
@@ -82,6 +85,9 @@ final readonly class ModelReadValidator extends CodeValidator
         'MorphTo',
     ];
 
+    /**
+     * The query.
+     */
     private const string QUERY = 'query';
 
     /**

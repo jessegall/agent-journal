@@ -16,6 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DeadCodeTextScan implements FileScan
 {
+    /**
+     * The reading guide.
+     */
     public const string READING_GUIDE = '.ai/guidelines/reading-records.md';
 
     #[Override]

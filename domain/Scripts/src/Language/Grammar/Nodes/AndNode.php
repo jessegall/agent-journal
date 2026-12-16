@@ -14,6 +14,9 @@ use PhpOption\Option;
  */
 final class AndNode extends ConditionGroupNode
 {
+    /**
+     * The word.
+     */
     public const string WORD = 'AND';
 
     #[Override]

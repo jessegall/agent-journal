@@ -22,8 +22,14 @@ use PhpOption\Option;
  */
 final readonly class ShowAgentGitCredentialsController
 {
+    /**
+     * The username.
+     */
     private const string USERNAME = 'x-access-token';
 
+    /**
+     * The host.
+     */
     private const string HOST = 'github.com';
 
     public function __construct(

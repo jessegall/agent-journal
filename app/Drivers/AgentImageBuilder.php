@@ -24,10 +24,19 @@ use Override;
  */
 final readonly class AgentImageBuilder implements ProviderImageDescriber
 {
+    /**
+     * The provider steps marker.
+     */
     private const string PROVIDER_STEPS_MARKER = '# driver';
 
+    /**
+     * The base marker.
+     */
     private const string BASE_MARKER = '{{ base }}';
 
+    /**
+     * The image prefix.
+     */
     private const string IMAGE_PREFIX = 'journal-agent-';
 
     /**

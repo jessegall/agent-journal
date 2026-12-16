@@ -27,6 +27,9 @@ use PhpOption\None;
  */
 final class LexingCursor extends SourceCursor
 {
+    /**
+     * The blanks.
+     */
     private const string BLANKS = " \t";
 
     /**

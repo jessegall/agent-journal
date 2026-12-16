@@ -17,6 +17,9 @@ use Illuminate\Container\Container;
  */
 final readonly class ProfileStartFieldFactory
 {
+    /**
+     * The program.
+     */
     private const string PROGRAM = 'program';
 
     /**

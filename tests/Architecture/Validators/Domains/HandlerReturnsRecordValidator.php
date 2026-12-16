@@ -29,6 +29,9 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * The id name.
+     */
     private const string ID_NAME = '/^id$|Id$/';
 
     /**

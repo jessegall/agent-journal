@@ -55,14 +55,23 @@ final class PageDeclarationIndex
         'Lazy',
     ];
 
+    /**
+     * The component methods.
+     */
     private const array COMPONENT_METHODS = [
         'component',
         'tabComponentPath',
         'itemComponent',
     ];
 
+    /**
+     * The relative component.
+     */
     private const string RELATIVE_COMPONENT = 'relativeComponent';
 
+    /**
+     * The occurrence methods.
+     */
     private const array OCCURRENCE_METHODS = [
         'ofRecords',
         'ofPairs',
@@ -80,6 +89,9 @@ final class PageDeclarationIndex
     /** The middleware method whose Data, made with from(), is spread into every page's props. */
     private const string SHARE_METHOD = 'share';
 
+    /**
+     * The source markers.
+     */
     private const array SOURCE_MARKERS = [
         'DataResolver',
         'COMPONENT',
@@ -98,6 +110,9 @@ final class PageDeclarationIndex
     /** A prop name made from a prefix and a key, such as 'dockCards_'.$this->key. */
     private const string PREFIXED_NAME = "/'\\w+_'\\s*\\./";
 
+    /**
+     * The class line.
+     */
     private const string CLASS_LINE
         = '/^\s*(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|enum|trait)\s+(\w+)/m';
 

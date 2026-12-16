@@ -25,6 +25,9 @@ final class DeleteProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;
 
+    /**
+     * The contents.
+     */
     private const string CONTENTS = "new 12 notes.txt\nstash 0 stash@{0} WIP on main\nfingerprint of-the-notes";
 
     public function test_a_copy_is_deleted_with_exactly_the_contents_its_owner_saw(): void

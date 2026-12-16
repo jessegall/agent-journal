@@ -11,6 +11,9 @@ use Override;
  */
 final readonly class ProjectDeleteDialog extends ProjectDeletionDialog
 {
+    /**
+     * The name.
+     */
     protected const string NAME = 'projects.delete_project.';
 
     /**

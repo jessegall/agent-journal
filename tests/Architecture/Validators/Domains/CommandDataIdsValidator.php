@@ -26,10 +26,19 @@ final readonly class CommandDataIdsValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * The id name.
+     */
     private const string ID_NAME = '/^id$|Ids?$/';
 
+    /**
+     * The used.
+     */
     private const string USED = 'used';
 
+    /**
+     * The holds id.
+     */
     private const string HOLDS_ID = 'id';
 
     /**

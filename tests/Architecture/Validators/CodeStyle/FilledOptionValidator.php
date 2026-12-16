@@ -34,8 +34,14 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
  */
 final readonly class FilledOptionValidator extends CodeValidator
 {
+    /**
+     * The option.
+     */
     private const string OPTION = 'PhpOption\\Option';
 
+    /**
+     * The some.
+     */
     private const string SOME = 'PhpOption\\Some';
 
     /**

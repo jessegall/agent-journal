@@ -7,6 +7,9 @@
   a tag or a sentence, every other gets one too: `{@inheritDoc}` where it fills in a contract, or only its return type. Where
   all methods fill in a contract, a lone doc comment that adds no tag goes (`MixedDocumentationValidator`,
   `php tools/refactor doc-blocks --apply`).
+- Once anything in a class has a doc comment, the class itself or any member, every constant of the class has one too,
+  saying what it holds (`ConstantDocumentationValidator`, `php tools/refactor constant-doc-blocks --apply`, which writes one
+  from the name for a person to sharpen).
 - A method that overrides a method of a parent class, or fills in one of an interface, carries `#[Override]`, so PHP
   refuses the class once that method is gone or renamed. Constructors and private methods are left out
   (`OverrideAttributeValidator`, `php tools/refactor override-attributes --apply`).

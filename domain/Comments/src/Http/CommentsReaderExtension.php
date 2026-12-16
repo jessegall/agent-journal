@@ -19,6 +19,9 @@ use Override;
  */
 final readonly class CommentsReaderExtension implements ReaderExtension
 {
+    /**
+     * The shown maximum.
+     */
     private const int SHOWN_MAXIMUM = 20;
 
     /**

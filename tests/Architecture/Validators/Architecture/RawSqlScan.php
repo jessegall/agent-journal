@@ -178,8 +178,14 @@ final readonly class RawSqlScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The query folder.
+             */
             private const string QUERY_FOLDER = '/Models/Support/';
 
+            /**
+             * The fix.
+             */
             private const string FIX = 'Write the query with the builder, a named scope or a relation; SQL that Eloquent cannot '
                 .'say goes behind a method in the Models/Support folder of its part (app/Engine/Shell/Models/Support):';
 

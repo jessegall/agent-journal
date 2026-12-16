@@ -23,6 +23,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ToolkitArchiveFormData extends JournalData
 {
+    /**
+     * The name.
+     */
     public const string NAME = 'toolkits.archive';
 
     /**

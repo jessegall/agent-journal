@@ -32,8 +32,14 @@ final class ToolTestSectionWriter extends TestSectionWriter
     {
         return new class extends RefactorToolTestCase
         {
+            /**
+             * The tools.
+             */
             private const string TOOLS = 'tools/refactoring/PHP/Tools/';
 
+            /**
+             * The empty tests.
+             */
             private const string EMPTY_TESTS = "    // ----------[ Tests ]----------\n\n"
                 ."    /**\n"
                 ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"

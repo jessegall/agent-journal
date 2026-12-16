@@ -16,6 +16,9 @@ use Override;
  */
 final readonly class GitCallClassifier implements CallClassifier
 {
+    /**
+     * The valued options.
+     */
     private const array VALUED_OPTIONS = [
         '-C',
         '--git-dir',
@@ -23,6 +26,9 @@ final readonly class GitCallClassifier implements CallClassifier
         '--namespace',
     ];
 
+    /**
+     * The flags.
+     */
     private const array FLAGS = [
         '--no-pager',
         '--no-optional-locks',
@@ -31,6 +37,9 @@ final readonly class GitCallClassifier implements CallClassifier
         '-P',
     ];
 
+    /**
+     * The valued form.
+     */
     private const string VALUED_FORM = '/^--(git-dir|work-tree|namespace)=/';
 
     public function __construct(private RuleCallClassifier $rules) {}

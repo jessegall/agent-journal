@@ -38,10 +38,19 @@ use Domain\Projects\Models\ProjectStorage;
  */
 final class ProjectActionsData extends RecordActionsData
 {
+    /**
+     * The link dialog.
+     */
     private const string LINK_DIALOG = 'projects.link';
 
+    /**
+     * The connect dialog.
+     */
     private const string CONNECT_DIALOG = 'projects.connect';
 
+    /**
+     * The reconnect dialog.
+     */
     private const string RECONNECT_DIALOG = 'projects.reconnect.';
 
     /**

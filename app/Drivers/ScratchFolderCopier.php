@@ -16,14 +16,29 @@ use Illuminate\Filesystem\Filesystem;
  */
 final readonly class ScratchFolderCopier
 {
+    /**
+     * The folder.
+     */
     public const string FOLDER = '/projects/scratch';
 
+    /**
+     * The archive.
+     */
     private const string ARCHIVE = 'scratch.tar';
 
+    /**
+     * The packing.
+     */
     private const string PACKING = 'scratch.tar.packing';
 
+    /**
+     * The unpack command.
+     */
     private const string UNPACK_COMMAND = 'journal-scratch-unpack';
 
+    /**
+     * The seconds limit.
+     */
     private const int SECONDS_LIMIT = 600;
 
     public function __construct(

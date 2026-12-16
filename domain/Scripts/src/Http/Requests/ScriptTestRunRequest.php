@@ -18,6 +18,9 @@ final class ScriptTestRunRequest extends RecordRequest
 {
     use ParsesOptionalInput;
 
+    /**
+     * The test run.
+     */
     private const string TEST_RUN = 'testRun';
 
     /**

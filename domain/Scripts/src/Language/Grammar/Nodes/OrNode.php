@@ -12,6 +12,9 @@ use Override;
  */
 final class OrNode extends ConditionGroupNode
 {
+    /**
+     * The word.
+     */
     public const string WORD = 'OR';
 
     #[Override]

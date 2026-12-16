@@ -26,6 +26,9 @@ final class ReserveImportDestinationTest extends EngineTestCase
 {
     use SeedsStorage;
 
+    /**
+     * The reason.
+     */
     private const string REASON = 'volume-refused';
 
     public function test_a_volume_filled_from_outside_waits_for_its_files_until_that_work_ends_well(): void

@@ -13,6 +13,9 @@ use PhpParser\Node\Name;
  */
 final class TranslationCall
 {
+    /**
+     * The function name.
+     */
     public const string FUNCTION_NAME = '__';
 
     /**

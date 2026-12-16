@@ -37,8 +37,14 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * The actor interface.
+     */
     public const string ACTOR_INTERFACE = 'AuthenticatedCommand';
 
+    /**
+     * The missing interface.
+     */
     public const string MISSING_INTERFACE = ' implements '.self::ACTOR_INTERFACE;
 
     /**
@@ -46,6 +52,9 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      */
     public const string ACTOR_TRAIT = 'HasAuthenticatedActor';
 
+    /**
+     * The actor property.
+     */
     public const string ACTOR_PROPERTY = 'authenticatedActorId';
 
     /**

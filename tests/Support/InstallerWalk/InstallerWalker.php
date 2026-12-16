@@ -14,8 +14,14 @@ use Throwable;
  */
 final class InstallerWalker
 {
+    /**
+     * The width.
+     */
     private const int WIDTH = 140;
 
+    /**
+     * The height.
+     */
     private const int HEIGHT = 45;
 
     /**
@@ -43,6 +49,9 @@ final class InstallerWalker
      */
     private const int MOST_VISITS = 4;
 
+    /**
+     * The poll microseconds.
+     */
     private const int POLL_MICROSECONDS = 50_000;
 
     private readonly InstallerMachine $machine;

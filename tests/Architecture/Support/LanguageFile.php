@@ -15,6 +15,9 @@ use PhpParser\Node\Stmt\Return_;
  */
 final readonly class LanguageFile
 {
+    /**
+     * The dotted.
+     */
     private const string DOTTED = '.';
 
     /**

@@ -38,6 +38,9 @@ abstract class AddProjectStepPageLayout extends ProjectsPageLayout implements Re
      */
     private const string STEP_DIALOG = 'projects.add.step';
 
+    /**
+     * The step dialog component.
+     */
     private const string STEP_DIALOG_COMPONENT = 'components/project/AddProjectStepDialog';
 
     /**

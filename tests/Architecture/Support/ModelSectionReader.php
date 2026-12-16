@@ -30,6 +30,9 @@ final class ModelSectionReader
         'Asserts',
     ];
 
+    /**
+     * The sections.
+     */
     public const array SECTIONS = [
         'Constructors',
         'Mutations',
@@ -43,6 +46,9 @@ final class ModelSectionReader
         'Scopes',
     ];
 
+    /**
+     * The relations.
+     */
     public const array RELATIONS = [
         'BelongsTo',
         'BelongsToMany',
@@ -57,8 +63,14 @@ final class ModelSectionReader
         'MorphedByMany',
     ];
 
+    /**
+     * The marker anywhere.
+     */
     public const string MARKER_ANYWHERE = '/^[ \t]*\/\/ -+\[ (\w+) \]-+[ \t]*$/m';
 
+    /**
+     * The item writes.
+     */
     public const string ITEM_WRITES = '/->(save|update|delete|forceDelete|increment|decrement|forceFill|fill|touch|push|restore)\(/';
 
     /**

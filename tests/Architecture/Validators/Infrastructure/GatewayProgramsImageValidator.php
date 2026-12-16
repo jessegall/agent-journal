@@ -19,18 +19,30 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class GatewayProgramsImageValidator extends CodeValidator
 {
+    /**
+     * The targets.
+     */
     private const array TARGETS = [
         'app',
         'development',
     ];
 
+    /**
+     * The programs.
+     */
     private const array PROGRAMS = [
         '/opt/sharing/bin/tunler',
         '/opt/sharing/bin/ngrok',
     ];
 
+    /**
+     * The stage.
+     */
     private const string STAGE = '~^FROM\s+(\S+)\s+AS\s+(\S+)~i';
 
+    /**
+     * The whole checkout copy.
+     */
     private const string WHOLE_CHECKOUT_COPY = '~^COPY\s+(?:--\S+\s+)*\.\/?\s+\S+~';
 
     // ----------[ Rule ]----------

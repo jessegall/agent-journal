@@ -19,14 +19,29 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[EngineTest(LineWrapper::class)]
 final class LineWrapperTest extends EngineTestCase
 {
+    /**
+     * The unclosed.
+     */
     private const string UNCLOSED = 'echo "unclosed';
 
+    /**
+     * The bearer header.
+     */
     private const string BEARER_HEADER = 'Authorization: Bearer the-token';
 
+    /**
+     * The script.
+     */
     private const string SCRIPT = 'app/Drivers/resources/journal-segment.sh';
 
+    /**
+     * The sample cat.
+     */
     private const string SAMPLE_CAT = 'cat notes.md';
 
+    /**
+     * The sample grep.
+     */
     private const string SAMPLE_GREP = 'grep -c TODO';
 
     /**

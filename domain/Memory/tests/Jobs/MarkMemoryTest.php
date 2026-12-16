@@ -29,8 +29,14 @@ final class MarkMemoryTest extends EngineTestCase
 {
     use SeedsToolCalls;
 
+    /**
+     * The sample text.
+     */
     private const string SAMPLE_TEXT = 'Run only the domain tests.';
 
+    /**
+     * The sample edit.
+     */
     private const string SAMPLE_EDIT = 'Run the domain tests first.';
 
     private Actor $user;

@@ -61,6 +61,9 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     use MatchesWords;
     use TracksText;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

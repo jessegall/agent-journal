@@ -13,6 +13,9 @@ use Override;
  */
 final class NotNode extends ConditionNode
 {
+    /**
+     * The word.
+     */
     public const string WORD = 'NOT';
 
     public function __construct(public readonly ConditionNode $condition) {}

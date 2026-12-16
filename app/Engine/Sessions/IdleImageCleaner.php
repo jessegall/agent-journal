@@ -22,8 +22,14 @@ use Illuminate\Http\Client\RequestException;
  */
 final readonly class IdleImageCleaner
 {
+    /**
+     * The idle days.
+     */
     private const int IDLE_DAYS = 7;
 
+    /**
+     * The page size.
+     */
     private const int PAGE_SIZE = 50;
 
     public function __construct(

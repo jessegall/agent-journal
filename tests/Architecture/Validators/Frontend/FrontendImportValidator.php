@@ -23,16 +23,34 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class FrontendImportValidator extends CodeValidator
 {
+    /**
+     * The layout.
+     */
     public const string LAYOUT = 'layout';
 
+    /**
+     * The boundary.
+     */
     public const string BOUNDARY = 'boundary';
 
+    /**
+     * The core of one domain.
+     */
     public const string CORE_OF_ONE_DOMAIN = 'core-of-one-domain';
 
+    /**
+     * The unimported page.
+     */
     public const string UNIMPORTED_PAGE = 'unimported-page';
 
+    /**
+     * The shell.
+     */
     private const string SHELL = 'resources/js';
 
+    /**
+     * The left out.
+     */
     private const array LEFT_OUT = [
         'generated',
         'actions',
@@ -40,6 +58,9 @@ final readonly class FrontendImportValidator extends CodeValidator
         'wayfinder',
     ];
 
+    /**
+     * The shared.
+     */
     private const array SHARED = [
         '@components',
         '@layouts',

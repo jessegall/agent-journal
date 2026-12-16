@@ -9,6 +9,9 @@ namespace App\Drivers;
  */
 final class EscapeRemover
 {
+    /**
+     * The escapes.
+     */
     private const string ESCAPES = '/\x1b\[[0-9;?]*[A-Za-z]/';
 
     /**

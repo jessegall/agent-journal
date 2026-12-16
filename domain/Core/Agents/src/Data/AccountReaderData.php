@@ -18,6 +18,9 @@ use PhpOption\Option;
  */
 final class AccountReaderData extends RecordReaderData
 {
+    /**
+     * The date format.
+     */
     private const string DATE_FORMAT = 'j F Y';
 
     /**

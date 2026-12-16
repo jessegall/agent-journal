@@ -29,10 +29,13 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public const string KEY = 'claude';
 
     /**
-     * The file Claude's login command writes its status output to, in the login folder.
+     * The command that signs in to Claude with a long-lived token.
      */
     private const string SETUP_TOKEN_COMMAND = 'claude setup-token';
 
+    /**
+     * The file Claude's login command writes its status output to, in the login folder.
+     */
     private const string STATUS_FILE = 'account-status.json';
 
     /**

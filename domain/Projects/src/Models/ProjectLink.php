@@ -55,6 +55,9 @@ final class ProjectLink extends ChildModel
 {
     use HoldsOneTimeCode;
 
+    /**
+     * The code minutes.
+     */
     private const int CODE_MINUTES = 10;
 
     /**

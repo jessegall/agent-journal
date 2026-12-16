@@ -18,8 +18,14 @@ use PhpOption\Option;
  */
 final readonly class DockerCheckoutFileReader implements CheckoutFileReader
 {
+    /**
+     * The bytes limit.
+     */
     public const int BYTES_LIMIT = 262144;
 
+    /**
+     * The files limit.
+     */
     public const int FILES_LIMIT = 200;
 
     public function __construct(private CheckoutFileRunner $runner, private WorkingFolderReader $folders) {}

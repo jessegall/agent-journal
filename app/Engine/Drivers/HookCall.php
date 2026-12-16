@@ -21,8 +21,14 @@ final readonly class HookCall
      */
     private const string CONTEXT_TOKENS = 'journal_context_tokens';
 
+    /**
+     * The context window.
+     */
     private const string CONTEXT_WINDOW = 'journal_context_window';
 
+    /**
+     * The context percent.
+     */
     private const string CONTEXT_PERCENT = 'journal_context_percent';
 
     /**
@@ -30,6 +36,9 @@ final readonly class HookCall
      */
     private const string SESSION_SOURCE = 'source';
 
+    /**
+     * The compaction source.
+     */
     private const string COMPACTION_SOURCE = 'compact';
 
     /**
@@ -37,6 +46,9 @@ final readonly class HookCall
      */
     private const string TOOL_USE_ID = 'tool_use_id';
 
+    /**
+     * The tool response.
+     */
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**

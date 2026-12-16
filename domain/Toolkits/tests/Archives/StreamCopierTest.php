@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\File;
 #[Tests(StreamCopier::class)]
 final class StreamCopierTest extends EngineTestCase
 {
+    /**
+     * The program.
+     */
     private const string PROGRAM = 'a program of some bytes';
 
     public function test_a_member_of_its_length_is_copied_whole(): void

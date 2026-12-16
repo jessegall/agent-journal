@@ -33,8 +33,14 @@ use Override;
 #[Table('skill_readers')]
 final class SkillReader extends ChildModel
 {
+    /**
+     * The created at.
+     */
     public const string CREATED_AT = 'read_at';
 
+    /**
+     * The updated at.
+     */
     public const string|null UPDATED_AT = null;
 
     // ----------[ Constructors ]----------

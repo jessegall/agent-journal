@@ -21,6 +21,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class UndocumentedMutationScan extends CodeValidator
 {
+    /**
+     * The most lines.
+     */
     private const int MOST_LINES = 2;
 
     // ----------[ Rule ]----------

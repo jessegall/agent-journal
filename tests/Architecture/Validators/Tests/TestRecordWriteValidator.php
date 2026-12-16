@@ -26,6 +26,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TestRecordWriteValidator extends CodeValidator
 {
+    /**
+     * The table writes.
+     */
     private const array TABLE_WRITES = [
         'insert',
         'insertOrIgnore',
@@ -35,13 +38,22 @@ final readonly class TestRecordWriteValidator extends CodeValidator
         'delete',
     ];
 
+    /**
+     * The model writes.
+     */
     private const array MODEL_WRITES = [
         'forceFill',
         'forceCreate',
     ];
 
+    /**
+     * The mark.
+     */
     private const string MARK = 'WritesRows';
 
+    /**
+     * The architecture suite.
+     */
     private const string ARCHITECTURE_SUITE = '/tests/Architecture/';
 
     // ----------[ Rule ]----------

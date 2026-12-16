@@ -11,16 +11,34 @@ use App\Drivers\JsonLine;
  */
 final readonly class AppServerMessage
 {
+    /**
+     * The id.
+     */
     private const string ID = 'id';
 
+    /**
+     * The method.
+     */
     private const string METHOD = 'method';
 
+    /**
+     * The item completed.
+     */
     private const string ITEM_COMPLETED = 'item/completed';
 
+    /**
+     * The turn completed.
+     */
     private const string TURN_COMPLETED = 'turn/completed';
 
+    /**
+     * The token usage updated.
+     */
     private const string TOKEN_USAGE_UPDATED = 'thread/tokenUsage/updated';
 
+    /**
+     * The thread tokens.
+     */
     private const array THREAD_TOKENS = [
         'params',
         'tokenUsage',
@@ -28,6 +46,9 @@ final readonly class AppServerMessage
         'totalTokens',
     ];
 
+    /**
+     * The last tokens.
+     */
     private const array LAST_TOKENS = [
         'params',
         'tokenUsage',
@@ -35,30 +56,45 @@ final readonly class AppServerMessage
         'totalTokens',
     ];
 
+    /**
+     * The thread id.
+     */
     private const array THREAD_ID = [
         'result',
         'thread',
         'id',
     ];
 
+    /**
+     * The item type.
+     */
     private const array ITEM_TYPE = [
         'params',
         'item',
         'type',
     ];
 
+    /**
+     * The item text.
+     */
     private const array ITEM_TEXT = [
         'params',
         'item',
         'text',
     ];
 
+    /**
+     * The turn status.
+     */
     private const array TURN_STATUS = [
         'params',
         'turn',
         'status',
     ];
 
+    /**
+     * The completed status.
+     */
     private const string COMPLETED_STATUS = 'completed';
 
     public function __construct(private JsonLine $line) {}

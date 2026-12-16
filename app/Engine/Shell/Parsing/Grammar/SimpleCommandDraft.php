@@ -19,6 +19,9 @@ use PhpOption\Option;
  */
 final class SimpleCommandDraft
 {
+    /**
+     * The assignment.
+     */
     private const string ASSIGNMENT = '/^[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?\+?=/';
 
     /**

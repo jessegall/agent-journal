@@ -14,20 +14,44 @@ use App\Engine\Docker\Support\Protobuf\ProtobufReader;
  */
 final readonly class BuildTrace
 {
+    /**
+     * The vertexes.
+     */
     private const int VERTEXES = 1;
 
+    /**
+     * The logs.
+     */
     private const int LOGS = 3;
 
+    /**
+     * The vertex name.
+     */
     private const int VERTEX_NAME = 3;
 
+    /**
+     * The vertex cached.
+     */
     private const int VERTEX_CACHED = 4;
 
+    /**
+     * The vertex started.
+     */
     private const int VERTEX_STARTED = 5;
 
+    /**
+     * The vertex completed.
+     */
     private const int VERTEX_COMPLETED = 6;
 
+    /**
+     * The vertex error.
+     */
     private const int VERTEX_ERROR = 7;
 
+    /**
+     * The log message.
+     */
     private const int LOG_MESSAGE = 4;
 
     /**

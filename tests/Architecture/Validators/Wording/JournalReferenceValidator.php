@@ -20,6 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class JournalReferenceValidator extends CodeValidator
 {
+    /**
+     * The folders.
+     */
     private const array FOLDERS = [
         'app',
         'domain',
@@ -33,6 +36,9 @@ final readonly class JournalReferenceValidator extends CodeValidator
         '.ai/guidelines',
     ];
 
+    /**
+     * The not judged.
+     */
     private const array NOT_JUDGED = [
         'tests/Fixtures/JournalReferences/',
         // The tool that removes journal references holds samples of them in its tests.

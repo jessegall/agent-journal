@@ -27,10 +27,19 @@ use PhpOption\Option;
  */
 final readonly class MessageMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'chat.message';
 
+    /**
+     * The message group.
+     */
     private const string MESSAGE_GROUP = 'message';
 
+    /**
+     * The clipboard group.
+     */
     private const string CLIPBOARD_GROUP = 'clipboard';
 
     public function __construct(private InboxesApi $inboxes) {}

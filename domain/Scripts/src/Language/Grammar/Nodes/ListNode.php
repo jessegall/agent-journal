@@ -18,6 +18,9 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
  */
 final class ListNode extends OperandNode
 {
+    /**
+     * The word.
+     */
     public const string WORD = 'list';
 
     /**

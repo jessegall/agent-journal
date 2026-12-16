@@ -16,12 +16,24 @@ use PhpOption\Option;
  */
 final readonly class FileLister
 {
+    /**
+     * The image.
+     */
     private const string IMAGE = 'journal-file-list';
 
+    /**
+     * The dockerfile.
+     */
     private const string DOCKERFILE = 'domain/Projects/resources/file-list/Dockerfile';
 
+    /**
+     * The mounted folder.
+     */
     private const string MOUNTED_FOLDER = '/folder';
 
+    /**
+     * The seconds limit.
+     */
     private const int SECONDS_LIMIT = 300;
 
     public function __construct(

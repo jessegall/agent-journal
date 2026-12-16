@@ -30,6 +30,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ReadTimeTypeTestScan extends CodeValidator
 {
+    /**
+     * The type validations.
+     */
     private const array TYPE_VALIDATIONS = [
         'is_subclass_of',
         'is_a',

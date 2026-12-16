@@ -12,5 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class FullScreenMenuActionData extends MenuActionData
 {
+    /**
+     * The typename.
+     */
     public const string TYPENAME = 'full-screen';
 }

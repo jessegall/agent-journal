@@ -26,10 +26,19 @@ use Generator;
 #[State(AgentRecipient::class, 'memory.root', isRoot: true)]
 final class MemoryRootState extends ActorState
 {
+    /**
+     * The session start memory limit.
+     */
     public const string SESSION_START_MEMORY_LIMIT = 'memory.injected_limit';
 
+    /**
+     * The tool uses before memory required.
+     */
     public const string TOOL_USES_BEFORE_MEMORY_REQUIRED = 'memory.work_before_required';
 
+    /**
+     * The weigh at context percents.
+     */
     public const string WEIGH_AT_CONTEXT_PERCENTS = 'memory.review_marks';
 
     /**

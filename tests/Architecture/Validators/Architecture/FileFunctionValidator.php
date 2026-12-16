@@ -23,6 +23,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FileFunctionValidator extends CodeValidator
 {
+    /**
+     * The file functions.
+     */
     private const array FILE_FUNCTIONS = [
         'fopen',
         'file_get_contents',
@@ -54,10 +57,19 @@ final readonly class FileFunctionValidator extends CodeValidator
         'realpath',
     ];
 
+    /**
+     * The file object.
+     */
     private const string FILE_OBJECT = 'SplFileObject';
 
+    /**
+     * The journal filesystem.
+     */
     private const string JOURNAL_FILESYSTEM = 'app/Engine/Files/JournalFilesystem.php';
 
+    /**
+     * The test support.
+     */
     private const string TEST_SUPPORT = 'app/Engine/Testing/';
 
     // ----------[ Rule ]----------

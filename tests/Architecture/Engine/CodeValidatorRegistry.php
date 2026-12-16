@@ -44,6 +44,7 @@ use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
 use Tests\Architecture\Validators\CodeStyle\CollectionArrayScan;
 use Tests\Architecture\Validators\CodeStyle\CollectionValuesValidator;
 use Tests\Architecture\Validators\CodeStyle\ComparedValueScan;
+use Tests\Architecture\Validators\CodeStyle\ConstantDocumentationValidator;
 use Tests\Architecture\Validators\CodeStyle\ConstructorShapeScan;
 use Tests\Architecture\Validators\CodeStyle\ConstructorThrowScan;
 use Tests\Architecture\Validators\CodeStyle\EmptyDefaultScan;
@@ -542,6 +543,7 @@ final class CodeValidatorRegistry
         ReturnTagValidator::class,
         ParameterTagValidator::class,
         MixedDocumentationValidator::class,
+        ConstantDocumentationValidator::class,
         CollectionValuesValidator::class,
         FindAttributeValidator::class,
         InlineLocalValidator::class,

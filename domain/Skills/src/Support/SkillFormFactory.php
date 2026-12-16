@@ -12,8 +12,14 @@ use App\Http\Data\CreationFormData;
  */
 final class SkillFormFactory
 {
+    /**
+     * The create dialog.
+     */
     public const string CREATE_DIALOG = 'skills.create';
 
+    /**
+     * The edit dialog.
+     */
     public const string EDIT_DIALOG = 'skills.edit';
 
     /**

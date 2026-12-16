@@ -20,6 +20,9 @@ use Override;
 #[Description('core.mcp.tools.search.description')]
 final class SearchTool extends JournalTool implements LabelledTool, SummarizedTool
 {
+    /**
+     * The limit.
+     */
     private const int LIMIT = 20;
 
     protected string $name = 'search';

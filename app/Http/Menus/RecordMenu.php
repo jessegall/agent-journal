@@ -21,6 +21,9 @@ use PhpOption\Option;
  */
 final readonly class RecordMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'record';
 
     public function __construct(private RecordTypeRegistry $records) {}

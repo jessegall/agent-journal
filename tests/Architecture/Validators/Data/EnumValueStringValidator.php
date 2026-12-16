@@ -38,6 +38,9 @@ use UnitEnum;
  */
 final readonly class EnumValueStringValidator extends CodeValidator
 {
+    /**
+     * The module folders.
+     */
     private const array MODULE_FOLDERS = [
         'Models',
         'Events',

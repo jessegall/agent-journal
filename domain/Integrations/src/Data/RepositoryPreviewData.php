@@ -14,6 +14,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RepositoryPreviewData extends JournalData
 {
+    /**
+     * The short commit length.
+     */
     private const int SHORT_COMMIT_LENGTH = 7;
 
     public function __construct(

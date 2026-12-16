@@ -11,6 +11,9 @@ use Override;
  */
 final class SumNode extends ArithmeticNode
 {
+    /**
+     * The word.
+     */
     public const string WORD = 'sum';
 
     /**

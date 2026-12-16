@@ -20,6 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class InlineValueValidator extends CodeValidator
 {
+    /**
+     * The text.
+     */
     private const string TEXT = '~`[^`]*`|"[^"\n]*"~';
 
     /**
@@ -27,6 +30,9 @@ final readonly class InlineValueValidator extends CodeValidator
      */
     private const string NESTED_CHOICE = '/\s\? [^,;]*\s\? /';
 
+    /**
+     * The search.
+     */
     private const string SEARCH = '/\.(?:find|findLast|filter|map|reduce)\(/';
 
     // ----------[ Rule ]----------

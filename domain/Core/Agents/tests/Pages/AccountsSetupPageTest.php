@@ -25,10 +25,19 @@ use PhpOption\Some;
 #[PageTest(AccountsSetupPage::class)]
 final class AccountsSetupPageTest extends EngineTestCase
 {
+    /**
+     * The folder.
+     */
     private const string FOLDER = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
+    /**
+     * The device page.
+     */
     private const string DEVICE_PAGE = 'https://auth.openai.com/codex/device';
 
+    /**
+     * The device code.
+     */
     private const string DEVICE_CODE = 'FAKE-CODE1';
 
     public function test_the_step_offers_every_program_and_lists_the_connected_accounts(): void

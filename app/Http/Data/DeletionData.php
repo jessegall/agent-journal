@@ -16,6 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DeletionData extends JournalData
 {
+    /**
+     * The dialog component.
+     */
     private const string DIALOG_COMPONENT = 'components/deletion/DeleteDialog';
 
     /**

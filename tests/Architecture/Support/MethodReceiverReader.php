@@ -58,6 +58,9 @@ final readonly class MethodReceiverReader
         'makeVisible',
     ];
 
+    /**
+     * The self queries.
+     */
     private const array SELF_QUERIES = [
         'newQuery',
         'newModelQuery',

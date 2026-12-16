@@ -18,6 +18,9 @@ use Inertia\ResponseFactory;
  */
 final readonly class CreateAccountController
 {
+    /**
+     * The notice.
+     */
     private const string NOTICE = 'notice';
 
     public function __construct(

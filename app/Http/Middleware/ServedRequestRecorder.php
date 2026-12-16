@@ -32,6 +32,9 @@ final readonly class ServedRequestRecorder
      */
     private const int METHOD_LIMIT = 8;
 
+    /**
+     * The path limit.
+     */
     private const int PATH_LIMIT = 512;
 
     public function __construct(private CommandBus $commands) {}

@@ -24,12 +24,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HandBuiltRequestScan extends CodeValidator
 {
+    /**
+     * The socket openers.
+     */
     private const array SOCKET_OPENERS = [
         'stream_socket_client',
         'fsockopen',
         'pfsockopen',
     ];
 
+    /**
+     * The request line.
+     */
     private const string REQUEST_LINE = '#^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \S+ HTTP/\d#';
 
     /**

@@ -41,6 +41,9 @@ final class DocumentRevision extends ChildModel
 {
     use MatchesNumber;
 
+    /**
+     * The updated at.
+     */
     public const string|null UPDATED_AT = null;
 
     // ----------[ Constructors ]----------

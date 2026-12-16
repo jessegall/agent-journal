@@ -12,6 +12,9 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class ImageDraftRequest extends FormRequest
 {
+    /**
+     * The chosen.
+     */
     private const string CHOSEN = 'chosen';
 
     /**

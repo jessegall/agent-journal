@@ -31,6 +31,9 @@ final readonly class SyntaxReader
      */
     private const string LIST_REASON = 'scripts.language.grammar.parsers.syntax_reader.takes_list';
 
+    /**
+     * The text limit.
+     */
     private const int TEXT_LIMIT = 4096;
 
     /**

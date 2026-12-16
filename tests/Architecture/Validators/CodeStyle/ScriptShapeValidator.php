@@ -19,12 +19,24 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ScriptShapeValidator extends CodeValidator
 {
+    /**
+     * The min statements.
+     */
     private const int MIN_STATEMENTS = 3;
 
+    /**
+     * The min tokens.
+     */
     private const int MIN_TOKENS = 30;
 
+    /**
+     * The shell.
+     */
     private const string SHELL = 'resources/js';
 
+    /**
+     * The left out.
+     */
     private const array LEFT_OUT = [
         'generated',
         'actions',
@@ -32,6 +44,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
         'node_modules',
     ];
 
+    /**
+     * The keywords.
+     */
     private const array KEYWORDS = [
         'const',
         'let',
@@ -73,6 +88,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
         'super',
     ];
 
+    /**
+     * The block after.
+     */
     private const array BLOCK_AFTER = [
         ')',
         '=>',
@@ -85,6 +103,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
         'do',
     ];
 
+    /**
+     * The starts again.
+     */
     private const array STARTS_AGAIN = [
         '.',
         '?.',
@@ -118,6 +139,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
         ';',
     ];
 
+    /**
+     * The unfinished after.
+     */
     private const array UNFINISHED_AFTER = [
         ',',
         '=',
@@ -152,8 +176,14 @@ final readonly class ScriptShapeValidator extends CodeValidator
         'of',
     ];
 
+    /**
+     * The script block.
+     */
     private const string SCRIPT_BLOCK = '~<script\b[^>]*>(.*?)</script>~s';
 
+    /**
+     * The token.
+     */
     private const string TOKEN = '~//[^\n]*|/\*.*?\*/|"(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\''
         .'|`(?:\\\\.|[^`\\\\])*`'
         .'|(?<![\w$)\]])(?<![\w$)\]]\s)/(?![/*])(?:\\\\.|\[(?:\\\\.|[^\]\\\\\n])*\]|[^/\\\\\n\[])+/[a-z]*'

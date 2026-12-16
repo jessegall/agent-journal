@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
  */
 final readonly class TerminalBundle
 {
+    /**
+     * The launcher folder.
+     */
     private const string LAUNCHER_FOLDER = 'resources/terminal';
 
     /**

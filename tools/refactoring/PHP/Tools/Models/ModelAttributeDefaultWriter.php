@@ -42,6 +42,9 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      */
     private const string OPTION_CAST = 'OptionCast';
 
+    /**
+     * The model bases.
+     */
     private const array MODEL_BASES = [
         'RootModel',
         'ChildModel',

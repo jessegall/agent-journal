@@ -13,6 +13,9 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(FolderSetupPage::class)]
 final class FolderSetupPageTest extends EngineTestCase
 {
+    /**
+     * The home.
+     */
     private const string HOME = '/Users/octo';
 
     public function test_with_the_bridge_off_only_the_command_way_is_offered(): void

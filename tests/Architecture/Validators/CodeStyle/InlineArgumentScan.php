@@ -36,6 +36,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ArgumentHoister;
  */
 final readonly class InlineArgumentScan extends CodeValidator
 {
+    /**
+     * The built string value minimum.
+     */
     private const int BUILT_STRING_VALUE_MINIMUM = 2;
 
     // ----------[ Rule ]----------
@@ -462,8 +465,14 @@ final readonly class InlineArgumentScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The fixture.
+             */
             private const string FIXTURE = 'tests/Fixtures/InlineArguments';
 
+            /**
+             * The fix.
+             */
             private const string FIX = 'Name each worked-out argument; php tools/refactor hoist-arguments --apply [--in=<folders>] '
                 .'moves most into named variables:';
 

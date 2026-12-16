@@ -56,6 +56,9 @@ use PhpOption\Some;
 #[Table('toolkit_attempts')]
 final class ToolkitAttempt extends ChildModel
 {
+    /**
+     * The lease seconds.
+     */
     private const int LEASE_SECONDS = 1860;
 
     /**

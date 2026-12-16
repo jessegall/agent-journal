@@ -23,10 +23,19 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class OptionalDomainReturnValidator extends CodeValidator
 {
+    /**
+     * The mark.
+     */
     private const string MARK = 'RequiresOptionalDomain';
 
+    /**
+     * The method.
+     */
     private const string METHOD = 'handle';
 
+    /**
+     * The nothing.
+     */
     private const string NOTHING = 'void';
 
     // ----------[ Rule ]----------
@@ -120,6 +129,9 @@ final readonly class OptionalDomainReturnValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
+            /**
+             * The fixture.
+             */
             private const string FIXTURE = 'tests/Fixtures/OptionalDomainReturns/ShelfJobs.php';
 
             /**

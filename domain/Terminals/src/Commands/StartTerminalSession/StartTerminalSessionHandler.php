@@ -34,6 +34,9 @@ use PhpOption\Option;
 #[Handles(StartTerminalSessionCommand::class)]
 final readonly class StartTerminalSessionHandler extends CommandHandler
 {
+    /**
+     * The run type.
+     */
     private const string RUN_TYPE = 'driver_run';
 
     public function __construct(

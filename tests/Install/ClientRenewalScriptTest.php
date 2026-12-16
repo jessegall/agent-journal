@@ -16,8 +16,14 @@ use Override;
 #[ScriptTest('resources/terminal/lib/client-update.sh')]
 final class ClientRenewalScriptTest extends EngineTestCase
 {
+    /**
+     * The old commit.
+     */
     private const string OLD_COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
+    /**
+     * The new commit.
+     */
     private const string NEW_COMMIT = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
     private RecordedDocker|null $docker = null;

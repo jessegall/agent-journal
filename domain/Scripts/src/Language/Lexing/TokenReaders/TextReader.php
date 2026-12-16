@@ -14,8 +14,14 @@ use Override;
  */
 final readonly class TextReader implements TokenReader
 {
+    /**
+     * The quote.
+     */
     private const string QUOTE = '"';
 
+    /**
+     * The escape.
+     */
     private const string ESCAPE = '\\';
 
     /**

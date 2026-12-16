@@ -13,8 +13,14 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TestSuiteConfiguration
 {
+    /**
+     * The default suites.
+     */
     private const string DEFAULT_SUITES = 'defaultTestSuite="';
 
+    /**
+     * The suites end.
+     */
     private const string SUITES_END = '    </testsuites>';
 
     /**

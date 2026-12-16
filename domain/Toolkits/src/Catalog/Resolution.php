@@ -20,16 +20,34 @@ use PhpOption\Option;
  */
 final class Resolution
 {
+    /**
+     * The most entries.
+     */
     public const int MOST_ENTRIES = 1000;
 
+    /**
+     * The most levels.
+     */
     private const int MOST_LEVELS = 32;
 
+    /**
+     * The most links.
+     */
     private const int MOST_LINKS = 4000;
 
+    /**
+     * The most argument bytes.
+     */
     private const int MOST_ARGUMENT_BYTES = 256;
 
+    /**
+     * The program name.
+     */
     private const string PROGRAM_NAME = '/^[a-z][a-z0-9._+-]{0,63}$/';
 
+    /**
+     * The control character.
+     */
     private const string CONTROL_CHARACTER = '/[\x00-\x1f\x7f]/';
 
     /**

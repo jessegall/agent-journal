@@ -18,8 +18,14 @@ use SensitiveParameter;
  */
 final readonly class GithubClient
 {
+    /**
+     * The api.
+     */
     private const string API = 'https://api.github.com';
 
+    /**
+     * The seconds limit.
+     */
     private const int SECONDS_LIMIT = 20;
 
     /**

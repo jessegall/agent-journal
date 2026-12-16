@@ -14,14 +14,29 @@ use App\Engine\Docker\Dto\Mount;
  */
 final readonly class FolderCopier
 {
+    /**
+     * The image.
+     */
     private const string IMAGE = 'journal-folder-copy';
 
+    /**
+     * The dockerfile.
+     */
     private const string DOCKERFILE = 'domain/Projects/resources/folder-copy/Dockerfile';
 
+    /**
+     * The source folder.
+     */
     private const string SOURCE_FOLDER = '/source';
 
+    /**
+     * The target folder.
+     */
     private const string TARGET_FOLDER = '/target';
 
+    /**
+     * The seconds limit.
+     */
     private const int SECONDS_LIMIT = 3600;
 
     public function __construct(private ShortLivedContainerRunner $containers) {}

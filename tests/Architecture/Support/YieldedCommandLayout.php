@@ -17,6 +17,9 @@ use Tests\Support\ScanCache\ParsedTreeCache;
  */
 final class YieldedCommandLayout
 {
+    /**
+     * The most arguments on one line.
+     */
     private const int MOST_ARGUMENTS_ON_ONE_LINE = 3;
 
     /**

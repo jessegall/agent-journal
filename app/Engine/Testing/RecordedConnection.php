@@ -16,8 +16,14 @@ use PHPUnit\Framework\Assert;
  */
 final class RecordedConnection implements ProgramConnection
 {
+    /**
+     * The fake prefix.
+     */
     private const string FAKE_PREFIX = 'fake-';
 
+    /**
+     * The zero uuid.
+     */
     private const string ZERO_UUID = '/^00000000-0000-4000-8000-\d{12}$/';
 
     public bool $isClosed = false;

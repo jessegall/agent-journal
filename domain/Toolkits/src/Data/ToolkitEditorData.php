@@ -22,12 +22,24 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ToolkitEditorData extends JournalData
 {
+    /**
+     * The create.
+     */
     public const string CREATE = 'create';
 
+    /**
+     * The copy.
+     */
     public const string COPY = 'copy';
 
+    /**
+     * The edit.
+     */
     public const string EDIT = 'edit';
 
+    /**
+     * The component.
+     */
     private const string COMPONENT = 'components/dialog/ToolkitDialog';
 
     /**

@@ -14,6 +14,9 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
  */
 final class CommentForm
 {
+    /**
+     * The dialog.
+     */
     public const string DIALOG = 'comments.create';
 
     /**

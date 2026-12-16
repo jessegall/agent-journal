@@ -20,6 +20,9 @@ use Override;
  */
 final readonly class StreamJsonDriver implements Driver
 {
+    /**
+     * The arguments.
+     */
     private const array ARGUMENTS = [
         '--print',
         '--verbose',

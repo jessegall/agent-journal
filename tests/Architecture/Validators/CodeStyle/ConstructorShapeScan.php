@@ -27,10 +27,19 @@ use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
  */
 final readonly class ConstructorShapeScan extends CodeValidator
 {
+    /**
+     * The gives back nothing.
+     */
     public const string GIVES_BACK_NOTHING = 'can give back no row';
 
+    /**
+     * The inserts if absent.
+     */
     public const string INSERTS_IF_ABSENT = 'inserts only when its key is free';
 
+    /**
+     * The reads first.
+     */
     public const string READS_FIRST = 'reads its table before it makes the row';
 
     /**
@@ -354,6 +363,9 @@ final readonly class ConstructorShapeScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The fixtures.
+             */
             private const string FIXTURES = 'tests/Fixtures/ConstructorShapes';
 
             /**
@@ -361,6 +373,9 @@ final readonly class ConstructorShapeScan extends CodeValidator
              */
             private const string MODELS = '/Models/';
 
+            /**
+             * The fix.
+             */
             private const string FIX = 'Make the row and give it back; the caller asks has... under its parent lock first. '
                 .'php tools/refactor constructors-always-make --apply rewrites the constructors and lists the callers:';
 

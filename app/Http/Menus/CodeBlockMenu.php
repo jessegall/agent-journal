@@ -17,6 +17,9 @@ use Override;
  */
 final readonly class CodeBlockMenu implements ContextMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'code';
 
     /**

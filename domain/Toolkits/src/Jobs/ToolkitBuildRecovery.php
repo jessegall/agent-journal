@@ -16,6 +16,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class ToolkitBuildRecovery implements BusMessage, ShouldQueue
 {
+    /**
+     * The page size.
+     */
     private const int PAGE_SIZE = 50;
 
     /**

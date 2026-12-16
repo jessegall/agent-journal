@@ -28,6 +28,9 @@ use PhpOption\Some;
  */
 final readonly class TerminalCommandMenu extends ChatItemMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'chat.command';
 
     /**

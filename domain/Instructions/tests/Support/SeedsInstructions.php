@@ -14,8 +14,14 @@ use Domain\Instructions\Resources\UserInstructionResource;
  */
 trait SeedsInstructions
 {
+    /**
+     * The name.
+     */
     private const string NAME = 'Tone';
 
+    /**
+     * The body.
+     */
     private const string BODY = 'Answer in short sentences.';
 
     /**

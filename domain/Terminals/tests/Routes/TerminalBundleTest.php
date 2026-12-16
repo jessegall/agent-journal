@@ -15,12 +15,18 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[Tests(TerminalBundle::class)]
 final class TerminalBundleTest extends EngineTestCase
 {
+    /**
+     * The script folders.
+     */
     private const array SCRIPT_FOLDERS = [
         'resources/terminal',
         'resources/terminal-programs',
         'app/Drivers',
     ];
 
+    /**
+     * The curl reach.
+     */
     private const int CURL_REACH = 5;
 
     public function test_every_address_a_terminal_or_hook_script_calls_has_a_route(): void

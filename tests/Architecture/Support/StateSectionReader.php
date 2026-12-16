@@ -26,11 +26,17 @@ final class StateSectionReader
         'Internals',
     ];
 
+    /**
+     * The lifecycle.
+     */
     private const array LIFECYCLE = [
         'onEnter',
         'onExit',
     ];
 
+    /**
+     * The divider.
+     */
     private const string DIVIDER = '/^\s*\/\/ -+\[ (\w+) \]-+\s*$/';
 
     /**

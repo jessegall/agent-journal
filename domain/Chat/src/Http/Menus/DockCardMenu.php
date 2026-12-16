@@ -25,6 +25,9 @@ use PhpOption\Option;
  */
 final readonly class DockCardMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'chat.dock-card';
 
     public function __construct(private DockMenuReader $cards) {}

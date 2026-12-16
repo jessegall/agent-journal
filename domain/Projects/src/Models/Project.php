@@ -161,6 +161,9 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public const string DISK_CAPACITY_LOCK = 'projects-disk-capacity';
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

@@ -29,6 +29,9 @@ use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
  */
 final readonly class TestNameValidator extends CodeValidator
 {
+    /**
+     * The test suffix.
+     */
     private const string TEST_SUFFIX = 'Test';
 
     /**
@@ -258,6 +261,9 @@ final readonly class TestNameValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
+            /**
+             * The fixtures.
+             */
             private const string FIXTURES = 'tests/Fixtures/TestNames';
 
             /**

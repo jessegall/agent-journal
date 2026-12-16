@@ -22,12 +22,24 @@ use Illuminate\Support\Str;
 #[ScriptTest('app/Drivers/resources/journal-git-credential.sh')]
 final class GitCredentialScriptTest extends EngineTestCase
 {
+    /**
+     * The script.
+     */
     private const string SCRIPT = 'app/Drivers/resources/journal-git-credential.sh';
 
+    /**
+     * The sample token.
+     */
     private const string SAMPLE_TOKEN = 'a-run-token-for-the-test';
 
+    /**
+     * The sample request.
+     */
     private const string SAMPLE_REQUEST = "protocol=https\nhost=github.com\n";
 
+    /**
+     * The sample login.
+     */
     private const string SAMPLE_LOGIN = "username=x-access-token\npassword=a-fake-login\n";
 
     public function test_the_journals_response_is_what_git_reads_and_the_token_never_shows_in_the_arguments(): void

@@ -26,6 +26,9 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
     use SeedsInbox;
     use SeedsIntegrations;
 
+    /**
+     * The token.
+     */
     private const string TOKEN = 'a-run-token-of-forty-characters-for-the-test';
 
     private string $accountId = '';

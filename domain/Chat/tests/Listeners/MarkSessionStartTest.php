@@ -29,6 +29,9 @@ final class MarkSessionStartTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * The token.
+     */
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
     public function test_an_allowed_session_start_is_marked_once_and_opens_the_exact_reply_it_was_sent(): void

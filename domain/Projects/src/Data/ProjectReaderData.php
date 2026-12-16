@@ -29,6 +29,9 @@ use Spatie\LaravelData\Optional;
  */
 final class ProjectReaderData extends RecordReaderData
 {
+    /**
+     * The access line.
+     */
     private const string ACCESS_LINE = './scripts/folder-access.sh';
 
     /**

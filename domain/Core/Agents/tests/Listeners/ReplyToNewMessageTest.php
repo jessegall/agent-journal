@@ -36,6 +36,9 @@ final class ReplyToNewMessageTest extends EngineTestCase
 {
     use ResolvesMessages;
 
+    /**
+     * The question.
+     */
     private const string QUESTION = 'Reply with exactly the word: apple';
 
     public function test_an_agent_in_the_inbox_replies_a_message(): void

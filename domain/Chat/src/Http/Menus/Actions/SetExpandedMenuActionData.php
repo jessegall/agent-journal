@@ -13,6 +13,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SetExpandedMenuActionData extends MenuActionData
 {
+    /**
+     * The typename.
+     */
     public const string TYPENAME = 'chat.set-expanded';
 
     public function __construct(

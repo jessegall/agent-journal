@@ -13,6 +13,9 @@ use PhpOption\None;
  */
 trait ResolvesMessages
 {
+    /**
+     * The read limit.
+     */
     private const int READ_LIMIT = 100;
 
     /**

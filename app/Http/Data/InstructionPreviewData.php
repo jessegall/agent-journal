@@ -27,6 +27,9 @@ final class InstructionPreviewData extends JournalData
      */
     public const string DIALOG = 'instructions.preview';
 
+    /**
+     * The dialog component.
+     */
     private const string DIALOG_COMPONENT = 'components/instructions/InstructionPreviewDialog';
 
     /**

@@ -11,6 +11,9 @@ use Illuminate\Support\Str;
  */
 final class JournalTool
 {
+    /**
+     * The prefix.
+     */
     private const string PREFIX = 'mcp__journal__';
 
     /**

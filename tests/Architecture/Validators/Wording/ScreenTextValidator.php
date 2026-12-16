@@ -37,6 +37,9 @@ final readonly class ScreenTextValidator extends CodeValidator
         'messages',
     ];
 
+    /**
+     * The skipped path segments.
+     */
     private const array SKIPPED_PATH_SEGMENTS = [
         '/generated/',
         '.test.',

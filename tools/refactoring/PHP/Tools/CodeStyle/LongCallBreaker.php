@@ -18,6 +18,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class LongCallBreaker extends RefactorTool
 {
+    /**
+     * The limit.
+     */
     private const int LIMIT = 120;
 
     // ----------[ Steps ]----------

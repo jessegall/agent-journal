@@ -24,6 +24,9 @@ use Domain\Memory\MemoryApi;
 #[Tests(CommentMenuExtension::class)]
 final class CommentMenuExtensionTest extends EngineTestCase
 {
+    /**
+     * The comment.
+     */
     private const string COMMENT = 'Agreed.';
 
     public function test_a_document_leads_with_comment_after_its_main_action_in_its_menu_and_its_reader(): void

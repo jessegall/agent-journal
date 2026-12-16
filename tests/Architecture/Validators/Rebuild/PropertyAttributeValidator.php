@@ -27,6 +27,9 @@ final readonly class PropertyAttributeValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * The attribute reads.
+     */
     private const array ATTRIBUTE_READS = [
         'attributes',
         'findAttribute',

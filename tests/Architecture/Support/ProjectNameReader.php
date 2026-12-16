@@ -15,6 +15,9 @@ use Tests\Support\ScanCache\ScanCache;
  */
 final class ProjectNameReader
 {
+    /**
+     * The deprecated folder.
+     */
     private const string DEPRECATED_FOLDER = 'Deprecated/';
 
     /**

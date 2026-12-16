@@ -23,6 +23,9 @@ use PhpOption\Some;
 #[CommandTest(FinishAccountLoginCommand::class)]
 final class FinishAccountLoginTest extends EngineTestCase
 {
+    /**
+     * The email.
+     */
     private const string EMAIL = 'octo@example.test';
 
     public function test_a_login_without_its_file_fails_and_an_ended_login_takes_no_more(): void

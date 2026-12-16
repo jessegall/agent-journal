@@ -19,10 +19,19 @@ use Illuminate\Support\Facades\DB;
 #[Tests(CompiledScriptCache::class)]
 final class CompiledScriptCacheTest extends EngineTestCase
 {
+    /**
+     * The trigger.
+     */
     private const string TRIGGER = 'Journal.Agents.Hooks.StopRequested';
 
+    /**
+     * The first text.
+     */
     private const string FIRST_TEXT = 'first';
 
+    /**
+     * The second text.
+     */
     private const string SECOND_TEXT = 'second';
 
     public function test_a_loaded_cache_reads_nothing_when_a_trigger_comes_again(): void

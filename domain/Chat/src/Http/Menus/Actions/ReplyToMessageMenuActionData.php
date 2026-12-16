@@ -13,5 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ReplyToMessageMenuActionData extends MenuActionData
 {
+    /**
+     * The typename.
+     */
     public const string TYPENAME = 'chat.reply';
 }

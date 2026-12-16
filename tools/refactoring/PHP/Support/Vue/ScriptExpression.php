@@ -9,6 +9,9 @@ namespace Tools\Refactoring\PHP\Support\Vue;
  */
 final readonly class ScriptExpression
 {
+    /**
+     * The token.
+     */
     private const string TOKEN = '~/\*.*?\*/|//[^\n]*|(?<text>\'(?:\\\\.|[^\'\\\\])*\'|"(?:\\\\.|[^"\\\\])*")'
         .'|(?<template>`(?:\\\\.|[^`\\\\])*`)|(?<name>[A-Za-z_$][\w$]*)|(?<number>\d[\w.]*)|(?<sign>=>|\?\.|\.\.\.|[^\s\w])~s';
 

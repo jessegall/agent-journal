@@ -24,10 +24,16 @@ use Illuminate\Contracts\Container\Container;
  */
 final readonly class InstructionComposer
 {
+    /**
+     * The engine sources.
+     */
     private const array ENGINE_SOURCES = [
         JournalInstructionSource::class,
     ];
 
+    /**
+     * The engine placeholders.
+     */
     private const array ENGINE_PLACEHOLDERS = [
         JournalToolsPlaceholder::class,
     ];

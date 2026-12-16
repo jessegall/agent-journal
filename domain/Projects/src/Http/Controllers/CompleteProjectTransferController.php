@@ -16,6 +16,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class CompleteProjectTransferController
 {
+    /**
+     * The completed.
+     */
     private const string COMPLETED = "status=completed\n";
 
     public function __construct(private CommandBus $commands) {}

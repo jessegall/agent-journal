@@ -34,6 +34,9 @@ final class CloneRepositoryTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
+    /**
+     * The token.
+     */
     private const string TOKEN = 'ghp_a-fake-token-for-the-test';
 
     private FakeSecretStorage $secrets;

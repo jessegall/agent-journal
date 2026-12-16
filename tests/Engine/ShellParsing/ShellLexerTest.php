@@ -26,12 +26,24 @@ use App\Engine\Testing\EngineTestCase;
 #[EngineTest(ShellLexer::class)]
 final class ShellLexerTest extends EngineTestCase
 {
+    /**
+     * The double quoted.
+     */
     private const string DOUBLE_QUOTED = 'a > b; c';
 
+    /**
+     * The single quoted.
+     */
     private const string SINGLE_QUOTED = 'd && e';
 
+    /**
+     * The substitution line.
+     */
     private const string SUBSTITUTION_LINE = "\$(rm a)\n";
 
+    /**
+     * The comment.
+     */
     private const string COMMENT = '# note';
 
     public function test_a_quoted_separator_stays_inside_one_argument(): void

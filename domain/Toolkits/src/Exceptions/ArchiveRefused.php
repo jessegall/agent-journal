@@ -14,6 +14,9 @@ use Throwable;
  */
 final class ArchiveRefused extends DomainRefusal
 {
+    /**
+     * The named members.
+     */
     private const int NAMED_MEMBERS = 5;
 
     /**

@@ -77,12 +77,18 @@ final readonly class ScopeIndexValidator extends CodeValidator
         'is not',
     ];
 
+    /**
+     * The index calls.
+     */
     private const array INDEX_CALLS = [
         'index',
         'unique',
         'primary',
     ];
 
+    /**
+     * The morph calls.
+     */
     private const array MORPH_CALLS = [
         'morphs',
         'ulidMorphs',
@@ -91,6 +97,9 @@ final readonly class ScopeIndexValidator extends CodeValidator
         'nullableUlidMorphs',
     ];
 
+    /**
+     * The sql index.
+     */
     private const string SQL_INDEX = '/CREATE\s+(?:UNIQUE\s+)?INDEX\s+\w+\s+ON\s+(\w+)\s*'
         .'(?:USING\s+\w+\s*)?\(([^)]*)\)/i';
 

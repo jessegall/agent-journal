@@ -93,6 +93,9 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     use MatchesNumber;
     use MatchesWords;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

@@ -13,10 +13,19 @@ use Illuminate\Filesystem\Filesystem;
  */
 final readonly class LoginFileWriter
 {
+    /**
+     * The sessions folder.
+     */
     private const string SESSIONS_FOLDER = 'sessions';
 
+    /**
+     * The shared folder mode.
+     */
     private const int SHARED_FOLDER_MODE = 0777;
 
+    /**
+     * The login file mode.
+     */
     private const int LOGIN_FILE_MODE = 0644;
 
     public function __construct(

@@ -18,6 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RemovedAuthorizationNameValidator extends CodeValidator
 {
+    /**
+     * The removed.
+     */
     private const string REMOVED = '/\b(CommandAuthorization|ClassLevelAbilities|AuthorizedCommand'
         .'|ResourceAreaType|AbilityGrant|WithheldAbility|AbilityRequirement'
         .'|AbilityNotWithheld'

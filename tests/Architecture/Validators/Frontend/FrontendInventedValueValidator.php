@@ -19,8 +19,14 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FrontendInventedValueValidator extends CodeValidator
 {
+    /**
+     * The shell.
+     */
     private const string SHELL = 'resources/js';
 
+    /**
+     * The left out.
+     */
     private const array LEFT_OUT = [
         'generated',
         'routes',
@@ -29,6 +35,9 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         'testing',
     ];
 
+    /**
+     * The left out names.
+     */
     private const array LEFT_OUT_NAMES = [
         '.test.ts',
         '.spec.ts',
@@ -36,19 +45,40 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         'Testing.ts',
     ];
 
+    /**
+     * The empty literal.
+     */
     private const string EMPTY_LITERAL = 'an empty literal invents a value for server or dataset input';
 
+    /**
+     * The generated literal.
+     */
     private const string GENERATED_LITERAL = 'an object literal invents a generated server value';
 
+    /**
+     * The cast.
+     */
     private const string CAST = 'a cast invents the type of server data';
 
+    /**
+     * The script block.
+     */
     private const string SCRIPT_BLOCK = '~<script\b[^>]*>(.*?)</script>~s';
 
+    /**
+     * The masked.
+     */
     private const string MASKED = '~("(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)'
         .'|//[^\n]*|/\*.*?\*/~s';
 
+    /**
+     * The chain.
+     */
     private const string CHAIN = '[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*|\[[^\[\]]*\])*';
 
+    /**
+     * The type list.
+     */
     private const string TYPE_LIST = '(?:\s+as\s+[A-Za-z_$][\w$.]*(?:<[^<>]*>)?(?:\[\])*)*';
 
     // ----------[ Rule ]----------

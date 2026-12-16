@@ -39,6 +39,9 @@ use PhpOption\Option;
 #[State(Actor::class, 'agents.shell_line')]
 final class ShellLineState extends ActorState implements ToolUseCounter
 {
+    /**
+     * The tool uses before classifying.
+     */
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
 
     /**

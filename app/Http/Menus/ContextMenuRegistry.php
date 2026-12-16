@@ -24,6 +24,9 @@ use PhpOption\Option;
  */
 final readonly class ContextMenuRegistry
 {
+    /**
+     * The core menus.
+     */
     private const array CORE_MENUS = [
         RecordMenu::class,
         SetupMenu::class,

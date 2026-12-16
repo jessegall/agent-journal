@@ -16,6 +16,9 @@ use Inertia\ResponseFactory;
  */
 final readonly class RenderPageController
 {
+    /**
+     * The page.
+     */
     public const string PAGE = 'page';
 
     public function __construct(private ResponseFactory $inertia) {}

@@ -10,6 +10,9 @@ namespace App\Engine\Docker\Support;
  */
 final readonly class DockerLogText
 {
+    /**
+     * The header bytes.
+     */
     private const int HEADER_BYTES = 8;
 
     /**

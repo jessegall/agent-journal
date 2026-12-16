@@ -22,6 +22,9 @@ use PhpOption\Some;
  */
 final readonly class TextMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'text';
 
     /**

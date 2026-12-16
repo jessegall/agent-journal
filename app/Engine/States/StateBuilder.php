@@ -13,6 +13,9 @@ use Illuminate\Contracts\Container\Container;
  */
 final readonly class StateBuilder
 {
+    /**
+     * The actor id.
+     */
     private const string ACTOR_ID = 'actorId';
 
     public function __construct(private Container $container, private ReflectorFactory $reflectors) {}

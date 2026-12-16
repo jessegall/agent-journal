@@ -18,6 +18,9 @@ use Illuminate\Http\Response;
  */
 final readonly class LinkProjectFolderController
 {
+    /**
+     * The reported.
+     */
     private const string REPORTED = "status=reported\n";
 
     public function __construct(private CommandBus $commands) {}

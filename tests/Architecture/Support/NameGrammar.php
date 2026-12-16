@@ -69,6 +69,9 @@ final class NameGrammar
         'publish',
     ];
 
+    /**
+     * The role suffixes.
+     */
     public const array ROLE_SUFFIXES = [
         'command',
         'handler',
@@ -79,6 +82,9 @@ final class NameGrammar
         'pipeline',
     ];
 
+    /**
+     * The irregular participles.
+     */
     public const array IRREGULAR_PARTICIPLES = [
         'withdrawn',
         'drawn',
@@ -134,6 +140,9 @@ final class NameGrammar
         'split',
     ];
 
+    /**
+     * The past form.
+     */
     public const string PAST_FORM = '/(ed|en|wn|ne|ung|un|ound|ought|aught|ent|ept|eft|eld|old|ost|ade|aid|ead|ut|et|it|uck|ook|ew|ame)$/';
 
     /**

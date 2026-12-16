@@ -9,6 +9,9 @@ namespace Tools\Refactoring\PHP\Support\Vue;
  */
 final readonly class VueScript
 {
+    /**
+     * The written types.
+     */
     private const array WRITTEN_TYPES = [
         '/^(?:true|false)$/' => 'boolean',
         '/^["\'`]/' => 'string',

@@ -108,6 +108,9 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      */
     private const int NAME_MAXIMUM = 120;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

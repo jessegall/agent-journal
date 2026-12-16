@@ -81,6 +81,9 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     use SkillRelationApi;
     use TracksText;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

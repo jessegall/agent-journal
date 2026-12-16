@@ -19,6 +19,9 @@ use PhpOption\None;
 #[Tests(FolderScanWatcher::class)]
 final class FolderScanWatcherTest extends EngineTestCase
 {
+    /**
+     * The script.
+     */
     private const string SCRIPT = 'app/Drivers/resources/journal-file-scan.sh';
 
     private string $root;

@@ -13,10 +13,19 @@ use Override;
  */
 final readonly class TransferDialog extends ProjectPageDialog
 {
+    /**
+     * The name.
+     */
     protected const string NAME = 'projects.transfer.';
 
+    /**
+     * The component.
+     */
     protected const string COMPONENT = 'components/transfer/TransferDialog';
 
+    /**
+     * The value.
+     */
     protected const string VALUE = 'direction';
 
     /**

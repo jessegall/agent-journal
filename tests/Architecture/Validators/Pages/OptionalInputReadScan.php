@@ -33,11 +33,17 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class OptionalInputReadScan extends CodeValidator
 {
+    /**
+     * The presence validations.
+     */
     private const array PRESENCE_VALIDATIONS = [
         'filled',
         'has',
     ];
 
+    /**
+     * The input reads.
+     */
     private const array INPUT_READS = [
         'string',
         'input',
@@ -45,6 +51,9 @@ final readonly class OptionalInputReadScan extends CodeValidator
         'str',
     ];
 
+    /**
+     * The fault.
+     */
     private const string FAULT = 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput';
 
     // ----------[ Rule ]----------

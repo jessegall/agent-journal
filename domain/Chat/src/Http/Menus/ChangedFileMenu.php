@@ -24,6 +24,9 @@ use PhpOption\Option;
  */
 final readonly class ChangedFileMenu extends ChatItemMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'chat.changed-file';
 
     /**

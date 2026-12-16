@@ -34,6 +34,9 @@ final class SwitchAgentAccountTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * The colour.
+     */
     private const string COLOUR = 'The door is green.';
 
     public function test_the_agent_stays_the_same_on_another_program(): void

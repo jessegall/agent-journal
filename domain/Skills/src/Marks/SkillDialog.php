@@ -25,6 +25,9 @@ use PhpOption\Option;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class SkillDialog implements MarkDialog
 {
+    /**
+     * The component.
+     */
     private const string COMPONENT = 'exports/SkillMark';
 
     /**

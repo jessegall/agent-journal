@@ -11,8 +11,14 @@ use App\Engine\Data\JournalDto;
  */
 final class CheckoutStart extends JournalDto
 {
+    /**
+     * The commit.
+     */
     private const string COMMIT = 'commit ';
 
+    /**
+     * The branch.
+     */
     private const string BRANCH = 'branch ';
 
     public function __construct(

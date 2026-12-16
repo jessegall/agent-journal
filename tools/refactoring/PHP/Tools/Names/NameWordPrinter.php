@@ -23,6 +23,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
 {
+    /**
+     * The example count.
+     */
     private const int EXAMPLE_COUNT = 3;
 
     // ----------[ Steps ]----------

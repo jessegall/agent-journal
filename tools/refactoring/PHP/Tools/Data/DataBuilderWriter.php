@@ -33,8 +33,14 @@ final class DataBuilderWriter extends CodeGenerator
 
     // ----------[ Steps ]----------
 
+    /**
+     * The folder.
+     */
     private const string FOLDER = 'Builders';
 
+    /**
+     * The building.
+     */
     private const string BUILDING = 'App\Engine\Data\ValueBuilding';
 
     /**

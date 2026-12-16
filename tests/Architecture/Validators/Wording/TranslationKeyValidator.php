@@ -32,10 +32,19 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
  */
 final readonly class TranslationKeyValidator extends CodeValidator
 {
+    /**
+     * The known.
+     */
     private const string KNOWN = 'known';
 
+    /**
+     * The translated.
+     */
     private const string TRANSLATED = 'translated';
 
+    /**
+     * The named.
+     */
     private const string NAMED = 'named';
 
     /**
@@ -51,6 +60,9 @@ final readonly class TranslationKeyValidator extends CodeValidator
      */
     private const string SCRIPT_TRANSLATION = '/\btext_of ([a-z][a-z0-9_.]*)/';
 
+    /**
+     * The frontend translation.
+     */
     private const string FRONTEND_TRANSLATION = '/\btranslate\(\s*["\']([\w.]+)["\']/';
 
     /**

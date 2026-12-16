@@ -24,6 +24,9 @@ use PhpOption\Option;
  */
 final readonly class BuildTargetResolver
 {
+    /**
+     * The policy.
+     */
     private const string POLICY = 'checks/1';
 
     public function __construct(

@@ -19,6 +19,9 @@ final readonly class TurnQueue
      */
     public const string CONNECTION = 'turns';
 
+    /**
+     * The retry seconds.
+     */
     private const int RETRY_SECONDS = 2;
 
     public function __construct(private TurnLock $lock, private Factory $queues, private CurrentActor $current) {}

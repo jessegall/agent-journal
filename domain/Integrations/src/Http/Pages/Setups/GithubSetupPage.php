@@ -21,8 +21,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/setup/github', 'setup.connect.github', [RecordSetupStep::class])]
 final class GithubSetupPage extends SetupStepPageLayout
 {
+    /**
+     * The command.
+     */
     public const string COMMAND = 'command';
 
+    /**
+     * The token.
+     */
     public const string TOKEN = 'token';
 
     /**

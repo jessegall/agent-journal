@@ -23,6 +23,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class MethodDocumentationWriter extends RefactorTool
 {
+    /**
+     * The tag.
+     */
     private const string TAG = '/^\s*\*\s*(@\w.*?)\s*$/m';
 
     // ----------[ Steps ]----------

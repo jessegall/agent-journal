@@ -16,6 +16,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[Tests(PublicFileDownloader::class)]
 final class PublicFileDownloaderTest extends EngineTestCase
 {
+    /**
+     * The link.
+     */
     private const string LINK = 'https://releases.example/tool.zip';
 
     /**

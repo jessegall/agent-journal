@@ -23,6 +23,9 @@ use PhpOption\None;
 #[Tests(ScriptRunner::class)]
 final class ScriptRunnerTest extends EngineTestCase
 {
+    /**
+     * The source.
+     */
     private const string SOURCE = <<<'SCRIPT'
         ON Journal.Agents.Hooks.PromptSubmitted AS hook
           IF hook.prompt IS "review"

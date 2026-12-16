@@ -22,6 +22,9 @@ use Override;
  */
 abstract class GalleryPageLayout extends ListPageLayout
 {
+    /**
+     * The component.
+     */
     private const string COMPONENT = 'gallery/Index';
 
     /**

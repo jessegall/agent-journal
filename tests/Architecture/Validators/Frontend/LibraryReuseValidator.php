@@ -60,6 +60,9 @@ final readonly class LibraryReuseValidator extends CodeValidator
      */
     public const string FLOATING = 'floating';
 
+    /**
+     * The floating classes.
+     */
     private const string FLOATING_CLASSES = '/\babsolute\b.*\bshadow-(?:pop|\(--shadow-pop\))'
         .'|\bshadow-(?:pop|\(--shadow-pop\)).*\babsolute\b/';
 
@@ -72,10 +75,16 @@ final readonly class LibraryReuseValidator extends CodeValidator
         '/routes/',
     ];
 
+    /**
+     * The tags.
+     */
     private const string TAGS = <<<'PATTERN'
         ~<!--.*?-->(*SKIP)(*F)|<[a-zA-Z][\w.-]*(?:[^<>"']|"[^"]*"|'[^']*')*>~s
         PATTERN;
 
+    /**
+     * The role.
+     */
     private const string ROLE = <<<'PATTERN'
         ~
         "[^"]*"(*SKIP)(*F) | '[^']*'(*SKIP)(*F)
@@ -340,6 +349,9 @@ final readonly class LibraryReuseValidator extends CodeValidator
                 ];
             }
 
+            /**
+             * The use the library.
+             */
             private const string USE_THE_LIBRARY = 'Use the library component named on each line instead.';
 
             public function test_a_raw_button_a_textarea_opened_on_its_line_an_menu_role_and_a_floating_surface_are_caught(): void

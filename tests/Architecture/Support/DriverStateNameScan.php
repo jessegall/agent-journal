@@ -11,6 +11,9 @@ namespace Tests\Architecture\Support;
  */
 final readonly class DriverStateNameScan
 {
+    /**
+     * The name.
+     */
     private const string NAME = '/\.claude\.json|hasCompletedOnboarding|hasTrustDialogAccepted|trust_level/';
 
     /**

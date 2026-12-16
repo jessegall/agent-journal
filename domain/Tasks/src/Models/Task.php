@@ -85,6 +85,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     use MatchesWords;
     use TaskRelationApi;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'title';
 
     /**

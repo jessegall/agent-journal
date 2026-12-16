@@ -21,6 +21,9 @@ use Tests\Support\ScanCache\DomainFileReader;
  */
 final readonly class ModelWriteRule
 {
+    /**
+     * The frozen lists.
+     */
     public const string FROZEN_LISTS = 'tests/Architecture/FrozenModelWrites';
 
     /**

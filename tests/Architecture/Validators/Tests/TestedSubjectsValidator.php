@@ -451,8 +451,14 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
+            /**
+             * The fixtures.
+             */
             private const string FIXTURES = 'tests/Fixtures/TestedSubjects';
 
+            /**
+             * The subject namespace.
+             */
             private const string SUBJECT_NAMESPACE = 'Tests\\Fixtures\\TestedSubjects\\src\\';
 
             /**

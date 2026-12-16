@@ -19,6 +19,9 @@ use Override;
  */
 final readonly class RepositoryImportReaderExtension implements ReaderExtension
 {
+    /**
+     * The short commit length.
+     */
     private const int SHORT_COMMIT_LENGTH = 7;
 
     /**

@@ -41,8 +41,14 @@ final readonly class AlikeMarkupFinder
      */
     private const int HELD_ELEMENT_MINIMUM = 4;
 
+    /**
+     * The held class minimum.
+     */
     private const int HELD_CLASS_MINIMUM = 8;
 
+    /**
+     * The held size share.
+     */
     private const float HELD_SIZE_SHARE = 0.5;
 
     /**

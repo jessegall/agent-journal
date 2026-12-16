@@ -15,6 +15,9 @@ use App\Engine\Shell\Parsing\ShellLineReader;
  */
 final readonly class SegmentShape
 {
+    /**
+     * The path like.
+     */
     private const string PATH_LIKE = '/\.[A-Za-z0-9]{1,5}$/';
 
     /**

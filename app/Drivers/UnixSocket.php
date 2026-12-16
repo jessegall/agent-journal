@@ -14,6 +14,9 @@ use Override;
  */
 final class UnixSocket implements ProgramSocket
 {
+    /**
+     * The connect seconds.
+     */
     private const int CONNECT_SECONDS = 30;
 
     /**

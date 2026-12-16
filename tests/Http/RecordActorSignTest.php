@@ -18,6 +18,9 @@ use PhpOption\None;
 #[Tests(RecordActorSign::class)]
 final class RecordActorSignTest extends EngineTestCase
 {
+    /**
+     * The token.
+     */
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
     public function test_a_signed_in_users_page_request_brings_the_user_online(): void

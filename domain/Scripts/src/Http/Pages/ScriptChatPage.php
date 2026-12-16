@@ -29,6 +29,9 @@ final class ScriptChatPage extends ScriptPanelPageLayout
 {
     use HasConversation;
 
+    /**
+     * The route.
+     */
     public const string ROUTE = '/scripts/{script}/chat/{inbox}';
 
     /**

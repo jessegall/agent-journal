@@ -345,6 +345,9 @@ final readonly class CodeReadScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The fixture.
+             */
             private const string FIXTURE = 'tests/Fixtures/ArchitectureCodeReads';
 
             #[TimeLimit(seconds: 10, reason: 'It parses every file of tests/Architecture.')]

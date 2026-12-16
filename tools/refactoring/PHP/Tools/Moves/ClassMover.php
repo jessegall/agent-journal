@@ -144,6 +144,9 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     {
         return new class extends RefactorToolTestCase
         {
+            /**
+             * The space.
+             */
             private const string SPACE = 'Tests\Fixtures\RefactorTools\MoveClasses';
 
             /**

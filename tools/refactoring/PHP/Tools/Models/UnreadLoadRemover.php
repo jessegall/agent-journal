@@ -22,6 +22,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
 {
+    /**
+     * The usage folder.
+     */
     private const string USAGE_FOLDER = 'storage/framework/testing/load-usage';
 
     private readonly string $folder;

@@ -20,6 +20,9 @@ use Override;
  */
 final readonly class AppServerDriver implements Driver
 {
+    /**
+     * The arguments.
+     */
     private const array ARGUMENTS = [
         'app-server',
         '--stdio',

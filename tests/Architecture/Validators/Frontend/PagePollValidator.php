@@ -20,16 +20,34 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PagePollValidator extends CodeValidator
 {
+    /**
+     * The poll.
+     */
     private const string POLL = '/\busePoll\b|\brouter\s*\.\s*poll\b/';
 
+    /**
+     * The timer.
+     */
     private const string TIMER = '/\b(setInterval|setTimeout)\s*\(/';
 
+    /**
+     * The read.
+     */
     private const string READ = '/\brouter\s*\.\s*(?:reload|visit|get)\s*\(/';
 
+    /**
+     * The loader read.
+     */
     private const string LOADER_READ = '/\bload\s*\(/';
 
+    /**
+     * The listener.
+     */
     private const string LISTENER = '/\baddEventListener\s*\(|\bconnection\s*\.\s*bind\s*\(/';
 
+    /**
+     * The page events.
+     */
     private const array PAGE_EVENTS = [
         'focus',
         'visibilitychange',

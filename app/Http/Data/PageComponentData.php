@@ -15,6 +15,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PageComponentData extends JournalData
 {
+    /**
+     * The domain namespace.
+     */
     private const string DOMAIN_NAMESPACE = 'Domain';
 
     public function __construct(

@@ -27,6 +27,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildAddress('chat/start', 'scripts.chat.start')]
 final class ScriptChatStartPage extends ScriptPanelPageLayout implements SharedTab
 {
+    /**
+     * The route.
+     */
     public const string ROUTE = '/scripts/{script}/chat/start';
 
     /**

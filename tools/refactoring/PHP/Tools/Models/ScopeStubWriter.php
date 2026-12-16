@@ -32,8 +32,14 @@ final class ScopeStubWriter extends CodeGenerator
      */
     public const string STUB_FILE = '_ide_helper_scopes.php';
 
+    /**
+     * The model.
+     */
     private const string MODEL = 'Illuminate\Database\Eloquent\Model';
 
+    /**
+     * The scope.
+     */
     private const string SCOPE = 'Illuminate\Database\Eloquent\Attributes\Scope';
 
     /**

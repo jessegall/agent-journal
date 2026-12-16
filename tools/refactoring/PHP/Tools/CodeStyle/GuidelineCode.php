@@ -18,6 +18,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class GuidelineCode extends RefactorTool
 {
+    /**
+     * The block.
+     */
     private const string BLOCK = '/(<!-- code: (\S+) -->\n```php\n).*?(\n```)/s';
 
     // ----------[ Steps ]----------

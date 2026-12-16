@@ -21,8 +21,14 @@ use Domain\Scripts\Keywords\UseKeyword;
  */
 final readonly class ScriptFormatter
 {
+    /**
+     * The comment start.
+     */
     private const string COMMENT_START = '#';
 
+    /**
+     * The end word.
+     */
     private const string END_WORD = 'END';
 
     /**

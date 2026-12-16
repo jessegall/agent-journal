@@ -23,6 +23,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelTimestampCastValidator extends CodeValidator
 {
+    /**
+     * The timestamp columns.
+     */
     private const array TIMESTAMP_COLUMNS = [
         'created_at',
         'updated_at',

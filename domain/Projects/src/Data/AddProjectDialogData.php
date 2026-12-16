@@ -22,6 +22,9 @@ final class AddProjectDialogData extends JournalData
      */
     public const string DIALOG = 'projects.add';
 
+    /**
+     * The component.
+     */
     private const string COMPONENT = 'components/project/AddProjectDialog';
 
     /**

@@ -17,6 +17,9 @@ use PhpOption\Option;
  */
 final readonly class PublishedTextReader
 {
+    /**
+     * The file name.
+     */
     private const string FILE_NAME = 'AGENTS.md';
 
     public function __construct(

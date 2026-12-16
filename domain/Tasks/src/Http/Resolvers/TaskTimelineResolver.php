@@ -23,6 +23,9 @@ use PhpOption\Option;
  */
 final readonly class TaskTimelineResolver implements PageResolver
 {
+    /**
+     * The time format.
+     */
     private const string TIME_FORMAT = 'HH:mm';
 
     public function __construct(private TaskRequest $request, private ActorNameReader $names) {}

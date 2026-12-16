@@ -136,11 +136,17 @@ final readonly class TestClassMethodScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The framework test cases.
+             */
             private const array FRAMEWORK_TEST_CASES = [
                 Testing\TestCase::class,
                 Framework\TestCase::class,
             ];
 
+            /**
+             * The lifecycle hooks.
+             */
             private const array LIFECYCLE_HOOKS = [
                 'setUp',
                 'tearDown',

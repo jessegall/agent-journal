@@ -24,10 +24,19 @@ final class ChatRequest extends RecordRequest
 {
     use ParsesOptionalInput;
 
+    /**
+     * The messages field.
+     */
     private const string MESSAGES_FIELD = 'messages';
 
+    /**
+     * The after field.
+     */
     private const string AFTER_FIELD = 'after';
 
+    /**
+     * The before field.
+     */
     private const string BEFORE_FIELD = 'before';
 
     /**

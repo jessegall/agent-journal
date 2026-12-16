@@ -85,6 +85,9 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     use MatchesWords;
     use ToolkitEntryRelationApi;
 
+    /**
+     * The words column.
+     */
     public const string WORDS_COLUMN = 'words';
 
     /**

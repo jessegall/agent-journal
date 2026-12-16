@@ -20,8 +20,14 @@ use Tests\Support\ScanCache\NodeIndex;
  */
 final class ReturnedCallLayout
 {
+    /**
+     * The line limit.
+     */
     private const int LINE_LIMIT = 120;
 
+    /**
+     * The argument limit.
+     */
     private const int ARGUMENT_LIMIT = 5;
 
     /**

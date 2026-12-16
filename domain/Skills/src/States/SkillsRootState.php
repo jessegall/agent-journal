@@ -27,6 +27,9 @@ use Override;
 #[State(AgentRecipient::class, 'skills.root', isRoot: true)]
 final class SkillsRootState extends ActorState implements ToolUseCounter
 {
+    /**
+     * The tool uses before reading.
+     */
     public const string TOOL_USES_BEFORE_READING = 'skills.tool_uses_before_loading';
 
     /**

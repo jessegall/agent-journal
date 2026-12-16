@@ -156,6 +156,9 @@ final class TestNameRenamer extends RefactorTool
     {
         return new class extends RefactorToolTestCase
         {
+            /**
+             * The fixtures.
+             */
             private const string FIXTURES = 'tests/Fixtures/RefactorTools/TestNamesAfterSubjects';
 
             /**

@@ -26,11 +26,17 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DataClassScan extends CodeValidator
 {
+    /**
+     * The folders.
+     */
     private const array FOLDERS = [
         'Data',
         'Values',
     ];
 
+    /**
+     * The support folders.
+     */
     private const array SUPPORT_FOLDERS = [
         'Attributes',
         'Builders',

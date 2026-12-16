@@ -13,6 +13,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\CallArgumentReorderer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ClassConstantTypeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ClosureNamer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\CollectionValueRewriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ConstantDocumentationWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\EnumComparisonWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
@@ -157,6 +158,7 @@ final class RefactorToolRegistry
         'negated-conditions' => NegatedConditionWriter::class,
         'core-domains-required' => RequiredCoreDomainWriter::class,
         'doc-blocks' => MethodDocumentationWriter::class,
+        'constant-doc-blocks' => ConstantDocumentationWriter::class,
         'split-long-strings' => LongStringSplitter::class,
         'trailing-nulls' => TrailingNullRemover::class,
         'add-call-arguments' => CallArgumentAdder::class,

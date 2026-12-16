@@ -17,6 +17,9 @@ use Override;
  */
 final readonly class WorkspaceRecipient implements ScriptRecipient
 {
+    /**
+     * The name start.
+     */
     public const string NAME_START = 'Workspace';
 
     #[Override]

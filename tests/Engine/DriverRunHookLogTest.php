@@ -20,6 +20,9 @@ use PhpOption\None;
 #[EngineTest(DriverRunHookLog::class)]
 final class DriverRunHookLogTest extends EngineTestCase
 {
+    /**
+     * The token.
+     */
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
     public function test_a_run_reads_its_hook_calls_after_a_number_in_their_order(): void

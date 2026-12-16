@@ -13,36 +13,84 @@ use PhpOption\Some;
  */
 final readonly class HookPayload
 {
+    /**
+     * The event.
+     */
     private const string EVENT = 'hook_event_name';
 
+    /**
+     * The tool name.
+     */
     private const string TOOL_NAME = 'tool_name';
 
+    /**
+     * The current folder.
+     */
     private const string CURRENT_FOLDER = 'cwd';
 
+    /**
+     * The shell tool.
+     */
     private const string SHELL_TOOL = 'Bash';
 
+    /**
+     * The tool input.
+     */
     private const string TOOL_INPUT = 'tool_input';
 
+    /**
+     * The command.
+     */
     private const string COMMAND = 'command';
 
+    /**
+     * The tool use id.
+     */
     private const string TOOL_USE_ID = 'tool_use_id';
 
+    /**
+     * The tool response.
+     */
     private const string TOOL_RESPONSE = 'tool_response';
 
+    /**
+     * The file path.
+     */
     private const string FILE_PATH = 'filePath';
 
+    /**
+     * The patch.
+     */
     private const string PATCH = 'structuredPatch';
 
+    /**
+     * The patch lines.
+     */
     private const string PATCH_LINES = 'lines';
 
+    /**
+     * The change type.
+     */
     private const string CHANGE_TYPE = 'type';
 
+    /**
+     * The created.
+     */
     private const string CREATED = 'create';
 
+    /**
+     * The content.
+     */
     private const string CONTENT = 'content';
 
+    /**
+     * The stdout.
+     */
     private const string STDOUT = 'stdout';
 
+    /**
+     * The stderr.
+     */
     private const string STDERR = 'stderr';
 
     public function __construct(private JsonLine $line) {}

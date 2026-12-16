@@ -19,8 +19,14 @@ use SensitiveParameter;
  */
 final readonly class SealedFileStorage implements SecretStorage
 {
+    /**
+     * The key id.
+     */
     private const string KEY_ID = 'k2';
 
+    /**
+     * The file mode.
+     */
     private const int FILE_MODE = 0600;
 
     public function __construct(

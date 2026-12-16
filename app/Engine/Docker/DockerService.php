@@ -35,6 +35,9 @@ final readonly class DockerService implements Contracts\DockerService
 {
     use RunsTemporaryContainers;
 
+    /**
+     * The exec wait milliseconds.
+     */
     private const int EXEC_WAIT_MILLISECONDS = 200;
 
     /**
@@ -47,6 +50,9 @@ final readonly class DockerService implements Contracts\DockerService
      */
     private const int BUILD_CACHE_BYTES_LIMIT = 10737418240;
 
+    /**
+     * The still running.
+     */
     private const int STILL_RUNNING = -1;
 
     public function __construct(private DockerClient $client) {}

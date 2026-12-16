@@ -20,8 +20,14 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageComponentScan extends CodeValidator
 {
+    /**
+     * The relative.
+     */
     private const string RELATIVE = '/relativeComponent\(\s*\'([^\']+)\'\s*\)/';
 
+    /**
+     * The written.
+     */
     private const string WRITTEN = '/new PageComponentData\(\s*(null|\'[^\']*\')\s*,\s*\'([^\']+)\'\s*\)/';
 
     // ----------[ Rule ]----------
@@ -111,8 +117,14 @@ final readonly class PageComponentScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The note page.
+             */
             private const string NOTE_PAGE = 'domain/Notes/src/NotePage.php';
 
+            /**
+             * The between.
+             */
             private const string BETWEEN = ': ';
 
             public function test_every_named_page_component_exists(): void

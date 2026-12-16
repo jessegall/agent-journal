@@ -17,8 +17,14 @@ use Tests\Support\Exceptions\HookDatabaseRefused;
  */
 final class HookDatabase
 {
+    /**
+     * The name.
+     */
     public const string NAME = 'journal_hooks_test';
 
+    /**
+     * The checkpoint name.
+     */
     public const string CHECKPOINT_NAME = 'journal_hooks_test_checkpoint';
 
     /**
@@ -29,8 +35,14 @@ final class HookDatabase
         self::CHECKPOINT_NAME,
     ];
 
+    /**
+     * The worktree base pattern.
+     */
     private const string WORKTREE_BASE_PATTERN = '/^journal_hooks_test_wt_[a-z0-9]+$/';
 
+    /**
+     * The base validation connection.
+     */
     private const string BASE_VALIDATION_CONNECTION = 'hook_database_base_check';
 
     /**

@@ -28,6 +28,9 @@ final class MemoryRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * The sample 55 full.
+     */
     private const string SAMPLE_55_FULL = '55% full';
 
     public function test_a_session_start_shows_the_heaviest_memories_first_and_stops_at_the_limit(): void

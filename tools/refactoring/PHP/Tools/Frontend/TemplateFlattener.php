@@ -354,6 +354,9 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     {
         return new class extends RefactorToolTestCase
         {
+            /**
+             * The folder.
+             */
             private const string FOLDER = 'tests/Fixtures/RefactorTools/FlatTemplates';
 
             /**

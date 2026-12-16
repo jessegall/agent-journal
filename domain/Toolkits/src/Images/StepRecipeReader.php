@@ -18,6 +18,9 @@ use Symfony\Component\Finder\SplFileInfo;
  */
 final readonly class StepRecipeReader
 {
+    /**
+     * The lock files.
+     */
     private const array LOCK_FILES = [
         'Dockerfile',
         'files.lock',

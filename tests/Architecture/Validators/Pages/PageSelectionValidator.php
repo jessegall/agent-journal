@@ -37,16 +37,34 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageSelectionValidator extends CodeValidator
 {
+    /**
+     * The unknown key.
+     */
     private const string UNKNOWN_KEY = 'unknown key';
 
+    /**
+     * The dotted object.
+     */
     private const string DOTTED_OBJECT = 'dotted selection builds its whole root';
 
+    /**
+     * The sibling read.
+     */
     private const string SIBLING_READ = 'selected resolver also builds a sibling';
 
+    /**
+     * The excess selection.
+     */
     private const string EXCESS_SELECTION = 'selection loads a prop no file of its pages reads';
 
+    /**
+     * The page object.
+     */
     private const string PAGE_OBJECT = 'App\Http\Pages\PageObject';
 
+    /**
+     * The app context.
+     */
     private const string APP_CONTEXT = 'App\Http\AppContext\AppContextData';
 
     /**
@@ -54,6 +72,9 @@ final readonly class PageSelectionValidator extends CodeValidator
      */
     private const string SHARED_PROPS = 'Inertia\ProvidesInertiaProperties';
 
+    /**
+     * The all pages.
+     */
     private const string ALL_PAGES = '*';
 
     /**
@@ -69,6 +90,9 @@ final readonly class PageSelectionValidator extends CodeValidator
         'Inertia\ScrollProp',
     ];
 
+    /**
+     * The skipped folders.
+     */
     private const array SKIPPED_FOLDERS = [
         'node_modules',
         'vendor',
@@ -79,16 +103,34 @@ final readonly class PageSelectionValidator extends CodeValidator
         'testing',
     ];
 
+    /**
+     * The reload list.
+     */
     private const string RELOAD_LIST = '/(?<![\w-])(only|except)(?:\s*:\s*|=")\s*\[([^\]]*)\]/';
 
+    /**
+     * The data attribute.
+     */
     private const string DATA_ATTRIBUTE = '/<(?:Deferred|WhenVisible|InfiniteScroll)\b[^>]*?\s(:?)data="([^"]*)"/';
 
+    /**
+     * The property reader.
+     */
     private const string PROPERTY_READER = '/\buseProp(?:<[^>()]*>)?\(\s*["\']([\w$.]+)["\']/';
 
+    /**
+     * The string literal.
+     */
     private const string STRING_LITERAL = '/(["\'])([A-Za-z_$][\w$.]*)\1/';
 
+    /**
+     * The word.
+     */
     private const string WORD = '/[A-Za-z_$][\w$-]*/';
 
+    /**
+     * The page path.
+     */
     private const string PAGE_PATH = '~resources/js/pages/(.+)$~';
 
     // ----------[ Rule ]----------
@@ -902,6 +944,9 @@ final readonly class PageSelectionValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
+            /**
+             * The fixtures.
+             */
             private const string FIXTURES = 'tests/Fixtures/PageSelections';
 
             /**

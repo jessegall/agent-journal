@@ -14,8 +14,14 @@ use PhpOption\Some;
  */
 final readonly class ImportPath
 {
+    /**
+     * The private file.
+     */
     private const string PRIVATE_FILE = 'CLAUDE.local.md';
 
+    /**
+     * The journal folder.
+     */
     private const string JOURNAL_FOLDER = '.journal';
 
     public function __construct(public string $value, public bool $isOutside) {}

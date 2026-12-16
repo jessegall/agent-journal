@@ -11,6 +11,9 @@ use Tests\Architecture\Support\VueElement;
  */
 final readonly class TemplateScope
 {
+    /**
+     * The item.
+     */
     public const string ITEM = '/^\s*(.+?)\s+(?:in|of)\s+(.+)$/s';
 
     public function __construct(

@@ -24,10 +24,19 @@ final class StartAgentWaitTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * The segment.
+     */
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 
+    /**
+     * The command.
+     */
     private const string COMMAND = 'npm test';
 
+    /**
+     * The title.
+     */
     private const string TITLE = 'the test suite';
 
     public function test_an_agent_waits_for_a_running_command_it_started(): void

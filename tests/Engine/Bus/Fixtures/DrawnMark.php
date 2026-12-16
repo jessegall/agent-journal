@@ -11,5 +11,8 @@ use App\Engine\Bus\Contracts\DisplayOnly;
  */
 final class DrawnMark implements DisplayOnly
 {
+    /**
+     * The secret.
+     */
     public const string SECRET = 'a private value';
 }

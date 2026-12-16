@@ -51,6 +51,9 @@ final class ProjectLeftover extends RootModel
 {
     use MatchesWords;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'project_name';
 
     /**

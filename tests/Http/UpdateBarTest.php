@@ -14,8 +14,14 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(UpdateBarDataResolver::class)]
 final class UpdateBarTest extends EngineTestCase
 {
+    /**
+     * The installed.
+     */
     private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
+    /**
+     * The newest.
+     */
     private const string NEWEST = '2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
     public function test_a_working_update_shows_its_step_and_when_it_started(): void

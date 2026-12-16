@@ -31,8 +31,14 @@ enum FilePreviewType: string
      */
     public const string IMAGE_MIME_PREFIX = 'image/';
 
+    /**
+     * The pdf mime type.
+     */
     private const string PDF_MIME_TYPE = 'application/pdf';
 
+    /**
+     * The markdown mime type.
+     */
     private const string MARKDOWN_MIME_TYPE = 'text/markdown';
 
     /**

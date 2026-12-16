@@ -31,6 +31,9 @@ use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
  */
 final readonly class GivenDataValidator extends CodeValidator
 {
+    /**
+     * The assert.
+     */
     private const string ASSERT = 'assert';
 
     // ----------[ Rule ]----------

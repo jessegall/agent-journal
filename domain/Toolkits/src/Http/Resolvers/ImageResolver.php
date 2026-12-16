@@ -37,6 +37,9 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class ImageResolver implements PageResolver
 {
+    /**
+     * The saves limit.
+     */
     private const int SAVES_LIMIT = 50;
 
     public function __construct(

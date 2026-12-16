@@ -55,10 +55,19 @@ final readonly class InlineLocalValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * The widest line.
+     */
     private const int WIDEST_LINE = 120;
 
+    /**
+     * The record read.
+     */
     private const string RECORD_READ = '/^(find|first|option)/';
 
+    /**
+     * The comparison methods.
+     */
     private const array COMPARISON_METHODS = [
         'is',
         'isNot',

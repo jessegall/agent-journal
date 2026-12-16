@@ -32,8 +32,14 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 {
+    /**
+     * The fixtures divider.
+     */
     private const string FIXTURES_DIVIDER = '    // ----------[ Fixtures ]----------';
 
+    /**
+     * The tests divider.
+     */
     private const string TESTS_DIVIDER = '    // ----------[ Tests ]----------';
 
     /**

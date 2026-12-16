@@ -22,6 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HandWrittenScreenValidator extends CodeValidator
 {
+    /**
+     * The attribute.
+     */
     private const string ATTRIBUTE = 'Pregenerated';
 
     // ----------[ Rule ]----------
@@ -162,6 +165,9 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
+            /**
+             * The folder.
+             */
             private const string FOLDER = 'tests/Fixtures/HandWrittenScreens';
 
             /**

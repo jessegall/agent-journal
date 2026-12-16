@@ -396,8 +396,14 @@ final readonly class SingleImplementationValidator extends CodeValidator
                 ];
             }
 
+            /**
+             * The how to fix.
+             */
             private const string HOW_TO_FIX = 'Name each class after its contract and import the contract as <Name>Contract: ';
 
+            /**
+             * The fixture.
+             */
             private const string FIXTURE = 'tests/Fixtures/SingleImplementations';
 
             #[TimeLimit(seconds: 10, reason: 'It parses every class of app and the domains, in a PHP process of its own.')]

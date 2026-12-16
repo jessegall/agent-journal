@@ -14,6 +14,9 @@ use Illuminate\Database\DatabaseManager;
  */
 final readonly class ShapeClassificationSchemaBuilder
 {
+    /**
+     * The server connection.
+     */
     private const string SERVER_CONNECTION = 'shell_server';
 
     public function __construct(

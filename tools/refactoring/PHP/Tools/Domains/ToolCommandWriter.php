@@ -27,6 +27,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class ToolCommandWriter extends RefactorTool
 {
+    /**
+     * The property.
+     */
     private const string PROPERTY = 'command';
 
     // ----------[ Steps ]----------
@@ -113,6 +116,9 @@ final class ToolCommandWriter extends RefactorTool
     {
         return new class extends RefactorToolTestCase
         {
+            /**
+             * The folder.
+             */
             private const string FOLDER = 'tests/Fixtures/RefactorTools/ToolCommands';
 
             /**

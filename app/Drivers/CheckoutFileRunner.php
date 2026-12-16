@@ -13,8 +13,14 @@ use App\Engine\Docker\Dto\Mount;
  */
 final readonly class CheckoutFileRunner
 {
+    /**
+     * The image.
+     */
     private const string IMAGE = 'journal-checkout-files';
 
+    /**
+     * The dockerfile.
+     */
     private const string DOCKERFILE = 'app/Drivers/resources/checkout-files/Dockerfile';
 
     /**
@@ -22,6 +28,9 @@ final readonly class CheckoutFileRunner
      */
     public const string CHECKOUT_FOLDER = '/checkout';
 
+    /**
+     * The seconds limit.
+     */
     private const int SECONDS_LIMIT = 60;
 
     public function __construct(private ShortLivedContainerRunner $containers) {}

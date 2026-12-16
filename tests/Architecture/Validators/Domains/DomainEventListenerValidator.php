@@ -23,6 +23,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DomainEventListenerValidator extends CodeValidator
 {
+    /**
+     * The listeners.
+     */
     private const string LISTENERS = 'listeners';
 
     // ----------[ Rule ]----------

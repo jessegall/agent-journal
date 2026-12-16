@@ -15,10 +15,19 @@ use Illuminate\Container\Container;
  */
 final class InstructionFormFactory
 {
+    /**
+     * The create dialog.
+     */
     public const string CREATE_DIALOG = 'instructions.create';
 
+    /**
+     * The edit dialog.
+     */
     public const string EDIT_DIALOG = 'instructions.edit';
 
+    /**
+     * The upload dialog.
+     */
     public const string UPLOAD_DIALOG = 'instructions.upload';
 
     /**

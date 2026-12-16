@@ -9,6 +9,9 @@ namespace App\Engine\Parsing;
  */
 abstract class SourceCursor
 {
+    /**
+     * The newline.
+     */
     public const string NEWLINE = "\n";
 
     private int $position;

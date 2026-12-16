@@ -32,6 +32,9 @@ final class BackUpProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;
 
+    /**
+     * The key.
+     */
     private const string KEY = 'AGE-SECRET-KEY-1TESTKEYTESTKEYTESTKEY';
 
     public function test_the_backup_is_written_without_network_and_its_key_is_sealed_elsewhere(): void

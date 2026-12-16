@@ -21,6 +21,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DockerImportValidator extends CodeValidator
 {
+    /**
+     * The docker namespace.
+     */
     private const string DOCKER_NAMESPACE = 'App\\Docker\\';
 
     // ----------[ Rule ]----------

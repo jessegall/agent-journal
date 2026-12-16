@@ -9,8 +9,14 @@ namespace Tools\Refactoring\PHP\Support\Vue;
  */
 final readonly class SourceLayout
 {
+    /**
+     * The width.
+     */
     private const int WIDTH = 120;
 
+    /**
+     * The step.
+     */
     private const string STEP = '    ';
 
     /**

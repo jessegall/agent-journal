@@ -15,6 +15,9 @@ use PhpOption\Some;
  */
 final readonly class RecordReference
 {
+    /**
+     * The separator.
+     */
     private const string SEPARATOR = ':';
 
     public function __construct(public string $type, public string $id) {}

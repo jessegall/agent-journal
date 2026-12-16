@@ -23,8 +23,14 @@ use PhpOption\Some;
  */
 final readonly class WrapperCallClassifier implements CallClassifier
 {
+    /**
+     * The assignment.
+     */
     private const string ASSIGNMENT = '/^([A-Za-z_][A-Za-z0-9_]*)=/';
 
+    /**
+     * The shells.
+     */
     private const array SHELLS = [
         'sh',
         'dash',

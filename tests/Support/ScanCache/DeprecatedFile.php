@@ -10,6 +10,9 @@ namespace Tests\Support\ScanCache;
  */
 final class DeprecatedFile
 {
+    /**
+     * The head bytes.
+     */
     private const int HEAD_BYTES = 16384;
 
     /**

@@ -17,12 +17,24 @@ use PhpOption\Option;
  */
 final readonly class CurrentRun
 {
+    /**
+     * The subject.
+     */
     private const string SUBJECT = 'acting_run_subject';
 
+    /**
+     * The actor id.
+     */
     private const string ACTOR_ID = 'acting_run_actor_id';
 
+    /**
+     * The run id.
+     */
     private const string RUN_ID = 'acting_run_id';
 
+    /**
+     * The accepted stop.
+     */
     private const string ACCEPTED_STOP = 'acting_run_accepted_stop';
 
     public function __construct(private Repository $context, private CurrentActor $current) {}

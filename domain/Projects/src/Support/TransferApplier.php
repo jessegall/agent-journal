@@ -17,16 +17,34 @@ use PhpOption\Option;
  */
 final readonly class TransferApplier
 {
+    /**
+     * The image.
+     */
     private const string IMAGE = 'journal-file-transfer';
 
+    /**
+     * The dockerfile.
+     */
     private const string DOCKERFILE = 'domain/Projects/resources/file-transfer/Dockerfile';
 
+    /**
+     * The target folder.
+     */
     private const string TARGET_FOLDER = '/target';
 
+    /**
+     * The staged folder.
+     */
     private const string STAGED_FOLDER = '/staged';
 
+    /**
+     * The seconds limit.
+     */
     private const int SECONDS_LIMIT = 600;
 
+    /**
+     * The writable by agents.
+     */
     private const int WRITABLE_BY_AGENTS = 0666;
 
     public function __construct(

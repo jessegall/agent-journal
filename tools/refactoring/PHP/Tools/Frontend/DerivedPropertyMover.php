@@ -21,6 +21,9 @@ use Tools\Refactoring\PHP\Support\Vue\VueTree;
  */
 final class DerivedPropertyMover extends RefactorTool
 {
+    /**
+     * The folder.
+     */
     private const string FOLDER = 'tests/Fixtures/RefactorTools/DerivedProperties/resources/js/components/list';
 
     // ----------[ Steps ]----------

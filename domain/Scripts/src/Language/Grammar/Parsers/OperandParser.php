@@ -20,6 +20,9 @@ use Domain\Scripts\Language\Lexing\ScriptTokenType;
  */
 final readonly class OperandParser
 {
+    /**
+     * The joining words.
+     */
     private const array JOINING_WORDS = [
         'AND',
         'OR',

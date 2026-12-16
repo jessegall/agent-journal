@@ -48,6 +48,9 @@ final readonly class OptionalDomainValidator extends CodeValidator
      */
     private const string DOMAIN = '/^(.*?\bDomain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*)(?:\\\\|$)/';
 
+    /**
+     * The questions.
+     */
     private const array QUESTIONS = [
         'class_exists',
         'interface_exists',

@@ -15,8 +15,14 @@ use Override;
 #[Description('core.mcp.tools.read_process.description')]
 final class ReadProcessTool extends JournalTool
 {
+    /**
+     * The default lines.
+     */
     private const int DEFAULT_LINES = 200;
 
+    /**
+     * The lines limit.
+     */
     private const int LINES_LIMIT = 2000;
 
     protected string $name = 'processes_read';

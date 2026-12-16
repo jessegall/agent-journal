@@ -16,8 +16,14 @@ use Domain\Scripts\ScriptsApi;
  */
 trait SeedsScripts
 {
+    /**
+     * The greeting.
+     */
     private const string GREETING = 'Read the diff.';
 
+    /**
+     * The source.
+     */
     private const string SOURCE = <<<'SCRIPT'
         ON Journal.Agents.Hooks.PromptSubmitted AS hook
           SEND "Read the diff."

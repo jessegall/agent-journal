@@ -14,6 +14,9 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class PendingSignInData extends JournalData
 {
+    /**
+     * The session key.
+     */
     private const string SESSION_KEY = 'login.pending';
 
     public function __construct(

@@ -12,8 +12,14 @@ use App\Engine\Data\JournalDto;
  */
 final class BoundedProgramOutput extends JournalDto
 {
+    /**
+     * The line limit.
+     */
     private const int LINE_LIMIT = 100;
 
+    /**
+     * The byte limit.
+     */
     private const int BYTE_LIMIT = 16 * 1024;
 
     public function __construct(

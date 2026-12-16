@@ -40,6 +40,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class PageRouteMover extends RefactorTool
 {
+    /**
+     * The address constant.
+     */
     private const string ADDRESS_CONSTANT = 'ROUTE';
 
     // ----------[ Steps ]----------

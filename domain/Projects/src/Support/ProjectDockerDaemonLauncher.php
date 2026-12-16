@@ -19,12 +19,24 @@ use PhpOption\Option;
  */
 final readonly class ProjectDockerDaemonLauncher
 {
+    /**
+     * The image.
+     */
     private const string IMAGE = 'journal-project-docker';
 
+    /**
+     * The dockerfile.
+     */
     private const string DOCKERFILE = 'domain/Projects/resources/docker/Dockerfile';
 
+    /**
+     * The socket folder.
+     */
     private const string SOCKET_FOLDER = '/project-api';
 
+    /**
+     * The data folder.
+     */
     private const string DATA_FOLDER = '/home/rootless/.local/share/docker';
 
     /**
@@ -33,6 +45,9 @@ final readonly class ProjectDockerDaemonLauncher
      */
     private const string ROOTFUL_DATA_FOLDER = '/var/lib/docker';
 
+    /**
+     * The stop grace seconds.
+     */
     private const int STOP_GRACE_SECONDS = 10;
 
     /**

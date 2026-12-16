@@ -26,6 +26,9 @@ use PhpOption\Option;
  */
 final readonly class AccountMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'agents.account';
 
     /**

@@ -18,6 +18,9 @@ use Override;
 #[Tests(ReadFolderAccess::class)]
 final class ReadFolderAccessTest extends EngineTestCase
 {
+    /**
+     * The refusal.
+     */
     private const string REFUSAL = 'it is a link to another place';
 
     use SeedsStorage;

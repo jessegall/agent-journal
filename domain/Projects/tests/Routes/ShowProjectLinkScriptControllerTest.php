@@ -20,8 +20,14 @@ use Illuminate\Support\Str;
 #[Tests(ShowProjectLinkScriptController::class)]
 final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 {
+    /**
+     * The sample commit.
+     */
     private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
+    /**
+     * The sample bearer.
+     */
     private const string SAMPLE_BEARER = 'Bearer ';
 
     public function test_a_waiting_code_gets_its_link_script(): void

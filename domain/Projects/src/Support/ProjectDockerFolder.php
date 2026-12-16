@@ -14,6 +14,9 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class ProjectDockerFolder extends JournalDto
 {
+    /**
+     * The daemon prefix.
+     */
     private const string DAEMON_PREFIX = 'journal-project-docker-';
 
     public function __construct(

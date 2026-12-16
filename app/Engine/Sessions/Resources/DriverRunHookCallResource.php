@@ -19,8 +19,14 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class DriverRunHookCallResource extends JournalResource
 {
+    /**
+     * The closing words key.
+     */
     private const string CLOSING_WORDS_KEY = 'last_assistant_message';
 
+    /**
+     * The session id key.
+     */
     private const string SESSION_ID_KEY = 'session_id';
 
     /**

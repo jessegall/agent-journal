@@ -17,6 +17,9 @@ use PhpOption\Some;
  */
 final class ProjectBackupReport extends JournalDto
 {
+    /**
+     * The damaged.
+     */
     private const string DAMAGED = 'damaged';
 
     /**

@@ -11,10 +11,19 @@ use Override;
  */
 final readonly class CheckoutChangesDialog extends ProjectPageDialog
 {
+    /**
+     * The name.
+     */
     protected const string NAME = 'projects.changes.';
 
+    /**
+     * The component.
+     */
     protected const string COMPONENT = 'components/checkout/CheckoutChangesDialog';
 
+    /**
+     * The value.
+     */
     protected const string VALUE = 'checkoutId';
 
     /**

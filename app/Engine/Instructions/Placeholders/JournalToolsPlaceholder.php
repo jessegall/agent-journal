@@ -16,6 +16,9 @@ use PhpOption\Some;
  */
 final readonly class JournalToolsPlaceholder implements InstructionPlaceholder
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'journal.tools';
 
     #[Override]

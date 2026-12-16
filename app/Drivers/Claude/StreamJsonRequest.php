@@ -9,6 +9,9 @@ namespace App\Drivers\Claude;
  */
 final class StreamJsonRequest
 {
+    /**
+     * The initialize.
+     */
     private const string INITIALIZE = 'initialize';
 
     /**

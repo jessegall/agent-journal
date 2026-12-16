@@ -18,6 +18,9 @@ use PhpOption\Option;
  */
 final class LiteralNode extends OperandNode
 {
+    /**
+     * The word.
+     */
     public const string WORD = 'literal';
 
     public function __construct(public readonly mixed $value, public readonly SourcePositionData $position) {}

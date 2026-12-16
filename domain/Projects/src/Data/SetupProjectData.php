@@ -14,6 +14,9 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class SetupProjectData extends JournalData
 {
+    /**
+     * The session key.
+     */
     private const string SESSION_KEY = 'setup.project';
 
     public function __construct(

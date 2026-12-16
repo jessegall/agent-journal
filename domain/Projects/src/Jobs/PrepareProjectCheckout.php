@@ -29,6 +29,9 @@ use PhpOption\Some;
  */
 final class PrepareProjectCheckout extends StorageJob
 {
+    /**
+     * The branch prefix.
+     */
     private const string BRANCH_PREFIX = 'journal';
 
     /**

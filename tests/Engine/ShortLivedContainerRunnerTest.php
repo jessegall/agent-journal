@@ -14,6 +14,9 @@ use Tests\Drivers\SeenDocker;
 #[EngineTest(ShortLivedContainerRunner::class)]
 final class ShortLivedContainerRunnerTest extends EngineTestCase
 {
+    /**
+     * The dockerfile.
+     */
     private const string DOCKERFILE = 'domain/Projects/resources/folder-copy/Dockerfile';
 
     public function test_a_container_that_ended_gives_its_exit_code_and_output(): void

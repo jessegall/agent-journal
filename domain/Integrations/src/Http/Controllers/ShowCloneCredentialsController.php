@@ -14,6 +14,9 @@ use Illuminate\Http\Response;
  */
 final readonly class ShowCloneCredentialsController
 {
+    /**
+     * The username.
+     */
     private const string USERNAME = 'x-access-token';
 
     public function __construct(private SecretStorage $secrets) {}

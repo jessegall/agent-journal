@@ -31,14 +31,29 @@ final class WaitingStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * The segment.
+     */
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 
+    /**
+     * The inbox id.
+     */
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
+    /**
+     * The command.
+     */
     private const string COMMAND = 'npm test';
 
+    /**
+     * The title.
+     */
     private const string TITLE = 'the test suite';
 
+    /**
+     * The notice.
+     */
     private const string NOTICE = 'The command you waited for, the test suite (npm test), ended with exit code 3. Read its output and carry on.';
 
     public function test_a_waiting_agent_is_allowed_to_end_its_turn(): void

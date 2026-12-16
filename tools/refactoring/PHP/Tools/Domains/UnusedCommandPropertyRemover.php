@@ -27,6 +27,9 @@ final class UnusedCommandPropertyRemover extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * The actor interface.
+     */
     private const string ACTOR_INTERFACE = 'App\Engine\Bus\Contracts\AuthenticatedCommand';
 
     /**

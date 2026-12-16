@@ -11,10 +11,19 @@ use Tests\Architecture\Support\VueAttribute;
  */
 final readonly class ComponentValue
 {
+    /**
+     * The property.
+     */
     public const string PROPERTY = 'property';
 
+    /**
+     * The event.
+     */
     public const string EVENT = 'event';
 
+    /**
+     * The classes.
+     */
     public const string CLASSES = 'classes';
 
     /**

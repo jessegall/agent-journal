@@ -15,6 +15,9 @@ use PhpOption\Some;
  */
 final class ListedFolder extends JournalDto
 {
+    /**
+     * The no commit.
+     */
     private const string NO_COMMIT = 'none';
 
     /**

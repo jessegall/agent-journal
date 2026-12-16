@@ -17,6 +17,9 @@ use Override;
 #[Description('agents.mcp.tools.start_wait.description')]
 final class StartAgentWaitTool extends CommandTool
 {
+    /**
+     * The name.
+     */
     public const string NAME = 'agents_await';
 
     protected string $name = self::NAME;

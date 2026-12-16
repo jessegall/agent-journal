@@ -29,6 +29,9 @@ final class AddAccountDialogData extends JournalData
      */
     private const string DIALOG = 'accounts.add';
 
+    /**
+     * The component.
+     */
     private const string COMPONENT = 'components/account/AddAccountDialog';
 
     /**

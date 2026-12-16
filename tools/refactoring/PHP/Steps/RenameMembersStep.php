@@ -25,10 +25,19 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final readonly class RenameMembersStep implements RefactorStep
 {
+    /**
+     * The in family.
+     */
     private const string IN_FAMILY = 'in family';
 
+    /**
+     * The elsewhere.
+     */
     private const string ELSEWHERE = 'elsewhere';
 
+    /**
+     * The unknown.
+     */
     private const string UNKNOWN = 'unknown';
 
     /**

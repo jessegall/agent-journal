@@ -25,6 +25,9 @@ final class ExecRun extends OneShotRun
         '--dangerously-bypass-approvals-and-sandbox',
     ];
 
+    /**
+     * The prompt from input.
+     */
     private const string PROMPT_FROM_INPUT = '-';
 
     private string $lastText = '';

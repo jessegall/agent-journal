@@ -27,8 +27,14 @@ final class TerminalChatStateTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
+    /**
+     * The sample typed.
+     */
     private const string SAMPLE_TYPED = 'Please rename the folder.';
 
+    /**
+     * The sample closing words.
+     */
     private const string SAMPLE_CLOSING_WORDS = 'The folder is renamed.';
 
     public function test_a_typed_prompt_becomes_the_users_message_and_the_agent_has_read_it(): void

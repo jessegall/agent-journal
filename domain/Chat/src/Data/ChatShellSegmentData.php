@@ -19,6 +19,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatShellSegmentData extends JournalData
 {
+    /**
+     * The milliseconds per second.
+     */
     private const int MILLISECONDS_PER_SECOND = 1000;
 
     /**

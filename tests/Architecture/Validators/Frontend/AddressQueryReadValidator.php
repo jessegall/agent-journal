@@ -20,6 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class AddressQueryReadValidator extends CodeValidator
 {
+    /**
+     * The query access.
+     */
     private const string QUERY_ACCESS = '/\bsearchParams\b|\bURLSearchParams\b/';
 
     /**
@@ -184,6 +187,9 @@ final readonly class AddressQueryReadValidator extends CodeValidator
                 ];
             }
 
+            /**
+             * The how to fix.
+             */
             private const string HOW_TO_FIX = 'Give the selection its own route path and visit it with a generated route:';
 
             public function test_no_frontend_code_reads_a_selection_from_the_address_query(): void

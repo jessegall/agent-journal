@@ -11,8 +11,14 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class CredentialServiceRequest extends FormRequest
 {
+    /**
+     * The seal.
+     */
     private const string SEAL = 'credentials.seal';
 
+    /**
+     * The open.
+     */
     private const string OPEN = 'credentials.open';
 
     /**

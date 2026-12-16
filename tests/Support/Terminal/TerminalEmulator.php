@@ -10,6 +10,9 @@ namespace Tests\Support\Terminal;
  */
 final class TerminalEmulator
 {
+    /**
+     * The escape.
+     */
     private const string ESCAPE = "\e";
 
     /**

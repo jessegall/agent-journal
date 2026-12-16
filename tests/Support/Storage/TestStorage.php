@@ -15,6 +15,9 @@ use SplFileInfo;
  */
 final class TestStorage
 {
+    /**
+     * The folder.
+     */
     private const string FOLDER = 'storage/framework/testing';
 
     /**
@@ -42,6 +45,9 @@ final class TestStorage
      */
     private const int UNTOUCHED_DAYS = 3;
 
+    /**
+     * The seconds a day.
+     */
     private const int SECONDS_A_DAY = 86400;
 
     /**
@@ -49,6 +55,9 @@ final class TestStorage
      */
     private const int SECONDS_BETWEEN_PRUNES = 6 * 3600;
 
+    /**
+     * The pruned marker.
+     */
     private const string PRUNED_MARKER = 'pruned.at';
 
     /**

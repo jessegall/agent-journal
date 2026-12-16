@@ -22,6 +22,9 @@ use PhpOption\Option;
  */
 final readonly class MarkMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'chat.mark';
 
     public function __construct(private MarkSummary $summaries) {}

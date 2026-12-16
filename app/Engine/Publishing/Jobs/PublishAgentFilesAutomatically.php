@@ -16,6 +16,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class PublishAgentFilesAutomatically implements ShouldQueue
 {
+    /**
+     * The automatic.
+     */
     public const string AUTOMATIC = 'publishing.automatic';
 
     /**

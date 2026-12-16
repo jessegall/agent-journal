@@ -14,6 +14,9 @@ final class ShowClientCommitControllerTest extends EngineTestCase
 {
     use LinksFolders;
 
+    /**
+     * The commit.
+     */
     private const string COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
     public function test_a_linked_folder_reads_the_commit_the_journal_runs(): void

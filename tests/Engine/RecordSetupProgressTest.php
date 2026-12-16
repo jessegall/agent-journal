@@ -18,6 +18,9 @@ use Override;
 #[CommandTest(RecordSetupProgressCommand::class)]
 final class RecordSetupProgressTest extends EngineTestCase
 {
+    /**
+     * The setup.
+     */
     private const string SETUP = 'welcome';
 
     private Actor $runner;

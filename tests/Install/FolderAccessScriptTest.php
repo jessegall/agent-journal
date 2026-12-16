@@ -17,14 +17,29 @@ use Override;
 #[ScriptTest('scripts/folder-access.sh')]
 final class FolderAccessScriptTest extends EngineTestCase
 {
+    /**
+     * The sample no host path.
+     */
     private const string SAMPLE_NO_HOST_PATH = 'create_host_path: false';
 
+    /**
+     * The sample no volumes.
+     */
     private const string SAMPLE_NO_VOLUMES = 'volumes: []';
 
+    /**
+     * The sample file sharing.
+     */
     private const string SAMPLE_FILE_SHARING = 'File sharing';
 
+    /**
+     * The grant.
+     */
     private const string GRANT = '01jgr4ntaaaaaaaaaaaaaaaaaa';
 
+    /**
+     * The restart.
+     */
     private const string RESTART = 'compose up -d --no-deps --wait agent-docker';
 
     private RecordedDocker|null $docker = null;

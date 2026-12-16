@@ -15,10 +15,19 @@ final readonly class ProgramArchitecture
 {
     public function __construct(private JournalFilesystem $files) {}
 
+    /**
+     * The linux program start.
+     */
     private const string LINUX_PROGRAM_START = "\x7fELF";
 
+    /**
+     * The header bytes.
+     */
     private const int HEADER_BYTES = 20;
 
+    /**
+     * The machine offset.
+     */
     private const int MACHINE_OFFSET = 18;
 
     /**

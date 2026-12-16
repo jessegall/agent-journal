@@ -19,6 +19,9 @@ final readonly class FolderAccessGateway
      */
     private const string GIVE = 'give';
 
+    /**
+     * The remove.
+     */
     private const string REMOVE = 'take';
 
     public function __construct(

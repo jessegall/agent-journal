@@ -28,6 +28,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TestBaseValidator extends CodeValidator
 {
+    /**
+     * The mocked types.
+     */
     private const array MOCKED_TYPES = [
         'App\\Engine\\Docker\\',
         'App\\Engine\\Drivers\\',
@@ -40,6 +43,9 @@ final readonly class TestBaseValidator extends CodeValidator
      */
     private const string ARCHITECTURE_SUITE = '/tests/Architecture/';
 
+    /**
+     * The mock methods.
+     */
     private const array MOCK_METHODS = [
         'mock',
         'partialMock',

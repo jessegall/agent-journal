@@ -19,8 +19,14 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
  */
 final class ClassificationRuleData extends JournalData
 {
+    /**
+     * The option bundle.
+     */
     private const string OPTION_BUNDLE = '/^-[A-Za-z0-9]{2,}$/';
 
+    /**
+     * The numeric option.
+     */
     private const string NUMERIC_OPTION = '/^-[0-9]+$/';
 
     /**

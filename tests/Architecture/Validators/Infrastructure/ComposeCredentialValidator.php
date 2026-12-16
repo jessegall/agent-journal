@@ -20,6 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ComposeCredentialValidator extends CodeValidator
 {
+    /**
+     * The credential service.
+     */
     private const string CREDENTIAL_SERVICE = 'credentials';
 
     /**

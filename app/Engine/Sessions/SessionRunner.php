@@ -42,6 +42,9 @@ final readonly class SessionRunner
      */
     public const string PROGRAMS_VARIABLE = 'JOURNAL_PROGRAMS';
 
+    /**
+     * The token length.
+     */
     private const int TOKEN_LENGTH = 40;
 
     public function __construct(

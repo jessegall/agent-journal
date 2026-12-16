@@ -27,6 +27,9 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
  */
 final readonly class OverrideAttributeValidator extends CodeValidator
 {
+    /**
+     * The constructor.
+     */
     private const string CONSTRUCTOR = '__construct';
 
     // ----------[ Rule ]----------
@@ -233,6 +236,9 @@ final readonly class OverrideAttributeValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
+            /**
+             * The fixture.
+             */
             private const string FIXTURE = 'tests/Fixtures/OverrideAttributes/Shelf.php';
 
             /**

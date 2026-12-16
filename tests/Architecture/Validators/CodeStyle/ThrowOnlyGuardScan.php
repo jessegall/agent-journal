@@ -34,6 +34,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ThrowOnlyGuardScan extends CodeValidator
 {
+    /**
+     * The guard name.
+     */
     private const string GUARD_NAME = '/^(require|ensure|check|guard|refuse)[A-Z]/';
 
     // ----------[ Rule ]----------

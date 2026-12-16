@@ -41,6 +41,9 @@ final readonly class ModelWriteScan extends CodeValidator
      */
     public const string EVENT_SOURCE = 'App\Deprecated\Models\Support\Contracts\EventSource';
 
+    /**
+     * The raises events.
+     */
     public const string RAISES_EVENTS = 'App\Deprecated\Records\Concerns\RaisesEvents';
 
     /**
@@ -125,6 +128,9 @@ final readonly class ModelWriteScan extends CodeValidator
         'withoutEvents',
     ];
 
+    /**
+     * The inserts.
+     */
     private const array INSERTS = [
         'insert',
         'insertOrIgnore',
@@ -133,12 +139,18 @@ final readonly class ModelWriteScan extends CodeValidator
         'upsert',
     ];
 
+    /**
+     * The finds or creates.
+     */
     private const array FINDS_OR_CREATES = [
         'firstOrCreate',
         'updateOrCreate',
         'updateOrInsert',
     ];
 
+    /**
+     * The dispatch functions.
+     */
     private const array DISPATCH_FUNCTIONS = [
         'dispatch',
         'dispatch_sync',
@@ -146,6 +158,9 @@ final readonly class ModelWriteScan extends CodeValidator
         'broadcast',
     ];
 
+    /**
+     * The file functions.
+     */
     private const array FILE_FUNCTIONS = [
         'file_put_contents',
         'fopen',
@@ -162,6 +177,9 @@ final readonly class ModelWriteScan extends CodeValidator
         'tempnam',
     ];
 
+    /**
+     * The process functions.
+     */
     private const array PROCESS_FUNCTIONS = [
         'proc_open',
         'exec',
@@ -172,6 +190,9 @@ final readonly class ModelWriteScan extends CodeValidator
         'pcntl_exec',
     ];
 
+    /**
+     * The dynamic functions.
+     */
     private const array DYNAMIC_FUNCTIONS = [
         'call_user_func',
         'call_user_func_array',
@@ -216,6 +237,9 @@ final readonly class ModelWriteScan extends CodeValidator
         'filesystem',
     ];
 
+    /**
+     * The model events.
+     */
     private const array MODEL_EVENTS = [
         'creating',
         'created',
@@ -230,6 +254,9 @@ final readonly class ModelWriteScan extends CodeValidator
         'observe',
     ];
 
+    /**
+     * The process classes.
+     */
     private const array PROCESS_CLASSES = ['Symfony\Component\Process\Process'];
 
     // ----------[ Rule ]----------

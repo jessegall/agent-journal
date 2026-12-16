@@ -21,8 +21,14 @@ use Tests\Engine\TestDomainTestCase;
 #[ListenerTest(RecordShellCall::class)]
 final class RecordShellCallTest extends TestDomainTestCase
 {
+    /**
+     * The command.
+     */
     private const string COMMAND = 'echo hello';
 
+    /**
+     * The output.
+     */
     private const string OUTPUT = "hello\n";
 
     public function test_a_shell_call_that_was_requested_is_running_until_its_tool_finishes(): void

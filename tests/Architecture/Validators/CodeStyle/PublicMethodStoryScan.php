@@ -56,6 +56,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
      */
     public const int MOST_STATEMENTS = 8;
 
+    /**
+     * The migrations.
+     */
     private const string MIGRATIONS = '/migrations/';
 
     /**
@@ -66,6 +69,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         'childResult',
     ];
 
+    /**
+     * The long method.
+     */
     public const string LONG_METHOD = 'more statements than a story holds: name the steps as private methods';
 
     /**
@@ -121,10 +127,19 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         'ucwords',
     ];
 
+    /**
+     * The nested call.
+     */
     private const string NESTED_CALL = 'an array or string function call inside another: name the inner value as a local or the whole as a private method';
 
+    /**
+     * The spread calls.
+     */
     private const string SPREAD_CALLS = 'a value built from a spread of two calls: name the combined value as a private method';
 
+    /**
+     * The ternary calls.
+     */
     private const string TERNARY_CALLS = 'a ternary choosing between calls: name the choice as a private method';
 
     // ----------[ Rule ]----------
@@ -553,6 +568,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
                 ];
             }
 
+            /**
+             * The fixture.
+             */
             private const string FIXTURE = 'tests/Fixtures/PublicMethodStories';
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]

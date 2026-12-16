@@ -37,6 +37,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class MappedCollectionScan extends CodeValidator
 {
+    /**
+     * The unwrappers.
+     */
     private const array UNWRAPPERS = [
         'all',
         'values',

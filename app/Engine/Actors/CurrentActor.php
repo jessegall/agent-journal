@@ -16,6 +16,9 @@ use PhpOption\Option;
  */
 final readonly class CurrentActor implements Contracts\CurrentActor
 {
+    /**
+     * The actor id.
+     */
     private const string ACTOR_ID = 'acting_actor_id';
 
     public function __construct(private Repository $context, private ActorResolver $actors) {}

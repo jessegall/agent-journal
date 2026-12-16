@@ -28,6 +28,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class CommandCardData extends RecordCardData
 {
+    /**
+     * The body.
+     */
     private const string BODY = 'exports/CommandCardBody';
 
     /**

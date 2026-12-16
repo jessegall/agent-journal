@@ -15,6 +15,9 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
  */
 final class DockForm
 {
+    /**
+     * The dialog.
+     */
     public const string DIALOG = 'chat.dock';
 
     /**

@@ -32,6 +32,9 @@ final readonly class UserWordValidator extends WordLineValidator
         '.commandments/custom',
     ];
 
+    /**
+     * The root files.
+     */
     private const array ROOT_FILES = [
         'CLAUDE.md',
         'README.md',

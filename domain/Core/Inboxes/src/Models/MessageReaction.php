@@ -37,6 +37,9 @@ use Override;
 #[Table('message_reactions')]
 final class MessageReaction extends ChildModel
 {
+    /**
+     * The updated at.
+     */
     public const string|null UPDATED_AT = null;
 
     /**

@@ -61,6 +61,9 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
         'keeps watch',
     ];
 
+    /**
+     * The most sentences.
+     */
     private const int MOST_SENTENCES = 2;
 
     // ----------[ Rule ]----------

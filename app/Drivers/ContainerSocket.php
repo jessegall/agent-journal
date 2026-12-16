@@ -14,6 +14,9 @@ use Override;
  */
 final readonly class ContainerSocket implements ProgramSocket
 {
+    /**
+     * The stop grace seconds.
+     */
     private const int STOP_GRACE_SECONDS = 5;
 
     /**

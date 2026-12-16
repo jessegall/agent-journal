@@ -11,6 +11,9 @@ use Tools\Refactoring\PHP\Support\Vue\ScriptText;
  */
 final readonly class ScriptStatement
 {
+    /**
+     * The text.
+     */
     private const string TEXT = '~"[^"\n]*"|\'[^\'\n]*\'|//[^\n]*~';
 
     /**

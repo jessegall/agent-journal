@@ -86,6 +86,9 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     use InboxRelationApi;
     use MatchesWords;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'label';
 
     /**

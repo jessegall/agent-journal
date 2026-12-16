@@ -13,6 +13,9 @@ use App\Http\Data\PageDialogData;
  */
 final readonly class AgentFilesDialog
 {
+    /**
+     * The name.
+     */
     private const string NAME = 'agents.files.';
 
     /**

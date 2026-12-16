@@ -31,6 +31,9 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * The store write.
+     */
     private const string STORE_WRITE = '/^(create|update|delete|add|remove|record)/';
 
     /**

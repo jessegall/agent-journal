@@ -22,6 +22,9 @@ final class InspectFolderTest extends EngineTestCase
 {
     use SeedsStorage;
 
+    /**
+     * The identity.
+     */
     private const string IDENTITY = 'identity 2049:131072';
 
     private SeenDocker $docker;

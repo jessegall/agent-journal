@@ -25,6 +25,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class AuthenticatedActorMover extends RefactorTool
 {
+    /**
+     * The attribute.
+     */
     private const string ATTRIBUTE = 'AuthenticatedActor';
 
     // ----------[ Steps ]----------

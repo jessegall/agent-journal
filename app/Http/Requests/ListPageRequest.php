@@ -11,10 +11,19 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class ListPageRequest extends FormRequest
 {
+    /**
+     * The search.
+     */
     public const string SEARCH = 'search';
 
+    /**
+     * The page.
+     */
     public const string PAGE = 'page';
 
+    /**
+     * The filter.
+     */
     public const string FILTER = 'filter';
 
     /**

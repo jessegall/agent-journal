@@ -26,6 +26,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class RequestServiceScan extends CodeValidator
 {
+    /**
+     * The service endings.
+     */
     private const array SERVICE_ENDINGS = [
         'Repository',
         'Service',
@@ -45,6 +48,9 @@ final readonly class RequestServiceScan extends CodeValidator
         '/Resources/',
     ];
 
+    /**
+     * The validation hooks.
+     */
     private const array VALIDATION_HOOKS = [
         'after',
         'withValidator',

@@ -20,6 +20,9 @@ use Illuminate\Support\Str;
  */
 final readonly class StartProcess implements Job
 {
+    /**
+     * The token length.
+     */
     private const int TOKEN_LENGTH = 64;
 
     /**

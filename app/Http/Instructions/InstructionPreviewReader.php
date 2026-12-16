@@ -26,6 +26,9 @@ use PhpOption\Option;
  */
 final readonly class InstructionPreviewReader
 {
+    /**
+     * The shorten count.
+     */
     private const int SHORTEN_COUNT = 3;
 
     public function __construct(

@@ -20,6 +20,9 @@ use Illuminate\Support\Str;
 #[ScriptTest('app/Drivers/resources/journal-check-program.sh')]
 final class ProbeProgramScriptTest extends EngineTestCase
 {
+    /**
+     * The script.
+     */
     private const string SCRIPT = 'app/Drivers/resources/journal-check-program.sh';
 
     public function test_a_name_that_leads_to_its_file_runs_with_its_arguments(): void

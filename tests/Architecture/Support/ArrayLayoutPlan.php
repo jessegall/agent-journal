@@ -25,6 +25,9 @@ use Tests\Support\ScanCache\NodeIndex;
  */
 final class ArrayLayoutPlan
 {
+    /**
+     * The line width.
+     */
     private const int LINE_WIDTH = 120;
 
     /**

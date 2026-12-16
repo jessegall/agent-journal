@@ -26,6 +26,9 @@ use Override;
  */
 final readonly class NavigationDataResolver implements PageResolver
 {
+    /**
+     * The group.
+     */
     private const string GROUP = 'journal';
 
     public function __construct(

@@ -28,6 +28,9 @@ final class InstallerMachine
         'update.sh',
     ];
 
+    /**
+     * The docker started call.
+     */
     private const string DOCKER_STARTED_CALL = 'info --format {{.ServerVersion}}';
 
     /**

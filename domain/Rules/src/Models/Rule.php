@@ -65,6 +65,9 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     use MatchesNumber;
     use MatchesWords;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'text';
 
     /**

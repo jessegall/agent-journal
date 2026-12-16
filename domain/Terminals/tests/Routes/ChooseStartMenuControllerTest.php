@@ -19,6 +19,9 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
 
     use LinksFolders;
 
+    /**
+     * The start.
+     */
     private const string START = '/terminal/menus/v1/start';
 
     public function test_choosing_another_program_shows_that_programs_models(): void

@@ -74,6 +74,9 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     use MatchesNumber;
     use MatchesWords;
 
+    /**
+     * The words column.
+     */
     protected const string WORDS_COLUMN = 'text';
 
     /**

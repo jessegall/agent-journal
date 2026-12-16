@@ -30,16 +30,34 @@ final class ShellLineStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * The sample wrapped pipeline.
+     */
     private const string SAMPLE_WRAPPED_PIPELINE = '/^cd src && journal-segment (\w+) npm test \| journal-segment (\w+) tee log\.txt$/';
 
+    /**
+     * The sample npm ci.
+     */
     private const string SAMPLE_NPM_CI = 'npm ci';
 
+    /**
+     * The sample npm test.
+     */
     private const string SAMPLE_NPM_TEST = 'npm test';
 
+    /**
+     * The sample cat notes.
+     */
     private const string SAMPLE_CAT_NOTES = 'cat notes.md';
 
+    /**
+     * The sample unknown command.
+     */
     private const string SAMPLE_UNKNOWN_COMMAND = '`zork --fast build/out`';
 
+    /**
+     * The reused driver id.
+     */
     private const string REUSED_DRIVER_ID = 'toolu_7';
 
     public function test_a_requested_shell_line_runs_each_segment_inside_the_wrapper(): void

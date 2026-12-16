@@ -25,6 +25,9 @@ use Tests\Support\ScanCache\NodeIndex;
  */
 final readonly class EagerSharedRead
 {
+    /**
+     * The page parent endings.
+     */
     private const array PAGE_PARENT_ENDINGS = [
         'Page',
         'Layout',
@@ -32,11 +35,17 @@ final readonly class EagerSharedRead
         'Middleware',
     ];
 
+    /**
+     * The eager methods.
+     */
     private const array EAGER_METHODS = [
         '__construct',
         'share',
     ];
 
+    /**
+     * The builder terminals.
+     */
     private const array BUILDER_TERMINALS = [
         'get',
         'first',
@@ -59,6 +68,9 @@ final readonly class EagerSharedRead
         'avg',
     ];
 
+    /**
+     * The builder starts.
+     */
     private const array BUILDER_STARTS = [
         'query',
         'newQuery',
@@ -77,6 +89,9 @@ final readonly class EagerSharedRead
         'on',
     ];
 
+    /**
+     * The model reads.
+     */
     private const array MODEL_READS = [
         'all',
         'find',
@@ -89,6 +104,9 @@ final readonly class EagerSharedRead
         'paginate',
     ];
 
+    /**
+     * The not models.
+     */
     private const array NOT_MODELS = [
         'Arr',
         'Str',
@@ -100,6 +118,9 @@ final readonly class EagerSharedRead
         'Carbon',
     ];
 
+    /**
+     * The role endings.
+     */
     private const array ROLE_ENDINGS = [
         'Resolver',
         'Reader',

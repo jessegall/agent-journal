@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Http;
 #[EngineTest(DockerService::class)]
 final class DockerImagesTest extends EngineTestCase
 {
+    /**
+     * The dockerfile.
+     */
     private const string DOCKERFILE = 'domain/Projects/resources/folder-copy/Dockerfile';
 
     public function test_an_image_docker_holds_is_inspected_with_its_platform(): void

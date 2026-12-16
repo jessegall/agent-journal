@@ -21,8 +21,14 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ComposeRestartPolicyValidator extends CodeValidator
 {
+    /**
+     * The restart policy.
+     */
     private const string RESTART_POLICY = 'unless-stopped';
 
+    /**
+     * The installed.
+     */
     private const string INSTALLED = 'compose.yaml';
 
     // ----------[ Rule ]----------

@@ -22,6 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends CodeValidator<string> */
 final readonly class EmptyDefaultScan extends CodeValidator
 {
+    /**
+     * The input functions.
+     */
     private const array INPUT_FUNCTIONS = [
         'file_get_contents',
         'fgets',
@@ -30,6 +33,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
         'parse_ini_file',
     ];
 
+    /**
+     * The request reads.
+     */
     private const array REQUEST_READS = [
         'input',
         'query',

@@ -17,6 +17,9 @@ use Override;
  */
 final readonly class ViewerDataResolver implements PageResolver
 {
+    /**
+     * The role.
+     */
     private const string ROLE = 'owner';
 
     public function __construct(private Guard $guard) {}

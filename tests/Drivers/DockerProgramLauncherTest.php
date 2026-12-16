@@ -30,6 +30,9 @@ use PhpOption\None;
 #[Tests(DockerProgramLauncher::class)]
 final class DockerProgramLauncherTest extends EngineTestCase
 {
+    /**
+     * The actor.
+     */
     private const string ACTOR = '01JACTORAAAAAAAAAAAAAAAAAA';
 
     public function test_an_agents_turns_run_in_one_container_of_its_provider_that_outlives_each_turn(): void

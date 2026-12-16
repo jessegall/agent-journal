@@ -23,6 +23,9 @@ use Override;
 #[Description('inboxes.mcp.tools.index_messages.description')]
 final class IndexMessagesTool extends IndexTool
 {
+    /**
+     * The body length.
+     */
     private const int BODY_LENGTH = 200;
 
     protected string $name = 'messages_index';

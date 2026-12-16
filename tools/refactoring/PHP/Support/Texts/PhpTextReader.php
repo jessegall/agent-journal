@@ -173,7 +173,7 @@ final readonly class PhpTextReader
         $isSentence = str_contains(trim($words), ' ');
         $isNamedText = $this->namesText($name);
         $line = $node->getStartLine();
-        $reason = $this->reasonToStay($holder, $words);
+        $reason = $this->reasonToStay($holder, $name, $words);
 
         if ($reason !== '') {
             if ($isSentence) {
@@ -269,7 +269,7 @@ final readonly class PhpTextReader
     /**
      * Why nobody reads the text; empty when somebody may.
      */
-    private function reasonToStay(Node $holder, string $words): string
+    private function reasonToStay(Node $holder, string $name, string $words): string
     {
         $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
         $callName = $call === null ? '' : strtolower($this->callNameOf($call));

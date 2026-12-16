@@ -13,6 +13,9 @@ use PhpParser\Node\Stmt\ClassMethod;
  */
 final class SectionFaultFinder
 {
+    /**
+     * The marker.
+     */
     public const string MARKER = '/^\s*\/\/ -+\[ (\w+) \]-+\s*$/';
 
     /**

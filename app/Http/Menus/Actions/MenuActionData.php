@@ -14,6 +14,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 abstract class MenuActionData extends JournalData
 {
+    /**
+     * The typename.
+     */
     public const string TYPENAME = '';
 
     /**

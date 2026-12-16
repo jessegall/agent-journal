@@ -23,6 +23,9 @@ use PhpOption\Option;
  */
 final readonly class SetupMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'setup';
 
     public function __construct(private SetupRegistry $setups) {}

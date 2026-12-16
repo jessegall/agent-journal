@@ -15,6 +15,9 @@ use Override;
  */
 final readonly class LiteralReader implements ArgumentValueReader
 {
+    /**
+     * The stops.
+     */
     private const string STOPS = "\\'\"\$`";
 
     /**

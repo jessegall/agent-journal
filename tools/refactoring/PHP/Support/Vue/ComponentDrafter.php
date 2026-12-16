@@ -37,6 +37,9 @@ final readonly class ComponentDrafter
         'submit' => 'Event',
     ];
 
+    /**
+     * The booleans.
+     */
     private const array BOOLEANS = [
         'disabled',
         'checked',

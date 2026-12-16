@@ -23,6 +23,9 @@ use PhpOption\Option;
  */
 final readonly class PageMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'page';
 
     public function __construct(private Request $request) {}

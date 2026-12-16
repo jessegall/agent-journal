@@ -35,6 +35,9 @@ final class MessageReader extends ChildModel
 {
     use BelongsToOneActor;
 
+    /**
+     * The updated at.
+     */
     public const string|null UPDATED_AT = null;
 
     // ----------[ Constructors ]----------

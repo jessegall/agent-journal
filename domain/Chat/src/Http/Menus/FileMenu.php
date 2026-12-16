@@ -24,6 +24,9 @@ use PhpOption\Option;
  */
 final readonly class FileMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'chat.file';
 
     public function __construct(private InboxesApi $inboxes) {}

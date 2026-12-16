@@ -24,6 +24,9 @@ use PhpOption\Option;
  */
 final readonly class FloatingCardMenu implements ContextMenu, LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'chat.floating-card';
 
     public function __construct(private DockMenuReader $cards) {}

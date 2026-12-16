@@ -31,8 +31,14 @@ final readonly class SkillFileSource implements AgentFileSource
      */
     public const string FILE_NAME = 'SKILL.md';
 
+    /**
+     * The folder.
+     */
     private const string FOLDER = 'skills';
 
+    /**
+     * The front matter mark.
+     */
     private const string FRONT_MATTER_MARK = "---\n";
 
     public function __construct(
