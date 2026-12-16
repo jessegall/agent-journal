@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Domains\ChildModel;
+use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Resources\ToolkitChoiceResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Override;
+use PhpOption\Option;
+
+/**
+ * One Save of a profile's choice, kept as it was: the profile's name then, the frozen manifest, its digest, who saved it
+ * and the choice it restored, if any.
+ *
+ * @property string $id
+ * @property string $toolkit_selection_id
+ * @property int $number
+ * @property string $profile_name
+ * @property ToolkitManifestData $manifest
+ * @property string $digest
+ * @property string $actor_id
+ * @property Option<int> $restored_from
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read ToolkitSelection $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('toolkit_choices')]
+final class ToolkitChoice extends ChildModel
+{
+    /**
+     * @column manifest \Domain\Toolkits\Data\ToolkitManifestData
+     * @column restored_from \PhpOption\Option<int>
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'number' => 'integer',
+            'manifest' => ToolkitManifestData::class,
+            'restored_from' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ToolkitChoiceResource
+    {
+        return ToolkitChoiceResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<ToolkitSelection, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(ToolkitSelection::class, 'toolkit_selection_id');
+    }
+}

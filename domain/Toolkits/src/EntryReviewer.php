@@ -72,14 +72,21 @@ final readonly class EntryReviewer
     }
 
     /**
-     * The review of an archive: the version it was asked at and the kits and tools that still name the entry.
+     * The review of an archive: the version it was asked at, and the kits, tools and profile choices that still use the
+     * entry.
      */
     public function archive(ToolkitEntryResource $entry, ToolkitVersionData $data): ArchiveReview
     {
+        $blockerCount = $this->catalog->countParentsOf($entry->key) + $this->catalog->countChoicesUsing($entry->key);
+        $firstBlockers = [
+            ...$this->catalog->firstParentsOf($entry->key),
+            ...$this->catalog->firstChoicesUsing($entry->key),
+        ];
+
         return ArchiveReview::from([
             'expectedVersion' => $data->version,
-            'blockerCount' => $this->catalog->countParentsOf($entry->key),
-            'firstBlockers' => $this->catalog->firstParentsOf($entry->key),
+            'blockerCount' => $blockerCount,
+            'firstBlockers' => $firstBlockers,
         ]);
     }
 

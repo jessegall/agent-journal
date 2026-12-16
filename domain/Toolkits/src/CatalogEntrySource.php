@@ -7,10 +7,11 @@ namespace Domain\Toolkits;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Models\ToolkitSelection;
 
 /**
  * Reads the catalogue for the resolver and the reviewer: pinned entries, all pins of one call in one query, current
- * versions, the program names tools offer and what still names an entry.
+ * versions, the program names tools offer, and the kits, tools and profile choices that still use an entry.
  */
 final readonly class CatalogEntrySource
 {
@@ -104,5 +105,34 @@ final readonly class CatalogEntrySource
             ->get();
 
         return $parents->map(static fn (ToolkitEntry $parent): string => $parent->key)->values()->all();
+    }
+
+    /**
+     * How many profiles that are not retired applied a choice that reaches the key.
+     */
+    public function countChoicesUsing(string $key): int
+    {
+        return ToolkitSelection::query()->active()->usingKey($key)->count();
+    }
+
+    /**
+     * The names of the first profiles that applied a choice reaching the key, as they were named at their last Save.
+     *
+     * @return list<string>
+     */
+    public function firstChoicesUsing(string $key): array
+    {
+        $selections = ToolkitSelection::query()
+            ->active()
+            ->usingKey($key)
+            ->orderedByProfile()
+            ->take(self::BLOCKER_PAGE)
+            ->get()
+            ->load('latestChoice');
+
+        return $selections
+            ->map(static fn (ToolkitSelection $selection): string => $selection->latestChoice->profile_name)
+            ->values()
+            ->all();
     }
 }
