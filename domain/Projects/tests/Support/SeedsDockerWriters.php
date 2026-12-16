@@ -39,15 +39,16 @@ trait SeedsDockerWriters
      * An agent on a profile with the given access values, holding a ready checkout of the project's own folder.
      *
      * @param  array<string, mixed>  $profile
+     * @param  string  $folder
      * @return Actor
      */
-    private function dockerWriter(array $profile = []): Actor
+    private function dockerWriter(array $profile = [], string $folder = '/projects/atlas'): Actor
     {
         $agent = $this->agentActor();
 
         $this->dispatch(new AddProfileAgentCommand($this->profile($profile)->id, $agent->getKey()));
 
-        $project = $this->readyProject();
+        $project = $this->readyProject($folder);
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
         $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create())));
         $prepared = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);

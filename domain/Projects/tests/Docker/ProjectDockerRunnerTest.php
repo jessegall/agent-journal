@@ -117,6 +117,30 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertEquals($firstDaemon->mounts, $nextDaemon->mounts);
     }
 
+    public function test_two_folders_each_run_their_docker_on_their_own_writers_network_so_one_port_fits_both(): void
+    {
+        $atlas = $this->dockerWriter();
+        $borealis = $this->dockerWriter([], '/projects/borealis');
+        $docker = $this->startAgent($atlas);
+
+        $this->startAgent($borealis);
+
+        $daemons = array_values($this->startsNamed($docker, 'journal-project-docker-'));
+        $writers = array_values($this->startsNamed($docker, 'journal-agent-'));
+        $writerIds = array_map(fn (ContainerStart $writer): string => $this->idOf($docker, $writer), $writers);
+
+        $this->assertCount(2, $daemons);
+        $this->assertNotSame($daemons[0]->name, $daemons[1]->name);
+        $networks = array_map(static fn (ContainerStart $daemon): string|null => $daemon->networkOf, $daemons);
+
+        $this->assertSame($writerIds, $networks);
+    }
+
+    private function idOf(SeenDocker $docker, ContainerStart $start): string
+    {
+        return $docker->inspectNamed($start->name)->id;
+    }
+
     private function startedNamed(SeenDocker $docker, string $prefix): ContainerStart
     {
         $starts = $this->startsNamed($docker, $prefix);
