@@ -1,0 +1,5 @@
+services:
+    agent-docker:
+        image: docker:28-dind-rootless
+        volumes:
+            - agent-docker-socket:/run/agent-docker

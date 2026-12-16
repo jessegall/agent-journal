@@ -346,6 +346,10 @@ services:
         volumes:
             # The daemon's own data: the rootless image keeps it under its user's home, a rootful one in /var/lib/docker.
             - agent-docker-data:${AGENT_DAEMON_DATA:-/home/rootless/.local/share/docker}
+            # The rootless daemon's user gets 262144 ids, enough for a project's own rootless Docker to start inside it;
+            # the image's own 65536 are one engine's worth and the nested one fails to map its users.
+            - ./.docker/agent/subuid:/etc/subuid:ro
+            - ./.docker/agent/subgid:/etc/subgid:ro
             - agent-docker-socket:/run/agent-docker
             # The installation's projects folder, at the same path the user's machine has it, so a run's container
             # mounts a linked project's copy by the path the link script made it at.

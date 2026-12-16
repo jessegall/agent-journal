@@ -183,6 +183,7 @@ use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
 use Tests\Architecture\Validators\Frontend\TerminalMenuComponentValidator;
 use Tests\Architecture\Validators\Infrastructure\AwkUseValidator;
+use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonIdRangeValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeCredentialValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeEnvironmentValidator;
@@ -351,6 +352,7 @@ final class CodeValidatorRegistry
         ChildPageScan::class,
         ClosedHookPointScan::class,
         CommandTestRequestScan::class,
+        ComposeAgentDaemonIdRangeValidator::class,
         ComposeAgentDaemonSubnetValidator::class,
         ComposeCredentialValidator::class,
         ComposeEnvironmentValidator::class,
