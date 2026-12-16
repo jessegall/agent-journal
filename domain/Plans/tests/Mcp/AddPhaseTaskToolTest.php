@@ -59,4 +59,19 @@ final class AddPhaseTaskToolTest extends EngineTestCase
             'brief' => 'It drops.',
         ]));
     }
+
+    public function test_the_plan_and_the_task_are_named_by_their_numbers(): void
+    {
+        $plan = $this->plan();
+        $phase = $this->phaseOf($plan);
+        $task = $this->task();
+
+        JournalServer::tool(AddPhaseTaskTool::class, [
+            'plan' => $plan->number,
+            'phase' => $phase->id,
+            'task' => $task->number,
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('plan_phase_tasks', ['phase_id' => $phase->id, 'task_id' => $task->id]);
+    }
 }

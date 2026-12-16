@@ -54,7 +54,7 @@ return [
     'mcp.tools.create.text.description' => 'More about it, in plain words.',
     'mcp.tools.create.title.description' => 'What happened, in one line.',
     'mcp.tools.delete.description' => 'Deletes a notification.',
-    'mcp.tools.delete.notification.description' => 'The id of the notification.',
+    'mcp.tools.delete.notification.description' => 'The number of the notification.',
     'mcp.tools.update.description' => 'Changes a notification; what is left out stays.',
     'mcp.tools.update.notifications.description' => 'The notifications to change, by id.',
     'mcp.tools.update.recipient.description' => 'The id of the actor it is for.',

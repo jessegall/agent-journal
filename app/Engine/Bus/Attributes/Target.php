@@ -11,16 +11,19 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Domains\RootModel;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
+use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
 use Attribute;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Marks a command's property as a target: the id of a root, which the bus loads and locks, or the id of an actor, a list
  * of either, or an Option of one, which gives an Option of the record: none when no id is given or no record has it. The
  * handle() parameter named for the property without its Id ending receives it.
  */
-#[Attribute(Attribute::TARGET_PROPERTY)]
+#[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class Target implements PropertyAttribute
 {
     use AccessesCommandProperty;
@@ -29,6 +32,31 @@ final class Target implements PropertyAttribute
      * @param  class-string  $class  the root model's class, or the engine's Actor contract
      */
     public function __construct(public readonly string $class) {}
+
+    /**
+     * The class of the record a command's parameter stands for; none for one without a target, or with an actor as its
+     * target.
+     *
+     * @return Option<class-string<RootModel>>
+     */
+    public static function recordClassOf(ReflectedParameter $parameter): Option
+    {
+        return $parameter->findAttribute(self::class)->flatMap(static fn (self $target): Option => $target->recordClass());
+    }
+
+    /**
+     * The class of the record the property's id stands for; none for an actor.
+     *
+     * @return Option<class-string<RootModel>>
+     */
+    private function recordClass(): Option
+    {
+        if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
+            return new Some($this->class);
+        }
+
+        return None::create();
+    }
 
     /**
      * The root or actor the property's id stands for in the command, or a list of them for a list of ids.

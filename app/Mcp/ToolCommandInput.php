@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Reflection\ReflectedParameter;
+use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
 use Spatie\LaravelData\Data;
 
 /**
@@ -16,17 +22,23 @@ use Spatie\LaravelData\Data;
  */
 final readonly class ToolCommandInput implements CommandInput
 {
-    public function __construct(private Request $request) {}
+    public function __construct(private Request $request, private RecordTypeRegistry $types) {}
 
     /**
-     * {@inheritDoc}
+     * The argument the parameter is filled from. A record that has a number is named by that number or by its id, also in a
+     * list of them.
      */
     #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
     {
-        $arguments = $this->request->all();
+        $argument = CommandBuilder::argumentOf($parameter->name());
+        $value = $this->request->all()[$argument] ?? null;
 
-        return $arguments[CommandBuilder::argumentOf($parameter->name())] ?? null;
+        foreach ($this->recordClassOf($parameter, $argument) as $class) {
+            return $this->idsOf($class, $value);
+        }
+
+        return $value;
     }
 
     /**
@@ -36,5 +48,42 @@ final readonly class ToolCommandInput implements CommandInput
     public function dataOf(string $class): Data
     {
         return $class::from($this->request);
+    }
+
+    /**
+     * The class of the record the parameter names: the one of its target, or else of the record type it is named after, as
+     * a task's id of another domain; none for any other value.
+     *
+     * @param  ReflectedParameter  $parameter
+     * @param  string  $argument
+     * @return Option<class-string<RootModel>>
+     */
+    private function recordClassOf(ReflectedParameter $parameter, string $argument): Option
+    {
+        if ($argument === $parameter->name()) {
+            return None::create();
+        }
+
+        return Target::recordClassOf($parameter)->orElse($this->types->findClassOf(Str::singular($argument)));
+    }
+
+    /**
+     * The id of the record the agent named, or of each in a list; a value that is no text or number stays as it was sent.
+     *
+     * @param  class-string<RootModel>  $class
+     * @param  mixed  $given
+     * @return mixed
+     */
+    private function idsOf(string $class, mixed $given): mixed
+    {
+        if (is_array($given)) {
+            return array_map(fn (mixed $one): mixed => $this->idsOf($class, $one), $given);
+        }
+
+        if (! is_string($given) && ! is_int($given)) {
+            return $given;
+        }
+
+        return $this->types->idOf($class, $given);
     }
 }

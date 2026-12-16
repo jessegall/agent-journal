@@ -9,8 +9,11 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Sessions\CurrentRun;
 use App\Mcp\Events\ToolRefused;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use JsonException;
 use Laravel\Mcp\Request;
@@ -73,6 +76,24 @@ abstract class CommandTool extends JournalTool
      */
     protected function commandFor(Request $request): Command
     {
-        return new CommandBuilder()->build($this->command, new ToolCommandInput($request));
+        $types = Container::getInstance()->make(RecordTypeRegistry::class);
+
+        return new CommandBuilder()->build($this->command, new ToolCommandInput($request, $types));
+    }
+
+    /**
+     * The id of the record an argument names, by its number or by its id.
+     *
+     * @param  Request  $request
+     * @param  string  $argument
+     * @param  class-string<RootModel>  $class
+     * @return string
+     */
+    protected function recordIdIn(Request $request, string $argument, string $class): string
+    {
+        $types = Container::getInstance()->make(RecordTypeRegistry::class);
+        $given = $request->string($argument)->toString();
+
+        return $types->idOf($class, $given);
     }
 }

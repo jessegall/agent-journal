@@ -100,6 +100,25 @@ final readonly class RecordTypeRegistry
     }
 
     /**
+     * The id of the record of the class an agent names by its number or its id. A number is looked up; it is refused when
+     * no record has it. A value of a class without numbers is the id already.
+     *
+     * @param  class-string<RootModel>  $class
+     * @param  string|int  $given
+     * @return string
+     */
+    public function idOf(string $class, string|int $given): string
+    {
+        $isNumber = ctype_digit((string) $given) && Reflector::isStrictSubtype($class, NumberedRecord::class);
+
+        if (! $isNumber) {
+            return (string) $given;
+        }
+
+        return (string) $this->recordNumbered(new $class()->getMorphClass(), (int) $given)->getKey();
+    }
+
+    /**
      * The record of the type with the number; refused when the type has no numbers or no such record.
      */
     private function recordNumbered(string $type, int $number): RootModel
