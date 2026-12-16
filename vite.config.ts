@@ -38,7 +38,7 @@ export default defineConfig({
         // An image build generates the routes with PHP first and builds in Node alone (.docker/app/Dockerfile).
         ...(process.env.WAYFINDER_GENERATED === '1'
             ? []
-            : [wayfinder({ formVariants: false, command: 'php -d memory_limit=512M artisan wayfinder:generate' })]),
+            : [wayfinder({ formVariants: false, command: 'JOURNAL_WITHOUT_DATABASE=yes php -d memory_limit=512M artisan wayfinder:generate' })]),
     ]),
     resolve: {
         // The shared kit and the generated types and routes, the same as tsconfig.paths.json names them.

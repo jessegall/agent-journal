@@ -40,6 +40,12 @@ return [
     'on_server' => env('JOURNAL_ON_SERVER', 'no') === 'yes',
 
     /*
+     * Whether the code runs with no database at all, as when the frontend's routes and types are written on the
+     * machine; every listed domain then counts as on. Set by those commands alone with JOURNAL_WITHOUT_DATABASE=yes.
+     */
+    'without_database' => env('JOURNAL_WITHOUT_DATABASE', 'no') === 'yes',
+
+    /*
      * The system bridge: a folder of the user's machine the installer shares with the journal, read only, so the
      * folder picker can show the machine's folders. The installer turns it on with JOURNAL_SYSTEM_BRIDGE=on.
      */
