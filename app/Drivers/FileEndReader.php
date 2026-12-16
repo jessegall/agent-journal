@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use Illuminate\Filesystem\Filesystem;
-use SplFileObject;
+use App\Engine\Files\JournalFilesystem;
 
 /**
  * Reads the end of a file, so a large file is never read whole.
@@ -17,7 +16,7 @@ final readonly class FileEndReader
      */
     private const string BROKEN_START = '/^[\\x80-\\xBF]+/';
 
-    public function __construct(private Filesystem $files) {}
+    public function __construct(private JournalFilesystem $files) {}
 
     /**
      * The file's last bytes, at most the limit and never half a character; empty when there is no such file.
@@ -28,12 +27,7 @@ final readonly class FileEndReader
             return '';
         }
 
-        $file = new SplFileObject($path);
-        $start = max(0, $file->getSize() - $bytesLimit);
-
-        $file->fseek($start);
-
-        $end = (string) $file->fread($bytesLimit);
+        $end = $this->files->endOf($path, $bytesLimit);
         $whole = preg_replace(self::BROKEN_START, '', $end);
 
         return mb_scrub((string) $whole, 'UTF-8');

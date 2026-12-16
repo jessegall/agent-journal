@@ -16,6 +16,8 @@ use ZipArchive;
  */
 final readonly class ZipReader implements ArchiveReader
 {
+    public function __construct(private StreamCopier $copier) {}
+
     /**
      * {@inheritDoc}
      */
@@ -46,7 +48,7 @@ final readonly class ZipReader implements ArchiveReader
                 throw ArchiveRefused::missing($member, $this->members($path));
             }
 
-            StreamCopier::copy($source, $destination);
+            $this->copier->copy($source, $destination);
         } finally {
             $archive->close();
         }

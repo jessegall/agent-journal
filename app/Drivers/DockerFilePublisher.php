@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Files\JournalFilesystem;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
 use PhpOption\Option;
@@ -22,7 +22,7 @@ final readonly class DockerFilePublisher implements FilePublisher
     private const string CURRENT_LINK = 'current';
 
     public function __construct(
-        private Filesystem $files,
+        private JournalFilesystem $files,
         #[Config('journal.publishing.root')]
         private string $root,
     ) {}
@@ -90,7 +90,7 @@ final readonly class DockerFilePublisher implements FilePublisher
      */
     private function moveLink(string $next, string $current, string $target, string $digest): void
     {
-        $isMoved = $this->files->move($next, $current) && readlink($current) === $target;
+        $isMoved = $this->files->move($next, $current) && $this->isLinkTo($current, $target);
 
         if (! $isMoved) {
             $this->files->delete($next);
@@ -121,5 +121,15 @@ final readonly class DockerFilePublisher implements FilePublisher
         if (! $isIntact) {
             throw PublicationRefused::path($file->destination()->relative);
         }
+    }
+
+    /**
+     * Whether the link at the path points at the target.
+     */
+    private function isLinkTo(string $link, string $target): bool
+    {
+        $pointsAtTarget = $this->files->linkTarget($link)->filter(static fn (string $found): bool => $found === $target);
+
+        return $pointsAtTarget->isDefined();
     }
 }

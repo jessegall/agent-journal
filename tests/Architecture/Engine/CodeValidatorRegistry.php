@@ -12,6 +12,7 @@ use Tests\Architecture\Validators\Architecture\ConfigKeyScan;
 use Tests\Architecture\Validators\Architecture\ContainerTagScan;
 use Tests\Architecture\Validators\Architecture\ContextMenuKeysValidator;
 use Tests\Architecture\Validators\Architecture\CopyingFactoryScan;
+use Tests\Architecture\Validators\Architecture\FileFunctionValidator;
 use Tests\Architecture\Validators\Architecture\GeneratedCodeValidator;
 use Tests\Architecture\Validators\Architecture\GlobalEventValidator;
 use Tests\Architecture\Validators\Architecture\HookMethodNameScan;
@@ -344,6 +345,7 @@ final class CodeValidatorRegistry
      * @var list<class-string<CodeValidator<mixed>>>
      */
     private const array VALIDATORS = [
+        FileFunctionValidator::class,
         PureValidatorValidator::class,
         AddressQueryReadValidator::class,
         AgentTextToolNameValidator::class,

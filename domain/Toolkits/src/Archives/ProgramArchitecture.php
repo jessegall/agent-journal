@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
+use App\Engine\Files\JournalFilesystem;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 
 /**
@@ -12,6 +13,8 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
  */
 final readonly class ProgramArchitecture
 {
+    public function __construct(private JournalFilesystem $files) {}
+
     private const string LINUX_PROGRAM_START = "\x7fELF";
 
     private const int HEADER_BYTES = 20;
@@ -44,7 +47,7 @@ final readonly class ProgramArchitecture
      */
     public function assertRunsOn(string $platform, string $path, string $member): void
     {
-        $header = FileStart::read($path, self::HEADER_BYTES);
+        $header = $this->files->startOf($path, self::HEADER_BYTES);
 
         if (str_starts_with($header, '#!')) {
             return;

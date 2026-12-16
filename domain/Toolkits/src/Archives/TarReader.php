@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
+use App\Engine\Files\JournalFilesystem;
 use Domain\Toolkits\Archives\Contracts\ArchiveReader;
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
 use Domain\Toolkits\Archives\Dto\TarHeader;
@@ -16,13 +17,18 @@ use Override;
  */
 final readonly class TarReader implements ArchiveReader
 {
+    public function __construct(
+        private JournalFilesystem $files,
+        private StreamCopier $copier,
+    ) {}
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function members(string $path): array
     {
-        $archive = self::open($path);
+        $archive = $this->open($path);
 
         try {
             return ArchiveLimits::checked(self::filesOf($archive));
@@ -37,12 +43,12 @@ final readonly class TarReader implements ArchiveReader
     #[Override]
     public function extract(string $path, string $member, string $destination): void
     {
-        $archive = self::open($path);
+        $archive = $this->open($path);
 
         try {
             foreach (self::headersOf($archive) as $header) {
                 if ($header->isFile() && $header->path === $member) {
-                    StreamCopier::copy($archive, $destination, $header->bytes);
+                    $this->copier->copy($archive, $destination, $header->bytes);
 
                     return;
                 }
@@ -61,15 +67,9 @@ final readonly class TarReader implements ArchiveReader
      *
      * @throws ArchiveRefused
      */
-    private static function open(string $path): mixed
+    private function open(string $path): mixed
     {
-        $archive = gzopen($path, 'rb');
-
-        if ($archive === false) {
-            throw ArchiveRefused::unreadable();
-        }
-
-        return $archive;
+        return $this->files->openCompressed($path)->getOrThrow(ArchiveRefused::unreadable());
     }
 
     /**

@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
+use App\Engine\Files\JournalFilesystem;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 
 /**
  * Copies bytes from an open archive to a file, no more of them than one program may have.
  */
-final class StreamCopier
+final readonly class StreamCopier
 {
     private const int PROGRAM_BYTES_LIMIT = 500_000_000;
 
+    public function __construct(private JournalFilesystem $files) {}
+
     /**
-     * Copies the source to the destination and closes both; with a length, exactly that many bytes.
+     * Copies the source to the destination; with a length, exactly that many bytes.
      *
      * @param  resource  $source
      * @param  string  $destination
@@ -23,19 +26,12 @@ final class StreamCopier
      *
      * @throws ArchiveRefused
      */
-    public static function copy(mixed $source, string $destination, int|null $length = null): void
+    public function copy(mixed $source, string $destination, int|null $length = null): void
     {
-        $target = fopen($destination, 'wb');
+        $written = $this->files->writeStream($destination, $source, $length ?? self::PROGRAM_BYTES_LIMIT + 1);
+        $copied = $written->getOrThrow(ArchiveRefused::unreadable());
 
-        if ($target === false) {
-            throw ArchiveRefused::unreadable();
-        }
-
-        $copied = stream_copy_to_stream($source, $target, $length ?? self::PROGRAM_BYTES_LIMIT + 1);
-
-        fclose($target);
-
-        if ($copied === false || $copied > self::PROGRAM_BYTES_LIMIT) {
+        if ($copied > self::PROGRAM_BYTES_LIMIT) {
             throw ArchiveRefused::tooLarge();
         }
     }
