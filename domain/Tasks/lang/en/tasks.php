@@ -172,4 +172,10 @@ return [
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open task',
+
+    // ----------[ Chat Panel ]----------
+
+    'chat_panel.label' => 'Tasks',
+    'chat_panel.empty_notice.title' => 'No tasks here',
+    'chat_panel.empty_notice.text' => 'Tasks docked in this chat show here.',
 ];

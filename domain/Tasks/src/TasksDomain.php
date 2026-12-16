@@ -20,6 +20,7 @@ use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -28,6 +29,8 @@ use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
+use Domain\Tasks\Http\Pages\ChatTaskPage;
+use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
@@ -66,6 +69,9 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
             required: [
                 AgentsDomain::class,
                 ActorsDomain::class,
+            ],
+            optional: [
+                ChatDomain::class,
             ],
         );
     }
@@ -142,6 +148,8 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
             TasksIndexPage::class,
             TaskShowPage::class,
             ActorTasksPage::class,
+            ChatTasksPage::class,
+            ChatTaskPage::class,
         ];
     }
 

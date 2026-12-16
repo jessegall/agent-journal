@@ -28,6 +28,8 @@ use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Commands\UpdatePlanTask\UpdatePlanTaskCommand;
+use Domain\Plans\Http\Pages\ChatPlanPage;
+use Domain\Plans\Http\Pages\ChatPlansPage;
 use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\PlanCard;
@@ -156,6 +158,8 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
         return [
             PlansIndexPage::class,
             PlanShowPage::class,
+            ChatPlansPage::class,
+            ChatPlanPage::class,
         ];
     }
 

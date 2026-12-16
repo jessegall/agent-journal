@@ -38,6 +38,7 @@ defineOptions({
                 :panel="layout.openPanel"
                 :layout="layout"
                 :items="$attrs.items"
+                :record="$attrs.record"
             />
         </template>
     </ChatPageLayout>

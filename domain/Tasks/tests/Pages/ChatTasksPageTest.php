@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Pages;
+
+use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\ChatApi;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Docking\DockableTask;
+use Domain\Tasks\Http\Pages\ChatTasksPage;
+use Domain\Tasks\TasksApi;
+use Inertia\Testing\AssertableInertia;
+
+#[PageTest(ChatTasksPage::class)]
+final class ChatTasksPageTest extends EngineTestCase
+{
+    public function test_the_tab_lists_the_docked_tasks_each_opening_in_the_panel(): void
+    {
+        [$chatId, $dockItemId] = $this->dockedChat();
+        $panelAddress = route('chats.tasks.show', ['inbox' => $chatId, 'dock' => $dockItemId]);
+
+        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.panel.openKey', ChatTasksPage::key())
+            ->has('items', 1)
+            ->where('items.0.href', $panelAddress)
+            ->where('dock.items.0.card.href', $panelAddress)
+            ->where('dock.items.0.card.contextMenu', null));
+    }
+
+    public function test_the_tab_is_empty_for_a_chat_without_docked_tasks(): void
+    {
+        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()])->id;
+
+        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items', 0));
+    }
+
+    /**
+     * A chat of the signed-in user with a task docked in it; gives the chat's id and the docked card's id.
+     *
+     * @return array{string, string}
+     */
+    private function dockedChat(): array
+    {
+        $user = $this->actor();
+        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$user])->id;
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Socket', 'brief' => 'It drops.']));
+
+        $this->domain(ChatApi::class)->dock($chatId, new DockableTask($task->id));
+
+        $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
+
+        return [
+            $chatId,
+            $dockItemId,
+        ];
+    }
+}

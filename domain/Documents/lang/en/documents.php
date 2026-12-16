@@ -128,4 +128,10 @@ return [
     'filters.list.label.all' => 'All',
     'filters.list.label.open' => 'Open',
     'filters.list.label.settled' => 'Settled',
+
+    // ----------[ Chat Panel ]----------
+
+    'chat_panel.label' => 'Documents',
+    'chat_panel.empty_notice.title' => 'No documents here',
+    'chat_panel.empty_notice.text' => 'Documents docked in this chat show here.',
 ];

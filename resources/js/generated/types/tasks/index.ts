@@ -1,4 +1,5 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, TimelineData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, RecordReaderData, ListPageItemData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, TimelineData } from '../core';
+import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatConversationData } from '../chat';
 export type ActorTasksPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -10,6 +11,28 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+};
+export type ChatTaskPage = {
+record?: RecordReaderData,
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
+dock?: ChatDockData,
+conversation?: ChatConversationData,
+};
+export type ChatTasksPage = {
+items: ListPageItemData[],
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
+dock?: ChatDockData,
+conversation?: ChatConversationData,
 };
 export type CreateTaskData = {
 readonly title: string,

@@ -22,6 +22,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
@@ -377,7 +378,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.0.key', $first->id)
             ->where('layout.tabs.1.key', $second->id)
             ->where('layout.tabs.2.key', $third->id)
-            ->has('layout.panel.tabs', 5)
+            ->has('layout.panel.tabs', $this->panelTabCount())
             ->where('layout.newChatHref', route('chats.new')));
 
         $this->travel(1)->seconds();
@@ -573,7 +574,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get($chatHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.openPanel', null)
             ->where('layout.panel.closeHref', $chatHref)
-            ->has('layout.panel.tabs', 5)
+            ->has('layout.panel.tabs', $this->panelTabCount())
             ->where('layout.panel.tabs.0.key', ChatActivityPage::key())
             ->where('layout.panel.tabs.0.href', $activityHref)
             ->where('layout.panel.tabs.1.key', ChatTerminalPage::key())
@@ -606,5 +607,13 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.panel.tabs.1.href', $notesHref)
             ->where('conversation.panels.1.key', NotesPanelPage::key())
             ->where('items.0.text', 'ls'));
+    }
+
+    /**
+     * How many tabs the enabled domains give the chat's panel.
+     */
+    private function panelTabCount(): int
+    {
+        return count($this->domain(ChildScreenRegistry::class)->childrenOf(ChatPanelPageLayout::class));
     }
 }

@@ -9,6 +9,7 @@ use App\Http\Data\RecordCardData;
 use App\Http\RecordCards\RecordCardReader;
 use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\RecordPanelRegistry;
 
 /**
  * Reads the cards of docked items, each record's card read with the others of its type; an item without a card is left
@@ -16,7 +17,7 @@ use Domain\Chat\Models\DockItem;
  */
 final readonly class DockItemCardReader
 {
-    public function __construct(private RecordCardReader $cards) {}
+    public function __construct(private RecordCardReader $cards, private RecordPanelRegistry $panels) {}
 
     /**
      * The items whose record shows a card, in their order, each with its card and actions.
@@ -30,17 +31,18 @@ final readonly class DockItemCardReader
         $references = array_map(self::referenceOf(...), $listedItems);
         $cards = $this->cards->cardsOf($references);
 
-        return self::shownItemsOf($items, $cards);
+        return $this->shownItemsOf($items, $cards);
     }
 
     /**
-     * The docked items whose record shows a card, in their order.
+     * The docked items whose record shows a card, in their order: each card's menu is the dock card's, which holds the
+     * record's, and the card opens in the chat's panel where its domain gives the record a tab there.
      *
      * @param  array<int, DockItem>  $items
      * @param  array<string, RecordCardData>  $cards
      * @return list<DockItemData>
      */
-    private static function shownItemsOf(array $items, array $cards): array
+    private function shownItemsOf(array $items, array $cards): array
     {
         $shown = [];
 
@@ -48,7 +50,9 @@ final readonly class DockItemCardReader
             $card = $cards[$item->record] ?? null;
 
             if ($card !== null) {
-                $shown[] = DockItemData::ofItem($item, $card);
+                $framedCard = $card->withoutContextMenu();
+                $panelCard = $this->panels->addressOf($item)->map($framedCard->withHref(...))->getOrElse($framedCard);
+                $shown[] = DockItemData::ofItem($item, $panelCard);
             }
         }
 

@@ -156,4 +156,10 @@ return [
     'filters.list.label.draft' => 'Draft',
     'filters.list.label.ended' => 'Ended',
     'filters.list.label.started' => 'Started',
+
+    // ----------[ Chat Panel ]----------
+
+    'chat_panel.label' => 'Plans',
+    'chat_panel.empty_notice.title' => 'No plans here',
+    'chat_panel.empty_notice.text' => 'Plans docked in this chat show here.',
 ];

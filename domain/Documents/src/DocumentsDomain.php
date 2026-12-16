@@ -23,6 +23,8 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Http\DocumentCard;
+use Domain\Documents\Http\Pages\ChatDocumentPage;
+use Domain\Documents\Http\Pages\ChatDocumentsPage;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
@@ -123,6 +125,8 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
         return [
             DocumentsIndexPage::class,
             DocumentShowPage::class,
+            ChatDocumentsPage::class,
+            ChatDocumentPage::class,
         ];
     }
 

@@ -36,4 +36,20 @@ class RecordCardData extends JournalData implements Contextual
     {
         return clone ($this, ['contextMenu' => $mark]);
     }
+
+    /**
+     * The same card without a menu of its own, for a frame whose menu holds the record's already.
+     */
+    public function withoutContextMenu(): static
+    {
+        return clone ($this, ['contextMenu' => null]);
+    }
+
+    /**
+     * The same card, opening the address.
+     */
+    public function withHref(string $href): static
+    {
+        return clone ($this, ['href' => $href]);
+    }
 }

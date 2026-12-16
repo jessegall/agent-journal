@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, RecordReaderData, FilePreviewData, CreationOptionData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, FilePreviewData, CreationOptionData } from '../core';
 import { CreateProfileData } from '../profiles';
 export type ChatActivityData = {
 readonly key: string,
@@ -206,6 +206,28 @@ export type ChatReactionData = {
 readonly reaction: string,
 readonly count: number,
 readonly isViewers: boolean,
+};
+export type ChatRecordPanelPageLayout = {
+record?: RecordReaderData,
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
+dock?: ChatDockData,
+conversation?: ChatConversationData,
+};
+export type ChatRecordsPanelPageLayout = {
+items: ListPageItemData[],
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
+dock?: ChatDockData,
+conversation?: ChatConversationData,
 };
 export type ChatReplyData = {
 readonly id: string,
@@ -433,7 +455,7 @@ readonly action: PageActionData | null,
 readonly isRunning: boolean,
 readonly status: string,
 };
-export type MarkWriteCheck = {
+export type MarkWriteConditions = {
 readonly isMember: boolean,
 readonly isRunKnown: boolean,
 readonly isRunUnstopped: boolean,

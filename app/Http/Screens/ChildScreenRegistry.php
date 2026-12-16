@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Screens;
 
 use App\Engine\Reflection\Reflector;
+use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The child pages each domain registers, by the page they extend, filled once while the journal boots; it holds class names
@@ -37,7 +39,7 @@ final class ChildScreenRegistry
             throw ChildScreenRefused::notChildScreen($page);
         }
 
-        $parent = $reflector->parent()->getOrThrow(ChildScreenRefused::withoutParent($page));
+        $parent = self::layoutOf($reflector)->getOrThrow(ChildScreenRefused::withoutParent($page));
 
         /** @var class-string<ChildScreen> $page */
         $this->assertKeyFree($parent->name(), $page);
@@ -81,6 +83,26 @@ final class ChildScreenRegistry
         }
 
         return $tabs;
+    }
+
+    /**
+     * The layout the child is grouped under: the nearest class it extends that names its parent page, or else the class
+     * it extends.
+     *
+     * @param  Reflector<object>  $child
+     * @return Option<Reflector<object>>
+     */
+    private static function layoutOf(Reflector $child): Option
+    {
+        foreach ($child->classAndParents() as $layout) {
+            $namesParent = $layout->findAttribute(ParentPage::class)->isDefined();
+
+            if ($namesParent) {
+                return new Some($layout);
+            }
+        }
+
+        return $child->parent();
     }
 
     /**
