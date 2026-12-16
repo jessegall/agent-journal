@@ -41,6 +41,16 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelMutationArgumentValidator extends CodeValidator
 {
+    /**
+     * The calls that change the record they are made on.
+     */
+    private const array CHANGE_CALLS = [
+        'save',
+        'delete',
+        'raise',
+        'fillFromData',
+        'changeState',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -50,7 +60,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-mutation-arguments:1';
+        return 'model-mutation-arguments:2';
     }
 
     /**
@@ -146,13 +156,27 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     }
 
     /**
-     * Whether the node saves, deletes or raises an event.
+     * Whether the node changes the record: it saves, deletes, raises an event, fills it from a Data or changes its state,
+     * or sets one of its columns.
      */
     private static function changesRecord(Node $node): bool
     {
-        return $node instanceof MethodCall
+        $isChangeCall = $node instanceof MethodCall
             && $node->name instanceof Identifier
-            && in_array($node->name->toString(), ['save', 'delete', 'raise'], true);
+            && in_array($node->name->toString(), self::CHANGE_CALLS, true);
+
+        return $isChangeCall || self::setsModelColumn($node);
+    }
+
+    /**
+     * Whether the node assigns a value to a column of the model itself.
+     */
+    private static function setsModelColumn(Node $node): bool
+    {
+        return $node instanceof Node\Expr\Assign
+            && $node->var instanceof Node\Expr\PropertyFetch
+            && $node->var->var instanceof Variable
+            && $node->var->var->name === 'this';
     }
 
     /**
