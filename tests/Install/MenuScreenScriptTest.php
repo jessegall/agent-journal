@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Http\TerminalMenus\Actions\Cancel;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\Quit;
 use Override;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The menu library's screen between two screens, run for real in a terminal of its own: a held screen stays in place,
  * and a chosen item waits for the next screen with the spinner in front of it.
  */
-final class MenuScreenScriptTest extends TestCase
+final class MenuScreenScriptTest extends EngineTestCase
 {
     private const string ENTER = "\e[?1049h";
 

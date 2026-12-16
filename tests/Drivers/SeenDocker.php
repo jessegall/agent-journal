@@ -545,6 +545,28 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * Holds a container of the name that ended with the exit code, as one a crash left behind; its id is its name.
+     */
+    public function keepExited(string $name, int $exitCode): void
+    {
+        $state = [
+            'Status' => 'exited',
+            'Running' => false,
+            'ExitCode' => $exitCode,
+            'StartedAt' => CarbonImmutable::now()->subMinute()->toIso8601ZuluString(),
+            'FinishedAt' => CarbonImmutable::now()->toIso8601ZuluString(),
+        ];
+
+        $this->kept[$name] = ContainerInspection::from([
+            'Id' => $name,
+            'State' => $state,
+            'Config' => [
+                'Image' => 'journal-git-clone',
+            ],
+        ]);
+    }
+
+    /**
      * The running container a start made, as Docker reports it.
      */
     private static function inspectionOf(string $containerId, ContainerStart $start): ContainerInspection

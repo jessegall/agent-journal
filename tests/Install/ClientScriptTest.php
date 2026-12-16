@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Override;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The journal command's client on a machine without jq, run for real in a shell: the jq the installer brought is kept
  * beside the client, and the journal command finds it there.
  */
-final class ClientScriptTest extends TestCase
+final class ClientScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;
 

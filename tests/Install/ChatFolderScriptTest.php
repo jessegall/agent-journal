@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 
 /**
  * A chat's program folder, run for real through the launcher: it lies in the project's own .journal, the program loads
  * only that folder's settings, and the project's skills are copied into it without touching the project's folders.
  */
-final class ChatFolderScriptTest extends TestCase
+final class ChatFolderScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;
 

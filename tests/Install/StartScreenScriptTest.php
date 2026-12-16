@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use Override;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The journal command's start screen between the person and the journal: a read overtaken by a choice is dropped, Start
  * posts the screen the person saw, leaving ends quietly, and a refused or unreachable start shows a screen again.
  */
-final class StartScreenScriptTest extends TestCase
+final class StartScreenScriptTest extends EngineTestCase
 {
     /**
      * The status a start screen that is left with Esc ends with.

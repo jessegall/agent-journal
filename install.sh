@@ -63,7 +63,6 @@ main() {
     folder=$(absolute_folder "$folder")
     check_port "$port"
     allow_agents_docker "$private/release" "$shown"
-    widen_user_ids "$private/release" "$shown"
     offer_replacement "$folder"
     if [ "$shown" = yes ]; then
         install_until_done "$private/release" "$folder" || fail "$(text_of install.nothing_more)"
@@ -237,6 +236,7 @@ prepare_folder() {
         write_environment "$folder" "$port" "$host" "$place"
         name_agent_profile
         fit_agents_docker
+        widen_user_ids "$private/release" "$shown"
         remember_release "$repository" "$branch"
         write_credentials_key
     else

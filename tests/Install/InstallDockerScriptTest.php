@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Override;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The installer's steps that install Docker Engine, run for real in a shell with mocks of the screens, the user's id,
  * sudo and the package commands.
  */
-final class InstallDockerScriptTest extends TestCase
+final class InstallDockerScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;
 

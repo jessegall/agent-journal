@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use PHPUnit\Framework\TestCase;
+use App\Engine\Testing\EngineTestCase;
 use Tests\Support\Terminal\TerminalSession;
 
 /**
  * The bridge the end-to-end screen tests stand on: a real screen of the menu library in a real terminal, driven by
  * keys the test presses and read back as the lines a person sees.
  */
-final class TerminalSessionTest extends TestCase
+final class TerminalSessionTest extends EngineTestCase
 {
     public function test_the_welcome_screen_draws_and_esc_leaves_it(): void
     {

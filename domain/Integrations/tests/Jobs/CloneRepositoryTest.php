@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Jobs;
 
-use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dto\Container;
-use App\Engine\Docker\Dto\ContainerInspection;
-use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
@@ -31,7 +27,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Mockery;
+use Tests\Drivers\SeenDocker;
 
 #[Tests(CloneRepository::class)]
 final class CloneRepositoryTest extends EngineTestCase
@@ -42,15 +38,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
     private FakeSecretStorage $secrets;
 
-    /**
-     * @var list<ContainerStart>
-     */
-    private array $started = [];
-
-    /**
-     * @var list<string>
-     */
-    private array $removed = [];
+    private SeenDocker $docker;
 
     public function test_the_clone_script_clones_the_commit_on_its_branch_and_keeps_no_login(): void
     {
@@ -144,7 +132,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($import);
 
-        $this->assertSame([], $this->started);
+        $this->assertSame([], $this->docker->startedContainers);
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'waiting']);
     }
 
@@ -160,7 +148,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($import);
 
-        $this->assertSame([], $this->started);
+        $this->assertSame([], $this->docker->startedContainers);
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'failed', 'note' => $reason]);
     }
 
@@ -196,16 +184,16 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatchSync(new PrepareProjectVolume($project->id, $preparing->id));
 
-        $this->started = [];
+        $this->docker->startedContainers = [];
 
-        $this->app->instance(DockerService::class, $this->dockerEndingWith(0, false));
+        $this->app->instance(DockerService::class, $this->dockerEndingWith(0, ''));
 
         $this->runJob($again);
 
         $volumes = $this->domain(ProjectsApi::class)->findOrFail($project->id)->allVolumeStorages()->sortBy('id')->values();
 
         $this->assertCount(2, $volumes);
-        $this->assertSame($volumes[1]->location, $this->started[0]->mounts[0]->source);
+        $this->assertSame($volumes[1]->location, $this->docker->startedContainers[0]->mounts[0]->source);
         $this->assertDatabaseHas('repository_imports', ['id' => $again->id, 'status' => 'cloned']);
     }
 
@@ -215,7 +203,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($import);
 
-        $start = $this->started[0];
+        $start = $this->docker->startedContainers[0];
         $volume = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get())->allVolumeStorages()->sole()->location;
 
         $this->assertSame("journal-clone-{$import->id}-1", $start->name);
@@ -223,7 +211,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertSame('/clone', $start->mounts[0]->target);
         $this->assertSame(self::READABLE_COMMIT, $start->environment['COMMIT']);
         $this->assertStringNotContainsString($this->githubToken(), serialize($start));
-        $this->assertSame(["journal-clone-{$import->id}-1"], $this->removed);
+        $this->assertSame(["journal-clone-{$import->id}-1"], $this->removedNames());
     }
 
     public function test_after_a_crash_the_container_of_the_attempt_is_read_before_a_new_one_starts(): void
@@ -232,8 +220,8 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($import);
 
-        $this->assertSame([], $this->started);
-        $this->assertSame(["journal-clone-{$import->id}-1"], $this->removed);
+        $this->assertSame([], $this->docker->startedContainers);
+        $this->assertSame(["journal-clone-{$import->id}-1"], $this->removedNames());
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'cloned', 'attempt' => 1]);
     }
 
@@ -245,7 +233,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($import);
 
-        $this->assertSame("journal-clone-{$import->id}-2", $this->started[0]->name);
+        $this->assertSame("journal-clone-{$import->id}-2", $this->docker->startedContainers[0]->name);
     }
 
     public function test_a_commit_that_is_gone_fails_the_import_and_says_to_choose_again(): void
@@ -267,11 +255,11 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($import);
 
-        $this->started = [];
+        $this->docker->startedContainers = [];
 
         $this->runJob($import);
 
-        $this->assertSame([], $this->started);
+        $this->assertSame([], $this->docker->startedContainers);
     }
 
     /**
@@ -301,7 +289,7 @@ final class CloneRepositoryTest extends EngineTestCase
             RepositoryImport::query()->whereKey($import->id)->update(['attempt' => 1]);
         }
 
-        $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode, $hasLeftAttempt));
+        $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode, $hasLeftAttempt ? "journal-clone-{$import->id}-1" : ''));
 
         return $import;
     }
@@ -324,47 +312,42 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
 
-        $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode, false));
+        $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode, ''));
 
         return $import;
     }
 
     /**
-     * A Docker whose clone containers end with the exit code, holding a container of a first attempt when one was left.
+     * A Docker whose clone containers end with the exit code, holding the container of a first attempt by that name when
+     * one was left.
      */
-    private function dockerEndingWith(int $exitCode, bool $hasLeftAttempt): DockerService
+    private function dockerEndingWith(int $exitCode, string $leftAttempt): DockerService
     {
-        $docker = Mockery::mock(DockerService::class);
+        $this->docker = new SeenDocker();
+        $this->docker->exitCode = $exitCode;
 
-        $docker->shouldReceive('buildImage')->with(Mockery::type(DockerImage::class));
+        if ($leftAttempt !== '') {
+            $this->docker->keepExited($leftAttempt, $exitCode);
+        }
 
-        $docker->shouldReceive('inspectNamed')->andReturnUsing(static fn (string $name): ContainerInspection|null => $hasLeftAttempt ? ContainerInspection::from([
-            'Id' => $name,
-            'State' => [
-                'Status' => 'exited',
-                'Running' => false,
-                'ExitCode' => $exitCode,
-                'StartedAt' => '2026-12-13T10:00:00Z',
-                'FinishedAt' => '2026-12-13T10:01:00Z',
-            ],
-            'Config' => [
-                'Image' => 'journal-git-clone',
-            ],
-        ]) : null);
+        return $this->docker;
+    }
 
-        $docker->shouldReceive('startContainer')->andReturnUsing(function (ContainerStart $start): Container {
-            $this->started[] = $start;
+    /**
+     * The names of the containers the job removed: a started one by the name it started with, a left one by its own.
+     *
+     * @return list<string>
+     */
+    private function removedNames(): array
+    {
+        $names = [];
 
-            return Container::from(['id' => $start->name, 'name' => $start->name]);
-        });
+        foreach ($this->docker->removedContainers as $id) {
+            $position = (int) substr($id, strlen('container-')) - 1;
+            $names[] = $this->docker->startedContainers[$position]->name ?? $id;
+        }
 
-        $docker->shouldReceive('waitForExit')->andReturn($exitCode);
-
-        $docker->shouldReceive('removeContainer')->andReturnUsing(function (string $containerId): void {
-            $this->removed[] = $containerId;
-        });
-
-        return $docker;
+        return $names;
     }
 
     /**

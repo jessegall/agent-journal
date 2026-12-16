@@ -264,6 +264,7 @@ use Tests\Architecture\Validators\Tests\DomainTestSuiteValidator;
 use Tests\Architecture\Validators\Tests\LiteralSentenceAssertionScan;
 use Tests\Architecture\Validators\Tests\PureValidatorValidator;
 use Tests\Architecture\Validators\Tests\RefactorToolValidator;
+use Tests\Architecture\Validators\Tests\TestBaseValidator;
 use Tests\Architecture\Validators\Tests\TestClassMethodScan;
 use Tests\Architecture\Validators\Tests\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
@@ -489,6 +490,7 @@ final class CodeValidatorRegistry
         ValueConstructorScan::class,
         ValueRulesValidator::class,
         WireArrayScan::class,
+        TestBaseValidator::class,
         WaitingTestValidator::class,
         WireTestsValidator::class,
         WrappedTextKeyScan::class,

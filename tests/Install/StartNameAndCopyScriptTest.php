@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use Override;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The journal command's start: a name chosen on the start screen is kept, and a separate copy is a git worktree of its
  * own in the user's journal folder.
  */
-final class StartNameAndCopyScriptTest extends TestCase
+final class StartNameAndCopyScriptTest extends EngineTestCase
 {
     /**
      * The name the fixture's start screen gives the chat.

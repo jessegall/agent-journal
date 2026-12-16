@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Illuminate\Support\Str;
 use Override;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The one-line installer, run for real as a shell script against a docker that answers from a recording, with the
  * branch's tarball served from a local folder.
  */
-final class InstallScriptTest extends TestCase
+final class InstallScriptTest extends EngineTestCase
 {
     private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --no-build';
 

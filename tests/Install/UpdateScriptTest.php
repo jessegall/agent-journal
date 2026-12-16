@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
 /**
  * update.sh, run for real as a shell script in an installation that install.sh made, against a docker that answers
  * from recordings, with the branch's tarball served from a local repository folder.
  */
-final class UpdateScriptTest extends TestCase
+final class UpdateScriptTest extends EngineTestCase
 {
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
 

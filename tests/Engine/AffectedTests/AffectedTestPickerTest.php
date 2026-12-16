@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine\AffectedTests;
 
+use App\Engine\Testing\EngineTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\AffectedTestSelection;
 use Tests\Support\AffectedTests\ConfigChange;
@@ -17,7 +17,7 @@ use Tests\Support\AffectedTests\RankedTest;
  *
  * @internal
  */
-final class AffectedTestPickerTest extends TestCase
+final class AffectedTestPickerTest extends EngineTestCase
 {
     /**
      * The code tree the selection reads.

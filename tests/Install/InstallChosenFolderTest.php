@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Override;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The installer's questions about the folder chosen, run for real in a shell against a docker that answers from a
  * recording; the choices made on the screens come from a list, the next one for each screen shown.
  */
-final class InstallChosenFolderTest extends TestCase
+final class InstallChosenFolderTest extends EngineTestCase
 {
     /**
      * The name the fixture's user types on the location screen after a refused one.

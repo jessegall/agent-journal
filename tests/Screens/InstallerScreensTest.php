@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Screens;
 
+use App\Engine\Testing\EngineTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\InstallerWalk\FolderStatus;
 use Tests\Support\InstallerWalk\InstallerScenario;
 use Tests\Support\InstallerWalk\InstallerScenarioGenerator;
@@ -23,7 +23,7 @@ use Tests\Support\TimeLimits\TimeLimit;
     seconds: 900,
     reason: 'A walk runs the real installer in a terminal; the first walk to a screen may walk the routes before it.',
 )]
-final class InstallerScreensTest extends TestCase
+final class InstallerScreensTest extends EngineTestCase
 {
     /**
      * What a shell writes when a script itself is broken, looked for in everything the install wrote, during its

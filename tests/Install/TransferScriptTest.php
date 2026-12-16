@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use Override;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The transfer's step behind its screen, run for real in a shell: Esc stops the step and waits for its end.
  */
-final class TransferScriptTest extends TestCase
+final class TransferScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;
 

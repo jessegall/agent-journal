@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The flags typed after journal, run for real through the launcher into a mock program: every flag reaches the program
  * unchanged and in order, and the model and effort the launcher applies replace --model and --effort.
  */
-final class ProgramFlagsScriptTest extends TestCase
+final class ProgramFlagsScriptTest extends EngineTestCase
 {
     /**
      * The value of --chrome the fixture types, with a space in it.

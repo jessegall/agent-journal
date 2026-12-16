@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Override;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The folder access script against the Docker mock: it gives the agents' Docker one folder, takes it away again, and never
  * restarts that Docker while an agent runs.
  */
-final class FolderAccessScriptTest extends TestCase
+final class FolderAccessScriptTest extends EngineTestCase
 {
     private const string SAMPLE_NO_HOST_PATH = 'create_host_path: false';
 
