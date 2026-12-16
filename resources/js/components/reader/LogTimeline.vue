@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import Checkbox from "@components/form/Checkbox.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import LogTimelineEntry from "@components/reader/LogTimelineEntry.vue";
 import type { TimelineData, TimelineDayData } from "@/generated/types/core";
@@ -37,7 +38,7 @@ function shownDayOf(day: TimelineDayData): TimelineDayData {
     <TitledSection :title="timeline.title" :level="3" :count="count" compact is-inset data-log-timeline>
         <template #aside>
             <label class="inline-flex items-center gap-1.5 text-small text-text-2">
-                <input v-model="isImportantOnly" type="checkbox" data-important-only />
+                <Checkbox v-model="isImportantOnly" data-important-only />
                 {{ timeline.importantOnlyLabel }}
             </label>
         </template>

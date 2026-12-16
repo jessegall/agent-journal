@@ -26,7 +26,7 @@ const props = withDefaults(
         size?: "sm" | "md" | "lg";
         only: string;
         waitingText: string;
-        closeLabel: string;
+        closeLabel?: string;
         values?: Record<string, string>;
         revision?: number;
         transient?: boolean;
@@ -36,12 +36,14 @@ const props = withDefaults(
         values: () => ({}),
         revision: 0,
         transient: false,
+        closeLabel: undefined,
     },
 );
 
 defineSlots<{
     header?: (scope: { titleId: string }) => unknown;
     default?: (props: { isReading: boolean }) => unknown;
+    summary?: () => unknown;
     actions?: () => unknown;
 }>();
 
@@ -178,7 +180,8 @@ function fail(): void {
             </template>
             <template #read><slot :is-reading="isReading" /></template>
         </SwitchCase>
-        <template #footer>
+        <template v-if="$slots.summary && state === 'read'" #secondary><slot name="summary" /></template>
+        <template v-if="closeLabel" #footer>
             <GhostButton @click="emit('close')">{{ closeLabel }}</GhostButton>
             <template v-if="state === 'read'"><slot name="actions" /></template>
         </template>

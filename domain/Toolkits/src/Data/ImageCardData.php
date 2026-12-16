@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\ReaderStateData;
+use Domain\Toolkits\Dto\NamedImage;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,4 +35,27 @@ final class ImageCardData extends JournalData
         public readonly string $baseLine,
         public readonly string $description,
     ) {}
+
+    /**
+     * The card of the image of a profile.
+     */
+    public static function fromNamedImage(NamedImage $named): self
+    {
+        $state = $named->image->state();
+
+        return self::from([
+            'profileId' => $named->profileId,
+            'name' => $named->name,
+            'href' => $named->href,
+            'state' => $state,
+            'toolkits' => $named->image->toolkitNames(),
+            'bareLine' => __('toolkits.images.bare'),
+            'baseLine' => __('toolkits.images.base', ['driver' => $named->driver]),
+            'description' => __('toolkits.images.description', [
+                'name' => $named->name,
+                'toolkits' => $named->image->stackLine(),
+                'state' => $state->label,
+            ]),
+        ]);
+    }
 }

@@ -28,6 +28,9 @@ const waiting = new Map<string, ImageBlockData>();
 
 const openId = ref<string | null>(null);
 
+/** The image a person came from, until they go back to all images. */
+const lastId = ref<string | null>(null);
+
 export function pinOf(block: ImageBlockData): string {
     return `${block.key}@${block.version}`;
 }
@@ -78,6 +81,7 @@ export function useImageStack() {
 
             stacks.set(profileId, new Stack(saved, known?.isChanged ? known.blocks : saved));
             openId.value = profileId;
+            lastId.value = profileId;
             waiting.delete(profileId);
 
             if (dropped) add(dropped);
@@ -116,6 +120,16 @@ export function useImageStack() {
         },
 
         reset: (): void => replace(stack.value?.saved ?? []),
+    };
+}
+
+/** The image that was open last, and whether an image has a toolkit on it, saved or not; unknown for one never opened. */
+export function useLastImage() {
+    return {
+        lastId: readonly(lastId),
+        holds: (profileId: string, key: string): boolean | undefined =>
+            stacks.get(profileId)?.blocks.some((block) => block.key === key),
+        forget: (): void => void (lastId.value = null),
     };
 }
 

@@ -153,6 +153,17 @@ final class ImageShowPageTest extends EngineTestCase
                 ->where('draft.removed', ['demo'])));
     }
 
+    public function test_a_phone_reads_every_toolkit_to_add_only_when_it_asks_for_them(): void
+    {
+        $this->get(route('toolkits.images.show', $this->profile->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('additions')
+            ->missing('frame.phoneTabs')
+            ->reloadOnly('additions', static fn (AssertableInertia $reload) => $reload
+                ->where('additions.items', static fn ($items): bool => collect($items)
+                    ->pluck('block.key')
+                    ->contains('demo-kit'))));
+    }
+
     public function test_two_toolkits_with_different_programs_under_one_name_cannot_be_saved(): void
     {
         $this->seedStep('my-files');

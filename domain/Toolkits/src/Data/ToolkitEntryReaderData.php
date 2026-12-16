@@ -7,128 +7,125 @@ namespace Domain\Toolkits\Data;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Dto\ReleaseFile;
-use Domain\Toolkits\EntrySummaryReader;
-use Domain\Toolkits\EntryUsageReader;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
+use Domain\Toolkits\ListedWords;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\ProfileImageReader;
 use Domain\Toolkits\StepRecipeReader;
-use Domain\Toolkits\ToolkitResolver;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Str;
 
 /**
- * A catalogue entry in its reader: what it is, what it holds and what holds it, each with a link to it.
+ * A toolkit, a tool or an install step as the reader beside the list shows it, built from the model: what it gives, where
+ * it is used, and at the side its key, its versions and what installs it.
  */
 final class ToolkitEntryReaderData extends RecordReaderData
 {
-    private const int MOST_VERSIONS = 50;
-
-    private const string SEPARATOR = ' · ';
+    private const int VERSIONS_LIMIT = 50;
 
     private const int DIGEST_LENGTH = 12;
+
+    private const string SEPARATOR = ' · ';
 
     /**
      * The entry's reader, with the parts of its type.
      */
     public static function fromToolkitEntry(ToolkitEntry $entry): RecordReaderData
     {
+        $tree = new CatalogEntrySource()->treeOf([$entry]);
         $version = __('toolkits.reader.version', ['number' => $entry->version]);
         $reader = self::titled($entry->name)
             ->withIcon($entry->type->icon())
-            ->withMeta(implode(self::SEPARATOR, [$entry->key, $version]))
-            ->withSubtitle(self::aboutOf($entry))
-            ->withField(__('toolkits.reader.type'), $entry->type->label());
+            ->withMeta(implode(self::SEPARATOR, [$entry->type->label(), $version]))
+            ->withSubtitle(self::aboutOf($entry, $tree))
+            ->withField(__('toolkits.reader.key'), $entry->key)
+            ->withField(__('toolkits.reader.versions'), self::versionsOf($entry));
 
         $described = match ($entry->type) {
-            EntryType::Toolkit => self::withKit($reader, $entry),
+            EntryType::Toolkit => self::withToolkit($reader, $entry, $tree),
             EntryType::Tool => self::withTool($reader, $entry),
             EntryType::Step => self::withStep($reader, $entry),
         };
 
-        $state = new EntryUsageReader()->stateOf($entry);
-
-        return $described
-            ->withState($state->label, $state->tone)
-            ->withCountedSection(__('toolkits.reader.versions'), self::versionLinesOf($entry));
+        return $described->withFoldedFacts(__('toolkits.reader.details'));
     }
 
     /**
-     * What to know about the entry before anything else: who keeps it up to date.
+     * What to know about the entry before anything else: that the base has it all already, what a tool gives, or who
+     * keeps it up to date.
      */
-    private static function aboutOf(ToolkitEntry $entry): string
+    private static function aboutOf(ToolkitEntry $entry, EntryTree $tree): string
     {
-        return match ($entry->origin) {
-            EntryOrigin::Shipped => __('toolkits.reader.about_shipped'),
-            EntryOrigin::Local => __('toolkits.reader.about_local'),
+        $isToolkit = $entry->type->is(EntryType::Toolkit);
+
+        return match (true) {
+            $entry->type->is(EntryType::Tool) => __('toolkits.reader.gives', [
+                'commands' => ListedWords::of($entry->offeredPrograms()),
+            ]),
+            $entry->origin->is(EntryOrigin::Local) => __('toolkits.reader.about_local'),
+            $isToolkit && $tree->isInBase($entry->frozen()) => __('toolkits.reader.about_base'),
+            default => __('toolkits.reader.about_shipped'),
         };
     }
 
     /**
-     * The reader with a kit's tools, its own and those of the kits inside it, and those kits.
+     * The reader with a toolkit's own tools, the toolkits in it and the images that have it.
      */
-    private static function withKit(self $reader, ToolkitEntry $kit): self
+    private static function withToolkit(self $reader, ToolkitEntry $toolkit, EntryTree $tree): self
     {
-        $contents = new ToolkitResolver()->closureOf($kit->frozen(), new CatalogEntrySource()->keptEntries(...));
-        $tools = $contents->entriesOf(EntryType::Tool);
-        $kits = $contents->entriesOf(EntryType::Toolkit);
-        $toolKeys = array_map(static fn (FrozenEntryData $tool): string => $tool->reference->key, $tools);
-        $addresses = self::addressesOf($toolKeys);
-        $lines = [];
+        $frozen = $toolkit->frozen();
+        $images = Container::getInstance()->make(ProfileImageReader::class)->linesHolding($toolkit->key);
+        $tools = self::linesOf(self::entriesNamed($toolkit->linkedKeys(EntryType::Tool)));
+        $included = self::linesOf(self::entriesNamed($toolkit->linkedKeys(EntryType::Toolkit)));
+        $described = $reader->withFilledSection(__('toolkits.reader.tools'), $tools)
+            ->withFilledSection(__('toolkits.reader.includes'), $included);
 
-        foreach ($tools as $tool) {
-            $line = self::toolLineOf($tool).self::kitThatAdds($tool, $kit, $kits);
+        if ($images !== []) {
+            $held = $described->withCountedSection(__('toolkits.reader.images'), $images);
 
-            $lines[] = self::lineTo($tool->name, $line, $addresses[$tool->reference->key] ?? '');
+            return self::withInstaller($held, $tree->stepKeysUnder($frozen));
         }
 
-        $described = $reader
-            ->withField(__('toolkits.reader.tools'), self::toolCountOf($kit, count($tools)))
-            ->withCountedSection(__('toolkits.reader.tools'), $lines);
-        $included = ToolkitEntry::query()->withKeys($kit->linkedKeys(EntryType::Toolkit))->orderedByName()->get();
+        $noImages = $tree->isInBase($frozen) ? 'toolkits.reader.images_base' : 'toolkits.reader.images_none';
+        $unheld = $described->withSection(__('toolkits.reader.images'), [ReaderLineData::from(['text' => __($noImages)])]);
 
-        if ($included->isEmpty()) {
-            return $described;
-        }
-
-        return $described->withCountedSection(__('toolkits.reader.includes'), self::summaryLinesOf($included));
+        return self::withInstaller($unheld, $tree->stepKeysUnder($frozen));
     }
 
     /**
-     * How many tools a kit has, and how many of them it names itself when others come from the kits inside it.
+     * The reader with a counted section of the lines; the same reader when there are none.
+     *
+     * @param  string  $title
+     * @param  list<ReaderLineData>  $lines
+     * @return self
      */
-    private static function toolCountOf(ToolkitEntry $kit, int $count): string
+    private function withFilledSection(string $title, array $lines): self
     {
-        $direct = count($kit->linkedKeys(EntryType::Tool));
-
-        if ($direct === $count) {
-            return (string) $count;
+        if ($lines === []) {
+            return $this;
         }
 
-        return trans_choice('toolkits.reader.tools_direct', $direct, ['total' => $count]);
+        return $this->withCountedSection($title, $lines);
     }
 
     /**
-     * The reader with a tool's programs, its check and its install step, and the kits it is in.
+     * The reader with the toolkits a tool is in, and what checks it.
      */
     private static function withTool(self $reader, ToolkitEntry $tool): self
     {
-        $value = $tool->definition->value;
         $programs = $tool->offeredPrograms();
-        $arguments = array_map(self::quotedArgument(...), $value['arguments']);
-        $check = implode(' ', [$programs[0], ...$arguments]);
-        $step = ToolkitEntry::query()->withKeys($tool->linkedKeys(EntryType::Step))->get();
+        $arguments = array_map(self::quotedArgument(...), $tool->definition->value['arguments']);
+        $holders = ToolkitEntry::query()->available()->reachingKey($tool->key)->ofType(EntryType::Toolkit);
+        $described = $reader
+            ->withField(__('toolkits.reader.check'), implode(' ', [$programs[0], ...$arguments]))
+            ->withCountedSection(__('toolkits.reader.in_kits'), self::linesOf($holders->orderedByName()->get()));
 
-        return $reader
-            ->withField(__('toolkits.reader.programs'), implode(', ', $programs))
-            ->withField(__('toolkits.reader.check'), $check)
-            ->withField(__('toolkits.reader.group'), $value['group'])
-            ->withSection(__('toolkits.reader.step'), self::summaryLinesOf($step))
-            ->withCountedSection(__('toolkits.reader.in_kits'), self::kitLinesOf($tool, [$tool->key]));
+        return self::withInstaller($described, $tool->linkedKeys(EntryType::Step));
     }
 
     /**
@@ -140,19 +137,17 @@ final class ToolkitEntryReaderData extends RecordReaderData
     }
 
     /**
-     * The reader with where an install step puts its files, its recipe, and the tools and kits that use it.
+     * The reader with where an install step puts its files, its recipe, what it downloads and the tools it brings.
      */
     private static function withStep(self $reader, ToolkitEntry $step): self
     {
         $tools = ToolkitEntry::query()->available()->onAnyStep([$step->key])->orderedByName()->get();
         $needs = implode(', ', $step->linkedKeys(EntryType::Step)) ?: __('toolkits.reader.needs_nothing');
-        $toolKeys = array_map(static fn (ToolkitEntry $tool): string => $tool->key, array_values($tools->all()));
 
         return self::withFilesOf($reader, $step)
             ->withField(__('toolkits.reader.platforms'), implode(', ', $step->definition->value['platforms']))
             ->withField(__('toolkits.reader.needs'), $needs)
-            ->withCountedSection(__('toolkits.reader.step_tools'), self::summaryLinesOf($tools))
-            ->withCountedSection(__('toolkits.reader.in_kits'), self::kitLinesOf($step, $toolKeys));
+            ->withCountedSection(__('toolkits.reader.step_tools'), self::linesOf($tools));
     }
 
     /**
@@ -164,7 +159,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
         $source = $step->definition->stepSource();
 
         if ($source->is(StepSource::Base)) {
-            return $reader->withField(__('toolkits.reader.installs'), __('toolkits.summary.base'));
+            return $reader->withField(__('toolkits.reader.installs'), __('toolkits.reader.base'));
         }
 
         $described = $reader->withCopyableField(__('toolkits.reader.folder'), "/opt/programs/{$step->key}");
@@ -196,146 +191,70 @@ final class ToolkitEntryReaderData extends RecordReaderData
     }
 
     /**
-     * Which kit inside the kit brings a tool in, as the end of the tool's line; nothing for a tool of the kit itself.
+     * The reader with the install steps that bring the entry's programs at the side, each leading to its recipe; the base
+     * when none does.
      *
-     * @param  FrozenEntryData  $tool
-     * @param  ToolkitEntry  $kit
-     * @param  list<FrozenEntryData>  $kits
-     * @return string
+     * @param  self  $reader
+     * @param  list<string>  $stepKeys
+     * @return self
      */
-    private static function kitThatAdds(FrozenEntryData $tool, ToolkitEntry $kit, array $kits): string
+    private static function withInstaller(self $reader, array $stepKeys): self
     {
-        $pin = $tool->reference->pin();
+        $steps = self::linesOf(self::entriesNamed($stepKeys));
 
-        if (in_array($tool->reference->key, $kit->linkedKeys(EntryType::Tool), true)) {
-            return '';
+        if ($steps === []) {
+            return $reader->withField(__('toolkits.reader.installed_by'), __('toolkits.reader.base'));
         }
 
-        $from = array_find($kits, static fn (FrozenEntryData $inner): bool => isset($inner->linkedPins()[$pin]));
-
-        return self::SEPARATOR.__('toolkits.reader.from', ['name' => $from?->name]);
+        return $reader->withFactSection(__('toolkits.reader.installed_by'), $steps);
     }
 
     /**
-     * The programs of a tool and its install step.
+     * The entries of the keys by name, those no longer in the catalogue included.
+     *
+     * @param  list<string>  $keys
+     * @return Collection<int, ToolkitEntry>
      */
-    private static function toolLineOf(FrozenEntryData $tool): string
+    private static function entriesNamed(array $keys): Collection
     {
-        $programs = implode(', ', $tool->offeredPrograms());
-
-        $step = array_key_first($tool->linkedPins());
-
-        return implode(self::SEPARATOR, [$programs, Str::before((string) $step, '@')]);
+        return ToolkitEntry::query()->withKeys($keys)->orderedByName()->get();
     }
 
     /**
-     * The entries, each a line that says what it holds and links to it.
+     * The entries, each with the commands it gives and leading to its own page.
      *
      * @param  Collection<int, ToolkitEntry>  $entries
      * @return list<ReaderLineData>
      */
-    private static function summaryLinesOf(Collection $entries): array
+    private static function linesOf(Collection $entries): array
     {
-        $summaries = new EntrySummaryReader()->summariesOf(array_values($entries->all()));
-        $addresses = self::addressesOf(array_keys($summaries));
+        $tree = new CatalogEntrySource()->treeOf(array_values($entries->all()));
         $lines = [];
 
         foreach ($entries as $entry) {
-            $lines[] = self::lineTo($entry->name, $summaries[$entry->key], $addresses[$entry->key] ?? '');
+            $lines[] = self::lineOf($entry, implode(', ', $tree->commandsUnder($entry->frozen())));
         }
 
         return $lines;
     }
 
     /**
-     * Every kit the entry is in, each a link to it; one that only has it through another kit names that kit.
-     *
-     * @param  ToolkitEntry  $entry
-     * @param  list<string>  $toolKeys  the tools that bring the entry into a kit
-     * @return list<ReaderLineData>
+     * The line of one entry; it leads nowhere for an entry that is no longer in the catalogue, as that has no page.
      */
-    private static function kitLinesOf(ToolkitEntry $entry, array $toolKeys): array
+    private static function lineOf(ToolkitEntry $entry, string $commands): ReaderLineData
     {
-        $kits = ToolkitEntry::query()
-            ->available()
-            ->ofType(EntryType::Toolkit)
-            ->reachingKey($entry->key)
-            ->orderedByName()
-            ->get();
-        $names = $kits->pluck('name', 'key');
-        $lines = [];
-
-        foreach ($kits as $kit) {
-            $isDirect = array_intersect($toolKeys, $kit->linkedKeys(EntryType::Tool)) !== [];
-            $parts = [
-                $kit->key,
-            ];
-
-            if (! $isDirect) {
-                $between = array_intersect($kit->linkedKeys(EntryType::Toolkit), $names->keys()->all());
-                $betweenNames = array_map(static fn (string $key): string => $names[$key], $between);
-
-                $parts[] = __('toolkits.reader.through', ['name' => implode(', ', $betweenNames)]);
-            }
-
-            $line = implode(self::SEPARATOR, $parts);
-
-            $lines[] = ReaderLineData::linkingTo($kit->name, $line, ToolkitListFilter::addressOf($kit));
+        if ($entry->archived_at->isDefined()) {
+            return ReaderLineData::withLineUnder($entry->name, $commands);
         }
 
-        return $lines;
+        return ReaderLineData::linkingTo($entry->name, $commands, ToolkitListFilter::addressOf($entry));
     }
 
     /**
-     * The newest versions of the entry, each with the day it was shipped or saved.
-     *
-     * @return list<ReaderLineData>
+     * The numbers of the newest versions of the entry, the last one first.
      */
-    private static function versionLinesOf(ToolkitEntry $entry): array
+    private static function versionsOf(ToolkitEntry $entry): string
     {
-        $text = match ($entry->origin) {
-            EntryOrigin::Shipped => 'toolkits.reader.version_shipped',
-            EntryOrigin::Local => 'toolkits.reader.version_saved',
-        };
-        $versions = $entry->getNewestRevisions(self::MOST_VERSIONS);
-        $lines = [];
-
-        foreach ($versions as $revision) {
-            $title = __('toolkits.reader.version_title', ['number' => $revision->number]);
-            $when = __($text, ['date' => $revision->created_at?->isoFormat('D MMM YYYY')]);
-
-            $lines[] = ReaderLineData::withLineUnder($title, $when);
-        }
-
-        return $lines;
-    }
-
-    /**
-     * A line that links to its entry, or a plain one for an entry that is no longer in the catalogue.
-     */
-    private static function lineTo(string $name, string $line, string $address): ReaderLineData
-    {
-        if ($address === '') {
-            return ReaderLineData::withLineUnder($name, $line);
-        }
-
-        return ReaderLineData::linkingTo($name, $line, $address);
-    }
-
-    /**
-     * The address of each available entry of the keys, by key.
-     *
-     * @param  list<string>  $keys
-     * @return array<string, string>
-     */
-    private static function addressesOf(array $keys): array
-    {
-        $addresses = [];
-
-        foreach (ToolkitEntry::query()->available()->withKeys($keys)->get() as $entry) {
-            $addresses[$entry->key] = ToolkitListFilter::addressOf($entry);
-        }
-
-        return $addresses;
+        return $entry->getNewestRevisions(self::VERSIONS_LIMIT)->implode('number', ', ');
     }
 }

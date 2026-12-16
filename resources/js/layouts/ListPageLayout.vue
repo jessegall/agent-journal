@@ -19,6 +19,7 @@ import type {
 import { offerPageDialogs, provideActionScope } from "@/composables/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { usePageVisit } from "@shared/usePageVisit";
+import Tabs from "@components/tabs/Tabs.vue";
 import LoadingFade from "@components/feedback/LoadingFade.vue";
 import { provideRecordNavigation, type RecordNavigation } from "@components/reader/recordNavigation";
 import { pageComponent, UndeclaredDialog } from "./pageComponents";
@@ -65,6 +66,7 @@ const FILTERING_ONLY = ["results", "filters"];
 
 const shownDialog = shallowRef<ShownDialog | null>(null);
 const searchWords = ref(props.filters.search?.words ?? "");
+const phoneTab = ref("reader");
 
 // ----------[ Composables ]----------
 
@@ -92,6 +94,23 @@ const slotComponent = computed(() => {
 
 const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
 const isReaderShown = computed(() => slotComponent.value !== null);
+const phoneTabs = computed(() => {
+    const named = props.frame.phoneTabs;
+
+    return named
+        ? [
+              { key: "reader", label: named.beside },
+              { key: "list", label: named.list },
+          ]
+        : [];
+});
+
+const narrowShows = computed(() => {
+    if (!isReaderShown.value) return "list";
+
+    return phoneTabs.value.length > 0 && phoneTab.value === "list" ? "list" : "reader";
+});
+
 const topComponent = computed(() => (props.frame.topComponent ? pageComponent(props.frame.topComponent) : null));
 const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
 const isBlank = computed(() => props.results.isBlank && !isReaderShown.value);
@@ -165,8 +184,8 @@ function search(words: string): void {
 
 <template>
     <ListReaderLayout
-        :narrow-shows="isReaderShown ? 'reader' : 'list'"
-        :back="back"
+        :narrow-shows="narrowShows"
+        :back="phoneTabs.length > 0 ? undefined : back"
         :list-hidden="isListHidden"
         v-bind="$attrs"
         data-list-page
@@ -179,12 +198,24 @@ function search(words: string): void {
                 :results="results"
                 :list-search="shownSearch"
                 :pending-action="pendingAction"
+                :is-list-hidden-on-phone="narrowShows === 'reader'"
                 @search="search"
             >
                 <template v-if="$slots['header-actions']" #actions>
                     <slot name="header-actions" />
                 </template>
             </ListPageHeader>
+            <template v-if="phoneTabs.length > 0">
+                <Tabs
+                    v-model="phoneTab"
+                    variant="even"
+                    :has-panels="false"
+                    :tabs="phoneTabs"
+                    :label="frame.phoneTabs?.label"
+                    class="flex-none @2xl:hidden"
+                    data-phone-tabs
+                />
+            </template>
         </template>
         <template #list>
             <div class="flex min-h-full flex-col" :data-context-menu="frame.menu ? pageTarget.mark : undefined">

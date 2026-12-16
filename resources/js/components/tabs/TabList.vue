@@ -10,7 +10,7 @@ import { tabsKey } from "@components/display/tabs";
 
 const props = defineProps<{
     label?: string;
-    variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare";
+    variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare" | "even";
 }>();
 
 // ----------[ State ]----------
@@ -97,11 +97,12 @@ async function move(event: KeyboardEvent): Promise<void> {
         :aria-label="label"
         class="flex"
         :class="[
-            variant === 'bare' || variant === 'toolbar' ? '' : `shrink-0 ${tabGap}`,
+            variant === 'bare' || variant === 'toolbar' || variant === 'even' ? '' : `shrink-0 ${tabGap}`,
             {
                 inline: 'mt-2.5 items-end border-b border-line px-8',
                 pagehead: 'h-13 items-center',
                 filters: 'border-b border-line px-4',
+                even: 'border-b border-line [&_[role=tab]]:h-11 [&_[role=tab]]:w-full [&_[role=tab]]:justify-center [&>*]:flex-1',
                 toolbar: `h-full min-w-0 items-stretch overflow-x-auto [scrollbar-width:none] ${tabGap} [&_[role=tab]]:px-2 [&_[role=tab]]:py-0 [&>div]:items-stretch`,
                 bare: 'min-w-0 items-stretch overflow-x-auto [scrollbar-width:none]',
             }[variant ?? 'inline'],

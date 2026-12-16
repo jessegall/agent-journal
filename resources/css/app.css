@@ -1,8 +1,8 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-@import 'tw-animate-css';
+@import "tw-animate-css";
 
-@import './generated/domain-sources.css';
+@import "./generated/domain-sources.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -14,8 +14,8 @@
  * --accent family is called --brand here (choice 2), so shadcn's --accent can stay a hover surface.
  */
 @theme inline {
-    --font-sans: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif;
-    --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --font-sans: "Geist", -apple-system, "Segoe UI", system-ui, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
     --text-stat: 24px;
     --text-reader: 17px;
@@ -146,6 +146,7 @@
 }
 
 :root {
+    color-scheme: light;
     --inset: 16px;
 
     /* Icon sizes: small, medium and large pictograms. */
@@ -267,6 +268,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --focus: #e8e6e3;
     --side: #0e0d0c;
     --bg: #141312;
@@ -366,7 +368,7 @@
 
     /* Every button shows it can be pressed; a disabled one does not. */
     button:not(:disabled),
-    [role='button']:not([aria-disabled='true']) {
+    [role="button"]:not([aria-disabled="true"]) {
         cursor: pointer;
     }
 
@@ -434,17 +436,27 @@
     }
 
     @keyframes menu-items-arrive {
-        from { opacity: 0; }
+        from {
+            opacity: 0;
+        }
     }
 
     @keyframes skeleton-shimmer {
-        from { background-position: 100% 0; }
-        to { background-position: 0 0; }
+        from {
+            background-position: 100% 0;
+        }
+        to {
+            background-position: 0 0;
+        }
     }
 
     @keyframes chat-working-glimmer {
-        from { background-position: 100% 0; }
-        to { background-position: 0 0; }
+        from {
+            background-position: 100% 0;
+        }
+        to {
+            background-position: 0 0;
+        }
     }
 
     .chat-working-dots {
@@ -462,12 +474,22 @@
         animation: chat-working-dot 1.4s ease-in-out infinite;
     }
 
-    .chat-working-dots i:nth-child(2) { animation-delay: 160ms; }
-    .chat-working-dots i:nth-child(3) { animation-delay: 320ms; }
+    .chat-working-dots i:nth-child(2) {
+        animation-delay: 160ms;
+    }
+    .chat-working-dots i:nth-child(3) {
+        animation-delay: 320ms;
+    }
 
     @keyframes chat-working-dot {
-        0%, 75%, 100% { opacity: 0.3; }
-        35% { opacity: 1; }
+        0%,
+        75%,
+        100% {
+            opacity: 0.3;
+        }
+        35% {
+            opacity: 1;
+        }
     }
 
     .chat-starting-label .chat-working-dots {

@@ -33,6 +33,10 @@ return [
     'frontend.image.leave_title' => 'Leave without saving?',
     'frontend.image.leave_line' => 'An image has changes that are not saved. They are lost when you leave.',
     'frontend.image.empty' => 'Only the base so far. Drag a toolkit here to give these agents more commands.',
+    'frontend.image.add_toolkit' => 'Add toolkit',
+    'frontend.image.close' => 'Close',
+    'frontend.image.waiting' => 'Reading the toolkits',
+    'frontend.image.search' => 'Search toolkits',
     'frontend.image.slot' => 'Drag a toolkit here',
     'frontend.image.order' => 'Arrange them as you like. The order changes nothing for agents.',
     'frontend.image.added' => 'Added',
@@ -61,6 +65,23 @@ return [
     'frontend.image.base' => 'Base',
     'frontend.image.saves' => 'Saves',
     'frontend.image.in_use' => 'in use',
+    'frontend.placement.add' => 'Add to image',
+    'frontend.placement.add_to' => 'Add to :name',
+    'frontend.placement.has' => 'Has it',
+    'frontend.editor.create_title' => 'New toolkit',
+    'frontend.editor.copy_title' => 'Copy toolkit',
+    'frontend.editor.edit_title' => 'Edit toolkit',
+    'frontend.editor.create' => 'Create',
+    'frontend.editor.save' => 'Save',
+    'frontend.editor.cancel' => 'Cancel',
+    'frontend.editor.waiting' => 'Reading the toolkits',
+    'frontend.editor.name' => 'Name',
+    'frontend.editor.search' => 'Search toolkits and tools',
+    'frontend.editor.held' => 'In this toolkit',
+    'frontend.editor.others' => 'Add',
+    'frontend.editor.none' => 'Nothing has “:words”',
+    'frontend.editor.gives' => 'Gives :commands',
+    'frontend.editor.choose' => 'Choose what goes in it',
 
     // ----------[ Blocks ]----------
 
@@ -97,10 +118,16 @@ return [
     // ----------[ Images ]----------
 
     'images.title' => 'Images',
-    'images.line' => 'An image is what an agent starts with: the base, and the toolkits you put on it. Each profile has one. Open one to change it, or drag a toolkit onto it.',
+    'images.line' => 'An image is what an agent starts with: the base, and the toolkits you put on it. Each profile has one.',
+    'images.hint' => 'Open one to change it, or drag a toolkit onto it.',
+    'images.phone_hint' => 'Open one to change it.',
     'images.bare' => 'Only the base',
     'images.base' => 'Base · :driver',
     'images.description' => 'Image of :name: :toolkits, :state',
+
+    // ----------[ Phone Tabs ]----------
+
+    'phone_tabs.label' => 'Show',
 
     // ----------[ Domain ]----------
 
@@ -145,27 +172,29 @@ return [
 
     'title' => 'Toolkits',
 
+    // ----------[ Landing ]----------
+
+    'landing.way_line' => 'Put tools together that you can drag onto an image.',
+
     // ----------[ Reader ]----------
 
     'reader.version' => 'version :number',
-    'reader.version_title' => 'Version :number',
-    'reader.version_shipped' => 'Added :date',
-    'reader.version_saved' => 'Saved :date',
     'reader.versions' => 'Versions',
     'reader.about_shipped' => 'Comes with the journal and is updated with it.',
-    'reader.about_local' => 'Made here. Each change makes a new version, and a profile keeps the one it saved.',
-    'reader.type' => 'Type',
+    'reader.about_base' => 'Everything in it is in the base already.',
+    'reader.about_local' => 'Made here.',
+    'reader.gives' => 'Gives agents :commands.',
+    'reader.key' => 'Key',
+    'reader.details' => 'Details',
     'reader.tools' => 'Tools',
-    'reader.tools_direct' => '{0} :total, all from other toolkits|{1} :total, 1 of its own|[2,*] :total, :count of its own',
     'reader.includes' => 'Includes',
-    'reader.from' => 'from :name',
-    'reader.through' => 'through :name',
-    'reader.programs' => 'Programs',
+    'reader.images' => 'Images',
+    'reader.images_none' => 'No image has it yet.',
+    'reader.images_base' => 'Every image has these commands already: they are in the base.',
+    'reader.installed_by' => 'Installed by',
+    'reader.base' => 'the base',
     'reader.check' => 'Check',
-    'reader.group' => 'Group',
-    'reader.step' => 'Install step',
-    'reader.in_kits' => 'In toolkits',
-    'reader.installs' => 'Installs',
+    'reader.in_kits' => 'Toolkits',
     'reader.folder' => 'Folder',
     'reader.downloads' => 'Downloads',
     'reader.platforms' => 'Platforms',
@@ -173,14 +202,31 @@ return [
     'reader.needs_nothing' => 'Nothing',
     'reader.step_tools' => 'Tools from this step',
 
+    // ----------[ Actions ]----------
+
+    'actions.create' => 'New toolkit',
+    'actions.copy' => 'Copy',
+    'actions.edit' => 'Edit',
+
+    // ----------[ Editor ]----------
+
+    'editor.copy_of' => 'Copy of :name',
+    'editor.copy_note' => 'The copy is yours to change. It is not updated with the journal.',
+    'editor.edit_note' => 'Images that have it keep the version they were saved with until you update them.',
+    'editor.saved' => 'Saved.',
+
+    // ----------[ Resource ]----------
+
+    'resource.created_notice' => ':name is created.',
+
     // ----------[ Running Work ]----------
 
     'running_work' => 'Builds the image of :profile',
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.title' => 'No entries here',
-    'empty_notice.text' => 'Kits, tools and install steps made here show in this list.',
+    'empty_notice.title' => 'No toolkits here',
+    'empty_notice.text' => 'Toolkits you make show in this list.',
 
     // ----------[ Filters ]----------
 
@@ -193,13 +239,4 @@ return [
     'types.toolkit' => 'Toolkit',
     'types.tool' => 'Tool',
     'types.step' => 'Install step',
-
-    // ----------[ Summary ]----------
-
-    'summary.includes' => 'Includes :names',
-    'summary.empty' => 'No tools yet',
-    'summary.recipe' => 'Reviewed recipe',
-    'summary.archive' => 'Release archive',
-    'summary.base' => 'Already in the agent',
-    'summary.tools' => '{0} No tools|{1} 1 tool|[2,*] :count tools',
 ];

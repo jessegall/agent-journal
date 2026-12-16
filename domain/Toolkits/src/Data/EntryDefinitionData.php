@@ -9,11 +9,13 @@ use Domain\Toolkits\Attributes\ValidEntryDefinition;
 use Domain\Toolkits\Contracts\EntryDefinition;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The definition of a catalogue entry as it is sent and stored: its type and its value, checked for exactly the keys
  * of that type at every depth before it is read.
  */
+#[TypeScript]
 final class EntryDefinitionData extends JournalData
 {
     /**

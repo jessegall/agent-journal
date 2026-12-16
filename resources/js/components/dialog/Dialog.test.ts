@@ -112,6 +112,18 @@ describe("Dialog", () => {
         expect(view.emitted("close")).toHaveLength(2);
     });
 
+    it("still closes on Escape once the button that had the focus is gone", async () => {
+        const view = dialog();
+        await new Promise((resolve) => setTimeout(resolve));
+
+        document.getElementById("save")?.focus();
+        document.getElementById("save")?.remove();
+        (document.activeElement as HTMLElement | null)?.blur();
+        press("Escape");
+
+        expect(view.emitted("close")).toHaveLength(1);
+    });
+
     it("gives the focus back to the opener when it closes", async () => {
         const opener = document.createElement("button");
         document.body.appendChild(opener);

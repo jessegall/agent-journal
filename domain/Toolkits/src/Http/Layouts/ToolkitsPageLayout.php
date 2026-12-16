@@ -6,11 +6,18 @@ namespace Domain\Toolkits\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Toolkits\Data\ToolkitEditorData;
+use Domain\Toolkits\Data\ToolkitEditorReviewData;
 use Domain\Toolkits\EntryUsageReader;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
+use Domain\Toolkits\Http\Resolvers\ToolkitEditorResolver;
+use Domain\Toolkits\Http\Resolvers\ToolkitEditorReviewResolver;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Inertia\OptionalProp;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -22,6 +29,18 @@ use PhpOption\Some;
  */
 abstract class ToolkitsPageLayout extends ListPageLayout
 {
+    /**
+     * What the dialog of a toolkit starts with, read when it opens.
+     */
+    #[DataResolver(ToolkitEditorResolver::class)]
+    public OptionalProp|ToolkitEditorData $editor;
+
+    /**
+     * The toolkit as it is filled in now, read on every change of it.
+     */
+    #[DataResolver(ToolkitEditorReviewResolver::class)]
+    public OptionalProp|ToolkitEditorReviewData $editorReview;
+
     #[Override]
     final public function title(): string
     {
@@ -72,6 +91,24 @@ abstract class ToolkitsPageLayout extends ListPageLayout
             'title' => __('toolkits.empty_notice.title'),
             'text' => __('toolkits.empty_notice.text'),
         ]);
+    }
+
+    #[Override]
+    final protected function actions(): PageActionSetData
+    {
+        return PageActionSetData::withPrimary(ToolkitEditorData::action(ToolkitEditorData::CREATE));
+    }
+
+    #[Override]
+    final protected function wayLine(): string
+    {
+        return __('toolkits.landing.way_line');
+    }
+
+    #[Override]
+    final protected function dialogs(): array
+    {
+        return ToolkitEditorData::dialogs();
     }
 
     #[Override]

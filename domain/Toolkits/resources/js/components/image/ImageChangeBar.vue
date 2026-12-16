@@ -35,7 +35,7 @@ const isSame = computed(() => props.draft !== null && !problem.value && !added.v
         class="sticky bottom-0 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-border-2 bg-raised py-2.5 pr-4 pl-6"
         data-image-change-bar
     >
-        <div class="min-w-0 flex-1 basis-55 text-field" aria-live="polite">
+        <div class="min-w-0 flex-1 basis-55 text-field @max-2xl:basis-full" aria-live="polite">
             <template v-if="problem">
                 <p class="text-danger" data-image-problem>{{ problem }}</p>
             </template>

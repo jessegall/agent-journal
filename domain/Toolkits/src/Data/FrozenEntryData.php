@@ -129,6 +129,14 @@ final class FrozenEntryData extends JournalData
     }
 
     /**
+     * What the entry is.
+     */
+    public function entryType(): EntryType
+    {
+        return $this->definition->typed()->entryType();
+    }
+
+    /**
      * Whether the entry is of the type.
      */
     public function hasType(EntryType $type): bool

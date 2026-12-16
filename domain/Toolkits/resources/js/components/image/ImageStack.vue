@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import ImageBase from "./ImageBase.vue";
 import ToolkitBlock from "./ToolkitBlock.vue";
 import { toolkitDrag } from "../../composables/toolkitDrag";
@@ -23,6 +24,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     moved: [key: string];
+    add: [];
 }>();
 
 // ----------[ Composables ]----------
@@ -76,7 +78,7 @@ function hasLineBefore(place: number): boolean {
         data-image-stack
     >
         <div class="flex flex-col gap-1.5 p-2">
-            <p
+            <div
                 class="flex items-center justify-center rounded-field border border-dashed px-3.5 py-2 text-center text-field text-text-3"
                 :class="[
                     blocks.length === 0 ? 'min-h-24' : 'min-h-10',
@@ -85,8 +87,11 @@ function hasLineBefore(place: number): boolean {
                 ]"
                 data-image-slot
             >
-                {{ slotText }}
-            </p>
+                <span class="@max-2xl:hidden">{{ slotText }}</span>
+                <SecondaryButton class="@2xl:hidden" data-add-toolkit @click="emit('add')">
+                    {{ translate("toolkits.frontend.image.add_toolkit") }}
+                </SecondaryButton>
+            </div>
             <template v-for="(block, place) in blocks" :key="block.key">
                 <template v-if="hasLineBefore(place)">
                     <div class="h-[3px] rounded-[2px] bg-tone-work" data-drop-line />

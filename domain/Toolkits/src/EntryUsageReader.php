@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits;
 
-use App\Http\Data\ReaderStateData;
-use App\Http\Enums\StateTone;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ToolkitEntryListItemData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Enums\EntryType;
-use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
 
 /**
@@ -56,20 +53,7 @@ final readonly class EntryUsageReader
             return $item;
         }
 
-        return $item->withBlock(ImageBlockData::plain($frozen, $tree, ToolkitListFilter::addressOf($entry)));
-    }
-
-    /**
-     * Where one entry is now as a badge, green once an image has it.
-     */
-    public function stateOf(ToolkitEntry $entry): ReaderStateData
-    {
-        $source = new CatalogEntrySource();
-        $isInBase = $source->treeOf([$entry])->isInBase($entry->frozen());
-        $count = $source->profileCounts([$entry->key])[$entry->key] ?? 0;
-        $tone = $isInBase || $count > 0 ? StateTone::Good : StateTone::Quiet;
-
-        return ReaderStateData::from(['label' => self::usageOf($isInBase, $count), 'tone' => $tone]);
+        return $item->withBlock(ImageBlockData::ofEntry($entry, $tree));
     }
 
     /**

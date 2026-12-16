@@ -23,6 +23,7 @@ export type { RecordReaderData };
 const props = defineProps<{
     reader: RecordReaderData;
     fills?: boolean;
+    hasPagePrimary?: boolean;
 }>();
 
 // ----------[ Computed ]----------
@@ -54,7 +55,9 @@ provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
                 :is-bar="isBar"
             >
                 <template #actions>
-                    <RecordActions :reader="reader"><slot name="actions" /></RecordActions>
+                    <RecordActions :reader="reader" :has-page-primary="hasPagePrimary">
+                        <slot name="actions" />
+                    </RecordActions>
                 </template>
             </RecordHeader>
         </template>

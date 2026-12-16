@@ -7,11 +7,14 @@ namespace Domain\Toolkits\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ToolkitsIndexPage::class)]
@@ -20,6 +23,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     use SavesToolkitChoices;
     use SeedsProfiles;
     use SeedsToolkitEntries;
+    use UsesTestCatalogs;
 
     protected function setUp(): void
     {
@@ -74,6 +78,64 @@ final class ToolkitsIndexPageTest extends EngineTestCase
             ->where('filters.listHref', route('toolkits.index').'?filter=tools&search=python'));
     }
 
+    public function test_a_search_finds_a_toolkit_by_a_command_it_gives(): void
+    {
+        $this->get(route('toolkits.index', ['search' => 'npx']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items', fn ($items): bool => collect($items)->pluck('label')->all() === [
+                'JavaScript',
+                'Web development',
+            ]));
+    }
+
+    public function test_a_phone_shows_the_images_and_the_toolkits_as_two_tabs(): void
+    {
+        $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.phoneTabs.beside', __('toolkits.images.title'))
+            ->where('frame.phoneTabs.list', __('toolkits.title')));
+    }
+
+    public function test_the_dialog_of_a_new_toolkit_offers_everything_an_image_lacks_toolkits_first(): void
+    {
+        $this->get(route('toolkits.index', ['mode' => 'create']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('editor')
+            ->reloadOnly('editor', fn (AssertableInertia $reload) => $reload
+                ->where('editor.name', '')
+                ->where('editor.held', [])
+                ->where('editor.picks', fn ($picks): bool => collect($picks)->pluck('name')->all() === [
+                    'Python',
+                    'Search',
+                    'Python',
+                    'fd',
+                    'pip',
+                    'ripgrep',
+                ])));
+    }
+
+    public function test_a_toolkit_is_made_from_the_review_of_what_is_filled_in_and_opens_its_page(): void
+    {
+        $review = $this->reviewOf(['mode' => 'create', 'named' => 'Data work', 'picks' => ['rg@1', 'python-toolkit@1']]);
+
+        $this->assertSame('data-work', $review['key']);
+        $this->assertSame('', $review['problem']);
+        $this->assertSame(['python', 'python3', 'pip', 'pip3', 'rg'], collect($review['commands'])->sortBy(
+            static fn (string $command): int|false => array_search($command, ['python', 'python3', 'pip', 'pip3', 'rg'], true),
+        )->values()->all());
+
+        $this->post(ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class), [
+            'key' => $review['key'],
+            'name' => 'Data work',
+            'definition' => $review['definition'],
+            'preview' => $review['preview'],
+        ])->assertRedirect(route('toolkits.show', $this->entryWithKey('data-work')->id));
+    }
+
+    public function test_the_review_says_what_stops_a_toolkit_and_gives_a_second_one_of_a_name_its_own_key(): void
+    {
+        $this->assertSame('', $this->reviewOf(['mode' => 'create', 'named' => '', 'picks' => ['rg@1']])['preview']);
+        $this->assertSame('', $this->reviewOf(['mode' => 'create', 'named' => 'Empty', 'picks' => []])['preview']);
+        $this->assertSame('search-2', $this->reviewOf(['mode' => 'create', 'named' => 'Search', 'picks' => ['fd@1']])['key']);
+    }
+
     public function test_the_local_filter_shows_every_type_made_here_and_hides_what_shipped(): void
     {
         $this->seedSearchCopy();
@@ -126,5 +188,26 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     private function hasLines(array $lines): callable
     {
         return static fn ($items): bool => collect($items)->pluck('line', 'label')->all() === $lines;
+    }
+
+    /**
+     * The review the dialog reads for what is filled in.
+     *
+     * @param  array{mode: string, named: string, picks: list<string>}  $filled
+     * @return array<string, mixed>
+     */
+    private function reviewOf(array $filled): array
+    {
+        $review = [];
+
+        $this->get(route('toolkits.index', $filled))->assertInertia(
+            static function (AssertableInertia $page) use (&$review): void {
+                $page->reloadOnly('editorReview', static function (AssertableInertia $reload) use (&$review): void {
+                    $review = $reload->toArray()['props']['editorReview'];
+                });
+            },
+        );
+
+        return $review;
     }
 }

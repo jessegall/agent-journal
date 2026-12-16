@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import TitledSection from "@components/display/TitledSection.vue";
+import ReaderFieldList from "@components/reader/ReaderFieldList.vue";
+import ReaderLines from "@components/reader/ReaderLines.vue";
+import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
+import TextOutline from "@components/reader/TextOutline.vue";
+import type { RecordReaderData } from "@/generated/types/core";
+
+/**
+ * The facts of a record: its outline, its settings, its fields and its fact sections, in a narrow column or over the
+ * whole width.
+ */
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    reader: RecordReaderData;
+    isWide?: boolean;
+}>();
+</script>
+
+<template>
+    <div
+        :class="
+            isWide ? 'flex flex-col gap-4.5 pt-1 pb-5' : 'flex flex-col gap-4.5 py-3.5 @3xl:gap-6.5 @3xl:pt-5 @3xl:pb-7'
+        "
+        data-reader-facts-content
+    >
+        <template v-if="reader.outline">
+            <TextOutline :outline="reader.outline" />
+        </template>
+        <template v-if="reader.settings.length > 0">
+            <div class="flex flex-col px-4 @3xl:px-6" data-reader-settings>
+                <template v-for="setting in reader.settings" :key="setting.title">
+                    <ReaderSettingSelect :setting="setting" />
+                </template>
+            </div>
+        </template>
+        <template v-if="reader.fields.length > 0">
+            <div :class="isWide ? 'px-6' : 'px-4 @3xl:px-6'">
+                <ReaderFieldList :fields="reader.fields" :is-wide="isWide" />
+            </div>
+        </template>
+        <template v-for="section in reader.factSections" :key="section.title">
+            <TitledSection :title="section.title" :level="3" :count="section.count" compact is-inset>
+                <ReaderLines :lines="section.lines" is-inset />
+            </TitledSection>
+        </template>
+    </div>
+</template>

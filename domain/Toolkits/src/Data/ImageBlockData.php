@@ -7,6 +7,8 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\ReaderStateData;
 use Domain\Toolkits\Dto\EntryTree;
+use Domain\Toolkits\Http\Filters\ToolkitListFilter;
+use Domain\Toolkits\Models\ToolkitEntry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -42,6 +44,14 @@ final class ImageBlockData extends JournalData
         public readonly ReaderStateData|Optional $mark = new Optional(),
         public readonly int|Optional $newerVersion = new Optional(),
     ) {}
+
+    /**
+     * The toolkit of the list as a block that opens its page.
+     */
+    public static function ofEntry(ToolkitEntry $entry, EntryTree $tree): self
+    {
+        return self::plain($entry->frozen(), $tree, ToolkitListFilter::addressOf($entry));
+    }
 
     /**
      * The toolkit with its commands alone, before anything is known of the image it goes on.

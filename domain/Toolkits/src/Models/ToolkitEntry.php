@@ -7,10 +7,13 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\ToolkitEntryActionsData;
 use Domain\Toolkits\Data\ToolkitEntryReaderData;
 use Domain\Toolkits\Dto\ArchiveReview;
 use Domain\Toolkits\Dto\EntryReview;
@@ -62,6 +65,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
  * @method static \App\Engine\Domains\ModelQuery<static> ofType(\Domain\Toolkits\Enums\EntryType $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofTypes(list<\Domain\Toolkits\Enums\EntryType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> offeringAnyProgram(list<string> $programs)
  * @method static \App\Engine\Domains\ModelQuery<static> onAnyStep(list<string> $stepKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByKey()
@@ -76,7 +80,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('toolkit_entries')]
-final class ToolkitEntry extends RootModel implements ReadableRecord
+final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord
 {
     use MatchesWords;
     use ToolkitEntryRelationApi;
@@ -262,6 +266,15 @@ final class ToolkitEntry extends RootModel implements ReadableRecord
     public function frozen(): FrozenEntryData
     {
         return $this->getLatestRevision()->frozen($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return ToolkitEntryActionsData::from($this);
     }
 
     /**
@@ -471,7 +484,7 @@ final class ToolkitEntry extends RootModel implements ReadableRecord
     private function appendRevision(EntryReview $review): void
     {
         $this->name = $review->name;
-        $this->words = "{$this->key} {$review->name}";
+        $this->words = implode(' ', [$this->key, $review->name, ...$review->commands]);
         $this->definition = $review->definition;
 
         $this->save();
@@ -545,6 +558,18 @@ final class ToolkitEntry extends RootModel implements ReadableRecord
     protected function shipped(Builder $query): void
     {
         $query->where('origin', EntryOrigin::Shipped);
+    }
+
+    /**
+     * Limits the entries to those of any of the types.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<EntryType>  $types
+     */
+    #[Scope]
+    protected function ofTypes(Builder $query, array $types): void
+    {
+        $query->whereIn('type', $types);
     }
 
     /**

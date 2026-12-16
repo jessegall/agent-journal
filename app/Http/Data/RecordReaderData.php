@@ -45,6 +45,7 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  list<ReaderNoticeData>  $notices
      * @param  ReaderOutlineData|Optional  $outline
      * @param  string|Optional  $emptyText
+     * @param  string|Optional  $foldedFacts  the title the facts fold under, below the main column
      */
     public function __construct(
         public readonly string $title,
@@ -73,6 +74,7 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly array $notices = [],
         public readonly ReaderOutlineData|Optional $outline = new Optional(),
         public readonly string|Optional $emptyText = new Optional(),
+        public readonly string|Optional $foldedFacts = new Optional(),
     ) {}
 
     /**
@@ -293,6 +295,14 @@ class RecordReaderData extends JournalData implements Contextual
         $section = ReaderSectionData::from(['title' => $title, 'lines' => $lines, 'count' => $total]);
 
         return $this->withAppended('factSections', $section);
+    }
+
+    /**
+     * The reader with its fields and fact sections below the main column, folded under the title until a person opens them.
+     */
+    public function withFoldedFacts(string $title): static
+    {
+        return clone ($this, ['foldedFacts' => $title]);
     }
 
     /**

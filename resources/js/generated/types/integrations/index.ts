@@ -239,6 +239,7 @@ readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
+readonly foldedFacts?: string,
 };
 export type IntegrationAccountResource = {
 readonly id: string,

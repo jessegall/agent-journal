@@ -28,7 +28,7 @@ const emit = defineEmits<{
     <Menu
         :label="translate('toolkits.frontend.image.more', { name })"
         align="right"
-        trigger-class="grid size-5 place-items-center rounded-control text-text-3 hover:bg-hover hover:text-text"
+        trigger-class="grid size-5 place-items-center pointer-coarse:size-10 rounded-control text-text-3 hover:bg-hover hover:text-text"
     >
         <template #trigger><Icon name="dots-vertical" :size="16" /></template>
         <template v-if="href">

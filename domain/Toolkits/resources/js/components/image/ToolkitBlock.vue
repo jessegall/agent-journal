@@ -88,7 +88,7 @@ function moveByKey(event: KeyboardEvent): void {
         <IconButton
             icon="grip"
             size="sm"
-            class="cursor-grab touch-none"
+            class="cursor-grab touch-none pointer-coarse:size-10"
             :label="translate('toolkits.frontend.image.grip', { name: block.name })"
             :tooltip="false"
             :data-toolkit-grip="block.key"
@@ -135,6 +135,7 @@ function moveByKey(event: KeyboardEvent): void {
         <IconButton
             icon="close"
             size="sm"
+            class="pointer-coarse:size-10"
             :label="translate('toolkits.frontend.image.take_out', { name: block.name })"
             data-toolkit-remove
             @click="emit('remove')"

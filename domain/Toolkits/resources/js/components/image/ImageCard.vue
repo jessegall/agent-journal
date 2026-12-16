@@ -36,7 +36,7 @@ const state = computed(() => {
     <Link
         :href="image.href"
         :aria-label="image.description"
-        class="flex min-h-37 flex-col overflow-hidden rounded-card border focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+        class="flex flex-col @2xl:min-h-37 overflow-hidden rounded-card border focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
         :class="isOver ? 'border-tone-work bg-bg-2' : 'border-border-2 bg-bg hover:border-border-3'"
         :data-image-card="image.profileId"
     >

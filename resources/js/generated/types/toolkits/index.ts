@@ -1,4 +1,4 @@
-import { ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, StagedFile, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
+import { ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, StagedFile, CreationFormData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 export type ArchiveReview = {
 readonly expectedVersion: number,
 readonly blockerCount: number,
@@ -100,6 +100,7 @@ readonly name: string,
 readonly definition: EntryDefinitionData,
 readonly digest: string,
 readonly reachableKeys: string[],
+readonly commands: string[],
 readonly expectedVersion: number,
 readonly fingerprint: string,
 readonly givenFingerprint: string,
@@ -137,6 +138,12 @@ readonly bareLine: string,
 readonly baseLine: string,
 readonly description: string,
 };
+export type ImageChoiceData = {
+readonly profileId: string,
+readonly name: string,
+readonly href: string,
+readonly hasToolkit: boolean,
+};
 export type ImageCommandData = {
 readonly name: string,
 readonly isLeftOut: boolean,
@@ -169,6 +176,8 @@ readonly preview: string,
 export type ImageOverviewData = {
 readonly title: string,
 readonly line: string,
+readonly hint: string,
+readonly phoneHint: string,
 readonly images: ImageCardData[],
 };
 export type ImageRepairData = {
@@ -188,6 +197,9 @@ readonly blocks: ImageBlockData[],
 export type ImageShowPage = {
 image?: ImageData,
 draft?: ImageDraftData,
+additions?: ToolkitAdditionsData,
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -210,6 +222,13 @@ readonly platforms: string[],
 readonly source: StepSource,
 readonly recipeDigest: string,
 readonly inputs: Record<string, any>,
+};
+export type NamedImage = {
+readonly profileId: string,
+readonly name: string,
+readonly driver: string,
+readonly href: string,
+readonly image: ProfileImage,
 };
 export type OfferedProgram = {
 readonly tool: string,
@@ -298,6 +317,9 @@ readonly programs: Record<string, string>,
 readonly arguments: string[],
 readonly group: string,
 };
+export type ToolkitAdditionsData = {
+readonly items: ToolkitEntryListItemData[],
+};
 export type ToolkitAttemptResource = {
 readonly id: string,
 readonly number: number,
@@ -333,6 +355,28 @@ export type ToolkitDefinitionData = {
 readonly tools: EntryReferenceData[],
 readonly includes: EntryReferenceData[],
 };
+export type ToolkitEditorData = {
+readonly name: string,
+readonly note: string,
+readonly held: string[],
+readonly picks: ToolkitPickData[],
+readonly saveHref: string,
+readonly version: number,
+};
+export type ToolkitEditorReviewData = {
+readonly asked: string,
+readonly key: string,
+readonly definition: EntryDefinitionData,
+readonly commands: string[],
+readonly problem: string,
+readonly preview: string,
+};
+export type ToolkitEntryActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
+};
 export type ToolkitEntryListItemData = {
 usage: string,
 block?: ImageBlockData,
@@ -365,6 +409,7 @@ readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
+readonly foldedFacts?: string,
 };
 export type ToolkitEntryResource = {
 readonly id: string,
@@ -376,6 +421,9 @@ readonly version: number,
 };
 export type ToolkitEntryShowPage = {
 reader?: RecordReaderData,
+placement?: ToolkitPlacementData,
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -394,6 +442,16 @@ readonly entries: FrozenEntryData[],
 readonly stepKeys: string[],
 readonly digest: string,
 };
+export type ToolkitPickData = {
+readonly pin: string,
+readonly name: string,
+readonly type: string,
+readonly commands: string[],
+};
+export type ToolkitPlacementData = {
+readonly block?: ImageBlockData,
+readonly images: ImageChoiceData[],
+};
 export type ToolkitRevisionResource = {
 readonly id: string,
 readonly number: number,
@@ -411,6 +469,8 @@ readonly version: number,
 };
 export type ToolkitsIndexPage = {
 overview?: ImageOverviewData,
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -423,6 +483,8 @@ openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ToolkitsPageLayout = {
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,

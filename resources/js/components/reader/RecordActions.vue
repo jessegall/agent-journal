@@ -6,13 +6,14 @@ import type { MenuData, PageActionData, PageMenuActionData, RecordReaderData } f
 
 /**
  * The actions in a record's header: the record's leading actions as buttons, the main one first, what the page adds in
- * the slot, and the menu that holds every action.
+ * the slot, which may be the main one, and the menu that holds every action.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     reader: RecordReaderData;
+    hasPagePrimary?: boolean;
 }>();
 
 // ----------[ Computed ]----------
@@ -30,7 +31,12 @@ function leadingActionsOf(menu: MenuData | null): PageActionData[] {
 
 <template>
     <template v-for="(action, index) in leadingActions" :key="action.label">
-        <PageActionButton :action="action" :is-primary="index === 0" :data-reader-primary="index === 0 ? '' : undefined" data-page-action />
+        <PageActionButton
+            :action="action"
+            :is-primary="index === 0 && !hasPagePrimary"
+            :data-reader-primary="index === 0 ? '' : undefined"
+            data-page-action
+        />
     </template>
     <slot />
     <template v-if="reader.contextMenu">

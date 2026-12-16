@@ -121,6 +121,17 @@ final class ProfileImage extends JournalDto
     }
 
     /**
+     * Whether the toolkit is on the image itself, not only in another one on it.
+     */
+    public function holds(string $toolkitKey): bool
+    {
+        return array_any(
+            $this->stack,
+            static fn (FrozenEntryData $toolkit): bool => $toolkit->reference->key === $toolkitKey,
+        );
+    }
+
+    /**
      * The names of its toolkits, from the top down.
      *
      * @return list<string>

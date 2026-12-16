@@ -9,11 +9,13 @@ use App\Http\Screens\Attributes\Route;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Toolkits\Data\ImageData;
 use Domain\Toolkits\Data\ImageDraftData;
+use Domain\Toolkits\Data\ToolkitAdditionsData;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitSelectionEvent;
 use Domain\Toolkits\Http\Layouts\ToolkitsPageLayout;
 use Domain\Toolkits\Http\Resolvers\ImageDraftResolver;
 use Domain\Toolkits\Http\Resolvers\ImageResolver;
+use Domain\Toolkits\Http\Resolvers\ToolkitAdditionsResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
@@ -32,6 +34,12 @@ final class ImageShowPage extends ToolkitsPageLayout
 
     #[DataResolver(ImageDraftResolver::class)]
     public OptionalProp|ImageDraftData $draft;
+
+    /**
+     * Every toolkit to add, read when a phone asks for them.
+     */
+    #[DataResolver(ToolkitAdditionsResolver::class)]
+    public OptionalProp|ToolkitAdditionsData $additions;
 
     #[Override]
     protected function slotComponent(): Option

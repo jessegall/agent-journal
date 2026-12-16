@@ -846,6 +846,7 @@ readonly empty: PageNoticeData,
 readonly itemComponent?: PageComponentData,
 readonly slotComponent?: PageComponentData,
 readonly topComponent?: PageComponentData,
+readonly phoneTabs?: PhoneTabsData,
 readonly forms: CreationFormData[],
 readonly dialogs: PageDialogData[],
 readonly isListHidden: boolean,
@@ -1223,6 +1224,11 @@ export type PendingSignInData = {
 readonly userId: string,
 readonly shouldRemember: boolean,
 };
+export type PhoneTabsData = {
+readonly label: string,
+readonly beside: string,
+readonly list: string,
+};
 export type PipelineNode = {
 readonly items: NodeSequence,
 readonly isNegated: boolean,
@@ -1391,6 +1397,7 @@ readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
+readonly foldedFacts?: string,
 };
 export type RecordServedRequestData = {
 readonly method: string,

@@ -2,6 +2,7 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
+import AddToolkitDialog from "../dialog/AddToolkitDialog.vue";
 import ImageChangeBar from "./ImageChangeBar.vue";
 import ImageRepair from "./ImageRepair.vue";
 import ImageSaves from "./ImageSaves.vue";
@@ -11,7 +12,7 @@ import TakeOutArea from "./TakeOutArea.vue";
 import ToolkitDragGhost from "./ToolkitDragGhost.vue";
 import { pinOf, useImageStack } from "../../composables/useImageStack";
 import { translate } from "@shared/translate";
-import type { ImageData, ImageDraftData, ImageSaveData } from "@/generated/types/toolkits";
+import type { ImageData, ImageDraftData, ImageSaveData, ToolkitAdditionsData } from "@/generated/types/toolkits";
 
 /**
  * The image of one profile: whether agents have it, the card with its toolkits on the base, how far its build is and every
@@ -23,11 +24,13 @@ import type { ImageData, ImageDraftData, ImageSaveData } from "@/generated/types
 const props = defineProps<{
     image: ImageData;
     draft?: ImageDraftData;
+    additions?: ToolkitAdditionsData;
 }>();
 
 // ----------[ State ]----------
 
 const isSaving = ref(false);
+const isAdding = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -144,6 +147,7 @@ function restore(kept: ImageSaveData): void {
                 :base-line="image.baseLine"
                 :base-commands="image.baseCommands"
                 @moved="keepOrder"
+                @add="isAdding = true"
             />
             <template v-if="note">
                 <p class="mt-2 text-small text-text-3">{{ note }}</p>
@@ -164,5 +168,8 @@ function restore(kept: ImageSaveData): void {
         </template>
         <TakeOutArea />
         <ToolkitDragGhost />
+        <template v-if="isAdding">
+            <AddToolkitDialog :additions="additions" @close="isAdding = false" />
+        </template>
     </article>
 </template>

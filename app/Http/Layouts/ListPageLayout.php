@@ -26,6 +26,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageDialogData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\PhoneTabsData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Filters\Contracts\ListFilter;
@@ -514,6 +515,16 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The tabs the page shows on a phone, for a page whose slot is not a record of the list; none unless it names them.
+     *
+     * @return Option<PhoneTabsData>
+     */
+    protected function phoneTabs(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The component the page names above its items, such as an offer to go on with unsaved work; none for nothing.
      *
      * @return Option<PageComponentData>
@@ -718,6 +729,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             ->itemComponent($itemComponent)
             ->slotComponent($slotComponent)
             ->topComponent($topComponent)
+            ->phoneTabs($this->phoneTabs()->getOrElse(Optional::create()))
             ->forms($forms)
             ->dialogs($this->dialogs())
             ->isListHidden($this->isListHidden())

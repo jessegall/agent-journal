@@ -11,6 +11,7 @@ use App\Http\Data\ListFrameData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\PhoneTabsData;
 use App\Http\Menus\Data\MenuData;
 use Spatie\LaravelData\Optional;
 
@@ -32,6 +33,7 @@ final class ListFrameDataBuilding extends ValueBuilding
         'itemComponent',
         'slotComponent',
         'topComponent',
+        'phoneTabs',
         'forms',
         'dialogs',
     ];
@@ -122,6 +124,17 @@ final class ListFrameDataBuilding extends ValueBuilding
     public function topComponent(PageComponentData|Optional $topComponent): self
     {
         return $this->with('topComponent', $topComponent);
+    }
+
+    /**
+     * The builder with the phone tabs set.
+     *
+     * @param  PhoneTabsData|Optional  $phoneTabs
+     * @return self
+     */
+    public function phoneTabs(PhoneTabsData|Optional $phoneTabs): self
+    {
+        return $this->with('phoneTabs', $phoneTabs);
     }
 
     /**

@@ -23,6 +23,7 @@ readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
+readonly foldedFacts?: string,
 };
 export type AccountShowPage = {
 reader?: RecordReaderData,
@@ -160,6 +161,7 @@ readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
+readonly foldedFacts?: string,
 };
 export type AgentResource = {
 readonly id: string,

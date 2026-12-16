@@ -60,12 +60,16 @@ useShortcuts(
 );
 
 onMounted(() => {
+    document.addEventListener("keydown", keepLostFocus);
+
     if (props.open) {
         void takeFocus();
     }
 });
 
 onBeforeUnmount(() => {
+    document.removeEventListener("keydown", keepLostFocus);
+
     if (props.open) {
         giveFocusBack();
     }
@@ -90,6 +94,10 @@ async function takeFocus(): Promise<void> {
     const wanted = props.initialFocus === undefined ? null : dialog?.querySelector<HTMLElement>(props.initialFocus);
 
     (wanted ?? dialog?.querySelector<HTMLElement>(FIELD) ?? dialog)?.focus();
+}
+
+function keepLostFocus(event: KeyboardEvent): void {
+    if (props.open && document.activeElement === document.body) keepFocusInside(event);
 }
 
 function keepFocusInside(event: KeyboardEvent): void {

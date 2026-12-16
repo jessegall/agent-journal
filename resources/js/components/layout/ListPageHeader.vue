@@ -17,6 +17,7 @@ defineProps<{
     results: ListResultsData;
     listSearch: ListSearchData | null;
     pendingAction?: PageActionData | null;
+    isListHiddenOnPhone?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -35,7 +36,8 @@ const searchWords = defineModel<string>("searchWords", { required: true });
                     inset
                     :label="listSearch.label"
                     :search-delay="300"
-                    class="w-50"
+                    class="w-50 @max-2xl:w-32"
+                    :class="{ '@max-2xl:hidden': isListHiddenOnPhone }"
                     data-list-search
                     @search="emit('search', $event)"
                 />

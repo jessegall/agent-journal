@@ -30,10 +30,7 @@ const bodyCase = computed(() => {
 });
 
 const isEmpty = computed(
-    () =>
-        bodyCase.value === "none" &&
-        props.reader.notices.length === 0 &&
-        props.reader.sections.length === 0,
+    () => bodyCase.value === "none" && props.reader.notices.length === 0 && props.reader.sections.length === 0,
 );
 </script>
 

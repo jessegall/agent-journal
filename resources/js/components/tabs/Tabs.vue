@@ -18,7 +18,7 @@ const props = withDefaults(
         fill?: boolean;
         tabs?: readonly TabItem[];
         label?: string;
-        variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare";
+        variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare" | "even";
         line?: "brand" | "quiet";
         keepsPageState?: boolean;
         hasPanels?: boolean;

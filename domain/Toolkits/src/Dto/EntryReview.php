@@ -24,6 +24,7 @@ final class EntryReview extends JournalDto
      * @param  EntryDefinitionData  $definition
      * @param  string  $digest  the SHA-256 of the definition in its canonical order
      * @param  list<string>  $reachableKeys  every entry key the definition reaches, itself included
+     * @param  list<string>  $commands  every command name the entry gives, those of the toolkits in it included
      * @param  int  $expectedVersion  the version the change was made from; 0 for a new entry
      * @param  string  $fingerprint  the fingerprint of the review now
      * @param  string  $givenFingerprint  the fingerprint of the review the author saw
@@ -36,6 +37,7 @@ final class EntryReview extends JournalDto
         public readonly EntryDefinitionData $definition,
         public readonly string $digest,
         public readonly array $reachableKeys,
+        public readonly array $commands,
         public readonly int $expectedVersion,
         public readonly string $fingerprint,
         public readonly string $givenFingerprint,
@@ -58,6 +60,7 @@ final class EntryReview extends JournalDto
             'definition' => $candidate->definition,
             'digest' => ToolkitDigest::of($candidate->definition->stored()),
             'reachableKeys' => $closure->keys(),
+            'commands' => $closure->tree()->commandsUnder($candidate),
             'expectedVersion' => $candidate->reference->version - 1,
             'fingerprint' => $fingerprint,
             'givenFingerprint' => $fingerprint,
