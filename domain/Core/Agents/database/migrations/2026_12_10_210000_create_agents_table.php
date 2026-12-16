@@ -19,7 +19,7 @@ return new class extends Migration
 
         Schema::create('agents', function (Blueprint $table): void {
             $table->ulid('id')->primary();
-            $table->foreignUlid('actor_id')->unique()->constrained('actors')->restrictOnDelete();
+            $table->ulid('actor_id')->unique();
             $table->unsignedBigInteger('number')->unique();
 
             $table->string('name', 120);

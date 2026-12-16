@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('chat_dock_items', function (Blueprint $table): void {
             $table->ulid('id')->primary();
-            $table->foreignUlid('inbox_id')->constrained('inboxes')->cascadeOnDelete();
+            $table->ulid('inbox_id')->index();
 
             $table->string('record', 100);
 

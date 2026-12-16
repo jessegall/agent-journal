@@ -23,7 +23,7 @@ return new class extends Migration
             $table->ulid('agent_actor_id')->unique();
             $table->ulid('inbox_id');
 
-            $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->ulid('project_id')->index();
             $table->ulid('driver_run_id');
             $table->text('start_code')->unique();
             $table->timestampsTz();

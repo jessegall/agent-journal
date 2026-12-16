@@ -17,7 +17,7 @@ return new class extends Migration
             $table->ulid('id')->primary();
 
             $table->foreignUlid('profile_id')->constrained('profiles')->cascadeOnDelete();
-            $table->foreignUlid('actor_id')->unique()->constrained('actors')->cascadeOnDelete();
+            $table->ulid('actor_id')->unique();
 
             $table->timestampsTz();
         });
