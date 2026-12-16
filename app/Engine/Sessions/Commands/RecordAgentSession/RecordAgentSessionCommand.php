@@ -7,12 +7,14 @@ namespace App\Engine\Sessions\Commands\RecordAgentSession;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Sessions\Models\DriverRun;
 
 /**
  * Stores the provider session an actor's last run on a driver reported, so the next message resumes it.
  */
-final readonly class RecordAgentSessionCommand extends Command
+final readonly class RecordAgentSessionCommand extends Command implements InternalCommand
 {
     /**
      * @param  string  $agentId
@@ -24,5 +26,7 @@ final readonly class RecordAgentSessionCommand extends Command
         public string $agentId,
         public string $driver,
         public string $providerSessionId,
+        #[Target(DriverRun::class)]
+        public string $runId,
     ) {}
 }

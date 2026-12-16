@@ -135,7 +135,6 @@ return [
     // ----------[ Engine ]----------
 
     'engine.bus.actor_type_refused' => ':command can only be run by a :type.',
-    'engine.bus.internal_command_refused.for_command' => ':short_name is run by the journal itself, not from a page or a tool.',
     'engine.bus.command_value_missing.named' => ':short_name needs :name. Fill it in and try again.',
     'engine.bus.refused_by_state' => 'A script blocked this.',
     'engine.domain_switches.refused.core_domain' => 'The journal cannot run without :label, so it stays on.',

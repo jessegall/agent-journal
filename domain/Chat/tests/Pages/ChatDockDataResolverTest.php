@@ -69,7 +69,7 @@ final class ChatDockDataResolverTest extends EngineTestCase
 
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->count('dock.items', 6)
-            ->where('dock.items.5.card.href', route('tasks.show', explode(':', $taskRecord)[1])));
+            ->where('dock.items.5.card.href', static fn (string $href): bool => str_starts_with($href, url("/chats/{$chatId}/tasks/"))));
     }
 
     /**

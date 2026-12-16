@@ -7,15 +7,23 @@ namespace App\Engine\Sessions\Commands\CreateDriverRun;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Sessions\Enums\DriverRunType;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
  * Opens a run of an actor's program, named by the hash of the token its hooks call with.
  */
-final readonly class CreateDriverRunCommand extends Command
+final readonly class CreateDriverRunCommand extends Command implements InternalCommand
 {
+    /**
+     * @var Option<ProgramImageData>
+     */
+    public Option $programImage;
+
     /**
      * @param  string  $actorId
      * @param  string  $subject
@@ -23,6 +31,8 @@ final readonly class CreateDriverRunCommand extends Command
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known
      * @param  DriverRunType  $type
+     * @param  Option<ProgramImageData>|null  $programImage  the image the run's container runs on; none for a run on the
+     *                                                       user's machine
      */
     public function __construct(
         #[Target(Actor::class)]
@@ -32,5 +42,8 @@ final readonly class CreateDriverRunCommand extends Command
         public string $driver,
         public Option $workingFolder,
         public DriverRunType $type = DriverRunType::Turn,
-    ) {}
+        Option|null $programImage = null,
+    ) {
+        $this->programImage = $programImage ?? None::create();
+    }
 }

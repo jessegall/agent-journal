@@ -24,6 +24,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
             'driver' => $command->driver,
             'type' => $command->type,
             'workingFolder' => $command->workingFolder,
+            'programImage' => $command->programImage,
         ]);
 
         return DriverRun::create($actor, $data);

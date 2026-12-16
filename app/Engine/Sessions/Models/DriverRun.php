@@ -154,6 +154,21 @@ final class DriverRun extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * The receipt of the image the run ran on, for the session of the actor on the driver; none when the run has
+     * ended, is another actor's or ran on another driver.
+     *
+     * @param  Actor  $actor
+     * @param  class-string<Driver>  $driver
+     * @return Option<ProgramImageData>
+     */
+    public function imageForSession(Actor $actor, string $driver): Option
+    {
+        $isOwnOpenRun = ! $this->is_ended && $this->actor_id === $actor->getKey() && $this->driver === $driver;
+
+        return $this->program_image->filter(static fn (): bool => $isOwnOpenRun);
+    }
+
+    /**
      * Records the files the run's file watcher found changed.
      *
      * @param  list<FileChangeData>  $changes

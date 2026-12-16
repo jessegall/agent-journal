@@ -101,11 +101,7 @@ final class RecordProgramImageTest extends EngineTestCase
             'programs' => ['rg', 'fd'],
         ]);
 
-        $session = AgentSession::record($this->actor(), StreamJsonDriver::class, 'session-one');
-
-        $session->program_image = new Some($receipt);
-
-        $session->save();
+        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-one', new Some($receipt));
 
         $read = AgentSession::query()->usingImages(['sha256:d9e8'])->firstOrFail();
 
@@ -115,9 +111,9 @@ final class RecordProgramImageTest extends EngineTestCase
 
     public function test_a_session_from_before_has_no_receipt(): void
     {
-        $session = AgentSession::record($this->actor(), StreamJsonDriver::class, 'session-one');
+        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-one', None::create());
 
-        $this->assertTrue($session->fresh()->program_image->isEmpty());
+        $this->assertTrue(AgentSession::query()->firstOrFail()->program_image->isEmpty());
     }
 
     /**

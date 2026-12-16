@@ -11,6 +11,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Sessions\Dto\RecordAgentSession;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
 use App\Engine\Sessions\Resources\AgentSessionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -79,20 +80,23 @@ final class AgentSession extends RootModel
     // ----------[ Queries ]----------
 
     /**
-     * The actor's session on this driver, made or moved to the provider session the last run reported.
+     * The actor's session on the driver with the provider session and image receipt the last run reported, its version
+     * one up from the one it replaces.
      *
      * @param  Actor  $actor
-     * @param  class-string<Driver>  $driver
-     * @param  string  $providerSessionId
+     * @param  Option<self>  $existing  the session the actor had on the driver, locked
+     * @param  RecordAgentSession  $data
      * @return self
      */
-    public static function record(Actor $actor, string $driver, string $providerSessionId): self
+    public static function record(Actor $actor, Option $existing, RecordAgentSession $data): self
     {
-        $session = self::query()->ofActor($actor)->onDriver($driver)->firstOrNew();
+        $session = $existing->getOrCall(static fn (): self => new self());
+        $version = $existing->map(static fn (self $kept): int => $kept->version + 1)->getOrElse(1);
+
+        $session->fillFromData($data);
 
         $session->actor_id = $actor->getKey();
-        $session->driver = $driver;
-        $session->provider_session_id = $providerSessionId;
+        $session->version = $version;
 
         $session->setUpdatedAt($session->freshTimestamp());
 

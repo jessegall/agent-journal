@@ -72,12 +72,7 @@ final readonly class SessionRunner
     {
         $start = $this->publications->publishedStartOf($agent, $this->driverStartFor($agent, $settings));
         $collector = new TurnCollector();
-        $sessionId = $this->runTurn($agent, $start, $settings, $prompt, $whenTaken, $collector);
-
-        foreach ($sessionId as $usedId) {
-            $this->recordSession($agent, $settings, $usedId);
-        }
-
+        $this->runTurn($agent, $start, $settings, $prompt, $whenTaken, $collector);
         $this->recordUsage($settings, $collector);
 
         return $collector->turnReply();
@@ -123,7 +118,8 @@ final readonly class SessionRunner
 
     /**
      * Runs one turn of the prompt under a driver run of its own, which ends with the turn also when the program fails,
-     * and gives the session the program ran in; none when it was stopped before it got the prompt.
+     * and records the session the program ran in before the run ends; none when it was stopped before it got the
+     * prompt.
      *
      * @param  Actor  $agent
      * @param  DriverStartOptions  $start
@@ -131,7 +127,7 @@ final readonly class SessionRunner
      * @param  string  $prompt
      * @param  Closure(): void  $whenTaken
      * @param  TurnCollector  $collector
-     * @return Option<string>
+     * @return void
      */
     private function runTurn(
         Actor $agent,
@@ -140,7 +136,7 @@ final readonly class SessionRunner
         string $prompt,
         Closure $whenTaken,
         TurnCollector $collector,
-    ): Option {
+    ): void {
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token);
         $tokenedStart = $start->withEnvironment([DriverStartOptions::TOKEN_VARIABLE => $token]);
@@ -152,9 +148,11 @@ final readonly class SessionRunner
         try {
             $sessionId = $this->runProgram($tokenedStart, $settings->driver, $runId, $prompt, $whenTaken, $collector);
 
-            $collector->refusedStopTexts = $this->textsOfRefusedStops($runId);
+            foreach ($sessionId as $usedId) {
+                $this->recordSession($agent, $settings, $usedId, $runId);
+            }
 
-            return $sessionId;
+            $collector->refusedStopTexts = $this->textsOfRefusedStops($runId);
         } finally {
             $this->commands->dispatch(new EndDriverRunCommand($runId));
         }
@@ -211,12 +209,13 @@ final readonly class SessionRunner
     }
 
     /**
-     * Records the session the agent's turn ran in, so its next turn resumes it.
+     * Records the session the agent's turn ran in, with the image its run ran on, while the run is still open, so its
+     * next turn resumes it.
      */
-    private function recordSession(Actor $agent, SessionSettings $settings, string $sessionId): void
+    private function recordSession(Actor $agent, SessionSettings $settings, string $sessionId, string $runId): void
     {
         $agentId = $agent->getKey();
-        $command = new RecordAgentSessionCommand($agentId, $settings->driver, $sessionId);
+        $command = new RecordAgentSessionCommand($agentId, $settings->driver, $sessionId, $runId);
 
         $this->commands->dispatch($command);
     }

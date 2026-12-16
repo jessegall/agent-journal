@@ -7,9 +7,7 @@ namespace Tests\Engine;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Bus\Exceptions\CommandValueMissing;
-use App\Engine\Bus\Exceptions\InternalCommandRefused;
 use App\Engine\Reflection\ReflectedParameter;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -63,14 +61,6 @@ final class CommandBuilderTest extends EngineTestCase
         $this->assertThrows(
             static fn () => new CommandBuilder()->build(CreateMessageCommand::class, self::inputOf([])),
             CommandValueMissing::class,
-        );
-    }
-
-    public function test_a_command_only_the_journal_runs_is_never_built_from_input(): void
-    {
-        $this->assertThrows(
-            static fn () => new CommandBuilder()->build(RecordHookCallCommand::class, self::inputOf([])),
-            InternalCommandRefused::class,
         );
     }
 

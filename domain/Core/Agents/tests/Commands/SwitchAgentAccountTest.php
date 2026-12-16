@@ -10,7 +10,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -114,7 +113,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->assertStringNotContainsString('Hello.', $this->startOf($actor));
 
-        $this->dispatch(new RecordAgentSessionCommand($actor->getKey(), StreamJsonDriver::class, 'claude-1'));
+        $this->recordSession($actor, StreamJsonDriver::class, 'claude-1', None::create());
 
         $accountId = $this->domain(AgentsApi::class)->findOrFail($agent->id)->account_id;
 
@@ -125,7 +124,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $this->travel(1)->minutes();
 
         $this->asActor($actor, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::COLOUR])));
-        $this->dispatch(new RecordAgentSessionCommand($actor->getKey(), ExecDriver::class, 'codex-1'));
+        $this->recordSession($actor, ExecDriver::class, 'codex-1', None::create());
 
         $this->assertStringNotContainsString(self::COLOUR, $this->startOf($actor));
 

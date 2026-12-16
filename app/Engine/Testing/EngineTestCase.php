@@ -13,10 +13,14 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\AgentSessionResource;
 use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Config\Repository;
@@ -30,6 +34,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Testing\Fakes\EventFake;
 use Override;
 use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * The base of every test of the engine and of a domain built on it: a fresh database of the engine's domains, actors to
@@ -152,6 +157,36 @@ abstract class EngineTestCase extends TestCase
         $this->app->instance(SecretStorage::class, $secrets);
 
         return $secrets;
+    }
+
+    /**
+     * Records the actor's session on the driver as a turn does: from an open run of the driver, with the image
+     * receipt it ran on, if any.
+     *
+     * @param  Actor  $actor
+     * @param  class-string<Driver>  $driver
+     * @param  string  $providerSessionId
+     * @param  Option<ProgramImageData>  $receipt
+     * @return AgentSessionResource
+     */
+    protected function recordSession(
+        Actor $actor,
+        string $driver,
+        string $providerSessionId,
+        Option $receipt,
+    ): AgentSessionResource {
+        $run = new CreateDriverRunCommand(
+            $actor->getKey(),
+            'session',
+            DriverRun::hashOf(Str::random()),
+            driver: $driver,
+            workingFolder: None::create(),
+            programImage: $receipt,
+        );
+
+        $runId = $this->dispatch($run)->id;
+
+        return $this->dispatch(new RecordAgentSessionCommand($actor->getKey(), $driver, $providerSessionId, $runId));
     }
 
     /**

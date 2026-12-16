@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Sessions\Enums\DriverRunType;
 use PhpOption\Option;
 
@@ -20,6 +21,7 @@ final class CreateDriverRun extends JournalDto
      * @param  class-string<Driver>  $driver
      * @param  DriverRunType  $type
      * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known
+     * @param  Option<ProgramImageData>  $programImage  the image the run's container runs on
      */
     public function __construct(
         public readonly string $subject,
@@ -27,5 +29,6 @@ final class CreateDriverRun extends JournalDto
         public readonly string $driver,
         public readonly DriverRunType $type,
         public readonly Option $workingFolder,
+        public readonly Option $programImage,
     ) {}
 }
