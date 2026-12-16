@@ -7,6 +7,7 @@ namespace App\Engine\Bus;
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Bus\Exceptions\CommandNameTaken;
 use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\Contracts\Domain;
@@ -228,7 +229,8 @@ final class HandlerRegistry
     }
 
     /**
-     * The commands by their short class name, refusing two of one name.
+     * The commands a page or tool may run by their short class name, refusing two of one name; an internal command is
+     * left out.
      *
      * @param  list<class-string<Command>>  $commands
      * @return array<string, class-string<Command>>
@@ -238,6 +240,10 @@ final class HandlerRegistry
         $named = [];
 
         foreach ($commands as $command) {
+            if (is_subclass_of($command, InternalCommand::class)) {
+                continue;
+            }
+
             $name = class_basename($command);
             $taken = $named[$name] ?? null;
 

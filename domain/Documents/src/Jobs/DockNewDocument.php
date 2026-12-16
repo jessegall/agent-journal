@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Jobs;
 
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatApi;
@@ -15,7 +16,7 @@ use Domain\Documents\Docking\DockableDocument;
  * Docks a new document in the chat its writer works in.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class DockNewDocument implements Job
+final readonly class DockNewDocument implements DisplayOnly, Job
 {
     public function __construct(public string $documentId) {}
 

@@ -50,6 +50,7 @@ final class CommandBus implements Contracts\CommandBus
         private readonly Bus\Dispatcher $jobs,
         private readonly ReflectorFactory $reflectors,
         private readonly DomainRegistry $domains,
+        private readonly DisplayDelivery $displays,
         private readonly array $middleware,
     ) {}
 
@@ -84,9 +85,7 @@ final class CommandBus implements Contracts\CommandBus
         $messages = $this->messages->pullAll();
 
         foreach ($messages as $message) {
-            if ($this->domains->loads($message::class)) {
-                $this->send($message);
-            }
+            $this->displays->attempt($message::class, fn () => $this->sendLoaded($message));
         }
 
         if ($messages !== []) {
@@ -227,6 +226,16 @@ final class CommandBus implements Contracts\CommandBus
         $result = $this->sendThroughMiddleware($command);
 
         return self::receiptOf($result);
+    }
+
+    /**
+     * Sends the message on while its domain is loaded.
+     */
+    private function sendLoaded(BusMessage $message): void
+    {
+        if ($this->domains->loads($message::class)) {
+            $this->send($message);
+        }
     }
 
     /**

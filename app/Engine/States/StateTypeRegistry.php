@@ -181,10 +181,21 @@ final class StateTypeRegistry
      */
     private function classesByName(): array
     {
-        return $this->classesByName ??= array_column(array_map(static fn (string $class): array => [
+        return $this->classesByName ??= array_column(array_map(self::namedClassOf(...), $this->all()), 1, 0);
+    }
+
+    /**
+     * The state class with the name it is stored under, as a pair.
+     *
+     * @param  class-string<ActorState>  $class
+     * @return array{0: string, 1: class-string<ActorState>}
+     */
+    private static function namedClassOf(string $class): array
+    {
+        return [
             self::nameOfClass($class),
             $class,
-        ], $this->all()), 1, 0);
+        ];
     }
 
     /**

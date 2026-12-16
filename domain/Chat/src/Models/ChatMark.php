@@ -16,11 +16,14 @@ use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\RefuseChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
+use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkUpdated;
+use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -95,11 +98,18 @@ final class ChatMark extends RootModel
      * @param  CreateChatMarkData  $data
      * @return self
      */
-    public static function create(Actor $actor, Inbox $inbox, Option $toolCallId, CreateChatMarkData $data): self
-    {
+    public static function create(
+        Actor $actor,
+        Inbox $inbox,
+        Option $toolCallId,
+        MarkWriter $writer,
+        CreateChatMarkData $data,
+    ): self {
         $mark = new self();
 
         $mark->fillFromData($data, self::columnValueOf(...));
+
+        $mark->assertWrittenBy($writer, $inbox);
 
         $mark->inbox_id = $inbox->id;
         $mark->actor_id = $actor->getKey();
@@ -110,6 +120,28 @@ final class ChatMark extends RootModel
         $mark->raise(new ChatMarkCreated($mark->inbox_id, $mark->id));
 
         return $mark;
+    }
+
+    /**
+     * Refuses a Working mark from a writer outside its chat, or from a run that works in another chat; the marks the
+     * journal writes itself pass.
+     */
+    private function assertWrittenBy(MarkWriter $writer, Inbox $inbox): void
+    {
+        if ($this->type->isNot(ChatMarkType::Working)) {
+            return;
+        }
+
+        if (! $writer->isMember) {
+            throw ChatMarkRefused::notMember();
+        }
+
+        $chatSubject = InboxSubject::of($inbox->id);
+        $isWrongChat = $writer->runSubject->filterNot(static fn (string $subject): bool => $subject === $chatSubject)->isDefined();
+
+        if ($isWrongChat) {
+            throw ChatMarkRefused::wrongChat();
+        }
     }
 
     // ----------[ Mutations ]----------
@@ -168,6 +200,20 @@ final class ChatMark extends RootModel
     public function isRefused(): bool
     {
         return $this->type->is(ChatMarkType::Refused);
+    }
+
+    /**
+     * Deletes the Working mark the actor wrote; any other mark is refused.
+     */
+    public function deleteBy(Actor $actor): void
+    {
+        $isCallersWorkingMark = $this->type->is(ChatMarkType::Working) && $this->actor_id === $actor->getKey();
+
+        if (! $isCallersWorkingMark) {
+            throw ChatMarkRefused::notWrittenByCaller();
+        }
+
+        $this->delete();
     }
 
     /**

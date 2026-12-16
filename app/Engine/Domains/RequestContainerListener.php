@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Bus\DisplayDelivery;
 use Closure;
 use Illuminate\Container\Container;
 
@@ -31,9 +32,19 @@ final readonly class RequestContainerListener
     }
 
     /**
-     * Makes the listener and hands it the event.
+     * Hands the event to the listener; a display-only listener that fails leaves the work it describes going on.
      */
     public function handle(object $event): void
+    {
+        $displays = Container::getInstance()->make(DisplayDelivery::class);
+
+        $displays->attempt($this->listener, fn () => $this->deliver($event));
+    }
+
+    /**
+     * Makes the listener and hands it the event.
+     */
+    private function deliver(object $event): void
     {
         $listener = Container::getInstance()->make($this->listener);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Jobs;
 
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatApi;
@@ -17,7 +18,7 @@ use PhpOption\Option;
  * Puts a question an agent asked in the chat the agent works in, where it is drawn as a card to answer.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class DockCreatedQuestion implements Job
+final readonly class DockCreatedQuestion implements DisplayOnly, Job
 {
     /**
      * @param  string  $questionId

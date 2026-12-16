@@ -6,6 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -17,7 +18,7 @@ use PhpOption\None;
 /**
  * Marks a chat's agent as stopped as soon as someone asks its run to stop.
  */
-final readonly class MarkStoppedRun
+final readonly class MarkStoppedRun implements DisplayOnly
 {
     public function __construct(
         private CurrentActor $current,

@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\CreateChatMark;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -15,7 +16,7 @@ use PhpOption\Option;
 /**
  * Draws a mark in a chat about what the actor is doing.
  */
-final readonly class CreateChatMarkCommand extends ChatCommand implements AuthenticatedCommand
+final readonly class CreateChatMarkCommand extends ChatCommand implements AuthenticatedCommand, InternalCommand
 {
     use HasAuthenticatedActor;
 

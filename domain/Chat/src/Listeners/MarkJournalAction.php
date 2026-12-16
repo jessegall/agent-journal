@@ -6,6 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Actors\Contracts\ActorActivity;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayOnly;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
@@ -16,7 +17,7 @@ use PhpOption\None;
 /**
  * Writes what an actor did, such as saving a memory, as a mark in the chat the actor works in.
  */
-final readonly class MarkJournalAction
+final readonly class MarkJournalAction implements DisplayOnly
 {
     public function __construct(
         private CurrentInbox $inbox,

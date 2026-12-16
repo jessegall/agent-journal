@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Events\ProcessCreated;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
@@ -16,7 +17,7 @@ use Domain\Core\Inboxes\InboxesApi;
  * Docks a new command in the chat its run works in; nothing for a command of a run of anything else or a chat that is
  * gone.
  */
-final readonly class DockProcessOfChat
+final readonly class DockProcessOfChat implements DisplayOnly
 {
     public function __construct(private CommandBus $commands, private DriverRunStore $runs, private InboxesApi $inboxes) {}
 

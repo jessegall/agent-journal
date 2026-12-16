@@ -105,8 +105,10 @@ final class UpdateStatus extends JournalDto
      */
     public static function ofInstalled(Option $installed): self
     {
+        $knownCommit = $installed->filter(self::isKnownCommit(...));
+
         return new self(
-            $installed->filter(self::isKnownCommit(...)),
+            $knownCommit,
             None::create(),
             false,
             None::create(),

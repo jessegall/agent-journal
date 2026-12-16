@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\States\Enums\HookType;
@@ -22,7 +23,7 @@ use PhpOption\Option;
 /**
  * Draws a mark in the chat a run works for: the tool the agent is using, and done when it stops.
  */
-final readonly class MarkToolUse
+final readonly class MarkToolUse implements DisplayOnly
 {
     public function __construct(
         private CommandBus $commands,

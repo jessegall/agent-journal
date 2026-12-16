@@ -77,6 +77,13 @@ return [
 
     'dock_item.created_notice' => 'Docked in :chat.',
 
+    // ----------[ Chat Mark Refused ]----------
+
+    'chat_mark_refused.not_member' => 'You are not in this chat.',
+    'chat_mark_refused.other_chat' => 'You can only mark the chat you are working in.',
+    'chat_mark_refused.system_type' => 'Only the journal writes this kind of mark. Use Working for your own.',
+    'chat_mark_refused.not_own' => 'You can only delete a Working mark you wrote yourself.',
+
     // ----------[ Dock Item Refused ]----------
 
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',

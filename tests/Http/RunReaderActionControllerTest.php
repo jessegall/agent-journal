@@ -10,6 +10,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\RunReaderActionController;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Models\Document;
@@ -36,6 +38,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[Tests(RunReaderActionController::class)]
 final class RunReaderActionControllerTest extends EngineTestCase
 {
+    public function test_a_command_only_the_journal_dispatches_is_not_found_by_its_name(): void
+    {
+        $this->actor();
+
+        foreach ([CreateChatMarkCommand::class, ShowRecordCommand::class] as $command) {
+            $this->withExceptionHandling()->post(ReaderActionAddress::of($command, 'nothing'))->assertNotFound();
+        }
+
+        $this->assertDatabaseCount('chat_marks', 0);
+    }
+
     public function test_an_action_runs_its_command_on_the_record_and_goes_back_with_its_notice(): void
     {
         $this->actor();

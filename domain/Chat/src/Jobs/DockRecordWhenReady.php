@@ -6,6 +6,7 @@ namespace Domain\Chat\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayOnly;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,7 +14,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Offers a record to the dock of a chat once its wait is over, when it is ready by then.
  */
-final readonly class DockRecordWhenReady implements BusMessage, ShouldQueue
+final readonly class DockRecordWhenReady implements BusMessage, DisplayOnly, ShouldQueue
 {
     public function __construct(public string $inboxId, public Dockable $dockable, public int $delay) {}
 

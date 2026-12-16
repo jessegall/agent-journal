@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Jobs;
 
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
@@ -15,7 +16,7 @@ use Domain\Plans\Models\Plan;
  * Takes a deleted plan out of every dock.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class UndockPlan implements Job
+final readonly class UndockPlan implements DisplayOnly, Job
 {
     public function __construct(public string $planId) {}
 

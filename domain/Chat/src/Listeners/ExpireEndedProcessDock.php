@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Shell\Events\ProcessFinished;
 use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Jobs\CloseRecordDockLater;
@@ -13,7 +14,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 /**
  * Has the cards of a command that ended closed when it ended well.
  */
-final readonly class ExpireEndedProcessDock
+final readonly class ExpireEndedProcessDock implements DisplayOnly
 {
     public function __construct(private Dispatcher $jobs) {}
 

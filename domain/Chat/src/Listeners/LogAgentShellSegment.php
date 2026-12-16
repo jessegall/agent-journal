@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
@@ -19,7 +20,7 @@ use PhpOption\Option;
  * arguments, for the chat's status line; the whole list rides each broadcast, so commands started in one instant all
  * arrive although a live prop keeps only its newest value.
  */
-final readonly class LogAgentShellSegment
+final readonly class LogAgentShellSegment implements DisplayOnly
 {
     public function __construct(
         private ShellSegmentCache $segments,

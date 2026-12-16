@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Events\HookCallRefused;
 use Domain\Chat\Commands\RefuseChatMark\RefuseChatMarkCommand;
 use Domain\Chat\Data\RefuseChatMarkData;
@@ -14,7 +15,7 @@ use PhpOption\Option;
 /**
  * Shows on the mark of a tool call that the journal refused it, and why.
  */
-final readonly class MarkRefusedTool
+final readonly class MarkRefusedTool implements DisplayOnly
 {
     public function __construct(private CommandBus $commands) {}
 

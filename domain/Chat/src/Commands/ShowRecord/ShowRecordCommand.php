@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\ShowRecord;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -14,7 +15,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 /**
  * Shows a new record in a chat: its mark, and then its card in the chat's dock.
  */
-final readonly class ShowRecordCommand extends ChatCommand implements AuthenticatedCommand
+final readonly class ShowRecordCommand extends ChatCommand implements AuthenticatedCommand, InternalCommand
 {
     use HasAuthenticatedActor;
 

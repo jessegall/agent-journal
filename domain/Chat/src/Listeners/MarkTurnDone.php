@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\DriverRunStore;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -17,7 +18,7 @@ use PhpOption\None;
 /**
  * Marks an agent's turn done once it writes its reply in a chat, so the mark follows the reply.
  */
-final readonly class MarkTurnDone
+final readonly class MarkTurnDone implements DisplayOnly
 {
     public function __construct(
         private AgentsApi $agents,

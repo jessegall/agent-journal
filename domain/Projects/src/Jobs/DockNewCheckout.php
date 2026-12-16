@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
+use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatApi;
@@ -16,7 +17,7 @@ use PhpOption\Option;
  * Offers a new checkout's folder to the dock of one chat: the chat it was made for, or the chat its agent works in now.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class DockNewCheckout implements Job
+final readonly class DockNewCheckout implements DisplayOnly, Job
 {
     /**
      * @param  string  $checkoutId
