@@ -91,13 +91,15 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringNotContainsString($above, $drawn);
     }
 
-    public function test_a_scrolled_list_says_which_of_its_items_show(): void
+    public function test_a_scrolled_list_says_which_of_its_items_show_and_draws_its_scroll_bar(): void
     {
         $items = array_map(static fn (int $at): array => self::item("i{$at}", "Item {$at}", 'On'), range(0, 9));
 
         $drawn = implode("\n", $this->drawnAt(70, 14, $items, 'i9'));
 
         $this->assertMatchesRegularExpression('/\b\d+-10 of 10\b/', $drawn);
+        $this->assertStringContainsString('#', $drawn);
+        $this->assertStringContainsString('|', $drawn);
     }
 
     public function test_a_focused_button_stands_in_brackets_after_the_cursor_in_plain_characters(): void

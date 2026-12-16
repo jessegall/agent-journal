@@ -154,7 +154,8 @@ def all_list_rows($section; $focus; $longest):
             ($focus == $item.key)) end];
 
 # A list longer than the room it has shows the items around the cursor, each with the rows a narrow window gives it,
-# how many items stand above and below, and at the right which of them show, such as 6–10 of 18.
+# how many items stand above and below, at the right which of them show, such as 6–10 of 18, and a scroll bar in the
+# window's last column with its thumb where the shown items stand.
 def list_rows($section; $focus; $room; $longest):
     [all_list_rows($section; $focus; $longest)[] | narrowed([.])] as $groups
     | if ([$groups[] | length] | add // 0) <= $room then [$groups[][]]
@@ -162,7 +163,15 @@ def list_rows($section; $focus; $room; $longest):
         | ([($room - 1) / $tallest | floor, 1] | max) as $shown
         | ([$groups | to_entries[] | select(.value[0].cursor) | .key][0] // 0) as $at
         | ([[$at - ($shown / 2 | floor), 0] | max, ($groups | length) - $shown] | min) as $start
-        | [$groups[$start:$start + $shown][][]]
+        | ($groups | length) as $count
+        | ([($shown * $shown / $count + 0.5 | floor), 1] | max) as $thumb
+        | (if $count > $shown then (($start * ($shown - $thumb)) / ($count - $shown) + 0.5 | floor) else 0 end) as $thumbAt
+        | [$groups[$start:$start + $shown] | to_entries[]
+            | .key as $at
+            | (if $at >= $thumbAt and $at < $thumbAt + $thumb
+               then {text: (if ascii then "#" else "┃" end), role: "muted"}
+               else {text: (if ascii then "|" else "│" end), role: "line"} end) as $bar
+            | .value[] | . + {scroll: $bar}]
           + [row([piece((if ascii then "^ " else "↑ " end) + "\($start) above   "
                 + (if ascii then "v " else "↓ " end) + "\(($groups | length) - $start - $shown) below"; "muted")];
               [piece("\($start + 1)" + (if ascii then "-" else "–" end) + "\($start + $shown) of \($groups | length)"; "muted")];
@@ -434,6 +443,7 @@ def draw_row($row; $x; $cells; $centred):
         | esc + "\($x + $cells - $size)G"
           + ([$row.right[] | paint(.role; .bold; $row.cursor) + .text] | add // "")
       else "" end)
+    + (if $row.scroll then esc + "\($width)G" + paint($row.scroll.role; false; false) + $row.scroll.text else "" end)
     + reset;
 
 . as $given
