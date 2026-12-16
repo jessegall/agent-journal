@@ -47,7 +47,6 @@ function confirm(): void {
             :error="form.errors.code"
             code
             autocomplete="one-time-code"
-            autofocus
         />
     </SetupStepPageLayout>
 </template>

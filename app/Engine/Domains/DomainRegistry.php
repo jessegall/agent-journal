@@ -215,8 +215,11 @@ final class DomainRegistry
     }
 
     /**
-     * Whether every domain the class needs beside those its own domain requires runs. A class that does not load while none of those
-     * domains is off counts as used, so the fault shows where it is used.
+     * Whether every domain the class needs beside those its own domain requires runs. A class that does not load counts
+     * as used, so the fault shows where it is used, unless the type it misses is of an optional domain that is deleted.
+     *
+     * @param  class-string  $class
+     * @return bool
      */
     public function loads(string $class): bool
     {
@@ -238,14 +241,17 @@ final class DomainRegistry
 
     /**
      * Whether the class can be used now, worked out anew.
+     *
+     * @param  class-string  $class
+     * @return bool
      */
     private function canLoad(string $class): bool
     {
-        if (Reflector::exists($class)) {
-            return $this->hasOptionalDomainsOf($class);
+        foreach (Reflector::missingTypeOf($class) as $missing) {
+            return ! $this->missesDeletedDomainOfOwner($class, $missing);
         }
 
-        return ! $this->isOwnedBesideMissingDomain($class);
+        return $this->hasOptionalDomainsOf($class);
     }
 
     /**
@@ -274,17 +280,22 @@ final class DomainRegistry
     }
 
     /**
-     * Whether the domain the class belongs to has something extra for a domain whose code is deleted, which is the one
-     * reason a class it names cannot load; a domain that is only switched off leaves every class loadable, so a missing
-     * class then is a wrong name and is used, to fail where it is named.
+     * Whether the type the class misses belongs to a domain whose code is deleted and that the class's own domain has
+     * something extra for, the one reason a class it names cannot load. Any other missing type, also beside such a
+     * domain, is a wrong name, and the class is used, to fail where it is named.
      */
-    private function isOwnedBesideMissingDomain(string $class): bool
+    private function missesDeletedDomainOfOwner(string $class, string $missing): bool
     {
         foreach ($this->domains() as $domain) {
             $namespace = Str::beforeLast($domain::class, '\\');
 
             if (str_starts_with($class, "{$namespace}\\")) {
-                return array_any($domain->dependencies()->optional, self::isDeleted(...));
+                $optional = $domain->dependencies()->optional;
+
+                return array_any(
+                    $optional,
+                    static fn (string $other): bool => self::isDeletedOwnerOf($other, $missing),
+                );
             }
         }
 
@@ -292,11 +303,13 @@ final class DomainRegistry
     }
 
     /**
-     * Whether the code of the domain is gone.
+     * Whether the code of the domain is gone and the type lies in its namespace.
      */
-    private static function isDeleted(string $domain): bool
+    private static function isDeletedOwnerOf(string $domain, string $type): bool
     {
-        return ! Reflector::exists($domain);
+        $namespace = Str::beforeLast($domain, '\\');
+
+        return ! Reflector::exists($domain) && str_starts_with($type, "{$namespace}\\");
     }
 
     /**
@@ -409,7 +422,9 @@ final class DomainRegistry
     {
         $names = array_map(basename(...), $this->files->directories($this->coreFolder));
 
-        return array_values(array_map(static fn (string $name): string => "Domain\\Core\\{$name}\\{$name}Domain", $names));
+        return array_values(
+            array_map(static fn (string $name): string => "Domain\\Core\\{$name}\\{$name}Domain", $names),
+        );
     }
 
     /**

@@ -18,10 +18,7 @@ final readonly class SwitchAgentAccountHandler extends CommandHandler
      */
     public function handle(Agent $agent, Account $account, SwitchAgentAccountData $data): Agent
     {
-        $model = $account->provider->modelOf($data->model);
-        $effort = $account->provider->effortOf($data->effort);
-
-        $agent->switchTo($account, $model, $effort);
+        $agent->switchTo($account, $data);
 
         return $agent;
     }

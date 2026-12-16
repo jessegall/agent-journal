@@ -11,23 +11,16 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Sessions\Dto\ImagePart;
 use App\Engine\Sessions\ProgramImages;
 use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
 use Domain\Toolkits\Data\BuildTargetData;
-use Domain\Toolkits\Dto\BuildRequest;
-use Domain\Toolkits\Dto\TargetChange;
 use Domain\Toolkits\Dto\TargetObservation;
-use Domain\Toolkits\Jobs\ObserveToolkitTarget;
-use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Illuminate\Contracts\Cache\Repository;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
- * Turns a profile's applied choice into the builds it needs, one per target: a target is observed from Docker outside
- * any transaction and kept, and a transaction only reads what was kept.
+ * The target a driver's toolkit builds are for: observed from Docker outside any transaction and kept, and a
+ * transaction only reads what was kept.
  */
 final readonly class BuildTargetResolver
 {
@@ -97,48 +90,15 @@ final readonly class BuildTargetResolver
     }
 
     /**
-     * What reconciling the selection changes, from the profile as it is now and an observation of its target when one
-     * came with the reconcile; an observation from another catalogue release than the installed one is left out.
-     *
-     * @param  ToolkitSelection  $selection
-     * @param  Option<ProfileResource>  $profile
-     * @param  Option<TargetObservation>  $observation
-     * @return TargetChange
-     */
-    public function reconcile(ToolkitSelection $selection, Option $profile, Option $observation): TargetChange
-    {
-        if ($profile->isEmpty()) {
-            return TargetChange::from([
-                'isProfileGone' => true,
-                'provider' => None::create(),
-                'request' => None::create(),
-                'observation' => None::create(),
-            ]);
-        }
-
-        $providerKey = $profile->get()->program->key();
-        $target = $this->targetOf($providerKey, $observation);
-        $needsBuild = $selection->applied_keys !== [];
-        $request = $target->flatMap(fn (BuildTargetData $known): Option => $this->requestFor($selection, $known));
-        $observe = $this->observationFor($selection, $providerKey, $needsBuild && $target->isEmpty());
-
-        return TargetChange::from([
-            'isProfileGone' => false,
-            'provider' => new Some($providerKey),
-            'request' => $request,
-            'observation' => $observe,
-        ]);
-    }
-
-    /**
      * The driver's target: the one observed now when it is of the installed release and this driver, else the one
-     * kept from an earlier observation; none while Docker has not shown it yet.
+     * kept from an earlier observation; none while Docker has not shown it yet. A handler reads it once, before it
+     * decides anything with it.
      *
      * @param  string  $providerKey
      * @param  Option<TargetObservation>  $observation
      * @return Option<BuildTargetData>
      */
-    private function targetOf(string $providerKey, Option $observation): Option
+    public function targetOf(string $providerKey, Option $observation): Option
     {
         $generation = $this->catalog->digest();
 
@@ -159,53 +119,6 @@ final readonly class BuildTargetResolver
     {
         return Option::fromValue($this->cache->get(self::cacheKeyOf($providerKey)))
             ->map(static fn (array $kept): BuildTargetData => BuildTargetData::from($kept));
-    }
-
-    /**
-     * The build the selection's applied choice needs for the target; none for an empty choice, which needs no build, or
-     * when it exists.
-     *
-     * @return Option<BuildRequest>
-     */
-    private function requestFor(ToolkitSelection $selection, BuildTargetData $target): Option
-    {
-        $targetDigest = $target->digest();
-
-        $exists = ToolkitBuild::query()
-            ->forProfile($selection->profile_id)
-            ->forChoice($selection->applied_version, $targetDigest)
-            ->exists();
-
-        if ($exists || $selection->applied_keys === []) {
-            return None::create();
-        }
-
-        $choice = $selection->getChoicesNumbered($selection->applied_version)->sole();
-
-        $request = BuildRequest::from([
-            'profileId' => $selection->profile_id,
-            'profileName' => $choice->profile_name,
-            'choiceVersion' => $choice->number,
-            'selectionDigest' => $choice->digest,
-            'target' => $target,
-            'targetDigest' => $targetDigest,
-        ]);
-
-        return new Some($request);
-    }
-
-    /**
-     * The observation of the driver's target the selection waits for, when it does.
-     *
-     * @return Option<ObserveToolkitTarget>
-     */
-    private function observationFor(ToolkitSelection $selection, string $providerKey, bool $isWaiting): Option
-    {
-        if (! $isWaiting) {
-            return None::create();
-        }
-
-        return new Some(new ObserveToolkitTarget($selection->profile_id, $providerKey));
     }
 
     /**

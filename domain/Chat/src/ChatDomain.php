@@ -73,6 +73,8 @@ use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
+use Domain\Chat\Listeners\MarkProcessOfChat;
+use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolRefusal;
@@ -173,7 +175,7 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
                 MarkRegistry::COMPACT,
                 MarkStep::Lifecycle,
                 $compact,
-                writer: MarkSessionStart::class,
+                writer: MarkSessionCompaction::class,
             ),
             new ActionDefinition(MarkRegistry::DONE, MarkStep::Lifecycle, $done, writer: MarkTurnDone::class),
             new ActionDefinition(
@@ -186,7 +188,7 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
                 MarkRegistry::PROCESS,
                 MarkStep::Process,
                 $process,
-                writer: DockProcessOfChat::class,
+                writer: MarkProcessOfChat::class,
                 dialog: ProcessDialog::class,
             ),
         ];
@@ -221,6 +223,7 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
                 FlagAgentWait::class,
             ],
             SessionReplyPrepared::class => [
+                MarkSessionCompaction::class,
                 MarkSessionStart::class,
             ],
             ToolRefused::class => [
@@ -233,6 +236,7 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
                 MarkTurnDone::class,
             ],
             ProcessCreated::class => [
+                MarkProcessOfChat::class,
                 DockProcessOfChat::class,
             ],
             ProcessFinished::class => [

@@ -13,7 +13,7 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CreateChatController;
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
@@ -58,11 +58,11 @@ final class CreateChatControllerTest extends EngineTestCase
         ]);
 
         $chat = $this->domain(InboxesApi::class)->forActor($viewer)->first();
-        $agent = Agent::query()->first();
+        $agent = $this->domain(AgentsApi::class)->newestOfActorIds($this->domain(AgentsApi::class)->actorIds())->get();
 
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
-        $this->assertDatabaseHas('agent_profiles', ['profile_id' => $profile->id, 'actor_id' => $agent->actor_id]);
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent->actor_id)->get()->id);
         $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
 
         $this->assertSame([
@@ -98,7 +98,7 @@ final class CreateChatControllerTest extends EngineTestCase
             'project' => '01JZZZZZZZZZZZZZZZZZZZZZZZ',
         ])->assertSessionHasErrors('project');
 
-        $this->assertDatabaseCount('agents', 0);
+        $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
     }
 
     public function test_without_projects_a_chat_still_starts(): void

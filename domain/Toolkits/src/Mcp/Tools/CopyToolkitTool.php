@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
+use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -42,8 +43,7 @@ final class CopyToolkitTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         $entry = $this->drafter->entryNamed($request->string('toolkit')->toString());
-        $name = $request->string('name')->trim()->toString();
 
-        return new CopyToolkitEntryCommand($entry->id, $this->drafter->copy($entry, $name, $request->array('commands')));
+        return new CopyToolkitEntryCommand($entry->id, CopyToolkitEntryData::from($request));
     }
 }

@@ -147,6 +147,8 @@ return [
     'actions.deleted' => 'Script deleted.',
     'actions.label' => 'New script',
     'actions.rename' => 'Rename',
+    'actions.run_tests' => 'Run tests',
+    'actions.test' => 'Test',
 
     // ----------[ Controllers ]----------
 

@@ -15,11 +15,7 @@ vi.mock("@inertiajs/vue3", async () => {
 
     return {
         Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-        router: {
-            post: (url: string, data: Record<string, unknown>, options: DraftOptions) =>
-                draftPosts.push({ url, data, options }),
-        },
-        useForm: (data: Record<string, string>) => {
+        useForm: (data: Record<string, unknown>) => {
             const form: Record<string, unknown> = {
                 ...data,
                 processing: false,
@@ -27,9 +23,15 @@ vi.mock("@inertiajs/vue3", async () => {
                 transform: (change: (sent: object) => { labels: Record<string, string> }) => {
                     sentLabels = change({}).labels;
                 },
-                post: (url: string, options: { onSuccess?: () => void }) => {
+                post: (url: string, options: Partial<DraftOptions>) => {
+                    if ("sentence" in data) {
+                        draftPosts.push({ url, data, options: options as DraftOptions });
+
+                        return;
+                    }
+
                     posts.push({ url, sent: { title: form.title as string, brief: form.brief as string } });
-                    if (Object.keys(refusal).length === 0) options.onSuccess?.();
+                    if (Object.keys(refusal).length === 0) options.onSuccess?.({ props: {} });
                 },
             };
 

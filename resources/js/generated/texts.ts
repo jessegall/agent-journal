@@ -246,7 +246,6 @@ export const texts = {
     "toolkits.frontend.image.renew": "Update",
     "toolkits.frontend.image.restore": "Restore",
     "toolkits.frontend.image.restore_named": "Restore save :number",
-    "toolkits.frontend.image.retry": "Retry",
     "toolkits.frontend.image.same": "Agents keep the same commands.",
     "toolkits.frontend.image.save": "Save",
     "toolkits.frontend.image.saves": "Saves",

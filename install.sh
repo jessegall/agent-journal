@@ -52,7 +52,9 @@ main() {
         place=$(place_value "$answers" place)
         JOURNAL_NAME=$(place_value "$answers" name)
         JOURNAL_SYSTEM_BRIDGE=$(place_value "$answers" bridge)
-        export JOURNAL_NAME JOURNAL_SYSTEM_BRIDGE
+        JOURNAL_REACH=$(place_value "$answers" reach)
+        JOURNAL_DOMAIN=$(place_value "$answers" domain)
+        export JOURNAL_NAME JOURNAL_SYSTEM_BRIDGE JOURNAL_REACH JOURNAL_DOMAIN
     else
         require_docker
         [ "$host" = localhost ] || place=server
@@ -122,9 +124,10 @@ download_branch() {
     esac
 }
 
+# The release keeps the modes its files have in the repository: the install's narrow umask is for what it writes itself.
 unpack_branch() {
     mkdir -m 700 "$2"
-    tar -xzf "$1" --strip-components=1 -C "$2"
+    tar -xzpf "$1" --strip-components=1 -C "$2"
 }
 
 # The shell code the installer shares with the rest of the project comes from the downloaded branch.
@@ -205,7 +208,7 @@ confirm_storage_loss() {
 place_release() {
     mkdir -p "$(dirname "$2")"
     mkdir -m 700 "$2"
-    cp -R "$1/." "$2"
+    cp -Rp "$1/." "$2"
 }
 
 # Prepares the folder, downloads, installs and sets up the database, saying each step as it begins. The steps work with
@@ -253,7 +256,7 @@ place_release_over() {
         name=${entry##*/}
         ! kept_entries | grep -qx "$name" || continue
         rm -rf -- "${folder:?}/$name"
-        cp -R "$entry" "$folder/$name"
+        cp -Rp "$entry" "$folder/$name"
     done
 }
 

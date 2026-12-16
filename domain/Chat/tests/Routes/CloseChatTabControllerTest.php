@@ -17,13 +17,12 @@ final class CloseChatTabControllerTest extends EngineTestCase
     {
         $viewer = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        $open = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Open']), [$viewer]);
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/close")->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertDatabaseHas('inbox_members', [
-            'inbox_id' => $chat->id,
-            'actor_id' => $viewer->getKey(),
-            'is_hidden' => true,
-        ]);
+        $tabs = $this->domain(InboxesApi::class)->lastOpenedWithUnreadCounts($viewer, $open->id, 10)->pluck('id')->all();
+
+        $this->assertSame([$open->id], $tabs);
     }
 }

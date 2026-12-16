@@ -42,6 +42,11 @@ final readonly class DockerService implements Contracts\DockerService
      */
     private const int BUILD_SECONDS_LIMIT = 900;
 
+    /**
+     * How much the builder may keep of its cache beside the images, in bytes.
+     */
+    private const int BUILD_CACHE_BYTES_LIMIT = 10737418240;
+
     private const int STILL_RUNNING = -1;
 
     public function __construct(private DockerClient $client) {}
@@ -80,6 +85,8 @@ final readonly class DockerService implements Contracts\DockerService
         if (! $isBuilt) {
             throw ImageBuildFailed::unfinished($image->name());
         }
+
+        $this->client->pruneBuildCache(self::BUILD_CACHE_BYTES_LIMIT);
     }
 
     /**

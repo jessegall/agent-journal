@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Toolkits\Contracts\EntryDefinition;
+use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
 use Override;
@@ -44,7 +45,7 @@ final class ToolkitDefinitionData extends JournalData implements EntryDefinition
     }
 
     #[Override]
-    public function copied(string $fromKey, CopyToolkitEntryData $copy): self
+    public function copied(string $fromKey, EntryCopy $copy): self
     {
         return $this;
     }

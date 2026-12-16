@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { useForm, usePage } from "@inertiajs/vue3";
 import { computed, reactive, ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
@@ -9,6 +9,7 @@ import LoadingText from "@components/feedback/LoadingText.vue";
 import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
 import Select from "@components/form/Select.vue";
+import { useHostedActions } from "@/composables/usePageActions";
 import { translate } from "@shared/translate";
 import type { ArchiveCheckData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
 
@@ -47,6 +48,7 @@ const form = reactive(valuesOf(props.archive.check));
 // ----------[ Composables ]----------
 
 const page = usePage();
+const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 
@@ -84,7 +86,13 @@ function programOf(program: { member: string; command: string; arguments: string
 
 function askCheck(): void {
     trimValues();
-    send(props.archive.checkHref, form);
+
+    useForm({ ...form }).post(props.archive.checkHref, {
+        preserveScroll: true,
+        preserveState: true,
+        onStart: () => (isSending.value = true),
+        onFinish: () => (isSending.value = false),
+    });
 }
 
 function trimValues(): void {
@@ -101,21 +109,8 @@ function trimValues(): void {
 function save(): void {
     if (check.value?.status !== "checked") return;
 
-    send(check.value.saveHref, {}, () => emit("close"));
-}
-
-function send(href: string, values: object, onSuccess?: () => void): void {
-    router.post(
-        href,
-        { ...values },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onStart: () => (isSending.value = true),
-            onSuccess,
-            onFinish: () => (isSending.value = false),
-        },
-    );
+    choose(check.value.save);
+    emit("close");
 }
 </script>
 
@@ -180,12 +175,7 @@ function send(href: string, values: object, onSuccess?: () => void): void {
             <SecondaryButton :disabled="!isFilled || isChecking || isSending" data-archive-check @click="askCheck">
                 {{ translate("toolkits.frontend.archive.check") }}
             </SecondaryButton>
-            <PrimaryButton
-                :disabled="check?.status !== 'checked'"
-                :pending="isSending && check?.status === 'checked'"
-                data-archive-save
-                @click="save"
-            >
+            <PrimaryButton :disabled="check?.status !== 'checked'" data-archive-save @click="save">
                 {{ translate("toolkits.frontend.archive.save") }}
             </PrimaryButton>
         </template>

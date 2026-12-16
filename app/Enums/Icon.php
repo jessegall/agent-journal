@@ -59,4 +59,8 @@ enum Icon: string
     case Records = 'records';
     case Bell = 'bell';
     case Journal = 'journal';
+    case Sun = 'sun';
+    case Moon = 'moon';
+    case Monitor = 'monitor';
+    case Wide = 'wide';
 }

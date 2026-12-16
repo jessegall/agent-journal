@@ -1,4 +1,4 @@
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { inject, onBeforeUnmount, provide, ref, type InjectionKey, type Ref } from "vue";
 import { reset, update } from "@/routes/settings";
 import type { SettingData } from "@/generated/types/core";
@@ -62,7 +62,7 @@ export function useSettingSave(setting: () => SettingData): {
         status.value = "saving";
         error.value = null;
 
-        router.post(url, data, {
+        useForm(data).post(url, {
             only: settings.reloadedProps(),
             preserveScroll: true,
             preserveState: true,

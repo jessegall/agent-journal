@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Contracts;
 
-use Domain\Toolkits\Data\CopyToolkitEntryData;
+use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -34,7 +34,7 @@ interface EntryDefinition extends Arrayable
      *
      * @throws ToolkitRefused
      */
-    public function copied(string $fromKey, CopyToolkitEntryData $copy): self;
+    public function copied(string $fromKey, EntryCopy $copy): self;
 
     /**
      * The command names the definition offers.

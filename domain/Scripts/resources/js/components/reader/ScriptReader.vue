@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { autocompletion } from "@codemirror/autocomplete";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
@@ -238,19 +238,15 @@ function compileText(onSuccess?: () => void): void {
     compileTimer = null;
     keepHere();
 
-    router.post(
-        compile.url(),
-        { text: keptText },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            only: [],
-            onSuccess: (page) => {
-                checked.value = page.flash.scriptCompilation as ScriptCompilationData;
-                onSuccess?.();
-            },
+    useForm({ text: keptText }).post(compile.url(), {
+        preserveScroll: true,
+        preserveState: true,
+        only: [],
+        onSuccess: (page) => {
+            checked.value = page.flash.scriptCompilation as ScriptCompilationData;
+            onSuccess?.();
         },
-    );
+    });
 }
 
 function compileSoon(): void {
@@ -292,17 +288,13 @@ function store(): void {
     const sentBase = baseSource.value;
 
     isSaving.value = true;
-    router.post(
-        update.url(PROPS.script.id),
-        { source, baseSource: sentBase },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => acceptSaved(scriptId, source),
-            onError: () => offerNewerSource(sentBase),
-            onFinish: () => (isSaving.value = false),
-        },
-    );
+    useForm({ source, baseSource: sentBase }).post(update.url(PROPS.script.id), {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => acceptSaved(scriptId, source),
+        onError: () => offerNewerSource(sentBase),
+        onFinish: () => (isSaving.value = false),
+    });
 }
 
 function acceptSaved(scriptId: string, savedText: string): void {
@@ -334,19 +326,15 @@ function formatText(): void {
     const sentText = view.state.doc.toString();
 
     isFormatting.value = true;
-    router.post(
-        format.url(PROPS.script.id),
-        { text: sentText },
-        {
-            only: [],
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: (page) => {
-                if (view?.state.doc.toString() === sentText) replaceText(page.flash.scriptText as string);
-            },
-            onFinish: () => (isFormatting.value = false),
+    useForm({ text: sentText }).post(format.url(PROPS.script.id), {
+        only: [],
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: (page) => {
+            if (view?.state.doc.toString() === sentText) replaceText(page.flash.scriptText as string);
         },
-    );
+        onFinish: () => (isFormatting.value = false),
+    });
 }
 
 async function goToLine(line: number): Promise<void> {

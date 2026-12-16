@@ -6,6 +6,8 @@ namespace App\Engine\Drivers\Accounts\Commands\FinishAccountLogin;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Drivers\Accounts\Data\FailAccountLoginData;
+use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
@@ -35,20 +37,25 @@ final readonly class FinishAccountLoginHandler extends CommandHandler
 
             $account->renewLogin();
 
-            $login->fail(__('core.engine.drivers.accounts.finish_login.already_connected'));
+            $failure = __('core.engine.drivers.accounts.finish_login.already_connected');
+
+            $login->fail(FailAccountLoginData::from(['failure' => $failure]));
 
             return $login;
         }
 
         if ($command->isLoginHeld) {
-            Account::createForLogin($login, $command->accountName);
+            $base = DefaultAccountLabel::baseOf($login->provider);
+            $default = DefaultAccountLabel::from(['base' => $base, 'taken' => Account::query()->labelledLike($base)->count()]);
+
+            Account::createForLogin($login, $default, $command->accountName);
 
             $login->markConnected();
 
             return $login;
         }
 
-        $login->fail($command->failure);
+        $login->fail(FailAccountLoginData::from(['failure' => $command->failure]));
 
         return $login;
     }

@@ -8,12 +8,13 @@ import MenuItemSub from "@components/menu/MenuItemSub.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
 import { linkOf } from "@/composables/usePageActions";
+import { chosenStateOf } from "@shared/menuActions";
 import type { MenuItemData, PageMenuActionData } from "@/generated/types/core";
 
 /**
  * One item of a menu the server sends: its icon, its label with an ellipsis when it asks first, its shortcut and the
  * danger colour. A plain link goes to its address, choices open beside it or replace the list, any other action is
- * chosen; a disabled item shows its reason.
+ * chosen; an action that is one of several choices shows as a radio; a disabled item shows its reason.
  */
 
 // ----------[ Setup ]----------
@@ -37,11 +38,13 @@ const page = computed(() =>
 
 const link = computed(() => (page.value === null ? undefined : linkOf(page.value)));
 const label = computed(() => (page.value?.confirm ? `${props.item.label}…` : props.item.label));
+const chosen = computed(() => chosenStateOf(props.item.action));
 const hasLeading = computed(() => props.aligned || props.item.icon !== null);
 
 const shownCase = computed(() => {
     if (props.item.disabledReason) return "disabled";
     if (props.item.action === null && props.item.items.length > 0) return props.drillsDown ? "drill" : "submenu";
+    if (chosen.value !== null) return "choice";
 
     return link.value === undefined ? "chosen" : "link";
 });
@@ -70,6 +73,12 @@ const shownCase = computed(() => {
                 <template v-if="hasLeading" #leading><MenuItemIcon :icon="item.icon" /></template>
                 {{ label }}
                 <template #trailing><Icon name="chevron" :size="12" /></template>
+            </MenuItem>
+        </template>
+        <template #choice>
+            <MenuItem radio :checked="chosen === true" @click="emit('choose', item)">
+                <template v-if="hasLeading" #leading><MenuItemIcon :icon="item.icon" /></template>
+                {{ label }}
             </MenuItem>
         </template>
         <template #chosen>

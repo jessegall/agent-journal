@@ -7,10 +7,8 @@ namespace Domain\Toolkits\Mcp\Tools;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesApi;
-use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
-use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Data\SaveToolkitSelectionData;
 use Domain\Toolkits\Mcp\ToolkitSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -23,11 +21,6 @@ final class SaveToolkitSelectionTool extends CommandTool
     protected string $name = 'toolkits_save';
 
     protected string $command = SaveToolkitSelectionCommand::class;
-
-    public function __construct(
-        private readonly ProfilesApi $profiles,
-        private readonly ToolkitDrafter $drafter,
-    ) {}
 
     /**
      * The arguments of the tool.
@@ -49,10 +42,7 @@ final class SaveToolkitSelectionTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         $profileId = $this->recordIdIn($request, 'profile', Profile::class);
-        $profile = $this->profiles->find($profileId)->getOrThrow(ToolkitRefused::profileUnavailable());
-        $toolkits = $this->drafter->referencesOf(ToolkitSchema::namesIn($request, 'toolkits'));
-        $data = $this->drafter->selection($profile->asResource(), $request->integer('version'), $toolkits);
 
-        return new SaveToolkitSelectionCommand($profileId, $data);
+        return new SaveToolkitSelectionCommand($profileId, SaveToolkitSelectionData::from($request));
     }
 }

@@ -17,13 +17,14 @@ use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Notifications\Events\NotificationCreated;
+use Domain\Notifications\NotificationsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
 use PhpOption\None;
@@ -206,6 +207,7 @@ final class ProfileRootStateTest extends EngineTestCase
     {
         $profile = $this->putOnProfile(['requirements' => [self::TESTS]]);
 
+        $this->recordEvents();
         $this->changeFile();
 
         $decisions = array_map(fn (): HookDecision => $this->stop()->decision, range(1, 5));
@@ -218,10 +220,19 @@ final class ProfileRootStateTest extends EngineTestCase
             HookDecision::Neutral,
         ], $decisions);
 
-        $text = DB::table('notifications')->where('recipient', $profile->actorId)->value('text');
+        $notificationId = '';
 
-        $this->assertStringContainsString($profile->name, $text);
-        $this->assertStringContainsString(self::TESTS['name'], $text);
+        $this->assertRaised(NotificationCreated::class, function (NotificationCreated $event) use (&$notificationId): bool {
+            $notificationId = $event->notificationId;
+
+            return true;
+        });
+
+        $notification = $this->domain(NotificationsApi::class)->findOrFail($notificationId);
+
+        $this->assertSame($profile->actorId, $notification->recipient);
+        $this->assertStringContainsString($profile->name, $notification->text);
+        $this->assertStringContainsString(self::TESTS['name'], $notification->text);
     }
 
     /**

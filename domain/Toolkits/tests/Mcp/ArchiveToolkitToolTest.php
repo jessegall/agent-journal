@@ -34,8 +34,8 @@ final class ArchiveToolkitToolTest extends EngineTestCase
 
     public function test_an_agent_takes_a_toolkit_out_of_the_list_once_nothing_has_it(): void
     {
-        $this->createEntry('mine', 'toolkit', $this->kitValue(['extra@1']));
-        $this->createEntry('outer', 'toolkit', $this->kitValue([], ['mine@1']));
+        $this->createEntry('mine', $this->kitValue(['extra@1']));
+        $this->createEntry('outer', $this->kitValue([], ['mine@1']));
 
         JournalServer::tool(ArchiveToolkitTool::class, [
             'toolkit' => 'mine',

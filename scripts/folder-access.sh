@@ -106,8 +106,7 @@ write_compose_file() {
 
 # Compose reads the folders' file beside its own from then on.
 use_compose_file() {
-    [ "$(read_setting COMPOSE_FILE)" = compose.yaml:project-exports/compose.folders.yaml ] && return 0
-    set_setting COMPOSE_FILE compose.yaml:project-exports/compose.folders.yaml
+    add_compose_file project-exports/compose.folders.yaml
 }
 
 # Puts back the folders the agents' Docker had, and starts it with them.

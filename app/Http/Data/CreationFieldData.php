@@ -49,7 +49,7 @@ final class CreationFieldData extends JournalData
     /**
      * A field of one line of text.
      */
-    public static function text(string $name, string $label, string $placeholder, string $value = ''): self
+    public static function text(string $name, string $label, string|null $placeholder, string $value = ''): self
     {
         return new self($name, $label, CreationFieldType::Text, $placeholder, $value);
     }

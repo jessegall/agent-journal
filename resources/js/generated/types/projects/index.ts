@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, PageComponentData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupOptionData, SetupHeaderData, FolderMode, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { SetupStepLayoutData, PageComponentData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupOptionData, SetupHeaderData, FolderMode, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
 export type AddFolderProjectPage = {
 folder?: FolderPickerData,
 connectHref: string,
@@ -92,6 +92,9 @@ readonly branch: string,
 export type ChooseProjectTransferData = {
 readonly path: string,
 readonly isChosen: boolean,
+};
+export type ConnectProjectFolderData = {
+readonly folder: string,
 };
 export type ConnectProjectSetupPage = {
 header?: SetupHeaderData,
@@ -258,6 +261,12 @@ isLinked?: boolean,
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type MoveProjectStorageData = {
+readonly location: string,
+};
+export type NameProjectVolumeData = {
+readonly purpose: VolumePurpose,
 };
 export type PreparedCheckoutData = {
 readonly commit: string,
@@ -499,6 +508,9 @@ readonly volumes: UnusedVolumeData[],
 };
 export type RequestFolderAccessData = {
 readonly folder: string,
+};
+export type ReserveVolumeData = {
+readonly neededBytes: number,
 };
 export type SetupProjectData = {
 readonly projectId: string,

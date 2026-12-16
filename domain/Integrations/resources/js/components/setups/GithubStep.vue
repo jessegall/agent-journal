@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
 import SetupStepBody from "@components/layout/SetupStepBody.vue";
 import type { GithubSetupPage } from "@generated/types/integrations";
 
@@ -29,7 +29,7 @@ defineOptions({
 
 function choose(option: { choice: string }): void {
     if (option.choice === "command") {
-        router.post(props.commandHref, { next: props.commandStepHref });
+        useForm({ next: props.commandStepHref }).post(props.commandHref);
 
         return;
     }

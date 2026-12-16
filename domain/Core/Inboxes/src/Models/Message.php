@@ -74,6 +74,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenFrom(\Carbon\CarbonInterface $from)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\Carbon\CarbonInterface $since)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenSinceJoinedBy(\App\Engine\Actors\Contracts\Actor $actor)
  *
  * @mixin \Eloquent
  */
@@ -195,40 +196,40 @@ final class Message extends ChildModel
     /**
      * Adds the actor's reaction, or removes it when the actor gave it before.
      */
-    public function toggleReaction(Actor $actor, Reaction $reaction): void
+    public function toggleReaction(Actor $actor, MessageReactionData $data): void
     {
-        if ($this->hasReactionFrom($actor, $reaction)) {
-            $this->removeReaction($actor, $reaction);
+        if ($this->hasReactionFrom($actor, $data->reaction)) {
+            $this->removeReaction($actor, $data);
 
             return;
         }
 
-        $this->addReaction($actor, $reaction);
+        $this->addReaction($actor, $data);
     }
 
     /**
      * Gives the message the actor's reaction; a reaction the actor already gave stays as it is.
      */
-    public function addReaction(Actor $actor, Reaction $reaction): void
+    public function addReaction(Actor $actor, MessageReactionData $data): void
     {
-        if ($this->hasReactionFrom($actor, $reaction)) {
+        if ($this->hasReactionFrom($actor, $data->reaction)) {
             return;
         }
 
-        $this->createReaction($actor, MessageReactionData::from(['reaction' => $reaction]));
+        $this->createReaction($actor, $data);
 
-        $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $reaction));
+        $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
     }
 
     /**
      * Takes the actor's reaction from the message; a reaction the actor never gave changes nothing.
      */
-    public function removeReaction(Actor $actor, Reaction $reaction): void
+    public function removeReaction(Actor $actor, MessageReactionData $data): void
     {
-        $removed = $this->reactionsFrom($actor, $reaction)->delete();
+        $removed = $this->reactionsFrom($actor, $data->reaction)->delete();
 
         if ($removed > 0) {
-            $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->getKey(), $reaction));
+            $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
         }
     }
 
@@ -505,6 +506,22 @@ final class Message extends ChildModel
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('number');
+    }
+
+    /**
+     * Keeps the messages written in an inbox since the actor joined it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function writtenSinceJoinedBy(Builder $query, Actor $actor): void
+    {
+        $memberships = $query->getQuery()->getConnection()->table('inbox_members')
+            ->whereColumn('inbox_members.inbox_id', 'messages.inbox_id')
+            ->where('inbox_members.actor_id', $actor->getKey())
+            ->whereColumn('inbox_members.created_at', '<=', 'messages.created_at');
+
+        $query->whereExists($memberships);
     }
 
     /**

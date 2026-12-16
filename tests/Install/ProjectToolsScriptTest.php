@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Tests\Support\BreaksGitLog;
 use Illuminate\Support\Facades\File;
@@ -14,6 +15,7 @@ use Illuminate\Support\Str;
  * The project tools run for real in a shell: sending with the history refuses a history that once held a private file
  * and one Git cannot read, before anything reaches the journal.
  */
+#[ScriptTest('resources/terminal/project-tools.sh')]
 final class ProjectToolsScriptTest extends EngineTestCase
 {
     use BreaksGitLog;

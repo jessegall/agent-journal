@@ -6,27 +6,29 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
-use Domain\Toolkits\Data\Concerns\HasPreview;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
-use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\LaravelData\Optional;
 
 /**
- * A new local entry of the catalogue: its key, name and definition, and the fingerprint of the review its author saw.
+ * A new local toolkit: its name, the toolkits and tools in it, each by its key or as key@version, and the fingerprint
+ * of the review its author saw; an agent gives none.
  */
 final class CreateToolkitEntryData extends JournalData
 {
-    use HasPreview;
-
+    /**
+     * @param  string  $name
+     * @param  list<string>  $contents
+     * @param  string|Optional  $preview
+     */
     public function __construct(
-        #[Regex('/^[a-z][a-z0-9-]{0,63}$/')]
-        public readonly string $key,
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string $name,
-        public readonly EntryDefinitionData $definition,
+        #[Present, Max(1000)]
+        public readonly array $contents,
         #[Present]
-        public readonly string $preview,
+        public readonly string|Optional $preview = new Optional(),
     ) {}
 }

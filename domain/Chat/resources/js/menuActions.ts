@@ -1,4 +1,5 @@
 import type {
+    CopyMessageMenuActionData,
     SetExpandedMenuActionData,
     WindowMenuActionData,
     QuoteMessageMenuActionData,
@@ -11,6 +12,7 @@ import { expandable, menuCapability, type Execution } from "@shared/menuActions"
 export type ChatMessageControls = {
     reply: () => void;
     quote: () => void;
+    copy: () => void;
     react: (reaction: string) => void;
 };
 
@@ -25,10 +27,8 @@ export type DockWindowControls = {
 /** The capability a docked card or its window lends to its menu. */
 export const dockWindow = menuCapability<DockWindowControls>("dock window");
 
-/** The controls of the message the menu was opened on, refused for another message. */
-function controlsOf(messageId: string, context: Execution): ChatMessageControls {
-    context.binding.requireSubject(messageId);
-
+/** The controls of the message the menu is bound to. */
+function controlsOf(context: Execution): ChatMessageControls {
     return context.binding.require(chatMessage);
 }
 
@@ -50,16 +50,17 @@ function setExpanded(action: SetExpandedMenuActionData, context: Execution): voi
 
 export default {
     "chat.reply": {
-        execute: (action: ReplyToMessageMenuActionData, context: Execution) =>
-            controlsOf(action.messageId, context).reply(),
+        execute: (action: ReplyToMessageMenuActionData, context: Execution) => controlsOf(context).reply(),
     },
     "chat.quote": {
-        execute: (action: QuoteMessageMenuActionData, context: Execution) =>
-            controlsOf(action.messageId, context).quote(),
+        execute: (action: QuoteMessageMenuActionData, context: Execution) => controlsOf(context).quote(),
+    },
+    "chat.copy": {
+        execute: (action: CopyMessageMenuActionData, context: Execution) => controlsOf(context).copy(),
     },
     "chat.react": {
         execute: (action: ReactToMessageMenuActionData, context: Execution) =>
-            controlsOf(action.messageId, context).react(action.reaction),
+            controlsOf(context).react(action.reaction),
     },
     "chat.window": {
         execute: (action: WindowMenuActionData, context: Execution) =>

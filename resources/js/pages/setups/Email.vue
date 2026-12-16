@@ -25,7 +25,6 @@ const { form, send } = useSingleFieldForm("email", props.email, props.saveHref, 
             :error="form.errors.email"
             email
             autocomplete="email"
-            autofocus
         />
     </SetupStepPageLayout>
 </template>

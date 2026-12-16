@@ -9,6 +9,8 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Presence\PresenceReader;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Publishing\AgentFileInstaller;
@@ -208,11 +210,45 @@ final class AgentShowPageTest extends EngineTestCase
         $this->assertSame($target, Agent::query()->findOrFail($agent->id)->account_id);
     }
 
+    public function test_an_online_agent_offers_go_offline_which_takes_it_offline(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentOn($this->codexAccount('Work'));
+
+        $this->assertNull($this->goOfflineOf($agent->id));
+
+        $this->dispatch(new RecordActorPresenceCommand($agent->actorId));
+
+        $goOffline = $this->goOfflineOf($agent->id);
+
+        $this->assertNotNull($goOffline['action']['page']['confirm']);
+
+        $this->from("/agents/{$agent->id}")->post($goOffline['action']['page']['href']);
+
+        $this->assertFalse($this->app->make(PresenceReader::class)->isOnline($agent->actorId));
+    }
+
     public function test_an_unknown_agent_is_not_found(): void
     {
         $this->actor();
         $this->withExceptionHandling();
 
         $this->get('/agents/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+
+    /**
+     * The Go offline item of the agent's reader menu; none while the agent is offline.
+     *
+     * @param  string  $agentId
+     * @return array<string, mixed>|null
+     */
+    private function goOfflineOf(string $agentId): array|null
+    {
+        $groups = $this->get("/agents/{$agentId}")->inertiaProps('reader.menu.groups');
+        $items = array_merge(...array_column($groups, 'items'));
+        $label = __('agents.actions.go_offline');
+
+        return array_find($items, static fn (array $item): bool => $item['label'] === $label);
     }
 }

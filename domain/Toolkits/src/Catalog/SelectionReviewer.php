@@ -12,6 +12,7 @@ use Domain\Toolkits\Dto\SelectionReview;
 use Domain\Toolkits\Enums\SelectionMode;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitSelection;
+use Spatie\LaravelData\Optional;
 
 /**
  * Reviews a Save of a profile's kits against the catalogue as it is now: the manifest it keeps, and a fingerprint over
@@ -25,13 +26,19 @@ final readonly class SelectionReviewer
     ) {}
 
     /**
-     * The review of the Save for the profile.
+     * The review of the Save for the profile, of the kits it chose as their names were resolved; a Save without the
+     * fingerprint its author saw, as an agent's, stands as its own.
+     *
+     * @param  ProfileResource  $profile
+     * @param  SaveToolkitSelectionData  $data
+     * @param  list<EntryReferenceData>  $chosen
+     * @return SelectionReview
      *
      * @throws ToolkitRefused
      */
-    public function review(ProfileResource $profile, SaveToolkitSelectionData $data): SelectionReview
+    public function review(ProfileResource $profile, SaveToolkitSelectionData $data, array $chosen): SelectionReview
     {
-        $manifest = $this->manifestOf($profile, $data);
+        $manifest = $this->manifestOf($profile, $data, $chosen);
 
         $fingerprint = ToolkitDigest::of([
             'mode' => $data->mode,
@@ -42,16 +49,18 @@ final readonly class SelectionReviewer
             'heads' => $this->catalog->headsOf($manifest->keys()),
         ]);
 
+        $givenFingerprint = $data->preview instanceof Optional ? $fingerprint : $data->preview;
+
         return SelectionReview::from([
             'profileId' => $profile->id,
             'profileName' => $profile->name,
             'mode' => $data->mode,
             'expectedVersion' => $data->version,
             'manifest' => $manifest,
-            'arrangement' => array_map(static fn (EntryReferenceData $kit): string => $kit->key, $data->chosen),
+            'arrangement' => array_map(static fn (EntryReferenceData $kit): string => $kit->key, $chosen),
             'restoreVersion' => $data->restoreVersion,
             'fingerprint' => $fingerprint,
-            'givenFingerprint' => $data->preview,
+            'givenFingerprint' => $givenFingerprint,
         ]);
     }
 
@@ -59,17 +68,25 @@ final readonly class SelectionReviewer
      * The manifest the Save keeps: the chosen kits for a Save or a draft, nothing for a discard, and the pins of the
      * earlier choice resolved against today's catalogue for a restore.
      *
+     * @param  ProfileResource  $profile
+     * @param  SaveToolkitSelectionData  $data
+     * @param  list<EntryReferenceData>  $chosen
+     * @return ToolkitManifestData
+     *
      * @throws ToolkitRefused
      */
-    private function manifestOf(ProfileResource $profile, SaveToolkitSelectionData $data): ToolkitManifestData
-    {
-        $chosen = match ($data->mode) {
-            SelectionMode::Save, SelectionMode::Draft => $data->chosen,
+    private function manifestOf(
+        ProfileResource $profile,
+        SaveToolkitSelectionData $data,
+        array $chosen,
+    ): ToolkitManifestData {
+        $kept = match ($data->mode) {
+            SelectionMode::Save, SelectionMode::Draft => $chosen,
             SelectionMode::Discard => [],
             SelectionMode::Restore => $this->restoredChoice($profile, $data->restoreVersion),
         };
 
-        return $this->resolver->resolve($chosen, $this->catalog->entries(...));
+        return $this->resolver->resolve($kept, $this->catalog->entries(...));
     }
 
     /**

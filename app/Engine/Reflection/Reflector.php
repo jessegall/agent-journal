@@ -41,6 +41,11 @@ final class Reflector implements Contracts\Reflector
     use InspectsDeclaredAttributes;
 
     /**
+     * The message of a load that failed because a type it names does not exist, with that type's name.
+     */
+    private const string MISSING_TYPE = '/^(?:Class|Interface|Trait|Enum) "([^"]+)" not found$/';
+
+    /**
      * @var ReflectionClass<T>
      */
     private readonly ReflectionClass $type;
@@ -158,11 +163,47 @@ final class Reflector implements Contracts\Reflector
     }
 
     /**
+     * The type that keeps a type of this name from loading: none for one that loads, the name itself when no autoloader
+     * knows it, or the parent, interface or trait it names that does not exist.
+     *
+     * @param  string  $name
+     * @return Option<string>
+     */
+    public static function missingTypeOf(string $name): Option
+    {
+        try {
+            $loads = self::isExistingClass($name) || interface_exists($name) || trait_exists($name);
+        } catch (Error $failure) {
+            return new Some(self::missingTypeIn($failure));
+        }
+
+        if ($loads) {
+            return None::create();
+        }
+
+        return new Some($name);
+    }
+
+    /**
+     * The type a failed load names as missing; the failure itself when it failed for another reason.
+     */
+    private static function missingTypeIn(Error $failure): string
+    {
+        $isMissingType = preg_match(self::MISSING_TYPE, $failure->getMessage(), $found) === 1;
+
+        if (! $isMissingType) {
+            throw $failure;
+        }
+
+        return $found[1];
+    }
+
+    /**
      * Whether loading a type failed because a type it names does not exist.
      */
     private static function isMissingType(Error $failure): bool
     {
-        return preg_match('/^(Class|Interface|Trait|Enum) "[^"]+" not found$/', $failure->getMessage()) === 1;
+        return preg_match(self::MISSING_TYPE, $failure->getMessage()) === 1;
     }
 
     /**

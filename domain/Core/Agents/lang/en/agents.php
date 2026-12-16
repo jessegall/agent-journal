@@ -61,6 +61,13 @@ return [
 
     'actions.delete_question' => 'Delete this agent?',
     'actions.deleted' => 'Agent deleted.',
+    'actions.go_offline' => 'Go offline',
+    'actions.go_offline_question' => 'Take :name offline? What it runs now stops.',
+    'actions.gone_offline' => 'Agent offline.',
+
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open agent',
 
     // ----------[ Add Account Dialog ]----------
 

@@ -151,9 +151,11 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         )->values()->all());
 
         $this->post(ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class), [
-            'key' => $review['key'],
             'name' => 'Data work',
-            'definition' => $review['definition'],
+            'contents' => [
+                'rg@1',
+                'python-toolkit@1',
+            ],
             'preview' => $review['preview'],
         ])->assertRedirect(route('toolkits.show', $this->entryWithKey('data-work')->id));
     }
@@ -176,9 +178,12 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     {
         $this->seedSearchCopy();
 
-        $this->get(route('toolkits.index', ['filter' => 'local']))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items', $this->hasLines(['My-kit' => 'jq, rg, fd', 'My-tool' => 'jq']))
-            ->where('results.items.1.icon', Icon::Terminal->value));
+        $items = collect($this->get(route('toolkits.index', ['filter' => 'local']))->inertiaProps('results.items'));
+
+        $this->assertEqualsCanonicalizing(['yq', 'My tool', 'My-kit'], $items->pluck('label')->all());
+        $this->assertSame('yq, rg, fd', $items->firstWhere('label', 'My-kit')['line']);
+        $this->assertSame('yq', $items->firstWhere('label', 'yq')['line']);
+        $this->assertSame(Icon::Terminal->value, $items->firstWhere('label', 'yq')['icon']);
     }
 
     public function test_a_card_shows_each_image_with_its_toolkits_its_state_and_the_way_to_it(): void
@@ -208,14 +213,14 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     }
 
     /**
-     * Makes a local kit of the shipped Search kit and a local tool.
+     * Makes a local kit of the shipped Search kit and the local tool yq, which a release archive named My tool brings
+     * with its install step.
      */
     private function seedSearchCopy(): void
     {
-        $this->seedStep('my-files');
+        $this->seedTool('My tool', ['yq']);
 
-        $this->createEntry('my-tool', 'tool', $this->toolValue('my-files', ['jq']));
-        $this->createEntry('my-kit', 'toolkit', $this->kitValue(['my-tool@1'], ['search@1']));
+        $this->createEntry('my-kit', $this->kitValue(['yq@1'], ['search@1']));
     }
 
     /**

@@ -278,8 +278,7 @@ final readonly class InboxesApi implements DomainApi
      */
     public function uploadFoldersOf(Actor $member): array
     {
-        $inboxes = Inbox::query()->withMember($member)->get();
-        $withUploads = $inboxes->filter(static fn (Inbox $inbox): bool => $inbox->hasUploads());
+        $withUploads = Inbox::query()->withMember($member)->holdingUploads()->get();
         $chatFolders = $withUploads->map(static fn (Inbox $inbox): string => $inbox->uploadFolder());
 
         return [
@@ -316,11 +315,11 @@ final readonly class InboxesApi implements DomainApi
      */
     public function waitingMessagesOf(Actor $actor): array
     {
-        $inboxes = Inbox::query()->withMember($actor)->withUnreadCount($actor)->get();
-        $withUnread = $inboxes->filter(static fn (Inbox $inbox): bool => $inbox->unread_count > 0);
-        $waiting = $withUnread->flatMap(static fn (Inbox $inbox): array => self::waitingIn($inbox, $actor));
+        $memberInboxes = Inbox::query()->withMember($actor);
+        $unread = Message::queryUnder($memberInboxes)->unreadBy($actor);
+        $messages = $unread->writtenSinceJoinedBy($actor)->oldestFirst()->get();
 
-        return $waiting->values()->all();
+        return $messages->map(self::waitingMessageOf(...))->values()->all();
     }
 
     /**
@@ -758,26 +757,14 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The messages that wait for the actor in the inbox since it joined, oldest first.
-     *
-     * @param  Inbox  $inbox
-     * @param  Actor  $actor
-     * @return list<WaitingMessage>
+     * The message as one that waits for its reader.
      */
-    private static function waitingIn(Inbox $inbox, Actor $actor): array
+    private static function waitingMessageOf(Message $message): WaitingMessage
     {
-        $waiting = [];
-
-        foreach ($inbox->firstMembershipsOf($actor) as $membership) {
-            foreach ($inbox->getWaitingMessages($actor, $membership->created_at) as $message) {
-                $waiting[] = WaitingMessage::from([
-                    'inboxId' => $inbox->id,
-                    'messageId' => $message->id,
-                    'writerId' => $message->actor_id,
-                ]);
-            }
-        }
-
-        return $waiting;
+        return WaitingMessage::from([
+            'inboxId' => $message->inbox_id,
+            'messageId' => $message->id,
+            'writerId' => $message->actor_id,
+        ]);
     }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
+import { useHostedActions } from "@/composables/usePageActions";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import DangerButton from "@components/button/DangerButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
@@ -26,11 +26,15 @@ const props = defineProps<{
 
 const isAsking = ref(false);
 
+// ----------[ Composables ]----------
+
+const { choose } = useHostedActions();
+
 // ----------[ Methods ]----------
 
 function flip(isOn: boolean): void {
     if (isOn) {
-        send(true);
+        send();
 
         return;
     }
@@ -41,15 +45,15 @@ function flip(isOn: boolean): void {
 function switchOff(): void {
     isAsking.value = false;
 
-    send(false);
+    send();
 }
 
 function stopAsking(): void {
     isAsking.value = false;
 }
 
-function send(isOn: boolean): void {
-    router.post(props.domainSwitch.href, { isOn, notice: props.domainSwitch.notice }, { preserveScroll: true });
+function send(): void {
+    choose(props.domainSwitch.action);
 }
 </script>
 

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Engine\Data\JournalData;
-use App\Http\Data\PageActionData;
+use App\Http\Menus\AccountMenu;
+use App\Http\Menus\Data\MenuData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,21 +29,17 @@ final class ShellData extends JournalData
      * @param  string  $filteredPlaceholder
      * @param  string  $searchHint
      * @param  string  $noResultsLabel
-     * @param  string  $keyboardHelpLabel
      * @param  string  $expandSidebar
      * @param  string  $collapseSidebar
      * @param  string  $accountLabel
      * @param  string  $pagesLabel
      * @param  string  $ownerLabel
      * @param  string  $memberLabel
-     * @param  string  $schemeLabel
-     * @param  array<string, string>  $schemes
-     * @param  string  $fullScreenLabel
      * @param  string  $focusModeLabel
      * @param  string  $leaveFocusModeLabel
      * @param  string  $reconnecting
      * @param  string  $retry
-     * @param  PageActionData  $signOut
+     * @param  MenuData  $accountMenu
      * @param  ShellMenuData  $menu
      * @param  list<string>  $menuOwners
      */
@@ -60,21 +57,17 @@ final class ShellData extends JournalData
         public readonly string $filteredPlaceholder,
         public readonly string $searchHint,
         public readonly string $noResultsLabel,
-        public readonly string $keyboardHelpLabel,
         public readonly string $expandSidebar,
         public readonly string $collapseSidebar,
         public readonly string $accountLabel,
         public readonly string $pagesLabel,
         public readonly string $ownerLabel,
         public readonly string $memberLabel,
-        public readonly string $schemeLabel,
-        public readonly array $schemes,
-        public readonly string $fullScreenLabel,
         public readonly string $focusModeLabel,
         public readonly string $leaveFocusModeLabel,
         public readonly string $reconnecting,
         public readonly string $retry,
-        public readonly PageActionData $signOut,
+        public readonly MenuData $accountMenu,
         public readonly ShellMenuData $menu,
         public readonly array $menuOwners,
     ) {}
@@ -88,41 +81,53 @@ final class ShellData extends JournalData
      */
     public static function withSignOut(string $signOutHref, array $menuOwners): self
     {
-        $signOut = PageActionData::visit(__('core.app_context.shell.with_sign_out.label'), $signOutHref);
-
+        $breadcrumbLabel = __('core.app_context.shell.with_sign_out.breadcrumb_label');
+        $actionsLabel = __('core.app_context.shell.with_sign_out.actions_label');
+        $searchLabel = __('core.app_context.shell.with_sign_out.search_label');
+        $searchResultsLabel = __('core.app_context.shell.with_sign_out.search_results_label');
+        $filterLabel = __('core.app_context.shell.with_sign_out.filter_label');
+        $filterActiveLabel = __('core.app_context.shell.with_sign_out.filter_active_label');
+        $searchInLabel = __('core.app_context.shell.with_sign_out.search_in_label');
+        $allRecordsLabel = __('core.app_context.shell.with_sign_out.all_records_label');
+        $searchingOnlyLabel = __('core.app_context.shell.with_sign_out.searching_only_label');
+        $removeFilterLabel = __('core.app_context.shell.with_sign_out.remove_filter_label');
+        $filteredPlaceholder = __('core.app_context.shell.with_sign_out.filtered_placeholder');
+        $searchHint = __('core.app_context.shell.with_sign_out.search_hint');
+        $noResultsLabel = __('core.app_context.shell.with_sign_out.no_results_label');
+        $expandSidebar = __('core.app_context.shell.with_sign_out.expand_sidebar');
+        $collapseSidebar = __('core.app_context.shell.with_sign_out.collapse_sidebar');
+        $accountLabel = __('core.app_context.shell.with_sign_out.account_label');
+        $pagesLabel = __('core.app_context.shell.with_sign_out.pages_label');
+        $ownerLabel = __('core.app_context.shell.with_sign_out.owner_label');
+        $memberLabel = __('core.app_context.shell.with_sign_out.member_label');
+        $focusModeLabel = __('core.app_context.shell.with_sign_out.focus_mode_label');
+        $leaveFocusModeLabel = __('core.app_context.shell.with_sign_out.leave_focus_mode_label');
+        $accountMenu = AccountMenu::of($signOutHref);
         return new self(
-            breadcrumbLabel: __('core.app_context.shell.with_sign_out.breadcrumb_label'),
-            actionsLabel: __('core.app_context.shell.with_sign_out.actions_label'),
-            searchLabel: __('core.app_context.shell.with_sign_out.search_label'),
-            searchResultsLabel: __('core.app_context.shell.with_sign_out.search_results_label'),
-            filterLabel: __('core.app_context.shell.with_sign_out.filter_label'),
-            filterActiveLabel: __('core.app_context.shell.with_sign_out.filter_active_label'),
-            searchInLabel: __('core.app_context.shell.with_sign_out.search_in_label'),
-            allRecordsLabel: __('core.app_context.shell.with_sign_out.all_records_label'),
-            searchingOnlyLabel: __('core.app_context.shell.with_sign_out.searching_only_label'),
-            removeFilterLabel: __('core.app_context.shell.with_sign_out.remove_filter_label'),
-            filteredPlaceholder: __('core.app_context.shell.with_sign_out.filtered_placeholder'),
-            searchHint: __('core.app_context.shell.with_sign_out.search_hint'),
-            noResultsLabel: __('core.app_context.shell.with_sign_out.no_results_label'),
-            keyboardHelpLabel: __('core.app_context.shell.with_sign_out.keyboard_help_label'),
-            expandSidebar: __('core.app_context.shell.with_sign_out.expand_sidebar'),
-            collapseSidebar: __('core.app_context.shell.with_sign_out.collapse_sidebar'),
-            accountLabel: __('core.app_context.shell.with_sign_out.account_label'),
-            pagesLabel: __('core.app_context.shell.with_sign_out.pages_label'),
-            ownerLabel: __('core.app_context.shell.with_sign_out.owner_label'),
-            memberLabel: __('core.app_context.shell.with_sign_out.member_label'),
-            schemeLabel: __('core.app_context.shell.with_sign_out.scheme_label'),
-            schemes: [
-                'system' => 'System',
-                'light' => 'Light',
-                'dark' => 'Dark',
-            ],
-            fullScreenLabel: __('core.app_context.shell.with_sign_out.full_screen_label'),
-            focusModeLabel: __('core.app_context.shell.with_sign_out.focus_mode_label'),
-            leaveFocusModeLabel: __('core.app_context.shell.with_sign_out.leave_focus_mode_label'),
-            reconnecting: 'Reconnecting…',
-            retry: 'Retry',
-            signOut: $signOut,
+            breadcrumbLabel: $breadcrumbLabel,
+            actionsLabel: $actionsLabel,
+            searchLabel: $searchLabel,
+            searchResultsLabel: $searchResultsLabel,
+            filterLabel: $filterLabel,
+            filterActiveLabel: $filterActiveLabel,
+            searchInLabel: $searchInLabel,
+            allRecordsLabel: $allRecordsLabel,
+            searchingOnlyLabel: $searchingOnlyLabel,
+            removeFilterLabel: $removeFilterLabel,
+            filteredPlaceholder: $filteredPlaceholder,
+            searchHint: $searchHint,
+            noResultsLabel: $noResultsLabel,
+            expandSidebar: $expandSidebar,
+            collapseSidebar: $collapseSidebar,
+            accountLabel: $accountLabel,
+            pagesLabel: $pagesLabel,
+            ownerLabel: $ownerLabel,
+            memberLabel: $memberLabel,
+            focusModeLabel: $focusModeLabel,
+            leaveFocusModeLabel: $leaveFocusModeLabel,
+            reconnecting: __('core.app_context.shell.with_sign_out.reconnecting'),
+            retry: __('core.app_context.shell.with_sign_out.retry'),
+            accountMenu: $accountMenu,
             menu: ShellMenuData::texts(),
             menuOwners: $menuOwners,
         );

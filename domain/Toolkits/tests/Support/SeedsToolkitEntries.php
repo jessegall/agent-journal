@@ -4,45 +4,47 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
-use App\Engine\Testing\Attributes\WritesRows;
+use Domain\Toolkits\Archives\DnsHostResolver;
 use Domain\Toolkits\Catalog\EntryReviewer;
-use Domain\Toolkits\Catalog\ToolkitDigest;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
+use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
+use Domain\Toolkits\Data\CheckToolkitArchiveData;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
+use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
- * Seeds catalogue entries for toolkit tests: kits and tools through their command with the review their author would
- * see, and install steps straight into the tables, as only the journal's own catalogue and checked releases add steps.
+ * Seeds catalogue entries for toolkit tests: kits through their command with the review their author would see, and
+ * tools with their install step through a checked release archive, as a person adds them.
  */
 trait SeedsToolkitEntries
 {
+    use ChecksArchives;
+
     /**
-     * Creates the Search kit: the tool rg through its install step.
+     * Creates the Search kit: the tool rg through its install step rg-files.
      */
     protected function seedSearch(): ToolkitEntry
     {
-        $this->seedStep('rg-files');
+        $this->seedTool('rg', ['rg']);
 
-        $this->createEntry('rg', 'tool', $this->toolValue('rg-files', ['rg']));
-
-        return $this->createEntry('search', 'toolkit', $this->kitValue(['rg@1']));
+        return $this->createEntry('search', $this->kitValue(['rg@1']));
     }
 
     /**
-     * Creates a local entry through its command, with the fingerprint of its review.
+     * Creates a local kit through its command, with the fingerprint of its review.
      *
      * @param  string  $key
-     * @param  string  $type
-     * @param  array<string, mixed>  $value
+     * @param  array<string, list<array{key: string, version: int}>>  $value  the kit's tools and includes
      * @return ToolkitEntry
      */
-    protected function createEntry(string $key, string $type, array $value): ToolkitEntry
+    protected function createEntry(string $key, array $value): ToolkitEntry
     {
-        $data = $this->creation($key, $type, $value);
+        $data = $this->creation($key, $value);
 
         return $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
     }
@@ -56,109 +58,85 @@ trait SeedsToolkitEntries
     }
 
     /**
-     * The creation of a local entry with the fingerprint of its review as the catalogue stands now.
+     * The creation of a local kit named after the key, with the fingerprint of its review as the catalogue stands now.
      *
      * @param  string  $key
-     * @param  string  $type
-     * @param  array<string, mixed>  $value
+     * @param  array<string, list<array{key: string, version: int}>>  $value  the kit's tools and includes
      * @return CreateToolkitEntryData
      */
-    protected function creation(string $key, string $type, array $value): CreateToolkitEntryData
+    protected function creation(string $key, array $value): CreateToolkitEntryData
     {
-        $fields = [
-            'key' => $key,
-            'name' => ucfirst($key),
-            'definition' => [
-                'type' => $type,
-                'value' => $value,
-            ],
-            'preview' => '',
-        ];
-
-        $review = $this->app->make(EntryReviewer::class)->creation(CreateToolkitEntryData::from($fields));
+        $contents = array_map(self::pinOf(...), [...$value['tools'], ...$value['includes']]);
+        $fields = ['name' => ucfirst($key), 'contents' => $contents];
+        $creation = $this->app->make(ToolkitDrafter::class)->creationOf(CreateToolkitEntryData::from($fields));
+        $review = $this->app->make(EntryReviewer::class)->creation($creation);
 
         return CreateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
     }
 
     /**
-     * Writes an install step at version 1 into the catalogue's tables.
+     * Saves a local tool for each command through a checked release archive of its own, by an actor of its own, and
+     * gives back the tool of the first command. The archive's install step is keyed after its name, as name-files.
      *
-     * @param  string  $key
-     * @param  string  $source
-     * @param  array<string, mixed>  $inputs
-     * @return void
+     * @param  string  $name
+     * @param  list<string>  $commands
+     * @return ToolkitEntry
      */
-    #[WritesRows('a step of a made-up release, which only the release importer writes')]
-    protected function seedStep(string $key, string $source = 'shipped', array $inputs = []): void
+    protected function seedTool(string $name, array $commands): ToolkitEntry
     {
-        $inputs['exports'] = [
-            'rg' => "/opt/programs/{$key}/bin/rg",
-            'jq' => "/opt/programs/{$key}/bin/jq",
-        ];
+        $files = array_fill_keys($commands, $this->program('linux/arm64'));
+        $bytes = (string) file_get_contents($this->zipOf($files));
+        $url = 'https://releases.example/'.Str::slug($name).'.zip';
 
-        $definition = [
-            'type' => 'step',
-            'value' => [
-                'requires' => [],
-                'platforms' => [
-                    'linux/amd64',
-                    'linux/arm64',
-                ],
-                'source' => $source,
-                'recipeDigest' => str_repeat('a', 64),
-                'inputs' => $inputs,
-            ],
-        ];
+        $this->app->instance(DnsHostResolver::class, new NamedHosts(['releases.example' => ['93.184.215.14']]));
 
-        $entryId = (string) Str::ulid();
-        $json = json_encode($definition, JSON_THROW_ON_ERROR);
+        Http::fake([$url => Http::response($bytes)]);
 
-        DB::table('toolkit_entries')->insert([
-            'id' => $entryId,
-            'key' => $key,
-            'type' => 'step',
-            'origin' => 'shipped',
-            'name' => $key,
-            'version' => 1,
-            'definition' => $json,
-            'words' => $key,
-            'created_at' => now(),
-            'updated_at' => now(),
+        $data = CheckToolkitArchiveData::from([
+            'name' => $name,
+            'url' => $url,
+            'sha256' => hash('sha256', $bytes),
+            'platform' => 'linux/arm64',
+            'programs' => array_map(self::archivedProgramOf(...), $commands),
         ]);
 
-        DB::table('toolkit_revisions')->insert([
-            'id' => (string) Str::ulid(),
-            'toolkit_entry_id' => $entryId,
-            'number' => 1,
-            'name' => $key,
-            'definition' => $json,
-            'digest' => ToolkitDigest::of($definition),
-            'reachable_keys' => json_encode([$key], JSON_THROW_ON_ERROR),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $this->asActor($this->newActor(), fn () => $this->importArchive($data));
+
+        return ToolkitEntry::query()->available()->ofType(EntryType::Tool)->withKeys([$commands[0]])->sole();
     }
 
     /**
-     * The value of a tool of one step and its programs.
-     *
-     * @param  string  $step
-     * @param  list<string>  $programs
-     * @return array<string, mixed>
+     * Has the archive checked and saves it, as the actor acting now.
      */
-    protected function toolValue(string $step, array $programs): array
+    private function importArchive(CheckToolkitArchiveData $data): void
+    {
+        $archive = $this->checkedArchive($data);
+
+        $this->dispatch(new ImportToolkitArchiveCommand($archive->id));
+    }
+
+    /**
+     * The program of an archive that is the file of the command's name, checked by its --version.
+     *
+     * @return array{member: string, command: string, arguments: string}
+     */
+    private static function archivedProgramOf(string $command): array
     {
         return [
-            'step' => [
-                'key' => $step,
-                'version' => 1,
-            ],
-            'programs' => array_combine($programs, $programs),
-            'arguments' => [
-                '--version',
-            ],
-            'group' => 'Search',
+            'member' => $command,
+            'command' => $command,
+            'arguments' => '--version',
         ];
+    }
+
+    /**
+     * The reference written as key@version.
+     *
+     * @param  array{key: string, version: int}  $reference
+     */
+    private static function pinOf(array $reference): string
+    {
+        return "{$reference['key']}@{$reference['version']}";
     }
 
     /**

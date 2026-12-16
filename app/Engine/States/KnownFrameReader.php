@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Models\ActorFrame;
 
 /**
@@ -29,6 +30,26 @@ final readonly class KnownFrameReader
         $frames = ActorFrame::query()->ofActor($actor->getKey())->topFirst()->get()->reverse();
 
         return $this->knownAmong($frames->values()->all());
+    }
+
+    /**
+     * The depth above the top frame of the actor's stack, whichever domain it came from; 0 for an empty stack.
+     */
+    public function positionOnTop(Actor $actor): FramePosition
+    {
+        $top = ActorFrame::query()->ofActor($actor->getKey())->max('depth');
+
+        return FramePosition::from(['depth' => is_int($top) ? $top + 1 : 0]);
+    }
+
+    /**
+     * The depth below the bottom frame of the actor's stack, whichever domain it came from; 0 for an empty stack.
+     */
+    public function positionUnder(Actor $actor): FramePosition
+    {
+        $bottom = ActorFrame::query()->ofActor($actor->getKey())->min('depth');
+
+        return FramePosition::from(['depth' => is_int($bottom) ? $bottom - 1 : 0]);
     }
 
     /**

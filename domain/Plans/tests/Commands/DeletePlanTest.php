@@ -26,7 +26,9 @@ final class DeletePlanTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
 
-        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
+        $task = $this->task();
+
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
         $this->recordEvents();
 
         $this->dispatch(new DeletePlanCommand($plan->id));
@@ -34,7 +36,7 @@ final class DeletePlanTest extends EngineTestCase
         $this->assertDatabaseCount('plans', 0);
         $this->assertDatabaseCount('plan_phases', 0);
         $this->assertDatabaseCount('plan_phase_tasks', 0);
-        $this->assertDatabaseCount('tasks', 1);
+        $this->assertSame($task->id, $this->domain(TasksApi::class)->findOrFail($task->id)->id);
         $this->assertRaised(PlanDeleted::class);
     }
 

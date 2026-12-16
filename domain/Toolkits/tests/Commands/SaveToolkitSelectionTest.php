@@ -10,7 +10,6 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\SelectionReviewer;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
@@ -80,7 +79,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
 
     public function test_a_catalogue_that_moved_during_review_is_refused_and_the_applied_choice_stays(): void
     {
-        $this->createEntry('my-kit', 'toolkit', $this->kitValue([], ['search@1']));
+        $this->createEntry('my-kit', $this->kitValue([], ['search@1']));
 
         $this->save('save', 0, ['search@1']);
 
@@ -142,7 +141,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
 
     public function test_a_restore_of_a_choice_whose_kit_was_archived_is_refused_naming_it(): void
     {
-        $this->createEntry('my-kit', 'toolkit', $this->kitValue([], ['search@1']));
+        $this->createEntry('my-kit', $this->kitValue([], ['search@1']));
 
         $this->save('save', 0, ['my-kit@1']);
         $this->save('save', 1, ['search@1']);
@@ -201,12 +200,12 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         $fields = [
             'version' => $version,
             'mode' => $mode,
-            'chosen' => array_map($this->referenceOfPin(...), $pins),
-            'preview' => '',
+            'chosen' => $pins,
             'restoreVersion' => $restoreVersion,
         ];
 
-        $review = $this->app->make(SelectionReviewer::class)->review($this->worker, SaveToolkitSelectionData::from($fields));
+        $chosen = array_map(EntryReferenceData::ofPin(...), $pins);
+        $review = $this->app->make(SelectionReviewer::class)->review($this->worker, SaveToolkitSelectionData::from($fields), $chosen);
 
         return SaveToolkitSelectionData::from([...$fields, 'preview' => $review->fingerprint]);
     }
@@ -242,18 +241,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     {
         $kit = $this->entryWithKey('my-kit');
 
-        $fields = [
-            'version' => 1,
-            'name' => 'My kit',
-            'definition' => [
-                'type' => 'toolkit',
-                'value' => $this->kitValue(['rg@1'], ['search@1']),
-            ],
-            'preview' => '',
-        ];
-
-        $review = $this->app->make(EntryReviewer::class)->change($kit->asResource(), UpdateToolkitEntryData::from($fields));
-        $update = UpdateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
+        $update = UpdateToolkitEntryData::from(['version' => 1, 'name' => 'My kit', 'contents' => ['rg@1', 'search@1']]);
 
         $this->dispatch(new UpdateToolkitEntryCommand($kit->id, $update));
     }
@@ -275,20 +263,5 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     private function pinsOfChosen(array $chosen): array
     {
         return array_map(static fn (EntryReferenceData $reference): string => $reference->pin(), $chosen);
-    }
-
-    /**
-     * The reference of a pin written as key@version.
-     *
-     * @return array{key: string, version: int}
-     */
-    private function referenceOfPin(string $pin): array
-    {
-        [$key, $version] = explode('@', $pin);
-
-        return [
-            'key' => $key,
-            'version' => (int) $version,
-        ];
     }
 }

@@ -15,6 +15,11 @@ use Illuminate\Support\Str;
 trait SeedsToolkitBuilds
 {
     /**
+     * The target a seeded build is made for unless a test names another.
+     */
+    private const string SEEDED_TARGET_DIGEST = 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
+
+    /**
      * Writes a selection of the profile that applied a choice reaching the keys, and gives the selection's id.
      *
      * @param  string  $profileId
@@ -63,7 +68,7 @@ trait SeedsToolkitBuilds
      * Writes a ready build of the profile's first choice with one attempt of the proof, and gives the build's id.
      */
     #[WritesRows('a build in a given state of its life, which only the image worker reaches')]
-    protected function seedBuild(string $profileId, string $proofDigest): string
+    protected function seedBuild(string $profileId, string $proofDigest, string $targetDigest = self::SEEDED_TARGET_DIGEST): string
     {
         $buildId = (string) Str::ulid();
 
@@ -71,7 +76,7 @@ trait SeedsToolkitBuilds
             'id' => $buildId,
             'profile_id' => $profileId,
             'choice_version' => 1,
-            'target_digest' => str_repeat('d', 64),
+            'target_digest' => $targetDigest,
             'profile_name' => "Profile {$profileId}",
             'selection_digest' => str_repeat('c', 64),
             'target' => '{}',

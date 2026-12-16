@@ -23,7 +23,7 @@ final class UpdateDockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => true,
+            'state' => ['isPinned' => true],
         ])));
 
         $pinned = $this->storedDockItem($item->id);
@@ -39,12 +39,12 @@ final class UpdateDockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => true,
+            'state' => ['isPinned' => true],
         ])));
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 2,
-            'isPinned' => false,
+            'state' => ['isPinned' => false],
         ])));
 
         $unpinned = $this->storedDockItem($item->id);
@@ -78,17 +78,17 @@ final class UpdateDockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => true,
+            'state' => ['isPinned' => true],
         ])));
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 2,
-            'isPinned' => false,
+            'state' => ['isPinned' => false],
         ])));
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => true,
+            'state' => ['isPinned' => true],
         ])));
 
         $shown = $this->storedDockItem($item->id);

@@ -50,7 +50,7 @@ final class CreateDockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => true,
+            'state' => ['isPinned' => true],
         ])));
 
         $this->travel(1)->seconds();
@@ -73,7 +73,7 @@ final class CreateDockItemTest extends EngineTestCase
 
             $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
                 'version' => 1,
-                'isPinned' => true,
+                'state' => ['isPinned' => true],
             ])));
         }
 

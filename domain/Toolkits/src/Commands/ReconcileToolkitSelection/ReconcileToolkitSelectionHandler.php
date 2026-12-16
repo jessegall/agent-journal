@@ -9,15 +9,16 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Toolkits\Commands\Concerns\ReconcilesSelections;
 use Domain\Toolkits\Images\BuildTargetResolver;
-use Domain\Toolkits\Jobs\RunToolkitBuild;
-use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Generator;
 
 #[Handles(ReconcileToolkitSelectionCommand::class)]
 final readonly class ReconcileToolkitSelectionHandler extends CommandHandler
 {
+    use ReconcilesSelections;
+
     public function __construct(
         private ProfilesApi $profiles,
         private BuildTargetResolver $targets,
@@ -39,17 +40,7 @@ final readonly class ReconcileToolkitSelectionHandler extends CommandHandler
         $reconciled = [];
 
         foreach ($inUse as $selection) {
-            $change = $this->targets->reconcile($selection, $profile, $command->observation);
-
-            $selection->reconcile($change);
-
-            foreach ($change->request as $request) {
-                $build = ToolkitBuild::create($request);
-
-                yield new RunToolkitBuild($build->id, $build->version);
-            }
-
-            yield from $change->observation;
+            yield from $this->reconcileSelection($selection, $profile, $command->observation);
 
             $reconciled[] = $selection;
         }

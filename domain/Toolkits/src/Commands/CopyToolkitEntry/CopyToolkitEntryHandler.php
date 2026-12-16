@@ -7,21 +7,23 @@ namespace Domain\Toolkits\Commands\CopyToolkitEntry;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
 
 #[Handles(CopyToolkitEntryCommand::class)]
 final readonly class CopyToolkitEntryHandler extends CommandHandler
 {
-    public function __construct(private EntryReviewer $reviewer) {}
+    public function __construct(private ToolkitDrafter $drafter, private EntryReviewer $reviewer) {}
 
     /**
-     * Creates the copy of the revision from its review.
+     * Creates the copy of the revision, the newest when none is given, from its review.
      */
     public function handle(ToolkitEntry $entry, CopyToolkitEntryData $data): ToolkitEntry
     {
-        $source = $entry->revisionToCopy($data->revision);
+        $copy = $this->drafter->copyOf($entry->asResource(), $data);
+        $source = $entry->revisionToCopy($copy->revision);
 
-        return ToolkitEntry::create($this->reviewer->copy($source, $data));
+        return ToolkitEntry::create($this->reviewer->copy($source, $copy));
     }
 }

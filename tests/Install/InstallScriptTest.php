@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
@@ -15,8 +16,14 @@ use Tests\Support\TimeLimits\TimeLimit;
  * The one-line installer, run for real as a shell script against a docker that answers from a recording, with the
  * branch's tarball served from a local folder.
  */
+#[ScriptTest('install.sh')]
 final class InstallScriptTest extends EngineTestCase
 {
+    /**
+     * The bit of a file's mode that lets every user read it.
+     */
+    private const int READABLE_BY_OTHERS = 0004;
+
     private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --no-build';
 
     /**
@@ -241,6 +248,61 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringContainsString('JOURNAL_SYSTEM_BRIDGE=off', $settings);
         $this->assertStringContainsString('REVERB_ALLOWED_ORIGINS=*', $settings);
         $this->assertStringContainsString("http://{$host}:{$port}/setup", $run->output);
+    }
+
+    public function test_the_release_keeps_the_modes_of_its_files_so_the_agent_daemon_can_read_its_id_maps(): void
+    {
+        $docker = $this->installedDocker();
+        $port = (string) $this->freePort();
+
+        $run = $this->install($docker, ['APP_PORT' => $port]);
+        $folder = $this->folder($docker);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame(self::READABLE_BY_OTHERS, fileperms("{$folder}/.docker/agent/subuid") & self::READABLE_BY_OTHERS);
+        $this->assertSame(self::READABLE_BY_OTHERS, fileperms("{$folder}/.docker/agent/subgid") & self::READABLE_BY_OTHERS);
+        $this->assertSame(0600, fileperms("{$folder}/.env") & 0777);
+    }
+
+    public function test_a_server_install_that_serves_its_domain_is_reached_there_and_answers_on_the_web_ports(): void
+    {
+        $docker = $this->installedDocker();
+        $host = gethostbyname(gethostname());
+        $port = (string) $this->freePort();
+        $environment = [
+            'APP_PORT' => $port,
+            'JOURNAL_HOST' => $host,
+            'JOURNAL_REACH' => 'served',
+            'JOURNAL_DOMAIN' => 'journal.example.com',
+        ];
+
+        $run = $this->install($docker, $environment);
+        $settings = (string) file_get_contents($this->folder($docker).'/.env');
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('APP_URL=https://journal.example.com', $settings);
+        $this->assertStringContainsString('JOURNAL_DOMAIN=journal.example.com', $settings);
+        $this->assertStringContainsString('COMPOSE_FILE=compose.yaml:compose.domain.yaml', $settings);
+    }
+
+    public function test_a_server_behind_its_owners_proxy_is_reached_at_the_domain_on_the_journals_own_port(): void
+    {
+        $docker = $this->installedDocker();
+        $host = gethostbyname(gethostname());
+        $port = (string) $this->freePort();
+        $environment = [
+            'APP_PORT' => $port,
+            'JOURNAL_HOST' => $host,
+            'JOURNAL_REACH' => 'proxy',
+            'JOURNAL_DOMAIN' => 'journal.example.com',
+        ];
+
+        $run = $this->install($docker, $environment);
+        $settings = (string) file_get_contents($this->folder($docker).'/.env');
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('APP_URL=https://journal.example.com', $settings);
+        $this->assertStringNotContainsString('compose.domain.yaml', $settings);
     }
 
     public function test_a_server_address_that_points_elsewhere_is_refused_before_anything_is_written(): void

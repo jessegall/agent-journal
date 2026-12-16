@@ -353,6 +353,9 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
 };
+export type CopyMessageMenuActionData = {
+type: string,
+};
 export type CreateChatData = {
 readonly label: string,
 readonly model: string,
@@ -367,7 +370,7 @@ readonly details?: Record<string, string>,
 };
 export type CreateDockItemData = {
 readonly record: string,
-readonly isWaiting: boolean,
+readonly state: DockItemWaitingData,
 };
 export type DockItemActionPair = {
 readonly pin: PageActionData,
@@ -382,6 +385,9 @@ readonly pin: PageActionData,
 readonly close: PageActionData,
 readonly fromLabel: string,
 };
+export type DockItemPinData = {
+readonly isPinned: boolean,
+};
 export type DockItemResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -392,6 +398,9 @@ readonly version: number,
 };
 export type DockItemVersionData = {
 readonly version: number,
+};
+export type DockItemWaitingData = {
+readonly isWaiting: boolean,
 };
 export type DockRestriction = {
 readonly isLimitedToMarks: boolean,
@@ -440,6 +449,10 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+};
+export type FirstMessageData = {
+readonly body: string,
+readonly files: undefined[],
 };
 export type FloatingDockItemsPropsData = {
 floatingDockItems: DockItemData[],
@@ -523,16 +536,13 @@ readonly segments: ChatShellSegmentData[],
 };
 export type ProcessOutcome = 'running' | 'stopped' | 'finished' | 'success' | 'failed';
 export type QuoteMessageMenuActionData = {
-readonly messageId: string,
 type: string,
 };
 export type ReactToMessageMenuActionData = {
-readonly messageId: string,
 readonly reaction: string,
 type: string,
 };
 export type ReplyToMessageMenuActionData = {
-readonly messageId: string,
 type: string,
 };
 export type SessionMarkData = {
@@ -553,7 +563,7 @@ readonly value: string,
 };
 export type UpdateDockItemData = {
 readonly version: number,
-readonly isPinned: boolean,
+readonly state: DockItemPinData,
 };
 export type WindowMenuActionData = {
 readonly cardId: string,

@@ -7,6 +7,7 @@ namespace App\Engine\Publishing\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Publishing\Data\ComparePublicationData;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
@@ -130,15 +131,15 @@ final class AgentPublication extends RootModel
     /**
      * Keeps the digest of the files the agent would get now; raises the event when it differs from the one kept before.
      */
-    public function compareWith(string $currentDigest): void
+    public function compareWith(ComparePublicationData $data): void
     {
-        $isSame = $this->current_digest->getOrElse('') === $currentDigest;
+        $isSame = $this->current_digest->getOrElse('') === $data->currentDigest;
 
         if ($isSame) {
             return;
         }
 
-        $this->current_digest = new Some($currentDigest);
+        $this->current_digest = new Some($data->currentDigest);
 
         $this->save();
 

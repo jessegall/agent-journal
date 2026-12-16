@@ -23,6 +23,7 @@ use Override;
  * @property int $duration_ms
  * @property CarbonImmutable $created_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> beyondNewest(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -71,9 +72,7 @@ final class RequestLogEntry extends RootModel
      */
     public static function deleteBeyondNewest(int $limit): void
     {
-        $keptIds = self::query()->newestFirst()->limit($limit)->pluck('id');
-
-        self::query()->whereNotIn('id', $keptIds)->delete();
+        self::query()->beyondNewest($limit)->delete();
     }
 
     // ----------[ Getters ]----------
@@ -88,6 +87,18 @@ final class RequestLogEntry extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The entries that are not among the newest ones, as many as the limit.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $limit
+     */
+    #[Scope]
+    protected function beyondNewest(Builder $query, int $limit): void
+    {
+        $query->whereNotIn('id', self::query()->newestFirst()->limit($limit)->select('id'));
+    }
 
     /**
      * The entries, the newest first.

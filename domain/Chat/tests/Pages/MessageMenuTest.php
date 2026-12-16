@@ -23,7 +23,7 @@ use PhpOption\Option;
 #[Tests(MessageMenu::class)]
 final class MessageMenuTest extends EngineTestCase
 {
-    public function test_a_message_gives_reply_quote_react_then_its_exact_text_to_copy(): void
+    public function test_a_message_gives_reply_quote_react_then_copy(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
@@ -35,8 +35,8 @@ final class MessageMenuTest extends EngineTestCase
         $this->assertSame(['reply', 'quote', 'react'], array_column($groups[0]['items'], 'key'));
         $this->assertCount(count(Reaction::cases()), $groups[0]['items'][2]['items']);
         $this->assertSame('chat.react', $groups[0]['items'][2]['items'][0]['action']['type']);
-        $this->assertSame('copy-text', $groups[1]['items'][0]['action']['type']);
-        $this->assertSame($body, $groups[1]['items'][0]['action']['text']);
+        $this->assertSame(Reaction::cases()[0]->value, $groups[0]['items'][2]['items'][0]['action']['reaction']);
+        $this->assertSame('chat.copy', $groups[1]['items'][0]['action']['type']);
     }
 
     public function test_a_message_in_a_hidden_or_foreign_chat_is_unavailable(): void
@@ -62,7 +62,11 @@ final class MessageMenuTest extends EngineTestCase
 
         $this->get("/chats/{$chat->id}?menuTarget={$target}&menuOpening=first")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('conversation.messageControls.0.key', 'reply')
+            ->where('conversation.messageControls.1.key', 'quote')
+            ->where('conversation.messageControls.2.key', 'copy')
+            ->where('conversation.messageControls.2.action.type', 'chat.copy')
             ->where('conversation.messageControls.3.key', 'react')
+            ->where('conversation.messageControls.3.items.0.action.type', 'chat.react')
             ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
                 ->where('menuReply.status', 'ready')
                 ->where('menuReply.subject', $message->id)

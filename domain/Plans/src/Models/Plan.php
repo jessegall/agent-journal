@@ -25,7 +25,6 @@ use Domain\Plans\Data\PlanActionsData;
 use Domain\Plans\Data\PlanListItemData;
 use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Data\UpdatePlanData;
-use Domain\Plans\Data\UpdatePlanTaskData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Events\PlanCreated;
@@ -36,7 +35,10 @@ use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Plans\Support\PlanProgressReader;
+use Domain\Tasks\Dto\TaskSummary;
 use Domain\Tasks\Events\TaskEvent;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,7 +74,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Plans\Enums\PlanStatus $statuses)
- * @method static \App\Engine\Domains\ModelQuery<static> withTaskProgress()
  *
  * @mixin \Eloquent
  */
@@ -170,16 +171,6 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Records whether the task has ended in every place of the plan that holds it.
-     */
-    public function recordTaskEnd(string $taskId, UpdatePlanTaskData $data): void
-    {
-        $this->phaseTasksOf($taskId)->update(['is_ended' => $data->isEnded]);
-
-        $this->raise(new PlanUpdated($this->id, $this->status, $this->status));
-    }
-
-    /**
      * Takes a task out of the plan, from whichever phase holds it.
      */
     public function removeTask(string $taskId): void
@@ -261,7 +252,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function taskIds(): array
     {
-        return $this->allPhaseTasks()->map(self::taskIdOf(...))->values()->all();
+        return $this->phaseTasks->map(self::taskIdOf(...))->values()->all();
     }
 
     // ----------[ Relations ]----------
@@ -328,10 +319,12 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * How far the plan has come, as its row shows it.
+     * How far the plan has come, as its row shows it, from its tasks as they are now.
      */
     public function progressLine(): string
     {
+        Container::getInstance()->make(PlanProgressReader::class)->count([$this]);
+
         return match (true) {
             $this->status->is(PlanStatus::Cancelled) => __('plans.progress_line.cancelled'),
             $this->task_count === 0 => __('plans.progress_line.no_tasks'),
@@ -343,26 +336,34 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * The counts of the plan's tasks and of those that have ended, as the query loads them.
+     * Gives the plan the counts of its tasks and of those that have ended, from the tasks as they are now; a task that
+     * is gone is not counted.
      *
-     * @return array<int|string, string|callable>
+     * @param  array<string, TaskSummary>  $tasks  the tasks by their id
      */
-    public function taskProgressCounts(): array
+    public function countTaskProgress(array $tasks): void
     {
-        return [
-            'phaseTasks as task_count',
-            'phaseTasks as finished_task_count' => self::finishedOnly(...),
-        ];
+        $held = array_intersect_key($tasks, array_flip($this->taskIds()));
+        $ended = array_filter($held, self::hasEnded(...));
+
+        $this->setAttribute('task_count', count($held));
+        $this->setAttribute('finished_task_count', count($ended));
     }
 
     /**
-     * Keeps the plan's places whose task has ended.
-     *
-     * @param  Builder<PhaseTask>  $phaseTasks
+     * Whether the plan was given the counts of its tasks.
      */
-    private static function finishedOnly(Builder $phaseTasks): void
+    public function hasTaskProgress(): bool
     {
-        $phaseTasks->scopes(['ended']);
+        return array_key_exists('task_count', $this->getAttributes());
+    }
+
+    /**
+     * Whether the task has ended.
+     */
+    private static function hasEnded(TaskSummary $task): bool
+    {
+        return $task->hasEnded;
     }
 
     // ----------[ Queries ]----------
@@ -415,17 +416,6 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     protected function lastChangedFirst(Builder $query, int $count): void
     {
         $query->latest('updated_at')->limit($count);
-    }
-
-    /**
-     * Counts the plan's tasks, and those of them that have ended.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withTaskProgress(Builder $query): void
-    {
-        $query->withCount($this->taskProgressCounts());
     }
 
     /**

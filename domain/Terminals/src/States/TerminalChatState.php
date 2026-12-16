@@ -10,7 +10,8 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Scripting\AgentRecipient;
-use Domain\Terminals\Jobs\WriteTerminalMessage;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 
@@ -45,7 +46,7 @@ final class TerminalChatState extends ActorState
      * Writes what the user typed in the program in the chat as the user's message, which the agent already has.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, WriteTerminalMessage>
+     * @return Generator<mixed, CreateTerminalMessageCommand>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
@@ -57,7 +58,7 @@ final class TerminalChatState extends ActorState
         }
 
         foreach (TerminalChat::query()->ofAgent($this->actorId)->option() as $chat) {
-            yield new WriteTerminalMessage($chat->owner_id, $chat->inbox_id, $prompt, [$this->actorId]);
+            yield new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, CreateMessageData::from(['body' => $prompt]), [$this->actorId]);
         }
     }
 
@@ -65,7 +66,7 @@ final class TerminalChatState extends ActorState
      * Writes the closing words of the agent's turn in the chat as the agent's message, once.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, WriteTerminalMessage>
+     * @return Generator<mixed, CreateTerminalMessageCommand>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -83,7 +84,7 @@ final class TerminalChatState extends ActorState
         foreach (TerminalChat::query()->ofAgent($this->actorId)->option() as $chat) {
             $this->lastWrittenWords = $words;
 
-            yield new WriteTerminalMessage($this->actorId, $chat->inbox_id, $words, [], isClosingWords: true);
+            yield new CreateTerminalMessageCommand($this->actorId, $chat->inbox_id, CreateMessageData::from(['body' => $words]), [], isClosingWords: true);
         }
     }
 

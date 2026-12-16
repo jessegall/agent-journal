@@ -12,10 +12,9 @@ let holdUpdates = false;
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { viewer: { id: "ann", type: "user" } } }),
-    router: {
+    useForm: (data: unknown) => ({
         post: (
             url: string,
-            data: unknown,
             options?: { onSuccess?: (page: unknown) => void; onError?: () => void; onFinish?: () => void },
         ) => {
             posts.push(url);
@@ -31,6 +30,8 @@ vi.mock("@inertiajs/vue3", () => ({
                 options?.onSuccess?.({ flash: { scriptCompilation: { problems: [], flows: [] } } });
             }
         },
+    }),
+    router: {
         get: () => undefined,
         reload: () => undefined,
         on: () => () => undefined,

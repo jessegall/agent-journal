@@ -13,12 +13,11 @@ use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Sessions\Dto\CreateDriverRun;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -191,8 +190,11 @@ final class DriverRun extends RootModel
      * Records one hook call of the run, after the ones it has, and raises the event for it; a terminal's program that
      * ends its session ends the run, as nothing else does.
      */
-    public function listen(HookCall $call, HookResponse $response): DriverRunHookCall
+    public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
+        $call = $observed->call;
+        $response = $observed->response;
+
         $this->touch();
 
         $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call, $response));

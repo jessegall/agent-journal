@@ -8,6 +8,14 @@ function stubClipboard(writeText: (text: string) => Promise<void>): void {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
 }
 
+function stubSelectionCopy(isCopied: boolean): ReturnType<typeof vi.fn> {
+    const execCommand = vi.fn().mockReturnValue(isCopied);
+
+    Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true });
+
+    return execCommand;
+}
+
 afterEach(() => {
     shownToast.value = null;
 });
@@ -24,8 +32,21 @@ describe("copying a text", () => {
         expect(outcome.value).toBe("copied");
     });
 
+    it("copies as a selection where the page has no clipboard, as over plain http", async () => {
+        Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+        const execCommand = stubSelectionCopy(true);
+        const { outcome, copy } = useCopy();
+
+        await copy("abc");
+
+        expect(execCommand).toHaveBeenCalledWith("copy");
+        expect(outcome.value).toBe("copied");
+        expect(document.querySelector("textarea")).toBeNull();
+    });
+
     it("says it was refused, tells you, and works when tried again", async () => {
         stubClipboard(vi.fn().mockRejectedValue(new Error("denied")));
+        stubSelectionCopy(false);
         const { outcome, copy } = useCopy();
 
         await copy("abc");

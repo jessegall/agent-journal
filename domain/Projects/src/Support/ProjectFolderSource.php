@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Dto\WorkingFolder;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -27,6 +26,7 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Gives an actor its folder in a project: the project folder or its separate copy, mounted at /projects/current.
@@ -77,9 +77,15 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
 
         $storage = $checkout->project->getStorage($checkout->storage_id);
 
-        $this->assertStorageKept($checkout, $storage);
+        $this->assertStorageReady($storage);
 
-        if ($checkout->isInProjectFolder()) {
+        $loss = $this->volumeLossOf($storage);
+
+        if ($loss->isDefined()) {
+            $this->recordVolumeLoss($checkout, $storage, $loss->get());
+
+            throw ProjectRefused::folderChanged();
+        } elseif ($checkout->isInProjectFolder()) {
             $this->lockProjectFolder($actor, $checkout);
         }
 
@@ -130,40 +136,49 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
-     * Refuses a folder the last check found missing or changed, and a volume Docker no longer holds as it was made, which
-     * the check of the project then records; no program starts in a folder that is empty or another one.
+     * Refuses a folder the last check found missing or changed; no program starts in a folder that is empty or another one.
      */
-    private function assertStorageKept(ProjectCheckout $checkout, ProjectStorage $storage): void
+    private function assertStorageReady(ProjectStorage $storage): void
     {
         if ($storage->status->isNot(ProjectStorageStatus::Ready)) {
             throw ProjectRefused::folderChanged();
         }
+    }
 
+    /**
+     * What happened to the storage's volume when Docker no longer holds it as it was made: gone, or another volume under
+     * its name; none for a folder or a volume that is kept.
+     *
+     * @param  ProjectStorage  $storage
+     * @return Option<ProjectStorageStatus>
+     */
+    private function volumeLossOf(ProjectStorage $storage): Option
+    {
         if ($storage->type->isNot(StorageType::Volume)) {
-            return;
+            return None::create();
         }
 
         $found = $this->docker->inspectVolume($storage->location);
 
         if ($found->filter($storage->isHeldBy(...))->isDefined()) {
-            return;
+            return None::create();
         }
 
-        $this->recordVolumeLoss($checkout, $storage, $found);
+        $status = $found->isDefined() ? ProjectStorageStatus::Changed : ProjectStorageStatus::Missing;
 
-        throw ProjectRefused::folderChanged();
+        return new Some($status);
     }
 
     /**
-     * Records that the storage's volume is gone, or that another volume stands under its name.
-     *
-     * @param  ProjectCheckout  $checkout
-     * @param  ProjectStorage  $storage
-     * @param  Option<VolumeInspection>  $found
+     * Records that the storage's volume is gone, or that another volume stands under its name, as the check of the
+     * project then records.
      */
-    private function recordVolumeLoss(ProjectCheckout $checkout, ProjectStorage $storage, Option $found): void
+    private function recordVolumeLoss(
+        ProjectCheckout $checkout,
+        ProjectStorage $storage,
+        ProjectStorageStatus $status,
+    ): void
     {
-        $status = $found->isDefined() ? ProjectStorageStatus::Changed : ProjectStorageStatus::Missing;
         $inspection = StorageInspectionData::of($storage, $status, None::create());
         $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
@@ -15,6 +16,7 @@ use Symfony\Component\Process\Process;
  * update.sh, run for real as a shell script in an installation that install.sh made, against a docker that answers
  * from recordings, with the branch's tarball served from a local repository folder.
  */
+#[ScriptTest('update.sh')]
 final class UpdateScriptTest extends EngineTestCase
 {
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PanelTitle from "@components/layout/PanelTitle.vue";
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { ref } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import ScriptVersionText from "./ScriptVersionText.vue";
@@ -35,11 +35,10 @@ function toggle(version: ScriptVersionData): void {
 
 function turnBack(version: ScriptVersionData): void {
     isTurningBack.value = true;
-    router.post(
-        props.versions.updateHref,
-        { source: version.source, baseSource: props.versions.currentSource },
-        { preserveScroll: true, onFinish: () => (isTurningBack.value = false) },
-    );
+    useForm({ source: version.source, baseSource: props.versions.currentSource }).post(props.versions.updateHref, {
+        preserveScroll: true,
+        onFinish: () => (isTurningBack.value = false),
+    });
 }
 </script>
 

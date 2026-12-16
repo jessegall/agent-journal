@@ -1,8 +1,11 @@
-{"stream":"Step 1/2 : FROM alpine:3.20"}
-{"stream":"\n"}
-{"stream":" ---\u003e d9e853e87e55\n"}
-{"stream":"Step 2/2 : RUN echo built-ok"}
-{"stream":"\n"}
-{"stream":" ---\u003e Running in c74c54a1b173\n"}
-{"stream":"built-ok\n"}
-{"stream":" ---\u003e Removed intermediate container c74c54a1b173
+{"id":"moby.buildkit.trace","aux":"Cm8KR3NoYTI1Njo1Yzc4NzliNzM3ZjIwNmQ0OTJjN2ViMGMwM2VjMjJmOGFlYWJlM2JlOGYwNWY5NmViOWZjYjNhMzQ0MDAzZWU4GiRbaW50ZXJuYWxdIGxvYWQgcmVtb3RlIGJ1aWxkIGNvbnRleHQ="}
+{"id":"moby.buildkit.trace","aux":"Cn0KR3NoYTI1Njo1Yzc4NzliNzM3ZjIwNmQ0OTJjN2ViMGMwM2VjMjJmOGFlYWJlM2JlOGYwNWY5NmViOWZjYjNhMzQ0MDAzZWU4GiRbaW50ZXJuYWxdIGxvYWQgcmVtb3RlIGJ1aWxkIGNvbnRleHQqDAio5ovZBhCCgKu2Aw=="}
+{"id":"moby.buildkit.trace","aux":"CooBCkdzaGEyNTY6NWM3ODc5YjczN2YyMDZkNDkyYzdlYjBjMDNlYzIyZjhhZWFiZTNiZThmMDVmOTZlYjlmY2IzYTM0NDAwM2VlOBokW2ludGVybmFsXSBsb2FkIHJlbW90ZSBidWlsZCBjb250ZXh0KgwIqOaL2QYQgoCrtgMyCwiz5ovZBhDK9YUF"}
+{"id":"moby.buildkit.trace","aux":"CokBCkdzaGEyNTY6NWM3ODc5YjczN2YyMDZkNDkyYzdlYjBjMDNlYzIyZjhhZWFiZTNiZThmMDVmOTZlYjlmY2IzYTM0NDAwM2VlOBokW2ludGVybmFsXSBsb2FkIHJlbW90ZSBidWlsZCBjb250ZXh0KgsIs+aL2QYQq7/YBTILCLPmi9kGEOGh3AU="}
+{"id":"moby.buildkit.trace","aux":"CqMBCkdzaGEyNTY6MWQ1YzgwMTZkYWQ1NTIxNzc1ZDdkYWI4ZjYyOGQ3ZmIzZWUyZWZjNzAxNjM3MTQ4M2E1Njg0YTI3NTgxYzgzNxJHc2hhMjU2OjVjNzg3OWI3MzdmMjA2ZDQ5MmM3ZWIwYzAzZWMyMmY4YWVhYmUzYmU4ZjA1Zjk2ZWI5ZmNiM2EzNDQwMDNlZTgaD2NvcHkgL2NvbnRleHQgLw=="}
+{"id":"moby.buildkit.trace","aux":"CrABCkdzaGEyNTY6MWQ1YzgwMTZkYWQ1NTIxNzc1ZDdkYWI4ZjYyOGQ3ZmIzZWUyZWZjNzAxNjM3MTQ4M2E1Njg0YTI3NTgxYzgzNxJHc2hhMjU2OjVjNzg3OWI3MzdmMjA2ZDQ5MmM3ZWIwYzAzZWMyMmY4YWVhYmUzYmU4ZjA1Zjk2ZWI5ZmNiM2EzNDQwMDNlZTgaD2NvcHkgL2NvbnRleHQgLyoLCLPmi9kGEIbdqQk="}
+{"id":"moby.buildkit.trace","aux":"Cr0BCkdzaGEyNTY6MWQ1YzgwMTZkYWQ1NTIxNzc1ZDdkYWI4ZjYyOGQ3ZmIzZWUyZWZjNzAxNjM3MTQ4M2E1Njg0YTI3NTgxYzgzNxJHc2hhMjU2OjVjNzg3OWI3MzdmMjA2ZDQ5MmM3ZWIwYzAzZWMyMmY4YWVhYmUzYmU4ZjA1Zjk2ZWI5ZmNiM2EzNDQwMDNlZTgaD2NvcHkgL2NvbnRleHQgLyoLCLPmi9kGEIbdqQkyCwiz5ovZBhDWydkW"}
+{"id":"moby.buildkit.trace","aux":"CpIBCkdzaGEyNTY6ZmRlMGU0ZjRhMTA3NzQwNjUxMjNkYzhhYzE2ZDBjZjllMmYwMmRlMmRiZWNiOGY4ZTllOTBhY2QyMjFkZjliNBo6W2ludGVybmFsXSBsb2FkIG1ldGFkYXRhIGZvciBkb2NrZXIuaW8vbGlicmFyeS9hbHBpbmU6My4yMCoLCLPmi9kGEPzQ+xg="}
+{"id":"moby.buildkit.trace","aux":"CqABCkdzaGEyNTY6ZmRlMGU0ZjRhMTA3NzQwNjUxMjNkYzhhYzE2ZDBjZjllMmYwMmRlMmRiZWNiOGY4ZTllOTBhY2QyMjFkZjliNBo6W2ludGVybmFsXSBsb2FkIG1ldGFkYXRhIGZvciBkb2NrZXIuaW8vbGlicmFyeS9hbHBpbmU6My4yMCoLCLPmi9kGEPzQ+xgyDAi95ovZBhCO7euZAg=="}
+{"id":"moby.buildkit.trace","aux":"CqsBCkdzaGEyNTY6ZWIyZDExZTVjNjExNzlmM2ZiN2E0ZjcxNGVmMjBjMjk5Mjc2MGE1ZGE2NzhiYTE5NzNjNjkwNjU4NTc2MDMwZhJHc2hhMjU2OjYwZjgwNWJlODE0ZDk1MGRiZTQ2ZDQ2MGYyYzk2ZmI5ZDk3Njk4YmRlNmE3ZWJiZGQ0OTllYjEyYjdlMGQ2MTkaF1syLzJdIFJVTiBlY2hvIGJ1aWx0LW9rCrsBCkdzaGEyNTY6NjBmODA1YmU4MTRkOTUwZGJlNDZkNDYwZjJjOTZmYjlkOTc2OThiZGU2YTdlYmJkZDQ5OWViMTJiN2UwZDYxORpwWzEvMl0gRlJPTSBkb2NrZXIuaW8vbGlicmFyeS9hbHBpbmU6My4yMEBzaGEyNTY6ZDllODUzZTg3ZTU1NTI2ZjZiMjkxN2RmOTFhMjExNWMzNmRkN2M2OTZhMzViZTEyMTYzZDQ0ZTZlMmE0YjZiYw=="}
+{"id":"moby.buildkit.trace","aux":"CskBCkdzaGEyNTY6NjBmODA1Y

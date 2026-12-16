@@ -195,15 +195,15 @@ function stopTurn(): void {
     if (!bar?.stop) return;
 
     const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
-    router
+    useForm({})
         .optimistic(() => ({ agentBar: stopping }))
-        .post(bar.stop.url, {}, { preserveScroll: true, preserveState: true });
+        .post(bar.stop.url, { preserveScroll: true, preserveState: true });
 }
 
 function react(entry: ChatEntryData, reaction: string): void {
     const address = reactToMessage({ inbox: props.conversation.key, message: entry.id });
     const options = { preserveScroll: true, preserveState: true, preserveUrl: true, only: ["entries"] };
-    router.post(address.url, { reaction }, options);
+    useForm({ reaction }).post(address.url, options);
 }
 
 function readAgain(entry: ChatEntryData): void {

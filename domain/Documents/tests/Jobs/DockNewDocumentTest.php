@@ -6,11 +6,11 @@ namespace Domain\Documents\Tests\Jobs;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Jobs\DockNewDocument;
+use Inertia\Testing\AssertableInertia;
 
 #[Tests(DockNewDocument::class)]
 final class DockNewDocumentTest extends EngineTestCase
@@ -23,17 +23,18 @@ final class DockNewDocumentTest extends EngineTestCase
 
         $this->document();
 
-        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
-        $this->assertDatabaseCount('chat_dock_items', 1);
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('dock.items', 1));
     }
 
     public function test_a_document_written_outside_a_chat_is_docked_nowhere(): void
     {
         $this->actor();
 
+        $chatId = $this->dockChat();
+
         $this->document();
 
-        $this->assertDatabaseCount('chat_dock_items', 0);
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('dock.items', 0));
     }
 
     /**

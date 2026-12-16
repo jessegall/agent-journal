@@ -65,6 +65,31 @@ final class ScriptTestPageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_the_main_action_opens_the_test_panel_and_runs_the_tests_once_there_is_a_run(): void
+    {
+        $script = $this->script();
+
+        $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups.0.items.0.label', __('scripts.actions.test'))
+            ->where('reader.menu.groups.0.items.0.action.page.href', route('scripts.test', $script->id))
+            ->etc());
+
+        $case = [
+            'trigger' => 'Journal.Agents.Hooks.PromptSubmitted',
+            'situation' => 'a question',
+            'expected' => 'output',
+        ];
+
+        $data = CreateScriptTestRunData::from(['cases' => [$case]]);
+
+        $this->dispatch(new CreateScriptTestRunCommand($script->id, $data));
+
+        $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups.0.items.0.label', __('scripts.actions.run_tests'))
+            ->where('reader.menu.groups.0.items.0.action.page.href', route('scripts.test-runs.store', $script->id))
+            ->etc());
+    }
+
     private function script(): ScriptResource
     {
         $this->actor();

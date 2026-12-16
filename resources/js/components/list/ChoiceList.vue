@@ -2,13 +2,15 @@
 import BaseButton from "@components/button/BaseButton.vue";
 
 /**
- * A boxed list of choices, each a title with a line under it; choosing one gives its key.
+ * A boxed list of choices, each a title with a line under it; choosing one gives its key. A filling list takes the
+ * whole height of the place it stands in, however few choices it holds, and scrolls inside.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     choices: { key: string; title: string; line: string }[];
+    isFilling?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -18,7 +20,8 @@ const emit = defineEmits<{
 
 <template>
     <ul
-        class="m-0 flex max-h-80 w-full list-none flex-col divide-y divide-border overflow-y-auto rounded-card border border-border p-0"
+        class="m-0 flex w-full list-none flex-col divide-y divide-border overflow-y-auto rounded-card border border-border p-0"
+        :class="isFilling ? 'h-full' : 'max-h-80'"
         data-choice-list
     >
         <template v-for="choice in choices" :key="choice.key">

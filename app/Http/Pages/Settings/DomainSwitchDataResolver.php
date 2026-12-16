@@ -10,6 +10,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DomainSwitchData;
+use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DomainRequest;
 use Override;
@@ -42,7 +43,12 @@ final readonly class DomainSwitchDataResolver implements PageResolver
     public function of(Domain $domain): DomainSwitchData
     {
         $isOn = $this->runs($domain);
-        $values = ['domain' => DomainRegistry::keyOf($domain)];
+        $values = [
+            'domain' => DomainRegistry::keyOf($domain),
+            'isOn' => (int) ! $isOn,
+            'notice' => $this->noticeOf($domain, $isOn),
+        ];
+
         $href = ReaderActionAddress::withoutRecord(UpdateDomainSwitchCommand::class, $values);
 
         return DomainSwitchData::from([
@@ -53,8 +59,7 @@ final readonly class DomainSwitchDataResolver implements PageResolver
             'confirmTitle' => __('core.pages.settings.domain_switch.confirm_title', ['label' => $domain->title()]),
             'confirmLabel' => __('core.pages.settings.domain_switch.confirm_label'),
             'cancelLabel' => __('core.pages.settings.domain_switch.cancel_label'),
-            'notice' => $this->noticeOf($domain, $isOn),
-            'href' => $href,
+            'action' => PageActionData::post($domain->title(), $href),
         ]);
     }
 

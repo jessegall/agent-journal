@@ -12,6 +12,9 @@ use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Projects\StorageFormat;
+use Domain\Projects\Data\MoveProjectStorageData;
+use Domain\Projects\Data\NameProjectVolumeData;
+use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -118,9 +121,9 @@ final class ProjectStorage extends ChildModel
     /**
      * Names the volume this storage will hold its files in, for this storage alone.
      */
-    public function nameVolume(Project $project, string $installationId, VolumePurpose $purpose): void
+    public function nameVolume(Project $project, string $installationId, NameProjectVolumeData $data): void
     {
-        $this->purpose = $purpose;
+        $this->purpose = $data->purpose;
         $this->location = $this->reservation($installationId)->name();
 
         $this->save();
@@ -131,9 +134,9 @@ final class ProjectStorage extends ChildModel
     /**
      * Points to another place, as a new generation that was not checked yet.
      */
-    public function moveTo(Project $project, string $location): void
+    public function moveTo(Project $project, MoveProjectStorageData $data): void
     {
-        $this->location = $location;
+        $this->location = $data->location;
         $this->generation = Str::lower((string) Str::ulid());
         $this->status = ProjectStorageStatus::NotChecked;
         $this->free_bytes = None::create();
@@ -151,11 +154,11 @@ final class ProjectStorage extends ChildModel
      * Takes the folder at that path in place of the one that went missing or changed, not yet inspected. Raises the event for
      * it.
      */
-    public function reconnect(Project $project, string $folder): void
+    public function reconnect(Project $project, ReconnectProjectStorageData $data): void
     {
         $this->assertReconnectable();
 
-        $this->location = $folder;
+        $this->location = $data->folder;
         $this->status = ProjectStorageStatus::NotChecked;
         $this->identity = None::create();
         $this->note = '';

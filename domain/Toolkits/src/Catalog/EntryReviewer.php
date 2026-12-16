@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Catalog;
 
-use Domain\Toolkits\Data\CopyToolkitEntryData;
-use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitVersionData;
-use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Dto\ArchiveReview;
+use Domain\Toolkits\Dto\EntryChange;
+use Domain\Toolkits\Dto\EntryCopy;
+use Domain\Toolkits\Dto\EntryCreation;
 use Domain\Toolkits\Dto\EntryReview;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
@@ -29,32 +29,35 @@ final readonly class EntryReviewer
     ) {}
 
     /**
-     * The review of a new local entry.
+     * The review of a new local toolkit; one without the fingerprint its author saw, as an agent's, stands as its own.
      *
      * @throws ToolkitRefused
      */
-    public function creation(CreateToolkitEntryData $data): EntryReview
+    public function creation(EntryCreation $creation): EntryReview
     {
-        $this->assertWritable($data->definition);
+        $definition = $creation->definition;
+        $candidate = FrozenEntryData::at($creation->key, 1, $creation->name, EntryOrigin::Local, $definition);
+        $review = $this->review('create', $candidate);
 
-        $candidate = FrozenEntryData::at($data->key, 1, $data->name, EntryOrigin::Local, $data->definition);
-
-        return $this->review('create', $candidate)->seenAs($data->preview);
+        return $creation->preview->map($review->seenAs(...))->getOrElse($review);
     }
 
     /**
-     * The review of the next revision of an entry.
+     * The review of the next revision of a toolkit; one without the fingerprint its author saw, as an agent's, stands
+     * as its own.
      *
      * @throws ToolkitRefused
      */
-    public function change(ToolkitEntryResource $entry, UpdateToolkitEntryData $data): EntryReview
+    public function change(ToolkitEntryResource $entry, EntryChange $change): EntryReview
     {
-        $this->assertWritable($data->definition);
+        $this->assertToolkit($entry);
 
-        $nextVersion = $data->version + 1;
-        $candidate = FrozenEntryData::at($entry->key, $nextVersion, $data->name, $entry->origin, $data->definition);
+        $nextVersion = $change->version + 1;
+        $definition = $change->definition;
+        $candidate = FrozenEntryData::at($entry->key, $nextVersion, $change->name, $entry->origin, $definition);
+        $review = $this->review('update', $candidate);
 
-        return $this->review('update', $candidate)->seenAs($data->preview);
+        return $change->preview->map($review->seenAs(...))->getOrElse($review);
     }
 
     /**
@@ -63,12 +66,13 @@ final readonly class EntryReviewer
      *
      * @throws ToolkitRefused
      */
-    public function copy(FrozenEntryData $source, CopyToolkitEntryData $data): EntryReview
+    public function copy(FrozenEntryData $source, EntryCopy $copy): EntryReview
     {
-        $definition = $this->copiedDefinition($source, $data);
-        $candidate = FrozenEntryData::at($data->key, 1, $data->name, EntryOrigin::Local, $definition);
+        $definition = $this->copiedDefinition($source, $copy);
+        $candidate = FrozenEntryData::at($copy->key, 1, $copy->name, EntryOrigin::Local, $definition);
+        $review = $this->review('copy', $candidate);
 
-        return $this->review('copy', $candidate)->seenAs($data->preview);
+        return $copy->preview->map($review->seenAs(...))->getOrElse($review);
     }
 
     /**
@@ -141,9 +145,9 @@ final readonly class EntryReviewer
      *
      * @throws ToolkitRefused
      */
-    private function copiedDefinition(FrozenEntryData $source, CopyToolkitEntryData $data): EntryDefinitionData
+    private function copiedDefinition(FrozenEntryData $source, EntryCopy $copy): EntryDefinitionData
     {
-        $copied = $source->copied($data);
+        $copied = $source->copied($copy);
 
         $this->assertProgramsFree($copied->availablePrograms());
 
@@ -151,14 +155,14 @@ final readonly class EntryReviewer
     }
 
     /**
-     * Refuses an install step written by hand: steps come only from the journal's own catalogue or a checked release.
+     * Refuses a new revision of a tool or an install step: only a toolkit is changed by what goes in it.
      *
      * @throws ToolkitRefused
      */
-    private function assertWritable(EntryDefinitionData $definition): void
+    private function assertToolkit(ToolkitEntryResource $entry): void
     {
-        if ($definition->type->is(EntryType::Step)) {
-            throw ToolkitRefused::stepWritten();
+        if ($entry->type->isNot(EntryType::Toolkit)) {
+            throw ToolkitRefused::notToolkit();
         }
     }
 

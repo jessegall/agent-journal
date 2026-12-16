@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Menus;
 
 use App\Enums\Icon;
-use App\Http\Menus\Actions\CopyTextMenuActionData;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
+use Domain\Chat\Http\Menus\Actions\CopyMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\QuoteMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
@@ -54,19 +54,18 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The groups of the toolbar of every message, with the same keys, labels and icons and no message to act on.
+     * The controls of the toolbar of every message: the same items as the menu, with the same actions, for the message the
+     * toolbar belongs to.
      *
      * @return list<MenuItemData>
      */
     public static function controls(): array
     {
-        $reactions = array_map(static fn (Reaction $reaction): MenuItemData => MenuItemData::options($reaction->value, $reaction->value, []), Reaction::cases());
-
         return [
-            MenuItemData::options('reply', __('chat.message_menu.reply'), [], Icon::Reply),
-            MenuItemData::options('quote', __('chat.message_menu.quote'), [], Icon::Speech),
-            MenuItemData::options('copy', __('chat.message_menu.copy'), [], Icon::Copy),
-            MenuItemData::options('react', __('chat.message_menu.react'), $reactions, Icon::React),
+            self::reply(),
+            self::quote(),
+            self::copy(),
+            self::react(),
         ];
     }
 
@@ -75,34 +74,52 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
      */
     private static function ofMessage(Message $message): MenuData
     {
-        $reply = MenuItemData::action('reply', __('chat.message_menu.reply'), ReplyToMessageMenuActionData::from(['messageId' => $message->id]), Icon::Reply);
-        $quote = MenuItemData::action('quote', __('chat.message_menu.quote'), QuoteMessageMenuActionData::from(['messageId' => $message->id]), Icon::Speech);
-        $react = MenuItemData::options('react', __('chat.message_menu.react'), self::reactionsOf($message), Icon::React);
-        $copy = MenuItemData::action('copy', __('chat.message_menu.copy_message'), CopyTextMenuActionData::from(['text' => $message->body]), Icon::Copy);
-
         return MenuData::forSubject(self::KEY, $message->id, [
-            MenuGroupData::items(self::MESSAGE_GROUP, [$reply, $quote, $react]),
-            MenuGroupData::items(self::CLIPBOARD_GROUP, [$copy]),
+            MenuGroupData::items(self::MESSAGE_GROUP, [self::reply(), self::quote(), self::react()]),
+            MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]),
         ]);
     }
 
     /**
-     * One item per reaction the message can be given.
-     *
-     * @param  Message  $message
-     * @return list<MenuItemData>
+     * The item that writes a reply to the message.
      */
-    private static function reactionsOf(Message $message): array
+    private static function reply(): MenuItemData
     {
-        return array_map(static fn (Reaction $reaction): MenuItemData => self::reactionItemOf($message, $reaction), Reaction::cases());
+        return MenuItemData::action('reply', __('chat.message_menu.reply'), ReplyToMessageMenuActionData::from([]), Icon::Reply);
+    }
+
+    /**
+     * The item that quotes the message.
+     */
+    private static function quote(): MenuItemData
+    {
+        return MenuItemData::action('quote', __('chat.message_menu.quote'), QuoteMessageMenuActionData::from([]), Icon::Speech);
+    }
+
+    /**
+     * The item that copies the exact text of the message.
+     */
+    private static function copy(): MenuItemData
+    {
+        return MenuItemData::action('copy', __('chat.message_menu.copy_message'), CopyMessageMenuActionData::from([]), Icon::Copy);
+    }
+
+    /**
+     * The item that opens one item per reaction the message can be given.
+     */
+    private static function react(): MenuItemData
+    {
+        $reactions = array_map(self::reactionItemOf(...), Reaction::cases());
+
+        return MenuItemData::options('react', __('chat.message_menu.react'), $reactions, Icon::React);
     }
 
     /**
      * The item that gives the message the reaction.
      */
-    private static function reactionItemOf(Message $message, Reaction $reaction): MenuItemData
+    private static function reactionItemOf(Reaction $reaction): MenuItemData
     {
-        $action = ReactToMessageMenuActionData::from(['messageId' => $message->id, 'reaction' => $reaction->value]);
+        $action = ReactToMessageMenuActionData::from(['reaction' => $reaction->value]);
 
         return MenuItemData::action($reaction->value, $reaction->value, $action);
     }

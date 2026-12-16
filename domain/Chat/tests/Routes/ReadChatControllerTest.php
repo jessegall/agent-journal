@@ -37,7 +37,6 @@ final class ReadChatControllerTest extends EngineTestCase
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read", $shown)->assertRedirect("/chats/{$chat->id}");
 
         $this->assertSame([], $inboxes->unreadMessageIdsOf($chat->id, $viewer));
-        $this->assertDatabaseCount('message_readers', 2);
     }
 
     public function test_naming_messages_reads_only_those(): void
@@ -59,11 +58,14 @@ final class ReadChatControllerTest extends EngineTestCase
     {
         $viewer = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+        $open = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Open']), [$viewer]);
 
         $this->domain(InboxesApi::class)->updateMember($chat->id, UpdateInboxMemberData::from(['isHidden' => true]));
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read");
 
-        $this->assertDatabaseHas('inbox_members', ['actor_id' => $viewer->getKey(), 'is_hidden' => false]);
+        $tabs = $this->domain(InboxesApi::class)->lastOpenedWithUnreadCounts($viewer, $open->id, 10)->pluck('id')->all();
+
+        $this->assertContains($chat->id, $tabs);
     }
 }

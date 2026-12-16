@@ -8,14 +8,18 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Toolkits\Data\ArrangeToolkitSelectionData;
+use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Dto\EntryTree;
+use Domain\Toolkits\Dto\ProfileTarget;
 use Domain\Toolkits\Dto\SelectionReview;
 use Domain\Toolkits\Dto\TargetChange;
 use Domain\Toolkits\Enums\SelectionMode;
 use Domain\Toolkits\Events\ToolkitSelectionChanged;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitSelectionRelationApi;
 use Domain\Toolkits\Resources\ToolkitSelectionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -53,6 +57,7 @@ use PhpOption\Some;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> forProfile(string $profileId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProfiles(list<string> $profileIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByProfile()
@@ -172,19 +177,25 @@ final class ToolkitSelection extends RootModel
     }
 
     /**
-     * Applies a reconcile: retires the selection of a profile that is gone, or notes the driver its builds are for.
+     * Reconciles the selection with its profile and that profile's target: retires it when the profile is gone, or
+     * notes the driver its builds are for, and gives back the work that follows.
      */
-    public function reconcile(TargetChange $change): void
+    public function reconcileWith(ProfileTarget $profileTarget): TargetChange
     {
-        if ($change->isProfileGone) {
+        if ($profileTarget->provider->isEmpty()) {
             $this->retire();
 
-            return;
+            return TargetChange::none();
         }
 
-        $this->last_provider = $change->provider;
+        $this->last_provider = $profileTarget->provider;
 
         $this->save();
+
+        return TargetChange::from([
+            'request' => $this->buildRequestFor($profileTarget),
+            'observation' => $this->observationFor($profileTarget),
+        ]);
     }
 
     /**
@@ -328,6 +339,59 @@ final class ToolkitSelection extends RootModel
         return (int) $place;
     }
 
+    /**
+     * The build the applied choice needs on the profile's target; none for an empty choice, which needs no build, while
+     * the target is not known, or when the build is there already.
+     *
+     * @param  ProfileTarget  $profileTarget
+     * @return Option<BuildRequest>
+     */
+    private function buildRequestFor(ProfileTarget $profileTarget): Option
+    {
+        $needsBuild = $this->applied_keys !== [] && ! $profileTarget->isBuilt;
+
+        if (! $needsBuild) {
+            return None::create();
+        }
+
+        return $profileTarget->target->map($this->buildRequestOn(...));
+    }
+
+    /**
+     * The build of the applied choice on the target.
+     */
+    private function buildRequestOn(BuildTargetData $target): BuildRequest
+    {
+        $choice = $this->getChoicesNumbered($this->applied_version)->sole();
+
+        return BuildRequest::from([
+            'profileId' => $this->profile_id,
+            'profileName' => $choice->profile_name,
+            'choiceVersion' => $choice->number,
+            'selectionDigest' => $choice->digest,
+            'target' => $target,
+            'targetDigest' => $target->digest(),
+        ]);
+    }
+
+    /**
+     * The observation of the driver's target the selection waits for: while it has a choice to build and the target
+     * is not known yet.
+     *
+     * @param  ProfileTarget  $profileTarget
+     * @return Option<ObserveToolkitTarget>
+     */
+    private function observationFor(ProfileTarget $profileTarget): Option
+    {
+        $isWaiting = $this->applied_keys !== [] && $profileTarget->target->isEmpty();
+
+        if (! $isWaiting) {
+            return None::create();
+        }
+
+        return new Some(new ObserveToolkitTarget($this->profile_id, $profileTarget->provider->get()));
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -339,6 +403,18 @@ final class ToolkitSelection extends RootModel
     protected function forProfile(Builder $query, string $profileId): void
     {
         $query->where('profile_id', $profileId);
+    }
+
+    /**
+     * Limits the selections to those of the profiles.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $profileIds
+     */
+    #[Scope]
+    protected function forProfiles(Builder $query, array $profileIds): void
+    {
+        $query->whereIn('profile_id', $profileIds);
     }
 
     /**

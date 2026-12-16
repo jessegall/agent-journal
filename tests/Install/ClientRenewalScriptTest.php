@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use Override;
@@ -12,6 +13,7 @@ use Override;
  * The journal command renews its own files when the journal runs a newer commit, and keeps the running ones when it
  * does not or when the newer ones cannot be downloaded.
  */
+#[ScriptTest('resources/terminal/lib/client-update.sh')]
 final class ClientRenewalScriptTest extends EngineTestCase
 {
     private const string OLD_COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';

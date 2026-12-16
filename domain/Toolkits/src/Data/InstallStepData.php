@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Contracts\EntryDefinition;
+use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
@@ -127,7 +128,7 @@ final class InstallStepData extends JournalData implements EntryDefinition
      * An install step's copy moves its files to the folder of its new key.
      */
     #[Override]
-    public function copied(string $fromKey, CopyToolkitEntryData $copy): self
+    public function copied(string $fromKey, EntryCopy $copy): self
     {
         return $this->relocated($fromKey, $copy->key);
     }

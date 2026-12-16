@@ -15,6 +15,6 @@ final class UpdateDockItemData extends JournalData
     public function __construct(
         #[Min(1)]
         public readonly int $version,
-        public readonly bool $isPinned,
+        public readonly DockItemPinData $state,
     ) {}
 }

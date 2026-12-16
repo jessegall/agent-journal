@@ -32,14 +32,14 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isEmpty());
         $this->assertSame(1, $archived->countRevisions());
         $this->assertRaised(ToolkitEntryArchived::class);
-        $this->assertThrows(fn () => $this->createEntry('search', 'toolkit', $this->kitValue(['rg@1'])), ToolkitRefused::class);
+        $this->assertSame('search-2', $this->createEntry('search', $this->kitValue(['rg@1']))->key);
     }
 
     public function test_an_entry_still_named_by_kits_lists_every_blocker_and_is_archived_once_they_let_go(): void
     {
         $this->seedSearch();
 
-        $this->createEntry('web', 'toolkit', $this->kitValue([], ['search@1']));
+        $this->createEntry('web', $this->kitValue([], ['search@1']));
 
         $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
 

@@ -58,6 +58,16 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
+     * Whether the chat's agent, when it has one, has messages it has not read yet.
+     *
+     * @param  Option<Agent>  $foundAgent
+     */
+    private function hasUnreadFor(Option $foundAgent, Inbox $inbox): bool
+    {
+        return $foundAgent->filter(fn (Agent $agent): bool => $this->hasUnreadMessagesFor($agent, $inbox))->isDefined();
+    }
+
+    /**
      * The bar of the chat for its agent, when it has one.
      *
      * @param  Inbox  $inbox
@@ -68,11 +78,9 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
-        $waitingFor = $foundAgent->flatMap(fn (Agent $found): Option => $this->waitingForOf($found, $inbox));
-
-        $isStarting = $foundAgent
-            ->filter(fn (Agent $agent): bool => $this->hasUnreadMessagesFor($agent, $inbox))
-            ->isDefined();
+        $hasUnread = $this->hasUnreadFor($foundAgent, $inbox);
+        $waitingFor = $foundAgent->flatMap(fn (Agent $found): Option => $this->waitingForOf($found, $hasUnread));
+        $isStarting = $hasUnread;
 
         $isOffline = ! $isStarting && $foundAgent->filterNot($this->isOnline(...))->isDefined();
         $restingLabel = self::restingLabelOf($isStarting, $isOffline);
@@ -115,16 +123,16 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * while it waits for nothing.
      *
      * @param  Agent  $agent
-     * @param  Inbox  $inbox
+     * @param  bool  $hasUnread
      * @return Option<string>
      */
-    private function waitingForOf(Agent $agent, Inbox $inbox): Option
+    private function waitingForOf(Agent $agent, bool $hasUnread): Option
     {
         foreach ($this->waits->waitOf($agent->actor_id) as $title) {
             return new Some($title);
         }
 
-        $isAwaited = $this->chatAgents->isAway($agent) && $this->hasUnreadMessagesFor($agent, $inbox);
+        $isAwaited = $this->chatAgents->isAway($agent) && $hasUnread;
 
         return Option::fromValue(__('chat.agent_bar.until_back'))->filter(static fn (): bool => $isAwaited);
     }

@@ -154,13 +154,15 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Takes one weight from each active memory of the actor and fades the ones already at weight 0.
+     * Takes one weight from each of the actor's active memories and fades the ones already at weight 0.
+     *
+     * @param  Actor  $actor
+     * @param  list<self>  $memories
      */
-    public static function fadeMemoriesOf(Actor $actor): void
+    public static function fadeMemoriesOf(Actor $actor, array $memories): void
     {
         $actorId = $actor->getKey();
-        $memories = self::query()->ofActor($actorId)->active()->lockForUpdate()->get();
-        $memoryIds = $memories->map(static fn (self $memory) => $memory->id)->values()->all();
+        $memoryIds = array_map(static fn (self $memory): string => $memory->id, $memories);
         $fadedIds = [];
 
         foreach ($memories as $memory) {

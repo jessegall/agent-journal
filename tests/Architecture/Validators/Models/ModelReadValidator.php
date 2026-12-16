@@ -89,15 +89,6 @@ final readonly class ModelReadValidator extends CodeValidator
      */
     private const string MODEL_RECORDS = 'its own records';
 
-    /**
-     * The return types of a method that checks a rule, changes records or makes one, and finds none for others.
-     */
-    private const array NO_FINDER_TYPES = [
-        'self',
-        'static',
-        'void',
-    ];
-
     // ----------[ Rule ]----------
 
     /**
@@ -106,7 +97,7 @@ final readonly class ModelReadValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-read:2';
+        return 'model-read:3';
     }
 
     /**
@@ -171,7 +162,7 @@ final readonly class ModelReadValidator extends CodeValidator
 
         foreach (self::readCallsIn($method) as $call) {
             $relation = self::relationCallOf($class, $call);
-            $isRecordFind = $relation === null && self::isOnModelRecords($call) && self::isFinder($method);
+            $isRecordFind = $relation === null && self::isOnModelRecords($call) && ! self::isAssertion($method);
             $source = $relation === null ? self::MODEL_RECORDS : self::nameOf($relation).'()';
 
             if ($relation !== null || $isRecordFind) {
@@ -262,14 +253,12 @@ final readonly class ModelReadValidator extends CodeValidator
     }
 
     /**
-     * Whether the method finds records of the model for others: public, and giving back something else than the model made.
+     * Whether the method checks a rule of the model that depends on others, such as a name that is taken: private or
+     * protected, and named assert...; it may read the model's own records.
      */
-    private static function isFinder(ClassMethod $method): bool
+    private static function isAssertion(ClassMethod $method): bool
     {
-        $type = $method->returnType;
-        $name = $type instanceof Name || $type instanceof Identifier ? $type->toString() : '';
-
-        return $method->isPublic() && ! in_array($name, self::NO_FINDER_TYPES, true);
+        return ! $method->isPublic() && str_starts_with($method->name->toString(), 'assert');
     }
 
     /**
@@ -328,7 +317,7 @@ final readonly class ModelReadValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a read in a model and a relation that takes an Option are found, a relation that takes values, a write and a rule of its own are not',
+                        'a read in a model, a read of its own records outside a public finder and a relation that takes an Option are found, a relation that takes values, a write and a read in a private assert method are not',
                         [
                             'tests/Fixtures/ModelReads',
                         ],
@@ -337,10 +326,12 @@ final readonly class ModelReadValidator extends CodeValidator
                             "tests/Fixtures/ModelReads/Shelf.php:30\thasBook() reads books()",
                             "tests/Fixtures/ModelReads/Shelf.php:35\tnamed() reads its own records",
                             "tests/Fixtures/ModelReads/Shelf.php:50\tbooksSince() takes an Option",
+                            "tests/Fixtures/ModelReads/Shelf.php:60\tnextNumber() reads its own records",
                         ],
                         leftAfterTool: [
                             "tests/Fixtures/ModelReads/Shelf.php:38\tnamed() reads its own records",
                             "tests/Fixtures/ModelReads/Shelf.php:53\tbooksSince() takes an Option",
+                            "tests/Fixtures/ModelReads/Shelf.php:63\tnextNumber() reads its own records",
                         ],
                     ),
                 ];

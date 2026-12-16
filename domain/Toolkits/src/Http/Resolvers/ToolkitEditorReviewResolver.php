@@ -6,9 +6,12 @@ namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Catalog\CatalogEntrySource;
+use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolkitEditorReviewData;
+use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Requests\ToolkitEditorRequest;
@@ -24,6 +27,7 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
     public function __construct(
         private ToolkitEditorRequest $request,
         private ToolkitDrafter $drafter,
+        private EntryReviewer $reviewer,
         private CatalogEntrySource $catalog,
     ) {}
 
@@ -40,7 +44,6 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         $values = [
             'asked' => implode(' ', [$name, ...$pins]),
             'key' => $this->drafter->freeKeyFor($name),
-            'definition' => $this->drafter->definitionOf($picks),
             'commands' => self::commandsOf($this->catalog->treeOfPins($picks), $pins),
         ];
 
@@ -49,7 +52,7 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         }
 
         try {
-            $preview = $this->previewOf($name, $picks);
+            $preview = $this->previewOf($name, $pins);
         } catch (ToolkitRefused $refused) {
             return ToolkitEditorReviewData::from([...$values, 'problem' => $refused->getMessage(), 'preview' => '']);
         }
@@ -61,20 +64,23 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
      * The fingerprint of the new toolkit, or of the next version of the one the dialog edits.
      *
      * @param  string  $name
-     * @param  list<EntryReferenceData>  $picks
+     * @param  list<string>  $pins
      * @return string
      *
      * @throws ToolkitRefused
      */
-    private function previewOf(string $name, array $picks): string
+    private function previewOf(string $name, array $pins): string
     {
         if (! $this->request->isEdit()) {
-            return $this->drafter->creation($name, $picks)->preview;
+            $creation = CreateToolkitEntryData::from(['name' => $name, 'contents' => $pins]);
+
+            return $this->reviewer->creation($this->drafter->creationOf($creation))->fingerprint;
         }
 
-        $toolkit = $this->request->toolkit()->getOrThrow(ToolkitRefused::missing([], $name));
+        $toolkit = $this->request->toolkit()->getOrThrow(ToolkitRefused::missing([], $name))->asResource();
+        $change = UpdateToolkitEntryData::from(['version' => $toolkit->version, 'name' => $name, 'contents' => $pins]);
 
-        return $this->drafter->change($toolkit, $toolkit->version, $name, $picks)->preview;
+        return $this->reviewer->change($toolkit, $this->drafter->changeOf($toolkit, $change))->fingerprint;
     }
 
     /**

@@ -7,20 +7,24 @@ namespace Domain\Toolkits\Commands\UpdateToolkitEntry;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
 
 #[Handles(UpdateToolkitEntryCommand::class)]
 final readonly class UpdateToolkitEntryHandler extends CommandHandler
 {
-    public function __construct(private EntryReviewer $reviewer) {}
+    public function __construct(private ToolkitDrafter $drafter, private EntryReviewer $reviewer) {}
 
     /**
-     * Saves the next revision of the entry from its review.
+     * Resolves the names of what goes in the toolkit and saves its next revision from its review.
      */
     public function handle(ToolkitEntry $entry, UpdateToolkitEntryData $data): ToolkitEntry
     {
-        $entry->updateWith($this->reviewer->change($entry->asResource(), $data));
+        $resource = $entry->asResource();
+        $change = $this->drafter->changeOf($resource, $data);
+
+        $entry->updateWith($this->reviewer->change($resource, $change));
 
         return $entry;
     }

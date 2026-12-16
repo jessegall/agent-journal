@@ -24,10 +24,8 @@ use Override;
  * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property bool $is_ended
  * @property-read Plan $root
  *
- * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -40,24 +38,6 @@ use Override;
 #[Table('plan_phase_tasks')]
 final class PhaseTask extends ChildModel
 {
-    /**
-     * @var array<string, mixed>
-     */
-    protected $attributes = [
-        'is_ended' => false,
-    ];
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function casts(): array
-    {
-        return [
-            'is_ended' => 'boolean',
-        ];
-    }
-
     // ----------[ Constructors ]----------
 
     /**
@@ -71,22 +51,11 @@ final class PhaseTask extends ChildModel
         $location->plan_id = $phase->plan_id;
         $location->phase_id = $phase->id;
         $location->task_id = $task->id;
-        $location->is_ended = $task->hasEnded;
         $location->position = $last->getOrElse(0) + 1;
 
         $location->save();
 
         return $location;
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the task in this place has ended.
-     */
-    public function hasEndedTask(): bool
-    {
-        return $this->is_ended;
     }
 
     // ----------[ Getters ]----------
@@ -109,19 +78,6 @@ final class PhaseTask extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Plan::class, 'plan_id');
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Limits the query to the places whose task has ended.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ended(Builder $query): void
-    {
-        $query->where('is_ended', true);
     }
 
     // ----------[ Scopes ]----------

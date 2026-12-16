@@ -1,8 +1,8 @@
-import { ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, StagedFile, CreationFormData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
+import { PageActionData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, StagedFile, CreationFormData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 export type ArchiveCheckData = {
 readonly status: ArchiveStatus,
 readonly line: string,
-readonly saveHref: string,
+readonly save: PageActionData,
 readonly name: string,
 readonly url: string,
 readonly sha256: string,
@@ -108,17 +108,34 @@ readonly platform: string,
 readonly programs: ArchiveFileData[],
 };
 export type CopyToolkitEntryData = {
+readonly name: string,
+readonly commands: Record<string, string>,
+readonly revision?: number,
+readonly preview?: string,
+};
+export type CreateToolkitEntryData = {
+readonly name: string,
+readonly contents: string[],
+readonly preview?: string,
+};
+export type EntryChange = {
+readonly version: number,
+readonly name: string,
+readonly definition: EntryDefinitionData,
+readonly preview: string | null,
+};
+export type EntryCopy = {
 readonly revision: number,
 readonly key: string,
 readonly name: string,
 readonly exports: Record<string, string>,
-readonly preview: string,
+readonly preview: string | null,
 };
-export type CreateToolkitEntryData = {
+export type EntryCreation = {
 readonly key: string,
 readonly name: string,
 readonly definition: EntryDefinitionData,
-readonly preview: string,
+readonly preview: string | null,
 };
 export type EntryDefinitionData = {
 readonly type: EntryType,
@@ -221,8 +238,7 @@ readonly phoneHint: string,
 readonly images: ImageCardData[],
 };
 export type ImageRepairData = {
-readonly retryHref: string,
-readonly version: number,
+readonly retry: PageActionData,
 readonly earlierSave?: number,
 readonly output: string,
 };
@@ -277,6 +293,11 @@ readonly stack: FrozenEntryData[],
 readonly tree: EntryTree,
 readonly build: undefined | null,
 };
+export type ProfileTarget = {
+readonly provider: string | null,
+readonly target: BuildTargetData | null,
+readonly isBuilt: boolean,
+};
 export type ProgramCheckData = {
 readonly key: string,
 readonly essential: boolean,
@@ -297,6 +318,9 @@ readonly exitCode: number | null,
 readonly elapsedMs: number,
 readonly printed: string,
 };
+export type RecordAttemptStepData = {
+readonly step: string,
+};
 export type ReleaseFile = {
 readonly platform: string,
 readonly url: string,
@@ -309,8 +333,8 @@ readonly isFromPerson: boolean,
 export type SaveToolkitSelectionData = {
 readonly version: number,
 readonly mode: SelectionMode,
-readonly chosen: EntryReferenceData[],
-readonly preview: string,
+readonly chosen: string[],
+readonly preview?: string,
 readonly restoreVersion: number,
 };
 export type SelectionMode = 'save' | 'draft' | 'discard' | 'restore';
@@ -342,8 +366,6 @@ readonly bytes: number,
 readonly type: string,
 };
 export type TargetChange = {
-readonly isProfileGone: boolean,
-readonly provider: string | null,
 readonly request: BuildRequest | null,
 readonly observation: undefined | null,
 };
@@ -418,7 +440,6 @@ readonly version: number,
 export type ToolkitEditorReviewData = {
 readonly asked: string,
 readonly key: string,
-readonly definition: EntryDefinitionData,
 readonly commands: string[],
 readonly problem: string,
 readonly preview: string,
@@ -553,7 +574,7 @@ selectedKey: string | null,
 };
 export type UpdateToolkitEntryData = {
 readonly version: number,
-readonly name: string,
-readonly definition: EntryDefinitionData,
-readonly preview: string,
+readonly contents: string[],
+readonly name?: string,
+readonly preview?: string,
 };

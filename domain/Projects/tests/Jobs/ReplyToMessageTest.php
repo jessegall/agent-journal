@@ -17,6 +17,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Exceptions\FolderPreparing;
@@ -30,6 +31,7 @@ use PhpOption\None;
 #[Tests(ReplyToMessage::class)]
 final class ReplyToMessageTest extends EngineTestCase
 {
+    use ReadsMessages;
     use SeedsStorage;
 
     /**
@@ -47,11 +49,7 @@ final class ReplyToMessageTest extends EngineTestCase
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
 
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $inbox->id,
-            'actor_id' => $agentActor->getKey(),
-            'body' => FolderPreparing::refusal()->getMessage(),
-        ]);
+        $this->assertSame([FolderPreparing::refusal()->getMessage()], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
 
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
         $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->getKey()]);
@@ -74,7 +72,7 @@ final class ReplyToMessageTest extends EngineTestCase
 
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt === 2);
 
-        $this->assertDatabaseCount('messages', 2);
+        $this->assertCount(2, $this->messagesIn($inbox->id));
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
 
@@ -118,11 +116,7 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
 
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $inbox->id,
-            'actor_id' => $agentActor->getKey(),
-            'body' => ProjectRefused::emptyRepository()->getMessage(),
-        ]);
+        $this->assertSame([ProjectRefused::emptyRepository()->getMessage()], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
     }
 
     /**

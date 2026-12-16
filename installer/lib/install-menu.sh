@@ -28,13 +28,51 @@ ask_where_it_runs() {
         mv "$saved.new" "$saved"
 }
 
-# On this machine, asks whether the journal may read the home folder; a journal on a server never does.
+# On this machine, asks whether the journal may read the home folder; a journal on a server never does, and asks how
+# people reach it instead.
 ask_sharing() {
     if [ "$2" = machine ]; then
         ask_screen "$1/installer/menus/install-sharing.json" "$3" || return 1
         return 0
     fi
     jq '. + {bridge: "off"}' "$3" > "$3.new" && mv "$3.new" "$3"
+    ask_reach "$1" "$3"
+}
+
+# Asks how people reach the journal on a server, and the domain for the two ways that use one; ends with 1 on Esc.
+ask_reach() {
+    local reach
+    ask_screen "$1/installer/menus/install-reach.json" "$2" || return 1
+    reach=$(jq -r '.reach // "address"' "$2")
+    [ "$reach" = address ] && return 0
+    ask_domain "$1" "$2" "$reach"
+}
+
+# Asks the domain until the way chosen can use it: a host name, and for a domain the journal serves, ports 80 and 443
+# free on this server.
+ask_domain() {
+    local domain refusal
+    while :; do
+        ask_screen "$1/installer/menus/install-domain.json" "$2" || return 1
+        domain=$(jq -r '.domain // ""' "$2")
+        refusal=$(domain_refusal "$domain" "$3")
+        [ -n "$refusal" ] || return 0
+        jq --arg refusal "$refusal" '. + {domain_error: $refusal}' "$2" > "$2.new" && mv "$2.new" "$2"
+    done
+}
+
+# Why the domain cannot be used the way chosen; nothing when it can.
+domain_refusal() {
+    case "$1" in
+        '' | *[!A-Za-z0-9.-]* | .* | *. | *..*)
+            text_of menu.domain_invalid
+            return
+            ;;
+    esac
+    [ "$2" = served ] || return 0
+    if is_port_taken 80 || is_port_taken 443; then
+        text_of menu.web_ports_taken
+    fi
 }
 
 # The host the address screen offers: localhost on this machine, the server's first address on a server.
@@ -219,14 +257,14 @@ install_until_done() {
     rm -f -- "$outcome"
 }
 
-# Runs the install steps beside the progress screen, which shows each step as it begins; the screen goes on by itself
-# when they end. Prints the step that stopped, and keeps what the steps printed for its details; prints nothing when
-# every step finished.
+# Runs the install steps beside the progress screen, which shows each step as it begins and the details open; the
+# screen goes on by itself when they end. Prints the step that stopped, and keeps what the steps printed for its
+# details; prints nothing when every step finished.
 install_with_progress() {
     local release=$1 folder=$2 progress worker status=0 DETAILS_FOLDER=$2
     progress=$(install_progress_file)
     write_findings "$progress" "$(jq -n --argjson now "$(date +%s)" '{step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", steps_done: 0, steps_total: 4, current_step: "Preparing", current_done: 0, current_total: null, current_started: $now}')"
-    hide_details "$progress"
+    show_details "$progress"
     rm -f -- "${INSTALL_FAILURE:-}"
     start_install_worker "$progress"
     worker=$!
@@ -254,10 +292,15 @@ action_toggle_details() {
         stop_details_feeder "$2"
         hide_details "$2"
     else
-        feed_details "$2" "$DETAILS_FOLDER" &
-        printf '%s\n' "$!" > "$2.feeder"
+        show_details "$2"
     fi
     return 3
+}
+
+# The details open: the last lines the steps printed, kept current beside the screen's values.
+show_details() {
+    feed_details "$1" "$DETAILS_FOLDER" &
+    printf '%s\n' "$!" > "$1.feeder"
 }
 
 # Stops keeping the last lines beside the progress screen's values, when they are kept.
@@ -400,13 +443,24 @@ show_ready() {
     rm -f -- "$values"
 }
 
-# Over SSH the journal answers only on the server itself, so the person forwards its port from their own machine first;
-# prints nothing for an install at the machine itself.
+# What the person still does to reach the journal: point a served domain at this server, send their proxy to the
+# journal's port, or over SSH forward the port of an install at the machine itself; nothing when it is reached already.
 remote_reach_line() {
-    local port server
+    local port server domain
+    domain=$(read_setting JOURNAL_DOMAIN)
+    port=$(read_setting APP_PORT)
+    if [ -n "$domain" ]; then
+        host_points_here "$domain" || text_of menu.domain_not_here domain "$domain"
+        return 0
+    fi
+    case "$1" in
+        https://*)
+            text_of menu.proxy_to_port port "$port"
+            return 0
+            ;;
+    esac
     [ -n "${SSH_CONNECTION:-}" ] || return 0
     [ "$(read_setting JOURNAL_ON_SERVER)" != yes ] || return 0
-    port=${1##*:}
     server=$(printf '%s\n' "$SSH_CONNECTION" | cut -d ' ' -f 3)
     text_of menu.ssh_tunnel port "$port" user "$(id -un)" server "$server"
 }

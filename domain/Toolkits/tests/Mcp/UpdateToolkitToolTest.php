@@ -34,7 +34,7 @@ final class UpdateToolkitToolTest extends EngineTestCase
 
     public function test_an_agent_changes_a_toolkit_made_here_into_its_next_version(): void
     {
-        $this->createEntry('mine', 'toolkit', $this->kitValue(['extra@1']));
+        $this->createEntry('mine', $this->kitValue(['extra@1']));
 
         JournalServer::tool(UpdateToolkitTool::class, [
             'toolkit' => 'mine',

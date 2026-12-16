@@ -12,8 +12,9 @@ use Carbon\CarbonInterface;
 use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\RecordAttemptStepData;
+use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Data\ToolDefinitionData;
-use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
@@ -66,11 +67,13 @@ use PhpOption\Some;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forChoice(int $choiceVersion, string $targetDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> forProfile(string $profileId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProfiles(list<string> $profileIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> inWork()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestPerProfile()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
@@ -168,7 +171,7 @@ final class ToolkitBuild extends RootModel
      *
      * @throws ToolkitRefused
      */
-    public function retry(ToolkitVersionData $data): bool
+    public function retry(RetryToolkitBuildData $data): bool
     {
         if ($this->isInProgress()) {
             return false;
@@ -423,9 +426,9 @@ final class ToolkitBuild extends RootModel
      *
      * @throws ToolkitRefused
      */
-    private function assertRetryable(ToolkitVersionData $data): void
+    private function assertRetryable(RetryToolkitBuildData $data): void
     {
-        if ($data->version !== $this->version) {
+        if ($data->isStaleAt($this->version)) {
             throw ToolkitRefused::stale();
         }
 
@@ -496,7 +499,7 @@ final class ToolkitBuild extends RootModel
     private function checkpoint(ToolkitAttempt $attempt, AttemptObservation $observed): void
     {
         foreach ($observed->step as $step) {
-            $attempt->recordStep($step);
+            $attempt->recordStep(RecordAttemptStepData::from(['step' => $step]));
         }
 
         foreach ($observed->check as $check) {
@@ -779,6 +782,34 @@ final class ToolkitBuild extends RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Limits the builds to the newest one of each profile among those of the same choice version.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestPerProfile(Builder $query): void
+    {
+        $newer = $query->getQuery()->newQuery()->from('toolkit_builds as newer')
+            ->whereColumn('newer.profile_id', 'toolkit_builds.profile_id')
+            ->whereColumn('newer.choice_version', 'toolkit_builds.choice_version')
+            ->whereRaw('(newer.created_at, newer.id) > (toolkit_builds.created_at, toolkit_builds.id)');
+
+        $query->whereNotExists($newer);
+    }
+
+    /**
+     * Limits the builds to those of the profiles.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $profileIds
+     */
+    #[Scope]
+    protected function forProfiles(Builder $query, array $profileIds): void
+    {
+        $query->whereIn('profile_id', $profileIds);
     }
 
     /**

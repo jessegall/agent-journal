@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use Override;
@@ -11,6 +12,7 @@ use Override;
 /**
  * The transfer's step behind its screen, run for real in a shell: Esc stops the step and waits for its end.
  */
+#[ScriptTest('resources/terminal/lib/transfer-files.sh')]
 final class TransferScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;

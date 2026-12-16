@@ -6,6 +6,7 @@ namespace App\Engine\Publishing\Commands\ComparePublication;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Publishing\Data\ComparePublicationData;
 use App\Engine\Publishing\Models\AgentPublication;
 
 #[Handles(ComparePublicationCommand::class)]
@@ -18,7 +19,7 @@ final readonly class ComparePublicationHandler extends CommandHandler
     {
         $publication = AgentPublication::query()->ofActor($command->actorId)->firstOrFail();
 
-        $publication->compareWith($command->currentDigest);
+        $publication->compareWith(ComparePublicationData::from(['currentDigest' => $command->currentDigest]));
 
         return $publication;
     }

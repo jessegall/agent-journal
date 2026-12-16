@@ -17,7 +17,6 @@ final class ToolkitEditorReviewData extends JournalData
     /**
      * @param  string  $asked  the name and the pins it reviewed, to tell it from an older one
      * @param  string  $key
-     * @param  EntryDefinitionData  $definition
      * @param  list<string>  $commands
      * @param  string  $problem  empty when it can be saved
      * @param  string  $preview
@@ -25,7 +24,6 @@ final class ToolkitEditorReviewData extends JournalData
     public function __construct(
         public readonly string $asked,
         public readonly string $key,
-        public readonly EntryDefinitionData $definition,
         public readonly array $commands,
         public readonly string $problem,
         public readonly string $preview,

@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Toolkits\Contracts\EntryDefinition;
+use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
@@ -76,7 +77,7 @@ final class FrozenEntryData extends JournalData
      *
      * @throws ToolkitRefused
      */
-    public function copied(CopyToolkitEntryData $copy): EntryDefinition
+    public function copied(EntryCopy $copy): EntryDefinition
     {
         return $this->definition->typed()->copied($this->reference->key, $copy);
     }

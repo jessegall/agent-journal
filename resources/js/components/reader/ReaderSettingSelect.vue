@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
+import { useHostedActions } from "@/composables/usePageActions";
 import SelectSetting from "@components/form/SelectSetting.vue";
 import type { ReaderSettingData } from "@/generated/types/core";
 
@@ -15,6 +15,10 @@ const props = defineProps<{
     setting: ReaderSettingData;
 }>();
 
+// ----------[ Composables ]----------
+
+const { choose: run } = useHostedActions();
+
 // ----------[ Computed ]----------
 
 const options = computed(() => props.setting.choices.map((choice) => ({ value: choice.label, label: choice.label })));
@@ -27,7 +31,7 @@ function choose(label: string | null): void {
 
     if (choice === undefined) return;
 
-    router.post(choice.url, {}, { preserveScroll: true, preserveState: true });
+    run(choice.action);
 }
 </script>
 

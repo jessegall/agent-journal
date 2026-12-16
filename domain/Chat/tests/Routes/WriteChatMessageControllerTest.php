@@ -11,14 +11,16 @@ use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(WriteChatMessageController::class)]
 final class WriteChatMessageControllerTest extends EngineTestCase
 {
+    use ReadsMessages;
+
     public function test_the_message_lands_in_the_chat_as_the_actor(): void
     {
         $chat = $this->chat();
@@ -26,11 +28,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'Hello'])->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $chat->id,
-            'actor_id' => $actor->getKey(),
-            'body' => 'Hello',
-        ]);
+        $this->assertSame(['Hello'], $this->bodiesWrittenBy($chat->id, $actor->getKey()));
     }
 
     public function test_files_sent_with_a_message_show_on_it_and_download(): void
@@ -62,7 +60,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);
 
-        $firstId = (string) DB::table('messages')->where('body', 'First')->value('id');
+        $firstId = $this->messagesWrittenBy($chat->id, $this->app->make(CurrentActor::class)->actor()->getKey())[0]->id;
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
             'body' => 'Second',

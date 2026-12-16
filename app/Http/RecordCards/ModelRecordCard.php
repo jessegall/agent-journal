@@ -8,6 +8,7 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\RecordCardData;
 use App\Http\Pages\Contracts\RecordCard;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
@@ -24,11 +25,22 @@ abstract readonly class ModelRecordCard implements RecordCard
         $dataClass = $this->cardDataClass();
         $cards = [];
 
-        foreach ($this->query()->findMany($recordIds) as $record) {
+        foreach ($this->recordsOf($recordIds) as $record) {
             $cards[$record->getKey()] = $dataClass::from($record);
         }
 
         return $cards;
+    }
+
+    /**
+     * The records with these ids, with what their cards show.
+     *
+     * @param  list<string>  $recordIds
+     * @return Collection<int, covariant RootModel>
+     */
+    protected function recordsOf(array $recordIds): Collection
+    {
+        return $this->query()->findMany($recordIds);
     }
 
     /**

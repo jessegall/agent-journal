@@ -33,7 +33,6 @@ const { form, send } = useSingleFieldForm("password", "", props.createHref, true
             :error="form.errors.password"
             secret
             autocomplete="new-password"
-            autofocus
         />
     </SetupStepPageLayout>
 </template>

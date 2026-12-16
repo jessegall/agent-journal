@@ -25,11 +25,13 @@ final readonly class ProfileImageReader
      */
     public function all(): array
     {
-        $selections = ToolkitSelection::query()->active()->get()->load('latestChoice')->keyBy('profile_id');
-        $builds = ToolkitBuild::query()->inUse()->oldestFirst()->get()->keyBy('profile_id');
+        $profiles = $this->profiles->all();
+        $profileIds = array_values($profiles->pluck('id')->all());
+        $selections = ToolkitSelection::query()->forProfiles($profileIds)->active()->get()->load('latestChoice')->keyBy('profile_id');
+        $builds = ToolkitBuild::query()->forProfiles($profileIds)->inUse()->newestPerProfile()->get()->keyBy('profile_id');
         $images = [];
 
-        foreach ($this->profiles->all() as $profile) {
+        foreach ($profiles as $profile) {
             $selection = $selections->get($profile->id);
             $image = ProfileImage::of($selection, $builds->get($profile->id));
 

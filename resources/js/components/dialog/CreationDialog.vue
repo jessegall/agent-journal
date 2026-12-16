@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CreationValue } from "@components/dialog/creationValues";
 import CreationField from "@components/dialog/CreationField.vue";
-import { router, useForm } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import Field from "@components/form/Field.vue";
@@ -111,20 +111,16 @@ function requestDraft(): void {
     conflicts.value = {};
     isDrafting.value = true;
     refusal.value = null;
-    router.post(
-        props.form.draftUrl,
-        { dialog: props.form.dialog, sentence: sentence.value, fields },
-        {
-            preserveState: true,
-            preserveScroll: true,
-            only: ["dialogDraft"],
-            onSuccess: requested,
-            onError: stopDrafting,
-            onHttpException: stopDraftingWithoutModal,
-            onNetworkError: stopDraftingWithoutModal,
-            onCancel: stopDrafting,
-        },
-    );
+    useForm({ dialog: props.form.dialog, sentence: sentence.value, fields }).post(props.form.draftUrl, {
+        preserveState: true,
+        preserveScroll: true,
+        only: ["dialogDraft"],
+        onSuccess: requested,
+        onError: stopDrafting,
+        onHttpException: stopDraftingWithoutModal,
+        onNetworkError: stopDraftingWithoutModal,
+        onCancel: stopDrafting,
+    });
 }
 
 function snapshotOf(name: string): [string, unknown] {

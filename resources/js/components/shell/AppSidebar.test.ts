@@ -27,6 +27,7 @@ const page = reactive({
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
+    router: { visit: vi.fn(), reload: vi.fn() },
     Form: defineComponent({
         setup(_props, { attrs, slots }) {
             return () => h("form", attrs, slots.default?.());
@@ -41,6 +42,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: AppSidebar } = await import("./AppSidebar.vue");
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 function item(fields: Partial<NavigationItemData> & Pick<NavigationItemData, "key" | "label">): NavigationItemData {
     return {
@@ -151,7 +153,7 @@ describe("the sidebar", () => {
             current: ["boards.list"],
         };
 
-        const view = mount(AppSidebar, { props: { shell }, global: { stubs: { Teleport: true } } });
+        const view = mount(menuHosted(AppSidebar), { props: { shell }, global: { stubs: { Teleport: true } } });
 
         expect(view.get("aside").classes()).toContain("w-54");
         expect(view.get('a[aria-current="page"]').classes()).toContain("bg-sel");
@@ -168,7 +170,7 @@ describe("the sidebar", () => {
     });
 
     it("opens the account menu from the sidebar with the version at its top right and sign out in it", async () => {
-        const view = mount(AppSidebar, { props: { shell }, global: { stubs: { Teleport: true } } });
+        const view = mount(menuHosted(AppSidebar), { props: { shell }, global: { stubs: { Teleport: true } } });
         const account = view.get('button[aria-label="Account"]');
         expect(account.text()).toContain("Sam Rivers");
         expect(view.find('[role="menu"]').exists()).toBe(false);
@@ -178,7 +180,7 @@ describe("the sidebar", () => {
         const menu = view.get('[role="menu"]');
         expect(view.get("[data-installed-version]").text()).toBe(page.props.installation.versionLabel);
         expect(menu.get('[role="menuitemradio"][aria-checked="true"]').text()).toBe("System");
-        expect(menu.get('form[action="/logout"] button[type="submit"]').text()).toBe("Sign out");
+        expect(menu.findAll('[role="menuitem"]').map((entry) => entry.text())).toContain("Sign out");
         view.unmount();
     });
 

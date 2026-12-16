@@ -6,7 +6,6 @@ namespace App\Http\TerminalMenus\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
-use App\Http\TerminalMenus\Data\MenuKeyData;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 

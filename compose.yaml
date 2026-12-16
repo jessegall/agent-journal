@@ -97,6 +97,9 @@ services:
             start_period: 60s
         ports:
             - "${APP_BIND:-127.0.0.1}:${APP_PORT:-54700}:54700"
+        # The domain the journal serves itself, or an unused port inside the container (.docker/web/Caddyfile).
+        environment:
+            JOURNAL_SITE: ${JOURNAL_DOMAIN:-:54709}
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
         # it, since one-off and rolled app containers would ask for the same address while the app holds it. The default
         # network carries the gateway, so the published port reaches the web server on every Docker.

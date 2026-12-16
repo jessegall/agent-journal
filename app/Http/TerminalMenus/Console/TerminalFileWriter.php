@@ -20,12 +20,14 @@ use App\Http\TerminalMenus\Offline\FailureMenu;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
 use App\Http\TerminalMenus\Offline\FolderNotConnectedMenu;
 use App\Http\TerminalMenus\Offline\InstallDockerMenu;
+use App\Http\TerminalMenus\Offline\InstallDomainMenu;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
 use App\Http\TerminalMenus\Offline\InstallGuideMenu;
 use App\Http\TerminalMenus\Offline\InstallLocationMenu;
 use App\Http\TerminalMenus\Offline\InstallMenu;
 use App\Http\TerminalMenus\Offline\InstallPermissionMenu;
 use App\Http\TerminalMenus\Offline\InstallProgressMenu;
+use App\Http\TerminalMenus\Offline\InstallReachMenu;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
 use App\Http\TerminalMenus\Offline\InstallReviewMenu;
@@ -67,6 +69,8 @@ final class TerminalFileWriter extends Command
         InstallMenu::class,
         InstallRequirementsMenu::class,
         InstallWhereMenu::class,
+        InstallReachMenu::class,
+        InstallDomainMenu::class,
         InstallSharingMenu::class,
         InstallLocationMenu::class,
         FolderInUseMenu::class,

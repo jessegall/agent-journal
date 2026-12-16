@@ -21,6 +21,10 @@ return [
 
     'card.from_question.label' => 'Question :number',
 
+    // ----------[ Chat Menu Extension ]----------
+
+    'chat_menu_extension.open_chat' => 'Open chat',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Questions from your agents show here until you answer them.',

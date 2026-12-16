@@ -57,4 +57,17 @@ describe("a setup step", () => {
 
         expect(view.emitted("option")).toBeUndefined();
     });
+
+    it("puts the cursor in its first field when it opens", () => {
+        const fields = '<input type="hidden" name="token" /><input name="email" /><input name="password" />';
+        const view = mount(SetupStepBody, {
+            props: { layout: { ...layout, options: [] }, isForm: true },
+            slots: { default: fields },
+            attachTo: document.body,
+        });
+
+        expect(document.activeElement?.getAttribute("name")).toBe("email");
+
+        view.unmount();
+    });
 });

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { shownToast } from "./toasts";
+import { useShellOverlays } from "@/composables/useShellOverlays";
 import {
     coreExecutors,
     DuplicateMenuExecutor,
@@ -10,6 +11,7 @@ import {
     MenuExecutorRegistry,
     MenuSubjectChanged,
     MissingMenuExecutor,
+    chosenStateOf,
     provideMenuCapability,
     type Execution,
 } from "./menuActions";
@@ -74,5 +76,47 @@ describe("copying from a menu", () => {
         await coreExecutors["copy-text"].execute({ type: "copy-text", text: "first" });
 
         expect(shownToast.value).not.toBeNull();
+    });
+});
+
+describe("the account menu actions", () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        document.documentElement.classList.remove("dark");
+    });
+
+    it("chooses the colour scheme, shows it at once and marks it as the choice made", () => {
+        coreExecutors.appearance.execute({ type: "appearance", scheme: "dark" });
+
+        expect(document.documentElement.classList.contains("dark")).toBe(true);
+        expect(chosenStateOf({ type: "appearance", scheme: "dark" } as never)).toBe(true);
+        expect(chosenStateOf({ type: "appearance", scheme: "light" } as never)).toBe(false);
+    });
+
+    it("draws an action that is no choice as none", () => {
+        expect(chosenStateOf({ type: "full-screen" })).toBeNull();
+        expect(chosenStateOf(null)).toBeNull();
+    });
+
+    it("opens the keyboard help", () => {
+        coreExecutors["keyboard-help"].execute({ type: "keyboard-help" });
+
+        expect(useShellOverlays().isHelpOpen.value).toBe(true);
+    });
+
+    it("turns full screen on, and off while it is on", () => {
+        const requestFullscreen = vi.fn(() => Promise.resolve());
+        const exitFullscreen = vi.fn(() => Promise.resolve());
+        document.documentElement.requestFullscreen = requestFullscreen;
+        document.exitFullscreen = exitFullscreen;
+
+        coreExecutors["full-screen"].execute({ type: "full-screen" });
+        expect(requestFullscreen).toHaveBeenCalledOnce();
+
+        Object.defineProperty(document, "fullscreenElement", { configurable: true, value: document.body });
+        coreExecutors["full-screen"].execute({ type: "full-screen" });
+        expect(exitFullscreen).toHaveBeenCalledOnce();
+
+        Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
     });
 });

@@ -62,11 +62,7 @@ final readonly class MarkToolUse implements DisplayOnly
         foreach ($chat->filter(static fn (): bool => $isToolRequest) as $inboxId) {
             if ($call->decision->is(HookDecision::Deny)) {
                 $this->markRefusal($inboxId, $call);
-
-                return;
-            }
-
-            if ($this->isShownAtRequest($call)) {
+            } elseif ($this->isShownAtRequest($call)) {
                 $this->markRequest($inboxId, $call);
             }
         }

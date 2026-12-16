@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
 use Generator;
@@ -34,7 +35,7 @@ final readonly class StopProcessHandler extends CommandHandler
     {
         $output = $this->launcher->outputOf($process->actor_id, $command->processId);
 
-        $process->stop($output);
+        $process->stop(StopProcessData::from(['output' => $output]));
         $this->launcher->stop($process->actor_id, $command->processId);
 
         yield new RecordShellSegmentSignalCommand($command->processId, RecordShellSegmentSignalData::from([

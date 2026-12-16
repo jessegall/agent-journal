@@ -25,6 +25,14 @@ final class ImageBuildFailed extends RuntimeException
     }
 
     /**
+     * Fails for a progress message of a build that cannot be read.
+     */
+    public static function unreadableTrace(): self
+    {
+        return new self("Docker's build sent a progress message the journal cannot read.");
+    }
+
+    /**
      * Fails for a build that printed a line longer than the journal reads.
      */
     public static function truncated(string $image): self

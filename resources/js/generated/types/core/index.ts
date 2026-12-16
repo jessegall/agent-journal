@@ -97,6 +97,10 @@ menuReply?: MenuReplyData,
 drivers: Record<string, any>[],
 startAccounts: Record<string, any>[],
 };
+export type AppearanceMenuActionData = {
+readonly scheme: string,
+type: string,
+};
 export type Argument = {
 readonly span: undefined,
 readonly values: ArgumentValue[],
@@ -208,6 +212,9 @@ readonly join: Join,
 };
 export type CommentToken = {
 readonly sourceSpan: undefined,
+};
+export type ComparePublicationData = {
+readonly currentDigest: string,
 };
 export type CompoundNode = {
 readonly body: CommandListNode,
@@ -395,6 +402,10 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type DefaultAccountLabel = {
+readonly base: string,
+readonly taken: number,
+};
 export type DeleteScratchVolumeData = {
 readonly agreedDigest: string,
 };
@@ -483,8 +494,7 @@ readonly line: string,
 readonly confirmTitle: string,
 readonly confirmLabel: string,
 readonly cancelLabel: string,
-readonly notice: string,
-readonly href: string,
+readonly action: PageActionData,
 };
 export type DomainSwitchResource = {
 readonly id: string,
@@ -590,6 +600,9 @@ turnOnHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type FailAccountLoginData = {
+readonly failure: string,
+};
 export type FileChangeData = {
 readonly path: string,
 readonly type: FileChangeType,
@@ -643,6 +656,12 @@ export type FolderMode = 'project-folder' | 'separate-copy';
 export type FolderSnapshot = {
 readonly entries: FolderEntry[],
 readonly digest: string,
+};
+export type FramePosition = {
+readonly depth: number,
+};
+export type FullScreenMenuActionData = {
+type: string,
 };
 export type GalleryPageLayout<TModel> = {
 results?: ListResultsData,
@@ -708,7 +727,7 @@ readonly GroupAdd?: string[],
 readonly MaskedPaths?: string[],
 readonly ReadonlyPaths?: string[],
 };
-export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolkit' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal';
+export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolkit' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide';
 export type ImageChange = {
 readonly operation: ImageOperation,
 readonly installation: string,
@@ -793,6 +812,9 @@ export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'ba
 export type JournalData = object;
 export type JournalDto = object;
 export type JournalResource = object;
+export type KeyboardHelpMenuActionData = {
+type: string,
+};
 export type KnownOptionData = {
 readonly names: string[],
 readonly takesValue: boolean,
@@ -1142,6 +1164,10 @@ export type NodeSequence = {
 readonly nodes: unknown[],
 readonly joins: Join[],
 };
+export type ObservedHookCall = {
+readonly call: undefined,
+readonly response: undefined,
+};
 export type OpenSearchMenuActionData = {
 type: string,
 };
@@ -1326,7 +1352,7 @@ readonly texts: Record<string, string>,
 };
 export type ReaderChoiceData = {
 readonly label: string,
-readonly url: string,
+readonly action: PageActionData,
 readonly isCurrent: boolean,
 };
 export type ReaderFieldData = {
@@ -1834,21 +1860,17 @@ readonly removeFilterLabel: string,
 readonly filteredPlaceholder: string,
 readonly searchHint: string,
 readonly noResultsLabel: string,
-readonly keyboardHelpLabel: string,
 readonly expandSidebar: string,
 readonly collapseSidebar: string,
 readonly accountLabel: string,
 readonly pagesLabel: string,
 readonly ownerLabel: string,
 readonly memberLabel: string,
-readonly schemeLabel: string,
-readonly schemes: Record<string, string>,
-readonly fullScreenLabel: string,
 readonly focusModeLabel: string,
 readonly leaveFocusModeLabel: string,
 readonly reconnecting: string,
 readonly retry: string,
-readonly signOut: PageActionData,
+readonly accountMenu: MenuData,
 readonly menu: ShellMenuData,
 readonly menuOwners: string[],
 };
@@ -1880,6 +1902,9 @@ readonly startedAt: number | null,
 readonly stoppedAt: number | null,
 readonly exitCode: number | null,
 };
+export type SignActorPresenceData = {
+readonly at: string,
+};
 export type SimpleCommandNode = {
 readonly segment: CommandSegment,
 readonly substitutions: CommandListNode[],
@@ -1894,6 +1919,9 @@ export type StartAccountLoginData = {
 readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
+export type StopProcessData = {
+readonly output: string,
+};
 export type StoredChoiceMenuActionData = {
 readonly name: string,
 readonly choice: string,
@@ -2042,6 +2070,7 @@ nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type WireType = 0 | 1 | 2 | 5;
 export type WorkingFolder = {
 readonly path: string,
 readonly mounts: Mount[],

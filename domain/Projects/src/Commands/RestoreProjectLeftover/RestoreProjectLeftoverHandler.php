@@ -13,6 +13,7 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LeftoverBackupData;
+use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -70,7 +71,9 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
         $installationId = $this->installation->value();
         $space = $this->disk->space();
 
-        return $project->startRestoreAsFiles($installationId, $space, $this->neededBytes);
+        $data = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
+
+        return $project->startRestoreAsFiles($installationId, $space, $data);
     }
 
     /**

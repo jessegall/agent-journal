@@ -12,7 +12,6 @@ use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderLineData;
@@ -98,10 +97,10 @@ final class AgentReaderData extends RecordReaderData
 
         foreach ($current::cases() as $value) {
             $key = $value->key();
-            $url = ReaderActionAddress::of(UpdateAgentCommand::class, $agentId, [$setting => $key]);
+            $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agentId, [$setting => $key]);
             $isCurrent = $key === $current->key();
 
-            $choices[] = ReaderChoiceData::from(['label' => $key, 'url' => $url, 'isCurrent' => $isCurrent]);
+            $choices[] = ReaderChoiceData::from(['label' => $key, 'action' => $action, 'isCurrent' => $isCurrent]);
         }
 
         return ReaderSettingData::from(['title' => $title, 'choices' => $choices]);

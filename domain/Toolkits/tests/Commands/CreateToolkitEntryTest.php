@@ -32,70 +32,53 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->assertTrue($search->type->is(EntryType::Toolkit));
         $this->assertSame(['rg-files', 'rg', 'search'], $search->firstRevision()->get()->reachable_keys);
         $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isDefined());
-        $this->assertRaisedTimes(ToolkitEntryCreated::class, 2);
+        $this->assertRaised(ToolkitEntryCreated::class, fn (ToolkitEntryCreated $event): bool => $event->entryId === $search->id);
     }
 
-    public function test_the_second_author_of_one_key_is_refused_and_nothing_is_written(): void
+    public function test_an_agent_names_what_goes_in_the_kit_and_a_second_kit_of_one_name_gets_its_own_key(): void
     {
         $this->seedSearch();
 
-        $first = $this->creation('web', 'toolkit', $this->kitValue([], ['search@1']));
-        $second = $this->creation('web', 'toolkit', $this->kitValue(['rg@1']));
+        $data = CreateToolkitEntryData::from(['name' => 'Web', 'contents' => ['search', 'rg@1']]);
 
-        $this->dispatch(new CreateToolkitEntryCommand($first));
+        $first = $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
+        $second = $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
 
-        $this->assertRefused(ToolkitRefused::keyTaken('web'), $second);
-        $this->assertSame(1, DB::table('toolkit_entries')->where('key', 'web')->count());
+        $this->assertSame('web', $first->key);
+        $this->assertSame('web-2', $second->key);
+        $this->assertEqualsCanonicalizing(['rg-files', 'rg', 'search', 'web'], $first->firstRevision()->get()->reachable_keys);
+    }
+
+    public function test_a_kit_whose_name_was_taken_since_its_author_reviewed_it_is_refused(): void
+    {
+        $this->seedSearch();
+
+        $reviewed = $this->creation('web', $this->kitValue([], ['search@1']));
+        $agentData = CreateToolkitEntryData::from(['name' => 'Web', 'contents' => ['rg@1']]);
+
+        $this->dispatch(new CreateToolkitEntryCommand($agentData));
+
+        $this->assertRefused(ToolkitRefused::previewChanged(), $reviewed);
+        $this->assertSame(1, DB::table('toolkit_entries')->where('name', 'Web')->count());
     }
 
     public function test_a_change_the_author_did_not_review_is_refused(): void
     {
         $this->seedSearch();
 
-        $creation = $this->creation('web', 'toolkit', $this->kitValue([], ['search@1']));
+        $creation = $this->creation('web', $this->kitValue([], ['search@1']));
         $unreviewed = CreateToolkitEntryData::from([...$creation->toArray(), 'preview' => str_repeat('0', 64)]);
 
         $this->assertRefused(ToolkitRefused::previewChanged(), $unreviewed);
     }
 
-    public function test_an_install_step_written_by_hand_is_refused(): void
-    {
-        $step = CreateToolkitEntryData::from([
-            'key' => 'my-files',
-            'name' => 'My files',
-            'definition' => [
-                'type' => 'step',
-                'value' => [
-                    'requires' => [],
-                    'platforms' => [
-                        'linux/amd64',
-                    ],
-                    'source' => 'shipped',
-                    'recipeDigest' => str_repeat('a', 64),
-                    'inputs' => [],
-                ],
-            ],
-            'preview' => '',
-        ]);
-
-        $this->assertRefused(ToolkitRefused::stepWritten(), $step);
-    }
-
-    public function test_a_kit_that_links_a_missing_entry_is_refused_and_nothing_is_written(): void
+    public function test_a_name_the_catalogue_does_not_hold_is_refused_and_nothing_is_written(): void
     {
         $this->seedSearch();
 
-        $creation = CreateToolkitEntryData::from([
-            'key' => 'web',
-            'name' => 'Web',
-            'definition' => [
-                'type' => 'toolkit',
-                'value' => $this->kitValue(['jq@1']),
-            ],
-            'preview' => '',
-        ]);
+        $creation = CreateToolkitEntryData::from(['name' => 'Web', 'contents' => ['jq']]);
 
-        $this->assertRefused(ToolkitRefused::missing(['web@1'], 'jq@1'), $creation);
+        $this->assertRefused(ToolkitRefused::missing([], 'jq'), $creation);
         $this->assertSame(0, DB::table('toolkit_entries')->where('key', 'web')->count());
     }
 
@@ -113,6 +96,6 @@ final class CreateToolkitEntryTest extends EngineTestCase
             return;
         }
 
-        $this->fail("Creating {$data->key} was not refused.");
+        $this->fail("Creating {$data->name} was not refused.");
     }
 }

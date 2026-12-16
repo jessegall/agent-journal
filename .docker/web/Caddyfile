@@ -3,7 +3,6 @@
 # request the stopping one cannot take is tried again on the other.
 {
 	admin off
-	auto_https off
 	# The server's own HTTPS proxy reaches this from a private address; its X-Forwarded-Proto and X-Forwarded-For are
 	# passed on, so the app knows a request came over HTTPS and links its assets that way.
 	servers {
@@ -11,8 +10,9 @@
 	}
 }
 
-:54700 {
-	# The live updates' websocket rides on the same port as the pages, so an installation publishes one port.
+# How every address of the journal reaches it: the live updates' websocket on the same port as the pages, and the
+# pages from whichever app container runs.
+(journal) {
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705
 
@@ -24,4 +24,15 @@
 		lb_try_interval 250ms
 		fail_duration 10s
 	}
+}
+
+# The journal's own port, plain HTTP, which the installer publishes.
+:54700 {
+	import journal
+}
+
+# The domain the journal serves itself when its owner chose so: Caddy answers on ports 80 and 443 and fetches and renews
+# the domain's certificate. Without a domain, compose gives an unused port inside the container (JOURNAL_SITE).
+{$JOURNAL_SITE} {
+	import journal
 }

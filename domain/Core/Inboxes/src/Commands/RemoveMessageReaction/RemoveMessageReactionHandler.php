@@ -18,7 +18,7 @@ final readonly class RemoveMessageReactionHandler extends CommandHandler
      */
     public function handle(Message $message, Actor $actor, MessageReactionData $data): Message
     {
-        $message->removeReaction($actor, $data->reaction);
+        $message->removeReaction($actor, $data);
 
         return $message;
     }

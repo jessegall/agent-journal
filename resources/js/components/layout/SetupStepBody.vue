@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { onMounted } from "vue";
+import { onMounted, useTemplateRef } from "vue";
 import OutcomeMark from "@components/feedback/OutcomeMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import SetupActions from "@components/layout/SetupActions.vue";
@@ -10,8 +10,8 @@ import { visitWhen } from "@shared/visitWhen";
 
 /**
  * A step of a setup as the server configures it, wherever it stands: its mark, title, line, option cards, content and
- * buttons. A form step is a form that Enter submits; a step given the address it goes on to goes there by itself, once;
- * a step whose only way on is a card the page acts on takes it by itself.
+ * buttons. A form step is a form that Enter submits, with the cursor in its first field; a step given the address it goes
+ * on to goes there by itself, once; a step whose only way on is a card the page acts on takes it by itself.
  */
 
 // ----------[ Setup ]----------
@@ -33,10 +33,17 @@ const emit = defineEmits<{
     option: [option: SetupOptionData];
 }>();
 
+const FIELDS = "input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])";
+
+// ----------[ State ]----------
+
+const body = useTemplateRef<HTMLElement>("body");
+
 // ----------[ Lifecycle ]----------
 
 visitWhen(hasNextHref, nextHrefOf);
 onMounted(takeOnlyWay);
+onMounted(focusFirstField);
 
 // ----------[ Methods ]----------
 
@@ -62,6 +69,10 @@ function takeOnlyWay(): void {
     }
 }
 
+function focusFirstField(): void {
+    body.value?.querySelector<HTMLElement>(FIELDS)?.focus();
+}
+
 function choose(option: SetupOptionData): void {
     if (option.href === null) {
         emit("option", option);
@@ -78,6 +89,7 @@ function choose(option: SetupOptionData): void {
         :is="isForm ? 'form' : 'div'"
         class="flex flex-col gap-5"
         :class="layout.isCentred ? 'items-center text-center' : ''"
+        ref="body"
         :novalidate="isForm || undefined"
         data-setup-body
         @submit.prevent="emit('primary')"

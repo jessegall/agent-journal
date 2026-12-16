@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Commands\RetryToolkitBuild;
 
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use Domain\Toolkits\Data\ToolkitVersionData;
+use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Models\ToolkitBuild;
 
 /**
@@ -17,6 +17,6 @@ final readonly class RetryToolkitBuildCommand extends Command
     public function __construct(
         #[Target(ToolkitBuild::class)]
         public string $buildId,
-        public ToolkitVersionData $data,
+        public RetryToolkitBuildData $data,
     ) {}
 }

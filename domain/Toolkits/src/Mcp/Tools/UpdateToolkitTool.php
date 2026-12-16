@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
+use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Mcp\ToolkitSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -44,10 +45,7 @@ final class UpdateToolkitTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         $toolkit = $this->drafter->entryNamed($request->string('toolkit')->toString());
-        $contents = $this->drafter->referencesOf(ToolkitSchema::namesIn($request, 'contents'));
-        $name = $request->string('name')->trim()->toString() ?: $toolkit->name;
-        $data = $this->drafter->change($toolkit, $request->integer('version'), $name, $contents);
 
-        return new UpdateToolkitEntryCommand($toolkit->id, $data);
+        return new UpdateToolkitEntryCommand($toolkit->id, UpdateToolkitEntryData::from($request));
     }
 }

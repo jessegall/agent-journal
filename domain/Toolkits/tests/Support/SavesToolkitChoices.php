@@ -9,6 +9,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Catalog\SelectionReviewer;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
+use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\SaveToolkitSelectionData;
 use Domain\Toolkits\Images\BuildTargetResolver;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
@@ -63,11 +64,11 @@ trait SavesToolkitChoices
         $fields = [
             'version' => $version,
             'mode' => 'save',
-            'chosen' => array_map(self::pinReference(...), $pins),
-            'preview' => '',
+            'chosen' => $pins,
         ];
 
-        $review = $this->app->make(SelectionReviewer::class)->review($profile, SaveToolkitSelectionData::from($fields));
+        $chosen = array_map(EntryReferenceData::ofPin(...), $pins);
+        $review = $this->app->make(SelectionReviewer::class)->review($profile, SaveToolkitSelectionData::from($fields), $chosen);
         $data = SaveToolkitSelectionData::from([...$fields, 'preview' => $review->fingerprint]);
 
         $this->dispatch(new SaveToolkitSelectionCommand($profile->id, $data));
@@ -89,20 +90,5 @@ trait SavesToolkitChoices
     protected function buildsOf(ProfileResource $profile): Collection
     {
         return ToolkitBuild::query()->forProfile($profile->id)->get();
-    }
-
-    /**
-     * The reference of a pin written as key@version.
-     *
-     * @return array{key: string, version: int}
-     */
-    private static function pinReference(string $pin): array
-    {
-        [$key, $version] = explode('@', $pin);
-
-        return [
-            'key' => $key,
-            'version' => (int) $version,
-        ];
     }
 }

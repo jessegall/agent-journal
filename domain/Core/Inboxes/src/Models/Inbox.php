@@ -69,6 +69,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUpload(string $uploadId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -589,6 +590,17 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the inboxes that hold a file.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingUploads(Builder $query): void
+    {
+        $query->has('uploads');
+    }
 
     /**
      * Limits the query to the inboxes the actor is a member of.

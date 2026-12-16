@@ -87,7 +87,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
 
     public function test_a_toolkit_is_copied_and_edited_only_when_it_was_made_here(): void
     {
-        $this->createEntry('mine', 'toolkit', $this->kitValue(['python@1']));
+        $this->createEntry('mine', $this->kitValue(['python@1']));
 
         $this->get($this->addressOf('search'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.groups.0.items', $this->hasLabels([__('toolkits.actions.copy')])));
@@ -127,7 +127,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
     public function test_a_toolkit_that_holds_a_withdrawn_tool_still_opens_with_that_tool_unlinked(): void
     {
         $this->importCatalog('two-steps');
-        $this->createEntry('mine', 'toolkit', $this->kitValue(['extra@1']));
+        $this->createEntry('mine', $this->kitValue(['extra@1']));
         $this->importCatalog('first');
 
         $this->get($this->addressOf('mine'))->assertInertia(fn (AssertableInertia $page) => $page

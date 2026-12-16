@@ -12,6 +12,7 @@ use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Override;
 use PhpOption\Option;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -30,12 +31,39 @@ final class ChatRequest extends RecordRequest
     private const string BEFORE_FIELD = 'before';
 
     /**
+     * The inbox the viewer is a member of, read once for the request.
+     *
+     * @var Option<Inbox>|null
+     */
+    private Option|null $memberInbox = null;
+
+    /**
+     * The first message of the chat the viewer has not read, read once for the request.
+     *
+     * @var Option<Message>|null
+     */
+    private Option|null $firstUnreadMessage = null;
+
+    /**
      * The inbox the chat is; not found when it does not exist or the viewer is not its member.
      */
     #[Override]
     public function record(): Inbox
     {
         return $this->memberInbox()->getOrThrow(new NotFoundHttpException());
+    }
+
+    /**
+     * The first message of the chat the viewer has not read; none when they read them all.
+     *
+     * @return Option<Message>
+     */
+    public function firstUnreadMessage(): Option
+    {
+        $viewer = $this->container->make(CurrentActor::class)->actor();
+        $inboxId = $this->record()->id;
+
+        return $this->firstUnreadMessage ??= $this->makeApi(InboxesApi::class)->firstUnreadMessageOf($inboxId, $viewer);
     }
 
     /**
@@ -144,7 +172,7 @@ final class ChatRequest extends RecordRequest
     {
         $viewer = $this->container->make(CurrentActor::class)->actor();
 
-        return $this->makeApi(InboxesApi::class)->memberInboxOf($viewer, $this->recordId());
+        return $this->memberInbox ??= $this->makeApi(InboxesApi::class)->memberInboxOf($viewer, $this->recordId());
     }
 
     /**

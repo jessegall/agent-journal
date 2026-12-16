@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Domain\Toolkits\Data\AttemptOutcomeData;
+use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Enums\BuildStatus;
@@ -129,11 +130,11 @@ final class ToolkitAttempt extends ChildModel
     /**
      * Notes an install step the worker finished.
      */
-    public function recordStep(string $step): void
+    public function recordStep(RecordAttemptStepData $data): void
     {
         $this->steps = [
             ...$this->steps,
-            $step,
+            $data->step,
         ];
 
         $this->save();

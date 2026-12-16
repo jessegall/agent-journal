@@ -1,8 +1,10 @@
 <?php
 
 declare(strict_types=1);
+use App\Http\Middleware\ActAsDriverRun;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
+use Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
@@ -20,6 +22,12 @@ Route::post('/integrations/imports/credentials', ShowCloneCredentialsController:
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:60,1')
     ->name('integrations.imports.credentials');
+
+// Git in an agent's container asks with the token of its run; the run's actor decides whose account it may use.
+Route::post('/integrations/git/credentials', ShowAgentGitCredentialsController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware([ActAsDriverRun::class, 'throttle:120,1'])
+    ->name('integrations.git.credentials');
 
 Route::post('/integrations/github/connect', UpdateIntegrationAccountController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\Concerns;
 
+use Domain\Projects\Data\ConnectProjectFolderData;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
@@ -25,7 +26,7 @@ trait RequestsFolderAccess
      */
     private function requestFolderAccess(Project $project, string $folder): Generator
     {
-        $storage = $project->connectFolder($folder);
+        $storage = $project->connectFolder(ConnectProjectFolderData::from(['folder' => $folder]));
 
         yield from $this->requestAccessTo($project, $storage, $folder);
     }

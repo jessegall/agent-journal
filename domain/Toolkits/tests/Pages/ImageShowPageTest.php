@@ -179,23 +179,20 @@ final class ImageShowPageTest extends EngineTestCase
 
     public function test_two_toolkits_with_different_programs_under_one_name_cannot_be_saved(): void
     {
-        $this->seedStep('my-files');
-        $this->seedStep('other-files');
+        $this->importCatalog('same-command');
 
-        $this->createEntry('my-rg', 'tool', $this->toolValue('my-files', ['rg']));
-        $this->createEntry('other-rg', 'tool', $this->toolValue('other-files', ['rg']));
-        $this->createEntry('my-kit', 'toolkit', $this->kitValue(['my-rg@1']));
-        $this->createEntry('other-kit', 'toolkit', $this->kitValue(['other-rg@1']));
+        $this->createEntry('my-kit', $this->kitValue(['demo@1']));
+        $this->createEntry('other-kit', $this->kitValue(['other-demo@1']));
 
         $this->get($this->draftAddress([
             'my-kit@1',
             'other-kit@1',
         ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('draft', fn (AssertableInertia $reload) => $reload
-                ->where('draft.problem', trans_choice('toolkits.image.clash', 1, ['commands' => 'rg']))
+                ->where('draft.problem', trans_choice('toolkits.image.clash', 1, ['commands' => 'demo']))
                 ->where('draft.preview', '')
                 ->where('draft.blocks.0.isClashing', true)
-                ->where('draft.blocks.0.note', __('toolkits.blocks.clash', ['command' => 'rg', 'name' => 'Other-kit']))
+                ->where('draft.blocks.0.note', __('toolkits.blocks.clash', ['command' => 'demo', 'name' => 'Other-kit']))
                 ->where('draft.blocks.0.commands.0.isClashing', true)));
     }
 

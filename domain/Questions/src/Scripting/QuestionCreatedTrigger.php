@@ -6,20 +6,17 @@ namespace Domain\Questions\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptTrigger;
+use Domain\Questions\Dto\QuestionCreatedPayload;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
-use Domain\Questions\QuestionsApi;
 use Override;
 use PhpOption\Option;
-use Domain\Questions\Dto\QuestionCreatedPayload;
 
 /**
  * A question that was created, with the chat it was created in, for agents and users alike.
  */
 final readonly class QuestionCreatedTrigger implements ScriptTrigger
 {
-    public function __construct(private QuestionsApi $questions) {}
-
     /**
      * {@inheritDoc}
      */
@@ -67,7 +64,7 @@ final readonly class QuestionCreatedTrigger implements ScriptTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        $question = $this->questions->find($occurrence->questionId);
+        $question = Question::findById($occurrence->questionId);
 
         return $question->map(
             static fn (Question $found): QuestionCreatedPayload => QuestionCreatedPayload::of($found, $occurrence),

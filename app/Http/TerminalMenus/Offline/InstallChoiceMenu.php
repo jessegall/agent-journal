@@ -7,9 +7,9 @@ namespace App\Http\TerminalMenus\Offline;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 

@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Dto\ContainerReadiness;
 use App\Engine\Shell\Dto\CreateProcess;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -156,11 +157,11 @@ final class Process extends RootModel
     /**
      * Stops the process, with what it printed until then.
      */
-    public function stop(string $output): void
+    public function stop(StopProcessData $data): void
     {
         $this->assertRunning();
 
-        $this->output = new Some($output);
+        $this->output = new Some($data->output);
         $this->status = ProcessStatus::Stopped;
 
         $this->save();

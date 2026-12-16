@@ -24,6 +24,7 @@ use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 use Override;
 
 #[CommandTest(RecordSkillReadingCommand::class)]
@@ -134,7 +135,7 @@ final class RecordSkillReadingTest extends EngineTestCase
         $this->read($skill);
 
         $this->assertDatabaseHas('skill_readers', ['skill_id' => $skill->id, 'actor_id' => $this->agent->getKey()]);
-        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
+        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
     }
 
     /**

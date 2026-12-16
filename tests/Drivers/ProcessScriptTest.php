@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\DockerProcessLauncher;
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -15,6 +16,7 @@ use Illuminate\Support\Str;
  *
  * @see DockerProcessLauncher
  */
+#[ScriptTest('app/Drivers/resources/journal-process.sh')]
 final class ProcessScriptTest extends EngineTestCase
 {
     private const string SCRIPTS = 'app/Drivers/resources';

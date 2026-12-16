@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import FieldNote from "@components/form/FieldNote.vue";
 import SetupStepBody from "@components/layout/SetupStepBody.vue";
 import type { GithubSetupPage, RepositoryPreviewData } from "@generated/types/integrations";
@@ -34,7 +34,7 @@ const importError = usePageError("repository");
 // ----------[ Methods ]----------
 
 function confirm(): void {
-    router.post(props.confirmHref, { ...props.preview, next: props.connectingHref }, { preserveState: true });
+    useForm({ ...props.preview, next: props.connectingHref }).post(props.confirmHref, { preserveState: true });
 }
 </script>
 

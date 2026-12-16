@@ -75,21 +75,27 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         foreach ($this->eligibleCheckout($start->actorId) as $checkout) {
             if ($this->keys->holdsKey($this->projectMountsOf($start))) {
                 $this->commands->dispatch(new RefuseProjectDockerCommand($checkout->project_id, $checkout->storage_id));
-
-                return;
+            } else {
+                $this->grantAndStart($start, $checkout, $containerId);
             }
-
-            $grant = new GrantProjectDockerCommand(
-                $checkout->project_id,
-                $checkout->storage_id,
-                $containerId,
-                $start->actorId,
-            );
-
-            $this->commands->dispatch($grant);
-
-            $this->daemons->start($this->folderOf($checkout), $containerId, $this->projectMountsOf($start));
         }
+    }
+
+    /**
+     * Records the container as the folder's live writer and starts the folder's Docker.
+     */
+    private function grantAndStart(ProgramStartOptions $start, ProjectCheckout $checkout, string $containerId): void
+    {
+        $grant = new GrantProjectDockerCommand(
+            $checkout->project_id,
+            $checkout->storage_id,
+            $containerId,
+            $start->actorId,
+        );
+
+        $this->commands->dispatch($grant);
+
+        $this->daemons->start($this->folderOf($checkout), $containerId, $this->projectMountsOf($start));
     }
 
     /**

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
 import { MenuBinding, provideMenuCapability, MenuSubjectChanged } from "@shared/menuActions";
-import executors, { dockWindow } from "./menuActions";
+import executors, { chatMessage, dockWindow } from "./menuActions";
 
 describe("chat.window", () => {
     it("hands each operation to the card or window the menu was opened on, and refuses another card", () => {
@@ -31,5 +31,27 @@ describe("chat.window", () => {
                 context,
             ),
         ).toThrow(MenuSubjectChanged);
+    });
+});
+
+describe("the message actions", () => {
+    it("run on the message the menu is bound to, with the reaction the action holds", () => {
+        const controls = { reply: vi.fn(), quote: vi.fn(), copy: vi.fn(), react: vi.fn() };
+        const binding = new MenuBinding({
+            key: "chat.message",
+            subject: "m1",
+            capabilities: [provideMenuCapability(chatMessage, controls)],
+        });
+        const context = { binding } as never;
+
+        executors["chat.reply"].execute({ type: "chat.reply" } as never, context);
+        executors["chat.quote"].execute({ type: "chat.quote" } as never, context);
+        executors["chat.copy"].execute({ type: "chat.copy" } as never, context);
+        executors["chat.react"].execute({ type: "chat.react", reaction: "🎉" } as never, context);
+
+        expect(controls.reply).toHaveBeenCalledOnce();
+        expect(controls.quote).toHaveBeenCalledOnce();
+        expect(controls.copy).toHaveBeenCalledOnce();
+        expect(controls.react).toHaveBeenCalledWith("🎉");
     });
 });

@@ -13,6 +13,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Docking\Contracts\Dockable;
@@ -24,7 +25,6 @@ use Domain\Chat\Support\ProfileAccountResolver;
 use Domain\Chat\Support\RecordChatReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Profiles\Data\CreateProfileData;
 use Illuminate\Http\UploadedFile;
 use PhpOption\None;
 use PhpOption\Option;
@@ -144,13 +144,11 @@ final readonly class ChatApi implements DomainApi
         string $body,
         array $files,
     ): InboxResource {
-        $profileData = CreateProfileData::from($profile);
-        $chosen = $this->accounts->resolve($profileData);
+        $hidden = HiddenProfileData::from(['key' => $profileKey, 'profile' => $profile]);
+        $chosen = $this->accounts->resolve($hidden->profile);
 
         $chat = CreateChatData::from(['label' => $label, 'model' => $chosen->model, 'effort' => $chosen->effort]);
-
-        $message = CreateMessageData::from(['body' => $body, 'files' => $files]);
-        $hidden = HiddenProfileData::from(['key' => $profileKey, 'profile' => $profileData]);
+        $message = FirstMessageData::from(['body' => $body, 'files' => $files]);
 
         $command = new CreateChatCommand(
             $chosen->accountId,

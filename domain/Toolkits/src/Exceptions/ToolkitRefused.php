@@ -154,11 +154,11 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
-     * Refuses an install step written by hand.
+     * Refuses a new revision of a tool or an install step, which only a toolkit gets from what goes in it.
      */
-    public static function stepWritten(): self
+    public static function notToolkit(): self
     {
-        return new self('toolkit.step_written', __('toolkits.refused.step_written'));
+        return new self('toolkit.not_toolkit', __('toolkits.refused.not_toolkit'));
     }
 
     /**

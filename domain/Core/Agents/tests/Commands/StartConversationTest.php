@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver as CodexDriver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Data\StartConversationData;
@@ -30,7 +31,7 @@ final class StartConversationTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing([$user->getKey(), $conversation->agentActorId], $members);
         $this->assertTrue($this->domain(AgentsApi::class)->isAgent($conversation->agentActorId));
-        $this->assertDatabaseHas('actors', ['id' => $conversation->agentActorId, 'name' => 'Ada']);
+        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($conversation->agentActorId)->name);
     }
 
     public function test_an_agent_without_a_name_is_named_by_its_number_and_a_local_one_says_so(): void
@@ -60,14 +61,14 @@ final class StartConversationTest extends EngineTestCase
 
     public function test_an_unknown_account_is_refused_and_starts_nothing(): void
     {
-        $this->actor();
+        $user = $this->actor();
 
         $this->assertThrows(
             fn () => $this->dispatch(new StartConversationCommand('01ARZ3NDEKTSV4RRFFQ69G5FAV', $this->conversationData())),
             ModelNotFoundException::class,
         );
 
-        $this->assertDatabaseCount('inboxes', 0);
+        $this->assertCount(0, $this->domain(InboxesApi::class)->forActor($user));
         $this->assertDatabaseCount('agents', 0);
     }
 

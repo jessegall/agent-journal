@@ -15,8 +15,10 @@ vi.mock("@inertiajs/vue3", () => ({
             options.onSuccess?.();
         },
         replaceProp: () => undefined,
-        post: (href: string, values: Record<string, unknown>) => post(href, values),
     },
+    useForm: (values: Record<string, unknown>) => ({
+        post: (href: string) => post(href, values),
+    }),
     usePage: () => ({ props: { errors: {} } }),
 }));
 
@@ -39,7 +41,6 @@ function reviewOf(asked: string, values: Partial<ToolkitEditorReviewData> = {}):
     return {
         asked,
         key: "copy-of-python",
-        definition: { type: "toolkit", value: { tools: [], includes: [] } },
         commands: ["python", "python3"],
         problem: "",
         preview: "fingerprint",
@@ -90,10 +91,9 @@ describe("ToolkitDialog", () => {
         save().click();
 
         expect(post).toHaveBeenCalledWith("/actions/create", {
-            key: "copy-of-python",
             name: "Copy of Python",
             version: 0,
-            definition: { type: "toolkit", value: { tools: [], includes: [] } },
+            contents: ["python@1", "search@1"],
             preview: "fingerprint",
         });
     });

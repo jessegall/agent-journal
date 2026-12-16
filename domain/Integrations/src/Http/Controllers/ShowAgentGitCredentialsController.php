@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Controllers;
+
+use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Secrets\Contracts\SecretStorage;
+use App\Http\Middleware\ActAsDriverRun;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\Http\Requests\GitCredentialRequest;
+use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Http\Response;
+use PhpOption\Option;
+
+/**
+ * Gives Git in an agent's container the login of a connected GitHub account of someone the agent shares a chat with,
+ * for GitHub only; the login passes through and is kept nowhere.
+ */
+final readonly class ShowAgentGitCredentialsController
+{
+    private const string USERNAME = 'x-access-token';
+
+    private const string HOST = 'github.com';
+
+    public function __construct(
+        private SecretStorage $secrets,
+        private ActorResolver $actors,
+        private InboxesApi $inboxes,
+    ) {}
+
+    /**
+     * The username and password lines Git reads; not found for another host, an agent without a chat with a connected
+     * account and an account that is disconnected.
+     */
+    public function __invoke(GitCredentialRequest $request): Response
+    {
+        abort_unless($request->isForHttpsHost(self::HOST), 404);
+
+        $agent = $this->actors->actorOf(ActAsDriverRun::runOf($request)->actor_id);
+        $account = $this->connectedAccountNear($agent)->getOrCall(static fn (): never => abort(404));
+        $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+        $body = 'username='.self::USERNAME."\npassword={$token}\n";
+
+        return new Response($body, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * The connected GitHub account of someone who shares a chat with the agent.
+     *
+     * @param  Actor  $agent
+     * @return Option<IntegrationAccount>
+     */
+    private function connectedAccountNear(Actor $agent): Option
+    {
+        $memberIds = $this->inboxes->fellowMemberIdsOf($agent);
+
+        return IntegrationAccount::query()
+            ->ofAnyActor($memberIds)
+            ->ofProvider(IntegrationProvider::Github)
+            ->withStatus(IntegrationAccountStatus::Connected)
+            ->option();
+    }
+}

@@ -42,7 +42,7 @@ final class Shelf extends RootModel
         $this->booksOf($writer)->delete();
     }
 
-    private static function isNameFree(string $name): bool
+    private static function assertNameFree(string $name): bool
     {
         return ! self::query()->withName($name)->exists();
     }
@@ -55,5 +55,17 @@ final class Shelf extends RootModel
     public function asResource(): Resource
     {
         return ShelfResource::from($this);
+    }
+
+    private static function nextNumber(): int
+    {
+        return self::query()->count() + 1;
+    }
+
+    protected function assertNotLentOut(): void
+    {
+        if (self::query()->lent()->exists()) {
+            throw new \RuntimeException();
+        }
     }
 }

@@ -8,7 +8,7 @@ use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
-use Domain\Toolkits\Data\ToolkitVersionData;
+use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -44,6 +44,6 @@ final class RetryToolkitBuildTool extends CommandTool
         $builds = ToolkitBuild::query()->forProfile($profileId)->inUse()->newestFirst();
         $build = $builds->option()->getOrThrow(ToolkitRefused::noBuild());
 
-        return new RetryToolkitBuildCommand($build->id, ToolkitVersionData::from(['version' => $build->version]));
+        return new RetryToolkitBuildCommand($build->id, RetryToolkitBuildData::from($request));
     }
 }

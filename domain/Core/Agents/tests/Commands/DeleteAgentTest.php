@@ -34,7 +34,7 @@ final class DeleteAgentTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($agent->id));
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
-        $this->assertDatabaseHas('actors', ['id' => $participant->getKey()]);
+        $this->assertTrue($this->domain(ActorsApi::class)->find($participant->getKey())->isDefined());
         $this->assertRaised(AgentDeleted::class, fn (AgentDeleted $event) => $event->actorId === $participant->getKey());
     }
 

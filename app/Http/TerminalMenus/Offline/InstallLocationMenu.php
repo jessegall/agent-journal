@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\Data\CreationFieldData;
-use App\Http\Enums\CreationFieldType;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\Data\MenuFieldData;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
@@ -47,26 +44,10 @@ final class InstallLocationMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_location_menu.line')),
-            self::stateField('folder', __('core.terminal_menus.offline.install_location_menu.folder')),
-            self::stateField('address', __('core.terminal_menus.offline.install_location_menu.address')),
-            self::stateField('name', __('core.terminal_menus.offline.install_location_menu.name')),
+            Menu::stateField('folder', __('core.terminal_menus.offline.install_location_menu.folder')),
+            Menu::stateField('address', __('core.terminal_menus.offline.install_location_menu.address')),
+            Menu::stateField('name', __('core.terminal_menus.offline.install_location_menu.name')),
             Menu::keys([new Next(), new GoOn(), new GoBack()]),
         ];
-    }
-
-    /**
-     * A text field whose value the installer fills from its own state of the same name.
-     */
-    private static function stateField(string $name, string $label): MenuFieldData
-    {
-        $field = CreationFieldData::from([
-            'name' => $name,
-            'label' => $label,
-            'type' => CreationFieldType::Text,
-            'placeholder' => null,
-            'value' => "{state.{$name}}",
-        ]);
-
-        return Menu::fieldWithError($field, "{state.{$name}_error}");
     }
 }

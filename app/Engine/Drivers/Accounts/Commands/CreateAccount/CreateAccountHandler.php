@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Accounts\Commands\CreateAccount;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Dto\LoginFilePresence;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -29,6 +30,9 @@ final readonly class CreateAccountHandler extends CommandHandler
             'isHeld' => $this->logins->hasLogin($command->accountId, $data->provider),
         ]);
 
-        return Account::create($command->accountId, $presence, $data);
+        $base = DefaultAccountLabel::baseOf($data->provider);
+        $default = DefaultAccountLabel::from(['base' => $base, 'taken' => Account::query()->labelledLike($base)->count()]);
+
+        return Account::create($command->accountId, $presence, $default, $data);
     }
 }

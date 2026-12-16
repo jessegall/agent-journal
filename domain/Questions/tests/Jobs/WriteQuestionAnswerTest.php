@@ -7,9 +7,13 @@ namespace Domain\Questions\Tests\Jobs;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\QuestionsApi;
+use PhpOption\None;
 
 #[Tests(WriteQuestionAnswer::class)]
 final class WriteQuestionAnswerTest extends EngineTestCase
@@ -26,20 +30,18 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $body = WriteQuestionAnswer::messageOf($question->number, 'Postgres');
 
-        $this->assertDatabaseCount('messages', 1);
+        $messages = $this->messagesIn($chat->id);
 
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $chat->id,
-            'actor_id' => $actor->getKey(),
-            'body' => $body,
-        ]);
+        $this->assertCount(1, $messages);
+        $this->assertSame($actor->getKey(), $messages[0]->actor_id);
+        $this->assertSame($body, $messages[0]->body);
     }
 
     public function test_the_job_run_twice_leaves_one_message(): void
     {
         $actor = $this->actor();
 
-        $this->chatOf($actor);
+        $chat = $this->chatOf($actor);
 
         $question = $this->question();
 
@@ -47,12 +49,12 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $this->app->call([new WriteQuestionAnswer($question->id, $question->number, 'Postgres'), 'handle']);
 
-        $this->assertDatabaseCount('messages', 1);
+        $this->assertCount(1, $this->messagesIn($chat->id));
     }
 
     public function test_the_answer_of_an_actor_outside_the_chat_still_reaches_the_agent(): void
     {
-        $this->chatOf($this->actor());
+        $chat = $this->chatOf($this->actor());
 
         $question = $this->question();
         $outsider = $this->newActor();
@@ -65,18 +67,32 @@ final class WriteQuestionAnswerTest extends EngineTestCase
             'answer' => 'Postgres',
         ]);
 
-        $this->assertDatabaseHas('messages', ['body' => $body]);
-        $this->assertDatabaseHas('questions', ['id' => $question->id, 'answer' => 'Postgres']);
+        $messages = $this->messagesIn($chat->id);
+
+        $this->assertCount(1, $messages);
+        $this->assertSame($body, $messages[0]->body);
+        $this->assertSame('Postgres', $this->domain(QuestionsApi::class)->findOrFail($question->id)->answer->get());
     }
 
     public function test_the_answer_to_a_question_of_no_chat_is_written_nowhere(): void
     {
-        $this->actor();
+        $actor = $this->actor();
+        $unrelated = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
 
         $question = $this->question();
 
         $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));
 
-        $this->assertDatabaseCount('messages', 0);
+        $this->assertCount(0, $this->messagesIn($unrelated->id));
+    }
+
+    /**
+     * The messages written in the chat.
+     *
+     * @return list<Message>
+     */
+    private function messagesIn(string $chatId): array
+    {
+        return $this->domain(InboxesApi::class)->messagesBefore($chatId, None::create(), 50)->all();
     }
 }

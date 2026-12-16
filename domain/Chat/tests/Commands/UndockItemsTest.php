@@ -22,7 +22,6 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(UndockItemsCommand::class)]
@@ -42,7 +41,7 @@ final class UndockItemsTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($firstInboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => true,
+            'state' => ['isPinned' => true],
         ])));
 
         $this->dispatch(new UndockItemsCommand($record, UndockItemsData::now()));
@@ -65,12 +64,12 @@ final class UndockItemsTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($firstInboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => true,
+            'state' => ['isPinned' => true],
         ])));
 
         $this->dispatch(new UpdateDockItemCommand($thirdInboxId, $changed->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => false,
+            'state' => ['isPinned' => false],
         ])));
 
         $this->app->call([new CloseRecordDockLater($record, $versions, 5), 'handle']);
@@ -88,7 +87,7 @@ final class UndockItemsTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $processId = $this->commandIn($inboxId, 'call-1');
 
-        DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
+        $this->nameProcessServer($processId);
 
         $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 

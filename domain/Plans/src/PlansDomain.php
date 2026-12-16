@@ -27,14 +27,12 @@ use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
-use Domain\Plans\Commands\UpdatePlanTask\UpdatePlanTaskCommand;
 use Domain\Plans\Http\Pages\ChatPlanPage;
 use Domain\Plans\Http\Pages\ChatPlansPage;
 use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
-use Domain\Plans\Listeners\RecordPlannedTaskEnd;
 use Domain\Plans\Listeners\RemoveTaskFromPlan;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
@@ -47,7 +45,6 @@ use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
 use Domain\Tasks\Events\TaskDeleted;
-use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\TasksDomain;
 use Override;
 
@@ -99,7 +96,6 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
             DeletePhaseCommand::class,
             AddPhaseTaskCommand::class,
             RemovePlanTaskCommand::class,
-            UpdatePlanTaskCommand::class,
         ];
     }
 
@@ -134,9 +130,6 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
         return [
             TaskDeleted::class => [
                 RemoveTaskFromPlan::class,
-            ],
-            TaskUpdated::class => [
-                RecordPlannedTaskEnd::class,
             ],
         ];
     }

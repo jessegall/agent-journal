@@ -143,7 +143,7 @@ trait HasConversation
     private function conversationOf(): ChatConversationData
     {
         $inbox = $this->chatRequest->record();
-        $firstUnread = $this->inboxes->firstUnreadMessageOf($inbox->id, $this->current->actor());
+        $firstUnread = $this->chatRequest->firstUnreadMessage();
 
         return ChatConversationData::builder()
             ->key($inbox->id)

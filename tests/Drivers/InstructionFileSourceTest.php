@@ -6,11 +6,13 @@ namespace Tests\Drivers;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Dto\PublishedInstructionFile;
+use App\Engine\Instructions\InstructionFileSource;
 use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
+use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
@@ -25,6 +27,7 @@ use Override;
 /**
  * What an agent's AGENTS.md holds when a change publishes by itself, while agents edit the pieces too.
  */
+#[EngineTest(InstructionFileSource::class)]
 final class InstructionFileSourceTest extends EngineTestCase
 {
     private string $root;

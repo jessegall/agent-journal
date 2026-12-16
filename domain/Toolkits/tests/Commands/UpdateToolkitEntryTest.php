@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Events\ToolkitEntryUpdated;
@@ -24,7 +25,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
     {
         $search = $this->seedSearch();
 
-        $this->createEntry('jq', 'tool', $this->toolValue('rg-files', ['jq']));
+        $this->seedTool('jq', ['jq']);
 
         $this->recordEvents();
 
@@ -36,8 +37,9 @@ final class UpdateToolkitEntryTest extends EngineTestCase
         $this->assertSame(2, $updated->version);
         $this->assertSame(2, $updated->countRevisions());
 
-        $this->assertSame([
+        $this->assertEqualsCanonicalizing([
             'rg-files',
+            'jq-files',
             'jq',
             'rg',
             'search',
@@ -61,6 +63,31 @@ final class UpdateToolkitEntryTest extends EngineTestCase
         $this->assertSame(2, DB::table('toolkit_revisions')->where('toolkit_entry_id', $search->id)->count());
     }
 
+    public function test_an_agent_names_what_goes_in_the_kit_and_it_keeps_its_name(): void
+    {
+        $search = $this->seedSearch();
+
+        $this->seedTool('jq', ['jq']);
+
+        $data = UpdateToolkitEntryData::from(['version' => 1, 'contents' => ['rg', 'jq']]);
+        $updated = $this->entryOf($this->dispatch(new UpdateToolkitEntryCommand($search->id, $data)));
+        $reached = $updated->firstRevisionsNumbered(2)->get()->reachable_keys;
+
+        $this->assertSame(2, $updated->version);
+        $this->assertSame($search->name, $updated->name);
+        $this->assertEqualsCanonicalizing(['rg-files', 'jq-files', 'jq', 'rg', 'search'], $reached);
+    }
+
+    public function test_a_tool_is_not_changed_by_what_goes_in_it(): void
+    {
+        $this->seedSearch();
+
+        $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
+        $data = UpdateToolkitEntryData::from(['version' => 1, 'contents' => []]);
+
+        $this->assertRefused(ToolkitRefused::notToolkit(), $rg, $data);
+    }
+
     public function test_a_shipped_entry_refuses_an_edit_and_keeps_its_version(): void
     {
         $search = $this->seedSearch();
@@ -81,17 +108,10 @@ final class UpdateToolkitEntryTest extends EngineTestCase
      */
     private function update(ToolkitEntry $kit, int $version, array $tools): UpdateToolkitEntryData
     {
-        $fields = [
-            'version' => $version,
-            'name' => $kit->name,
-            'definition' => [
-                'type' => 'toolkit',
-                'value' => $this->kitValue($tools),
-            ],
-            'preview' => '',
-        ];
-
-        $review = $this->app->make(EntryReviewer::class)->change($kit->asResource(), UpdateToolkitEntryData::from($fields));
+        $fields = ['version' => $version, 'name' => $kit->name, 'contents' => $tools];
+        $resource = $kit->asResource();
+        $change = $this->app->make(ToolkitDrafter::class)->changeOf($resource, UpdateToolkitEntryData::from($fields));
+        $review = $this->app->make(EntryReviewer::class)->change($resource, $change);
 
         return UpdateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
     }

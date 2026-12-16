@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
+use App\Engine\Records\LinkReader;
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
+use Domain\Profiles\ProfilesApi;
 use Domain\Scripts\Http\Controllers\StartScriptChatController;
+use Domain\Scripts\Models\Script;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Illuminate\Support\Facades\Queue;
 
 #[Tests(StartScriptChatController::class)]
 final class StartScriptChatControllerTest extends EngineTestCase
 {
+    use ReadsMessages;
     use SeedsAccounts;
     use SeedsScripts;
 
@@ -35,24 +42,24 @@ final class StartScriptChatControllerTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
 
         $response->assertRedirect(route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]));
-        $this->assertDatabaseHas('messages', ['inbox_id' => $chat->id, 'body' => self::MESSAGE]);
+        $this->assertContains(self::MESSAGE, array_map(static fn (Message $message): string => $message->body, $this->messagesIn($chat->id)));
 
-        $this->assertDatabaseHas('record_links', [
-            'source_id' => $chat->id,
-            'target_type' => 'script',
-            'target_id' => $script->id,
-        ]);
+        $links = $this->app->make(LinkReader::class)->of(RecordReference::to(Script::class, $script->id));
 
-        $this->assertDatabaseHas('profiles', ['key' => 'scripts.script-editor']);
+        $this->assertSame([$chat->id], $links->where('source_id', $chat->id)->pluck('source_id')->all());
+
+        $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->memberIdsOf($chat->id), [$actor->getKey()]));
+
+        $this->assertSame('scripts.script-editor', $this->domain(ProfilesApi::class)->ofAgent($agentIds[0])->get()->key->get());
     }
 
     public function test_a_message_without_a_word_starts_nothing(): void
     {
-        $this->actor();
+        $actor = $this->actor();
         $this->codexAccount('Work');
 
         $this->withExceptionHandling()->post(route('scripts.chat.store', $this->script()->id), ['body' => ''])->assertSessionHasErrors('body');
 
-        $this->assertDatabaseCount('inboxes', 0);
+        $this->assertCount(0, $this->domain(InboxesApi::class)->forActor($actor));
     }
 }

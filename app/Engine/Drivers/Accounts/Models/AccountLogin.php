@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Accounts\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Data\FailAccountLoginData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
@@ -125,12 +126,12 @@ final class AccountLogin extends RootModel
     /**
      * Ends the login without an account, saying why.
      */
-    public function fail(string $reason): void
+    public function fail(FailAccountLoginData $data): void
     {
         $this->assertLive();
 
         $this->status = AccountLoginStatus::Failed;
-        $this->failure = new Some($reason);
+        $this->failure = new Some($data->failure);
 
         $this->save();
 

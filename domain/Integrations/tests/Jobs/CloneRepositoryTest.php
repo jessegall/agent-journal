@@ -95,7 +95,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
 
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'cloned']);
-        $this->assertDatabaseCount('projects', 1);
+        $this->assertCount(1, $this->domain(ProjectsApi::class)->all());
     }
 
     public function test_a_good_clone_makes_the_project_s_files_ready(): void

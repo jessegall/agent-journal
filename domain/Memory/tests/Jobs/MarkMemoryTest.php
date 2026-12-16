@@ -21,6 +21,7 @@ use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Exceptions\MemoryRefused;
 use Domain\Memory\Jobs\MarkMemory;
 use Domain\Memory\Resources\MemoryResource;
+use Inertia\Testing\AssertableInertia;
 use Override;
 
 #[Tests(MarkMemory::class)]
@@ -150,7 +151,7 @@ final class MarkMemoryTest extends EngineTestCase
         $memory = $this->saveMemory(self::SAMPLE_TEXT);
 
         $this->assertDatabaseHas('memories', ['id' => $memory->id]);
-        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
+        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
     }
 
     /**

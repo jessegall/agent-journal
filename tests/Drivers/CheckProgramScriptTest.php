@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\AgentImageBuilder;
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
@@ -16,6 +17,7 @@ use Illuminate\Support\Str;
  *
  * @see AgentImageBuilder
  */
+#[ScriptTest('app/Drivers/resources/journal-check-program.sh')]
 final class CheckProgramScriptTest extends EngineTestCase
 {
     private const string SCRIPT = 'app/Drivers/resources/journal-check-program.sh';

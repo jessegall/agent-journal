@@ -36,7 +36,7 @@ final class StartRepositoryReimportTest extends EngineTestCase
         $fills = $project->allOperations()->where('type', StorageOperationType::Fill);
 
         $this->assertCount(2, $fills);
-        $this->assertDatabaseCount('projects', 1);
+        $this->assertCount(1, $this->domain(ProjectsApi::class)->all());
         Bus::assertDispatched(CloneRepository::class, static fn (CloneRepository $job): bool => $job->importId === $again->id);
     }
 

@@ -8,6 +8,7 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -18,9 +19,12 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\PlanProgressReader;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every plan, newest number first: the list every plan page shows.
@@ -33,6 +37,9 @@ abstract class PlansPageLayout extends ListPageLayout
      * The most plans a section of the landing page lists.
      */
     private const int LANDING_MAXIMUM = 5;
+
+    #[Hidden, FromContainer(PlanProgressReader::class)]
+    public PlanProgressReader $progress;
 
     /**
      * {@inheritDoc}
@@ -49,7 +56,21 @@ abstract class PlansPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListQuery
     {
-        return new ListQuery(Plan::query()->newestNumberFirst()->withTaskProgress());
+        return new ListQuery(Plan::query()->newestNumberFirst());
+    }
+
+    /**
+     * The items of one page of plans, with the counts of their tasks read for all of them at once.
+     *
+     * @param  list<Plan>  $records
+     * @return list<ListPageItemData>
+     */
+    #[Override]
+    final protected function itemsOf(array $records): array
+    {
+        $this->progress->count($records);
+
+        return parent::itemsOf($records);
     }
 
     /**
@@ -123,9 +144,9 @@ abstract class PlansPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $started = self::linesWith(PlanStatus::Started);
-        $drafts = self::linesWith(PlanStatus::Draft);
-        $ended = self::linesWith(PlanStatus::Completed, PlanStatus::Cancelled);
+        $started = $this->linesWith(PlanStatus::Started);
+        $drafts = $this->linesWith(PlanStatus::Draft);
+        $ended = $this->linesWith(PlanStatus::Completed, PlanStatus::Cancelled);
 
         return [
             ReaderSectionData::counted(__('plans.landing.started'), $started),
@@ -168,13 +189,11 @@ abstract class PlansPageLayout extends ListPageLayout
      * @param  PlanStatus  ...$statuses
      * @return list<ReaderLineData>
      */
-    private static function linesWith(PlanStatus ...$statuses): array
+    private function linesWith(PlanStatus ...$statuses): array
     {
-        $plans = Plan::query()
-            ->withStatuses(...$statuses)
-            ->withTaskProgress()
-            ->lastChangedFirst(self::LANDING_MAXIMUM)
-            ->get();
+        $plans = Plan::query()->withStatuses(...$statuses)->lastChangedFirst(self::LANDING_MAXIMUM)->get();
+
+        $this->progress->count($plans->values()->all());
 
         return $plans->map(self::lineOf(...))->values()->all();
     }

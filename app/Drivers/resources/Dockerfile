@@ -27,6 +27,11 @@ RUN chmod 0755 /usr/local/bin/journal-hook
 COPY journal-file-scan.sh /usr/local/bin/journal-file-scan
 RUN chmod 0755 /usr/local/bin/journal-file-scan
 
+# Git asks the journal for the login of the connected GitHub account, for GitHub only; with none, Git works without one.
+COPY journal-git-credential.sh /usr/local/bin/journal-git-credential
+RUN chmod 0755 /usr/local/bin/journal-git-credential \
+    && git config --system credential.https://github.com.helper /usr/local/bin/journal-git-credential
+
 COPY journal-segment.sh /usr/local/bin/journal-segment
 RUN chmod 0755 /usr/local/bin/journal-segment
 # Runs a process an agent started with the journal's tool, beside its turns.

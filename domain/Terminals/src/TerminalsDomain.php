@@ -23,6 +23,7 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
@@ -86,6 +87,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     {
         return [
             StartTerminalSessionCommand::class,
+            CreateTerminalMessageCommand::class,
             RenewTerminalChatConnectionCommand::class,
             DisconnectTerminalChatCommand::class,
             DeleteTerminalChatCommand::class,

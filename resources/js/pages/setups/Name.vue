@@ -34,7 +34,6 @@ function save(): void {
                 :label="firstNameLabel"
                 :error="form.errors.first_name"
                 autocomplete="given-name"
-                autofocus
             />
             <Field
                 v-model="form.last_name"

@@ -6,6 +6,7 @@ return [
     // ----------[ Image ]----------
 
     'image.retried' => 'Building again.',
+    'image.retry' => 'Retry',
     'image.saved' => 'Saved. Building the image.',
     'image.clash' => '{1} :commands comes from two toolkits. Take one of them out.|[2,*] :commands come from two toolkits. Take one of them out.',
     'image.meta' => 'Image',
@@ -25,7 +26,6 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.image.retry' => 'Retry',
     'frontend.image.earlier' => 'Go back to save :number',
     'frontend.image.details' => 'Details',
     'frontend.image.drop' => 'Drop it here',
@@ -171,7 +171,7 @@ return [
     'refused.program_name' => ':name cannot be a program name. Use small letters, digits, dots, dashes or plus signs.',
     'refused.program_taken' => ':owner already offers the program :name. Choose another name.',
     'refused.program_twice' => 'The program :name comes from both :first and :second. Remove one of them.',
-    'refused.step_written' => 'Install steps come with the journal or from a checked release. Add a release instead.',
+    'refused.not_toolkit' => 'Only a toolkit changes by what goes in it. Copy this entry to give its programs new names.',
     'refused.too_large' => ':path goes over the catalogue\'s limits of 32 levels, 1,000 entries or 4,000 links.',
     'refused.wrong_type' => ':path is not the kind of entry its parent may name.',
     'refused.argument' => 'An argument of :pin is longer than 256 bytes or holds a control character.',
@@ -193,6 +193,7 @@ return [
 
     'archive.checking' => 'Downloading the archive and checking it',
     'archive.checked' => 'The SHA-256 matches, and :commands can be saved.',
+    'archive.save' => 'Save',
     'archive.saved' => '{1} Saved as a tool. Put it in a toolkit to use it.|[2,*] Saved as :count tools. Put them in a toolkit to use them.',
 
     // ----------[ Archive Refused ]----------

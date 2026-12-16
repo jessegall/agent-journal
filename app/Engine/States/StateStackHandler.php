@@ -96,7 +96,7 @@ abstract readonly class StateStackHandler extends CommandHandler
 
             $root = $this->builder->build($class, [], $actor->getKey());
 
-            yield from $this->enterState($actor, $root, ActorFrame::pushUnder(...));
+            yield from $this->enterState($actor, $root, $this->pushedUnder(...));
         }
     }
 
@@ -161,8 +161,39 @@ abstract readonly class StateStackHandler extends CommandHandler
         yield from $this->enterState(
             $actor,
             $state,
-            static fn (Actor $owner, string $type, array $data): ActorFrame => ActorFrame::pushOn($owner, $type, $data, $parentId),
+            fn (
+                Actor $owner,
+                string $type,
+                array $data,
+            ): ActorFrame => $this->pushedOn($owner, $type, $data, $parentId),
         );
+    }
+
+    /**
+     * Saves a frame below every frame of the actor's stack.
+     *
+     * @param  Actor  $actor
+     * @param  string  $type
+     * @param  array<string, mixed>  $data
+     * @return ActorFrame
+     */
+    private function pushedUnder(Actor $actor, string $type, array $data): ActorFrame
+    {
+        return ActorFrame::pushUnder($actor, $this->knownFrames->positionUnder($actor), $type, $data);
+    }
+
+    /**
+     * Saves a frame on top of the actor's stack, with the frame that yielded it when there is one.
+     *
+     * @param  Actor  $actor
+     * @param  string  $type
+     * @param  array<string, mixed>  $data
+     * @param  Option<string>  $parentId
+     * @return ActorFrame
+     */
+    private function pushedOn(Actor $actor, string $type, array $data, Option $parentId): ActorFrame
+    {
+        return ActorFrame::pushOn($actor, $this->knownFrames->positionOnTop($actor), $type, $data, $parentId);
     }
 
     /**

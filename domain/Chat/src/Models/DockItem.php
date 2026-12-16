@@ -133,6 +133,7 @@ final class DockItem extends RootModel
         $item = new self();
 
         $item->fillFromData($data);
+        $item->fillFromData($data->state);
 
         $item->inbox_id = $inbox->id;
         $item->shown_at = now();
@@ -191,7 +192,8 @@ final class DockItem extends RootModel
 
         self::closeOldestWhenFull($openItems);
 
-        $this->is_waiting = $data->isWaiting;
+        $this->fillFromData($data->state);
+
         $this->closed_at = None::create();
         $this->shown_at = now();
         $this->version++;
@@ -215,7 +217,8 @@ final class DockItem extends RootModel
             return;
         }
 
-        $this->is_pinned = $data->isPinned;
+        $this->fillFromData($data->state);
+
         $this->version++;
 
         $this->save();

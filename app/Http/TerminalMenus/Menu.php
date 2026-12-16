@@ -11,16 +11,12 @@ use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Data\MenuKeyData;
-use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use App\Http\TerminalMenus\Enums\MenuRole;
-use App\Http\TerminalMenus\Enums\MenuTextLook;
-use App\Http\TerminalMenus\Exceptions\MenuSectionRefused;
 use App\Http\TerminalMenus\Data\MenuButtonData;
 use App\Http\TerminalMenus\Data\MenuConfirmData;
 use App\Http\TerminalMenus\Data\MenuDetailsData;
 use App\Http\TerminalMenus\Data\MenuFieldData;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
+use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Data\MenuKeysData;
 use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Data\MenuMarkData;
@@ -28,6 +24,10 @@ use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\MenuProgressData;
 use App\Http\TerminalMenus\Data\MenuTabsData;
 use App\Http\TerminalMenus\Data\MenuTextData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Enums\MenuRole;
+use App\Http\TerminalMenus\Enums\MenuTextLook;
+use App\Http\TerminalMenus\Exceptions\MenuSectionRefused;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -218,6 +218,17 @@ final class Menu
         }
 
         return MenuFieldData::of($field, None::create());
+    }
+
+    /**
+     * A text field that shows the value of the screen's state of its name, with the error kept beside it as
+     * <name>_error.
+     */
+    public static function stateField(string $name, string $label, string|null $placeholder = null): MenuFieldData
+    {
+        $field = CreationFieldData::text($name, $label, $placeholder, "{state.{$name}}");
+
+        return self::fieldWithError($field, "{state.{$name}_error}");
     }
 
     /**

@@ -19,12 +19,12 @@ const { hosted } = await import("@shared/testing/pageActionHost");
 const { provideMenuHost } = await import("@shared/useContextMenu");
 
 /** One control of the toolbar, as the conversation sends it. */
-function control(key: string, items: MenuItemData[] = []): MenuItemData {
+function control(key: string, items: MenuItemData[] = [], action: object | null = null): MenuItemData {
     return {
         key,
         label: key,
         icon: null,
-        action: null,
+        action: action as MenuItemData["action"],
         items,
         disabledReason: null,
         dangerous: false,
@@ -34,10 +34,13 @@ function control(key: string, items: MenuItemData[] = []): MenuItemData {
 }
 
 const CONTROLS = [
-    control("reply"),
-    control("quote"),
-    control("copy"),
-    control("react", [control("👍"), control("🎉")]),
+    control("reply", [], { type: "chat.reply" }),
+    control("quote", [], { type: "chat.quote" }),
+    control("copy", [], { type: "chat.copy" }),
+    control("react", [
+        control("👍", [], { type: "chat.react", reaction: "👍" }),
+        control("🎉", [], { type: "chat.react", reaction: "🎉" }),
+    ]),
 ];
 
 /** The message under the hosts of the shell, with the toolbar's controls. */
@@ -101,6 +104,7 @@ describe("ChatMessage", () => {
 
         await message.get("[data-chat-control='reply']").trigger("click");
         await message.get("[data-chat-control='quote']").trigger("click");
+        await flushPromises();
 
         expect(message.emitted("reply")).toHaveLength(1);
         expect(message.emitted("quote")).toHaveLength(1);
@@ -149,6 +153,7 @@ describe("ChatMessage", () => {
         expect(message.get("[data-chat-reaction='👍']").text()).toContain("2");
         await message.get("[data-chat-control='react']").trigger("click");
         await message.get("[data-chat-reaction-choice='🎉']").trigger("click");
+        await flushPromises();
 
         expect(message.emitted("react")).toEqual([["🎉"]]);
     });
@@ -170,7 +175,7 @@ describe("ChatMessage", () => {
         const panelElement = panel!.element as HTMLElement;
         const reply = {
             ...control("reply"),
-            action: { type: "chat.reply", messageId: agentMessage.id },
+            action: { type: "chat.reply" },
         } as MenuItemData;
         const menu = {
             key: "chat.message",

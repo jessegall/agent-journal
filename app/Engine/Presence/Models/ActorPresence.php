@@ -6,6 +6,7 @@ namespace App\Engine\Presence\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Presence\Data\SignActorPresenceData;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
 use App\Engine\Presence\Resources\ActorPresenceResource;
 use Carbon\CarbonImmutable;
@@ -82,11 +83,11 @@ final class ActorPresence extends RootModel
     /**
      * Records a later sign at the time given, and brings the actor online when it was not.
      */
-    public function sign(Carbon $at): void
+    public function sign(SignActorPresenceData $data): void
     {
         $wasOnline = $this->is_online;
 
-        $this->last_sign_at = $at->toImmutable();
+        $this->last_sign_at = $data->at->toImmutable();
         $this->is_online = true;
 
         $this->save();

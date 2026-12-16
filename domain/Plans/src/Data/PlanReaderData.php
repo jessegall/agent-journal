@@ -18,8 +18,6 @@ final class PlanReaderData extends RecordReaderData
      */
     public static function fromPlan(Plan $plan): RecordReaderData
     {
-        $plan->loadCount($plan->taskProgressCounts());
-
         return self::titled($plan->title)
             ->withIcon(Icon::Flag)
             ->withMeta(__('plans.from_plan.with_meta', ['number' => $plan->number]))

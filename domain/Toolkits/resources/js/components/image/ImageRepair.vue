@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import { useHostedActions } from "@/composables/usePageActions";
 import { translate } from "@shared/translate";
 import type { ImageRepairData } from "@/generated/types/toolkits";
 
@@ -13,7 +13,7 @@ import type { ImageRepairData } from "@/generated/types/toolkits";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     repair: ImageRepairData;
 }>();
 
@@ -23,30 +23,18 @@ defineEmits<{
 
 // ----------[ State ]----------
 
-const isRetrying = ref(false);
 const isOpen = ref(false);
 
-// ----------[ Methods ]----------
+// ----------[ Composables ]----------
 
-function retry(): void {
-    router.post(
-        props.repair.retryHref,
-        { version: props.repair.version },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onStart: () => (isRetrying.value = true),
-            onFinish: () => (isRetrying.value = false),
-        },
-    );
-}
+const { choose } = useHostedActions();
 </script>
 
 <template>
     <div data-image-repair>
         <div class="flex flex-wrap gap-2">
-            <SecondaryButton :pending="isRetrying" data-image-retry @click="retry">
-                {{ translate("toolkits.frontend.image.retry") }}
+            <SecondaryButton data-image-retry @click="choose(repair.retry)">
+                {{ repair.retry.label }}
             </SecondaryButton>
             <template v-if="repair.earlierSave">
                 <GhostButton data-image-earlier @click="$emit('restore', repair.earlierSave)">

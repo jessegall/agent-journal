@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
-use Domain\Toolkits\Data\ToolkitVersionData;
+use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
@@ -50,7 +50,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
         $this->finish($this->build, 1, 'secret-1');
 
         $version = $this->build->refresh()->version;
-        $retry = ToolkitVersionData::from(['version' => $version]);
+        $retry = RetryToolkitBuildData::from(['version' => $version]);
 
         $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $retry));
         $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $retry));
@@ -82,7 +82,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->finish($this->build, 2, 'secret-2');
 
-        $ready = ToolkitVersionData::from(['version' => $this->build->refresh()->version]);
+        $ready = RetryToolkitBuildData::from(['version' => $this->build->refresh()->version]);
 
         $this->assertThrows(
             fn () => $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $ready)),
@@ -97,12 +97,28 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->finish($this->build, 1, 'secret-1');
 
-        $stale = ToolkitVersionData::from(['version' => 1]);
+        $stale = RetryToolkitBuildData::from(['version' => 1]);
 
         $this->assertThrows(
             fn () => $this->dispatch(new RetryToolkitBuildCommand($this->build->id, $stale)),
             ToolkitRefused::class,
             ToolkitRefused::stale()->getMessage(),
         );
+    }
+
+    public function test_a_retry_without_a_version_retries_the_build_as_it_is_now(): void
+    {
+        $this->claim($this->build, 'secret-1');
+
+        $this->finish($this->build, 1, 'secret-1');
+
+        $version = $this->build->refresh()->version;
+
+        $this->dispatch(new RetryToolkitBuildCommand($this->build->id, RetryToolkitBuildData::from([])));
+
+        $build = $this->build->refresh();
+
+        $this->assertTrue($build->status->is(BuildStatus::Queued));
+        $this->assertSame($version + 1, $build->version);
     }
 }

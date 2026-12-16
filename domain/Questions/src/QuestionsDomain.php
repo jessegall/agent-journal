@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -23,6 +24,7 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Http\Menus\QuestionChatMenuExtension;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
@@ -39,7 +41,7 @@ use Override;
 /**
  * The Questions domain: a choice only the user can make, put with its context and answered once.
  */
-final readonly class QuestionsDomain implements ActionMarkProvider, Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
+final readonly class QuestionsDomain implements ActionMarkProvider, Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -132,6 +134,14 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Reco
             QuestionsIndexPage::class,
             QuestionShowPage::class,
             QuestionsChatPage::class,
+        ];
+    }
+
+    #[Override]
+    public function menuExtensions(): array
+    {
+        return [
+            QuestionChatMenuExtension::class,
         ];
     }
 

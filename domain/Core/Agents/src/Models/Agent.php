@@ -27,6 +27,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Actors\Data\UpdateActorData;
@@ -34,6 +35,7 @@ use Domain\Core\Agents\Data\AgentActionsData;
 use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
@@ -84,7 +86,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('agents')]
-final class Agent extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+final class Agent extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
     use AgentRelationApi;
     use BelongsToOneActor;
@@ -167,12 +169,12 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
      * Goes on with another account and its program from the next turn on. The session on the old program is kept, so the
      * agent can go back to it.
      */
-    public function switchTo(Account $account, DriverModel $model, DriverEffort $effort): void
+    public function switchTo(Account $account, SwitchAgentAccountData $data): void
     {
         $this->account_id = $account->id;
         $this->driver = $account->provider->agentDriver();
-        $this->model = $model;
-        $this->effort = $effort;
+        $this->model = $account->provider->modelOf($data->model);
+        $this->effort = $account->provider->effortOf($data->effort);
 
         $this->save();
 
@@ -223,6 +225,24 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function address(): string
+    {
+        return route('agents.show', $this->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openLabel(): string
+    {
+        return __('agents.addressed_record.open_label');
+    }
 
     /**
      * {@inheritDoc}

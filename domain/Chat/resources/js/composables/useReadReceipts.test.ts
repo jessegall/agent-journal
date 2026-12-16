@@ -5,7 +5,9 @@ import { afterEach, expect, it, vi } from "vitest";
 
 const post = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post } }));
+vi.mock("@inertiajs/vue3", () => ({
+    useForm: (data: unknown) => ({ post: (url: string, options: unknown) => post(url, data, options) }),
+}));
 vi.mock("@generated/routes/chats", () => ({ read: (key: string) => ({ url: `/chats/${key}/read` }) }));
 
 const { useReadReceipts } = await import("./useReadReceipts");

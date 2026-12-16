@@ -18,7 +18,7 @@ final readonly class ToggleMessageReactionHandler extends CommandHandler
      */
     public function handle(Message $message, Actor $actor, MessageReactionData $data): Message
     {
-        $message->toggleReaction($actor, $data->reaction);
+        $message->toggleReaction($actor, $data);
 
         return $message;
     }

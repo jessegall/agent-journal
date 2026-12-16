@@ -9,7 +9,8 @@ const post = vi.fn((_url: string, _data: unknown, options: { onSuccess?: () => v
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     usePage: () => ({ props: {} }),
-    router: { visit, post },
+    router: { visit },
+    useForm: (data: unknown) => ({ post: (url: string, options: { onSuccess?: () => void }) => post(url, data, options) }),
 }));
 
 const { menuHosted } = await import("@shared/testing/pageActionHost");

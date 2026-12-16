@@ -1,0 +1,12 @@
+# Added to COMPOSE_FILE when the journal serves its own domain: the front door answers on the usual web ports and keeps
+# the certificate it fetched for the domain.
+services:
+    web:
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - web-certificates:/data
+
+volumes:
+    web-certificates:

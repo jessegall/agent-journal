@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Screens;
 
+use App\Engine\Testing\Attributes\WalkerTest;
 use App\Engine\Testing\EngineTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\InstallerWalk\FolderStatus;
@@ -19,6 +20,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * screens' JSON and the worlds, and each one holds the installer's promises: it ends, says no shell fault, finishes
  * with a journal or leaves nothing of its own behind. Run with composer test:screens.
  */
+#[WalkerTest]
 #[TimeLimit(
     seconds: 900,
     reason: 'A walk runs the real installer in a terminal; the first walk to a screen may walk the routes before it.',

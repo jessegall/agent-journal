@@ -67,11 +67,12 @@ final class DockCreatedQuestionTest extends EngineTestCase
 
     public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
-        $this->actor();
+        $actor = $this->actor();
+        $other = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
 
         $this->question();
 
-        $this->assertDatabaseCount('chat_marks', 0);
+        $this->get("/chats/{$other->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 0));
     }
 
     public function test_a_question_waits_as_a_card_only_in_the_chat_of_its_mark(): void
@@ -90,10 +91,11 @@ final class DockCreatedQuestionTest extends EngineTestCase
 
     public function test_a_question_of_no_chat_is_docked_nowhere(): void
     {
-        $this->actor();
+        $actor = $this->actor();
+        $other = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
 
         $this->question();
 
-        $this->assertDatabaseCount('chat_dock_items', 0);
+        $this->get("/chats/{$other->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('dock.items', 0));
     }
 }

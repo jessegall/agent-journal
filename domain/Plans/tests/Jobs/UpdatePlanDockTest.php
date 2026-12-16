@@ -50,7 +50,7 @@ final class UpdatePlanDockTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'isPinned' => true,
+            'state' => ['isPinned' => true],
         ])));
 
         $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['status' => PlanStatus::Completed]));

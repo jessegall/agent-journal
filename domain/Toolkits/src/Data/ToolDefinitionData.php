@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Toolkits\Contracts\EntryDefinition;
+use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -93,7 +94,7 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
      * A tool's copy offers its programs under the names the copy gives them.
      */
     #[Override]
-    public function copied(string $fromKey, CopyToolkitEntryData $copy): self
+    public function copied(string $fromKey, EntryCopy $copy): self
     {
         return $this->renamedPrograms($copy->exports);
     }

@@ -34,7 +34,7 @@ final class UpdateRepositoryImportTest extends EngineTestCase
 
         $this->assertSame(RepositoryImportStatus::Cloned, $updated->status);
         $this->assertSame($import->projectId->get(), $updated->projectId->get());
-        $this->assertDatabaseCount('projects', 1);
+        $this->assertCount(1, $this->domain(ProjectsApi::class)->all());
     }
 
     public function test_a_failed_import_is_marked_failed(): void

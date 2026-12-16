@@ -1,0 +1,329 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\Attributes\ScriptTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\RecordedDocker;
+use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * The journal command's launcher, run for real: a chat's program folder lies in the project's own .journal with only the
+ * journal's settings and the project's skills, the flags typed after journal reach the program unchanged, a name chosen
+ * on the start screen is kept and a separate copy is a worktree, and the start screen drops an overtaken read, ends
+ * quietly when left and shows a screen again after a refused or unreachable start.
+ */
+#[ScriptTest('resources/terminal/launcher.sh')]
+final class LauncherScriptTest extends EngineTestCase
+{
+    /**
+     * The value of --chrome the fixture types, with a space in it.
+     */
+    private const string CHROME_VALUE = 'a b';
+
+    /**
+     * The argument after -- the fixture types, with a space in it.
+     */
+    private const string RAW_VALUE = 'x y';
+
+    /**
+     * The name the fixture's start screen gives the chat.
+     */
+    private const string SAMPLE_CHAT_NAME = 'My chat';
+
+    /**
+     * The machine's own git, which a separate copy needs and the world leaves off its PATH.
+     */
+    private const string GIT_PROGRAM = "#!/bin/sh\nexec /usr/bin/git \"\$@\"\n";
+
+    /**
+     * The name the fixture's settings give the journal.
+     */
+    private const string APP_NAME = 'Team Journal';
+
+    /**
+     * The status a start screen that is left with Esc ends with.
+     */
+    private const int LEFT = 130;
+
+    private RecordedDocker|null $docker = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    // ----------[ Chat folder ]----------
+
+    public function test_claude_runs_in_a_chat_folder_of_the_project_with_only_the_journals_settings(): void
+    {
+        $home = $this->startIn('claude');
+        $arguments = explode("\n", trim((string) file_get_contents("{$home}/args"), "\n"));
+        $config = "{$home}/project/.journal/server/chats/chatone";
+
+        $this->assertContains("config={$config}", $arguments);
+        $this->assertSame('user', $arguments[(int) array_search('--setting-sources', $arguments, true) + 1]);
+        $this->assertFileExists("{$config}/settings.json");
+        $this->assertSame("mine\n", file_get_contents("{$config}/skills/mine/SKILL.md"));
+        $this->assertDirectoryDoesNotExist("{$home}/.local/state/journal");
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function codexSkillFolders(): array
+    {
+        return [
+            'agents' => [
+                'shared',
+            ],
+            'codex' => [
+                'coded',
+            ],
+        ];
+    }
+
+    #[DataProvider('codexSkillFolders')]
+    public function test_codex_gets_the_projects_skills_in_its_chat_folder(string $skill): void
+    {
+        $home = $this->startIn('codex');
+        $config = "{$home}/project/.journal/server/chats/chatone";
+
+        $this->assertSame("{$skill}\n", file_get_contents("{$config}/skills/{$skill}/SKILL.md"));
+        $this->assertContains("config={$config}", explode("\n", trim((string) file_get_contents("{$home}/args"), "\n")));
+    }
+
+    public function test_the_project_skill_folders_stay_as_they_were(): void
+    {
+        $home = $this->startIn('claude');
+
+        $this->assertSame(['SKILL.md'], array_values(array_diff(scandir("{$home}/project/.claude/skills/mine") ?: [], [
+            '.',
+            '..',
+        ])));
+    }
+
+    // ----------[ Program flags ]----------
+
+    public function test_every_flag_but_model_and_effort_reaches_the_program_unchanged_and_in_order(): void
+    {
+        $arguments = $this->argumentsOf('claude', '--dangerously-skip-permissions');
+        $applied = (int) array_search('--model', $arguments, true);
+
+        $this->assertSame(
+            [
+                '--model',
+                'sonnet',
+                '--effort',
+                'high',
+                '--dangerously-skip-permissions',
+                '--chrome',
+                self::CHROME_VALUE,
+                '--',
+                '--raw',
+                self::RAW_VALUE,
+            ],
+            array_slice($arguments, $applied),
+        );
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function programs(): array
+    {
+        return [
+            'claude' => [
+                'claude',
+                '--dangerously-skip-permissions',
+            ],
+            'codex' => [
+                'codex',
+                '--dangerously-bypass-approvals-and-sandbox',
+            ],
+        ];
+    }
+
+    #[DataProvider('programs')]
+    public function test_the_switch_on_gives_the_program_its_flag_once(string $program, string $flag): void
+    {
+        $arguments = $this->argumentsOf($program, $flag);
+
+        $this->assertSame(1, count(array_keys($arguments, $flag, true)));
+
+        $this->assertSame([
+            '--chrome',
+            self::CHROME_VALUE,
+            '--',
+            '--raw',
+            self::RAW_VALUE,
+        ], array_slice($arguments, -5));
+    }
+
+    #[DataProvider('programs')]
+    public function test_the_switch_off_leaves_out_the_flag_even_when_typed(string $program, string $flag): void
+    {
+        $arguments = $this->argumentsOf($program, '');
+
+        $this->assertNotContains($flag, $arguments);
+        $this->assertNotContains('--dangerously-skip-permissions', $arguments);
+
+        $this->assertSame([
+            '--chrome',
+            self::CHROME_VALUE,
+            '--',
+            '--raw',
+            self::RAW_VALUE,
+        ], array_slice($arguments, -5));
+    }
+
+    // ----------[ Name and copy ]----------
+
+    public function test_the_name_the_screen_gave_is_kept_and_an_empty_one_gets_the_folder_and_the_time(): void
+    {
+        $home = $this->runNameAndCopy();
+
+        $this->assertSame(self::SAMPLE_CHAT_NAME, trim((string) file_get_contents("{$home}/named")));
+        $this->assertStringStartsWith('project ', trim((string) file_get_contents("{$home}/unnamed")));
+    }
+
+    public function test_a_separate_copy_is_a_worktree_in_the_journal_folder_of_the_user(): void
+    {
+        $home = $this->runNameAndCopy();
+
+        $copy = trim((string) file_get_contents("{$home}/copy"));
+
+        $this->assertStringContainsString('/.local/share/journal/worktrees/project-', $copy);
+        $this->assertSame('true', trim((string) file_get_contents("{$home}/copy-is-worktree")));
+    }
+
+    // ----------[ Start screen ]----------
+
+    public function test_a_read_that_a_choice_overtook_is_dropped(): void
+    {
+        $home = $this->runStartScreen('stale_refresh');
+
+        $this->assertSame('new', $this->written($home, 'model'));
+    }
+
+    public function test_leaving_the_start_screen_ends_quietly(): void
+    {
+        $home = $this->runStartScreen('esc');
+
+        $this->assertSame((string) self::LEFT, $this->written($home, 'status'));
+        $this->assertSame('', $this->written($home, 'stdout'));
+        $this->assertSame('', $this->written($home, 'stderr'));
+    }
+
+    public function test_a_refused_start_shows_the_screen_again_and_starts_with_the_next_choice(): void
+    {
+        $home = $this->runStartScreen('refused');
+
+        $this->assertSame('0', $this->written($home, 'status'));
+        $this->assertSame('2', $this->written($home, 'posts'));
+        $this->assertSame(['first', 'second'], explode("\n", $this->written($home, 'shown-revisions')));
+        $this->assertSame(['saw-1', 'saw-2'], explode("\n", $this->written($home, 'posted-revisions')));
+        $this->assertSame('new', json_decode($this->written($home, 'stdout'), true)['model']);
+    }
+
+    public function test_a_start_the_journal_cannot_be_reached_for_shows_the_offline_screen_and_starts_nothing(): void
+    {
+        $home = $this->runStartScreen('unreachable');
+
+        $this->assertSame('journal-offline', $this->written($home, 'second-screen'));
+        $this->assertStringStartsWith(self::APP_NAME, $this->written($home, 'second-title'));
+        $this->assertSame('1', $this->written($home, 'posts'));
+        $this->assertSame('', $this->written($home, 'stdout'));
+        $this->assertSame((string) self::LEFT, $this->written($home, 'status'));
+    }
+
+    // ----------[ Helpers ]----------
+
+    /**
+     * Starts the program in a project with skills and gives the home the run used.
+     *
+     * @param  string  $program
+     * @return string
+     */
+    private function startIn(string $program): string
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $this->docker->run(dirname(__DIR__).'/Fixtures/TerminalMenu/chat-folder.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+            'PROGRAM' => $program,
+        ]);
+
+        return $this->docker->home;
+    }
+
+    /**
+     * The arguments the program got, one each, when started with the start screen's flag to skip permission questions.
+     *
+     * @param  string  $program
+     * @param  string  $skipFlag
+     * @return list<string>
+     */
+    private function argumentsOf(string $program, string $skipFlag): array
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $this->docker->run(dirname(__DIR__).'/Fixtures/TerminalMenu/program-flags.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+            'PROGRAM' => $program,
+            'SKIP_FLAG' => $skipFlag,
+        ]);
+
+        return explode("\n", trim((string) file_get_contents("{$this->docker->home}/args"), "\n"));
+    }
+
+    /**
+     * Runs the name and copy fixture and gives the home folder it wrote its files in.
+     */
+    private function runNameAndCopy(): string
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $this->docker->addProgram('git', self::GIT_PROGRAM);
+
+        $run = $this->docker->run(dirname(__DIR__).'/Fixtures/TerminalMenu/start-name-and-copy.sh', ['RELEASE' => dirname(__DIR__, 2)]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        return $this->docker->home;
+    }
+
+    /**
+     * Runs the start screen fixture's step and gives the home folder it wrote its files in.
+     */
+    private function runStartScreen(string $step): string
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $run = $this->docker->run(dirname(__DIR__).'/Fixtures/TerminalMenu/start-screen-flow.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => $step,
+        ]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        return $this->docker->home;
+    }
+
+    /**
+     * What the fixture wrote in the file, without its last line break.
+     */
+    private function written(string $home, string $name): string
+    {
+        return trim((string) file_get_contents("{$home}/{$name}"));
+    }
+}

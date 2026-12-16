@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
@@ -13,6 +14,7 @@ use Override;
  * The host updater, run for one round for real in a shell against an installation whose update.sh only notes that it
  * ran and moves the installed commit.
  */
+#[ScriptTest('scripts/updater.sh')]
 final class UpdaterScriptTest extends EngineTestCase
 {
     private const string INSTALLED = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';

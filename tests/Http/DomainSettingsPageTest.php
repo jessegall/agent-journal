@@ -26,9 +26,9 @@ final class DomainSettingsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $values = ['domain' => 'memory'];
-        $href = ReaderActionAddress::withoutRecord(UpdateDomainSwitchCommand::class, $values);
         $notice = __('core.pages.settings.domain_switch.switched_off', ['label' => __('memory.domain.title')]);
+        $values = ['domain' => 'memory', 'isOn' => 0, 'notice' => $notice];
+        $href = ReaderActionAddress::withoutRecord(UpdateDomainSwitchCommand::class, $values);
 
         $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
@@ -42,8 +42,8 @@ final class DomainSettingsPageTest extends EngineTestCase
             ->where('domainSwitch.isCore', false)
             ->where('domainSwitch.isOn', true)
             ->where('domainSwitch.line', trans_choice('core.pages.settings.domain_switch.off_line', 0, ['names' => '']))
-            ->where('domainSwitch.href', $href)
-            ->where('domainSwitch.notice', $notice)
+            ->where('domainSwitch.action.href', $href)
+            ->where('domainSwitch.action.method', 'post')
             ->where('sectionGroups.1.links', self::marksMemory(...))
             ->etc());
     }
@@ -114,7 +114,7 @@ final class DomainSettingsPageTest extends EngineTestCase
             ->where('section.title', __('autofill.domain.title'))
             ->where('domainSwitch.isOn', false)
             ->where('domainSwitch.line', $line)
-            ->where('domainSwitch.notice', $notice)
+            ->where('domainSwitch.action.href', fn (string $href): bool => str_contains($href, rawurlencode($notice)))
             ->etc());
     }
 

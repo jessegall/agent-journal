@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\AffectedTests;
 
+use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\AffectedTests\AffectedTestPicker;
@@ -17,6 +18,7 @@ use Tests\Support\AffectedTests\RankedTest;
  *
  * @internal
  */
+#[EngineTest(AffectedTestPicker::class)]
 final class AffectedTestPickerTest extends EngineTestCase
 {
     /**

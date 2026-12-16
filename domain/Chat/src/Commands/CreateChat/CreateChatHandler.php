@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Chat\Commands\Concerns\StartsChats;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Profiles\ProfilesApi;
@@ -55,7 +56,9 @@ final readonly class CreateChatHandler extends CommandHandler
         $inbox = yield from $this->linkChat($conversation, $command->data, $command->projectId, $command->subject);
 
         foreach ($command->message as $message) {
-            $this->inboxes->createMessage($inbox->id, $message);
+            $data = CreateMessageData::from(['body' => $message->body, 'files' => $message->files]);
+
+            $this->inboxes->createMessage($inbox->id, $data);
         }
 
         return $inbox;

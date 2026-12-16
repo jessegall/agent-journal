@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { computed } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import PathPickerDialog from "@components/dialog/PathPickerDialog.vue";
@@ -48,7 +48,7 @@ const shownFailure = computed(() => picker.failure.value ?? connectError.value ?
 
 function choose(option: { choice: string }): void {
     if (option.choice === "command") {
-        router.post(props.commandHref, { next: props.commandStepHref });
+        useForm({ next: props.commandStepHref }).post(props.commandHref);
 
         return;
     }
@@ -58,7 +58,7 @@ function choose(option: { choice: string }): void {
 
 function connect(folder: string): void {
     picker.close();
-    router.post(props.connectHref, { folder, next: props.connectedHref }, { preserveState: true });
+    useForm({ folder, next: props.connectedHref }).post(props.connectHref, { preserveState: true });
 }
 </script>
 

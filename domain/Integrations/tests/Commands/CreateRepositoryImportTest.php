@@ -69,7 +69,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $this->assertSame($first->id, $second->id);
         $this->assertDatabaseCount('repository_imports', 1);
-        $this->assertDatabaseCount('projects', 1);
+        $this->assertCount(1, $this->domain(ProjectsApi::class)->all());
     }
 
     public function test_a_repository_the_account_cannot_read_is_refused(): void

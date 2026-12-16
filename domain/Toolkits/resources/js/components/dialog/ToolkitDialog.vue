@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { router, useForm, usePage } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
@@ -99,10 +99,14 @@ function askReview(): void {
 function save(): void {
     if (!props.editor || !review.value?.preview) return;
 
-    const { key, definition, preview } = review.value;
-    const values = { key, name: name.value.trim(), version: props.editor.version, definition, preview };
+    const values = {
+        name: name.value.trim(),
+        version: props.editor.version,
+        contents: chosen.value,
+        preview: review.value.preview,
+    };
 
-    router.post(props.editor.saveHref, values, {
+    useForm(values).post(props.editor.saveHref, {
         preserveScroll: true,
         preserveState: true,
         onStart: () => (isSaving.value = true),

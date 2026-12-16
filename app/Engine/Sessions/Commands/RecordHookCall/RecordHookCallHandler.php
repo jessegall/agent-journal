@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Dto\CreateProcess;
@@ -25,7 +26,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
-        $hookCall = $run->listen($command->call, $command->response);
+        $hookCall = $run->listen(ObservedHookCall::from(['call' => $command->call, 'response' => $command->response]));
         $shells = $hookCall->startedShell($command->call)->filter($run->isActive(...));
 
         foreach ($shells as $shell) {

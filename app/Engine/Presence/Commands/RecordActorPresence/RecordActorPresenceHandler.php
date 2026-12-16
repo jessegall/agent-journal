@@ -7,6 +7,7 @@ namespace App\Engine\Presence\Commands\RecordActorPresence;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Presence\Data\SignActorPresenceData;
 use App\Engine\Presence\Models\ActorPresence;
 use Illuminate\Support\Carbon;
 
@@ -27,6 +28,6 @@ final readonly class RecordActorPresenceHandler extends CommandHandler
             return;
         }
 
-        $presence->get()->sign($now);
+        $presence->get()->sign(SignActorPresenceData::from(['at' => $now]));
     }
 }

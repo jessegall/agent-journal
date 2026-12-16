@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Support\BuildTrace;
 
 /**
  * One line of Docker's response to a build: what a step printed, the error that failed the build, or the id of the image
@@ -16,6 +17,11 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
  */
 final class BuildStep extends JournalDto
 {
+    /**
+     * The id of the line that carries the newer builder's progress.
+     */
+    private const string TRACE_ID = 'moby.buildkit.trace';
+
     /**
      * @param  string|null  $stream  what a step printed
      * @param  string|null  $error
@@ -50,10 +56,39 @@ final class BuildStep extends JournalDto
     }
 
     /**
-     * The build step Docker reported on one line of its output.
+     * The build steps Docker reported on one line of its output: what the newer builder's progress message says, the
+     * error that failed the build, or the id of the image it built.
+     *
+     * @return list<self>
      */
-    public static function fromLine(string $line): self
+    public static function stepsOf(string $line): array
     {
-        return self::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
+        $decoded = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
+
+        if (($decoded['id'] ?? '') !== self::TRACE_ID) {
+            return [self::from($decoded)];
+        }
+
+        $trace = BuildTrace::of((string) $decoded['aux']);
+        $printed = array_map(self::printed(...), $trace->texts);
+        $failed = array_map(self::failed(...), $trace->errors);
+
+        return [...$printed, ...$failed];
+    }
+
+    /**
+     * The step that printed the text.
+     */
+    private static function printed(string $text): self
+    {
+        return self::from(['stream' => $text]);
+    }
+
+    /**
+     * The step that failed with the error.
+     */
+    private static function failed(string $error): self
+    {
+        return self::from(['error' => $error]);
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
@@ -16,31 +17,22 @@ use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Support\Facades\DB;
 
 #[CommandTest(CopyToolkitEntryCommand::class)]
 final class CopyToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
+    use UsesTestCatalogs;
 
     public function test_a_copy_of_an_older_version_starts_at_one_with_its_pins_and_the_original_keeps_its_own(): void
     {
         $search = $this->seedSearch();
 
-        $this->createEntry('jq', 'tool', $this->toolValue('rg-files', ['jq']));
+        $this->seedTool('jq', ['jq']);
 
-        $fields = [
-            'version' => 1,
-            'name' => 'Search',
-            'definition' => [
-                'type' => 'toolkit',
-                'value' => $this->kitValue(['rg@1', 'jq@1']),
-            ],
-            'preview' => '',
-        ];
-
-        $review = $this->app->make(EntryReviewer::class)->change($search->asResource(), UpdateToolkitEntryData::from($fields));
-        $update = UpdateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
+        $update = UpdateToolkitEntryData::from(['version' => 1, 'contents' => ['rg@1', 'jq@1']]);
 
         $this->dispatch(new UpdateToolkitEntryCommand($search->id, $update));
 
@@ -79,24 +71,17 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
     public function test_a_shipped_install_step_cannot_be_copied_and_an_archive_step_moves_to_its_new_folder(): void
     {
-        $this->seedStep('rg-files');
+        $this->importCatalog('two-steps');
+        $this->seedTool('Tool', ['tool']);
 
-        $this->seedStep('tool-files', 'archive', [
-            'files' => [
-                [
-                    'destination' => '/opt/programs/tool-files/bin/tool',
-                ],
-            ],
-        ]);
-
-        $shipped = ToolkitEntry::query()->withKeys(['rg-files'])->sole();
+        $shipped = ToolkitEntry::query()->withKeys(['demo-files'])->sole();
         $archive = ToolkitEntry::query()->withKeys(['tool-files'])->sole();
 
         $this->assertRefused(ToolkitRefused::notRelocatable(), $shipped, $this->unreviewedCopy(1, 'my-files', []));
 
         $copy = $this->entryOf($this->dispatch(new CopyToolkitEntryCommand($archive->id, $this->copy($archive, 1, 'my-files', []))));
 
-        $this->assertSame('/opt/programs/my-files/bin/tool', $copy->definition->value['inputs']['files'][0]['destination']);
+        $this->assertSame('/opt/programs/my-files/bin/tool', $copy->definition->value['inputs']['exports']['tool']);
     }
 
     /**
@@ -111,14 +96,15 @@ final class CopyToolkitEntryTest extends EngineTestCase
     private function copy(ToolkitEntry $entry, int $revision, string $key, array $exports): CopyToolkitEntryData
     {
         $unreviewed = $this->unreviewedCopy($revision, $key, $exports);
+        $copy = $this->app->make(ToolkitDrafter::class)->copyOf($entry->asResource(), $unreviewed);
         $source = $entry->revisionToCopy($revision);
-        $review = $this->app->make(EntryReviewer::class)->copy($source, $unreviewed);
+        $review = $this->app->make(EntryReviewer::class)->copy($source, $copy);
 
         return CopyToolkitEntryData::from([...$unreviewed->toArray(), 'preview' => $review->fingerprint]);
     }
 
     /**
-     * The copy of the revision under the key without a review, for a copy that is refused before its review.
+     * The copy of the revision under a name its key is made of, without a review, as an agent sends it.
      *
      * @param  int  $revision
      * @param  string  $key
@@ -129,10 +115,8 @@ final class CopyToolkitEntryTest extends EngineTestCase
     {
         return CopyToolkitEntryData::from([
             'revision' => $revision,
-            'key' => $key,
             'name' => ucfirst($key),
-            'exports' => $exports,
-            'preview' => '',
+            'commands' => $exports,
         ]);
     }
 

@@ -139,7 +139,7 @@ final class AgentImageBuilderTest extends EngineTestCase
         $dockerfile = File::get($image->dockerfile());
 
         $this->assertStringContainsString("FROM ref-search AS part0\nFROM ref-python AS part1\nFROM ref-provider\n", $dockerfile);
-        $this->assertStringContainsString('COPY --from=part0 /opt/programs/search-tools/ /opt/programs/search-tools/', $dockerfile);
+        $this->assertStringContainsString('COPY --link --from=part0 /opt/programs/search-tools/ /opt/programs/search-tools/', $dockerfile);
         $this->assertStringContainsString(' && ln -s /opt/programs/search-tools/bin/rg /opt/exports/rg', $dockerfile);
         $this->assertStringContainsString('ENV PATH=$PATH:/opt/exports', $dockerfile);
         $this->assertStringEndsWith("USER agent\nWORKDIR /home/agent\n", $dockerfile);

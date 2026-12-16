@@ -11,6 +11,7 @@ use App\Engine\Docker\Exceptions\IncompleteDockerReply;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 #[EngineTest(DockerService::class)]
@@ -56,6 +57,19 @@ final class DockerImagesTest extends EngineTestCase
         });
 
         $this->assertContains("built-ok\n", $printed);
+    }
+
+    public function test_a_build_uses_the_newer_builder_and_keeps_its_cache_within_the_limit(): void
+    {
+        Http::fake([
+            'docker/build*' => Http::response($this->recording('build-succeeded.jsonl')),
+            'docker/images/*' => Http::response($this->recording('image-found.json')),
+        ]);
+
+        $this->docker()->buildImage($this->image());
+
+        Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build?') && str_contains($request->url(), 'version=2'));
+        Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build/prune') && str_contains($request->url(), 'keep-storage='));
     }
 
     public function test_a_build_that_fails_inside_a_successful_answer_fails(): void

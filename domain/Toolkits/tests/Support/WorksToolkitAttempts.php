@@ -8,7 +8,7 @@ use Domain\Toolkits\Catalog\InstalledToolkitCatalog;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Data\ProgramCheckData;
-use Domain\Toolkits\Data\ToolkitVersionData;
+use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Models\ToolkitBuild;
 use PhpOption\None;
@@ -78,7 +78,7 @@ trait WorksToolkitAttempts
      */
     protected function retryBuild(ToolkitBuild $build): void
     {
-        $data = ToolkitVersionData::from(['version' => $build->refresh()->version]);
+        $data = RetryToolkitBuildData::from(['version' => $build->refresh()->version]);
 
         $this->dispatch(new RetryToolkitBuildCommand($build->id, $data));
     }

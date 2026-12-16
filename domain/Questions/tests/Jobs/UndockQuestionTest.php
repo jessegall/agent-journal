@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
+use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
@@ -17,6 +18,7 @@ use Domain\Questions\QuestionsApi;
 #[Tests(UndockQuestion::class)]
 final class UndockQuestionTest extends EngineTestCase
 {
+    use ReadsMessages;
     use SeedsChatQuestions;
 
     public function test_a_reworded_question_stays_and_a_cancelled_one_leaves(): void
@@ -41,7 +43,7 @@ final class UndockQuestionTest extends EngineTestCase
         $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres']));
 
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
-        $this->assertDatabaseCount('messages', 1);
+        $this->assertCount(1, $this->messagesIn($chat->id));
     }
 
     public function test_a_deleted_question_leaves_the_dock(): void

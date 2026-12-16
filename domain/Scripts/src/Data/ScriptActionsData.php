@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Models\Script;
@@ -15,7 +16,7 @@ use Domain\Scripts\Models\Script;
 final class ScriptActionsData extends RecordActionsData
 {
     /**
-     * Renaming the script, then deleting it.
+     * Testing the script as its main action, renaming it, then deleting it.
      */
     public static function fromScript(Script $script): self
     {
@@ -23,7 +24,21 @@ final class ScriptActionsData extends RecordActionsData
         $rename = CreationFormData::rename('scripts.rename', $script->name, 'name', $url);
 
         return self::of([])
+            ->withPrimaryAction(self::testOf($script))
             ->withForm(__('scripts.actions.rename'), $rename)
             ->withDelete(DeleteScriptCommand::class, $script->id, __('scripts.actions.delete_question'), __('scripts.actions.deleted'));
+    }
+
+    /**
+     * Run tests, which runs the cases of the newest test run again; Test, which opens the Test panel to write the first
+     * cases, while the script has no test run.
+     */
+    private static function testOf(Script $script): PageActionData
+    {
+        if ($script->hasTestRuns()) {
+            return PageActionData::post(__('scripts.actions.run_tests'), route('scripts.test-runs.store', $script->id));
+        }
+
+        return PageActionData::visit(__('scripts.actions.test'), route('scripts.test', $script->id));
     }
 }

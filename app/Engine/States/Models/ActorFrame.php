@@ -7,6 +7,7 @@ namespace App\Engine\States\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Resources\ActorFrameResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -110,33 +111,35 @@ final class ActorFrame extends RootModel
      * A frame on top of the actor's stack, with the frame that yielded it when there is one.
      *
      * @param  Actor  $actor
+     * @param  FramePosition  $position  the depth above the top frame
      * @param  string  $type
      * @param  array<string, mixed>  $data
      * @param  Option<string>  $parentId
      * @return self
      */
-    public static function pushOn(Actor $actor, string $type, array $data, Option $parentId): self
+    public static function pushOn(
+        Actor $actor,
+        FramePosition $position,
+        string $type,
+        array $data,
+        Option $parentId,
+    ): self
     {
-        $top = self::query()->ofActor($actor->getKey())->max('depth');
-        $depth = is_int($top) ? $top + 1 : 0;
-
-        return self::createAt($actor, $depth, $type, $data, $parentId);
+        return self::createAt($actor, $position->depth, $type, $data, $parentId);
     }
 
     /**
      * A frame below every frame of the actor's stack, for a root it was missing.
      *
      * @param  Actor  $actor
+     * @param  FramePosition  $position  the depth below the bottom frame
      * @param  string  $type
      * @param  array<string, mixed>  $data
      * @return self
      */
-    public static function pushUnder(Actor $actor, string $type, array $data): self
+    public static function pushUnder(Actor $actor, FramePosition $position, string $type, array $data): self
     {
-        $bottom = self::query()->ofActor($actor->getKey())->min('depth');
-        $depth = is_int($bottom) ? $bottom - 1 : 0;
-
-        return self::createAt($actor, $depth, $type, $data, None::create());
+        return self::createAt($actor, $position->depth, $type, $data, None::create());
     }
 
     // ----------[ Scopes ]----------

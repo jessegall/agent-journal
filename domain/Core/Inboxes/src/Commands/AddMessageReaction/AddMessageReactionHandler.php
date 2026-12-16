@@ -18,7 +18,7 @@ final readonly class AddMessageReactionHandler extends CommandHandler
      */
     public function handle(Message $message, Actor $actor, MessageReactionData $data): Message
     {
-        $message->addReaction($actor, $data->reaction);
+        $message->addReaction($actor, $data);
 
         return $message;
     }

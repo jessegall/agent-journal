@@ -17,7 +17,7 @@ final readonly class ReaderActionAddress
      *
      * @param  class-string<Command>  $command
      * @param  string  $record
-     * @param  array<string, string|int|BackedEnum>  $values
+     * @param  array<string, string|int|BackedEnum|array<string, string|int>>  $values
      * @return string
      */
     public static function of(string $command, string $record, array $values = []): string

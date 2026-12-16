@@ -6,6 +6,8 @@ namespace Domain\Memory\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Http\Pages\MemoryShowPage;
@@ -16,6 +18,8 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(MemoryShowPage::class)]
 final class MemoryShowPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_memory_shows_beside_the_list(): void
     {
         $memory = $this->memory();
@@ -30,6 +34,23 @@ final class MemoryShowPageTest extends EngineTestCase
             ->where('reader.fields.1.value', '9')
             ->missing('reader.body')
             ->where('reader.menu.forms', []));
+    }
+
+    public function test_a_memory_an_agent_wrote_opens_that_agent(): void
+    {
+        $this->actor();
+
+        $agentActor = $this->agentActor();
+        $agent = $this->domain(AgentsApi::class)->forActor($agentActor)->get();
+        $data = CreateMemoryData::from(['text' => 'Run only the domain tests.', 'weight' => 9]);
+        $memory = $this->asActor($agentActor, fn (): MemoryResource => $this->domain(MemoryApi::class)->create($data));
+
+        $groups = $this->get("/memories/{$memory->id}")->inertiaProps('reader.menu.groups');
+        $items = array_merge(...array_column($groups, 'items'));
+        $label = __('agents.addressed_record.open_label');
+        $open = array_find($items, static fn (array $item): bool => $item['label'] === $label);
+
+        $this->assertSame(route('agents.show', $agent->id), $open['action']['page']['href']);
     }
 
     public function test_an_unknown_memory_is_not_found(): void

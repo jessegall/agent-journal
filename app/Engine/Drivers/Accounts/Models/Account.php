@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
+use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Dto\LoginFilePresence;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
@@ -86,7 +87,12 @@ final class Account extends RootModel
      * The login in this folder as an account, named after its provider when no label is given; refused when the folder
      * holds no login of its provider.
      */
-    public static function create(string $id, LoginFilePresence $login, CreateAccountData $data): self
+    public static function create(
+        string $id,
+        LoginFilePresence $login,
+        DefaultAccountLabel $default,
+        CreateAccountData $data,
+    ): self
     {
         self::assertLoginHeld($id, $data->provider, $login);
 
@@ -97,7 +103,7 @@ final class Account extends RootModel
         $account->id = $id;
 
         if (! $account->hasAttribute('label')) {
-            $account->label = self::nextDefaultLabel($data->provider);
+            $account->label = $default->label();
         }
 
         $account->save();
@@ -135,13 +141,13 @@ final class Account extends RootModel
      * @param  Option<string>  $accountName
      * @return self
      */
-    public static function createForLogin(AccountLogin $login, Option $accountName): self
+    public static function createForLogin(AccountLogin $login, DefaultAccountLabel $default, Option $accountName): self
     {
         $account = new self();
 
         $account->id = $login->id;
         $account->provider = $login->provider;
-        $account->label = $accountName->getOrCall(static fn (): string => self::nextDefaultLabel($login->provider));
+        $account->label = $accountName->getOrCall($default->label(...));
 
         $account->save();
 
@@ -314,21 +320,6 @@ final class Account extends RootModel
         }
 
         return $value;
-    }
-
-    /**
-     * '<Provider> account', with the next number when an account already has that name.
-     */
-    private static function nextDefaultLabel(AccountProvider $provider): string
-    {
-        $label = __('core.engine.drivers.accounts.next_default_label.label', ['label' => $provider->label()]);
-        $taken = self::query()->labelledLike($label)->count();
-
-        if ($taken === 0) {
-            return $label;
-        }
-
-        return "{$label} ".($taken + 1);
     }
 
     /**

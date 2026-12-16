@@ -34,3 +34,13 @@ rewrite_setting() {
         esac
     done
 }
+
+# Adds a compose file to the files Compose reads, once, after those already there.
+add_compose_file() {
+    local files
+    files=$(read_setting COMPOSE_FILE)
+    case ":${files:-compose.yaml}:" in
+        *":$1:"*) return 0 ;;
+    esac
+    set_setting COMPOSE_FILE "${files:-compose.yaml}:$1"
+}

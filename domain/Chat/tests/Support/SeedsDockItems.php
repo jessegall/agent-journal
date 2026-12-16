@@ -11,6 +11,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Testing\Attributes\WritesRows;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -29,6 +30,7 @@ use Domain\Questions\QuestionsApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
+use Illuminate\Support\Facades\DB;
 use PhpOption\None;
 use PhpOption\Some;
 
@@ -138,5 +140,14 @@ trait SeedsDockItems
         $request = $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
 
         return Process::query()->withToolCall($runId, $request->id)->firstOrFail();
+    }
+
+    /**
+     * Gives the process the name of a server, as a background process has.
+     */
+    #[WritesRows('a process named like a server, which a recorded hook call never names')]
+    protected function nameProcessServer(string $processId): void
+    {
+        DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
     }
 }

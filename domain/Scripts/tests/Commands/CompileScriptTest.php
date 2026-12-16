@@ -9,6 +9,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Notifications\Tests\Support\ReadsNotifications;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCompiled;
@@ -27,10 +28,14 @@ use Tests\Engine\Fixtures\EchoWordsDomain;
 #[CommandTest(CompileScriptCommand::class)]
 final class CompileScriptTest extends EngineTestCase
 {
+    use ReadsNotifications;
+
     private const string TRIGGER = 'Journal.Agents.Hooks.StopRequested';
 
     public function test_a_script_whose_word_is_gone_keeps_what_it_misses_and_its_writer_is_notified_once(): void
     {
+        $this->recordNotifications();
+
         $writer = $this->actor();
         $scriptId = $this->createEchoScript();
 
@@ -40,12 +45,14 @@ final class CompileScriptTest extends EngineTestCase
         $this->dispatch(new CompileScriptCommand($scriptId, new Some('User')));
 
         $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
-        $this->assertDatabaseCount('notifications', 1);
-        $this->assertDatabaseHas('notifications', ['recipient' => $writer->getKey()]);
+        $this->assertCount(1, $this->notificationsCreated());
+        $this->assertCount(1, $this->notificationTextsFor($writer->getKey()));
     }
 
     public function test_the_job_leaves_a_script_whose_words_did_not_change(): void
     {
+        $this->recordNotifications();
+
         $this->actor();
 
         $scriptId = $this->createEchoScript();
@@ -56,7 +63,7 @@ final class CompileScriptTest extends EngineTestCase
         $this->app->call([new CompileScriptsAgain(), 'handle']);
 
         $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
-        $this->assertDatabaseCount('notifications', 1);
+        $this->assertCount(1, $this->notificationsCreated());
     }
 
     public function test_the_job_reads_no_script_while_the_words_stay_the_same(): void

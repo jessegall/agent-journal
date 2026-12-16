@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\Attributes\WritesRows;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -15,18 +14,19 @@ use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Plans\Tests\Support\ForgetsTaskChanges;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(PlanShowPage::class)]
 final class PlanShowPageTest extends EngineTestCase
 {
+    use ForgetsTaskChanges;
+
     public function test_the_plan_shows_with_its_phases_and_their_tasks(): void
     {
         $plan = $this->plan();
@@ -101,7 +101,7 @@ final class PlanShowPageTest extends EngineTestCase
         $tasks->update($finished->id, UpdateTaskData::from(['status' => TaskStatus::Completed]));
         $tasks->delete($deleted->id);
 
-        $this->forgetWhilePlansWasOff($plan->id, $phase->id, $finished->id, $deleted->id);
+        $this->keepPlaceOfDeletedTask($plan->id, $phase->id, $deleted->id);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('phases.phases.0.done', 1)
@@ -120,23 +120,6 @@ final class PlanShowPageTest extends EngineTestCase
         $show = array_find($items, static fn (array $item): bool => $item['label'] === $label);
 
         $this->assertSame(route('plans.tasks', $plan->id), $show['action']['page']['href']);
-    }
-
-    /**
-     * Puts back what Plans kept of the two tasks before they changed, as when Plans was off while they did.
-     */
-    #[WritesRows('what Plans keeps of tasks that changed while it was off, which no command makes')]
-    private function forgetWhilePlansWasOff(string $planId, string $phaseId, string $finishedId, string $deletedId): void
-    {
-        DB::table('plan_phase_tasks')->where('task_id', $finishedId)->update(['is_ended' => false]);
-        DB::table('plan_phase_tasks')->insert([
-            'id' => (string) Str::ulid(),
-            'plan_id' => $planId,
-            'phase_id' => $phaseId,
-            'task_id' => $deletedId,
-            'position' => 2,
-            'is_ended' => false,
-        ]);
     }
 
     private function plan(): PlanResource

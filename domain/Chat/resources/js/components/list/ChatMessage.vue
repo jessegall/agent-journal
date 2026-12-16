@@ -12,8 +12,8 @@ import MessageFiles from "./MessageFiles.vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
-import { provideMenuCapability } from "@shared/menuActions";
-import { useMenuTarget } from "@shared/useContextMenu";
+import { provideMenuCapability, type MenuPageActions } from "@shared/menuActions";
+import { useMenuHost, useMenuTarget } from "@shared/useContextMenu";
 import { chatMessage } from "../../menuActions";
 
 /**
@@ -49,6 +49,7 @@ const emit = defineEmits<{
 const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
 const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent";
 const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";
+const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 // ----------[ State ]----------
 
@@ -58,11 +59,18 @@ const reactionChoices = shallowRef<MenuItemData[]>([]);
 
 const { copy } = useCopy();
 
+const menuHost = useMenuHost();
+
 const messageTarget = useMenuTarget(() => ({
     key: "chat.message",
     subject: props.message.id,
     capabilities: [
-        provideMenuCapability(chatMessage, { reply: () => emit("reply"), quote: () => emit("quote"), react }),
+        provideMenuCapability(chatMessage, {
+            reply: () => emit("reply"),
+            quote: () => emit("quote"),
+            copy: () => void copy(props.message.text),
+            react,
+        }),
     ],
 }));
 
@@ -87,11 +95,17 @@ function react(reaction: string): void {
 }
 
 function runControl(control: MenuItemData): void {
-    if (control.key === "reply") return emit("reply");
-    if (control.key === "quote") return emit("quote");
-    if (control.key === "copy") return void copy(props.message.text);
+    if (control.items.length > 0) {
+        reactionChoices.value = control.items;
 
-    reactionChoices.value = control.items;
+        return;
+    }
+
+    run(control);
+}
+
+function run(item: MenuItemData): void {
+    menuHost.run(item, document.body, NO_PAGE_ACTIONS, menuHost.bindingOf(messageTarget.mark));
 }
 </script>
 
@@ -123,7 +137,7 @@ function runControl(control: MenuItemData): void {
                         size="small"
                         class="px-1.5"
                         :data-chat-reaction-choice="choice.key"
-                        @click="react(choice.key)"
+                        @click="run(choice)"
                     >
                         {{ choice.label }}
                     </BaseButton>

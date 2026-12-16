@@ -26,6 +26,9 @@ use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
+use Domain\Notifications\Tests\Support\ReadsNotifications;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
@@ -50,6 +53,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[StateTest(ScriptsRootState::class)]
 final class ScriptsRootStateTest extends EngineTestCase
 {
+    use ReadsMessages;
+    use ReadsNotifications;
     use SeedsAccounts;
 
     private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
@@ -147,8 +152,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $data));
 
-        $this->assertDatabaseHas('messages', ['body' => self::SAMPLE_SEEN, 'actor_id' => $reader->getKey()]);
-        $this->assertDatabaseMissing('messages', ['body' => self::SAMPLE_SEEN, 'actor_id' => $writer->getKey()]);
+        $this->assertSame([self::SAMPLE_SEEN], $this->bodiesWrittenBy($inbox->id, $reader->getKey()));
+        $this->assertNotContains(self::SAMPLE_SEEN, $this->bodiesWrittenBy($inbox->id, $writer->getKey()));
     }
 
     public function test_a_send_on_a_message_reaches_the_agent_once_at_its_next_tool_call(): void
@@ -217,6 +222,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
     public function test_an_urgent_message_gives_the_writer_of_a_me_script_one_notice_and_nobody_else(): void
     {
+        $this->recordNotifications();
+
         $writer = $this->actor();
         $colleague = $this->newActor();
         $outsider = $this->newActor();
@@ -242,8 +249,11 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($shared->id, $urgent));
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($elsewhere->id, $urgent));
 
-        $this->assertDatabaseCount('notifications', 1);
-        $this->assertDatabaseHas('notifications', ['recipient' => $writer->getKey(), 'title' => self::URGENT_SCRIPT]);
+        $notifications = $this->notificationsCreated();
+
+        $this->assertCount(1, $notifications);
+        $this->assertSame($writer->getKey(), $notifications[0]->recipient);
+        $this->assertSame(self::URGENT_SCRIPT, $notifications[0]->title);
     }
 
     public function test_the_first_message_of_a_new_chat_is_followed_by_its_line_from_the_user_who_wrote_it(): void
@@ -266,12 +276,14 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->createMessage($inbox->id, $first);
 
-        $this->assertDatabaseHas('messages', ['body' => self::HOW_IT_WORKS, 'actor_id' => $starter->getKey()]);
-        $this->assertDatabaseMissing('messages', ['body' => self::HOW_IT_WORKS, 'actor_id' => $member->getKey()]);
+        $this->assertContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $starter->getKey()));
+        $this->assertNotContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $member->getKey()));
     }
 
     public function test_a_script_for_agents_never_sends_a_user_a_notice(): void
     {
+        $this->recordNotifications();
+
         $user = $this->actor();
         $colleague = $this->newActor();
         $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated AS event\n  SEND \"Seen\"\nEND\n";
@@ -290,7 +302,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $message));
 
-        $this->assertDatabaseCount('notifications', 0);
+        $this->assertSame([], $this->notificationsCreated());
     }
 
     public function test_a_redirect_moves_the_page_the_user_has_open_to_the_chat_of_the_message(): void
@@ -377,13 +389,15 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $unfinished));
 
         $this->assertSame(self::UNFINISHED, $refusal?->getMessage());
-        $this->assertDatabaseMissing('messages', ['body' => self::TODO_BODY, 'actor_id' => $writer->getKey()]);
-        $this->assertDatabaseHas('messages', ['body' => self::SAMPLE_TASK, 'actor_id' => $writer->getKey()]);
-        $this->assertDatabaseHas('messages', ['body' => self::TODO_BODY, 'actor_id' => $colleague->getKey()]);
+        $this->assertNotContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $writer->getKey()));
+        $this->assertContains(self::SAMPLE_TASK, $this->bodiesWrittenBy($inbox->id, $writer->getKey()));
+        $this->assertContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $colleague->getKey()));
     }
 
     public function test_a_finished_plan_gives_everybody_its_line_and_only_agents_the_second(): void
     {
+        $this->recordNotifications();
+
         $user = $this->actor();
         $agent = $this->agentActor();
         $source = "USE Journal.Plans.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON PlanCompleted AS event\n  SEND \"Plan {event.number} is done.\"\n  IF actor.type IS Journal.Actors.Scope.Agent\n    SEND \"".self::TIDY_UP."\"\n  END\nEND\n";
@@ -402,14 +416,16 @@ final class ScriptsRootStateTest extends EngineTestCase
         $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
         $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context;
 
-        $this->assertDatabaseHas('notifications', ['recipient' => $user->getKey(), 'text' => $done]);
-        $this->assertDatabaseMissing('notifications', ['recipient' => $user->getKey(), 'text' => self::TIDY_UP]);
+        $this->assertContains($done, $this->notificationTextsFor($user->getKey()));
+        $this->assertNotContains(self::TIDY_UP, $this->notificationTextsFor($user->getKey()));
         $this->assertStringContainsString($done, $agentContext);
         $this->assertStringContainsString(self::TIDY_UP, $agentContext);
     }
 
     public function test_agents_and_users_each_get_their_words_for_a_new_task(): void
     {
+        $this->recordNotifications();
+
         $user = $this->actor();
         $agent = $this->agentActor();
         $source = "USE Journal.Tasks.Events\n\nLOCAL SCOPE Journal.Actors.Scope.Agent\nON TaskCreated AS event\n  REQUIRE event.authorId IS actor.id\n  SEND \"".self::AUTHOR_LINE."\"\nEND\n\nLOCAL SCOPE Journal.Actors.Scope.User\nON TaskCreated AS event\n  IF event.status IS Journal.Tasks.Enums.Status.Open\n    SEND \"".self::OPEN_LINE."\"\n  END\nEND\n";
@@ -435,12 +451,12 @@ final class ScriptsRootStateTest extends EngineTestCase
         $open = str_replace('{event.title}', $task->title, self::OPEN_LINE);
 
         $this->assertStringContainsString($authorLine, $agentContext);
-        $this->assertDatabaseHas('notifications', ['recipient' => $user->getKey(), 'text' => $open]);
+        $this->assertContains($open, $this->notificationTextsFor($user->getKey()));
     }
 
     public function test_a_question_in_a_chat_gives_its_title_and_moves_the_page_to_that_chat(): void
     {
-        Event::fake([ScriptPageOpened::class]);
+        $this->recordNotifications([ScriptPageOpened::class]);
 
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -461,12 +477,14 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $address = route('chats.show', $inbox->id);
 
-        $this->assertDatabaseHas('notifications', ['recipient' => $user->getKey(), 'text' => self::QUESTION_TITLE]);
+        $this->assertContains(self::QUESTION_TITLE, $this->notificationTextsFor($user->getKey()));
         Event::assertDispatched(ScriptPageOpened::class, fn (ScriptPageOpened $opened): bool => $opened->address === $address);
     }
 
     public function test_a_question_outside_a_chat_starts_nothing(): void
     {
+        $this->recordNotifications();
+
         $user = $this->actor();
         $agent = $this->agentActor();
 
@@ -480,13 +498,14 @@ final class ScriptsRootStateTest extends EngineTestCase
             'context' => 'Pick one',
         ])));
 
-        $this->assertDatabaseMissing('notifications', ['recipient' => $user->getKey(), 'text' => self::QUESTION_TITLE]);
+        $this->assertNotContains(self::QUESTION_TITLE, $this->notificationTextsFor($user->getKey()));
     }
 
     #[TimeLimit(seconds: 10, reason: 'Two agents and their scripts write twenty messages before the chain stops.')]
     public function test_two_scripts_in_a_loop_stop_after_ten_and_the_writer_is_notified_once(): void
     {
         Queue::fake([ReplyToMessage::class]);
+        $this->recordNotifications();
 
         $writer = $this->actor();
         $first = $this->agentActor();
@@ -503,8 +522,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'start']));
 
-        $this->assertDatabaseCount('messages', 1 + ScriptChain::LIMIT * 2);
-        $this->assertDatabaseHas('notifications', ['recipient' => $writer->getKey()]);
+        $this->assertCount(1 + ScriptChain::LIMIT * 2, $this->messagesIn($inbox->id));
+        $this->assertCount(1, $this->notificationTextsFor($writer->getKey()));
     }
 
     public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void
@@ -693,7 +712,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $data));
 
-        $this->assertDatabaseMissing('messages', ['body' => self::SAMPLE_SEEN]);
+        $this->assertNotContains(self::SAMPLE_SEEN, array_map(static fn (Message $message): string => $message->body, $this->messagesIn($inbox->id)));
     }
 
     public function test_a_command_the_journal_refuses_never_breaks_the_hook(): void

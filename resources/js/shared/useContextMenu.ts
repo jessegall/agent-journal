@@ -177,7 +177,7 @@ export function createMenuHost() {
         if (opened.value?.target.mark === mark) close();
     }
 
-    /** What the mark binds: the binding of its component, or the key and subject the mark names itself. */
+    /** What the mark binds: the binding of its component, or the key and subject the mark names itself. Also read by a part that runs its own items. */
     function bindingOf(mark: string): MenuBinding {
         const bound = bindings.get(mark)?.value;
 
@@ -316,6 +316,25 @@ export function createMenuHost() {
             .catch(showActionError);
     }
 
+    /** Runs the item of a menu the page holds in a place of its own, such as the account menu, for the binding. */
+    function run(item: MenuItemData, element: HTMLElement, pageActions: MenuPageActions, binding: MenuBinding): void {
+        const action = item.action;
+
+        if (action === null || item.disabledReason !== null) return;
+
+        const context: Execution = {
+            element,
+            selectedText: "",
+            binding,
+            forms: [],
+            pageActions,
+        };
+
+        void Promise.resolve()
+            .then(() => executors.value.execute(action, context))
+            .catch(showActionError);
+    }
+
     /** Shows that a chosen action could not run. */
     function showActionError(): void {
         const text = page.props.shell?.menu.failed;
@@ -323,7 +342,7 @@ export function createMenuHost() {
         if (text !== undefined) showToast(text);
     }
 
-    return { opened, status, menu, chosenTarget, attach, detach, invalidate, open, openWithPage, read, close, choose };
+    return { opened, status, menu, chosenTarget, attach, detach, invalidate, open, openWithPage, read, close, choose, run, bindingOf };
 }
 
 export type MenuHost = ReturnType<typeof createMenuHost>;

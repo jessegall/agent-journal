@@ -1,22 +1,19 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import NameBlock from "@components/text/NameBlock.vue";
-import KeyboardKey from "@components/text/KeyboardKey.vue";
-import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
-import MenuGroup from "@components/menu/MenuGroup.vue";
-import MenuSeparator from "@components/menu/MenuSeparator.vue";
-import { useAppearance, type Appearance } from "@/composables/useAppearance";
-import { useShellOverlays } from "@/composables/useShellOverlays";
+import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
+import { useAppearance } from "@/composables/useAppearance";
 import { useViewer } from "@/composables/useViewer";
 import { useAppContext } from "@/framework/appContext";
-import type { ShellData } from "@/generated/types/all";
+import type { MenuItemData, ShellData } from "@/generated/types/all";
+import { MenuBinding, type MenuPageActions } from "@shared/menuActions";
+import { useMenuHost } from "@shared/useContextMenu";
 import ViewerAvatar from "./ViewerAvatar.vue";
-import UserMenuFooter from "@components/shell/UserMenuFooter.vue";
 
 /**
- * The menu of the signed-in user, opening above its button: who they are and the journal's version at its top, the
- * colour scheme, full screen, the keyboard help and sign out. The button's own look comes in by its slot and class.
+ * The menu of the signed-in user, opening above its button: who they are and the journal's version at its top, then the
+ * menu the server sends. The button's own look comes in by its slot and class.
  */
 
 // ----------[ Setup ]----------
@@ -29,38 +26,27 @@ defineProps<{
 
 const open = defineModel<boolean>("open", { required: true });
 
-const SCHEMES = {
-    light: "sun",
-    dark: "moon",
-    system: "monitor",
-} as const;
+const ACCOUNT = new MenuBinding({ key: "account", subject: "" });
+
+const VISITING: MenuPageActions = {
+    choose: (action) => {
+        if (action.href !== null) router.visit(action.href, { method: action.method });
+    },
+};
 
 // ----------[ Composables ]----------
 
 const { name, roleLine } = useViewer();
 const { installation } = useAppContext();
-const { appearance, update } = useAppearance();
-const { isHelpOpen } = useShellOverlays();
+const host = useMenuHost();
+
+useAppearance();
 
 // ----------[ Methods ]----------
 
-function changeAppearance(scheme: Appearance): void {
-    update(scheme);
+function choose(item: MenuItemData): void {
     open.value = false;
-}
-
-function fullScreen(): void {
-    open.value = false;
-    if (document.fullscreenElement) {
-        void document.exitFullscreen();
-        return;
-    }
-    void document.documentElement.requestFullscreen();
-}
-
-function shortcuts(): void {
-    open.value = false;
-    isHelpOpen.value = true;
+    host.run(item, document.body, VISITING, ACCOUNT);
 }
 </script>
 
@@ -90,26 +76,6 @@ function shortcuts(): void {
                 </span>
             </div>
         </template>
-        <MenuGroup :label="shell.schemeLabel">
-            <template v-for="(icon, scheme) in SCHEMES" :key="scheme">
-                <MenuItem radio :checked="appearance === scheme" @click="changeAppearance(scheme)">
-                    <template #leading><Icon :name="icon" :size="14" /></template>
-                    {{ shell.schemes[scheme] }}
-                </MenuItem>
-            </template>
-        </MenuGroup>
-        <MenuSeparator />
-        <MenuItem @click="fullScreen">
-            <template #leading><Icon name="wide" :size="14" /></template>
-            {{ shell.fullScreenLabel }}
-        </MenuItem>
-        <MenuItem @click="shortcuts">
-            <template #leading><Icon name="keyboard" :size="14" /></template>
-            {{ shell.keyboardHelpLabel }}
-            <template #trailing><KeyboardKey variant="bare" decorative>?</KeyboardKey></template>
-        </MenuItem>
-        <template v-if="shell.signOut.href" #footer>
-            <UserMenuFooter :href="shell.signOut.href" :label="shell.signOut.label" />
-        </template>
+        <MenuDataGroups :menu="shell.accountMenu" @choose="choose" />
     </Menu>
 </template>

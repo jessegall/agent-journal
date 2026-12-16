@@ -1,0 +1,3 @@
+# One whole download per platform.
+linux/amd64	https://example.test/extra.tar.gz	eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee	-	-	extra.tar.gz
+linux/arm64	https://example.test/extra.tar.gz	eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee	-	-	extra.tar.gz

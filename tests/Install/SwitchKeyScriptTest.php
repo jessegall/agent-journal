@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use Override;
 
+#[ScriptTest('resources/terminal/switch-key.sh')]
 final class SwitchKeyScriptTest extends EngineTestCase
 {
     private RecordedDocker|null $docker = null;

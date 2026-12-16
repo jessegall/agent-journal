@@ -16,7 +16,19 @@ vi.mock("@inertiajs/vue3", () => ({
     InfiniteScroll: { name: "InfiniteScroll", template: "<div><slot /></div>" },
     Link: { template: "<a><slot /></a>" },
     router: { visit, reload, post, optimistic, on: () => () => undefined },
-    useForm: (data: Record<string, unknown>) => reactive({ ...data, errors: {}, processing: false, submit }),
+    useForm: (data: Record<string, unknown>) =>
+        reactive({
+            ...data,
+            errors: {},
+            processing: false,
+            submit,
+            post: (url: string, options: unknown) => post(url, data, options),
+            optimistic: (change: () => unknown) => {
+                optimistic(change);
+
+                return { post: (url: string, options: unknown) => post(url, data, options) };
+            },
+        }),
 }));
 
 const { default: ChatConversation } = await import("./ChatConversation.vue");

@@ -15,6 +15,7 @@ write_environment() {
     set_setting APP_PORT "$port"
     set_setting APP_URL "http://$host:$port"
     write_where_it_runs "$place" "$host"
+    write_reach "${JOURNAL_REACH:-address}" "${JOURNAL_DOMAIN:-}"
     set_setting DB_PASSWORD "$(random_hex 16)"
     set_setting REVERB_APP_ID "$(random_hex 4)"
     key=$(random_hex 16)
@@ -42,6 +43,16 @@ write_agents_network() {
     }
     set_setting JOURNAL_DOCKER_SUBNET "$range.0/24"
     set_setting JOURNAL_DOCKER_JOURNAL_ADDRESS "$range.10"
+}
+
+# A journal reached at a domain has that address; one that serves its domain itself also answers on ports 80 and 443,
+# where the front door fetches and renews the domain's certificate.
+write_reach() {
+    [ "$1" != address ] && [ -n "$2" ] || return 0
+    set_setting APP_URL "https://$2"
+    [ "$1" = served ] || return 0
+    set_setting JOURNAL_DOMAIN "$2"
+    add_compose_file compose.domain.yaml
 }
 
 # The system bridge shares the home folder with the journal, read only, only when the installer is told on.

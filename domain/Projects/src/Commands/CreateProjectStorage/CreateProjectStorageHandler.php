@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\VolumeDiskReader;
 use App\Engine\Settings\InstallationId;
+use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Models\Project;
 use Generator;
 use Illuminate\Container\Attributes\Config;
@@ -32,7 +33,9 @@ final readonly class CreateProjectStorageHandler extends CommandHandler
      */
     public function handle(CreateProjectStorageCommand $command, Project $project): Generator
     {
-        $operation = $project->prepareVolume($this->installation->value(), $this->disk->space(), $this->neededBytes);
+        $data = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
+
+        $operation = $project->prepareVolume($this->installation->value(), $this->disk->space(), $data);
 
         yield from $operation->type->jobFor($command->projectId, $operation->id);
 

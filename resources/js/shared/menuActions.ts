@@ -1,6 +1,9 @@
 import type {
+    AppearanceMenuActionData,
     CopyTextMenuActionData,
     CreationFormData,
+    FullScreenMenuActionData,
+    KeyboardHelpMenuActionData,
     MenuActionData,
     MenuData,
     MenuItemData,
@@ -10,6 +13,7 @@ import type {
     StoredChoiceMenuActionData,
     TextEditMenuActionData,
 } from "@/generated/types/core";
+import { chooseAppearance, isAppearanceChosen, type Appearance } from "@/composables/useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { editText } from "@shared/textEdits";
 import { chooseStored } from "@shared/useStoredChoice";
@@ -51,6 +55,8 @@ export type Execution = {
 /** Runs one type of menu action. */
 export type Executor<A extends MenuActionData> = {
     execute: (action: A, context: Execution) => void | Promise<void>;
+    /** Whether the action is the choice made now, for an action drawn as one of several choices. */
+    isChosen?: (action: A) => boolean;
 };
 
 /** The table of executors one owner gives, by the type of action each runs. */
@@ -171,7 +177,7 @@ export class MenuExecutorRegistry {
     }
 }
 
-/** The executors core gives: a page action, a text to copy, an edit of a text, the search and a kept choice. */
+/** The executors core gives: a page action, a text to copy, an edit of a text, the search, a kept choice, the colour scheme, full screen and the keyboard help. */
 export const coreExecutors = {
     page: {
         execute: (action: PageMenuActionData, context: Execution) =>
@@ -190,13 +196,52 @@ export const coreExecutors = {
     "stored-choice": {
         execute: (action: StoredChoiceMenuActionData) => chooseStored(action.name, action.choice),
     },
+    appearance: {
+        execute: (action: AppearanceMenuActionData) => chooseAppearance(action.scheme as Appearance),
+        isChosen: (action: AppearanceMenuActionData) => isAppearanceChosen(action.scheme),
+    },
+    "full-screen": {
+        execute: (action: FullScreenMenuActionData) => toggleFullScreen(),
+    },
+    "keyboard-help": {
+        execute: (action: KeyboardHelpMenuActionData) => openKeyboardHelp(),
+    },
 } satisfies {
     page: Executor<PageMenuActionData>;
     "copy-text": Executor<CopyTextMenuActionData>;
     "text-edit": Executor<TextEditMenuActionData>;
     "open-search": Executor<OpenSearchMenuActionData>;
     "stored-choice": Executor<StoredChoiceMenuActionData>;
+    appearance: Executor<AppearanceMenuActionData>;
+    "full-screen": Executor<FullScreenMenuActionData>;
+    "keyboard-help": Executor<KeyboardHelpMenuActionData>;
 };
+
+/** Turns the browser's full screen on, or off while it is on. */
+function toggleFullScreen(): void {
+    if (document.fullscreenElement) {
+        void document.exitFullscreen();
+
+        return;
+    }
+
+    void document.documentElement.requestFullscreen();
+}
+
+/** Opens the list of keyboard shortcuts. */
+function openKeyboardHelp(): void {
+    useShellOverlays().isHelpOpen.value = true;
+}
+
+/** Whether an action drawn as one of several choices is the choice made now; none for an action that is no choice. */
+export function chosenStateOf(action: MenuActionData | null): boolean | null {
+    if (action === null) return null;
+
+    const executor = (coreExecutors as Record<string, Executor<never> | undefined>)[action.type];
+    const isChosen = executor?.isChosen as ((given: MenuActionData) => boolean) | undefined;
+
+    return isChosen === undefined ? null : isChosen(action);
+}
 
 /** Opens the search of every command, page and record. */
 function openSearch(): void {

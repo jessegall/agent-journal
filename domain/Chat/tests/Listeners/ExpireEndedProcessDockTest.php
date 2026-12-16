@@ -13,7 +13,6 @@ use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 #[ListenerTest(ExpireEndedProcessDock::class)]
@@ -63,7 +62,7 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
         $chatId = $this->workingChat();
         $processId = $this->commandIn($chatId, 'call-1');
 
-        DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
+        $this->nameProcessServer($processId);
 
         $this->dispatch(new DockRecordCommand($chatId, new DockableProcess($processId)));
 

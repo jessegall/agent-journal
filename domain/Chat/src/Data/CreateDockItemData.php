@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Records\Attributes\RecordReferenceText;
 use App\Engine\Records\RecordTypeRegistry;
 use Domain\Chat\Attributes\RecordWithCard;
@@ -21,7 +22,8 @@ final class CreateDockItemData extends JournalData
     public function __construct(
         #[RecordReferenceText, RecordWithCard]
         public readonly string $record,
-        public readonly bool $isWaiting = false,
+        #[ChildValue]
+        public readonly DockItemWaitingData $state = new DockItemWaitingData(),
     ) {}
 
     /**
@@ -29,7 +31,7 @@ final class CreateDockItemData extends JournalData
      */
     public static function fromDockable(Dockable $dockable): self
     {
-        return self::from(['record' => $dockable->record()->toText(), 'isWaiting' => $dockable->isWaiting()]);
+        return self::from(['record' => $dockable->record()->toText(), 'state' => ['isWaiting' => $dockable->isWaiting()]]);
     }
 
     /**

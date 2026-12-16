@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatEntryListData;
@@ -13,7 +12,6 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
@@ -27,10 +25,8 @@ final readonly class ChatEntriesDataResolver implements PageResolver
 {
     public function __construct(
         private ChatRequest $request,
-        private CurrentActor $current,
         private ChatEntryPager $pager,
         private ChatEntryReader $reader,
-        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -53,7 +49,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
      */
     private function firstPageOf(Inbox $inbox): ChatEntryPage
     {
-        return $this->inboxes->firstUnreadMessageOf($inbox->id, $this->current->actor())
+        return $this->request->firstUnreadMessage()
             ->map(ChronologicalPosition::of(...))
             ->map(fn (ChronologicalPosition $position): ChatEntryPage => $this->pager->around($inbox, $position))
             ->getOrCall(fn (): ChatEntryPage => $this->pager->newest($inbox));

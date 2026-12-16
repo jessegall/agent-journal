@@ -12,6 +12,7 @@ use Domain\Scripts\Enums\ScriptTestOutcome;
 use Domain\Scripts\Events\ScriptTestRunCreated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Tests\Support\SeedsScripts;
+use Domain\Tasks\TasksApi;
 
 #[CommandTest(CreateScriptTestRunCommand::class)]
 final class CreateScriptTestRunTest extends EngineTestCase
@@ -54,7 +55,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
 
         $this->assertSame(['CreateMessageCommand'], $run->results[0]->commands);
         $this->assertSame(1, $run->passed);
-        $this->assertDatabaseCount('tasks', 0);
+        $this->assertSame([], $this->domain(TasksApi::class)->firstOpen(10, []));
     }
 
     public function test_an_empty_expected_text_counts_as_left_out(): void

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { router, useForm, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import AddToolkitDialog from "../dialog/AddToolkitDialog.vue";
@@ -94,18 +94,19 @@ function keepOrder(key: string): void {
 
     const arrangement = stack.blocks.value.map((block) => block.key);
 
-    router.post(
-        props.image.arrangeHref,
-        { arrangement },
-        { only: ["image"], preserveScroll: true, preserveState: true, async: true },
-    );
+    useForm({ arrangement }).post(props.image.arrangeHref, {
+        only: ["image"],
+        preserveScroll: true,
+        preserveState: true,
+        async: true,
+    });
 }
 
 function save(): void {
-    const chosen = stack.blocks.value.map((block) => ({ key: block.key, version: block.version }));
+    const chosen = stack.blocks.value.map((block) => `${block.key}@${block.version}`);
     const values = { version: props.image.version, mode: "save", chosen, preview: review.value?.preview ?? "" };
 
-    router.post(props.image.saveHref, values, {
+    useForm(values).post(props.image.saveHref, {
         preserveScroll: true,
         preserveState: true,
         onStart: () => (isSaving.value = true),

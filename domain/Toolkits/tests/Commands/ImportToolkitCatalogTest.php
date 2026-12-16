@@ -117,7 +117,7 @@ final class ImportToolkitCatalogTest extends EngineTestCase
     public function test_a_key_a_local_entry_holds_keeps_the_last_good_catalogue(): void
     {
         $this->importCatalog('first');
-        $this->createEntry('mine', 'toolkit', $this->kitValue([]));
+        $this->createEntry('mine', $this->kitValue([]));
         $this->installCatalog('collision');
 
         $this->assertThrows(

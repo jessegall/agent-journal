@@ -103,9 +103,7 @@ final readonly class ChooseSettingsMenuController
 
         if ($isDeliveryMethod) {
             $this->keepDeliveryMethod($project, $chosen);
-        }
-
-        if (! $isDeliveryMethod) {
+        } else {
             $this->keep($agent, $chosen);
         }
 
@@ -123,13 +121,11 @@ final readonly class ChooseSettingsMenuController
             $switch = SwitchAgentAccountData::from(['model' => $chosen->model, 'effort' => $chosen->effort]);
 
             $this->agents->switchAccount($agent->id, $chosen->account, $switch);
+        } else {
+            $update = UpdateAgentData::from(['model' => $chosen->model, 'effort' => $chosen->effort]);
 
-            return;
+            $this->agents->update($agent->id, $update);
         }
-
-        $update = UpdateAgentData::from(['model' => $chosen->model, 'effort' => $chosen->effort]);
-
-        $this->agents->update($agent->id, $update);
     }
 
     /**

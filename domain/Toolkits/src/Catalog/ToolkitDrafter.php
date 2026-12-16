@@ -4,26 +4,31 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Catalog;
 
-use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
-use Domain\Toolkits\Data\SaveToolkitSelectionData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
+use Domain\Toolkits\Dto\EntryChange;
+use Domain\Toolkits\Dto\EntryCopy;
+use Domain\Toolkits\Dto\EntryCreation;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
-use Domain\Toolkits\Enums\SelectionMode;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Resources\ToolkitEntryResource;
 use Generator;
 use Illuminate\Support\Str;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Optional;
 
 /**
- * Makes a toolkit, or the next version of one, from a name and what goes in it, reviewed and ready to save.
+ * Makes a toolkit, the next version of one or a copy from a name and the names of what goes in it, as it is reviewed.
  */
 final readonly class ToolkitDrafter
 {
@@ -34,99 +39,58 @@ final readonly class ToolkitDrafter
      */
     private const string UNNAMED_KEY = 'toolkit';
 
-    public function __construct(
-        private CatalogEntrySource $catalog,
-        private EntryReviewer $reviewer,
-        private SelectionReviewer $selections,
-    ) {}
+    public function __construct(private CatalogEntrySource $catalog) {}
 
     /**
-     * A new toolkit under a key made of its name.
-     *
-     * @param  string  $name
-     * @param  list<EntryReferenceData>  $contents
-     * @return CreateToolkitEntryData
+     * A new toolkit as it is reviewed: a free key made of its name, and the definition its contents make.
      *
      * @throws ToolkitRefused
      */
-    public function creation(string $name, array $contents): CreateToolkitEntryData
+    public function creationOf(CreateToolkitEntryData $data): EntryCreation
     {
-        $creation = CreateToolkitEntryData::from([
-            'key' => $this->freeKeyFor($name),
+        $contents = $this->referencesOf($data->contents);
+
+        return EntryCreation::from([
+            'key' => $this->freeKeyFor($data->name),
+            'name' => $data->name,
+            'definition' => $this->definitionOf($contents),
+            'preview' => self::previewOf($data->preview),
+        ]);
+    }
+
+    /**
+     * The next revision of the toolkit as it is reviewed: the definition its contents make, under the name it keeps
+     * when none is given.
+     *
+     * @throws ToolkitRefused
+     */
+    public function changeOf(ToolkitEntryResource $toolkit, UpdateToolkitEntryData $data): EntryChange
+    {
+        $contents = $this->referencesOf($data->contents);
+        $name = $data->name instanceof Optional ? $toolkit->name : $data->name;
+
+        return EntryChange::from([
+            'version' => $data->version,
             'name' => $name,
             'definition' => $this->definitionOf($contents),
-            'preview' => '',
+            'preview' => self::previewOf($data->preview),
         ]);
-
-        return $creation->seenAs($this->reviewer->creation($creation)->fingerprint);
     }
 
     /**
-     * The next version of the toolkit, made from the version its author saw.
-     *
-     * @param  ToolkitEntry  $toolkit
-     * @param  int  $version
-     * @param  string  $name
-     * @param  list<EntryReferenceData>  $contents
-     * @return UpdateToolkitEntryData
-     *
-     * @throws ToolkitRefused
+     * The copy of an entry as it is reviewed: of the revision given or its newest, under a free key made of its name.
      */
-    public function change(ToolkitEntry $toolkit, int $version, string $name, array $contents): UpdateToolkitEntryData
+    public function copyOf(ToolkitEntryResource $entry, CopyToolkitEntryData $data): EntryCopy
     {
-        $change = UpdateToolkitEntryData::from([
-            'version' => $version,
-            'name' => $name,
-            'definition' => $this->definitionOf($contents),
-            'preview' => '',
+        $revision = $data->revision instanceof Optional ? $entry->version : $data->revision;
+
+        return EntryCopy::from([
+            'revision' => $revision,
+            'key' => $this->freeKeyFor($data->name),
+            'name' => $data->name,
+            'exports' => $data->commands,
+            'preview' => self::previewOf($data->preview),
         ]);
-
-        return $change->seenAs($this->reviewer->change($toolkit->asResource(), $change)->fingerprint);
-    }
-
-    /**
-     * A copy of the newest version of a toolkit or a tool under a key made of its name.
-     *
-     * @param  ToolkitEntry  $entry
-     * @param  string  $name
-     * @param  array<string, string>  $commands  each command of a tool with its name in the copy
-     * @return CopyToolkitEntryData
-     *
-     * @throws ToolkitRefused
-     */
-    public function copy(ToolkitEntry $entry, string $name, array $commands): CopyToolkitEntryData
-    {
-        $copy = CopyToolkitEntryData::from([
-            'revision' => $entry->version,
-            'key' => $this->freeKeyFor($name),
-            'name' => $name,
-            'exports' => $commands,
-            'preview' => '',
-        ]);
-
-        return $copy->seenAs($this->reviewer->copy($entry->frozen(), $copy)->fingerprint);
-    }
-
-    /**
-     * A Save of exactly these toolkits on the image of the profile, made from the version its author saw.
-     *
-     * @param  ProfileResource  $profile
-     * @param  int  $version
-     * @param  list<EntryReferenceData>  $toolkits
-     * @return SaveToolkitSelectionData
-     *
-     * @throws ToolkitRefused
-     */
-    public function selection(ProfileResource $profile, int $version, array $toolkits): SaveToolkitSelectionData
-    {
-        $selection = SaveToolkitSelectionData::from([
-            'version' => $version,
-            'mode' => SelectionMode::Save,
-            'chosen' => $toolkits,
-            'preview' => '',
-        ]);
-
-        return $selection->seenAs($this->selections->review($profile, $selection)->fingerprint);
     }
 
     /**
@@ -209,7 +173,7 @@ final readonly class ToolkitDrafter
      * @param  list<EntryReferenceData>  $contents
      * @return EntryDefinitionData
      */
-    public function definitionOf(array $contents): EntryDefinitionData
+    private function definitionOf(array $contents): EntryDefinitionData
     {
         $tree = $this->catalog->treeOfPins($contents);
         $tools = [];
@@ -251,5 +215,20 @@ final readonly class ToolkitDrafter
         }
 
         return $key;
+    }
+
+    /**
+     * The fingerprint of the review the author saw; none when the author gave none, as an agent through a tool.
+     *
+     * @param  string|Optional  $preview
+     * @return Option<string>
+     */
+    private static function previewOf(string|Optional $preview): Option
+    {
+        if ($preview instanceof Optional) {
+            return None::create();
+        }
+
+        return new Some($preview);
     }
 }

@@ -80,6 +80,7 @@ final readonly class DockerClient
         $query = [
             't' => $image->name(),
             'dockerfile' => $image->dockerfileName(),
+            'version' => '2',
         ];
 
         $scratch = storage_path('framework/docker-contexts/'.Str::ulid());
@@ -103,7 +104,7 @@ final readonly class DockerClient
             $lines = new BuildLines($answer, self::BUILD_LINE_BYTES_LIMIT);
 
             foreach ($lines->read() as $line) {
-                yield BuildStep::fromLine($line);
+                yield from BuildStep::stepsOf($line);
             }
 
             if ($lines->wasCut()) {
@@ -112,6 +113,14 @@ final readonly class DockerClient
         } finally {
             $this->files->deleteDirectory($scratch);
         }
+    }
+
+    /**
+     * Removes the builder's cache that goes beyond the limit, the least recently used first.
+     */
+    public function pruneBuildCache(int $keepBytes): void
+    {
+        $this->endpoint()->withQueryParameters(['keep-storage' => $keepBytes, 'all' => 'true'])->post('build/prune')->throw();
     }
 
     /**

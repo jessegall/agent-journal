@@ -177,6 +177,7 @@ use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
 use Tests\Architecture\Validators\Frontend\PagePollValidator;
 use Tests\Architecture\Validators\Frontend\PageTabsValidator;
 use Tests\Architecture\Validators\Frontend\PreservedTextValidator;
+use Tests\Architecture\Validators\Frontend\RouterWriteValidator;
 use Tests\Architecture\Validators\Frontend\ScreenWriteValidator;
 use Tests\Architecture\Validators\Frontend\ScriptChoiceValidator;
 use Tests\Architecture\Validators\Frontend\ScriptKeyValidator;
@@ -270,6 +271,7 @@ use Tests\Architecture\Validators\Tests\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
 use Tests\Architecture\Validators\Tests\TestOverlapValidator;
 use Tests\Architecture\Validators\Tests\TestRowWriteValidator;
+use Tests\Architecture\Validators\Tests\TestSubjectValidator;
 use Tests\Architecture\Validators\Tests\WaitingTestValidator;
 use Tests\Architecture\Validators\Tests\WireTestsValidator;
 use Tests\Architecture\Validators\Wording\AgentTextToolNameValidator;
@@ -429,6 +431,7 @@ final class CodeValidatorRegistry
         OldCodeWordsValidator::class,
         DeprecatedUseValidator::class,
         TestedSubjectsValidator::class,
+        TestSubjectValidator::class,
         MethodDescriptionValidator::class,
         DocumentCommentWordsValidator::class,
         CoreNamesDomainValidator::class,
@@ -475,6 +478,7 @@ final class CodeValidatorRegistry
         TerminalMenuComponentValidator::class,
         HandWrittenScreenValidator::class,
         ScreenWriteValidator::class,
+        RouterWriteValidator::class,
         MenuKeyActionValidator::class,
         ScriptChoiceValidator::class,
         ScriptKeyValidator::class,

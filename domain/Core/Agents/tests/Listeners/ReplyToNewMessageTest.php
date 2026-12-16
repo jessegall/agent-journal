@@ -23,6 +23,8 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
@@ -32,6 +34,8 @@ use RuntimeException;
 #[ListenerTest(ReplyToNewMessage::class)]
 final class ReplyToNewMessageTest extends EngineTestCase
 {
+    use ReadsMessages;
+
     private const string QUESTION = 'Reply with exactly the word: apple';
 
     public function test_an_agent_in_the_inbox_replies_a_message(): void
@@ -56,12 +60,11 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::QUESTION]));
 
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $inbox->id,
-            'actor_id' => $agentActor->getKey(),
-            'body' => 'apple',
-            'replies_to_message_id' => $question->id,
-        ]);
+        $replies = $this->messagesWrittenBy($inbox->id, $agentActor->getKey());
+
+        $this->assertCount(1, $replies);
+        $this->assertSame('apple', $replies[0]->body);
+        $this->assertSame($question->id, $replies[0]->replies_to_message_id->get());
 
         $this->assertDatabaseHas('agent_sessions', [
             'actor_id' => $agentActor->getKey(),
@@ -146,10 +149,9 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $this->assertCount(1, $launcher->starts);
         $this->assertSame([], $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
 
-        $this->assertDatabaseHas('messages', [
-            'actor_id' => $agent->getKey(),
-            'replies_to_message_id' => $messageIds[1],
-        ]);
+        $replyTargets = array_map(static fn (Message $message): string => $message->replies_to_message_id->getOrElse(''), $this->messagesWrittenBy($inboxId, $agent->getKey()));
+
+        $this->assertContains($messageIds[1], $replyTargets);
 
         $this->assertSame([TurnDeliveryStatus::Accepted], TurnDelivery::query()->get()->pluck('status')->all());
     }
@@ -280,11 +282,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         $inboxes->createReply($inbox->id, new Some($replied->id), $reply);
 
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $inbox->id,
-            'actor_id' => $agentActor->getKey(),
-            'body' => 'apple',
-        ]);
+        $this->assertContains('apple', $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
     }
 
     /**

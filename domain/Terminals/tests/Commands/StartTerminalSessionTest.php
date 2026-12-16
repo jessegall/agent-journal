@@ -270,7 +270,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $run = $this->dispatch($this->startCommand($chat));
 
         $this->assertDatabaseHas('driver_runs', ['id' => $run->id]);
-        $this->assertDatabaseCount('agent_profiles', 0);
+        $this->assertTrue($this->domain(ProfilesApi::class)->ofAgent($run->actorId)->isEmpty());
     }
 
     /**

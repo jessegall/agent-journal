@@ -10,7 +10,7 @@ download_release() {
 # Unpacks a release tarball into a new folder, without its top folder: unpack_release <file> <folder>
 unpack_release() {
     mkdir -m 700 "$2"
-    tar -xzf "$1" --strip-components=1 -C "$2"
+    tar -xzpf "$1" --strip-components=1 -C "$2"
 }
 
 # Prints the commit a release tarball was made from: git archive writes it as a comment in the tarball's first header.

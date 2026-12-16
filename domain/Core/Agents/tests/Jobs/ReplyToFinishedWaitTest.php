@@ -15,10 +15,13 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\ReadsMessages;
 
 #[Tests(ReplyToFinishedWait::class)]
 final class ReplyToFinishedWaitTest extends EngineTestCase
 {
+    use ReadsMessages;
+
     /**
      * The words the recorded program was given.
      */
@@ -45,11 +48,11 @@ final class ReplyToFinishedWaitTest extends EngineTestCase
 
         $this->app->call([new ReplyToFinishedWait($agent->getKey(), $inbox->id, self::NOTICE), 'handle']);
 
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $inbox->id,
-            'actor_id' => $agent->getKey(),
-            'body' => 'apple',
-            'replies_to_message_id' => null,
-        ]);
+        $messages = $this->messagesIn($inbox->id);
+
+        $this->assertCount(1, $messages);
+        $this->assertSame($agent->getKey(), $messages[0]->actor_id);
+        $this->assertSame('apple', $messages[0]->body);
+        $this->assertTrue($messages[0]->replies_to_message_id->isEmpty());
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Http\TerminalMenus\Actions\Cancel;
@@ -15,6 +16,7 @@ use Override;
  * The menu library's screen between two screens, run for real in a terminal of its own: a held screen stays in place,
  * and a chosen item waits for the next screen with the spinner in front of it.
  */
+#[ScriptTest('resources/terminal/lib/menu.sh')]
 final class MenuScreenScriptTest extends EngineTestCase
 {
     /**

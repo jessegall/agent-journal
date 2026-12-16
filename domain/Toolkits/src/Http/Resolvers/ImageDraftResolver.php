@@ -6,10 +6,12 @@ namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Catalog\CatalogEntrySource;
-use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Catalog\SelectionReviewer;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ImageDraftData;
+use Domain\Toolkits\Data\SaveToolkitSelectionData;
 use Domain\Toolkits\Dto\ProfileImage;
+use Domain\Toolkits\Enums\SelectionMode;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Requests\ImageDraftRequest;
 use Domain\Toolkits\Http\Requests\ImageRequest;
@@ -28,7 +30,7 @@ final readonly class ImageDraftResolver implements PageResolver
     public function __construct(
         private ImageRequest $request,
         private ImageDraftRequest $draft,
-        private ToolkitDrafter $drafter,
+        private SelectionReviewer $reviewer,
     ) {}
 
     /**
@@ -59,8 +61,14 @@ final readonly class ImageDraftResolver implements PageResolver
             return ImageDraftData::from([...$values, 'problem' => $problem, 'preview' => '']);
         }
 
+        $save = SaveToolkitSelectionData::from([
+            'version' => $selection->version ?? 0,
+            'mode' => SelectionMode::Save,
+            'chosen' => $pins,
+        ]);
+
         try {
-            $preview = $this->drafter->selection($profile->asResource(), $selection->version ?? 0, $chosen)->preview;
+            $preview = $this->reviewer->review($profile->asResource(), $save, $chosen)->fingerprint;
         } catch (ToolkitRefused $refused) {
             return ImageDraftData::from([...$values, 'problem' => $refused->getMessage(), 'preview' => '']);
         }

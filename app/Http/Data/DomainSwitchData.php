@@ -10,8 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The switch of a domain on the settings page, named after the domain: whether it is on or always on, the line on what
- * goes off or comes on with it, the question before it is switched off, and where the switch posts with the notice it
- * shows after.
+ * goes off or comes on with it, the question before it is switched off, and the action that turns it the other way, with the
+ * notice it shows after.
  */
 #[TypeScript]
 final class DomainSwitchData extends JournalData
@@ -32,7 +32,6 @@ final class DomainSwitchData extends JournalData
         public readonly string $confirmTitle,
         public readonly string $confirmLabel,
         public readonly string $cancelLabel,
-        public readonly string $notice,
-        public readonly string $href,
+        public readonly PageActionData $action,
     ) {}
 }

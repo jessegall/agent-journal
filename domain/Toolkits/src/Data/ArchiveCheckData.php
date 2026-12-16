@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\PageActionData;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Models\ToolkitArchive;
@@ -22,7 +22,7 @@ final class ArchiveCheckData extends JournalData
     /**
      * @param  ArchiveStatus  $status
      * @param  string  $line
-     * @param  string  $saveHref
+     * @param  PageActionData  $save
      * @param  string  $name
      * @param  string  $url
      * @param  string  $sha256
@@ -32,7 +32,7 @@ final class ArchiveCheckData extends JournalData
     public function __construct(
         public readonly ArchiveStatus $status,
         public readonly string $line,
-        public readonly string $saveHref,
+        public readonly PageActionData $save,
         public readonly string $name,
         public readonly string $url,
         public readonly string $sha256,
@@ -49,7 +49,7 @@ final class ArchiveCheckData extends JournalData
         return self::from([
             'status' => $archive->status,
             'line' => self::lineOf($archive),
-            'saveHref' => ReaderActionAddress::of(ImportToolkitArchiveCommand::class, $archive->id),
+            'save' => PageActionData::ofCommand(__('toolkits.archive.save'), ImportToolkitArchiveCommand::class, $archive->id),
             'name' => $archive->name,
             'url' => $archive->url,
             'sha256' => $archive->sha256,

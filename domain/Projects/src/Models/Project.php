@@ -26,6 +26,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\ChangeProjectDockerData;
+use Domain\Projects\Data\ConnectProjectFolderData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateProjectTransferData;
@@ -33,11 +34,14 @@ use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\LinkProjectFolderData;
+use Domain\Projects\Data\MoveProjectStorageData;
+use Domain\Projects\Data\NameProjectVolumeData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\RecordStorageInspectionData;
+use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -413,7 +417,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
      * space; the volume it has already when it is requested again.
      */
-    public function prepareVolume(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
+    public function prepareVolume(string $installationId, DiskSpace $space, ReserveVolumeData $data): StorageOperation
     {
         $preparing = $this->findPreparingOperation();
 
@@ -424,7 +428,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $operation = $this->startVolumeWork(
             $installationId,
             $space,
-            $neededBytes,
+            $data->neededBytes,
             StorageOperationType::PrepareVolume,
             VolumePurpose::Repository,
         );
@@ -453,12 +457,12 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function reserveImportDestination(
         string $installationId,
         DiskSpace $space,
-        int $neededBytes,
+        ReserveVolumeData $data,
     ): StorageOperation {
         $preparing = $this->startVolumeWork(
             $installationId,
             $space,
-            $neededBytes,
+            $data->neededBytes,
             StorageOperationType::PrepareVolume,
             VolumePurpose::Repository,
         );
@@ -477,8 +481,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * Writes a new folder of the project down, not yet inspected. A project that has its files keeps using them until
      * someone chooses the folder.
      */
-    public function connectFolder(string $folder): ProjectStorage
+    public function connectFolder(ConnectProjectFolderData $data): ProjectStorage
     {
+        $folder = $data->folder;
+
         $this->assertFolderNotConnected($folder);
 
         $hasFiles = $this->hasReadySources();
@@ -547,7 +553,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         ProjectBackup $backup,
         string $installationId,
         DiskSpace $space,
-        int $neededBytes,
+        ReserveVolumeData $data,
     ): StorageOperation {
         $backup->assertRestorable();
 
@@ -558,7 +564,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $operation = $this->startVolumeWork(
             $installationId,
             $space,
-            $neededBytes,
+            $data->neededBytes,
             StorageOperationType::Restore,
             VolumePurpose::Restore,
         );
@@ -598,12 +604,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * The work that restores a backup into a new volume that is the project's files from the start, keeping the room it
      * needs on a disk with that space.
      */
-    public function startRestoreAsFiles(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
-    {
+    public function startRestoreAsFiles(
+        string $installationId,
+        DiskSpace $space,
+        ReserveVolumeData $data,
+    ): StorageOperation {
         $operation = $this->startVolumeWork(
             $installationId,
             $space,
-            $neededBytes,
+            $data->neededBytes,
             StorageOperationType::Restore,
             VolumePurpose::Repository,
         );
@@ -687,7 +696,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function reconnectStorage(ProjectStorage $storage, ReconnectProjectStorageData $data): void
     {
-        $storage->reconnect($this, $data->folder);
+        $storage->reconnect($this, $data);
     }
 
     /**
@@ -1246,7 +1255,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Volume, ''));
 
-        $storage->nameVolume($this, $installationId, $purpose);
+        $storage->nameVolume($this, $installationId, NameProjectVolumeData::from(['purpose' => $purpose]));
 
         return $this->createOperation($storage, CreateStorageOperation::of($type, $neededBytes));
     }
@@ -1343,7 +1352,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $isMoved = $storage->get()->location !== $folder;
 
         if ($isMoved) {
-            $storage->get()->moveTo($this, $folder);
+            $storage->get()->moveTo($this, MoveProjectStorageData::from(['location' => $folder]));
         }
     }
 

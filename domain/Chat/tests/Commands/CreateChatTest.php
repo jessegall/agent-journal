@@ -10,17 +10,19 @@ use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
@@ -107,12 +109,12 @@ final class CreateChatTest extends EngineTestCase
     {
         $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
 
-        $this->actor();
+        $actor = $this->actor();
 
         $this->assertThrows(fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), None::create(), None::create(), None::create())), ModelNotFoundException::class);
 
-        $this->assertDatabaseCount('agents', 0);
-        $this->assertDatabaseCount('inboxes', 0);
+        $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
+        $this->assertCount(0, $this->domain(InboxesApi::class)->forActor($actor));
     }
 
     public function test_the_agent_works_by_the_chosen_profile(): void
@@ -158,8 +160,7 @@ final class CreateChatTest extends EngineTestCase
         $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id), None::create(), None::create(), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
-        $this->assertDatabaseCount('agents', 0);
-        $this->assertDatabaseCount('agent_profiles', 0);
+        $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
     }
 
     public function test_a_chat_with_a_subject_is_linked_to_that_record(): void
@@ -179,11 +180,9 @@ final class CreateChatTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), new Some($subject), None::create(), None::create()));
 
-        $this->assertDatabaseHas('record_links', [
-            'source_id' => $created->id,
-            'target_type' => 'task',
-            'target_id' => $task->id,
-        ]);
+        $links = $this->app->make(LinkReader::class)->of($subject);
+
+        $this->assertCount(1, $links->where('source_id', $created->id)->where('target_id', $task->id));
     }
 
     public function test_two_chats_share_the_hidden_profile_and_each_agent_reads_the_subject_and_the_first_message(): void
@@ -206,8 +205,11 @@ final class CreateChatTest extends EngineTestCase
         $message = $this->domain(InboxesApi::class)->findOrFail($created->id)->messages()->sole();
         $read = $this->app->make(MessageTextWriter::class)->textOf($message, $this->actor());
 
-        $this->assertDatabaseCount('profiles', 1);
-        $this->assertDatabaseCount('agent_profiles', 2);
+        $agentActorIds = $this->domain(AgentsApi::class)->actorIds();
+        $profileIds = array_unique(array_map(fn (string $actorId): string => $this->domain(ProfilesApi::class)->ofAgent($actorId)->get()->id, $agentActorIds));
+
+        $this->assertCount(2, $agentActorIds);
+        $this->assertCount(1, $profileIds);
         $this->assertStringContainsString($task->id, $read);
         $this->assertStringContainsString($task->title, $read);
     }
@@ -233,7 +235,7 @@ final class CreateChatTest extends EngineTestCase
             None::create(),
             new Some(new RecordReference('task', $taskId)),
             new Some($hidden),
-            new Some(CreateMessageData::from(['body' => 'Hello'])),
+            new Some(FirstMessageData::from(['body' => 'Hello'])),
         );
     }
 

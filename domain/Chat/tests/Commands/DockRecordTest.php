@@ -25,7 +25,6 @@ use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PhpOption\Some;
@@ -64,7 +63,7 @@ final class DockRecordTest extends EngineTestCase
 
             $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
                 'version' => 1,
-                'isPinned' => true,
+                'state' => ['isPinned' => true],
             ])));
         }
 
@@ -81,7 +80,7 @@ final class DockRecordTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $processId = $this->commandIn($inboxId, 'call-1');
 
-        DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
+        $this->nameProcessServer($processId);
 
         $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
@@ -132,7 +131,7 @@ final class DockRecordTest extends EngineTestCase
 
         $this->dispatch(new CreateChatMarkCommand($secondChatId, $data, new Some($requestId)));
 
-        DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
+        $this->nameProcessServer($processId);
 
         $this->dispatch(new DockRecordCommand($secondChatId, new DockableProcess($processId)));
 

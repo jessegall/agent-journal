@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
 import type { ReadySetupPage } from "@generated/types/projects";
 
@@ -10,12 +10,18 @@ import type { ReadySetupPage } from "@generated/types/projects";
 // ----------[ Setup ]----------
 
 const props = defineProps<Required<ReadySetupPage>>();
+
+// ----------[ Methods ]----------
+
+function finish(): void {
+    useForm({ change: "complete" }).post(props.nextHref);
+}
 </script>
 
 <template>
     <SetupStepPageLayout
         :header="header"
         :layout="layout"
-        @primary="router.post(props.nextHref, { change: 'complete' })"
+        @primary="finish"
     ></SetupStepPageLayout>
 </template>

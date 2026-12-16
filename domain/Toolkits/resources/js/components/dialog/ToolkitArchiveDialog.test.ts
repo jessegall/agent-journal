@@ -1,23 +1,50 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { hosted } from "@shared/testing/pageActionHost";
+import type { PageActionData } from "@/generated/types/core";
 import type { ArchiveCheckData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
 
 const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
+const visit = vi.fn<(href: string, options: { method: string }) => void>();
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { post: (href: string, values: Record<string, unknown>) => post(href, values) },
+    router: {
+        visit: (href: string, options: { method: string }) => visit(href, options),
+        on: () => () => undefined,
+    },
+    useForm: (values: Record<string, unknown>) => ({
+        post: (href: string) => post(href, values),
+    }),
     usePage: () => ({ props: { errors: {} } }),
+    useProp: () => ({ value: { value: null } }),
 }));
 
 const { default: ToolkitArchiveDialog } = await import("./ToolkitArchiveDialog.vue");
 
 const sha256 = "a".repeat(64);
 
+const save: PageActionData = {
+    label: "Save",
+    icon: null,
+    href: "/actions/import",
+    dialog: null,
+    options: [],
+    isDrafted: false,
+    optionsLabel: null,
+    only: [],
+    method: "post",
+    confirm: null,
+    isDownload: false,
+    isDangerous: false,
+    disabledReason: null,
+    key: "/actions/import",
+};
+
 const checked: ArchiveCheckData = {
     status: "checked",
     line: "duckdb can be saved.",
-    saveHref: "/actions/import",
+    save,
     name: "DuckDB",
     url: "https://releases.example/duckdb.zip",
     sha256,
@@ -37,14 +64,17 @@ function archiveWith(check: ArchiveCheckData | undefined): ToolkitArchiveFormDat
 describe("ToolkitArchiveDialog", () => {
     let dialog: VueWrapper;
 
-    beforeEach(() => post.mockClear());
+    beforeEach(() => {
+        post.mockClear();
+        visit.mockClear();
+    });
     afterEach(() => dialog.unmount());
 
     const find = (selector: string) => document.body.querySelector<HTMLElement>(selector);
     const button = (selector: string) => find(selector) as HTMLButtonElement;
 
     async function open(check: ArchiveCheckData | undefined): Promise<void> {
-        dialog = mount(ToolkitArchiveDialog, { attachTo: document.body, props: { archive: archiveWith(check) } });
+        dialog = mount(hosted(ToolkitArchiveDialog), { attachTo: document.body, props: { archive: archiveWith(check) } });
         await dialog.vm.$nextTick();
     }
 
@@ -82,7 +112,7 @@ describe("ToolkitArchiveDialog", () => {
 
         button("[data-archive-save]").click();
 
-        expect(post).toHaveBeenCalledWith("/actions/import", {});
+        expect(visit).toHaveBeenCalledWith("/actions/import", expect.objectContaining({ method: "post" }));
 
         await fill('[data-entry-column="command"]', "duck");
 

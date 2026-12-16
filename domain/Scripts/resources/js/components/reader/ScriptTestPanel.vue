@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
 import { ref } from "vue";
 import Select from "@components/form/Select.vue";
 import ScriptTestCases from "./ScriptTestCases.vue";
@@ -41,16 +41,12 @@ function repeat(): void {
     if (!props.test) return;
 
     isRunning.value = true;
-    router.post(
-        props.test.repeatHref,
-        {},
-        {
-            only: ["test"],
-            preserveScroll: true,
-            preserveState: true,
-            onFinish: () => (isRunning.value = false),
-        },
-    );
+    useForm({}).post(props.test.repeatHref, {
+        only: ["test"],
+        preserveScroll: true,
+        preserveState: true,
+        onFinish: () => (isRunning.value = false),
+    });
 }
 </script>
 

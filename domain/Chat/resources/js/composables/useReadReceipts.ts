@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted } from "vue";
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { read as readChat } from "@generated/routes/chats";
 
 const FLUSH_DELAY = 200;
@@ -46,27 +46,23 @@ export function useReadReceipts(chatKey: () => string): { show: (ids: readonly s
         isSending = true;
         hasSucceeded = false;
 
-        router.post(
-            address.url,
-            { messages: batch },
-            {
-                async: true,
-                preserveScroll: true,
-                preserveState: true,
-                only: ["layout"],
-                onSuccess: () => {
-                    hasSucceeded = true;
-                    batch.forEach((id) => sent.add(id));
-                },
-                onError: () => batch.forEach((id) => waiting.add(id)),
-                onCancel: () => batch.forEach((id) => waiting.add(id)),
-                onFinish: () => {
-                    isSending = false;
-
-                    if (hasSucceeded) schedule();
-                },
+        useForm({ messages: batch }).post(address.url, {
+            async: true,
+            preserveScroll: true,
+            preserveState: true,
+            only: ["layout"],
+            onSuccess: () => {
+                hasSucceeded = true;
+                batch.forEach((id) => sent.add(id));
             },
-        );
+            onError: () => batch.forEach((id) => waiting.add(id)),
+            onCancel: () => batch.forEach((id) => waiting.add(id)),
+            onFinish: () => {
+                isSending = false;
+
+                if (hasSucceeded) schedule();
+            },
+        });
     }
 
     onMounted(() => document.addEventListener("visibilitychange", schedule));

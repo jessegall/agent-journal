@@ -6,28 +6,36 @@ export type Appearance = "light" | "dark" | "system";
 const STORAGE_KEY = "appearance";
 const appearance = ref<Appearance>("system");
 
+/** Whether the scheme shows dark: the dark scheme, or the system's own while the system prefers dark. */
+function prefersDark(): boolean {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+/** Shows the scheme on the page. */
+function apply(value: Appearance): void {
+    const isDark = value === "dark" || (value === "system" && prefersDark());
+
+    document.documentElement.classList.toggle("dark", isDark);
+}
+
+/** Chooses the scheme: it shows at once and is kept in the browser. */
+export function chooseAppearance(value: Appearance): void {
+    appearance.value = value;
+    keepStored("local", STORAGE_KEY, value);
+    apply(value);
+}
+
+/** Whether the scheme is the one chosen now. */
+export function isAppearanceChosen(value: string): boolean {
+    return appearance.value === value;
+}
+
 /**
  * Light, dark or following the system (the default, choice 23). It touches the browser only once mounted, so server
  * rendering never reads window or localStorage.
  */
 export function useAppearance() {
     let preference: MediaQueryList | undefined;
-
-    function prefersDark(): boolean {
-        return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-
-    function apply(value: Appearance): void {
-        const isDark = value === "dark" || (value === "system" && prefersDark());
-
-        document.documentElement.classList.toggle("dark", isDark);
-    }
-
-    function update(value: Appearance): void {
-        appearance.value = value;
-        keepStored("local", STORAGE_KEY, value);
-        apply(value);
-    }
 
     onMounted(() => {
         const stored = readStored("local", STORAGE_KEY);
@@ -43,5 +51,5 @@ export function useAppearance() {
         apply(appearance.value);
     }
 
-    return { appearance, update };
+    return { appearance, update: chooseAppearance };
 }

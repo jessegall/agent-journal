@@ -22,6 +22,7 @@ use App\Http\Pages\Enums\MarkStep;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -78,6 +79,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
         return new DependencyDeclaration(
             required: [
                 ActorsDomain::class,
+                InboxesDomain::class,
                 ProjectsDomain::class,
             ],
         );

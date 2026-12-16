@@ -30,6 +30,11 @@ final class InstallerMachine
 
     private const string DOCKER_STARTED_CALL = 'info --format {{.ServerVersion}}';
 
+    /**
+     * The domain a person types where the installer asks how people reach a journal on a server.
+     */
+    private const string DOMAIN = 'journal.example.com';
+
     private static string|null $releaseAddress = null;
 
     private readonly Filesystem $files;
@@ -116,13 +121,16 @@ final class InstallerMachine
      */
     public function typedAt(InstallerScreen $screen, int $visit): array
     {
+        $alwaysTyped = array_intersect_key(['domain' => self::DOMAIN], array_flip($screen->fields));
+
         if ($visit === 1) {
-            return $this->firstTyped[$screen->key] ?? [];
+            return ($this->firstTyped[$screen->key] ?? []) + $alwaysTyped;
         }
 
         $fresh = [
             'folder' => $this->freshFolder($visit),
             'address' => 'localhost:'.$this->freePort(),
+            'domain' => self::DOMAIN,
         ];
 
         return array_intersect_key($fresh, array_flip($screen->fields));
