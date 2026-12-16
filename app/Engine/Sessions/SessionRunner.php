@@ -44,6 +44,7 @@ final readonly class SessionRunner
         private ProgramLauncher $launcher,
         private AccountProviderRegistry $providers,
         private AgentPublicationRunner $publications,
+        private TurnPromptWriter $prompts,
     ) {}
 
     /**
@@ -234,7 +235,7 @@ final readonly class SessionRunner
 
         $whenTaken();
 
-        $run->send($prompt);
+        $run->send($this->prompts->promptFor($start, $prompt));
 
         $run->stop();
 

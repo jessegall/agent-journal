@@ -619,6 +619,11 @@ return [
     'pages.setups.first_account.welcome.primary.label' => 'Get started',
     'pages.setups.first_account.welcome.title' => 'Welcome to your journal',
 
+    // ----------[ Programs ]----------
+
+    'programs.available' => 'Programs you can run in this turn: :names.',
+    'programs.none' => 'No programs beyond the standard ones are available in this turn.',
+
     // ----------[ Publishing ]----------
 
     'publishing.review.added' => 'New',
