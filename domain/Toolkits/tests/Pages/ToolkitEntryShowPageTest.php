@@ -49,7 +49,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
     {
         $this->get($this->addressOf('python'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.fields.1.value', 'python, python3')
-            ->where('reader.fields.2.value', 'python --version')
+            ->where('reader.fields.2.value', "python -c 'import ssl, pip, sys; print(sys.version)'")
             ->where('reader.sections.0.lines.0.href', $this->addressOf('python-runtime'))
             ->where('reader.sections.1.lines.0.href', $this->addressOf('python-toolkit'))
             ->where('filters.choices.1.isCurrent', true)

@@ -48,6 +48,14 @@ abstract readonly class AccountProvider implements Castable
     abstract public function key(): string;
 
     /**
+     * The command name the provider's program runs under in its agent image.
+     */
+    public function programName(): string
+    {
+        return $this->key();
+    }
+
+    /**
      * The provider's name as the journal shows it.
      */
     abstract public function label(): string;

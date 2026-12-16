@@ -14,6 +14,7 @@ use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Dto\BuildWork;
+use Domain\Toolkits\Dto\OfferedProgram;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitBuildChanged;
@@ -407,6 +408,8 @@ final class ToolkitBuild extends RootModel
         $entries = $this->selection->getChoicesNumbered($this->choice_version)->sole()->manifest->entries;
 
         $steps = array_filter($entries, static fn (FrozenEntryData $entry): bool => $entry->installsFiles());
+        $programs = self::programsOf($entries);
+        $installed = array_filter($programs, static fn (OfferedProgram $program): bool => $program->isInstalled);
 
         return BuildWork::from([
             'buildId' => $this->id,
@@ -416,22 +419,23 @@ final class ToolkitBuild extends RootModel
             'provider' => $this->target['provider'],
             'platform' => $this->target['platform'],
             'steps' => array_values($steps),
-            'exports' => self::exportsOf($entries),
+            'exports' => array_column($installed, 'path', 'name'),
+            'programs' => $programs,
             'baseCommands' => self::baseCommandsOf($entries),
             'deadline' => $deadline,
         ]);
     }
 
     /**
-     * Every program the choice's tools offer from steps that install files, with its absolute path.
+     * Every command name the choice's tools offer, with the file it must lead to.
      *
      * @param  list<FrozenEntryData>  $entries
-     * @return array<string, string>
+     * @return list<OfferedProgram>
      */
-    private static function exportsOf(array $entries): array
+    private static function programsOf(array $entries): array
     {
         $steps = [];
-        $exports = [];
+        $programs = [];
 
         foreach ($entries as $entry) {
             $steps[$entry->reference->pin()] = $entry;
@@ -446,16 +450,16 @@ final class ToolkitBuild extends RootModel
 
             $step = $steps[$definition->step->pin()];
 
-            if (! $step->installsFiles()) {
-                continue;
-            }
-
             foreach ($definition->programs as $name => $program) {
-                $exports[$name] = $step->stepExports()[$program];
+                $path = $step->stepExports()[$program];
+                $key = $entry->reference->key;
+                $isInstalled = $step->installsFiles();
+
+                $programs[] = OfferedProgram::ofTool($key, $name, $path, $definition->arguments, $isInstalled);
             }
         }
 
-        return $exports;
+        return $programs;
     }
 
     /**

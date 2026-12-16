@@ -132,7 +132,8 @@ final class ToolkitEntryReaderData extends RecordReaderData
     {
         $value = $tool->definition->value;
         $programs = $tool->offeredPrograms();
-        $check = implode(' ', [$programs[0], ...$value['arguments']]);
+        $arguments = array_map(self::quotedArgument(...), $value['arguments']);
+        $check = implode(' ', [$programs[0], ...$arguments]);
         $step = ToolkitEntry::query()->withKeys($tool->linkedKeys(EntryType::Step))->get();
 
         return $reader
@@ -141,6 +142,14 @@ final class ToolkitEntryReaderData extends RecordReaderData
             ->withField(__('toolkits.reader.group'), $value['group'])
             ->withSection(__('toolkits.reader.step'), self::summaryLinesOf($step))
             ->withCountedSection(__('toolkits.reader.in_kits'), self::kitLinesOf($tool, [$tool->key]));
+    }
+
+    /**
+     * An argument as a person would type it: in quotes when it holds a space.
+     */
+    private static function quotedArgument(string $argument): string
+    {
+        return str_contains($argument, ' ') ? "'{$argument}'" : $argument;
     }
 
     /**

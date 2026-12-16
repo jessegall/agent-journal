@@ -37,7 +37,7 @@ final readonly class EndedContainerCleaner
 
     /**
      * Whether the container was made for one piece of work that is over: it ended before the time, or was made before it and
-     * never started.
+     * never started. A check of an image takes seconds, so one made before the time is over also while it still runs.
      */
     private function isLeftBehind(ContainerSummary $container, CarbonImmutable $time): bool
     {
@@ -49,7 +49,12 @@ final readonly class EndedContainerCleaner
 
         $inspection = $this->docker->inspectNamed($container->name());
 
-        return $inspection !== null
-            && ($inspection->state->isCreatedOnly() || $inspection->state->hasExitedBefore($time));
+        if ($inspection === null) {
+            return false;
+        }
+
+        $isOver = $inspection->state->isCreatedOnly() || $inspection->state->hasExitedBefore($time);
+
+        return $isOver || $container->isCheck();
     }
 }

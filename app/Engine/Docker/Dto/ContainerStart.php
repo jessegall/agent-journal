@@ -21,6 +21,11 @@ final class ContainerStart extends JournalDto
     public const string TEMPORARY_LABEL = 'journal.temporary';
 
     /**
+     * The label of a container that only checks an image for a few seconds; no page lists it or shows its log.
+     */
+    public const string CHECK_LABEL = 'journal.check';
+
+    /**
      * @param  string  $image
      * @param  string  $name
      * @param  list<string>  $command
@@ -142,7 +147,12 @@ final class ContainerStart extends JournalDto
      */
     public function asCheck(): self
     {
-        return clone ($this, ['isOffline' => true, 'hasBoundedLogs' => true]);
+        $labels = [
+            ...$this->labels,
+            self::CHECK_LABEL => 'yes',
+        ];
+
+        return clone ($this, ['isOffline' => true, 'hasBoundedLogs' => true, 'labels' => $labels]);
     }
 
     /**

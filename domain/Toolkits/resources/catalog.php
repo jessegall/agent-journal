@@ -129,7 +129,8 @@ return [
                     'python3' => 'python3',
                 ],
                 'arguments' => [
-                    '--version',
+                    '-c',
+                    'import ssl, pip, sys; print(sys.version)',
                 ],
                 'group' => 'Python',
             ],

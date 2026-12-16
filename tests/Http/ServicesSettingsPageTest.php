@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
@@ -57,6 +58,23 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ->where('services.staleNotice', null)
             ->has('services.agents', 0)
             ->missing('serviceLog')
+            ->etc());
+    }
+
+    public function test_a_check_of_an_image_is_not_listed_beside_the_agent_containers(): void
+    {
+        $docker = new SeenDocker();
+
+        $docker->startContainer(ContainerStart::shortLived('journal-agent', [], []));
+        $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asCheck());
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->writeReport(time());
+        $this->actor();
+
+        $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('services.agents', 1)
+            ->where('services.agents.0.container', fn (string $name): bool => str_starts_with($name, 'journal-agent-'))
             ->etc());
     }
 

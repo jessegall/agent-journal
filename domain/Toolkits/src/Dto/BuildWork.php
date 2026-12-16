@@ -24,6 +24,7 @@ final class BuildWork extends JournalDto
      * @param  string  $platform
      * @param  list<FrozenEntryData>  $steps
      * @param  array<string, string>  $exports
+     * @param  list<OfferedProgram>  $programs  every command name the image offers, also those it already held
      * @param  list<string>  $baseCommands
      * @param  CarbonImmutable  $deadline
      */
@@ -36,6 +37,7 @@ final class BuildWork extends JournalDto
         public readonly string $platform,
         public readonly array $steps,
         public readonly array $exports,
+        public readonly array $programs,
         public readonly array $baseCommands,
         public readonly CarbonImmutable $deadline,
     ) {}

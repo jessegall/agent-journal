@@ -48,7 +48,8 @@ final readonly class ServicesDataResolver implements PageResolver
     {
         $reportedAt = $this->folder->reportedAt();
         $engine = $this->engineItemsOf($this->folder->containers());
-        $agents = array_map($this->agentItemOf(...), $this->docker->containers());
+        $shown = array_filter($this->docker->containers(), self::isShown(...));
+        $agents = array_values(array_map($this->agentItemOf(...), $shown));
 
         return ServicesData::from([
             'engine' => $engine,
@@ -101,6 +102,14 @@ final readonly class ServicesDataResolver implements PageResolver
             'restarts' => $container->restarts,
             'logHref' => route('settings.services.log', ['container' => $container->name]),
         ]);
+    }
+
+    /**
+     * Whether the list shows the container; a check of an image is gone again within seconds.
+     */
+    private static function isShown(ContainerSummary $container): bool
+    {
+        return ! $container->isCheck();
     }
 
     /**

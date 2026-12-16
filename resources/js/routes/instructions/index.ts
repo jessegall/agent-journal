@@ -128,10 +128,69 @@ show.head = (args: { instruction: string | number } | [instruction: string | num
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/instructions/built-in/{piece}'
+*/
+export const builtIn = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: builtIn.url(args, options),
+    method: 'get',
+})
+
+builtIn.definition = {
+    methods: ["get","head"],
+    url: '/instructions/built-in/{piece}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/instructions/built-in/{piece}'
+*/
+builtIn.url = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { piece: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            piece: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        piece: args.piece,
+    }
+
+    return builtIn.definition.url
+            .replace('{piece}', parsedArgs.piece.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/instructions/built-in/{piece}'
+*/
+builtIn.get = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: builtIn.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/instructions/built-in/{piece}'
+*/
+builtIn.head = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: builtIn.url(args, options),
+    method: 'head',
+})
+
 const instructions = {
     upload: Object.assign(upload, upload),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    builtIn: Object.assign(builtIn, builtIn),
 }
 
 export default instructions

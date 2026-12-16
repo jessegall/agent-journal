@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Settings\ServiceLogPage;
+use App\Http\Requests\ServiceLogRequest;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -52,6 +54,25 @@ final class ServiceLogPageTest extends EngineTestCase
             ->where('serviceLog.lines.1.time', null)
             ->where('serviceLog.cutNote', null)
             ->where('sectionGroups.2.links.1.isCurrent', true)
+            ->etc());
+    }
+
+    public function test_the_log_of_a_check_of_an_image_is_empty(): void
+    {
+        $docker = new SeenDocker();
+        $docker->output = 'printed by a check';
+        $check = $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asCheck());
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->actor();
+
+        $values = [
+            'container' => $check->name,
+            ServiceLogRequest::AGENT => '1',
+        ];
+
+        $this->get(route('settings.services.log', $values))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('serviceLog.lines', 0)
             ->etc());
     }
 

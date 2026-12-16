@@ -54,6 +54,14 @@ final class ContainerSummary extends JournalDto
     }
 
     /**
+     * Whether the container only checks an image.
+     */
+    public function isCheck(): bool
+    {
+        return isset($this->labels[ContainerStart::CHECK_LABEL]);
+    }
+
+    /**
      * Whether Docker made the container before the time.
      */
     public function isMadeBefore(CarbonImmutable $time): bool

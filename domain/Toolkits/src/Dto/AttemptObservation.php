@@ -68,6 +68,16 @@ final class AttemptObservation extends JournalDto
     }
 
     /**
+     * The report that the work's attempt checked a program.
+     */
+    public static function checked(BuildWork $work, ProgramCheckData $check): self
+    {
+        $report = self::ofWork($work, AttemptOperation::Checkpoint, None::create(), None::create(), false);
+
+        return clone ($report, ['check' => new Some($check)]);
+    }
+
+    /**
      * The report that the work's attempt made its image.
      */
     public static function built(BuildWork $work, string $imageDigest): self

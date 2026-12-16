@@ -36,6 +36,7 @@ final readonly class ToolkitImageInstaller
         private InstallStepRenderer $renderer,
         private AccountProviderRegistry $providers,
         private InstalledToolkitCatalog $catalog,
+        private ToolkitProgramChecks $checks,
     ) {}
 
     /**
@@ -58,7 +59,7 @@ final readonly class ToolkitImageInstaller
     }
 
     /**
-     * Installs the work's steps, assembles the image and reports the end; an install that failed for good, its files not
+     * Installs the work's steps, assembles the image, checks its programs and reports the end; an install that failed for good, its files not
      * the reviewed ones included, ends the attempt as failed and anything else that stops it as interrupted.
      *
      * @throws Throwable
@@ -67,6 +68,11 @@ final readonly class ToolkitImageInstaller
     {
         try {
             $image = $this->assembledImage($work);
+            $driverProgram = $this->providers->of($work->provider)->programName();
+
+            foreach ($this->checks->verify($image, $work, $driverProgram) as $check) {
+                $this->report($work, AttemptObservation::checked($work, $check));
+            }
         } catch (ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused $failed) {
             $this->report($work, AttemptObservation::stopped($work, installFailed: true));
 

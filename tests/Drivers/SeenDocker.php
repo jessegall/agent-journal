@@ -59,6 +59,13 @@ final class SeenDocker implements DockerService
     public array $containerOutputs = [];
 
     /**
+     * How each container ended, in the order they were started, in place of the exit code every container ends with.
+     *
+     * @var list<int>
+     */
+    public array $containerExitCodes = [];
+
+    /**
      * How the command of a container ended.
      */
     public int $exitCode = 0;
@@ -425,9 +432,15 @@ final class SeenDocker implements DockerService
     #[Override]
     public function outputOf(string $containerId): string
     {
-        $startIndex = (int) Str::after($containerId, 'container-') - 1;
+        return $this->containerOutputs[self::startIndexOf($containerId)] ?? $this->output;
+    }
 
-        return $this->containerOutputs[$startIndex] ?? $this->output;
+    /**
+     * The place of the container among those started, from 0.
+     */
+    private static function startIndexOf(string $containerId): int
+    {
+        return (int) Str::after($containerId, 'container-') - 1;
     }
 
     /**
@@ -440,7 +453,7 @@ final class SeenDocker implements DockerService
             throw new ConnectionException('cURL error 28: Operation timed out');
         }
 
-        return $this->exitCode;
+        return $this->containerExitCodes[self::startIndexOf($containerId)] ?? $this->exitCode;
     }
 
     /**

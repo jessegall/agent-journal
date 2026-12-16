@@ -53,6 +53,23 @@ final class EndedContainerCleanerTest extends EngineTestCase
         $this->assertSame([], $docker->removedContainers);
     }
 
+    public function test_a_check_of_an_image_that_still_runs_after_minutes_goes_too(): void
+    {
+        $docker = new SeenDocker();
+        $start = ContainerStart::shortLived('journal-toolkit-image', [], [])->asCheck()->asTemporary();
+        $container = $docker->startContainer($start);
+
+        new EndedContainerCleaner($docker)();
+
+        $this->assertSame([], $docker->removedContainers);
+
+        $this->travel(6)->minutes();
+
+        new EndedContainerCleaner($docker)();
+
+        $this->assertSame([$container->id], $docker->removedContainers);
+    }
+
     /**
      * A running container, for one piece of work or kept.
      */

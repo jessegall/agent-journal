@@ -44,11 +44,44 @@ final class RunToolkitBuildTest extends EngineTestCase
 
         $this->saveKits($profile, 0, ['demo-kit@1']);
 
-        $attempt = $this->buildsOf($profile)->sole()->firstAttemptsNumbered(1)->get();
+        $build = $this->buildsOf($profile)->sole();
+        $attempt = $build->firstAttemptsNumbered(1)->get();
 
+        $this->assertTrue($build->status->is(BuildStatus::Ready));
+        $this->assertSame(['demo'], $build->publishedTools());
         $this->assertSame(['demo-files'], $attempt->steps);
         $this->assertTrue($attempt->image_digest->isDefined());
         $this->assertTrue($attempt->ended_at->isDefined());
+    }
+
+    public function test_a_tool_whose_program_does_not_run_is_left_out_and_the_others_are_offered(): void
+    {
+        $this->importCatalog('two-steps');
+
+        $this->docker()->containerExitCodes = [0, 0, 127];
+
+        $profile = $this->profile();
+
+        $this->saveKits($profile, 0, ['both-kit@1']);
+
+        $build = $this->buildsOf($profile)->sole();
+
+        $this->assertTrue($build->status->is(BuildStatus::Partial));
+        $this->assertSame(['demo'], $build->publishedTools());
+    }
+
+    public function test_a_driver_that_does_not_run_fails_the_build(): void
+    {
+        $this->docker()->exitCode = 1;
+
+        $profile = $this->profile();
+
+        $this->saveKits($profile, 0, ['demo-kit@1']);
+
+        $build = $this->buildsOf($profile)->sole();
+
+        $this->assertTrue($build->status->is(BuildStatus::Failed));
+        $this->assertTrue($build->published_attempt->isEmpty());
     }
 
     public function test_a_second_profile_with_the_same_choice_installs_nothing_again(): void

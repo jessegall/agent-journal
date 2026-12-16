@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\LogLineData;
 use App\Http\Data\ServiceLogData;
@@ -58,10 +59,25 @@ final readonly class ServiceLogResolver implements PageResolver
     private function logOf(string $container): string
     {
         if ($this->request->isAgentContainer()) {
-            return $this->docker->recentLogsOf($container, self::LINE_LIMIT);
+            return $this->agentLogOf($container);
         }
 
         return $this->folder->logOf($container)->getOrElse('');
+    }
+
+    /**
+     * The last lines of one of the agent daemon's containers; empty for one that only checks an image, as the build that
+     * started it shows what it printed.
+     */
+    private function agentLogOf(string $container): string
+    {
+        $inspection = $this->docker->inspectNamed($container);
+
+        if ($inspection?->hasLabel(ContainerStart::CHECK_LABEL, 'yes') === true) {
+            return '';
+        }
+
+        return $this->docker->recentLogsOf($container, self::LINE_LIMIT);
     }
 
     /**
