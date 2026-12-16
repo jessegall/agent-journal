@@ -87,6 +87,26 @@ final readonly class AgentImageResolver
     }
 
     /**
+     * Of the image digests, those a running domain still needs kept.
+     *
+     * @param  list<string>  $digests
+     * @return list<string>
+     */
+    public function protectedImages(array $digests): array
+    {
+        $protected = [];
+
+        foreach ($this->sources() as $source) {
+            $protected = [
+                ...$protected,
+                ...$source->protectedImages($digests),
+            ];
+        }
+
+        return $protected;
+    }
+
+    /**
      * The image sources of every running domain.
      *
      * @return list<AgentImageSource>

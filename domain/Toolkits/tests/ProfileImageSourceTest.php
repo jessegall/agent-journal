@@ -8,6 +8,7 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -103,6 +104,34 @@ final class ProfileImageSourceTest extends EngineTestCase
         $this->assertThrows(fn () => $this->imageFor(None::create()), ToolkitBuildPending::class);
 
         Queue::assertPushed(ObserveToolkitTarget::class);
+    }
+
+    public function test_a_start_whose_image_docker_lost_waits_while_it_is_built_again(): void
+    {
+        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+
+        $lost = $this->imageFor(None::create())->get();
+
+        $this->docker()->heldImages = array_diff($this->docker()->heldImages, [$lost->imageDigest]);
+
+        $this->assertThrows(fn () => $this->imageFor(None::create()), ToolkitBuildPending::class);
+
+        $image = $this->imageFor(None::create())->get();
+
+        $this->assertContains($image->imageDigest, $this->docker()->heldImages);
+        $this->assertCount(2, $this->buildsOf($this->profile)->sole()->attempts);
+    }
+
+    public function test_the_image_of_a_profile_stays_however_long_no_agent_starts(): void
+    {
+        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+
+        $image = $this->imageFor(None::create())->get();
+
+        $this->travel(30)->days();
+        $this->app->call(IdleImageCleaner::class);
+
+        $this->assertContains($image->imageDigest, $this->docker()->heldImages);
     }
 
     public function test_a_start_on_a_profile_whose_build_failed_is_refused_for_good(): void

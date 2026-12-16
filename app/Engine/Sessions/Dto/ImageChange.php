@@ -6,7 +6,9 @@ namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Sessions\Enums\ImageOperation;
+use App\Engine\Sessions\Models\ProgramImage;
 use Carbon\CarbonImmutable;
+use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
@@ -44,6 +46,26 @@ final class ImageChange extends JournalDto
         public readonly Option $imageDigest,
         public readonly Option $useKey,
     ) {}
+
+    /**
+     * The change that records that Docker holds the image's tag no more.
+     */
+    public static function removalOf(ProgramImage $image): self
+    {
+        return self::from([
+            'operation' => ImageOperation::StampRemoval,
+            'installation' => $image->installation,
+            'machine' => $image->machine,
+            'platform' => $image->platform,
+            'key' => $image->content_key,
+            'tag' => $image->private_tag,
+            'generation' => $image->generation,
+            'ownerHash' => '',
+            'expiresAt' => CarbonImmutable::now(),
+            'imageDigest' => $image->image_digest,
+            'useKey' => None::create(),
+        ]);
+    }
 
     /**
      * The change that retires the image of the tag, on the same key.

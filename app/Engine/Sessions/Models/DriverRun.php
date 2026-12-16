@@ -77,6 +77,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notStopRequested()
+ * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
@@ -770,5 +771,16 @@ final class DriverRun extends RootModel
         $isRefusedStop = $event->is(HookType::StopRequested) && $call->refusal->isDefined();
 
         return $isRefusedStop || $event->isOneOf(HookType::PromptSubmitted, HookType::ToolRequested, HookType::ToolFinished);
+    }
+
+    /**
+     * Limits the runs to those on the image Docker knows by the digest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onImage(Builder $query, string $digest): void
+    {
+        $query->where('program_image->imageDigest', $digest);
     }
 }

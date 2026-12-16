@@ -129,7 +129,7 @@ final readonly class ProgramImages
         }
 
         $seconds = max(1, (int) CarbonImmutable::now()->diffInSeconds($deadline)) + self::LOCK_MARGIN_SECONDS;
-        $lock = $this->keyLock(self::lockNameOf($wanted), $seconds);
+        $lock = $this->keyLock($wanted, $seconds);
 
         $lock->block($seconds);
 
@@ -166,6 +166,32 @@ final readonly class ProgramImages
         if (! $isCurrent) {
             throw ProgramStartRefused::imageUnavailable();
         }
+    }
+
+    /**
+     * Removes the tag of the image from Docker, unless another process works on its key now or it turns out to be needed
+     * once nobody can. The removal is recorded only when Docker holds the tag no more.
+     *
+     * @param  ProgramImage  $image
+     * @param  Closure(): bool  $isNeeded
+     * @return void
+     */
+    public function removeUnless(ProgramImage $image, Closure $isNeeded): void
+    {
+        $removal = ImageChange::removalOf($image);
+        $lock = $this->keyLock($removal, self::LOCK_MARGIN_SECONDS);
+
+        $lock->get(function () use ($removal, $isNeeded): void {
+            if ($isNeeded()) {
+                return;
+            }
+
+            $this->docker->removeImageTag($removal->tag);
+
+            if ($this->docker->inspectImage($removal->tag)->isEmpty()) {
+                $this->commands->dispatch(new RecordProgramImageCommand($removal));
+            }
+        });
     }
 
     /**
@@ -355,10 +381,11 @@ final readonly class ProgramImages
     }
 
     /**
-     * The lock of a key, one that can say whether this process still holds it.
+     * The lock of the change's key, one that can say whether this process still holds it.
      */
-    private function keyLock(string $name, int $seconds): Lock
+    private function keyLock(ImageChange $change, int $seconds): Lock
     {
+        $name = self::lockNameOf($change);
         $lock = $this->cache->lock($name, $seconds);
 
         if ($lock instanceof Lock) {

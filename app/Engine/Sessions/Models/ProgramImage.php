@@ -13,6 +13,7 @@ use App\Engine\Sessions\Exceptions\ProgramImageRefused;
 use App\Engine\Sessions\Models\Concerns\Api\ProgramImageRelationApi;
 use App\Engine\Sessions\Resources\ProgramImageResource;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -45,11 +46,13 @@ use PhpOption\Some;
  * @property-read Collection<int, ProgramImageUse> $uses
  * @property-read int|null $uses_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> idleSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> winnerFor(\App\Engine\Sessions\Dto\ImageChange $change)
  * @method static \App\Engine\Domains\ModelQuery<static> withTag(string $tag)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutKeys(list<string> $keys)
  *
  * @mixin \Eloquent
  */
@@ -349,5 +352,34 @@ final class ProgramImage extends RootModel
             ->where('platform', $change->platform)
             ->where('content_key', $change->key)
             ->where('state', ProgramImageState::Published);
+    }
+
+    /**
+     * Limits the images to those Docker may still hold that nothing used or held since the time; one that was never used
+     * counts from when it was reserved.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function idleSince(Builder $query, CarbonInterface $time): void
+    {
+        $now = CarbonImmutable::now();
+
+        $query->where('state', '!=', ProgramImageState::Removed)
+            ->whereRaw('coalesce(last_used_at, created_at) < ?', [$time])
+            ->where(static fn (Builder $reserved): Builder => $reserved->whereNull('expires_at')->orWhere('expires_at', '<', $now))
+            ->whereDoesntHave('uses', static fn (Builder $uses): Builder => $uses->where('expires_at', '>', $now));
+    }
+
+    /**
+     * Limits the images to those of none of the keys.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function withoutKeys(Builder $query, array $keys): void
+    {
+        $query->whereNotIn('content_key', $keys);
     }
 }

@@ -38,6 +38,7 @@ use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Sessions\PreparedStartStore;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Events\ShellSegmentStopped;
@@ -199,6 +200,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(SetStaleActorsOffline::class)->everyMinute()->name('set-stale-actors-offline');
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
+        $schedule->call(IdleImageCleaner::class)->hourly()->name('remove-idle-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 
         foreach ($this->app->make(DomainRegistry::class)->providing(ScheduledJobProvider::class) as $domain) {

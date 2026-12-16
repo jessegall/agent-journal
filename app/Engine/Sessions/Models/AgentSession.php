@@ -44,6 +44,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onChosenPrograms()
  * @method static \App\Engine\Domains\ModelQuery<static> onDriver(class-string<\App\Engine\Drivers\Contracts\Driver> $driver)
+ * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usingImages(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> usingProof(string $proof)
@@ -198,5 +199,16 @@ final class AgentSession extends RootModel
     protected function onChosenPrograms(Builder $query): void
     {
         $query->whereNotNull('program_image')->where('program_image->selectionDigest', '!=', '');
+    }
+
+    /**
+     * Limits the sessions to those on the image Docker knows by the digest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onImage(Builder $query, string $digest): void
+    {
+        $query->where('program_image->imageDigest', $digest);
     }
 }

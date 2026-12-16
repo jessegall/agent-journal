@@ -176,13 +176,26 @@ final class ToolkitBuild extends RootModel
 
         $this->assertRetryable($data);
 
-        $this->recoveries = 0;
-        $this->active_attempt = None::create();
-        $this->published_attempt = None::create();
-        $this->availability = 'absent';
-        $this->queued_at = new Some(now()->toIso8601String());
+        $this->queueAgain();
 
-        $this->changeStatus(BuildStatus::Queued);
+        return true;
+    }
+
+    /**
+     * Queues the build again because Docker lost the image it published; a build that is in work, or publishes another
+     * image by now, stays as it is. Gives whether it queued the build.
+     */
+    public function repair(string $missingDigest): bool
+    {
+        $isLost = $this->publishedImage()
+            ->filter(static fn (ProgramImageData $image): bool => $image->imageDigest === $missingDigest)
+            ->isDefined();
+
+        if ($this->isInProgress() || ! $isLost) {
+            return false;
+        }
+
+        $this->queueAgain();
 
         return true;
     }
@@ -389,6 +402,21 @@ final class ToolkitBuild extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Puts the build in the queue as if it were new: no attempt works on it, none is published, and it may recover by
+     * itself once more.
+     */
+    private function queueAgain(): void
+    {
+        $this->recoveries = 0;
+        $this->active_attempt = None::create();
+        $this->published_attempt = None::create();
+        $this->availability = 'absent';
+        $this->queued_at = new Some(now()->toIso8601String());
+
+        $this->changeStatus(BuildStatus::Queued);
+    }
 
     /**
      * The receipt a session keeps of the attempt's image.

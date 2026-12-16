@@ -303,6 +303,7 @@ final class SeenDocker implements DockerService
                 'Status' => $kept->state->status,
                 'Created' => $kept->startedAt()->getTimestamp(),
                 'Labels' => $kept->config->labels,
+                'ImageID' => $this->heldImages[$kept->config->image] ?? $kept->config->image,
             ]);
         }
 

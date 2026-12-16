@@ -26,6 +26,7 @@ use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
+use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
@@ -85,6 +86,7 @@ final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain,
             SaveToolkitSelectionCommand::class,
             ArrangeToolkitSelectionCommand::class,
             ReconcileToolkitSelectionCommand::class,
+            RepairToolkitBuildCommand::class,
             ResumeToolkitBuildCommand::class,
             RetryToolkitBuildCommand::class,
             RecordToolkitAttemptCommand::class,

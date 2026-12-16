@@ -6,10 +6,12 @@ namespace Domain\Toolkits;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Sessions\ProgramImages;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
+use Domain\Toolkits\Jobs\RepairBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -21,7 +23,11 @@ use PhpOption\Option;
  */
 final readonly class VerifiedProgramReader
 {
-    public function __construct(private BuildTargetResolver $targets, private Dispatcher $jobs) {}
+    public function __construct(
+        private BuildTargetResolver $targets,
+        private ProgramImages $images,
+        private Dispatcher $jobs,
+    ) {}
 
     /**
      * The checked image of the profile on the provider; none for a profile without toolkits.
@@ -45,7 +51,7 @@ final readonly class VerifiedProgramReader
 
     /**
      * The image of the selection's applied choice. A choice without a build for the driver's image of now asks for one
-     * first.
+     * first, and one whose image Docker lost has it built again.
      */
     private function imageFor(ToolkitSelection $selection, AccountProvider $provider): ProgramImageData
     {
@@ -68,6 +74,14 @@ final readonly class VerifiedProgramReader
             throw ToolkitBuildPending::forStart();
         }
 
-        return $found->publishedImage()->getOrThrow(ToolkitRefused::buildFailed($found->profile_name));
+        $image = $found->publishedImage()->getOrThrow(ToolkitRefused::buildFailed($found->profile_name));
+
+        if ($this->images->inspect($image->imageDigest)->isEmpty()) {
+            $this->jobs->dispatch(new RepairBuild($found->id, $image->imageDigest));
+
+            throw ToolkitBuildPending::forStart();
+        }
+
+        return $image;
     }
 }
