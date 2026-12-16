@@ -194,13 +194,14 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertStringStartsWith('project ', trim((string) file_get_contents("{$home}/unnamed")));
     }
 
-    public function test_a_separate_copy_is_a_worktree_in_the_journal_folder_of_the_user(): void
+    public function test_a_separate_copy_is_a_worktree_in_the_journal_folder_of_the_user_named_as_the_project(): void
     {
         $home = $this->runNameAndCopy();
 
         $copy = trim((string) file_get_contents("{$home}/copy"));
 
-        $this->assertStringContainsString('/.local/share/journal/worktrees/project-', $copy);
+        $this->assertStringContainsString('/.local/share/journal/worktrees/', $copy);
+        $this->assertSame('project', basename($copy));
         $this->assertSame('true', trim((string) file_get_contents("{$home}/copy-is-worktree")));
     }
 

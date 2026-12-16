@@ -592,11 +592,12 @@ chosen_folder() {
     fi
 }
 
-# Makes the detached worktree named for the project folder and the time, and prints its path.
+# Makes the detached worktree in a folder of the time, named as the project folder is, and prints its path.
 make_copy_folder() {
-    local copy
-    copy="$HOME/.local/share/journal/worktrees/$(basename "$JOURNAL_PROJECT_ROOT")-$(date +%Y%m%d-%H%M%S)"
-    mkdir -p "$HOME/.local/share/journal/worktrees" || return 1
+    local parent copy
+    parent="$HOME/.local/share/journal/worktrees/$(date +%Y%m%d-%H%M%S)"
+    copy="$parent/$(basename "$JOURNAL_PROJECT_ROOT")"
+    mkdir -p "$parent" || return 1
     git -C "$JOURNAL_PROJECT_ROOT" worktree add --detach "$copy" HEAD > /dev/null 2>&1 || return 1
     printf '%s\n' "$copy"
 }
