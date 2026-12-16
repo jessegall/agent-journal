@@ -90,4 +90,8 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Rule request',
+
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open rule',
 ];

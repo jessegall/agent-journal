@@ -19,6 +19,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\CommentTarget;
 use App\Http\Pages\Contracts\DockTarget;
 use App\Http\Pages\Contracts\ListedRecord;
@@ -138,7 +139,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('projects')]
-final class Project extends RootModel implements ActionableRecord, CommentTarget, DockTarget, ListedRecord, NumberedRecord, ReadableRecord
+final class Project extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, DockTarget, ListedRecord, NumberedRecord, ReadableRecord
 {
     use MatchesNumber;
     use MatchesWords;
@@ -862,6 +863,24 @@ final class Project extends RootModel implements ActionableRecord, CommentTarget
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function address(): string
+    {
+        return route('projects.show', $this->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openLabel(): string
+    {
+        return __('projects.addressed_record.open_label');
+    }
 
     /**
      * Where the project's folder is; none while it waits for one.

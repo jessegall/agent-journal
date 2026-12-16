@@ -13,6 +13,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\DownloadableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Instructions\Data\CreateUserInstructionData;
@@ -55,7 +56,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('user_instructions')]
-final class UserInstruction extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class UserInstruction extends RootModel implements ActionableRecord, DownloadableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
     use TracksText;
@@ -168,13 +169,23 @@ final class UserInstruction extends RootModel implements ActionableRecord, Liste
     }
 
     /**
-     * The name of the Markdown file the piece downloads as.
+     * {@inheritDoc}
      */
-    public function fileName(): string
+    #[Override]
+    public function downloadName(): string
     {
         $slug = Str::slug($this->name);
 
         return "{$slug}.md";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function downloadBody(): string
+    {
+        return $this->body;
     }
 
     /**

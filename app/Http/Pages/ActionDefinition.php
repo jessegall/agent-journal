@@ -32,18 +32,27 @@ final readonly class ActionDefinition implements ActionMark
         public bool $isDefault = false,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return $this->name;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function moment(): MarkMoment
     {
         return $this->when;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function preview(): MarkPreview
     {

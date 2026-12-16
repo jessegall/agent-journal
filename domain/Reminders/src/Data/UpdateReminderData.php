@@ -10,6 +10,8 @@ use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\WithCast;
+use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -21,6 +23,7 @@ final class UpdateReminderData extends JournalData
         #[Trimmed]
         #[Filled, Max(400)]
         public readonly string|Optional $title = new Optional(),
+        #[WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d\\TH:i:sP', 'Y-m-d H:i'])]
         public readonly CarbonImmutable|Optional $dueAt = new Optional(),
         public readonly ReminderStatus|Optional $status = new Optional(),
     ) {}

@@ -11,6 +11,7 @@ use App\Http\Controllers\Hooks\HookController;
 use App\Http\Controllers\Hooks\ShellLineController;
 use App\Http\Controllers\Hooks\ShellSegmentController;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
+use App\Http\Controllers\Records\DownloadRecordController;
 use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\RequestUpdateController;
 use App\Http\Controllers\Settings\ResetSettingController;
@@ -78,5 +79,6 @@ Route::withoutMiddleware([PreventRequestForgery::class, TrimStrings::class, Conv
         Route::post('/file-changes', FileChangesController::class)->middleware(ActAsDriverRun::class)->name('file-changes');
     });
 
+Route::get('/records/{type}/{id}/download', DownloadRecordController::class)->middleware('auth')->name('records.download');
 Route::get('/', HomeController::class)->middleware('auth')->name('home');
 Route::fallback(NotFoundResponder::class)->middleware('auth');

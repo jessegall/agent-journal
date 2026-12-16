@@ -10,6 +10,9 @@ use Domain\Comments\CommentsApi;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Resources\CommentResource;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\TasksApi;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(CommentShowPage::class)]
@@ -39,6 +42,29 @@ final class CommentShowPageTest extends EngineTestCase
         $this->from("/comments/{$comment->id}")->post($reply['url'], ['text' => self::REPLY])->assertRedirect("/comments/{$comment->id}");
 
         $this->assertDatabaseHas('comments', ['text' => self::REPLY, 'replies_to_comment_id' => $comment->id]);
+    }
+
+    public function test_the_comment_opens_the_task_it_is_on(): void
+    {
+        $this->actor();
+
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Write the test', 'brief' => 'With a fixture.']));
+
+        $comment = $this->domain(CommentsApi::class)->create(CreateCommentData::from([
+            'text' => 'This needs a test.',
+            'record' => "task:{$task->id}",
+        ]));
+
+        $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict(route('tasks.show', $task->id))));
+    }
+
+    public function test_a_comment_on_a_record_that_is_gone_offers_no_way_to_open_it(): void
+    {
+        $comment = $this->comment();
+
+        $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict(__('tasks.addressed_record.open_label'))));
     }
 
     public function test_an_unknown_comment_is_not_found(): void

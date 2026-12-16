@@ -10,6 +10,8 @@ use Carbon\CarbonImmutable;
 use Laravel\Mcp\Request;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\WithCast;
+use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 
 /**
  * What a new reminder is made with.
@@ -20,6 +22,7 @@ final class CreateReminderData extends JournalData
         #[Trimmed]
         #[Max(400)]
         public readonly string $title,
+        #[WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d\\TH:i:sP', 'Y-m-d H:i'])]
         public readonly CarbonImmutable $dueAt,
     ) {}
 

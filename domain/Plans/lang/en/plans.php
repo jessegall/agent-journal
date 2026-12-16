@@ -144,4 +144,8 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Plan request',
+
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open plan',
 ];

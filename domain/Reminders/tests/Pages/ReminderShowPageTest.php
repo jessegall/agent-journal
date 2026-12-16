@@ -28,12 +28,52 @@ final class ReminderShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.label', __('reminders.actions.mark_done')));
     }
 
+    public function test_snooze_moves_the_reminder_an_hour_from_now(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-11T10:00:00+00:00'));
+
+        $reminder = $this->reminder();
+        $snooze = $this->actionLabelled($reminder->id, __('reminders.actions.snooze'));
+
+        $this->from("/reminders/{$reminder->id}")->post($snooze['action']['page']['href']);
+
+        $this->assertDatabaseHas('reminders', ['id' => $reminder->id, 'due_at' => '2026-12-11 11:00:00']);
+    }
+
+    public function test_the_due_form_changes_when_the_reminder_is_due(): void
+    {
+        $reminder = $this->reminder();
+        $forms = $this->get("/reminders/{$reminder->id}")->inertiaProps('reader.menu.forms');
+        $due = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'reminders.due');
+
+        $this->assertSame('2026-12-11 09:00', $due['fields'][0]['value']);
+
+        $this->from("/reminders/{$reminder->id}")->post($due['url'], ['dueAt' => '2026-12-12 08:30']);
+
+        $this->assertDatabaseHas('reminders', ['id' => $reminder->id, 'due_at' => '2026-12-12 08:30:00']);
+    }
+
     public function test_an_unknown_reminder_is_not_found(): void
     {
         $this->actor();
         $this->withExceptionHandling();
 
         $this->get('/reminders/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+
+    /**
+     * The menu item of the reminder's reader with the label.
+     *
+     * @param  string  $reminderId
+     * @param  string  $label
+     * @return array<string, mixed>
+     */
+    private function actionLabelled(string $reminderId, string $label): array
+    {
+        $groups = $this->get("/reminders/{$reminderId}")->inertiaProps('reader.menu.groups');
+        $items = array_merge(...array_column($groups, 'items'));
+
+        return array_find($items, static fn (array $item): bool => $item['label'] === $label);
     }
 
     private function reminder(): ReminderResource

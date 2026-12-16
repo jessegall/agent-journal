@@ -26,7 +26,7 @@ final class UserInstructionActionsData extends RecordActionsData
         $edit = InstructionFormFactory::edit($address, $instruction->name, $instruction->body);
         $switch = self::switchOf($instruction);
 
-        $download = PageActionData::download(__('instructions.actions.download'), route('instructions.download', $instruction->id));
+        $download = PageActionData::downloadOf(__('instructions.actions.download'), $instruction);
 
         return self::of([$download])
             ->withPrimaryAction($switch)

@@ -484,4 +484,8 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Project request',
+
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open project',
 ];

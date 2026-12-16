@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Records;
+
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordTypeRegistry;
+use App\Http\Pages\Contracts\DownloadableRecord;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * Saves a record that can be a file, by its type and id, as Markdown.
+ */
+final readonly class DownloadRecordController
+{
+    public function __construct(private RecordTypeRegistry $records, private ResponseFactory $responses) {}
+
+    /**
+     * The record's text as a file to save; not found for a record that is gone or cannot be a file.
+     */
+    public function __invoke(string $type, string $id): Response
+    {
+        $record = $this->records->findClassOf($type)
+            ->flatMap(static fn (string $class): Option => $class::query()->whereKey($id)->option())
+            ->flatMap(self::downloadableOf(...))
+            ->getOrThrow(new NotFoundHttpException());
+
+        $disposition = "attachment; filename=\"{$record->downloadName()}\"";
+
+        return $this->responses->make($record->downloadBody(), 200, [
+            'Content-Type' => 'text/markdown; charset=UTF-8',
+            'Content-Disposition' => $disposition,
+        ]);
+    }
+
+    /**
+     * The record as one that can be a file; none for any other.
+     *
+     * @param  RootModel  $record
+     * @return Option<DownloadableRecord>
+     */
+    private static function downloadableOf(RootModel $record): Option
+    {
+        if ($record instanceof DownloadableRecord) {
+            return new Some($record);
+        }
+
+        return None::create();
+    }
+}

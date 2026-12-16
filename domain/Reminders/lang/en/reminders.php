@@ -15,6 +15,10 @@ return [
     'actions.label' => 'New reminder',
     'actions.mark_done' => 'Mark done',
     'actions.marked_done' => 'Reminder done.',
+    'actions.edit_due' => 'Change due time',
+    'actions.save_due' => 'Save',
+    'actions.snooze' => 'Snooze an hour',
+    'actions.snoozed' => 'Reminder snoozed.',
 
     // ----------[ Creation Forms ]----------
 

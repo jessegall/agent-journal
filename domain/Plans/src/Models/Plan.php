@@ -14,6 +14,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\DockTarget;
 use App\Http\Pages\Contracts\LeadingCommentTarget;
 use App\Http\Pages\Contracts\ListedRecord;
@@ -76,7 +77,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('plans')]
-final class Plan extends RootModel implements ActionableRecord, DockTarget, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
+final class Plan extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
 {
     use MatchesNumber;
     use MatchesWords;
@@ -199,6 +200,24 @@ final class Plan extends RootModel implements ActionableRecord, DockTarget, Lead
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function address(): string
+    {
+        return route('plans.show', $this->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openLabel(): string
+    {
+        return __('plans.addressed_record.open_label');
+    }
 
     /**
      * {@inheritDoc}

@@ -30,6 +30,7 @@ final class DocumentActionsData extends RecordActionsData
         return self::of([])
             ->withPrimaryForm(DocumentFormFactory::EDIT, $edit)
             ->withAction($move)
+            ->withAction(PageActionData::downloadOf(__('documents.actions.download'), $document))
             ->withDelete(DeleteDocumentCommand::class, $document->id, __('documents.actions.delete_question'), __('documents.actions.deleted'));
     }
 }

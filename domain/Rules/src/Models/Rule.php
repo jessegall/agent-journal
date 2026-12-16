@@ -15,6 +15,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\CommentTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -58,7 +59,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('rules')]
-final class Rule extends RootModel implements ActionableRecord, CommentTarget, ListedRecord, NumberedRecord, ReadableRecord
+final class Rule extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, ListedRecord, NumberedRecord, ReadableRecord
 {
     use MatchesNumber;
     use MatchesWords;
@@ -132,6 +133,24 @@ final class Rule extends RootModel implements ActionableRecord, CommentTarget, L
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function address(): string
+    {
+        return route('rules.show', $this->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openLabel(): string
+    {
+        return __('rules.addressed_record.open_label');
+    }
 
     /**
      * {@inheritDoc}

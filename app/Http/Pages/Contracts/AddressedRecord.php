@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Contracts;
+
+/**
+ * A record with a page of its own, which a record about it can open.
+ */
+interface AddressedRecord
+{
+    /**
+     * The address of the record's own page.
+     */
+    public function address(): string;
+
+    /**
+     * What opening the record is called, such as Open task.
+     */
+    public function openLabel(): string;
+}

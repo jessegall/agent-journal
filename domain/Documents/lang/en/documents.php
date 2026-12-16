@@ -18,6 +18,7 @@ return [
     'actions.delete_question' => 'Delete this document?',
     'actions.deleted' => 'Document deleted.',
     'actions.label' => 'New document',
+    'actions.download' => 'Download',
 
     // ----------[ Card ]----------
 
@@ -116,4 +117,8 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Document request',
+
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open document',
 ];

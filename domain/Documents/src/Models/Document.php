@@ -14,7 +14,9 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\DockTarget;
+use App\Http\Pages\Contracts\DownloadableRecord;
 use App\Http\Pages\Contracts\LeadingCommentTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -37,6 +39,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -67,7 +70,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('documents')]
-final class Document extends RootModel implements ActionableRecord, DockTarget, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
+final class Document extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, DownloadableRecord, LeadingCommentTarget, ListedRecord, NumberedRecord, ReadableRecord
 {
     use DocumentRelationApi;
     use MatchesNumber;
@@ -164,6 +167,44 @@ final class Document extends RootModel implements ActionableRecord, DockTarget, 
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function address(): string
+    {
+        return route('documents.show', $this->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openLabel(): string
+    {
+        return __('documents.addressed_record.open_label');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function downloadName(): string
+    {
+        $slug = Str::slug($this->title);
+
+        return "{$slug}.md";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function downloadBody(): string
+    {
+        return $this->body;
+    }
 
     /**
      * {@inheritDoc}

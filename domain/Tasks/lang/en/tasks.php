@@ -167,4 +167,8 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Task request',
+
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open task',
 ];
