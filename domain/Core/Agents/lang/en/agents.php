@@ -154,6 +154,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.actor_already_used' => 'This actor is already an agent.',
+    'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.delivery_backward' => 'These messages were handed to the agent already.',
     'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
@@ -199,7 +200,12 @@ return [
     'reader.own_folder_note' => 'Work outside a project',
     'reader.session_programs' => 'Programs: :names.',
     'reader.session_used' => 'Last used :time',
+    'reader.resume' => 'Resume',
     'reader.sessions' => 'Sessions',
+    'reader.waiting' => 'Waiting',
+    'reader.waiting_messages' => '{1} 1 message|[2,*] :count messages',
+    'reader.waiting_reason' => 'The agent could not start.',
+    'reader.waiting_uncertain' => 'The agent may have received these. Check the conversation before you send them again.',
     'reader.start_fresh' => 'Start fresh',
     'reader.start_fresh_confirm' => 'Start a fresh session on :program? The agent keeps its chats and files; :program forgets what it was working on.',
     'reader.files_in_use' => 'Instructions and skills',

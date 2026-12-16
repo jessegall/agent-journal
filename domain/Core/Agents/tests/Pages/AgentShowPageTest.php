@@ -16,7 +16,10 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Models\Agent;
@@ -86,6 +89,37 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.sections.0.title', __('agents.reader.sessions'))
             ->where('reader.sections.0.lines.0.action.label', __('agents.reader.start_fresh'))
             ->where('reader.sections.0.lines.0.action.confirm', __('agents.reader.start_fresh_confirm', ['program' => new ClaudeAccountProvider()->label()])));
+    }
+
+    public function test_messages_whose_turn_gave_up_show_why_and_offer_resume(): void
+    {
+        $this->actor();
+
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $waiting = DeliveryObservation::from([
+            'causeKey' => 'inbox:inbox-1:message-1',
+            'messageIds' => [
+                'message-1',
+            ],
+            'status' => TurnDeliveryStatus::Waiting,
+            'reason' => 'The folder is not ready.',
+        ]);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($participant->getKey(), 'inbox-1', $waiting));
+
+        $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.title', __('agents.reader.waiting'))
+            ->where('reader.sections.0.lines.0.note', 'The folder is not ready.')
+            ->where('reader.sections.0.lines.0.action.label', __('agents.reader.resume')));
     }
 
     public function test_the_files_an_agent_keeps_are_listed_before_they_are_deleted(): void

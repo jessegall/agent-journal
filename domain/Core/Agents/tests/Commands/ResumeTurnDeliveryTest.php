@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Commands;
+
+use App\Engine\Testing\Attributes\CommandTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
+use Domain\Core\Agents\Data\DeliveryVersionData;
+use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Models\TurnDelivery;
+use Illuminate\Support\Facades\Queue;
+
+#[CommandTest(ResumeTurnDeliveryCommand::class)]
+final class ResumeTurnDeliveryTest extends EngineTestCase
+{
+    public function test_pressing_resume_twice_queues_the_reply_of_the_waiting_messages_once(): void
+    {
+        Queue::fake();
+
+        $delivery = $this->waitingDelivery();
+        $version = DeliveryVersionData::from(['version' => 1]);
+
+        $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $version));
+
+        $this->assertThrows(fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $version)), AgentRefused::class);
+
+        Queue::assertPushed(ReplyToMessage::class, 1);
+        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2');
+    }
+
+    public function test_a_wait_whose_messages_a_later_turn_took_is_settled_and_offers_no_resume(): void
+    {
+        $delivery = $this->waitingDelivery();
+
+        $taken = DeliveryObservation::from([
+            'causeKey' => 'inbox:inbox-1:message-3',
+            'messageIds' => [
+                'message-1',
+                'message-2',
+                'message-3',
+            ],
+            'status' => TurnDeliveryStatus::Accepted,
+        ]);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($delivery->actor_id, 'inbox-1', $taken));
+
+        $this->assertSame(TurnDeliveryStatus::Accepted, TurnDelivery::query()->findOrFail($delivery->id)->status);
+        $this->assertThrows(
+            fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::from(['version' => 2]))),
+            AgentRefused::class,
+        );
+    }
+
+    /**
+     * Two messages whose turn gave up, waiting for Resume.
+     */
+    private function waitingDelivery(): TurnDelivery
+    {
+        $waiting = DeliveryObservation::from([
+            'causeKey' => 'inbox:inbox-1:message-2',
+            'messageIds' => [
+                'message-1',
+                'message-2',
+            ],
+            'status' => TurnDeliveryStatus::Waiting,
+            'reason' => 'The folder is not ready.',
+        ]);
+
+        $id = $this->dispatch(new RecordTurnDeliveryCommand($this->actor()->getKey(), 'inbox-1', $waiting))->id;
+
+        return TurnDelivery::query()->findOrFail($id);
+    }
+}

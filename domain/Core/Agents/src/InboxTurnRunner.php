@@ -63,6 +63,27 @@ final readonly class InboxTurnRunner
     }
 
     /**
+     * Keeps the messages waiting for Resume, with why the turn could not start, once it gave up retrying.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @param  DomainRefusal  $refusal
+     * @return void
+     */
+    public function keepWaiting(string $actorId, string $inboxId, array $messageIds, DomainRefusal $refusal): void
+    {
+        $waiting = DeliveryObservation::from([
+            'causeKey' => self::causeKeyOf($inboxId, $messageIds),
+            'messageIds' => $messageIds,
+            'status' => TurnDeliveryStatus::Waiting,
+            'reason' => $refusal->getMessage(),
+        ]);
+
+        $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $waiting));
+    }
+
+    /**
      * Runs the turn on the prompt, which holds these messages, oldest first: the agent has read exactly those once its
      * program takes the prompt, and its reply is to the newest of them. A turn that ends without a reply, such as one that
      * failed, writes nothing.
@@ -154,13 +175,25 @@ final readonly class InboxTurnRunner
         array $messageIds,
         TurnDeliveryStatus $status,
     ): DeliveryObservation {
-        $newestId = (string) array_last($messageIds);
-
         return DeliveryObservation::from([
-            'causeKey' => "inbox:{$inboxId}:{$newestId}",
+            'causeKey' => self::causeKeyOf($inboxId, $messageIds),
             'messageIds' => $messageIds,
             'status' => $status,
         ]);
+    }
+
+    /**
+     * The key of a batch of messages: the inbox and the newest message it holds.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @return string
+     */
+    private static function causeKeyOf(string $inboxId, array $messageIds): string
+    {
+        $newestId = (string) array_last($messageIds);
+
+        return "inbox:{$inboxId}:{$newestId}";
     }
 
     /**

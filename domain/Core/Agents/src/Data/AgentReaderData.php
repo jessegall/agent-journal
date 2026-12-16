@@ -19,8 +19,11 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Support\AgentFilesDialog;
+use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\TurnDelivery;
 use PhpOption\Option;
 
 /**
@@ -48,6 +51,12 @@ final class AgentReaderData extends RecordReaderData
             ->withFieldWhenSet(__('agents.reader.files_in_use'), $inUse)
             ->withFieldWhenSet(__('agents.reader.files_waiting'), $waiting)
             ->withFieldWhenSet(__('agents.reader.delivery'), $failure);
+
+        $deliveries = TurnDelivery::query()->ofActorId($agent->actor_id)->unsettled()->get();
+
+        if ($deliveries->isNotEmpty()) {
+            $reader = $reader->withSection(__('agents.reader.waiting'), $deliveries->map(self::deliveryLineOf(...))->values()->all());
+        }
 
         $sessions = AgentSession::query()->ofActorId($agent->actor_id)->lastUsedFirst()->get();
 
@@ -108,6 +117,25 @@ final class AgentReaderData extends RecordReaderData
         $action = AgentFilesDialog::openActionOf($scratch->id);
 
         return ReaderLineData::withAction($name, __('agents.reader.own_folder_note'), $action);
+    }
+
+    /**
+     * Messages the agent did not take: why its start failed and Resume, or, for messages a turn may have handed over
+     * before it ended, that the conversation tells whether the agent got them.
+     */
+    private static function deliveryLineOf(TurnDelivery $delivery): ReaderLineData
+    {
+        $count = count($delivery->message_ids);
+        $label = trans_choice('agents.reader.waiting_messages', $count);
+
+        if ($delivery->status->is(TurnDeliveryStatus::Sending)) {
+            return ReaderLineData::withNote($label, __('agents.reader.waiting_uncertain'));
+        }
+
+        $reason = $delivery->reason->getOrElse(__('agents.reader.waiting_reason'));
+        $action = PageActionData::ofCommand(__('agents.reader.resume'), ResumeTurnDeliveryCommand::class, $delivery->id, ['version' => $delivery->version]);
+
+        return ReaderLineData::withAction($label, $reason, $action);
     }
 
     /**

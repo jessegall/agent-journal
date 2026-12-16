@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -29,7 +32,7 @@ use PhpOption\Option;
  * @property list<string> $message_ids
  * @property TurnDeliveryStatus $status
  * @property int $version
- * @property string|null $reason
+ * @property Option<string> $reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -41,6 +44,8 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> uncertain()
+ * @method static \App\Engine\Domains\ModelQuery<static> unsettled()
+ * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  *
  * @mixin \Eloquent
  */
@@ -59,6 +64,7 @@ final class TurnDelivery extends RootModel
     /**
      * @column status \Domain\Core\Agents\Enums\TurnDeliveryStatus
      * @column message_ids list<string>
+     * @column reason \PhpOption\Option<string>
      *
      * @return array<string, string>
      */
@@ -69,6 +75,7 @@ final class TurnDelivery extends RootModel
             'status' => TurnDeliveryStatus::class,
             'message_ids' => 'array',
             'version' => 'integer',
+            'reason' => OptionCast::class,
         ];
     }
 
@@ -101,6 +108,7 @@ final class TurnDelivery extends RootModel
         $delivery->cause_key = $observation->causeKey;
         $delivery->message_ids = $observation->messageIds;
         $delivery->status = $observation->status;
+        $delivery->reason = Option::fromValue($observation->reason)->filterNot(self::isEmpty(...));
 
         $delivery->save();
 
@@ -122,6 +130,38 @@ final class TurnDelivery extends RootModel
         $this->version++;
 
         $this->save();
+    }
+
+    /**
+     * Resumes the waiting delivery once: its version goes up, so a second press of the same Resume does nothing, and the
+     * reply that hands its messages over is given back to be queued.
+     *
+     * @throws AgentRefused
+     */
+    public function resume(DeliveryVersionData $data): ReplyToMessage
+    {
+        $this->assertResumable($data);
+
+        $this->version++;
+
+        $this->save();
+
+        return new ReplyToMessage($this->actor_id, $this->inbox_id, (string) array_last($this->message_ids));
+    }
+
+    /**
+     * Counts the delivery as taken by a later turn that handed all its messages over.
+     */
+    public function settleWith(DeliveryObservation $observation): void
+    {
+        $isCovered = array_diff($this->message_ids, $observation->messageIds) === [];
+
+        if ($isCovered && $this->status->is(TurnDeliveryStatus::Waiting)) {
+            $this->status = TurnDeliveryStatus::Accepted;
+            $this->version++;
+
+            $this->save();
+        }
     }
 
     // ----------[ Getters ]----------
@@ -149,6 +189,26 @@ final class TurnDelivery extends RootModel
         }
     }
 
+    /**
+     * Refuses to resume a delivery that is not waiting, or whose version changed since it was shown.
+     *
+     * @throws AgentRefused
+     */
+    private function assertResumable(DeliveryVersionData $data): void
+    {
+        if ($this->status->isNot(TurnDeliveryStatus::Waiting) || $this->version !== $data->version) {
+            throw AgentRefused::deliveryChanged();
+        }
+    }
+
+    /**
+     * Whether a reason says nothing.
+     */
+    private static function isEmpty(string $reason): bool
+    {
+        return $reason === '';
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -171,6 +231,28 @@ final class TurnDelivery extends RootModel
     protected function inInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Limits the deliveries to those that wait for a turn.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waiting(Builder $query): void
+    {
+        $query->where('status', TurnDeliveryStatus::Waiting);
+    }
+
+    /**
+     * Limits the deliveries to those that wait or that a turn left being handed over, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unsettled(Builder $query): void
+    {
+        $query->whereIn('status', [TurnDeliveryStatus::Waiting, TurnDeliveryStatus::Sending])->oldest();
     }
 
     /**

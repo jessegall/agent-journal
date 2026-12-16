@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Contracts\PassingRefusal;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\AgentRunnerResolver;
@@ -24,7 +25,7 @@ use Illuminate\Queue\Attributes\Tries;
  * An agent's turn on the messages that wait for it in an inbox, with its reply to the newest of them.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
-final readonly class ReplyToMessage implements ShouldQueue
+final readonly class ReplyToMessage implements Job, ShouldQueue
 {
     /**
      * How many times a reply refused for a while is tried again, a minute in all.
@@ -115,7 +116,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
         } catch (DomainRefusal $refusal) {
-            $this->refuseOrRetry($runner, $queues, $refusal);
+            $this->refuseOrRetry($runner, $queues, $refusal, $waitingIds);
 
             return;
         }
@@ -134,17 +135,33 @@ final readonly class ReplyToMessage implements ShouldQueue
      */
     private function deliverableIdsOf(array $waitingIds): array
     {
-        $uncertain = TurnDelivery::query()->ofActorId($this->actorId)->inInbox($this->inboxId)->uncertain()->pluck('message_ids')->flatten()->all();
+        $uncertain = TurnDelivery::query()
+            ->ofActorId($this->actorId)
+            ->inInbox($this->inboxId)
+            ->uncertain()
+            ->pluck('message_ids')
+            ->flatten()
+            ->all();
 
         return array_values(array_diff($waitingIds, $uncertain));
     }
 
     /**
      * Writes why the turn cannot start, once, and tries the reply again a little later while the refusal is one that
-     * lifts by itself, such as a folder still being prepared.
+     * lifts by itself, such as a folder still being prepared; once it gives up, the messages wait for Resume.
+     *
+     * @param  InboxTurnRunner  $runner
+     * @param  Factory  $queues
+     * @param  DomainRefusal  $refusal
+     * @param  list<string>  $waitingIds
+     * @return void
      */
-    private function refuseOrRetry(InboxTurnRunner $runner, Factory $queues, DomainRefusal $refusal): void
-    {
+    private function refuseOrRetry(
+        InboxTurnRunner $runner,
+        Factory $queues,
+        DomainRefusal $refusal,
+        array $waitingIds,
+    ): void {
         if ($this->attempt === 0) {
             $runner->refuse($this->inboxId, $refusal);
         }
@@ -153,7 +170,11 @@ final readonly class ReplyToMessage implements ShouldQueue
 
         if ($isTriedAgain) {
             $queues->connection(TurnQueue::CONNECTION)->later(self::RETRY_SECONDS, $this->nextAttempt());
+
+            return;
         }
+
+        $runner->keepWaiting($this->actorId, $this->inboxId, $waitingIds, $refusal);
     }
 
     /**
