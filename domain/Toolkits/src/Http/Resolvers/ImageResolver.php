@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Sessions\AgentSessionReader;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Profiles\ProfilesApi;
 use Domain\Toolkits\Catalog\CatalogEntrySource;
 use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
@@ -42,6 +43,7 @@ final readonly class ImageResolver implements PageResolver
         private ImageRequest $request,
         private ActorNameReader $names,
         private AgentSessionReader $sessions,
+        private ProfilesApi $profiles,
     ) {}
 
     /**
@@ -54,7 +56,8 @@ final readonly class ImageResolver implements PageResolver
         $selection = ToolkitSelection::query()->forProfile($profile->id)->active()->option();
         $build = ToolkitBuild::query()->inUse()->forProfile($profile->id)->newestFirst()->option();
         $image = ProfileImage::of($selection->getOrElse(null), $build->getOrElse(null));
-        $keeping = $this->sessions->countOnImages($profile->agentActorIds());
+        $agentActorIds = $this->profiles->agentActorIdsOf($profile->id);
+        $keeping = $this->sessions->countOnImages($agentActorIds);
         $blocks = new ImageBlockReader()->blocksOf($image);
 
         return ImageData::from([

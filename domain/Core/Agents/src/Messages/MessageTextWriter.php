@@ -47,8 +47,10 @@ final readonly class MessageTextWriter
     {
         $replied = $this->inboxes->repliedMessageOf($message->inbox_id, $message->id);
         $quote = $replied->map(self::quoteOf(...))->getOrElse('');
-        $files = $message->allUploads()->map($this->attachmentOf(...))->all();
-        $subject = $this->records->lineOf($message->root, $reader);
+        $uploads = $this->inboxes->uploadsOfMessage($message->inbox_id, $message->id);
+        $files = $uploads->map($this->attachmentOf(...))->all();
+        $inbox = $this->inboxes->findOrFail($message->inbox_id);
+        $subject = $this->records->lineOf($inbox, $reader);
 
         $texts = array_filter([
             $subject,

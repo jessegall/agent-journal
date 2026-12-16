@@ -48,6 +48,18 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
+     * The ids of the actors of the agents that work by the profile.
+     *
+     * @return list<string>
+     */
+    public function agentActorIdsOf(string $profileId): array
+    {
+        $profile = $this->findOrFail($profileId);
+
+        return $profile->agentActorIds();
+    }
+
+    /**
      * The profile the journal ships as the default, if it is there.
      *
      * @return Option<Profile>

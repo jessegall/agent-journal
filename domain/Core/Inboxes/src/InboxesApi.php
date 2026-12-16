@@ -418,6 +418,18 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The files given with the message.
+     *
+     * @return Collection<int, Upload>
+     */
+    public function uploadsOfMessage(string $inboxId, string $messageId): Collection
+    {
+        $message = $this->messageOf($inboxId, $messageId);
+
+        return $message->allUploads();
+    }
+
+    /**
      * The message the message replies to; none when it replies to none.
      *
      * @return Option<Message>
