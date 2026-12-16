@@ -22,7 +22,7 @@ main() {
         chosen) draw_chosen_row ;;
         enter) press_enter_on "$RELEASE/installer/menus/$SCREEN.json" ;;
         fill) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
-            jq -c '[.sections[] | select(.type == "text") | .lines[]]' > "$HOME/result" ;;
+            jq -c '[.sections[] | select(.type == "text" or .type == "details") | .lines[]]' > "$HOME/result" ;;
         draw) draw_filled "$RELEASE/installer/menus/$SCREEN.json" ;;
         sized) draw_sized ;;
         press) press_keys "$RELEASE/installer/menus/$SCREEN.json" ;;

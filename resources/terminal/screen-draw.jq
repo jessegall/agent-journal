@@ -9,6 +9,7 @@ def esc: "\u001b[";
 # The colour of each role, as a 256-colour number on dark and on light, and a 16-colour number by meaning.
 def roles: {
     title: {dark: 254, light: 234, plain: null, bold: true},
+    subtitle: {dark: 248, light: 238, plain: 8},
     text: {dark: 254, light: 234, plain: null},
     muted: {dark: 247, light: 59, plain: 8},
     accent: {dark: 69, light: 26, plain: (if $theme == "dark" then 12 else 4 end)},
@@ -45,11 +46,11 @@ def background($filled):
     else "" end;
 
 def paint($role; $bold; $filled):
-    if $colors == "no" then (if $bold then esc + "1m" else "" end)
+    if $colors == "no" then esc + (if $bold or roles[$role].bold == true then "0;1m" else "0m" end)
     else esc + "0;" + foreground($role) + background($filled)
         + (if $bold or roles[$role].bold == true then ";1" else "" end) + "m" end;
 
-def reset: if $colors == "no" then esc + "0m" else esc + "0m" end;
+def reset: esc + "0m";
 
 def clean: tostring | gsub("[\u0000-\u001f\u007f-\u009f]"; " ");
 
@@ -104,7 +105,7 @@ def gap: row([]; []; false);
 def header_rows($section):
     (if $section.isDone then [piece((if $colors == "no" then "[x]" else "✓" end); "good"), piece(" "; "text")] else [] end) as $sign
     | [row($sign + [strong($section.title; "title")]; []; false) + {centred: true}]
-    + (if $section.line then [$section.line | clean | wrapped | .[] | row([piece(.; "muted")]; []; false) + {centred: true}] else [] end);
+    + (if $section.line then [$section.line | clean | wrapped | .[] | row([piece(.; "subtitle")]; []; false) + {centred: true}] else [] end);
 
 # A check's row: its sign, its label two cells after it and its word on the right, coloured by how it stands.
 def check_row($item):

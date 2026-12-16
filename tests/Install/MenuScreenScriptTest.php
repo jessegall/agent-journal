@@ -274,14 +274,14 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringContainsString('Pulled', $drawn);
     }
 
-    public function test_a_line_that_marks_a_list_becomes_its_lines_on_the_details_screen(): void
+    public function test_a_line_that_marks_a_list_becomes_its_lines_in_the_failure_details(): void
     {
         $docker = $this->world();
 
         $docker->run($this->script(), [
             'RELEASE' => dirname(__DIR__, 2),
             'STEP' => 'fill',
-            'SCREEN' => 'install-details',
+            'SCREEN' => 'install-failure',
             'VALUES' => json_encode([
                 'failed_title' => 'Stopped',
                 'details' => [
