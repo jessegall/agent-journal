@@ -1,10 +1,13 @@
 # Draws a screen the journal sends over the whole terminal: its sections in one column in the middle, no frame.
-# Arguments: $width and $height of the terminal, $colors ("256", "16" or "no"), $theme ("dark" or "light") and $tick,
-# the tenths of a second that turn a spinner.
+# Arguments: $width and $height of the terminal, $colors ("256", "16" or "no"), $glyphs ("unicode" or "ascii"), $theme
+# ("dark" or "light") and $tick, the tenths of a second that turn a spinner.
 # Input: the state menu-state.jq keeps: the screen's JSON, the key the cursor is on and the values typed into fields.
 # Output: one line for each row of the terminal, so the loop redraws only the rows that changed.
 
 def esc: "\u001b[";
+
+# Whether the terminal draws only plain characters, so every sign, rule and bar is drawn from them.
+def ascii: $glyphs == "ascii";
 
 # The colour of each role, as a 256-colour number on dark and on light, and a 16-colour number by meaning.
 def roles: {
@@ -89,13 +92,13 @@ def clipped($cells):
         | if $room <= 0 then .
           else .pieces += [$piece + {text: ($piece.text | .[:$room])}] | .room -= ($piece.text | length) end)
     | if .room < 0 and (.pieces | length) > 0 then
-        .pieces[-1].text |= (.[:-1] + (if $colors == "no" then "~" else "…" end))
+        .pieces[-1].text |= (.[:-1] + (if ascii then "~" else "…" end))
       else . end
     | .pieces;
 
 # A row of the column: its pieces from the left, its pieces at the right edge, and whether the cursor stands on it.
 def spinner_frame:
-    if $colors == "no" then ["|", "/", "-", "\\"][$tick % 4]
+    if ascii then ["|", "/", "-", "\\"][$tick % 4]
     else ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"][$tick % 10] end;
 
 def row($left; $right; $cursor): {left: $left, right: $right, cursor: $cursor};
@@ -103,7 +106,7 @@ def gap: row([]; []; false);
 
 # The title in bold and the line under it, both centred.
 def header_rows($section):
-    (if $section.isDone then [piece((if $colors == "no" then "[x]" else "✓" end); "good"), piece(" "; "text")] else [] end) as $sign
+    (if $section.isDone then [piece((if ascii then "[x]" else "✓" end); "good"), piece(" "; "text")] else [] end) as $sign
     | [row($sign + [strong($section.title; "title")]; []; false) + {centred: true}]
     + (if $section.line then [$section.line | clean | wrapped | .[] | row([piece(.; "subtitle")]; []; false) + {centred: true}] else [] end);
 
@@ -113,7 +116,7 @@ def check_row($item):
         waiting: ["·", "[ ]", "disabled", "disabled", "disabled"], failed: ["✕", "[!]", "danger", "text", "danger"]}[$item.mark]
     as [$sign, $plain, $signRole, $labelRole, $wordRole]
     | ($item.mark == "running" or $item.mark == "failed") as $strong
-    | row([(if $colors == "no" then strong($plain; $signRole) else piece($sign; $signRole) end), piece(" "; "text"),
+    | row([(if ascii then strong($plain; $signRole) else piece($sign; $signRole) end), piece(" "; "text"),
             (if $item.mark == "running" then strong($item.label; $labelRole) else piece($item.label; $labelRole) end)];
         (if $item.line then [(if $strong then strong($item.line; $wordRole) else piece($item.line; $wordRole) end)] else [] end);
         false);
@@ -129,7 +132,7 @@ def is_check: .mark == "done" or .mark == "running" or .mark == "waiting" or .ma
 # after it, and at the right edge whether it is the current choice; without colour the circle is (*) or ( ).
 def option_row($item; $focus):
     ($item.mark == "chosen") as $chosen
-    | (if $colors == "no" then (if $chosen then "(*)" else "( )" end) else (if $chosen then "●" else "○" end) end) as $sign
+    | (if ascii then (if $chosen then "(*)" else "( )" end) else (if $chosen then "●" else "○" end) end) as $sign
     | row([piece($sign; (if $chosen then "text" else "muted" end)), piece(" "; "text"), strong($item.label; "text")];
         [piece($item.markLabel // ""; "muted")];
         ($focus == $item.key));
@@ -148,7 +151,7 @@ def all_list_rows($section; $focus; $longest):
             ($focus == $item.key)) end];
 
 # A list longer than the room it has shows the items around the cursor, each with the rows a narrow window gives it,
-# and how many items stand above and below.
+# how many items stand above and below, and at the right which of them show, such as 6–10 of 18.
 def list_rows($section; $focus; $room; $longest):
     [all_list_rows($section; $focus; $longest)[] | narrowed([.])] as $groups
     | if ([$groups[] | length] | add // 0) <= $room then [$groups[][]]
@@ -157,15 +160,17 @@ def list_rows($section; $focus; $room; $longest):
         | ([$groups | to_entries[] | select(.value[0].cursor) | .key][0] // 0) as $at
         | ([[$at - ($shown / 2 | floor), 0] | max, ($groups | length) - $shown] | min) as $start
         | [$groups[$start:$start + $shown][][]]
-          + [row([piece((if $colors == "no" then "^ " else "↑ " end) + "\($start) above   "
-                + (if $colors == "no" then "v " else "↓ " end) + "\(($groups | length) - $start - $shown) below"; "muted")]; []; false)]
+          + [row([piece((if ascii then "^ " else "↑ " end) + "\($start) above   "
+                + (if ascii then "v " else "↓ " end) + "\(($groups | length) - $start - $shown) below"; "muted")];
+              [piece("\($start + 1)" + (if ascii then "-" else "–" end) + "\($start + $shown) of \($groups | length)"; "muted")];
+              false)]
       end;
 
 # A question before a deletion: a rounded frame in Danger around the question in bold, what it deletes in Muted, the
 # two choices side by side four cells apart with the focused one filled, and the screen's keys; without colour the
 # frame is drawn in plain characters.
 def framed($inner):
-    (if $colors == "no" then ["+", "+", "+", "+", "-", "|"] else ["╭", "╮", "╰", "╯", "─", "│"] end)
+    (if ascii then ["+", "+", "+", "+", "-", "|"] else ["╭", "╮", "╰", "╯", "─", "│"] end)
         as [$topLeft, $topRight, $bottomLeft, $bottomRight, $across, $side]
     | (column - 2) as $inside
     | [row([piece($topLeft + ($across * $inside) + $topRight; "danger")]; []; false)]
@@ -173,7 +178,7 @@ def framed($inner):
       + [row([piece($bottomLeft + ($across * $inside) + $bottomRight; "danger")]; []; false)];
 
 def choice_mark($focused):
-    piece((if $focused | not then " " elif $colors == "no" then ">" else "›" end); "accent") + {bold: true};
+    piece((if $focused | not then " " elif ascii then ">" else "›" end); "accent") + {bold: true};
 
 def choice_piece($item; $focused; $danger):
     {text: (" " + ($item.label | clean) + "  "), role: (if $danger then "danger" else "text" end), bold: $focused,
@@ -203,7 +208,7 @@ def button_rows($section; $focus):
 # without colour the sign stands in brackets and the words four cells after it.
 def notice_rows($section):
     ({good: "good", warning: "warning", danger: "danger"}[$section.role] // "accent") as $role
-    | (if $colors == "no" then ({good: "[x]", warning: "[!]", danger: "[!]"}[$role] // "[i]")
+    | (if ascii then ({good: "[x]", warning: "[!]", danger: "[!]"}[$role] // "[i]")
        else ({good: "✓", warning: "!", danger: "✕"}[$role] // "i") end) as $sign
     | (" " * (($sign | length) + 1)) as $indent
     | ($role == "accent" or $role == "warning" or $colors == "no") as $boldSign
@@ -223,7 +228,7 @@ def caret_pieces($value; $at; $cells; $caret):
 
 # A refusal under a field: its sign at the value column and its words beside it, wrapped at the column the words start.
 def error_rows($error; $valueAt; $valueCells):
-    (if $colors == "no" then "[!]" else "✕" end) as $sign
+    (if ascii then "[!]" else "✕" end) as $sign
     | ($valueAt + ($sign | length) + 1) as $wordsAt
     | ($error | wrapped([$valueCells - ($sign | length) - 1, 10] | max)) as $lines
     | [row([piece(" " * $valueAt; "text"), piece($sign; "danger"), piece(" " + $lines[0]; "text")]; []; false)]
@@ -239,14 +244,14 @@ def field_rows($section; $state):
     | ($state.values[$field.name] // $field.value // "") as $value
     | (($state.label_cells // ($field.label | length)) + 3) as $valueAt
     | (column - $valueAt) as $valueCells
-    | (if $colors == "no" then "_" else "▏" end) as $caret
+    | (if ascii then "_" else "▏" end) as $caret
     | (" " * ($valueAt - ($field.label | length))) as $between
     | [row([(if $editing then strong($field.label; "text") else piece($field.label; "muted") end), piece($between; "text")]
           + (if $value == "" and ($editing | not) then [piece($field.placeholder // ""; "disabled")]
              elif $editing then caret_pieces($value; ($value | length) - ($state.back // 0); $valueCells - 1; $caret)
              else [piece($value | .[-$valueCells:]; "text")] end);
           []; (if $editing then "bare" else false end))]
-      + [row([piece(" " * $valueAt; "text"), piece((if $colors == "no" then "-" elif $editing or $errored then "━" else "─" end) * $valueCells;
+      + [row([piece(" " * $valueAt; "text"), piece((if ascii then "-" elif $editing or $errored then "━" else "─" end) * $valueCells;
             (if $errored then "danger" elif $editing then "accent" else "line" end))]; []; false)]
       + (if $errored then error_rows($section.error; $valueAt; $valueCells) else [] end);
 
@@ -259,8 +264,8 @@ def choice_rows($section; $state):
         | . as $option
         | (($chosen | index($option.value)) != null) as $on
         | (if $field.type == "choice" then
-            (if $colors == "no" then (if $on then "(*)" else "( )" end) else (if $on then "●" else "○" end) end)
-           else (if $colors == "no" then (if $on then "[x]" else "[ ]" end) else (if $on then "[✓]" else "[ ]" end) end) end) as $sign
+            (if ascii then (if $on then "(*)" else "( )" end) else (if $on then "●" else "○" end) end)
+           else (if ascii then (if $on then "[x]" else "[ ]" end) else (if $on then "[✓]" else "[ ]" end) end) end) as $sign
         | row([piece($sign; (if $on then "chosen" else "muted" end)), piece(" " + .label; (if $on then "chosen" else "text" end))];
             []; ($state.focus == "\($field.name)=\(.value)"))];
 
@@ -277,7 +282,7 @@ def tab_rows_drawn($section; $state):
                piece("─" * ([column - $before - ($labels[$open] | length), 0] | max); "line")]; []; false)];
 
 def tab_rows($section; $state):
-    if $colors == "no" then
+    if ascii then
         [row([$section.tabItems | to_entries[]
             | (if .key > 0 then [piece("  "; "text")] else [] end)
               + [if .value.key == $section.openKey then strong("[ " + .value.label + " ]"; "text") else piece(.value.label; "text") end]]
@@ -285,12 +290,16 @@ def tab_rows($section; $state):
     else tab_rows_drawn($section; $state) end;
 
 
-# A bar of the cells given: whole cells and an eighth block in Accent on the bar track; without colour [####....].
+# A bar of the cells given: whole cells and an eighth block in Accent on the bar track; without colour whole cells on a
+# light shade, and in plain characters [####....].
 def bar($done; $total; $cells):
     (if $total > 0 then ([$done / $total, 1] | min) else 0 end) as $part
-    | if $colors == "no" then
+    | if ascii then
         (($cells - 2) * $part + 0.5 | floor) as $full
         | [piece("[" + ("#" * $full) + ("." * ($cells - 2 - $full)) + "]"; "text")]
+      elif $colors == "no" then
+        ($cells * $part + 0.5 | floor) as $full
+        | [piece(("█" * $full) + ("░" * ($cells - $full)); "text")]
       else
         ($cells * 8 * $part + 0.5 | floor) as $eighths
         | ($eighths / 8 | floor) as $full
@@ -331,7 +340,7 @@ def progress_rows($section):
 
 # The journal's mark: an open book in the accent colour, centred; without colour in plain characters.
 def mark_rows:
-    (if $colors == "no" then ["+----+----+", "|    |    |", "+----+----+"] else ["╭────┬────╮", "│    │    │", "╰────┴────╯"] end)
+    (if ascii then ["+----+----+", "|    |    |", "+----+----+"] else ["╭────┬────╮", "│    │    │", "╰────┴────╯"] end)
     | [.[] | row([piece(.; "accent")]; []; false) + {centred: true}];
 
 # Text lines in their look: plain, a lead line over muted ones, a centred greeting, bold, or a muted note; an empty
@@ -400,11 +409,11 @@ def draw_row($row; $x; $cells; $centred):
     (length_of($row.left)) as $used
     | (if $centred then (($cells - $used) / 2 | floor) else 0 end) as $indent
     | (if $row.cursor == "bare" then
-        esc + "\($x - 2)G" + paint("accent"; true; false) + (if $colors == "no" then ">" else "›" end)
+        esc + "\($x - 2)G" + paint("accent"; true; false) + (if ascii then ">" else "›" end)
       elif $row.cursor then
         esc + "\($x - 3)G" + paint("text"; false; true) + (" " * ($cells + 6))
         + esc + "\($x - 2)G" + paint("accent"; true; true)
-        + (if $row.cursor == "pending" then spinner_frame elif $colors == "no" then ">" else "›" end)
+        + (if $row.cursor == "pending" then spinner_frame elif ascii then ">" else "›" end)
       else "" end)
     + esc + "\($x + $indent)G"
     + ((if ($row.right | length) > 0 then $cells - length_of($row.right) - 2 else $cells end) as $room

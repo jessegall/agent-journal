@@ -91,6 +91,15 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringNotContainsString($above, $drawn);
     }
 
+    public function test_a_scrolled_list_says_which_of_its_items_show(): void
+    {
+        $items = array_map(static fn (int $at): array => self::item("i{$at}", "Item {$at}", 'On'), range(0, 9));
+
+        $drawn = implode("\n", $this->drawnAt(70, 14, $items, 'i9'));
+
+        $this->assertMatchesRegularExpression('/\b\d+-10 of 10\b/', $drawn);
+    }
+
     public function test_a_screen_24_lines_high_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
     {
         $lines = array_map(static fn (int $at): array => [
@@ -272,6 +281,32 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringContainsString('43%', $drawn);
         $this->assertStringContainsString('DETAILS', $drawn);
         $this->assertStringContainsString('Pulled', $drawn);
+    }
+
+    public function test_without_colour_a_unicode_terminal_keeps_its_signs_and_bars(): void
+    {
+        $docker = $this->world();
+        $values = [
+            'steps_done' => 2,
+            'steps_total' => 4,
+            'current_step' => 'Downloading',
+            'current_done' => 1,
+            'current_total' => 2,
+            'current_started' => 1000,
+        ];
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'draw',
+            'SCREEN' => 'install-progress',
+            'GLYPHS' => 'unicode',
+            'VALUES' => json_encode($values, JSON_THROW_ON_ERROR),
+        ]);
+
+        $drawn = (string) file_get_contents("{$docker->home}/result");
+
+        $this->assertStringContainsString("\u{2588}\u{2591}", $drawn);
+        $this->assertStringNotContainsString('[#', $drawn);
     }
 
     public function test_a_line_that_marks_a_list_becomes_its_lines_in_the_failure_details(): void

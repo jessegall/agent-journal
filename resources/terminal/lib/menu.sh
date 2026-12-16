@@ -319,9 +319,10 @@ spinner_turns() {
 }
 
 screen_loop() {
-    local screen=$1 scratch=$2 values=$3 state key size drawn_size= dirty=yes colors theme result tick=0 turning
+    local screen=$1 scratch=$2 values=$3 state key size drawn_size= dirty=yes colors theme result tick=0 turning glyphs
     local filled= seen=
     colors=$(screen_colours)
+    glyphs=$(screen_glyphs)
     theme=$(screen_theme)
     if [ -n "$values" ]; then
         seen=$(values_of "$values")
@@ -472,7 +473,7 @@ shows_details() {
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
 draw_changed_rows() {
     printf '%s\n' "$1" | jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
-        --argjson tick "$6" --argjson now "$(date +%s)" --argjson wide "$(shows_details "$1")" \
+        --arg glyphs "${glyphs:-unicode}" --argjson tick "$6" --argjson now "$(date +%s)" --argjson wide "$(shows_details "$1")" \
         -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
     changed_lines "$5/drawn" < "$5/drawing" > /dev/tty
     mv "$5/drawing" "$5/drawn"
@@ -498,6 +499,16 @@ screen_colours() {
         *truecolor*|*24bit*|*256color*) printf '256\n' ;;
         *) printf '16\n' ;;
     esac
+}
+
+# Signs, rules and bars are drawn in Unicode, with or without colour, and in plain characters on a dumb terminal or with
+# JOURNAL_ASCII=yes, so colour and characters are chosen apart.
+screen_glyphs() {
+    if [ "${JOURNAL_ASCII:-}" = yes ] || [ "${TERM:-dumb}" = dumb ]; then
+        printf 'ascii\n'
+    else
+        printf 'unicode\n'
+    fi
 }
 
 # A terminal that names its background colour light in COLORFGBG gets the light colours; any other the dark ones.
