@@ -267,18 +267,21 @@ stop_details_feeder() {
     rm -f -- "$1.feeder"
 }
 
-# The details closed: no lines, and the key that shows them.
+# The details closed: no lines at all, so neither their title nor their room shows, and the key that shows them.
 hide_details() {
-    write_findings "$1.more" '{"details_label": "show details", "details": []}'
+    local label
+    label=$(text_of menu.show_details)
+    write_findings "$1.more" "$(jq -n -c --arg label "$label" '{details_label: $label, details: null}')"
 }
 
 # Keeps the last lines the steps printed beside the screen's values every second, while the details are open.
 feed_details() {
-    local project lines
+    local project lines label
     project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$2/.env" 2> /dev/null)
+    label=$(text_of menu.hide_details)
     while :; do
         lines=$(detail_lines "${DETAILS_LOG:-$1.log}" "$project")
-        write_findings "$1.more" "$(jq -n -c --argjson lines "${lines:-[]}" '{details_label: "hide details", details: $lines}')"
+        write_findings "$1.more" "$(jq -n -c --argjson lines "${lines:-[]}" --arg label "$label" '{details_label: $label, details: $lines}')"
         sleep 1
     done
 }

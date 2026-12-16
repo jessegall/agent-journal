@@ -91,9 +91,11 @@ draw_filled() {
 
 # The screen given in SCREEN_JSON with its focus, drawn without colour at WIDTH by HEIGHT, its escape codes left out.
 draw_sized() {
+    local wide
+    wide=$(shows_details "$SCREEN_JSON")
     printf '%s' "$SCREEN_JSON" |
         jq -r --argjson height "$HEIGHT" --argjson width "$WIDTH" --arg colors "${COLORS:-no}" --arg glyphs "${GLYPHS:-ascii}" --arg theme "${THEME:-dark}" --argjson tick 0 \
-            -f "$RELEASE/resources/terminal/screen-draw.jq" |
+            --argjson wide "$wide" -f "$RELEASE/resources/terminal/screen-draw.jq" |
         if [ "${RAW:-}" = yes ]; then cat; else sed 's/\x1b\[[0-9;]*[A-Za-z]/ /g'; fi > "$HOME/result"
 }
 

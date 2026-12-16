@@ -22,6 +22,11 @@ final class MenuScreenScriptTest extends EngineTestCase
      */
     private const string IMAGE_PULLED = 'Image pulled';
 
+    /**
+     * A line longer than the narrow column, which breaks where the column ends.
+     */
+    private const string STEPS_LINE = 'Steps of the install run one after another, and each shows how far it came while it runs here.';
+
     private const string ENTER = "\e[?1049h";
 
     private const string LEAVE = "\e[?1049l";
@@ -212,6 +217,51 @@ final class MenuScreenScriptTest extends EngineTestCase
         $heights = array_map($this->heightWithDetailLines(...), [0, 3, 30]);
 
         $this->assertSame([$heights[0], $heights[0], $heights[0]], $heights);
+    }
+
+    public function test_closed_details_draw_no_title_and_the_text_keeps_its_width_open_or_closed(): void
+    {
+        $closed = explode("\n", $this->drawnScreen(140, 40, self::detailsScreen(null)));
+        $open = explode("\n", $this->drawnScreen(140, 40, self::detailsScreen([['source' => 'docker', 'text' => self::IMAGE_PULLED]])));
+        $longLine = static fn (array $drawn): array => array_values(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'Steps')));
+
+        $this->assertSame([], array_values(array_filter($closed, static fn (string $line): bool => str_contains($line, 'DETAILS'))));
+        $this->assertNotSame([], array_values(array_filter($open, static fn (string $line): bool => str_contains($line, 'DETAILS'))));
+        $this->assertSame($longLine($closed), $longLine($open));
+    }
+
+    /**
+     * A screen with a line of text, and details that are closed (no lines) or open (a list of lines).
+     *
+     * @param  list<array<string, string>>|null  $lines
+     * @return array<string, mixed>
+     */
+    private static function detailsScreen(array|null $lines): array
+    {
+        return [
+            'screen' => [
+                'sections' => [
+                    [
+                        'type' => 'header',
+                        'title' => 'Installing',
+                        'line' => null,
+                    ],
+                    [
+                        'type' => 'text',
+                        'lines' => [
+                            self::STEPS_LINE,
+                        ],
+                    ],
+                    [
+                        'type' => 'details',
+                        'title' => 'Details',
+                        'lines' => $lines,
+                        'height' => 10,
+                    ],
+                ],
+            ],
+            'focus' => null,
+        ];
     }
 
     /**

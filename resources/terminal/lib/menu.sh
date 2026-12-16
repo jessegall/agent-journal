@@ -467,9 +467,10 @@ FIELDS
     jq -c --argjson values "$typed" '{action: "choose", key: ([.sections[] | select(.type == "button") | .key][0] // ""), values: $values, choices: {}}' "$1"
 }
 
-# Whether the screen shows lines of details, which take the wide column.
+# Whether the screen has details, shown or not: such a screen keeps the wide column, so its bars keep their width when
+# the details open or close.
 shows_details() {
-    printf '%s\n' "$1" | jq '[.screen.sections[] | select(.type == "details") | .lines | select(type == "array" and length > 0)] | length > 0'
+    printf '%s\n' "$1" | jq '[.screen.sections[] | select(.type == "details")] | length > 0'
 }
 
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.

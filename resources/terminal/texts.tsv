@@ -106,7 +106,7 @@ install.replace_question	Delete all of it? Type yes:
 install.replace_unasked	Nothing was changed. Delete it too with JOURNAL_REPLACE_STORAGE=yes.
 install.running	Agent Journal is running at :address
 install.step_database	Setting up the database
-install.step_downloading	Downloading
+install.step_downloading	Downloading and building
 install.step_installing	Installing
 install.step_preparing	Preparing
 installation.no_range	No free address range is left for the agents' network: remove a Docker network you no longer use.
@@ -138,7 +138,8 @@ menu.database_stopped	Setting up the database stopped
 menu.docker_hint	Check that Docker is running, then try again.
 menu.docker_silent	Docker does not answer: start Docker, then run the install line again.
 menu.downloading_hint	Check your internet connection, then try again.
-menu.downloading_stopped	Downloading stopped
+menu.downloading_stopped	Downloading and building stopped
+menu.hide_details	hide details
 menu.installed_in	Installed in :folder
 menu.installing_stopped	Installing stopped
 menu.name_characters	Use letters, numbers, spaces, dots and dashes, at most 40.
@@ -151,6 +152,7 @@ menu.preparing_stopped	Preparing stopped
 menu.press_enter	Press Enter to go on.
 menu.quit	Nothing was installed. What you typed is kept for the next time you run the line.
 menu.see_details	Press D to see the details.
+menu.show_details	show details
 menu.ssh_tunnel	Over SSH, first run on your own machine: ssh -L :port:localhost::port :user@:server
 menu.stopped	The install was stopped. Run the install line again to go on.
 menu.waiting_for_docker	Waiting for Docker
