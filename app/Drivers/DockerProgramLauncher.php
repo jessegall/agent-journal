@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -12,7 +13,9 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
@@ -21,7 +24,6 @@ use App\Engine\Drivers\Exceptions\ProgramImagePreparing;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Projects\ScratchVolumeResolver;
-use App\Engine\Sessions\Dto\ImagePart;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Sessions\ProgramImages;
 use App\Engine\Shell\ProcessReader;
@@ -36,6 +38,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Runs a provider's program in an agent container, served by socat on a socket in a folder shared with the container:
@@ -90,6 +93,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private DockerService $docker,
         private ProgramImages $images,
         private QueueingDispatcher $jobs,
+        private AgentImageResolver $resolver,
         private Repository $cache,
         private Filesystem $files,
         private LoginFileWriter $logins,
@@ -153,16 +157,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     #[Override]
     public function assertStartable(ProgramStartOptions $start): void
     {
-        $provider = $this->providers->of($start->program);
-        $image = $this->images->existingProviderImage($provider);
-
-        if ($image->isEmpty()) {
-            $this->askForImage(new PrepareProviderImage($provider->key()));
-
-            throw ProgramImagePreparing::refusal();
-        }
-
-        $wanted = $this->wantedContainerOf($start, $image->get());
+        $wanted = $this->wantedContainerOf($start, $this->preparedImageOf($start));
         $name = new AgentContainer($start->actorId)->name();
         $existing = Option::fromValue($this->docker->inspectNamed($name));
 
@@ -185,7 +180,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     private function startTerminalContainer(ProgramStartOptions $start): ContainerSocket
     {
-        $image = $this->images->providerImage($this->providers->of($start->program));
+        $image = $this->imageForStart($start);
 
         $startId = strtolower((string) Str::ulid());
         $source = "{$this->stdioRoot}/{$startId}";
@@ -218,7 +213,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     private function agentContainerFor(ProgramStartOptions $start): string
     {
-        $image = $this->images->providerImage($this->providers->of($start->program));
+        $image = $this->imageForStart($start);
 
         $stdioSource = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot);
 
@@ -233,7 +228,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $existing = Option::fromValue($this->docker->inspectNamed($name));
 
         $kept = $existing->filter(static fn (ContainerInspection $found): bool => $found->isRunning()
-            && $found->matchesStart($wanted->digest()));
+            && $found->matchesImageAndStart($wanted));
 
         foreach ($kept as $container) {
             return $container->id;
@@ -255,6 +250,58 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+    {
+        return new Some($this->resolver->resolve($actor, $provider, $session));
+    }
+
+    /**
+     * The id of the image the start runs on: the image of its receipt while Docker still holds it on this machine, or
+     * the provider image for a start that brings none.
+     *
+     * @throws ProgramStartRefused
+     */
+    private function imageForStart(ProgramStartOptions $start): string
+    {
+        foreach ($start->programImage as $receipt) {
+            $this->images->assertCurrent($receipt);
+
+            return $receipt->imageDigest;
+        }
+
+        return $this->images->providerImage($this->providers->of($start->program))->digest;
+    }
+
+    /**
+     * The id of the image the start would run on, without building one: a start whose provider image is not built yet
+     * queues its build and is refused, to be tried again once it is ready.
+     *
+     * @throws ProgramImagePreparing
+     * @throws ProgramStartRefused
+     */
+    private function preparedImageOf(ProgramStartOptions $start): string
+    {
+        foreach ($start->programImage as $receipt) {
+            $this->images->assertCurrent($receipt);
+
+            return $receipt->imageDigest;
+        }
+
+        $provider = $this->providers->of($start->program);
+
+        foreach ($this->images->existingProviderImage($provider) as $image) {
+            return $image->digest;
+        }
+
+        $this->askForImage(new PrepareProviderImage($provider->key()));
+
+        throw ProgramImagePreparing::refusal();
+    }
+
+    /**
      * Queues the build of an image, unless a build of it is queued or running already.
      */
     private function askForImage(PrepareProviderImage $preparation): void
@@ -269,7 +316,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     /**
      * The agent container a start asks for: its image, its folders and the folder it works in, with their digest.
      */
-    private function wantedContainerOf(ProgramStartOptions $start, ImagePart $image): ContainerStart
+    private function wantedContainerOf(ProgramStartOptions $start, string $imageId): ContainerStart
     {
         $stdioSource = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot);
         $stdio = Mount::writable($stdioSource, Mount::DRIVER_STDIO_FOLDER);
@@ -286,10 +333,10 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         ];
 
         $labels = [
-            self::IMAGE_LABEL => $image->digest,
+            self::IMAGE_LABEL => $imageId,
         ];
 
-        $container = $this->journalContainerOf($image, $name, self::IDLE_COMMAND, $mounts, $start);
+        $container = $this->journalContainerOf($imageId, $name, self::IDLE_COMMAND, $mounts, $start);
 
         return $container->withLabels($labels)->withDigestLabel();
     }
@@ -298,7 +345,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * A container of the agent image that reaches the journal by its host name, with the folders it sees, working in the
      * start's folder.
      *
-     * @param  ImagePart  $image
+     * @param  string  $imageId
      * @param  string  $name
      * @param  list<string>  $command
      * @param  list<Mount>  $mounts
@@ -306,14 +353,14 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * @return ContainerStart
      */
     private function journalContainerOf(
-        ImagePart $image,
+        string $imageId,
         string $name,
         array $command,
         array $mounts,
         ProgramStartOptions $start,
     ): ContainerStart {
         return ContainerStart::from([
-            'image' => $image->reference,
+            'image' => $imageId,
             'name' => $name,
             'command' => $command,
             'hosts' => [
@@ -345,7 +392,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private function assertReplaceable(string $actorId, Option $existing, ContainerStart $wanted): void
     {
         $isReplaced = $existing->filter(static fn (ContainerInspection $found): bool => $found->isRunning()
-            && ! $found->matchesStart($wanted->digest()))->isDefined();
+            && ! $found->matchesImageAndStart($wanted))->isDefined();
 
         if (! $isReplaced) {
             return;

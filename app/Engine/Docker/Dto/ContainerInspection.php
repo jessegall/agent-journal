@@ -20,6 +20,7 @@ final class ContainerInspection extends JournalDto
      * @param  ContainerState  $state
      * @param  ReportedConfig  $config
      * @param  list<array<string, mixed>>  $mounts  each mount as Docker reports it
+     * @param  string  $imageDigest  the id of the image the container runs, whatever tag it was started by
      */
     public function __construct(
         #[MapInputName('Id')]
@@ -31,6 +32,8 @@ final class ContainerInspection extends JournalDto
         public readonly ReportedConfig $config,
         #[MapInputName('Mounts')]
         public readonly array $mounts = [],
+        #[MapInputName('Image')]
+        public readonly string $imageDigest = '',
     ) {}
 
     /**
@@ -58,6 +61,15 @@ final class ContainerInspection extends JournalDto
         $digest = $this->config->labels[ContainerDescriptor::LABEL] ?? null;
 
         return $digest !== null && $this->matchesStart($digest);
+    }
+
+    /**
+     * Whether the container runs the exact image the start asks for and is still what the start describes; a label that
+     * matches on other bytes is no match.
+     */
+    public function matchesImageAndStart(ContainerStart $wanted): bool
+    {
+        return $this->imageDigest === $wanted->image && $this->matchesStart($wanted->digest());
     }
 
     /**

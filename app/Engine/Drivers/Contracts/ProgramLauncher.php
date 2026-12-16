@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Sessions\Models\AgentSession;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
 
@@ -46,4 +50,17 @@ interface ProgramLauncher
      * @throws ProgramStartRefused naming those commands
      */
     public function assertStartable(ProgramStartOptions $start): void;
+
+    /**
+     * The receipt of the image the agent's program runs on, for a launcher that runs programs in images; none for one
+     * that runs them without.
+     *
+     * @param  Actor  $actor
+     * @param  AccountProvider  $provider
+     * @param  Option<AgentSession>  $session  the session the start resumes
+     * @return Option<ProgramImageData>
+     *
+     * @throws ProgramStartRefused
+     */
+    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option;
 }

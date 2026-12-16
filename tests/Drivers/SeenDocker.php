@@ -554,6 +554,7 @@ final class SeenDocker implements DockerService
 
         return ContainerInspection::from([
             'Id' => $containerId,
+            'Image' => $start->image,
             'State' => $state,
             'Config' => $config,
             'Mounts' => $mounts,

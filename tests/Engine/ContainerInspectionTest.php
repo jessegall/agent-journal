@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Docker\DockerClient;
 use App\Engine\Docker\Dto\ContainerInspection;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Http;
@@ -26,5 +27,21 @@ final class ContainerInspectionTest extends EngineTestCase
 
         $this->assertSame([], $inspection->config->command);
         $this->assertSame('alpine:3.20', $inspection->config->image);
+    }
+
+    public function test_a_container_with_the_wanted_labels_on_other_bytes_is_no_match(): void
+    {
+        $wanted = ContainerStart::from(['image' => 'sha256:wanted', 'name' => 'journal-agent-1', 'command' => ['sleep']])->withDigestLabel();
+        $labels = $wanted->labels;
+        $running = static fn (string $image): ContainerInspection => ContainerInspection::from([
+            'Id' => 'c1',
+            'Image' => $image,
+            'State' => ['Running' => true, 'ExitCode' => 0, 'Status' => 'running', 'StartedAt' => '2026-12-16T08:00:00Z'],
+            'Config' => ['Image' => 'sha256:wanted', 'Cmd' => ['sleep'], 'WorkingDir' => '', 'Labels' => $labels],
+            'Mounts' => [],
+        ]);
+
+        $this->assertTrue($running('sha256:wanted')->matchesImageAndStart($wanted));
+        $this->assertFalse($running('sha256:other')->matchesImageAndStart($wanted));
     }
 }

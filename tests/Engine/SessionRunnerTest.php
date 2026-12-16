@@ -8,7 +8,9 @@ use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\PrintDriver;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
@@ -191,6 +193,12 @@ final class SessionRunnerTest extends EngineTestCase
 
             #[Override]
             public function assertStartable(ProgramStartOptions $start): void {}
+
+            #[Override]
+            public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+            {
+                return None::create();
+            }
         };
     }
 }

@@ -7,6 +7,7 @@ namespace App\Engine\Drivers;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Data\ProgramImageData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -31,6 +32,13 @@ final readonly class DriverStartOptions
     public Option $instructionsFolder;
 
     /**
+     * The receipt of the image the program's container runs on; none for a start that leaves it to the provider image.
+     *
+     * @var Option<ProgramImageData>
+     */
+    public Option $programImage;
+
+    /**
      * @param  string  $actorId
      * @param  Option<DriverEffort>  $effort  how hard the model thinks, such as high; none for the program's own
      * @param  string  $workingFolder
@@ -53,6 +61,15 @@ final readonly class DriverStartOptions
         public array $mounts = [],
     ) {
         $this->instructionsFolder = None::create();
+        $this->programImage = None::create();
+    }
+
+    /**
+     * The same start on the image of the receipt.
+     */
+    public function withProgramImage(ProgramImageData $receipt): self
+    {
+        return clone ($this, ['programImage' => new Some($receipt)]);
     }
 
     /**
@@ -81,6 +98,10 @@ final readonly class DriverStartOptions
             $this->environment,
             $this->mounts,
         );
+
+        foreach ($this->programImage as $receipt) {
+            $start = $start->withProgramImage($receipt);
+        }
 
         foreach ($this->instructionsFolder as $folder) {
             return $start->withInstructions($folder);

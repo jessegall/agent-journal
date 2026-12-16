@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
@@ -99,6 +101,15 @@ final class RecordedProgram implements ProgramLauncher
      */
     #[Override]
     public function assertStartable(ProgramStartOptions $start): void {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+    {
+        return None::create();
+    }
 
     /**
      * {@inheritDoc}

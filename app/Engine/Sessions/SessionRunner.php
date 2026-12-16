@@ -11,8 +11,10 @@ use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Publishing\AgentPublicationRunner;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -70,12 +72,31 @@ final readonly class SessionRunner
      */
     public function request(Actor $agent, SessionSettings $settings, string $prompt, Closure $whenTaken): Option
     {
-        $start = $this->publications->publishedStartOf($agent, $this->driverStartFor($agent, $settings));
+        $start = $this->publications->publishedStartOf($agent, $this->imagedStartOf($agent, $settings));
         $collector = new TurnCollector();
         $this->runTurn($agent, $start, $settings, $prompt, $whenTaken, $collector);
         $this->recordUsage($settings, $collector);
 
         return $collector->turnReply();
+    }
+
+    /**
+     * How the driver starts the agent's turn, on the image the launcher gives the agent's program, if it runs one.
+     *
+     * @throws ProgramStartRefused
+     */
+    private function imagedStartOf(Actor $agent, SessionSettings $settings): DriverStartOptions
+    {
+        $start = $this->driverStartFor($agent, $settings);
+        $session = AgentSession::query()->ofActor($agent)->onDriver($settings->driver)->option();
+
+        foreach ($this->providers->ofAgentDriver($settings->driver) as $provider) {
+            foreach ($this->launcher->programImageFor($agent, $provider, $session) as $receipt) {
+                return $start->withProgramImage($receipt);
+            }
+        }
+
+        return $start;
     }
 
     /**
@@ -99,10 +120,21 @@ final readonly class SessionRunner
     }
 
     /**
-     * Opens the driver run the turn's hooks and tools call with, kept by the hash of its token.
+     * Opens the driver run the turn's hooks and tools call with, kept by the hash of its token, with the receipt of the
+     * image it runs on.
+     *
+     * @param  Actor  $agent
+     * @param  SessionSettings  $settings
+     * @param  string  $token
+     * @param  Option<ProgramImageData>  $programImage
+     * @return DriverRunResource
      */
-    private function openDriverRun(Actor $agent, SessionSettings $settings, string $token): DriverRunResource
-    {
+    private function openDriverRun(
+        Actor $agent,
+        SessionSettings $settings,
+        string $token,
+        Option $programImage,
+    ): DriverRunResource {
         $tokenHash = DriverRun::hashOf($token);
 
         $command = new CreateDriverRunCommand(
@@ -111,6 +143,7 @@ final readonly class SessionRunner
             $tokenHash,
             $settings->driver,
             new Some($settings->workingFolder),
+            programImage: $programImage,
         );
 
         return $this->commands->dispatch($command);
@@ -138,7 +171,7 @@ final readonly class SessionRunner
         TurnCollector $collector,
     ): void {
         $token = Str::random(self::TOKEN_LENGTH);
-        $driverRun = $this->openDriverRun($agent, $settings, $token);
+        $driverRun = $this->openDriverRun($agent, $settings, $token, $start->programImage);
         $tokenedStart = $start->withEnvironment([DriverStartOptions::TOKEN_VARIABLE => $token]);
 
         $runId = $driverRun->id;

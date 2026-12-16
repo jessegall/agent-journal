@@ -12,6 +12,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
+use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramImagePreparing;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
@@ -314,6 +315,48 @@ final class DockerProgramLauncherTest extends EngineTestCase
     /**
      * A Docker mock the launcher uses, with the stdio folders under the test storage.
      */
+    public function test_a_start_with_a_receipt_runs_on_the_exact_image_of_the_receipt(): void
+    {
+        $docker = $this->dockerMock();
+
+        $docker->heldImages['journal-image:chosen'] = 'sha256:chosen';
+
+        $start = new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create());
+
+        $this->app->make(DockerProgramLauncher::class)->start($start->withProgramImage($this->receipt('sha256:chosen')));
+
+        $this->assertSame([], $docker->builtImages);
+        $this->assertSame('sha256:chosen', $docker->startedContainers[0]->image);
+    }
+
+    public function test_a_receipt_whose_image_docker_no_longer_holds_is_refused(): void
+    {
+        $this->dockerMock();
+
+        $start = new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create());
+
+        $this->assertThrows(
+            fn () => $this->app->make(DockerProgramLauncher::class)->start($start->withProgramImage($this->receipt('sha256:gone'))),
+            ProgramStartRefused::class,
+        );
+    }
+
+    /**
+     * The receipt of an image on the stand-in Docker's machine.
+     */
+    private function receipt(string $imageDigest): ProgramImageData
+    {
+        return ProgramImageData::from([
+            'selectionDigest' => 'selection-1',
+            'providerDigest' => 'provider-1',
+            'machine' => '00000000-0000-4000-8000-000000000001',
+            'platform' => 'linux/arm64',
+            'imageDigest' => $imageDigest,
+            'proofDigest' => 'proof-1',
+            'programs' => ['rg'],
+        ]);
+    }
+
     private function dockerMock(): SeenDocker
     {
         $docker = new SeenDocker();

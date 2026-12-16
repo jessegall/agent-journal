@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Data\ProgramImageData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -21,6 +22,13 @@ final readonly class ProgramStartOptions
      * @var Option<string>
      */
     public Option $instructionsFolder;
+
+    /**
+     * The receipt of the image the program's container runs on; none for a start that leaves it to the provider image.
+     *
+     * @var Option<ProgramImageData>
+     */
+    public Option $programImage;
 
     /**
      * @param  string  $actorId
@@ -41,6 +49,15 @@ final readonly class ProgramStartOptions
         public array $mounts = [],
     ) {
         $this->instructionsFolder = None::create();
+        $this->programImage = None::create();
+    }
+
+    /**
+     * The same start on the image of the receipt.
+     */
+    public function withProgramImage(ProgramImageData $receipt): self
+    {
+        return clone ($this, ['programImage' => new Some($receipt)]);
     }
 
     /**

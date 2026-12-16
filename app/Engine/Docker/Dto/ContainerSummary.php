@@ -23,6 +23,7 @@ final class ContainerSummary extends JournalDto
      * @param  string  $status
      * @param  int  $created
      * @param  array<string, string>  $labels
+     * @param  string  $imageId  the id of the image the container runs, also when it has stopped
      */
     public function __construct(
         #[MapInputName('Id')]
@@ -40,6 +41,8 @@ final class ContainerSummary extends JournalDto
         public readonly int $created,
         #[MapInputName('Labels')]
         public readonly array $labels,
+        #[MapInputName('ImageID')]
+        public readonly string $imageId = '',
     ) {}
 
     /**
