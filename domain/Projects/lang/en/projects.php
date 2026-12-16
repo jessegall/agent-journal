@@ -27,6 +27,9 @@ return [
     'frontend.transfer.transfer_dialog.copy' => 'Copy',
     'frontend.transfer.transfer_dialog.reading' => 'Loading files…',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
+    'frontend.docker.project_docker_dialog.title' => 'Docker',
+    'frontend.docker.project_docker_dialog.reading' => 'Reading Docker',
+    'frontend.docker.project_docker_dialog.close' => 'Close',
 
     // ----------[ Checkout Changes Dialog ]----------
 
@@ -495,4 +498,17 @@ return [
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open project',
+
+    // ----------[ Docker ]----------
+
+    'docker.title' => 'Docker',
+    'docker.note' => 'Agents in the main folder share databases. Separate copies start empty.',
+    'docker.disk' => 'Disk',
+    'docker.disk_space' => ':free free of :total',
+    'docker.state' => 'Docker',
+    'docker.running' => 'Running',
+    'docker.stopped' => 'Stopped',
+    'docker.last_used' => 'Last used',
+    'docker.not_used' => 'Docker hasn’t run in this project yet. It starts when an agent uses it.',
+    'docker.off' => 'Docker is off. Turn it on in this project.',
 ];

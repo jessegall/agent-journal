@@ -253,6 +253,9 @@ readonly workingFolder: string | null,
 readonly limit: ContainerLimit | null,
 readonly isOffline: boolean,
 readonly hasBoundedLogs: boolean,
+readonly runsDocker: boolean,
+readonly networkOf: string | null,
+readonly groups: string[],
 };
 export type ContainerState = {
 readonly isRunning: boolean,
@@ -692,6 +695,13 @@ readonly LogConfig?: {
 Type: string,
 Config: Record<string, string>,
 },
+readonly Devices?: {
+PathOnHost: string,
+PathInContainer: string,
+CgroupPermissions: string,
+}[],
+readonly SecurityOpt?: string[],
+readonly GroupAdd?: string[],
 };
 export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolkit' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal';
 export type ImageChange = {

@@ -124,6 +124,14 @@ final class ProjectDockerStore extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * The label of the folder the store belongs to, as the project shows its files.
+     */
+    public function folderLabel(): string
+    {
+        return $this->root->getStorage($this->storage_id)->label();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

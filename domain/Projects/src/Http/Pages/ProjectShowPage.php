@@ -11,14 +11,17 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\CheckoutChangesData;
+use Domain\Projects\Data\ProjectDockerData;
 use Domain\Projects\Data\ProjectTransfersData;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\CheckoutChangesDialog;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\ProjectDeleteDialog;
+use Domain\Projects\Http\ProjectDockerDialog;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Http\Resolvers\ProjectChangesResolver;
 use Domain\Projects\Http\Resolvers\ProjectDeletionResolver;
+use Domain\Projects\Http\Resolvers\ProjectDockerResolver;
 use Domain\Projects\Http\Resolvers\ProjectTransfersResolver;
 use Domain\Projects\Http\StorageDeleteDialog;
 use Domain\Projects\Http\TransferDialog;
@@ -57,6 +60,12 @@ final class ProjectShowPage extends ProjectsPageLayout
     public OptionalProp|DeletionData $deletion;
 
     /**
+     * The project's own Docker, read only when its dialog opens.
+     */
+    #[DataResolver(ProjectDockerResolver::class)]
+    public OptionalProp|ProjectDockerData $projectDocker;
+
+    /**
      * The newest transfer of each direction of a linked project, read only when its dialog opens.
      */
     #[DataResolver(ProjectTransfersResolver::class)]
@@ -84,6 +93,7 @@ final class ProjectShowPage extends ProjectsPageLayout
             $dialogs[] = TransferDialog::of(TransferDirection::Get->value);
         }
 
+        $dialogs[] = ProjectDockerDialog::of($project->id);
         $dialogs[] = ProjectDeleteDialog::of($project->id);
 
         return [

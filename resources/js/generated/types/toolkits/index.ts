@@ -105,7 +105,7 @@ readonly name: string,
 readonly url: string,
 readonly sha256: string,
 readonly platform: string,
-readonly programs: Array<any>,
+readonly programs: ArchiveFileData[],
 };
 export type CopyToolkitEntryData = {
 readonly revision: number,
@@ -305,11 +305,6 @@ readonly member: string | null,
 readonly memberSha256: string,
 readonly target: string,
 readonly isFromPerson: boolean,
-};
-export type RepeatedProgram = {
-readonly command: string,
-readonly firstMember: string,
-readonly secondMember: string,
 };
 export type SaveToolkitSelectionData = {
 readonly version: number,

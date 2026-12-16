@@ -78,6 +78,9 @@ readonly isSeparateCopy: boolean,
 readonly includesHistory: boolean,
 };
 export type BackupDisk = 'other' | 'same' | 'unknown';
+export type ChangeProjectDockerData = {
+readonly action: DockerAction,
+};
 export type CheckoutChangesData = {
 readonly checkoutId: string,
 readonly files: string[],
@@ -144,6 +147,14 @@ selectedKey: string | null,
 export type DiskReservation = {
 readonly freeBytes: number,
 readonly keptBytes: number,
+};
+export type DockerAction = 'enable' | 'disable';
+export type DockerFolderData = {
+readonly heading: string,
+readonly stateLabel: string,
+readonly state: string,
+readonly lastUsedLabel: string,
+readonly lastUsed: string,
 };
 export type FolderAccessReading = {
 readonly givenIds: string[],
@@ -323,6 +334,25 @@ readonly folder: string,
 readonly copyState: string,
 readonly page: string,
 };
+export type ProjectDockerData = {
+readonly note: string,
+readonly diskLabel: string,
+readonly disk: string,
+readonly folders: DockerFolderData[],
+readonly emptyNotice: string,
+readonly switchAction: PageActionData,
+};
+export type ProjectDockerFolder = {
+readonly root: string,
+readonly storageId: string,
+readonly generation: string,
+};
+export type ProjectDockerState = 'off' | 'running' | 'stopped';
+export type ProjectDockerStoreResource = {
+readonly id: string,
+readonly projectId: string,
+readonly state: ProjectDockerState,
+};
 export type ProjectLeftoverResource = {
 readonly id: string,
 readonly projectId: string,
@@ -382,6 +412,7 @@ export type ProjectShowPage = {
 reader?: RecordReaderData,
 changes?: CheckoutChangesData,
 deletion?: DeletionData,
+projectDocker?: ProjectDockerData,
 transfers?: ProjectTransfersData,
 addProject?: AddProjectDialogData,
 results?: ListResultsData,

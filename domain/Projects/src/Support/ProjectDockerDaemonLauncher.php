@@ -89,6 +89,16 @@ final readonly class ProjectDockerDaemonLauncher
     }
 
     /**
+     * Whether the folder's daemon runs.
+     */
+    public function isRunning(ProjectDockerFolder $folder): bool
+    {
+        $daemon = Option::fromValue($this->docker->inspectNamed($folder->daemonName()));
+
+        return $daemon->filter(static fn (ContainerInspection $found): bool => $found->isRunning())->isDefined();
+    }
+
+    /**
      * Stops and removes the daemon; its data stays in the folder.
      */
     public function stop(ProjectDockerFolder $folder): void

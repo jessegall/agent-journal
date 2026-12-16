@@ -49,6 +49,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\EndsStorageWork;
+use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
@@ -63,6 +64,7 @@ use Tests\Drivers\SeenDocker;
 final class ProjectShowPageTest extends EngineTestCase
 {
     use EndsStorageWork;
+    use SeedsDockerWriters;
     use SeedsTransfers;
 
     public function test_the_project_shows_beside_the_list(): void
@@ -225,6 +227,32 @@ final class ProjectShowPageTest extends EngineTestCase
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
                 ->where('deletion.recordId', $project->id)
                 ->where('deletion.title', __('projects.actions.delete_question'))));
+    }
+
+    public function test_the_docker_dialog_reads_each_folders_docker_and_the_disk_only_when_it_opens_and_turns_it_off(): void
+    {
+        $this->actor();
+
+        config(['journal.projects.docker_root' => storage_path('framework/testing/project-docker')]);
+
+        $agent = $this->dockerWriter();
+        $checkout = $this->checkoutOf($agent);
+        $project = Project::query()->findOrFail($checkout->project_id);
+        $docker = $this->startAgent($agent);
+        $storage = $project->getStorage($checkout->storage_id);
+
+        $docker->output = "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/vda1 209715200 165675008 44040192 79% /files\n";
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains('name', "projects.docker.{$project->id}"))
+            ->missing('projectDocker')
+            ->reloadOnly('projectDocker', fn (AssertableInertia $reload) => $reload
+                ->where('projectDocker.note', __('projects.docker.note'))
+                ->where('projectDocker.disk', fn (string $disk): bool => str_contains($disk, '42'))
+                ->where('projectDocker.folders.0.heading', $storage->label())
+                ->where('projectDocker.folders.0.state', __('projects.docker.running'))
+                ->where('projectDocker.switchAction.label', __('projects.actions.turn_off_docker'))
+                ->where('projectDocker.switchAction.href', fn (string $href): bool => str_contains($href, 'disable'))));
     }
 
     public function test_deleting_a_copy_stays_on_the_project_and_deleting_the_project_goes_to_the_list(): void

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\DiskSpaceReader;
+use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\ProgramStartOptions;
@@ -41,6 +43,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         private ProjectDockerDaemonLauncher $daemons,
         private DriverRunStore $runs,
         private ProcessReader $processes,
+        private DiskSpaceReader $disks,
         #[Config('journal.projects.docker_root')]
         private string $root,
     ) {}
@@ -115,6 +118,22 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         foreach ($unused->reject($this->isInUse(...)) as $store) {
             $this->daemons->stop($this->storeFolderOf($store));
         }
+    }
+
+    /**
+     * Whether the daemon of the store's folder runs now.
+     */
+    public function isRunning(ProjectDockerStore $store): bool
+    {
+        return $this->daemons->isRunning($this->storeFolderOf($store));
+    }
+
+    /**
+     * The space of the disk every folder keeps its Docker on.
+     */
+    public function diskSpace(): DiskSpace
+    {
+        return $this->disks->read($this->root);
     }
 
     // ----------[ Internals ]----------

@@ -26,6 +26,7 @@ use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\ProjectDeleteDialog;
+use Domain\Projects\Http\ProjectDockerDialog;
 use Domain\Projects\Http\TransferDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -58,7 +59,7 @@ final class ProjectActionsData extends RecordActionsData
         $actions = self::withFolderFormsOf($project, self::of(self::filesActionsOf($project, $inspection)), $link);
 
         $withStorages = self::withStorageActionsOf($project, $actions);
-        $withDocker = $withStorages->withAction(self::dockerActionOf($project));
+        $withDocker = $withStorages->withAction(self::dockerSwitchOf($project));
 
         return self::withPageDialogsOf($project, self::withFilesWorkOf($project, $withDocker));
     }
@@ -85,15 +86,16 @@ final class ProjectActionsData extends RecordActionsData
     {
         $page = route('projects.show', $project->id);
         $delete = ProjectDeleteDialog::openActionOf($project->id)->onPage($page);
+        $docker = ProjectDockerDialog::openActionOf($project->id)->onPage($page);
 
         if (! $project->isLinked()) {
-            return $actions->withDeleteAction($delete);
+            return $actions->withAction($docker)->withDeleteAction($delete);
         }
 
         $send = TransferDialog::openActionOf(TransferDirection::Send->value)->onPage($page);
         $get = TransferDialog::openActionOf(TransferDirection::Get->value)->onPage($page);
 
-        return $actions->withAction($send)->withAction($get)->withDeleteAction($delete);
+        return $actions->withAction($docker)->withAction($send)->withAction($get)->withDeleteAction($delete);
     }
 
     /**
@@ -154,7 +156,7 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * Turn off Docker while the project's agents may use their folder's own Docker, Turn on Docker while they may not.
      */
-    private static function dockerActionOf(Project $project): PageActionData
+    public static function dockerSwitchOf(Project $project): PageActionData
     {
         if ($project->docker_allowed) {
             $offLabel = __('projects.actions.turn_off_docker');
