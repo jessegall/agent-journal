@@ -25,6 +25,8 @@ final class ProcessScriptTest extends EngineTestCase
     {
         $folder = $this->scriptFolder();
 
+        $this->pipeCalls($folder);
+
         $this->runCommand($folder, 'echo out; echo wrong >&2; exit 3');
 
         $calls = $this->callsOnceStopped($folder);
@@ -39,7 +41,11 @@ final class ProcessScriptTest extends EngineTestCase
     {
         $folder = $this->scriptFolder();
 
-        File::put("{$folder}/bin/curl", "#!/bin/sh\nsleep 2\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
+        File::put("{$folder}/bin/curl", "#!/bin/sh\ncat \"{$folder}/gate\" > /dev/null\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
+
+        $this->pipeCalls($folder);
+
+        posix_mkfifo("{$folder}/gate", 0600);
 
         $started = hrtime(true);
 
@@ -51,7 +57,7 @@ final class ProcessScriptTest extends EngineTestCase
         ])->throw();
 
         $seconds = (hrtime(true) - $started) / 1e9;
-        $calls = $this->callsOnceStopped($folder);
+        $calls = $this->answeredCall($folder).$this->answeredCall($folder);
 
         $this->assertLessThan(1, $seconds);
         $this->assertLessThan(strpos($calls, '"stopped"'), strpos($calls, '"started"'));
@@ -163,12 +169,30 @@ final class ProcessScriptTest extends EngineTestCase
      */
     private function callsOnceStopped(string $folder): string
     {
-        $log = "{$folder}/curl.log";
+        $calls = '';
 
-        for ($tries = 0; $tries < 100 && ! str_contains((string) @file_get_contents($log), '"stopped"'); $tries++) {
-            usleep(50000);
+        while (! str_contains($calls, '"stopped"')) {
+            $calls .= (string) file_get_contents("{$folder}/curl.log");
         }
 
-        return File::get($log);
+        return $calls;
+    }
+
+    /**
+     * Lets the held mock curl send its next call, as a journal that answers late, and gives back that call.
+     */
+    private function answeredCall(string $folder): string
+    {
+        file_put_contents("{$folder}/gate", '');
+
+        return (string) file_get_contents("{$folder}/curl.log");
+    }
+
+    /**
+     * Makes the mock curl write its calls into a pipe, so reading them waits for each call as it comes, never a time.
+     */
+    private function pipeCalls(string $folder): void
+    {
+        posix_mkfifo("{$folder}/curl.log", 0600);
     }
 }
