@@ -12,12 +12,14 @@ use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * When one wrapped segment of a shell line started and stopped, with its text and the code it ended with.
+ * When one wrapped segment of a shell line started and stopped, with the call it belongs to, its text and the code it
+ * ended with.
  */
 final class ShellSegmentTime extends JournalDto implements Awaitable
 {
     /**
      * @param  string  $id
+     * @param  string  $callId  the id the journal saved the shell tool request under, or the background process's id
      * @param  string  $text
      * @param  Option<float>  $startedAt  seconds since the epoch
      * @param  Option<float>  $stoppedAt  seconds since the epoch
@@ -26,6 +28,8 @@ final class ShellSegmentTime extends JournalDto implements Awaitable
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        #[Ulid]
+        public readonly string $callId,
         public readonly string $text,
         public readonly Option $startedAt,
         public readonly Option $stoppedAt,

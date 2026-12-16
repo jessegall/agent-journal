@@ -9,6 +9,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Inertia\Testing\AssertableInertia;
@@ -53,16 +54,15 @@ final class AgentsIndexPageTest extends EngineTestCase
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page->where('results.isBlank', true));
     }
 
-    public function test_the_landing_counts_the_agents_and_opens_each_account_they_run_on(): void
+    public function test_the_landing_offers_quick_actions_and_lists_no_accounts(): void
     {
         $this->actor();
 
-        $accountId = $this->accountId();
+        $this->accountId();
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('frame.actions.primary')
-            ->missing('addAccount')
-            ->where('landing.sections.0.title', __('agents.landing.accounts'))
-            ->where('landing.sections.0.lines.0.action.href', route('accounts.show', $accountId)));
+            ->where('landing.ways.0.action', AddAccountDialogData::addAction()->toArray())
+            ->has('landing.sections', 0));
     }
 }

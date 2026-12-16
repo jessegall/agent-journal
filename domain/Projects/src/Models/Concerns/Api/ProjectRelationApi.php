@@ -42,5 +42,6 @@ trait ProjectRelationApi
     use ProjectVolumePreparationOfApi;
     use ProjectFillsOfApi;
     use ProjectRunningFillOfApi;
+    use ProjectFoldersAwaitingAccessApi;
     use ProjectFoldersAtApi;
 }

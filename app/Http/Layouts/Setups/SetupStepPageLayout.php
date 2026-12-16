@@ -88,14 +88,6 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
     }
 
     /**
-     * Whether the whole setup can be skipped from this step, when the setup is an optional one.
-     */
-    protected function canSkip(): bool
-    {
-        return true;
-    }
-
-    /**
      * The address Back goes to, such as the stage before; none for a step with no way back.
      *
      * @return Option<string>
@@ -203,7 +195,7 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
     private function skip(Option $position): SetupActionData|Optional
     {
         foreach ($position as $found) {
-            $isSkippable = $this->canSkip() && $found->setup->isOptional;
+            $isSkippable = $found->setup->isOptional;
 
             if ($isSkippable) {
                 return SetupActionData::skip($found->setup);

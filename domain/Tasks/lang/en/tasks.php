@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Tasks',
+    'domain.description' => 'Give agents work to do, and follow it from open to done.',
+    'domain.title' => 'Tasks',
 
     // ----------[ Card ]----------
 

@@ -12,7 +12,7 @@ use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Contracts\TerminalProgram;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\Enums\WakeWay;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use Override;
 
 /**
@@ -53,11 +53,11 @@ final readonly class TerminalDriver implements TerminalProgram
     }
 
     #[Override]
-    public static function wakeWays(): array
+    public static function deliveryMethods(): array
     {
         return [
-            WakeWay::Queue,
-            WakeWay::Typing,
+            DeliveryMethod::Queue,
+            DeliveryMethod::Typing,
         ];
     }
 }

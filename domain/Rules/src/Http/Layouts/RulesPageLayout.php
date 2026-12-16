@@ -6,7 +6,6 @@ namespace Domain\Rules\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
@@ -76,11 +75,11 @@ abstract class RulesPageLayout extends ListPageLayout
             CreationFieldData::multiline('text', __('rules.creation_forms.label'), __('rules.creation_forms.placeholder')),
         ];
 
-        $address = ReaderActionAddress::withoutRecord(CreateRuleCommand::class);
-        $form = CreationFormData::of('rules.create', __('rules.creation_forms.title'), $fields, __('rules.creation_forms.submit'), $address);
+        $title = __('rules.creation_forms.title');
+        $submit = __('rules.creation_forms.submit');
 
         return [
-            $form,
+            CreationFormData::forCommand(CreateRuleCommand::class, 'rules.create', $title, $fields, $submit),
         ];
     }
 

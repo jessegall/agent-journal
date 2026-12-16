@@ -53,6 +53,7 @@ final class StartMenuTest extends EngineTestCase
             'button',
             'keys',
         ], array_column($screen->sections, 'type'));
+
         $this->assertSame('/terminal/menus/v1/start?program=claude&notice=not-registered', $screen->refreshAddress->get());
     }
 

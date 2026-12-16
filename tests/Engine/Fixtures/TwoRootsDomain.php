@@ -17,9 +17,15 @@ use Override;
 final readonly class TwoRootsDomain implements Domain
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
         return 'Two roots';
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return '';
     }
 
     #[Override]

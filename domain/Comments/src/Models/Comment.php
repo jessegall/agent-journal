@@ -191,7 +191,8 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         ]);
     }
 
-    // ----------[ Internals ]----------
+    // ----------[ Asserts ]----------
+
     /**
      * Refuses a reply written for another record than the one the comment it answers is on.
      *
@@ -216,6 +217,8 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
             throw CommentRefused::replyMoved($this->number);
         }
     }
+
+    // ----------[ Internals ]----------
 
     /**
      * Gives every reply to the comment, and their replies, the record the comment is on now.

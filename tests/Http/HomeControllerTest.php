@@ -21,7 +21,7 @@ final class HomeControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->get('/')->assertRedirect(route('agents.index', absolute: false));
+        $this->get('/')->assertRedirect(route('chats.index', absolute: false));
     }
 
     public function test_home_opens_the_settings_when_no_domain_has_a_page(): void

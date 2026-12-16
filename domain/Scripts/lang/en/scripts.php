@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Scripts',
+    'domain.description' => 'Automate what happens when something changes, in short scripts the journal runs for you.',
+    'domain.title' => 'Scripts',
 
     // ----------[ Language ]----------
 

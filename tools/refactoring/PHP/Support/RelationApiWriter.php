@@ -502,7 +502,7 @@ final class RelationApiWriter
 
         foreach ($model->getMethods() as $other) {
             $call = $this->relationCallOf($other);
-            $isSameChild = $call !== null && $this->classArgumentOf($call) === $related;
+            $isSameChild = $call !== null && $this->classArgumentOf($model, $call) === $related;
 
             if ($isSameChild && $this->isWhole($other)) {
                 return true;
@@ -535,7 +535,7 @@ final class RelationApiWriter
     {
         $call = $this->relationCallOf($method);
         $type = $call?->name instanceof Identifier ? $call->name->toString() : '';
-        $related = $call === null ? null : $this->classArgumentOf($call);
+        $related = $call === null ? null : $this->classArgumentOf($model, $call);
         $isOwning = $related !== null && in_array($type, self::OWNING_CALLS, true) && $call->var instanceof Variable;
         $constructor = $isOwning ? $this->childConstructorOf($related, $model) : null;
 

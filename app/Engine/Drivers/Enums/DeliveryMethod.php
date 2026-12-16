@@ -10,7 +10,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
  * How a waiting message reaches a program in a terminal and starts its turn: by typing into the terminal, through a
  * channel of the program, through a hook the program runs in the background, or by queueing a line for its conversation.
  */
-enum WakeWay: string
+enum DeliveryMethod: string
 {
     use ComparesSelf;
     case Typing = 'typing';
@@ -24,10 +24,10 @@ enum WakeWay: string
     public function label(): string
     {
         return match ($this) {
-            self::Typing => __('core.engine.drivers.wake_way.label.typing'),
-            self::Channel => __('core.engine.drivers.wake_way.label.channel'),
-            self::BackgroundHook => __('core.engine.drivers.wake_way.label.background_hook'),
-            self::Queue => __('core.engine.drivers.wake_way.label.queue'),
+            self::Typing => __('core.engine.drivers.delivery_method.label.typing'),
+            self::Channel => __('core.engine.drivers.delivery_method.label.channel'),
+            self::BackgroundHook => __('core.engine.drivers.delivery_method.label.background_hook'),
+            self::Queue => __('core.engine.drivers.delivery_method.label.queue'),
         };
     }
 }

@@ -8,12 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Drivers\Contracts\AgentNotice;
+use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\StartConversationData;
@@ -124,6 +126,19 @@ final readonly class AgentsApi implements DomainApi
     public function startConversation(string $accountId, StartConversationData $data): StartedConversationData
     {
         return $this->commands->dispatch(new StartConversationCommand($accountId, $data));
+    }
+
+    /**
+     * The agent's model and effort as dropdowns, each value with the address that sets it.
+     *
+     * @param  string  $agentId
+     * @return list<ReaderSettingData>
+     */
+    public function settings(string $agentId): array
+    {
+        $agent = Agent::query()->findOrFail($agentId);
+
+        return AgentReaderData::settingsOf($agent);
     }
 
     /**

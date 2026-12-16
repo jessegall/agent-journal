@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -31,9 +32,15 @@ use Override;
 final readonly class RulesDomain implements Domain, ScreenProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('rules.domain.label');
+        return __('rules.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('rules.domain.description');
     }
 
     #[Override]
@@ -131,6 +138,6 @@ final readonly class RulesDomain implements Domain, ScreenProvider
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('rules.index', __('rules.navigation.label'), Icon::Lines));
+        return Navigation::of(new NavigationItem('rules.index', __('rules.navigation.label'), Icon::Lines, section: NavigationSection::Knowledge, position: 30));
     }
 }

@@ -211,14 +211,14 @@ function search(words: string): void {
             </div>
         </template>
         <template v-if="hasReader" #reader>
-            <template v-if="slotComponent">
-                <LoadingFade :loading="isVisiting">
+            <LoadingFade :loading="isVisiting">
+                <template v-if="slotComponent">
                     <component :is="slotComponent" v-bind="pageProps" />
-                </LoadingFade>
-            </template>
-            <template v-else-if="landing">
-                <ListLanding :landing="landing" />
-            </template>
+                </template>
+                <template v-else-if="landing">
+                    <ListLanding :landing="landing" />
+                </template>
+            </LoadingFade>
         </template>
     </ListReaderLayout>
     <template v-if="shownDialog">

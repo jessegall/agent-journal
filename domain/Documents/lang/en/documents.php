@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Documents',
+    'domain.description' => 'Keep designs, notes and reports that you and your agents write and come back to.',
+    'domain.title' => 'Documents',
 
     // ----------[ Action ]----------
 

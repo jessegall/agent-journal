@@ -29,4 +29,24 @@ final class WayData extends JournalData
     {
         return self::from(['icon' => $icon, 'title' => $action->label, 'line' => $line, 'action' => $action]);
     }
+
+    /**
+     * The way that opens the page's dialog of the name, such as writing a record in its form.
+     */
+    public static function dialog(Icon $icon, string $dialog, string $label, string $line): self
+    {
+        $action = PageActionData::dialog($label, $dialog);
+
+        return self::of($icon, $action, $line);
+    }
+
+    /**
+     * The way that asks an agent to draft the dialog's record for you to check.
+     */
+    public static function draft(string $dialog, string $label, string $line): self
+    {
+        $action = PageActionData::draft($label, $dialog);
+
+        return self::of(Icon::Agents, $action, $line);
+    }
 }

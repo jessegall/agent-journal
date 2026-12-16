@@ -53,7 +53,7 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
         $required = array_map(get_class(...), $this->domains->requirementsOf($domain));
 
         return SwitchedDomain::from([
-            'label' => $domain->label(),
+            'label' => $domain->title(),
             'isCore' => $domain instanceof CoreDomain,
             'required' => $required,
         ]);

@@ -21,6 +21,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Some;
 
@@ -38,6 +39,8 @@ final class ShellLineStateTest extends EngineTestCase
     private const string SAMPLE_CAT_NOTES = 'cat notes.md';
 
     private const string SAMPLE_UNKNOWN_COMMAND = '`zork --fast build/out`';
+
+    private const string REUSED_DRIVER_ID = 'toolu_7';
 
     public function test_a_requested_shell_line_runs_each_segment_inside_the_wrapper(): void
     {
@@ -156,6 +159,38 @@ final class ShellLineStateTest extends EngineTestCase
         $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_6')[0];
 
         $this->assertSame(self::SAMPLE_CAT_NOTES, $segment->text);
+    }
+
+    public function test_two_requests_with_one_driver_id_keep_their_segments_apart_under_the_journals_ids(): void
+    {
+        $actorId = $this->agentActor()->getKey();
+
+        $first = $this->identifiedRequestOf($actorId, self::SAMPLE_NPM_CI);
+        $second = $this->identifiedRequestOf($actorId, self::SAMPLE_NPM_TEST);
+
+        $segments = $this->app->make(ShellSegmentCache::class);
+        $firstSegments = $segments->segmentsOf($first);
+
+        $this->assertSame([self::SAMPLE_NPM_CI], array_map(fn ($segment) => $segment->text, $firstSegments));
+        $this->assertSame([self::SAMPLE_NPM_TEST], array_map(fn ($segment) => $segment->text, $segments->segmentsOf($second)));
+        $this->assertSame($first, $firstSegments[0]->callId);
+        $this->assertSame([], $segments->segmentsOf(self::REUSED_DRIVER_ID));
+    }
+
+    /**
+     * Asks to run a shell line under the reused driver id, with the id the journal gives a hook request, and gives that
+     * id.
+     */
+    private function identifiedRequestOf(string $actorId, string $command): string
+    {
+        $hookId = (string) Str::ulid();
+        $shell = ShellCall::requested(self::REUSED_DRIVER_ID, $command);
+        $payload = ['tool_use_id' => self::REUSED_DRIVER_ID];
+        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), $payload, ToolType::Shell, None::create());
+
+        $this->dispatch(new ListenHookCommand($actorId, $call->withHookId($hookId)));
+
+        return $hookId;
     }
 
     /**

@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Terminals',
+    'domain.description' => 'Work with agents in your own terminal, with the same chats and records as in the browser.',
+    'domain.title' => 'Terminals',
 
     // ----------[ Menus ]----------
 

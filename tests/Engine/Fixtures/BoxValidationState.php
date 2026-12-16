@@ -75,6 +75,7 @@ final class BoxValidationState extends ActorState
     }
 
     // ----------[ Lifecycle ]----------
+
     /**
      * @return Generator<mixed, StockBoxCommand>
      */
@@ -85,6 +86,7 @@ final class BoxValidationState extends ActorState
     }
 
     // ----------[ Hooks ]----------
+
     /**
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StateResponse>

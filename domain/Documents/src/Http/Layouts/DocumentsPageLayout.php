@@ -6,7 +6,6 @@ namespace Domain\Documents\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
@@ -63,11 +62,11 @@ abstract class DocumentsPageLayout extends ListPageLayout
             CreationFieldData::markdown('body', __('documents.creation_forms.label.document'), __('documents.creation_forms.placeholder.the_document_itself')),
         ];
 
-        $address = ReaderActionAddress::withoutRecord(CreateDocumentCommand::class);
-        $form = CreationFormData::of('documents.create', __('documents.creation_forms.title'), $fields, __('documents.creation_forms.submit'), $address);
+        $title = __('documents.creation_forms.title');
+        $submit = __('documents.creation_forms.submit');
 
         return [
-            $form,
+            CreationFormData::forCommand(CreateDocumentCommand::class, 'documents.create', $title, $fields, $submit),
         ];
     }
 

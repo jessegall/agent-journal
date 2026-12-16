@@ -199,7 +199,7 @@ final readonly class NameGrammarValidator extends CodeValidator
                             'tests/Fixtures/NameGrammar/Greeter.php',
                         ],
                         [
-                            'variable $otherGreeting (Fixtures/NameGrammar/Greeter.php:17): holds other (say what it is: '
+                            'variable $otherGreeting (tests/Fixtures/NameGrammar/Greeter.php:17): holds other (say what it is: '
                                 .'new, wrong, outside, second) as part of a longer name',
                         ],
                     ),

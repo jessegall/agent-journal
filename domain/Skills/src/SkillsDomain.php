@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
@@ -45,9 +46,15 @@ use Override;
 final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, InstructionPreviewExtensionProvider, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('skills.domain.label');
+        return __('skills.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('skills.domain.description');
     }
 
     #[Override]
@@ -156,7 +163,7 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('skills.index', __('skills.navigation.label'), Icon::Book));
+        return Navigation::of(new NavigationItem('skills.index', __('skills.navigation.label'), Icon::Book, section: NavigationSection::Knowledge, position: 40));
     }
 
     #[Override]

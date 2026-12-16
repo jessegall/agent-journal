@@ -36,6 +36,7 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  MenuData|null  $menu
      * @param  string|null  $bodyMarkdown
      * @param  list<ReaderFieldData>  $fields
+     * @param  list<ReaderSettingData>  $settings
      * @param  string|Optional  $body
      * @param  string|Optional  $bodyHtml
      * @param  list<TextBlockData>  $textBlocks
@@ -58,6 +59,8 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly string|null $bodyMarkdown = null,
         #[DataCollectionOf(ReaderFieldData::class)]
         public readonly array $fields = [],
+        #[DataCollectionOf(ReaderSettingData::class)]
+        public readonly array $settings = [],
         public readonly string|Optional $body = new Optional(),
         public readonly string|Optional $bodyHtml = new Optional(),
         #[DataCollectionOf(TextBlockData::class)]
@@ -139,6 +142,17 @@ class RecordReaderData extends JournalData implements Contextual
         $field = ReaderFieldData::from(['label' => $label, 'value' => $value]);
 
         return $this->withAppended('fields', $field);
+    }
+
+    /**
+     * The reader with settings drawn as dropdowns above its labelled values.
+     *
+     * @param  list<ReaderSettingData>  $settings
+     * @return static
+     */
+    public function withSettings(array $settings): static
+    {
+        return clone ($this, ['settings' => $settings]);
     }
 
     /**

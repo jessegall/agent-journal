@@ -287,12 +287,15 @@ readonly type: DriverRunType,
 readonly workingFolder: string | null,
 };
 export type CreateDriverRunHookCall = {
+readonly id?: string,
 readonly event: string,
 readonly payload: Record<string, any>,
 readonly toolName: string | null,
 readonly toolType: ToolType,
 readonly detail: string | null,
 readonly refusal: string | null,
+readonly driverCallId: string | null,
+readonly decision: HookDecision,
 };
 export type CreateFirstUser = {
 readonly firstName: string,
@@ -382,6 +385,7 @@ readonly line: string,
 readonly sections: ReaderSectionData[],
 readonly deleteAction: PageActionData,
 };
+export type DeliveryMethod = 'typing' | 'channel' | 'background_hook' | 'queue';
 export type Diagnostic = {
 readonly position: number,
 readonly reason: string,
@@ -1054,6 +1058,7 @@ readonly icon: Icon,
 readonly url: string,
 readonly group: string,
 };
+export type NavigationSection = 'main' | 'work' | 'knowledge' | 'projects';
 export type NodeSequence = {
 readonly nodes: unknown[],
 readonly joins: Join[],
@@ -1212,6 +1217,11 @@ readonly bytes: number,
 export type PublishedInstructionFile = {
 readonly texts: Record<string, string>,
 };
+export type ReaderChoiceData = {
+readonly label: string,
+readonly url: string,
+readonly isCurrent: boolean,
+};
 export type ReaderFieldData = {
 readonly label: string,
 readonly value: string,
@@ -1238,6 +1248,10 @@ export type ReaderSectionData = {
 readonly title: string,
 readonly lines: ReaderLineData[],
 readonly count?: number,
+};
+export type ReaderSettingData = {
+readonly title: string,
+readonly choices: ReaderChoiceData[],
 };
 export type ReaderStateData = {
 readonly label: string,
@@ -1276,6 +1290,7 @@ readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
+readonly settings: ReaderSettingData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
@@ -1751,6 +1766,7 @@ readonly back: string,
 export type ShellSegmentSignal = 'started' | 'stopped';
 export type ShellSegmentTime = {
 readonly id: string,
+readonly callId: string,
 readonly text: string,
 readonly startedAt: number | null,
 readonly stoppedAt: number | null,
@@ -1824,7 +1840,7 @@ readonly span: undefined,
 export type UnsupportedConstructType = 'loop' | 'conditional' | 'case' | 'arithmetic_command' | 'function';
 export type UpdateAccountData = {
 readonly label?: string,
-readonly wakeWay?: WakeWay,
+readonly deliveryMethod?: DeliveryMethod,
 };
 export type UpdateAgentPublicationData = {
 readonly requestNumber: number,
@@ -1901,7 +1917,6 @@ export type WaitingHereDocument = {
 readonly hereDocument: HereDocument,
 readonly redirectPosition: number,
 };
-export type WakeWay = 'typing' | 'channel' | 'background_hook' | 'queue';
 export type WayData = {
 readonly icon: Icon,
 readonly title: string,

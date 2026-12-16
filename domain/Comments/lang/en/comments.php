@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Comments',
+    'domain.description' => 'Leave remarks on tasks, plans and other records, for you and your agents to read and answer.',
+    'domain.title' => 'Comments',
 
     // ----------[ Actions ]----------
 

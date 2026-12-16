@@ -148,6 +148,7 @@ final class MenuScreenScriptTest extends TestCase
             'source' => 'docker',
             'text' => "line {$at}",
         ], range(1, $count));
+
         $lines = $count === 0 ? [] : $lines;
 
         $screen = [
@@ -307,6 +308,13 @@ final class MenuScreenScriptTest extends TestCase
         $state = $this->pressedOn('install-location', ['backspace']);
 
         $this->assertSame(substr(self::LOCATION['folder'], 0, -1), $state['values']['folder']);
+    }
+
+    public function test_left_and_right_move_the_cursor_and_typing_and_backspace_act_at_it(): void
+    {
+        $state = $this->pressedOn('install-location', ['ctrl+u', 'text:abcd', 'left', 'left', 'backspace', 'text:X', 'right', 'right', 'right', 'text:Y']);
+
+        $this->assertSame('aXcdY', $state['values']['folder']);
     }
 
     public function test_tab_moves_the_cursor_to_the_next_field(): void

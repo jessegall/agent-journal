@@ -83,6 +83,7 @@ final class ProgramFlagsScriptTest extends TestCase
         $arguments = $this->argumentsOf($program, $flag);
 
         $this->assertSame(1, count(array_keys($arguments, $flag, true)));
+
         $this->assertSame([
             '--chrome',
             self::CHROME_VALUE,
@@ -99,6 +100,7 @@ final class ProgramFlagsScriptTest extends TestCase
 
         $this->assertNotContains($flag, $arguments);
         $this->assertNotContains('--dangerously-skip-permissions', $arguments);
+
         $this->assertSame([
             '--chrome',
             self::CHROME_VALUE,

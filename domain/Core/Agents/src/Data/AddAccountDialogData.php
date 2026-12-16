@@ -82,13 +82,19 @@ final class AddAccountDialogData extends JournalData
     ) {}
 
     /**
+     * The action that opens the dialog.
+     */
+    public static function addAction(): PageActionData
+    {
+        return PageActionData::dialog(__('agents.add_account_dialog.header_actions.label'), self::DIALOG);
+    }
+
+    /**
      * The header's actions of a page that adds accounts: Add account, in the top right.
      */
     public static function headerActions(): PageActionSetData
     {
-        $add = PageActionData::dialog(__('agents.add_account_dialog.header_actions.label'), self::DIALOG);
-
-        return PageActionSetData::withPrimary($add);
+        return PageActionSetData::withPrimary(self::addAction());
     }
 
     /**

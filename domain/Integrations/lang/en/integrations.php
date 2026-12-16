@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Integrations',
+    'domain.description' => 'Connect outside services such as GitHub, so agents can work on your repositories.',
+    'domain.title' => 'Integrations',
 
     // ----------[ Account ]----------
 

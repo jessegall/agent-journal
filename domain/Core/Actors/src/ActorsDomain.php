@@ -26,9 +26,15 @@ use Override;
 final readonly class ActorsDomain implements ActorNameSourceProvider, CoreDomain, ScriptScopeProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('actors.domain.label');
+        return __('actors.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('actors.domain.description');
     }
 
     #[Override]

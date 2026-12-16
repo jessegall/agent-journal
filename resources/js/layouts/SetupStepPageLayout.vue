@@ -51,7 +51,7 @@ provideSetupSubmission(() => ({
 <template>
     <div class="relative flex min-h-dvh flex-col bg-bg text-text" data-setup-step>
         <header class="flex h-[52px] flex-none items-center gap-2.5 px-4" data-setup-header>
-            <span class="text-field font-medium text-text-2" data-setup-title>{{ header.title }}</span>
+            <span class="text-[15px] font-semibold text-text" data-setup-title>{{ header.title }}</span>
             <span class="flex-1" />
             <template v-if="header.stage !== null">
                 <StepBars :count="header.stageCount" :step="header.stage" shape="dot" data-setup-dots />

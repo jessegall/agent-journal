@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -14,7 +20,10 @@ use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Agents\InboxSubject;
 use Illuminate\Support\Facades\Queue;
+use PhpOption\None;
+use PhpOption\Some;
 
 #[ListenerTest(DockProcessOfChat::class)]
 final class DockProcessOfChatTest extends EngineTestCase
@@ -40,6 +49,47 @@ final class DockProcessOfChatTest extends EngineTestCase
 
         $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
 
+        Queue::assertNotPushed(DockRecordWhenReady::class);
+    }
+
+    public function test_a_process_an_agent_started_from_its_older_chat_docks_only_there(): void
+    {
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+
+        $olderChatId = $this->dockChat();
+        $newerChatId = $this->dockChat();
+        $actor = $this->current()->actor();
+        $olderRun = $this->workInRun($actor, InboxSubject::of($olderChatId));
+
+        $this->workInRun($actor, InboxSubject::of($newerChatId));
+
+        $this->app->make(CurrentRun::class)->enter($olderRun);
+
+        $data = CreateBackgroundProcessData::from(['name' => 'Count to 30', 'command' => 'sleep 30']);
+
+        $this->dispatch(new CreateBackgroundProcessCommand($data));
+
+        $this->assertSame(1, DockItem::query()->openIn($olderChatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($newerChatId)->count());
+    }
+
+    public function test_a_command_requested_after_its_run_was_stopped_is_not_offered(): void
+    {
+        Queue::fake();
+
+        $chatId = $this->dockChat();
+        $run = $this->workInRun($this->current()->actor(), InboxSubject::of($chatId));
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $shell = ShellCall::requested('call-1', 'make');
+        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), [], ToolType::Shell, None::create());
+
+        $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
+
+        $this->assertDatabaseCount('processes', 0);
         Queue::assertNotPushed(DockRecordWhenReady::class);
     }
 

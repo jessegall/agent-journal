@@ -167,16 +167,25 @@ final class DockItem extends RootModel
     }
 
     /**
-     * Shows a closed card again, making room among the inbox's open cards; a card that shows stays where it is.
+     * Shows a closed card again, making room among the inbox's open cards, while its record may still be docked in the
+     * inbox; a card that shows stays where it is.
      *
      * @param  Inbox  $inbox
      * @param  Actor  $actor
-     * @param  CreateDockItemData  $data
      * @param  array<int, self>  $openItems  the inbox's open cards
+     * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
+     * @param  CreateDockItemData  $data
      */
-    public function showAgain(Inbox $inbox, Actor $actor, CreateDockItemData $data, array $openItems): void
-    {
+    public function showAgain(
+        Inbox $inbox,
+        Actor $actor,
+        array $openItems,
+        DockRestriction $dockRestriction,
+        CreateDockItemData $data,
+    ): void {
         $inbox->assertMember($actor);
+
+        self::assertDockableIn($inbox->id, $dockRestriction);
 
         if ($this->closed_at->isEmpty()) {
             return;

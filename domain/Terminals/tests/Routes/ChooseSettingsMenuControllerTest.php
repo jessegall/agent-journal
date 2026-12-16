@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use App\Engine\Drivers\Enums\WakeWay;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
@@ -52,7 +52,7 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
 
         $settings = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
 
-        $this->assertSame(WakeWay::Queue->value, $settings->json('values.wake'));
+        $this->assertSame(DeliveryMethod::Queue->value, $settings->json('values.wake'));
 
         $list = $this->withToken('first-token')->postJson(self::SETTINGS, [
             'version' => '1',
@@ -64,14 +64,14 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $this->withToken('first-token')->postJson(self::SETTINGS, [
             'version' => '1',
             'screen' => 'start-choice',
-            'button' => WakeWay::Typing->value,
+            'button' => DeliveryMethod::Typing->value,
             'values' => $list->json('values'),
         ])->assertSuccessful();
 
         $again = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
 
-        $this->assertSame(WakeWay::Typing->value, $again->json('values.wake'));
-        $this->assertDatabaseHas('accounts', ['wake_way' => WakeWay::Typing->value]);
+        $this->assertSame(DeliveryMethod::Typing->value, $again->json('values.wake'));
+        $this->assertDatabaseHas('accounts', ['delivery_method' => DeliveryMethod::Typing->value]);
     }
 
     public function test_a_way_the_program_cannot_be_woken_is_refused(): void
@@ -94,7 +94,7 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $this->withToken('first-token')->postJson(self::SETTINGS, [
             'version' => '1',
             'screen' => 'start-choice',
-            'button' => WakeWay::Channel->value,
+            'button' => DeliveryMethod::Channel->value,
             'values' => $list->json('values'),
         ])->assertUnprocessable();
     }
@@ -120,7 +120,7 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $this->withToken('first-token')->withHeaders($cannotType)->postJson(self::SETTINGS, [
             'version' => '1',
             'screen' => 'start-choice',
-            'button' => WakeWay::Typing->value,
+            'button' => DeliveryMethod::Typing->value,
             'values' => $list->json('values'),
         ])->assertUnprocessable();
     }
@@ -143,13 +143,13 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $this->withToken('first-token')->postJson(self::SETTINGS, [
             'version' => '1',
             'screen' => 'start-choice',
-            'button' => WakeWay::Typing->value,
+            'button' => DeliveryMethod::Typing->value,
             'values' => $list->json('values'),
         ])->assertSuccessful();
 
         $elsewhere = $this->withToken('first-token')->withHeaders(['Journal-Typing' => 'no'])->getJson(self::SETTINGS)->assertOk();
 
-        $this->assertSame(WakeWay::Queue->value, $elsewhere->json('values.wake'));
+        $this->assertSame(DeliveryMethod::Queue->value, $elsewhere->json('values.wake'));
     }
 
     public function test_a_change_is_kept_only_for_the_conversation_of_the_run(): void

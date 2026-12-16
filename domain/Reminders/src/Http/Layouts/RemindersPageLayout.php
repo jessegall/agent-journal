@@ -6,7 +6,6 @@ namespace Domain\Reminders\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
@@ -63,11 +62,11 @@ abstract class RemindersPageLayout extends ListPageLayout
             CreationFieldData::text('dueAt', __('reminders.creation_forms.label.due'), __('reminders.creation_forms.placeholder.due')),
         ];
 
-        $address = ReaderActionAddress::withoutRecord(CreateReminderCommand::class);
-        $form = CreationFormData::of('reminders.create', __('reminders.creation_forms.title'), $fields, __('reminders.creation_forms.submit'), $address);
+        $title = __('reminders.creation_forms.title');
+        $submit = __('reminders.creation_forms.submit');
 
         return [
-            $form,
+            CreationFormData::forCommand(CreateReminderCommand::class, 'reminders.create', $title, $fields, $submit),
         ];
     }
 

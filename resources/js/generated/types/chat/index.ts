@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, RecordReaderData, FilePreviewData, CreationOptionData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, RecordReaderData, FilePreviewData, CreationOptionData } from '../core';
 import { CreateProfileData } from '../profiles';
 export type ChatActivityData = {
 readonly key: string,
@@ -44,12 +44,8 @@ readonly name: string,
 readonly mark: DriverMarkData,
 readonly line: string,
 readonly href: string,
-readonly settings: ChatAgentSettingData[],
+readonly settings: ReaderSettingData[],
 readonly contextMenu: string,
-};
-export type ChatAgentSettingData = {
-readonly title: string,
-readonly choices: ChatChoiceData[],
 };
 export type ChatAttachmentData = {
 contextMenu: string | null,
@@ -62,11 +58,6 @@ export type ChatAuthorData = {
 readonly name: string,
 readonly initials: string,
 readonly mark: DriverMarkData | null,
-};
-export type ChatChoiceData = {
-readonly label: string,
-readonly url: string,
-readonly isCurrent: boolean,
 };
 export type ChatConversationData = {
 readonly key: string,
@@ -427,6 +418,10 @@ floatingDockItems: DockItemData[],
 export type HiddenProfileData = {
 readonly key: string,
 readonly profile: CreateProfileData,
+};
+export type MarkWriter = {
+readonly isMember: boolean,
+readonly runSubject: string | null,
 };
 export type MessageDelivery = 'waiting' | 'delivered' | 'read' | 'replied';
 export type MessageDeliveryData = {

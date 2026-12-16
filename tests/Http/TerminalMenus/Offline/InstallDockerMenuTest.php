@@ -31,10 +31,12 @@ final class InstallDockerMenuTest extends EngineTestCase
         $sections = app(InstallDockerMenu::class)->toMenuResponse()->sections;
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
+
         $this->assertSame($this->selectionsOf([
             new InstallDocker(),
             new ShowDockerGuide(),
         ]), array_map($this->selectionOf(...), $sections[2]->items));
+
         $this->assertEquals(Menu::keys([new Move(), new Choose(), new Quit()]), $sections[3]);
     }
 

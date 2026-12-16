@@ -144,7 +144,11 @@ final class TypedTestAttributeWriter extends RefactorTool
 
         $parentDeclaration = $tree->classDeclaration($parent);
 
-        return $parentDeclaration instanceof Class_ ? self::baseAttributeOf($tree, $parentDeclaration) : None::create();
+        if ($parentDeclaration instanceof Class_) {
+            return self::baseAttributeOf($tree, $parentDeclaration);
+        }
+
+        return None::create();
     }
 
     /**

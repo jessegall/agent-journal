@@ -23,7 +23,7 @@ final readonly class WakeTerminalProgramController
     /**
      * The header that names how the program is reached, as its owner chose in the terminal settings.
      */
-    public const string WAKE_WAY_HEADER = 'Journal-Wake-Way';
+    public const string DELIVERY_METHOD_HEADER = 'Journal-Wake-Way';
 
     public function __construct(private CommandBus $commands, private SettingsMenuReader $settings) {}
 
@@ -50,8 +50,8 @@ final readonly class WakeTerminalProgramController
     {
         $response = new Response($line, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
 
-        foreach ($this->settings->wakeWayOf($run->id) as $wakeWay) {
-            $response->headers->set(self::WAKE_WAY_HEADER, $wakeWay);
+        foreach ($this->settings->deliveryMethodOf($run->id) as $deliveryMethod) {
+            $response->headers->set(self::DELIVERY_METHOD_HEADER, $deliveryMethod);
         }
 
         return $response;

@@ -4,7 +4,7 @@ import { ref } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Popover from "@components/menu/Popover.vue";
-import ChatChoiceSelect from "../form/ChatChoiceSelect.vue";
+import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import AgentPanelItems from "./AgentPanelItems.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
@@ -68,7 +68,7 @@ function showPanel(key: string): void {
             <template v-if="agent.settings.length > 0">
                 <div class="flex flex-col border-b border-line px-3 py-1" data-agent-settings>
                     <template v-for="setting in agent.settings" :key="setting.title">
-                        <ChatChoiceSelect :setting="setting" />
+                        <ReaderSettingSelect :setting="setting" />
                     </template>
                 </div>
             </template>

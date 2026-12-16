@@ -22,7 +22,12 @@ interface Domain
     /**
      * The domain's name as people read it, such as Memory.
      */
-    public function label(): string;
+    public function title(): string;
+
+    /**
+     * A short introduction of what the domain does for a person, shown under its title.
+     */
+    public function description(): string;
 
     /**
      * The domains this one cannot work without, and those it has something extra for.

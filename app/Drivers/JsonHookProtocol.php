@@ -81,7 +81,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         $hook = HookPayload::fromArray($payload);
 
         return HookToolUse::from([
-            'toolUseId' => Option::fromValue($hook->toolCallId(), ''),
+            'toolUseId' => $hook->toolCallId(),
             'input' => $hook->toolInputJson(),
             'output' => $hook->responseJson(),
             'printed' => $hook->printedText(),
@@ -276,6 +276,8 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
 
         $output = Option::fromValue($this->outputOf($hook), '');
 
-        return new Some(new ShellCall($hook->toolCallId(), $hook->shellCommand(), $output));
+        $toolCallId = $hook->toolCallId()->getOrElse('');
+
+        return new Some(new ShellCall($toolCallId, $hook->shellCommand(), $output));
     }
 }

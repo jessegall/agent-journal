@@ -6,13 +6,17 @@ namespace Tests\Engine;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[EngineTest(HookCall::class)]
 final class HookCallTest extends EngineTestCase
 {
+    private const string HOOK_ID = '01M9MCQ7XKAE84GJKJ86Z3DTG1';
+
     public function test_the_context_percent_is_the_tokens_in_use_of_the_window(): void
     {
         $call = $this->callWith(['journal_context_tokens' => 160_000, 'journal_context_window' => 200_000]);
@@ -42,6 +46,25 @@ final class HookCallTest extends EngineTestCase
     {
         $this->assertTrue($this->callWith(['source' => 'compact'])->isAfterCompaction());
         $this->assertFalse($this->callWith(['source' => 'startup'])->isAfterCompaction());
+    }
+
+    public function test_a_driver_id_is_kept_as_given_and_a_blank_one_is_none(): void
+    {
+        $this->assertSame(' toolu 1 ', $this->callWith(['tool_use_id' => ' toolu 1 '])->toolUseId()->get());
+        $this->assertTrue($this->callWith(['tool_use_id' => " \t"])->toolUseId()->isEmpty());
+        $this->assertTrue($this->callWith(['tool_use_id' => 7])->toolUseId()->isEmpty());
+        $this->assertTrue($this->callWith([])->toolUseId()->isEmpty());
+    }
+
+    public function test_a_shell_request_carries_the_journals_id_as_its_tool_call_id_and_a_finish_keeps_the_drivers(): void
+    {
+        $shell = new Some(ShellCall::requested('toolu_1', 'ls'));
+        $request = new HookCall('PreToolUse', 'Bash', $shell, [], ToolType::Shell, None::create());
+        $finish = new HookCall('PostToolUse', 'Bash', $shell, [], ToolType::Shell, None::create());
+
+        $this->assertSame(self::HOOK_ID, $request->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId);
+        $this->assertSame('toolu_1', $finish->withHookId(self::HOOK_ID)->shellCall->get()->toolCallId);
+        $this->assertSame(self::HOOK_ID, $finish->withHookId(self::HOOK_ID)->hookId->get());
     }
 
     /**

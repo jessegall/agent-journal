@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Actors\ActorResolver;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
@@ -15,11 +13,11 @@ use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
-use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentWaitCache;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
@@ -39,12 +37,12 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private ChatRequest $request,
         private DriverRunStore $runs,
         private DriverRegistry $drivers,
-        private AccountProviderRegistry $providers,
         private AgentWaitCache $waits,
         private PresenceReader $presence,
         private ActorResolver $actors,
         private ChatAgentReader $chatAgents,
         private InboxesApi $inboxes,
+        private AgentsApi $agents,
     ) {}
 
     /**
@@ -171,11 +169,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
-        $provider = $this->providers->ofAgentDriver($agent->driver);
-
-        $settings = $provider->map(
-            static fn (AccountProvider $known): array => self::settingsOf($agent, $known),
-        )->getOrElse([]);
+        $settings = $this->agents->settings($agent->id);
 
         $line = __($agent->isLocal() ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line', [
             'driver' => $mark->label,
@@ -191,25 +185,5 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             'settings' => $settings,
             'contextMenu' => RecordMenu::markOf($agent),
         ]);
-    }
-
-    /**
-     * The settings of the agent its menu offers: the provider's models and efforts, the agent's own marked.
-     *
-     * @param  Agent  $agent
-     * @param  AccountProvider  $provider
-     * @return list<ChatAgentSettingData>
-     */
-    private static function settingsOf(Agent $agent, AccountProvider $provider): array
-    {
-        $models = $provider->modelKeys();
-        $efforts = $provider->effortKeys();
-        $currentModel = $agent->model->key();
-        $currentEffort = $agent->effort->key();
-
-        return [
-            ChatAgentSettingData::ofValues(__('chat.agent_bar.model_label'), $agent->id, 'model', $models, $currentModel),
-            ChatAgentSettingData::ofValues(__('chat.agent_bar.effort_label'), $agent->id, 'effort', $efforts, $currentEffort),
-        ];
     }
 }

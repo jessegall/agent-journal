@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -12,6 +15,7 @@ use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\CommandTest;
+use PhpOption\None;
 use Tests\Drivers\AgentContainerTestCase;
 
 #[CommandTest(CreateBackgroundProcessCommand::class)]
@@ -38,7 +42,30 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
             $process->command,
             $process->status,
         ]);
+
         $this->assertRaised(ProcessCreated::class, static fn (ProcessCreated $created): bool => $created->processId === $started->id);
+    }
+
+    public function test_a_process_belongs_to_the_run_that_requested_it_and_not_to_a_newer_one(): void
+    {
+        $actorId = $this->workingAgent();
+        $askingRun = DriverRun::query()->issuedToken('run-token')->firstOrFail();
+
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:newer', DriverRun::hashOf('newer-token'), StreamJsonDriver::class, None::create()));
+
+        $started = $this->startProcess();
+
+        $this->assertSame($askingRun->id, Process::query()->findOrFail($started->id)->run_id);
+    }
+
+    public function test_an_agent_whose_run_is_stopping_gets_no_process(): void
+    {
+        $this->workingAgent();
+        $this->dispatch(new StopDriverRunCommand(DriverRun::query()->firstOrFail()->id));
+
+        $this->expectException(ProcessRefused::class);
+
+        $this->startProcess();
     }
 
     public function test_an_agent_with_no_running_turn_gets_no_process(): void

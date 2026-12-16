@@ -59,6 +59,8 @@ final readonly class NavigationDataResolver implements PageResolver
             ];
         }
 
+        usort($entries, self::compareEntries(...));
+
         $appPages = new NavigationItem('settings', __('core.app_context.navigation.navigation_of.label.settings'), Icon::Settings);
         $items = [];
 
@@ -82,15 +84,45 @@ final readonly class NavigationDataResolver implements PageResolver
                 continue;
             }
 
+            $section = $entry instanceof NavigationItem ? $entry->section->value : self::GROUP;
+
             $items = [
                 ...$items,
-                ...$this->itemsOf([$entry], self::GROUP),
+                ...$this->itemsOf([$entry], $section),
             ];
         }
 
         $current = $this->currentKeysOf($items, $request);
 
         return NavigationData::from(['items' => $items, 'groups' => $groups, 'current' => $current]);
+    }
+
+    /**
+     * The order of two entries of the navigation: by their section, then by their place in it; a group goes last.
+     */
+    private static function compareEntries(NavigationEntry $first, NavigationEntry $second): int
+    {
+        return self::positionOf($first) <=> self::positionOf($second);
+    }
+
+    /**
+     * Where an entry stands: its section's order, then its place within the section.
+     *
+     * @return array{0: int, 1: int}
+     */
+    private static function positionOf(NavigationEntry $entry): array
+    {
+        if ($entry instanceof NavigationItem) {
+            return [
+                $entry->section->order(),
+                $entry->position,
+            ];
+        }
+
+        return [
+            PHP_INT_MAX,
+            0,
+        ];
     }
 
     /**
@@ -184,7 +216,11 @@ final readonly class NavigationDataResolver implements PageResolver
      */
     private function isUnder(string $path, string $address): bool
     {
-        return $address === '' ? $path === '/' : $path === $address || str_starts_with($path, $address.'/');
+        if ($address === '') {
+            return $path === '/';
+        }
+
+        return $path === $address || str_starts_with($path, $address.'/');
     }
 
     /**

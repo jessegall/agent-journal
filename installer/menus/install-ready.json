@@ -114,6 +114,28 @@
             "input": [
                 "left"
             ],
+            "label": "cursor left",
+            "onSelect": {
+                "type": "move_cursor_left",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "cursor right",
+            "onSelect": {
+                "type": "move_cursor_right",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
             "label": "previous tab",
             "onSelect": {
                 "type": "previous_tab",

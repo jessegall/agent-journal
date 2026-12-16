@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Messages;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Sessions\AgentSessionReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;

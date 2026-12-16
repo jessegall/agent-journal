@@ -6,7 +6,7 @@ namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Enums\WakeWay;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
@@ -20,6 +20,6 @@ final class UpdateAccountData extends JournalData
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string|Optional $label = new Optional(),
-        public readonly WakeWay|Optional $wakeWay = new Optional(),
+        public readonly DeliveryMethod|Optional $deliveryMethod = new Optional(),
     ) {}
 }

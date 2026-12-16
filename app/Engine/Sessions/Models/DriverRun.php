@@ -27,8 +27,8 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonInterface;
 use Illuminate\Container\Container;
@@ -67,6 +67,7 @@ use PhpOption\Option;
  * @property-read Collection<int, DriverRunHookCall> $refusedStops
  * @property-read int|null $refused_stops_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -76,6 +77,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withOrigin(string $actorId, string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
  * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
@@ -87,6 +89,11 @@ use PhpOption\Option;
 final class DriverRun extends RootModel
 {
     use DriverRunRelationApi;
+
+    /**
+     * The most requests, and the most finishes, read of one tool call id: two tell a reused id from a single one.
+     */
+    private const int DRIVER_CALL_LIMIT = 2;
 
     protected $attributes = [
         'is_ended' => false,
@@ -175,12 +182,17 @@ final class DriverRun extends RootModel
             $call->toolUseId(),
             $call->responseText(),
             $this->working_folder,
+            hookId: $hookCall->id,
+            decision: $response->decision,
+            wasStopped: $this->is_stop_requested,
+            isAfterCompaction: $call->isAfterCompaction(),
         ));
 
         foreach ($response->refusal() as $reason) {
-            $toolUseId = $this->toolUseOf($hookCall->payload)->toolUseId;
+            $isRequest = $call->isOf(HookType::ToolRequested);
+            $requestId = Option::fromValue($hookCall->id)->filter(static fn (): bool => $isRequest);
 
-            $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $toolUseId, $reason));
+            $this->raise(new HookCallRefused($this->id, $this->actor_id, $this->subject, $requestId, $reason));
         }
 
         $isTerminalEnd = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
@@ -218,7 +230,15 @@ final class DriverRun extends RootModel
         $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the run has not ended and nobody asked it to stop.
+     */
+    public function isActive(): bool
+    {
+        return ! $this->is_ended && ! $this->is_stop_requested;
+    }
 
     /**
      * Whether a turn of the program runs now: its newest hook call is a prompt, a tool or a stop it refused, and no
@@ -228,6 +248,8 @@ final class DriverRun extends RootModel
     {
         return $this->firstNewestHookCall()->map(self::isTurnCall(...))->getOrElse(false);
     }
+
+    // ----------[ Getters ]----------
 
     /**
      * The tools of the types the run used, such as the commands it ran, the newest first, at most the limit, each with
@@ -240,9 +262,32 @@ final class DriverRun extends RootModel
     public function toolCallsOfTypes(array $types, int $limit): array
     {
         $requests = $this->getNewestToolRequests($types, $limit);
-        $finishes = $this->getNewestToolFinishes($types, $limit);
+        $callIds = $requests->flatMap(self::driverCallIdsOf(...))->unique()->values()->all();
+        $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all());
+        $calls = [];
 
-        return $this->matchedCalls($requests->map->asResource()->all(), $finishes->map->asResource()->all());
+        foreach ($requests as $request) {
+            $calls[] = $this->toolCallOf($request, $matcher);
+        }
+
+        return $calls;
+    }
+
+    /**
+     * The id of the request a finish of the tool with the driver's id answers: the one request of the run with that id,
+     * let through, and finished once; none for a missing, reused or older id.
+     *
+     * @param  string  $toolName
+     * @param  string  $callId
+     * @return Option<string>
+     */
+    public function requestIdOf(string $toolName, string $callId): Option
+    {
+        $requests = $this->getRequestsOfDriverCall($toolName, $callId)->all();
+        $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
+        $matcher = new ToolCallMatcher([...$requests, ...$finishes]);
+
+        return $matcher->requestOf($toolName, $callId)->map(self::idOf(...));
     }
 
     /**
@@ -379,15 +424,44 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The newest calls of a finished tool of these types, at most the limit, the newest first.
+     * The requests and finishes of the tool calls the driver gave one of the ids.
      *
-     * @param  list<ToolType>  $types
-     * @param  int  $limit
+     * @param  list<string>  $callIds
      * @return HasMany<DriverRunHookCall, $this>
      */
-    public function newestToolFinishes(array $types, int $limit): HasMany
+    public function toolCallsWithDriverIds(array $callIds): HasMany
     {
-        return $this->hookCalls()->toolFinishesNewestFirst()->ofToolTypes($types)->limit($limit);
+        return $this->hookCalls()->withDriverCallIds($callIds)->toolRequestsAndFinishes();
+    }
+
+    /**
+     * The newest requests of the tool whose call the driver gave the id, at most two: enough to tell one from several.
+     *
+     * @param  string  $toolName
+     * @param  string  $callId
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function requestsOfDriverCall(string $toolName, string $callId): HasMany
+    {
+        return $this->hookCalls()
+            ->withDriverCall($toolName, $callId)
+            ->toolRequestsNewestFirst()
+            ->limit(self::DRIVER_CALL_LIMIT);
+    }
+
+    /**
+     * The newest finishes of the tool whose call the driver gave the id, at most two: enough to tell one from several.
+     *
+     * @param  string  $toolName
+     * @param  string  $callId
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function finishesOfDriverCall(string $toolName, string $callId): HasMany
+    {
+        return $this->hookCalls()
+            ->withDriverCall($toolName, $callId)
+            ->toolFinishesNewestFirst()
+            ->limit(self::DRIVER_CALL_LIMIT);
     }
 
     /**
@@ -437,43 +511,47 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Each tool request with what its tool answered when it finished, matched by the tool call's id.
-     *
-     * @param  array<int, DriverRunHookCallResource>  $requests
-     * @param  array<int, DriverRunHookCallResource>  $finishes
-     * @return list<DriverRunToolCall>
+     * The tool the request asked for, with what it answered once its one finish came.
      */
-    private function matchedCalls(array $requests, array $finishes): array
+    private function toolCallOf(DriverRunHookCall $request, ToolCallMatcher $matcher): DriverRunToolCall
     {
-        $finishesById = [];
+        $toolUse = $this->toolUseOf($request->payload);
+        $finish = $matcher->finishOf($request)->map($this->toolUseOfCall(...));
 
-        foreach ($finishes as $finish) {
-            $toolUse = $this->toolUseOf($finish->payload);
+        return DriverRunToolCall::from([
+            'request' => $request->asResource(),
+            'input' => $toolUse->input,
+            'output' => $finish->map(static fn (HookToolUse $finished): string => $finished->output),
+            'printed' => $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed),
+            'workingFolder' => $this->working_folder,
+        ]);
+    }
 
-            foreach ($toolUse->toolUseId as $id) {
-                $finishesById[$id] = $toolUse;
-            }
-        }
+    /**
+     * What the hook call's payload says about its tool.
+     */
+    private function toolUseOfCall(DriverRunHookCall $call): HookToolUse
+    {
+        return $this->toolUseOf($call->payload);
+    }
 
-        $calls = [];
+    /**
+     * The id the driver gave the request's tool call, as a list of none or one.
+     *
+     * @param  DriverRunHookCall  $request
+     * @return list<string>
+     */
+    private static function driverCallIdsOf(DriverRunHookCall $request): array
+    {
+        return $request->driver_call_id->map(static fn (string $id): array => [$id])->getOrElse([]);
+    }
 
-        foreach ($requests as $request) {
-            $toolUse = $this->toolUseOf($request->payload);
-
-            $finish = $toolUse->toolUseId->flatMap(
-                static fn (string $id): Option => Option::fromArraysValue($finishesById, $id),
-            );
-
-            $calls[] = DriverRunToolCall::from([
-                'request' => $request,
-                'input' => $toolUse->input,
-                'output' => $finish->map(static fn (HookToolUse $finished): string => $finished->output),
-                'printed' => $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed),
-                'workingFolder' => $this->working_folder,
-            ]);
-        }
-
-        return $calls;
+    /**
+     * The id of a hook call.
+     */
+    private static function idOf(DriverRunHookCall $call): string
+    {
+        return $call->id;
     }
 
     // ----------[ Queries ]----------
@@ -538,6 +616,30 @@ final class DriverRun extends RootModel
     protected function openTurnsStartedBefore(Builder $query, CarbonInterface $started): void
     {
         $query->where('type', DriverRunType::Turn)->where('is_ended', false)->where('created_at', '<', $started);
+    }
+
+    /**
+     * Limits the runs to those of the actor that work for the subject.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     * @param  string  $subject
+     */
+    #[Scope]
+    protected function withOrigin(Builder $query, string $actorId, string $subject): void
+    {
+        $query->where('actor_id', $actorId)->where('subject', $subject);
+    }
+
+    /**
+     * Limits the runs to those that have not ended and that nobody asked to stop.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->where('is_ended', false)->where('is_stop_requested', false);
     }
 
     /**

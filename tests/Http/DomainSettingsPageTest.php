@@ -28,17 +28,17 @@ final class DomainSettingsPageTest extends EngineTestCase
 
         $values = ['domain' => 'memory'];
         $href = ReaderActionAddress::withoutRecord(UpdateDomainSwitchCommand::class, $values);
-        $notice = __('core.pages.settings.domain_switch.switched_off', ['label' => __('memory.domain.label')]);
+        $notice = __('core.pages.settings.domain_switch.switched_off', ['label' => __('memory.domain.title')]);
 
         $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->where('section.key', 'memory')
-            ->where('section.title', __('memory.domain.label'))
-            ->where('section.line', __('core.pages.settings.domain.line'))
+            ->where('section.title', __('memory.domain.title'))
+            ->where('section.line', __('memory.domain.description'))
             ->where('section.settings', self::holdsMemorySettings(...))
             ->where('section.settingsLabel', __('core.pages.settings.domain.settings_label'))
             ->where('sectionComponent.path', 'pages/settings/partials/DomainSwitch')
-            ->where('domainSwitch.label', __('memory.domain.label'))
+            ->where('domainSwitch.label', __('memory.domain.title'))
             ->where('domainSwitch.isCore', false)
             ->where('domainSwitch.isOn', true)
             ->where('domainSwitch.line', trans_choice('core.pages.settings.domain_switch.off_line', 0, ['names' => '']))
@@ -65,10 +65,10 @@ final class DomainSettingsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $names = implode(', ', [__('autofill.domain.label'), __('chat.domain.label'), __('profiles.domain.label')]);
+        $names = implode(', ', [__('autofill.domain.title'), __('chat.domain.title'), __('profiles.domain.title')]);
 
         $line = trans_choice('core.pages.settings.domain_switch.off_line', 3, ['names' => $names]);
-        $title = __('core.pages.settings.domain_switch.confirm_title', ['label' => __('notifications.domain.label')]);
+        $title = __('core.pages.settings.domain_switch.confirm_title', ['label' => __('notifications.domain.title')]);
 
         $this->get(route('settings.domains.show', 'notifications'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('domainSwitch.isOn', true)
@@ -82,8 +82,8 @@ final class DomainSettingsPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('settings.domains.show', 'agents'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('section.title', __('agents.domain.label'))
-            ->where('section.line', __('core.pages.settings.domain.core_line'))
+            ->where('section.title', __('agents.domain.title'))
+            ->where('section.line', __('agents.domain.description'))
             ->where('domainSwitch.isCore', true)
             ->where('domainSwitch.alwaysOnLabel', __('core.pages.settings.domain_switch.always_on_label'))
             ->where('domainSwitch.line', __('core.pages.settings.domain_switch.always_on'))
@@ -97,16 +97,16 @@ final class DomainSettingsPageTest extends EngineTestCase
         $this->switchOff('notifications');
 
         $names = implode(', ', [
-            __('chat.domain.label'),
-            __('notifications.domain.label'),
-            __('profiles.domain.label'),
+            __('chat.domain.title'),
+            __('notifications.domain.title'),
+            __('profiles.domain.title'),
         ]);
 
         $line = trans_choice('core.pages.settings.domain_switch.on_line', 3, ['names' => $names]);
-        $notice = __('core.pages.settings.domain_switch.switched_on', ['label' => __('autofill.domain.label')]);
+        $notice = __('core.pages.settings.domain_switch.switched_on', ['label' => __('autofill.domain.title')]);
 
         $this->get(route('settings.domains.show', 'autofill'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('section.title', __('autofill.domain.label'))
+            ->where('section.title', __('autofill.domain.title'))
             ->where('domainSwitch.isOn', false)
             ->where('domainSwitch.line', $line)
             ->where('domainSwitch.notice', $notice)

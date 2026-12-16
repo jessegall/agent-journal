@@ -10,6 +10,8 @@ use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\ClearField;
 use App\Http\TerminalMenus\Actions\DeleteCharacter;
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Actions\MoveCursorLeft;
+use App\Http\TerminalMenus\Actions\MoveCursorRight;
 use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Actions\NextTab;
 use App\Http\TerminalMenus\Actions\Previous;
@@ -65,6 +67,8 @@ abstract class TerminalMenu implements Screen
             new Previous(),
             new Next()->on(new DownKey()),
             new Next(),
+            new MoveCursorLeft(),
+            new MoveCursorRight(),
             new PreviousTab(),
             new NextTab(),
             new Choose(),

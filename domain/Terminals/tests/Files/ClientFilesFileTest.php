@@ -426,7 +426,7 @@ final class ClientFilesFileTest extends EngineTestCase
      * Runs the waiter beside the program against a mock journal that names the way once, with a codex that writes what
      * it was asked into codex.log of the waiter's folder.
      */
-    private function runWaiter(string $program, string $wakeWay, bool $isChannelOpen = false): ProcessResult
+    private function runWaiter(string $program, string $deliveryMethod, bool $isChannelOpen = false): ProcessResult
     {
         $folder = $this->waiterFolder = sys_get_temp_dir().'/waiter-'.Str::random(8);
 
@@ -444,7 +444,7 @@ final class ClientFilesFileTest extends EngineTestCase
         chmod("{$folder}/bin/codex", 0755);
 
         $router = base_path('tests/Fixtures/TerminalWake/wake-journal.php');
-        $journal = MockServer::start($router, ['WAKE_WAY' => $wakeWay, 'ASKED_FILE' => "{$folder}/asked"]);
+        $journal = MockServer::start($router, ['WAKE_WAY' => $deliveryMethod, 'ASKED_FILE' => "{$folder}/asked"]);
 
         File::put("{$folder}/origin", $journal->address()."\n");
 

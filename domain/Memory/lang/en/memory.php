@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Memory',
+    'domain.description' => 'Agents remember what matters between conversations, and you can read and weigh what they keep.',
+    'domain.title' => 'Memory',
 
     // ----------[ Card ]----------
 

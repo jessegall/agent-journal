@@ -19,9 +19,18 @@ abstract readonly class CircleTestDomain implements Domain
      * The class name of the fixture.
      */
     #[Override]
-    public function label(): string
+    public function title(): string
     {
         return class_basename(static::class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function description(): string
+    {
+        return '';
     }
 
     /**

@@ -27,9 +27,15 @@ use Override;
 final readonly class AutofillDomain implements DialogDraftProvider, Domain
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('autofill.domain.label');
+        return __('autofill.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('autofill.domain.description');
     }
 
     #[Override]

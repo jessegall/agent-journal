@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Notifications',
+    'domain.description' => 'Hear about what needs you, such as a question from an agent or work that finished.',
+    'domain.title' => 'Notifications',
 
     // ----------[ Action ]----------
 

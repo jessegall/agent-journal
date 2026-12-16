@@ -21,9 +21,18 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
      * {@inheritDoc}
      */
     #[Override]
-    public function label(): string
+    public function title(): string
     {
         return 'Box labels';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function description(): string
+    {
+        return '';
     }
 
     /**

@@ -39,6 +39,7 @@ final class ClearAgentActivityTest extends EngineTestCase
             'program' => 'make',
             'arguments' => 'test',
         ]));
+
         $feed->add(ChatAgentActivityData::fromStored([
             'key' => 'call-2',
             'actorId' => $other->getKey(),

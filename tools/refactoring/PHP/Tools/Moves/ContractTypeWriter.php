@@ -49,7 +49,7 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
         $class = ltrim($arguments[0] ?? '', '\\');
         $contract = ltrim($arguments[1] ?? '', '\\');
 
-        return new static($class, $contract);
+        return new self($class, $contract);
     }
 
     /**

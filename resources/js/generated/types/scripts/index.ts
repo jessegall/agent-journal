@@ -1,4 +1,5 @@
-import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, UpdateBarData, PageComponentData, ChangedSettingsData, SettingSearchSectionData } from '../core';
+import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, UpdateBarData, PageComponentData, ChangedSettingsData, SettingSearchSectionData } from '../core';
+import { AddAccountDialogData } from '../agents';
 import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatDockData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
 readonly id: string,
@@ -17,6 +18,7 @@ store?: ScriptStorePanelData,
 reader?: RecordReaderData,
 deletion?: DeletionData,
 panel?: PagePanelData,
+addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -386,6 +388,7 @@ readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
+readonly settings: ReaderSettingData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],

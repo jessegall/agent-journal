@@ -7,7 +7,7 @@ set -u
 main() {
     local difference
     validate_digest "$BACKUP" || { echo "restore damaged"; return 0; }
-    empty_folder "$RESTORE"
+    clear_folder "$RESTORE"
     unpack_backup "$BACKUP" "$RESTORE" || { echo "restore damaged"; return 0; }
     [ -n "${SOURCE:-}" ] || { chown -R "$AGENT_OWNER" "$RESTORE" && echo "restore unpacked"; return 0; }
     difference=$(find_difference "$SOURCE" "$RESTORE")
@@ -20,7 +20,7 @@ validate_digest() {
 }
 
 # A restore that stopped halfway leaves files behind, so it starts empty.
-empty_folder() {
+clear_folder() {
     find "$1" -mindepth 1 -delete
 }
 

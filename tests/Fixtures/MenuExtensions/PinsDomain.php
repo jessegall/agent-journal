@@ -18,9 +18,15 @@ use Override;
 final readonly class PinsDomain implements Domain, MenuExtensionProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
         return 'Pins';
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return '';
     }
 
     #[Override]

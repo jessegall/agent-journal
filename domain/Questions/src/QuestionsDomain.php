@@ -36,9 +36,15 @@ use Override;
 final readonly class QuestionsDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('questions.domain.label');
+        return __('questions.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('questions.domain.description');
     }
 
     #[Override]

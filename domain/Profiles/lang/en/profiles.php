@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Profiles',
+    'domain.description' => 'Decide what an agent may use and change, and which checks must pass before it stops.',
+    'domain.title' => 'Profiles',
 
     // ----------[ Access ]----------
 

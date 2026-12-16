@@ -7,9 +7,12 @@ namespace Tests\Http;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\HookController;
@@ -32,6 +35,14 @@ final class HookControllerTest extends EngineTestCase
     private const string SAMPLE_ECHO_HELLO = 'echo hello';
 
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
+
+    private const string SECOND_TOKEN = 'another-token-of-forty-characters-for-it';
+
+    private const string CHAT_SUBJECT = 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA';
+
+    private const string SECOND_CHAT_SUBJECT = 'inbox:01JBBBBBBBBBBBBBBBBBBBBBBB';
+
+    private const string RECORDED_TOOL_USE_ID = 'toolu-redacted';
 
     public function test_a_recorded_tool_call_is_handled_and_replied_neutrally(): void
     {
@@ -110,6 +121,43 @@ final class HookControllerTest extends EngineTestCase
 
         $this->assertDatabaseMissing('driver_run_hook_calls', ['event' => 'PreToolUse', 'refusal' => null]);
         $this->assertDatabaseMissing('processes', ['status' => 'running']);
+    }
+
+    public function test_two_shell_requests_with_one_driver_id_are_two_commands_its_finish_leaves_running(): void
+    {
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), self::CHAT_SUBJECT, DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('tool finished'))->assertOk();
+
+        $processes = Process::query()->get();
+
+        $this->assertCount(2, $processes);
+        $this->assertNotSame($processes[0]->tool_call_id, $processes[1]->tool_call_id);
+
+        foreach ($processes as $process) {
+            $this->assertSame(ProcessStatus::Running, $process->status);
+
+            $this->assertDatabaseHas('driver_run_hook_calls', [
+                'id' => $process->tool_call_id,
+                'driver_call_id' => self::RECORDED_TOOL_USE_ID,
+            ]);
+        }
+    }
+
+    public function test_a_shell_command_requested_after_its_run_was_stopped_starts_nothing_while_another_run_goes_on(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $stopped = $this->dispatch(new CreateDriverRunCommand($actorId, self::CHAT_SUBJECT, DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $working = $this->dispatch(new CreateDriverRunCommand($actorId, self::SECOND_CHAT_SUBJECT, DriverRun::hashOf(self::SECOND_TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $this->dispatch(new StopDriverRunCommand($stopped->id));
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
+        $this->withToken(self::SECOND_TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
+
+        $this->assertSame([$working->id], Process::query()->pluck('run_id')->all());
     }
 
     public function test_a_hook_call_skips_the_forgery_validate_tests_never_run(): void

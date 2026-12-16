@@ -16,6 +16,7 @@ describe("InboxReader", () => {
                     title: "Team",
                     fields: [],
                     sections: [],
+                    settings: [],
                     factSections: [],
                     notices: [],
                     facts: [],

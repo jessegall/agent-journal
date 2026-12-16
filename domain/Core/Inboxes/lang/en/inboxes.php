@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Inboxes',
+    'domain.description' => 'Where messages between you and your agents arrive and are read.',
+    'domain.title' => 'Inboxes',
 
     // ----------[ Empty Notice ]----------
 

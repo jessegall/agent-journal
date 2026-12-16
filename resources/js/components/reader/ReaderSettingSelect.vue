@@ -2,17 +2,17 @@
 import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
 import SelectSetting from "@components/form/SelectSetting.vue";
-import type { ChatAgentSettingData } from "@generated/types/chat";
+import type { ReaderSettingData } from "@/generated/types/core";
 
 /**
- * One setting of the chat's agent, such as its model, as a dropdown of one width at the right of its title; choosing a
- * value saves it on the agent at once, for its next run.
+ * One setting of a record, such as an agent's model, as a dropdown of one width at the right of its title; choosing a
+ * value saves it at once.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    setting: ChatAgentSettingData;
+    setting: ReaderSettingData;
 }>();
 
 // ----------[ Computed ]----------

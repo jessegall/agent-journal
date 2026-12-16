@@ -23,6 +23,7 @@ const READER = {
     title: "notes.txt",
     fields: [{ label: "Size", value: "2 KB" }],
     sections: [],
+    settings: [],
     factSections: [],
     notices: [],
     facts: [],

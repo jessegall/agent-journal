@@ -203,7 +203,7 @@ final class SettingsPageTest extends EngineTestCase
      */
     private static function holdsAgentsSection(Collection $sections): bool
     {
-        $title = __('agents.domain.label');
+        $title = __('agents.domain.title');
         $section = $sections->firstWhere('title', $title);
         $isDomain = $section['groupLabel'] === __('core.pages.settings.search.domain_label');
 

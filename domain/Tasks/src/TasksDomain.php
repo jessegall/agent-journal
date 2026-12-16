@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Scripting\Contracts\ScriptEnumProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -42,9 +43,15 @@ use Override;
 final readonly class TasksDomain implements Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('tasks.domain.label');
+        return __('tasks.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('tasks.domain.description');
     }
 
     #[Override]
@@ -153,7 +160,7 @@ final readonly class TasksDomain implements Domain, MenuExtensionProvider, Recor
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('tasks.index', __('tasks.navigation.label'), Icon::Todos));
+        return Navigation::of(new NavigationItem('tasks.index', __('tasks.navigation.label'), Icon::Todos, section: NavigationSection::Work, position: 10));
     }
 
     #[Override]

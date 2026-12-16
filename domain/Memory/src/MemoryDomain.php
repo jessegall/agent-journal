@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
@@ -38,9 +39,15 @@ use Override;
 final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('memory.domain.label');
+        return __('memory.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('memory.domain.description');
     }
 
     #[Override]
@@ -170,7 +177,7 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenP
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('memories.index', __('memory.navigation.label'), Icon::Bulb));
+        return Navigation::of(new NavigationItem('memories.index', __('memory.navigation.label'), Icon::Bulb, section: NavigationSection::Knowledge, position: 10));
     }
 
     #[Override]

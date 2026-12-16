@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Commands\CreateBackgroundProcess;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -18,10 +19,15 @@ use Generator;
 #[Handles(CreateBackgroundProcessCommand::class)]
 final readonly class CreateBackgroundProcessHandler extends CommandHandler
 {
-    public function __construct(private ProcessLauncher $launcher, private DriverRunStore $runs) {}
+    public function __construct(
+        private ProcessLauncher $launcher,
+        private DriverRunStore $runs,
+        private CurrentRun $currentRun,
+    ) {}
 
     /**
-     * Creates the process for the agent's running turn and starts its program once it is saved.
+     * Creates the process for the run the request came from, while that run is the agent's and still works, and starts
+     * its program once it is saved.
      *
      * @param  Actor  $actor
      * @param  CreateBackgroundProcessData  $data
@@ -30,9 +36,10 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
     public function handle(Actor $actor, CreateBackgroundProcessData $data): Generator
     {
         $refusal = ProcessRefused::noContainer();
-        $run = $this->runs->openRunOfActor($actor->getKey())->getOrThrow($refusal);
+        $run = $this->currentRun->origin()->flatMap($this->runs->active(...))->getOrThrow($refusal);
+        $isUnusable = $run->actor_id !== $actor->getKey() || ! $this->launcher->canStartFor($actor->getKey());
 
-        if (! $this->launcher->canStartFor($actor->getKey())) {
+        if ($isUnusable) {
             throw $refusal;
         }
 

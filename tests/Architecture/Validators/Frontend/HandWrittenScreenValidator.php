@@ -104,6 +104,7 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
                     ...$screens,
                     ...$fact['screens'],
                 ];
+
                 $written = [
                     ...$written,
                     ...$fact['written'],

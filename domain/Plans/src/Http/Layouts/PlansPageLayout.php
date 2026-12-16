@@ -6,7 +6,6 @@ namespace Domain\Plans\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
@@ -86,11 +85,11 @@ abstract class PlansPageLayout extends ListPageLayout
             CreationFieldData::multiline('brief', __('plans.creation_forms.label.brief'), __('plans.creation_forms.placeholder.brief')),
         ];
 
-        $address = ReaderActionAddress::withoutRecord(CreatePlanCommand::class);
-        $form = CreationFormData::of('plans.create', __('plans.creation_forms.title'), $fields, __('plans.creation_forms.submit'), $address);
+        $title = __('plans.creation_forms.title');
+        $submit = __('plans.creation_forms.submit');
 
         return [
-            $form,
+            CreationFormData::forCommand(CreatePlanCommand::class, 'plans.create', $title, $fields, $submit),
         ];
     }
 
@@ -100,12 +99,9 @@ abstract class PlansPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        $writeAction = PageActionData::dialog(__('plans.landing.write.label'), 'plans.create');
-        $draftAction = PageActionData::draft(__('plans.landing.ask.label'), 'plans.create');
-
         return [
-            WayData::of(Icon::Flag, $writeAction, __('plans.landing.write.line')),
-            WayData::of(Icon::Agents, $draftAction, __('plans.landing.ask.line')),
+            WayData::dialog(Icon::Flag, 'plans.create', __('plans.landing.write.label'), __('plans.landing.write.line')),
+            WayData::draft('plans.create', __('plans.landing.ask.label'), __('plans.landing.ask.line')),
         ];
     }
 

@@ -30,6 +30,7 @@ final class TransferMenuTest extends EngineTestCase
         $this->assertSame(['id' => '7'], $screen->values);
         $this->assertSame('/terminal/menus/v1/transfer', $screen->refreshAddress->get());
         $this->assertSame(['header', 'list', 'keys'], array_column($screen->sections, 'type'));
+
         $this->assertSame([
             new Choose()->label(),
             new GoBack()->label(),

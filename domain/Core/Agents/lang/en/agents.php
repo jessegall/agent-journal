@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Agents',
+    'domain.description' => 'The agents that work for you, each with its own name, memory and work.',
+    'domain.title' => 'Agents',
 
     // ----------[ Scripting ]----------
 
@@ -93,12 +94,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.account_count' => '{0} no accounts|{1} 1 account|[2,*] :count accounts',
-    'landing.account_line' => '{0} :provider · No agents|{1} :provider · 1 agent|[2,*] :provider · :count agents',
-    'landing.accounts' => 'Accounts',
     'landing.agent_count' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
-    'landing.line' => ':agents on :accounts',
-    'landing.open' => 'Open',
 
     // ----------[ Mcp ]----------
 

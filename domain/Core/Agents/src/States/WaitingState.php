@@ -76,6 +76,7 @@ final class WaitingState extends ActorState
     }
 
     // ----------[ Lifecycle ]----------
+
     /**
      * @return Generator<mixed, AgentWaitEnded>
      */
@@ -142,6 +143,7 @@ final class WaitingState extends ActorState
     }
 
     // ----------[ Events ]----------
+
     /**
      * Records that the command ended, and starts a new turn in the same inbox when the agent's turn is over.
      *

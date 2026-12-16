@@ -24,7 +24,7 @@ final readonly class MarkRefusedTool implements DisplayOnly
      */
     public function handle(HookCallRefused $refused): void
     {
-        $mark = $refused->toolUseId->flatMap(self::markOfToolCall(...));
+        $mark = $refused->requestId->flatMap(self::markOfToolCall(...));
         $data = RefuseChatMarkData::from(['reason' => $refused->reason]);
 
         foreach ($mark as $found) {

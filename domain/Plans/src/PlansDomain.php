@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
@@ -48,9 +49,15 @@ use Override;
 final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('plans.domain.label');
+        return __('plans.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('plans.domain.description');
     }
 
     #[Override]
@@ -165,7 +172,7 @@ final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenPr
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('plans.index', __('plans.navigation.label'), Icon::Flag));
+        return Navigation::of(new NavigationItem('plans.index', __('plans.navigation.label'), Icon::Flag, section: NavigationSection::Work, position: 20));
     }
 
     #[Override]

@@ -7,12 +7,16 @@ namespace App\Engine\Sessions;
 use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Collection;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -25,6 +29,8 @@ final readonly class DriverRunStore implements ResourceStore
      * The most runs, tool calls and file changes one read gives.
      */
     private const int READ_LIMIT = 50;
+
+    public function __construct(private ConnectionInterface $database) {}
 
     /**
      * The tools of the types the runs of the subject used, such as the commands they ran, the newest first, each with
@@ -153,6 +159,34 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * The run a request came from, locked, while it has not ended and nobody asked it to stop; none for any other.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<DriverRun>
+     */
+    public function active(RunOrigin $origin): Option
+    {
+        return DriverRun::query()
+            ->whereKey($origin->runId)
+            ->withOrigin($origin->actorId, $origin->subject)
+            ->active()
+            ->lockForUpdate()
+            ->option();
+    }
+
+    /**
+     * The id of the saved request a tool finish answers: the run's one request of that tool with the driver's id, let
+     * through, and finished once, read under the run's lock; none for a missing, reused or older id.
+     *
+     * @param  HookCalled  $call
+     * @return Option<string>
+     */
+    public function requestFor(HookCalled $call): Option
+    {
+        return $this->database->transaction(fn (): Option => $this->lockedRequestFor($call));
+    }
+
+    /**
      * The files the actor's open run changed, relative to its folder; none while the actor runs nothing.
      *
      * @param  string  $actorId
@@ -195,6 +229,31 @@ final readonly class DriverRunStore implements ResourceStore
     public function workingSubjectsOf(array $subjects): array
     {
         return DriverRun::query()->withSubjects($subjects)->working()->pluck('subject')->values()->all();
+    }
+
+    /**
+     * The id of the request the finish answers, read while its run is locked.
+     *
+     * @param  HookCalled  $call
+     * @return Option<string>
+     */
+    private function lockedRequestFor(HookCalled $call): Option
+    {
+        $run = DriverRun::query()
+            ->whereKey($call->runId)
+            ->withOrigin($call->actorId, $call->subject)
+            ->lockForUpdate()
+            ->option();
+
+        $isFinish = $call->isToolFinish();
+
+        foreach ($run as $found) {
+            foreach ($call->toolUseId->filter(static fn (): bool => $isFinish) as $driverCallId) {
+                return $found->requestIdOf($call->toolName, $driverCallId);
+            }
+        }
+
+        return None::create();
     }
 
     /**

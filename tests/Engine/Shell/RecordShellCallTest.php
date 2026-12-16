@@ -13,6 +13,7 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\ListenerTest;
+use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Some;
 use Tests\Engine\TestDomainTestCase;
@@ -20,29 +21,126 @@ use Tests\Engine\TestDomainTestCase;
 #[ListenerTest(RecordShellCall::class)]
 final class RecordShellCallTest extends TestDomainTestCase
 {
+    private const string COMMAND = 'echo hello';
+
+    private const string OUTPUT = "hello\n";
+
     public function test_a_shell_call_that_was_requested_is_running_until_its_tool_finishes(): void
     {
         $runId = $this->workInRun($this->actor(), 'box:x')->id;
 
-        $this->listen($runId, 'PreToolUse', ShellCall::requested('call-1', 'echo hello'));
+        $requestId = $this->request($runId, ['tool_use_id' => 'call-1']);
 
-        $this->assertSame(ProcessStatus::Running, Process::query()->firstOrFail()->status);
+        $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $requestId)->status);
 
-        $this->listen($runId, 'PostToolUse', new ShellCall('call-1', 'echo hello', new Some("hello\n")));
+        $this->finish($runId, ['tool_use_id' => 'call-1']);
 
-        $process = Process::query()->firstOrFail();
+        $process = $this->processOf($runId, $requestId);
 
         $this->assertSame(ProcessStatus::Finished, $process->status);
-        $this->assertSame("hello\n", $process->output->get());
+        $this->assertSame(self::OUTPUT, $process->output->get());
+        $this->assertTrue($process->exit_code->isEmpty());
+    }
+
+    public function test_an_id_the_driver_repeats_in_a_run_gives_two_commands_and_its_finish_changes_neither(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'box:x')->id;
+
+        $first = $this->request($runId, ['tool_use_id' => 'call-1']);
+        $second = $this->request($runId, ['tool_use_id' => 'call-1']);
+
+        $this->finish($runId, ['tool_use_id' => 'call-1']);
+
+        $this->assertNotSame($first, $second);
+        $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $first)->status);
+        $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $second)->status);
+    }
+
+    public function test_two_blank_ids_give_two_commands_and_a_blank_finish_changes_neither(): void
+    {
+        $actor = $this->actor();
+        $runId = $this->workInRun($actor, 'box:x')->id;
+
+        $first = $this->request($runId, ['tool_use_id' => '']);
+        $second = $this->request($runId, ['tool_use_id' => '  ']);
+
+        $this->finish($runId, ['tool_use_id' => ' ']);
+
+        $this->assertSame(2, Process::query()->ofActor($actor->getKey())->count());
+        $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $first)->status);
+        $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $second)->status);
+    }
+
+    public function test_a_call_without_an_id_stays_unknown_and_the_next_identified_call_finishes(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'box:x')->id;
+
+        $unnamed = $this->request($runId, []);
+
+        $this->finish($runId, []);
+
+        $named = $this->request($runId, ['tool_use_id' => 'call-2']);
+
+        $this->finish($runId, ['tool_use_id' => 'call-2']);
+
+        $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $unnamed)->status);
+        $this->assertSame(ProcessStatus::Finished, $this->processOf($runId, $named)->status);
+    }
+
+    public function test_an_id_reused_in_another_run_finishes_only_the_command_of_that_run(): void
+    {
+        $actor = $this->actor();
+        $olderRunId = $this->workInRun($actor, 'box:a')->id;
+        $older = $this->request($olderRunId, ['tool_use_id' => 'call-1']);
+        $newerRunId = $this->workInRun($actor, 'box:b')->id;
+        $newer = $this->request($newerRunId, ['tool_use_id' => 'call-1']);
+
+        $this->finish($newerRunId, ['tool_use_id' => 'call-1']);
+
+        $this->assertSame(ProcessStatus::Running, $this->processOf($olderRunId, $older)->status);
+        $this->assertSame(ProcessStatus::Finished, $this->processOf($newerRunId, $newer)->status);
     }
 
     /**
-     * Records a hook call of a shell tool in the run.
+     * Records the run's program asking to run the command, under an id of the journal's own as a hook request gets it,
+     * and gives that id.
+     *
+     * @param  string  $runId
+     * @param  array<string, mixed>  $payload
+     * @return string
      */
-    private function listen(string $runId, string $event, ShellCall $call): void
+    private function request(string $runId, array $payload): string
     {
-        $hookCall = new HookCall($event, 'Bash', new Some($call), [], ToolType::Shell, None::create());
+        $hookId = (string) Str::ulid();
+        $shell = ShellCall::requested('', self::COMMAND);
+        $call = new HookCall('PreToolUse', 'Bash', new Some($shell), $payload, ToolType::Shell, None::create());
 
-        $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));
+
+        return $hookId;
+    }
+
+    /**
+     * Records the run's shell tool finishing with what it printed.
+     *
+     * @param  string  $runId
+     * @param  array<string, mixed>  $payload
+     * @return void
+     */
+    private function finish(string $runId, array $payload): void
+    {
+        $shell = new ShellCall('', self::COMMAND, new Some(self::OUTPUT));
+        $call = new HookCall('PostToolUse', 'Bash', new Some($shell), $payload, ToolType::Shell, None::create());
+        $hookId = (string) Str::ulid();
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));
+    }
+
+    /**
+     * The process of the run's request.
+     */
+    private function processOf(string $runId, string $requestId): Process
+    {
+        return Process::query()->withToolCall($runId, $requestId)->firstOrFail();
     }
 }

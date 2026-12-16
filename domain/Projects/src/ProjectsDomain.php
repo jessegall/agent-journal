@@ -10,6 +10,7 @@ use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
@@ -110,9 +111,15 @@ use Override;
 final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('projects.domain.label');
+        return __('projects.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('projects.domain.description');
     }
 
     #[Override]
@@ -286,7 +293,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('projects.index', __('projects.navigation.label'), Icon::Project));
+        return Navigation::of(new NavigationItem('projects.index', __('projects.navigation.label'), Icon::Project, section: NavigationSection::Projects, position: 10));
     }
 
     #[Override]

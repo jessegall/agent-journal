@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Claude\TerminalDriver;
-use App\Engine\Drivers\Enums\WakeWay;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
@@ -53,7 +53,7 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
-            ->assertHeader(WakeTerminalProgramController::WAKE_WAY_HEADER, WakeWay::Queue->value);
+            ->assertHeader(WakeTerminalProgramController::DELIVERY_METHOD_HEADER, DeliveryMethod::Queue->value);
     }
 
     public function test_a_waiter_without_a_live_run_is_refused(): void

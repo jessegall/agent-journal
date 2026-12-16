@@ -59,7 +59,7 @@ final class UpdateDomainSwitchTest extends EngineTestCase
 
     public function test_a_core_domain_is_never_switched_off(): void
     {
-        $label = new AgentsDomain()->label();
+        $label = new AgentsDomain()->title();
 
         $this->expectExceptionObject(DomainSwitchRefused::coreDomain($label));
 

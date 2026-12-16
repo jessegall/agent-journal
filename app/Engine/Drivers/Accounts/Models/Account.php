@@ -20,7 +20,7 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverEffort;
-use App\Engine\Drivers\Enums\WakeWay;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -39,7 +39,7 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<string> $actor_id
- * @property Option<WakeWay> $wake_way
+ * @property Option<DeliveryMethod> $delivery_method
  * @property Option<string> $usage_week
  * @property int $used_tokens
  *
@@ -66,7 +66,7 @@ final class Account extends RootModel
     /**
      * {@inheritDoc}
      *
-     * @column wake_way \PhpOption\Option<\App\Engine\Drivers\Enums\WakeWay>
+     * @column delivery_method \PhpOption\Option<\App\Engine\Drivers\Enums\DeliveryMethod>
      */
     #[Override]
     protected function casts(): array
@@ -74,7 +74,7 @@ final class Account extends RootModel
         return [
             'provider' => AccountProvider::class,
             'actor_id' => OptionCast::class,
-            'wake_way' => OptionCast::class.':'.WakeWay::class,
+            'delivery_method' => OptionCast::class.':'.DeliveryMethod::class,
             'usage_week' => OptionCast::class,
             'used_tokens' => 'integer',
         ];
@@ -257,12 +257,12 @@ final class Account extends RootModel
     /**
      * Refused when the provider's terminal driver does not offer the way to reach its program.
      */
-    private function assertWakeWayOffered(WakeWay $wakeWay): void
+    private function assertDeliveryMethodOffered(DeliveryMethod $deliveryMethod): void
     {
-        $isOffered = in_array($wakeWay, $this->provider->wakeWays(), true);
+        $isOffered = in_array($deliveryMethod, $this->provider->deliveryMethods(), true);
 
         if (! $isOffered) {
-            throw AccountRefused::wakeWayNotOffered($this->id);
+            throw AccountRefused::deliveryMethodNotOffered($this->id);
         }
     }
 
@@ -307,10 +307,10 @@ final class Account extends RootModel
      */
     private function offeredValue(mixed $value, string $property): mixed
     {
-        $isWakeWay = $property === 'wakeWay';
+        $isDeliveryMethod = $property === 'deliveryMethod';
 
-        if ($isWakeWay) {
-            $this->assertWakeWayOffered($value);
+        if ($isDeliveryMethod) {
+            $this->assertDeliveryMethodOffered($value);
         }
 
         return $value;

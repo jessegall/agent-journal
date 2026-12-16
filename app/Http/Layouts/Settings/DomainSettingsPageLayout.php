@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
-use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Http\Attributes\DataResolver;
@@ -47,8 +46,8 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
 
         return SettingGroupData::from([
             'key' => DomainRegistry::keyOf($domain),
-            'title' => $domain->label(),
-            'line' => self::lineOf($domain),
+            'title' => $domain->title(),
+            'line' => $domain->description(),
             'settings' => $this->settings->ofDomain($domain),
             'settingsLabel' => Some::create(__('core.pages.settings.domain.settings_label')),
         ]);
@@ -106,17 +105,5 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     private function tabOf(string $panel): ChildScreenTabData
     {
         return ChildScreenTabData::ofPage($panel, ['domain' => $this->request->key()]);
-    }
-
-    /**
-     * The line under the domain's name: a core domain is never switched off.
-     */
-    private static function lineOf(Domain $domain): string
-    {
-        if ($domain instanceof CoreDomain) {
-            return __('core.pages.settings.domain.core_line');
-        }
-
-        return __('core.pages.settings.domain.line');
     }
 }

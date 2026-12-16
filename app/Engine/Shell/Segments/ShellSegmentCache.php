@@ -14,8 +14,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Keeps the wrapped segments of each shell tool call in the cache, with when each started and stopped, and the line
- * each requested command was rewritten to; no database.
+ * Keeps the wrapped segments of each shell tool request and background process in the cache, by the id the journal
+ * gave it, with when each started and stopped, and the line each requested command was rewritten to; no database.
  */
 final readonly class ShellSegmentCache
 {
@@ -32,10 +32,11 @@ final readonly class ShellSegmentCache
     public function __construct(private Repository $cache) {}
 
     /**
-     * Keeps the segments of an actor's shell tool call, none of them started yet.
+     * Keeps the segments of an actor's shell tool request or background process, none of them started yet, each with
+     * the id of the call it belongs to.
      *
      * @param  string  $actorId
-     * @param  string  $toolCallId
+     * @param  string  $toolCallId  the id the journal saved the request under, or the background process's id
      * @param  list<WrappedSegmentData>  $segments
      */
     public function register(string $actorId, string $toolCallId, array $segments): void
@@ -47,6 +48,7 @@ final readonly class ShellSegmentCache
         foreach ($segments as $segment) {
             $record = [
                 'actorId' => $actorId,
+                'callId' => $toolCallId,
                 'text' => $segment->text,
             ];
 
@@ -203,9 +205,10 @@ final readonly class ShellSegmentCache
     }
 
     /**
-     * The segments of a tool call in the order of its line, with their times; none when it has none.
+     * The segments of a tool request or background process in the order of its line, with their times; none when it has
+     * none.
      *
-     * @param  string  $toolCallId
+     * @param  string  $toolCallId  the id the journal saved the request under, or the background process's id
      * @return list<ShellSegmentTime>
      */
     public function segmentsOf(string $toolCallId): array
@@ -264,6 +267,7 @@ final readonly class ShellSegmentCache
 
         return ShellSegmentTime::from([
             'id' => $segmentId,
+            'callId' => $record['callId'],
             'text' => $record['text'],
             'startedAt' => $startedAt,
             'stoppedAt' => $stoppedAt,
@@ -321,11 +325,11 @@ final readonly class ShellSegmentCache
     }
 
     /**
-     * The cache key of a tool call's segment ids.
+     * The cache key of the segment ids of a tool request or background process.
      */
     private function toolCallKey(string $toolCallId): string
     {
-        return "shell-segments:{$toolCallId}";
+        return "shell-call-segments:{$toolCallId}";
     }
 
     /**
@@ -343,7 +347,7 @@ final readonly class ShellSegmentCache
      */
     private function segmentKey(string $segmentId): string
     {
-        return "shell-segment:{$segmentId}";
+        return "shell-call-segment:{$segmentId}";
     }
 
     /**

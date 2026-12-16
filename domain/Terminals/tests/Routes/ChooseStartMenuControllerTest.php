@@ -177,7 +177,11 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
     {
         $key = $this->linkedFolderKey($this->actor());
         $start = $this->withToken($key)->getJson(self::START.'?name=Work')->assertOk();
-        $values = [...$start->json('values'), 'name' => self::SAMPLE_CHAT_NAME];
+
+        $values = [
+            ...$start->json('values'),
+            'name' => self::SAMPLE_CHAT_NAME,
+        ];
 
         $action = $this->withToken($key)->postJson(self::START, [
             'version' => '1',

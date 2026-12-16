@@ -107,6 +107,7 @@ final class InstallChosenFolderTest extends TestCase
             'private',
             'offered',
         ]);
+
         $privateScreens = $this->shownScreens($docker);
 
         $this->assertSame(0, $private->exitCode, $private->errorOutput);
@@ -144,12 +145,14 @@ final class InstallChosenFolderTest extends TestCase
         ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
         $this->assertSame([
             'install-where',
             'install-sharing',
             'install-location',
             'install-location',
         ], $this->shownScreens($docker));
+
         $this->assertNotSame('', $this->valuesOfScreen($docker, 3)['name']);
         $this->assertNotSame('', $this->valuesOfScreen($docker, 4)['name_error']);
         $this->assertStringContainsString('name='.json_encode(self::SAMPLE_JOURNAL_NAME), $run->output);
@@ -175,11 +178,13 @@ final class InstallChosenFolderTest extends TestCase
         $run = $this->clear($docker, $folder, ['start_over', 'keep', 'resume']);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
         $this->assertSame([
             'install-unfinished',
             'install-start-over',
             'install-unfinished',
         ], $this->shownScreens($docker));
+
         $this->assertFileExists("{$folder}/.env");
     }
 

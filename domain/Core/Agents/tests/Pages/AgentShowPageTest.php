@@ -51,6 +51,10 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.meta', "Agent {$agent->number}")
             ->where('reader.title', 'Ada')
             ->where('reader.icon', 'agents')
+            ->has('reader.settings', 2)
+            ->where('reader.settings.0.title', __('agents.reader_model'))
+            ->where('reader.settings.0.choices', fn (Collection $choices): bool => $choices->where('isCurrent', true)->count() === 1)
+            ->where('reader.settings.1.title', __('agents.reader_effort'))
             ->where('reader.body', __('agents.reader.body', ['name' => 'Ada']))
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === AgentFormFactory::RENAME)
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'))
@@ -86,7 +90,7 @@ final class AgentShowPageTest extends EngineTestCase
         $this->get("/agents/{$agent->id}?record={$scratchVolumeId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.files'))
             ->where('reader.sections.0.lines.0.action.dialog', $dialog)
-            ->where('frame.dialogs.0.name', $dialog)
+            ->where('frame.dialogs.1.name', $dialog)
             ->missing('deletion')
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
                 ->where('deletion.sections.0.lines.0.text', 'notes.txt')
@@ -119,9 +123,9 @@ final class AgentShowPageTest extends EngineTestCase
         File::deleteDirectory($root);
 
         $response->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.fields.2.label', __('agents.reader.files_in_use'))
-            ->where('reader.fields.2.value', __('agents.reader.version', ['number' => 1]))
-            ->missing('reader.fields.3'));
+            ->where('reader.fields.0.label', __('agents.reader.files_in_use'))
+            ->where('reader.fields.0.value', __('agents.reader.version', ['number' => 1]))
+            ->missing('reader.fields.1'));
     }
 
     public function test_the_account_form_moves_the_agent_to_the_account_it_sends(): void

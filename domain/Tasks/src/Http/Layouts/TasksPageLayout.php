@@ -6,7 +6,6 @@ namespace Domain\Tasks\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
@@ -95,12 +94,9 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        $writeAction = PageActionData::dialog(__('tasks.landing.write.label'), 'tasks.create');
-        $draftAction = PageActionData::draft(__('tasks.landing.ask.label'), 'tasks.create');
-
         return [
-            WayData::of(Icon::Todos, $writeAction, __('tasks.landing.write.line')),
-            WayData::of(Icon::Agents, $draftAction, __('tasks.landing.ask.line')),
+            WayData::dialog(Icon::Todos, 'tasks.create', __('tasks.landing.write.label'), __('tasks.landing.write.line')),
+            WayData::draft('tasks.create', __('tasks.landing.ask.label'), __('tasks.landing.ask.line')),
         ];
     }
 
@@ -168,11 +164,11 @@ abstract class TasksPageLayout extends ListPageLayout
             CreationFieldData::multiline('brief', __('tasks.creation_forms.label.brief'), __('tasks.creation_forms.placeholder.what_done_looks')),
         ];
 
-        $address = ReaderActionAddress::withoutRecord(CreateTaskCommand::class);
-        $form = CreationFormData::of('tasks.create', __('tasks.creation_forms.title'), $fields, __('tasks.creation_forms.submit'), $address);
+        $title = __('tasks.creation_forms.title');
+        $submit = __('tasks.creation_forms.submit');
 
         return [
-            $form,
+            CreationFormData::forCommand(CreateTaskCommand::class, 'tasks.create', $title, $fields, $submit),
         ];
     }
 

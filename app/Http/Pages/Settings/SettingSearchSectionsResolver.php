@@ -66,7 +66,7 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
         $key = DomainRegistry::keyOf($domain);
 
         return SettingSearchSectionData::from([
-            'title' => $domain->label(),
+            'title' => $domain->title(),
             'groupLabel' => __('core.pages.settings.search.domain_label'),
             'href' => route('settings.domains.show', $key),
             'settings' => $this->settings->ofDomain($domain),

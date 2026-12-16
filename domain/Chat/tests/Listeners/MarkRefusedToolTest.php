@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Testing\Attributes\ListenerTest;
@@ -34,16 +35,20 @@ final class MarkRefusedToolTest extends EngineTestCase
 
     private const string NEW_WORD = 'Denied';
 
+    private const string REQUEST_ID = '01M9MCQ7XKAE84GJKJ86Z3DTF1';
+
+    private const string SECOND_REQUEST_ID = '01M9MCQ7XKAE84GJKJ86Z3DTF2';
+
     public function test_the_mark_of_a_refused_call_says_so_and_why(): void
     {
         $actorId = $this->actor()->getKey();
         $events = $this->app->make(Dispatcher::class);
 
-        $events->dispatch(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', None::create(), new Some('ls'), new Some('toolu_3'), None::create(), None::create()));
+        $events->dispatch(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', None::create(), new Some('ls'), new Some('toolu_3'), None::create(), None::create(), hookId: self::REQUEST_ID, decision: HookDecision::Deny, wasStopped: false, isAfterCompaction: false));
 
-        $events->dispatch(new HookCallRefused('run', $actorId, "inbox:{$this->chatId}", new Some('toolu_3'), self::REASON));
+        $events->dispatch(new HookCallRefused('run', $actorId, "inbox:{$this->chatId}", new Some(self::REQUEST_ID), self::REASON));
 
-        $mark = ChatMark::query()->ofToolCall('toolu_3')->firstOrFail();
+        $mark = ChatMark::query()->ofToolCall(self::REQUEST_ID)->firstOrFail();
 
         $this->assertSame(__('chat.mark.refusal_label'), $mark->text());
         $this->assertSame(['ls', self::REASON], array_column($mark->details->toArray(), 'value'));
@@ -54,12 +59,12 @@ final class MarkRefusedToolTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $events = $this->app->make(Dispatcher::class);
 
-        $events->dispatch(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', None::create(), new Some('ls'), new Some('toolu_4'), None::create(), None::create()));
-        $events->dispatch(new HookCallRefused('run', $actorId, "inbox:{$this->chatId}", new Some('toolu_4'), self::REASON));
+        $events->dispatch(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', None::create(), new Some('ls'), new Some('toolu_4'), None::create(), None::create(), hookId: self::SECOND_REQUEST_ID, decision: HookDecision::Deny, wasStopped: false, isAfterCompaction: false));
+        $events->dispatch(new HookCallRefused('run', $actorId, "inbox:{$this->chatId}", new Some(self::SECOND_REQUEST_ID), self::REASON));
 
         $this->app->make('translator')->setLoaded(['*' => ['chat' => ['en' => ['mark.refusal_label' => self::NEW_WORD]]]]);
 
-        $mark = ChatMark::query()->ofToolCall('toolu_4')->firstOrFail();
+        $mark = ChatMark::query()->ofToolCall(self::SECOND_REQUEST_ID)->firstOrFail();
 
         $this->assertTrue($mark->isRefused());
         $this->assertTrue($mark->usedTool()->isEmpty());

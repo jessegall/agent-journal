@@ -25,12 +25,12 @@ final class Caller
     }
 
     /**
-     * Whether a kind is a read, as $kind says.
+     * Whether a kind is a read, as $sort says.
      *
-     * @param  Sort  $kind  the kind to check
+     * @param  Sort  $sort  the kind to check
      */
-    public function isRead(Sort $kind): bool
+    public function isRead(Sort $sort): bool
     {
-        return $kind === Sort::Read || $this->sortOf() === Sort::Read;
+        return $sort === Sort::Read || $this->sortOf() === Sort::Read;
     }
 }

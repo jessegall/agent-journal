@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
+use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Models\ProjectStorage;
 use PhpOption\Option;
 
@@ -42,5 +43,15 @@ trait ProjectNewestVolumeStorageApi
     public function hasNewestVolumeStorage(): bool
     {
         return $this->newestVolumeStorage()->exists();
+    }
+
+    /**
+     * Creates a newest volume storage of the record, with the record as its parent.
+     *
+     * @return ProjectStorage
+     */
+    protected function createNewestVolumeStorage(CreateProjectStorage $data): ProjectStorage
+    {
+        return ProjectStorage::create($this, $data);
     }
 }

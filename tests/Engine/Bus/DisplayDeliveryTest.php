@@ -24,11 +24,13 @@ final class DisplayDeliveryTest extends EngineTestCase
         $delivered = [];
 
         $displays->attempt(DrawnMark::class, static fn () => throw new LogicException(DrawnMark::SECRET));
+
         $displays->attempt(DrawnMark::class, static function () use (&$delivered): void {
             $delivered[] = DrawnMark::class;
         });
 
         $this->assertSame([DrawnMark::class], $delivered);
+
         $log->shouldHaveReceived('warning')->once()->with(Mockery::any(), ['class' => DrawnMark::class, 'failure' => LogicException::class]);
     }
 

@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Http\Data\ReaderSettingData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,7 +25,7 @@ final class ChatAgentData extends JournalData implements Contextual
      * @param  DriverMarkData  $mark
      * @param  string  $line
      * @param  string  $href
-     * @param  list<ChatAgentSettingData>  $settings
+     * @param  list<ReaderSettingData>  $settings
      * @param  string  $contextMenu  the mark of the agent's own menu
      */
     public function __construct(
@@ -34,7 +35,7 @@ final class ChatAgentData extends JournalData implements Contextual
         public readonly DriverMarkData $mark,
         public readonly string $line,
         public readonly string $href,
-        #[DataCollectionOf(ChatAgentSettingData::class)]
+        #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $settings,
         public readonly string $contextMenu,
     ) {}

@@ -7,16 +7,36 @@
 
 def is_choice($field): $field.type == "choice" or $field.type == "choices";
 
-# What the key does on the screen: its first binding that reads the key, or null for a key the screen does not bind.
-def binding($screen; $key): [$screen.bindings[]? | select(.input | index($key))] | first;
-
 # Whether the screen's key line shows the key, as a welcome shows Enter; a screen that only waits for work does not.
 def shown($screen; $key): [$screen.sections[] | select(.type == "keys") | .keys[] | select(.input | index($key))] | length > 0;
+
+# Whether the cursor stands on a text field.
+def is_field($state): $state.values | has($state.focus);
+
+# Where the cursor stands in the field it is on, counted from the start: back is how many characters it stands before
+# the end.
+def at($state): (($state.values[$state.focus] // "") | length) - ($state.back // 0);
+
+# Moves the cursor of the field one character to the left or the right, never past its start or its end.
+def cursor_moved($state; $step):
+    (($state.values[$state.focus] // "") | length) as $length
+    | $state + {back: ([[($state.back // 0) - $step, 0] | max, $length] | min)};
+
+# Whether a binding applies where the cursor stands: moving the cursor in a field applies only on a field.
+def applies($state; $binding):
+    ($binding.onSelect.type | startswith("move_cursor") | not) or is_field($state);
+
+# What the key does on the screen: its first binding that reads the key, or null for a key the screen does not bind.
+def binding($state; $key):
+    [$state.screen.bindings[]? | select(.input | index($key)) | select(applies($state; .))] | first;
 
 # The field the cursor stands on after the action of that type: delete_character or clear_field.
 def edited($state; $type):
     ($state.values[$state.focus] // "") as $value
-    | $state + {values: ($state.values + {($state.focus): (if $type == "clear_field" then "" elif $type == "delete_character" then $value[:-1] else $value end)})};
+    | at($state) as $at
+    | if $type == "clear_field" then $state + {values: ($state.values + {($state.focus): ""}), back: 0}
+      elif $at == 0 then $state
+      else $state + {values: ($state.values + {($state.focus): ($value[:$at - 1] + $value[$at:])})} end;
 
 # The keys of the rows the cursor can stand on, top to bottom: a text field by its name, each option of a choice as
 # <name>=<value>, the tabs by their key, list rows and buttons.
@@ -66,11 +86,13 @@ def switched($state; $tabs; $step):
 def field_values($screen):
     [$screen.sections[] | select(.type == "field") | {key: .field.name, value: (.field.value // "")}] | from_entries;
 
-def is_field($state): $state.values | has($state.focus);
 
 # Typed or pasted text goes into the field the cursor is on, whole, with its control characters taken out.
 def typed($state; $text):
-    $state + {values: ($state.values + {($state.focus): ($state.values[$state.focus] + ($text | gsub("[\u0000-\u001f\u007f]"; "")))})};
+    ($state.values[$state.focus] // "") as $value
+    | at($state) as $at
+    | ($text | gsub("[\u0000-\u001f\u007f]"; "")) as $clean
+    | $state + {values: ($state.values + {($state.focus): ($value[:$at] + $clean + $value[$at:])})};
 
 # The cursor starts on the row the screen names as its focus, or else on its first button, on its first row below the
 # tabs when it has none, or on the tabs.
@@ -131,6 +153,8 @@ def acted($state; $binding; $key):
       elif $type == "choose" then chosen($state; $key)
       elif $type == "toggle_option" then (if choice_at($state) then chose($state; choice_at($state)) else $state end)
       elif $type == "delete_character" or $type == "clear_field" then (if is_field($state) then edited($state; $type) else $state end)
+      elif $type == "move_cursor_left" then cursor_moved($state; -1)
+      elif $type == "move_cursor_right" then cursor_moved($state; 1)
       elif leaves($type) then
         $state + {result: {action: "leave", key: $state.focus, values: $state.values, choices: $state.choices, on_select: $binding.onSelect}}
       else $state + {result: {action: "key", key: $binding.key, on_select: $binding.onSelect}} end;
@@ -141,4 +165,5 @@ if $key == "init" then
 elif $key == "reload" then reloaded(.; $ARGS.named.screen)
 elif is_field(.) and ($key | startswith("text:")) then typed(.; $key | .[5:])
 elif is_field(.) and ($key | startswith("paste:")) then typed(.; $key | .[6:])
-else binding(.screen; $key) as $binding | if $binding then acted(.; $binding; $key) else . end end
+else . as $before | binding(.; $key) as $binding
+    | if $binding then acted(.; $binding; $key) | (if .focus == $before.focus then . else . + {back: 0} end) else . end end

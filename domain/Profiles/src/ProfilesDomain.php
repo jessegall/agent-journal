@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\ScriptBindingProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionFilterProvider;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
@@ -53,9 +54,15 @@ use Override;
 final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('profiles.domain.label');
+        return __('profiles.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('profiles.domain.description');
     }
 
     #[Override]
@@ -155,7 +162,7 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('profiles.index', __('profiles.navigation.label'), Icon::IdCard));
+        return Navigation::of(new NavigationItem('profiles.index', __('profiles.navigation.label'), Icon::IdCard, section: NavigationSection::Main, position: 40));
     }
 
     #[Override]

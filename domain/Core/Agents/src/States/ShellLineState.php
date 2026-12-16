@@ -111,6 +111,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Hooks ]----------
+
     /**
      * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
      * segments, and keeps each segment the journal could not classify.

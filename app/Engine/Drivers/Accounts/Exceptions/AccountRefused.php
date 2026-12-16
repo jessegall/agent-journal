@@ -52,8 +52,8 @@ final class AccountRefused extends DomainRefusal
     /**
      * Refuses a way to reach the program that its terminal driver does not offer.
      */
-    public static function wakeWayNotOffered(string $accountId): self
+    public static function deliveryMethodNotOffered(string $accountId): self
     {
-        return new self('account.wake_way_not_offered', __('core.engine.drivers.accounts.refused.wake_way_not_offered', ['account_id' => $accountId]), 'wakeWay');
+        return new self('account.delivery_method_not_offered', __('core.engine.drivers.accounts.refused.delivery_method_not_offered', ['account_id' => $accountId]), 'deliveryMethod');
     }
 }

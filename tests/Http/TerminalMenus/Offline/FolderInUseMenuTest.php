@@ -33,6 +33,7 @@ final class FolderInUseMenuTest extends EngineTestCase
             'list',
             'keys',
         ], array_column(array_map($this->describe(...), $sections), 'type'));
+
         $this->assertSame($this->selectionsOf([new GoBack()]), array_map($this->itemSelection(...), $choices->items));
         $this->assertEquals([new Choose()->hint(), new GoBack()->hint()], $sections[3]->keys);
     }

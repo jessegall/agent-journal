@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
@@ -32,9 +33,15 @@ use Override;
 final readonly class NotificationsDomain implements Domain, ScreenProvider, ScriptRecipientProvider, SharedPropsProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('notifications.domain.label');
+        return __('notifications.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('notifications.domain.description');
     }
 
     #[Override]
@@ -127,7 +134,7 @@ final readonly class NotificationsDomain implements Domain, ScreenProvider, Scri
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('notifications.index', __('notifications.navigation.label'), Icon::Bell));
+        return Navigation::of(new NavigationItem('notifications.index', __('notifications.navigation.label'), Icon::Bell, section: NavigationSection::Main, position: 50));
     }
 
     #[Override]

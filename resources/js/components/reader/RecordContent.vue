@@ -5,6 +5,7 @@ import ReaderColumns from "@components/layout/ReaderColumns.vue";
 import TextOutline from "@components/reader/TextOutline.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderFieldList from "@components/reader/ReaderFieldList.vue";
+import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import ReaderMainContent from "@components/reader/ReaderMainContent.vue";
 import type { RecordReaderData } from "@/generated/types/core";
@@ -47,6 +48,13 @@ const hasContent = computed(
             >
                 <template v-if="reader.outline">
                     <TextOutline :outline="reader.outline" />
+                </template>
+                <template v-if="reader.settings.length > 0">
+                    <div class="flex flex-col px-4 @3xl:px-6" data-reader-settings>
+                        <template v-for="setting in reader.settings" :key="setting.title">
+                            <ReaderSettingSelect :setting="setting" />
+                        </template>
+                    </div>
                 </template>
                 <template v-if="reader.fields.length > 0">
                     <div class="px-4 @3xl:px-6"><ReaderFieldList :fields="reader.fields" /></div>

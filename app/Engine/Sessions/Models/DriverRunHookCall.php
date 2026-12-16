@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\NumberAllocator;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
@@ -36,6 +37,8 @@ use PhpOption\Option;
  * @property ToolType $tool_type
  * @property Option<string> $detail
  * @property Option<string> $refusal
+ * @property Option<string> $driver_call_id
+ * @property HookDecision|null $decision
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
@@ -46,7 +49,10 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsNewestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> withDriverCall(string $toolName, string $driverCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withDriverCallIds(list<string> $driverCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -68,13 +74,16 @@ final class DriverRunHookCall extends ChildModel
             'tool_type' => ToolType::class,
             'detail' => OptionCast::class,
             'refusal' => OptionCast::class,
+            'driver_call_id' => OptionCast::class,
+            'decision' => HookDecision::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * Made only by its run, as the run's call after the ones it has.
+     * Made only by its run, as the run's call after the ones it has, under the id the journal gave the call when it has
+     * one.
      */
     public static function create(DriverRun $run, CreateDriverRunHookCall $data): self
     {
@@ -100,9 +109,40 @@ final class DriverRunHookCall extends ChildModel
      */
     public function startedShell(HookCall $call): Option
     {
-        $isAllowedRequest = $this->refusal->isEmpty() && $call->isOf(HookType::ToolRequested);
+        $isAllowedRequest = $this->isAllowedRequest();
 
         return $call->shellCall->filter(static fn (): bool => $isAllowedRequest);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the call asked to use a tool and the journal let it; false for a call saved before its decision was kept.
+     */
+    public function isAllowedRequest(): bool
+    {
+        $isRequest = HookType::ToolRequested->is(HookType::tryFrom($this->event));
+        $isAllowed = Option::fromValue($this->decision)->filterNot(self::isRefusal(...))->isDefined();
+
+        return $isRequest && $isAllowed;
+    }
+
+    /**
+     * Whether the call is about the tool whose call the driver gave the id.
+     */
+    public function isForDriverCall(string $toolName, string $driverCallId): bool
+    {
+        $isOfTool = $this->tool_name->select($toolName)->isDefined();
+
+        return $isOfTool && $this->driver_call_id->select($driverCallId)->isDefined();
+    }
+
+    /**
+     * Whether the call reports that a tool finished.
+     */
+    public function isToolFinish(): bool
+    {
+        return HookType::ToolFinished->is(HookType::tryFrom($this->event));
     }
 
     // ----------[ Getters ]----------
@@ -125,6 +165,16 @@ final class DriverRunHookCall extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(DriverRun::class, 'driver_run_id');
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether the decision keeps the program from going on as it asked.
+     */
+    private static function isRefusal(HookDecision $decision): bool
+    {
+        return $decision->isRefusal();
     }
 
     // ----------[ Scopes ]----------
@@ -173,6 +223,42 @@ final class DriverRunHookCall extends ChildModel
     protected function toolRequestsNewestFirst(Builder $query): void
     {
         $query->where('event', HookType::ToolRequested->value)->orderByDesc('number');
+    }
+
+    /**
+     * Limits the query to the calls made as the program asked to use a tool or as a tool finished.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function toolRequestsAndFinishes(Builder $query): void
+    {
+        $query->whereIn('event', [HookType::ToolRequested->value, HookType::ToolFinished->value]);
+    }
+
+    /**
+     * Limits the query to the calls about the tool whose call the driver gave the id.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $toolName
+     * @param  string  $driverCallId
+     */
+    #[Scope]
+    protected function withDriverCall(Builder $query, string $toolName, string $driverCallId): void
+    {
+        $query->where('tool_name', $toolName)->where('driver_call_id', $driverCallId);
+    }
+
+    /**
+     * Limits the query to the calls about a tool call the driver gave one of the ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $driverCallIds
+     */
+    #[Scope]
+    protected function withDriverCallIds(Builder $query, array $driverCallIds): void
+    {
+        $query->whereIn('driver_call_id', $driverCallIds);
     }
 
     /**

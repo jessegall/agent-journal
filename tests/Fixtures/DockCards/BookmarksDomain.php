@@ -20,9 +20,15 @@ use Override;
 final readonly class BookmarksDomain implements Domain, RecordCardProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
         return 'Bookmarks';
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return '';
     }
 
     #[Override]

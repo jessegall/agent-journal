@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Sessions\DriverRunStore;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
@@ -35,6 +36,7 @@ final readonly class DockMenuExtension implements MenuExtension
         private RecordCardRegistry $recordCards,
         private RecordCardReader $cardReader,
         private InboxesApi $inboxes,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -84,7 +86,8 @@ final readonly class DockMenuExtension implements MenuExtension
     }
 
     /**
-     * The viewer's chats the record can be docked in: those that hold its mark, for a record that belongs to its chat.
+     * The viewer's chats the record can be docked in: those that hold its mark, for a record that belongs to its chat,
+     * and only the chat of its run for a command.
      *
      * @param  MenuRequest  $request
      * @param  RecordReference  $record
@@ -93,7 +96,7 @@ final readonly class DockMenuExtension implements MenuExtension
     private function chatsOf(MenuRequest $request, RecordReference $record): array
     {
         $inboxes = $this->inboxes->forActor($request->actor);
-        $dockRestriction = $this->restrictionOf($this->cardReader, $record);
+        $dockRestriction = $this->restrictionOf($this->cardReader, $this->runs, $record);
         $chats = [];
 
         foreach ($inboxes as $inbox) {

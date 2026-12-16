@@ -20,14 +20,16 @@ final readonly class RecordHookCallHandler extends CommandHandler
     public function __construct(private DriverRegistry $drivers) {}
 
     /**
-     * Records the hook call on the driver run, with the files the run's driver says it changed, and gives it back.
+     * Records the hook call on the driver run, with the files the run's driver says it changed, and gives it back; a
+     * shell command it lets through becomes a process only while the run works and nobody asked it to stop.
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
         $hookCall = $run->listen($command->call, $command->response);
+        $shells = $hookCall->startedShell($command->call)->filter($run->isActive(...));
 
-        foreach ($hookCall->startedShell($command->call) as $shell) {
-            Process::create($run, CreateProcess::of($shell));
+        foreach ($shells as $shell) {
+            Process::create($run, CreateProcess::of($hookCall->id, $shell));
         }
 
         $run->recordFileChanges($this->changesOf($run, $command->call));

@@ -28,10 +28,11 @@ final class ProcessReaderTest extends TestDomainTestCase
     {
         $runId = $this->workInRun($this->actor(), 'box:x')->id;
 
-        $this->listen($runId, 'PreToolUse', ShellCall::requested('call-1', self::COMMAND));
+        $requestId = $this->listen($runId, 'PreToolUse', ShellCall::requested('call-1', self::COMMAND));
+
         $this->listen($runId, 'PostToolUse', new ShellCall('call-1', self::COMMAND, new Some("hello\n")));
 
-        $process = $this->app->make(ProcessReader::class)->findByToolCall($runId, 'call-1')->get();
+        $process = $this->app->make(ProcessReader::class)->findByToolCall($runId, $requestId)->get();
 
         $this->assertSame(self::COMMAND, $process->command);
         $this->assertSame("hello\n", $process->output->get());
@@ -44,10 +45,11 @@ final class ProcessReaderTest extends TestDomainTestCase
 
         $call = ShellCall::requested('call-2', 'true');
 
-        $this->listen($runId, 'PreToolUse', $call);
+        $requestId = $this->listen($runId, 'PreToolUse', $call);
+
         $this->listen($runId, 'PostToolUse', $call);
 
-        $process = $this->app->make(ProcessReader::class)->findByToolCall($runId, 'call-2')->get();
+        $process = $this->app->make(ProcessReader::class)->findByToolCall($runId, $requestId)->get();
         $finish = new FinishProcessCommand($process->id, new FinishProcessData(''));
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);
@@ -65,10 +67,11 @@ final class ProcessReaderTest extends TestDomainTestCase
 
         $output = implode("\n", $lines);
 
-        $this->listen($runId, 'PreToolUse', ShellCall::requested('call-3', self::COMMAND));
+        $requestId = $this->listen($runId, 'PreToolUse', ShellCall::requested('call-3', self::COMMAND));
+
         $this->listen($runId, 'PostToolUse', new ShellCall('call-3', self::COMMAND, new Some($output)));
 
-        $processId = $this->app->make(ProcessReader::class)->findByToolCall($runId, 'call-3')->get()->id;
+        $processId = $this->app->make(ProcessReader::class)->findByToolCall($runId, $requestId)->get()->id;
 
         DB::enableQueryLog();
 
@@ -80,10 +83,14 @@ final class ProcessReaderTest extends TestDomainTestCase
         $this->assertCount(200, explode("\n", $process->output->get()));
     }
 
-    private function listen(string $runId, string $event, ShellCall $call): void
+    /**
+     * Records a hook call of the run's shell tool under the driver's id of the call, and gives the id it was saved under.
+     */
+    private function listen(string $runId, string $event, ShellCall $call): string
     {
-        $hookCall = new HookCall($event, 'Bash', new Some($call), [], ToolType::Shell, None::create());
+        $payload = ['tool_use_id' => $call->toolCallId];
+        $hookCall = new HookCall($event, 'Bash', new Some($call), $payload, ToolType::Shell, None::create());
 
-        $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
+        return $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()))->id;
     }
 }

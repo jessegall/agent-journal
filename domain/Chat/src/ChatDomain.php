@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Scripting\Contracts\ScriptPageProvider;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -23,6 +24,7 @@ use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use App\Http\Layouts\Contracts\LandingWayProvider;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -59,6 +61,7 @@ use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
+use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Instructions\ChatInstructionSource;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\DockProcessOfChat;
@@ -87,12 +90,18 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, SharedPropsProvider
+final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, LandingWayProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, SharedPropsProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('chat.domain.label');
+        return __('chat.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('chat.domain.description');
     }
 
     #[Override]
@@ -230,11 +239,15 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
                 'chats.index',
                 __('chat.navigation.label.chats'),
                 Icon::Speech,
+                section: NavigationSection::Main,
+                position: 10,
             ),
             new NavigationItem(
                 'files.index',
                 __('chat.navigation.label.files'),
                 Icon::File,
+                section: NavigationSection::Projects,
+                position: 20,
             ),
         );
     }
@@ -267,6 +280,14 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
         return [
             AgentChatMenuExtension::class,
             DockMenuExtension::class,
+        ];
+    }
+
+    #[Override]
+    public function landingWays(): array
+    {
+        return [
+            NewChatLandingWay::class,
         ];
     }
 

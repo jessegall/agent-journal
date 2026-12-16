@@ -103,15 +103,15 @@ final readonly class SettingsMenuReader
      * @param  string  $runId
      * @return Option<string>
      */
-    public function wakeWayOf(string $runId): Option
+    public function deliveryMethodOf(string $runId): Option
     {
-        return TerminalChat::query()->ofRun($runId)->option()->map($this->wakeWayOfChat(...));
+        return TerminalChat::query()->ofRun($runId)->option()->map($this->deliveryMethodOfChat(...));
     }
 
     /**
      * The way a waiting message reaches the program of the chat, as its owner chose it or else the program's default.
      */
-    private function wakeWayOfChat(TerminalChat $chat): string
+    private function deliveryMethodOfChat(TerminalChat $chat): string
     {
         $project = $this->projects->findOrFail($chat->project_id);
         $selection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat));

@@ -38,7 +38,7 @@ enum SettingGroup: string
             self::System => __('core.engine.settings.group.system.label'),
             self::RequestLog => __('core.engine.settings.group.request_log.label'),
             self::Services => __('core.engine.settings.group.services.label'),
-            self::Domain => __('core.engine.settings.group.domain.label'),
+            self::Domain => __('core.engine.settings.group.domain.title'),
         };
     }
 

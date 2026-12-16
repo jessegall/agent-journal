@@ -62,6 +62,7 @@ final class MemoryRootState extends ActorState
     public function __construct(private readonly Settings $settings) {}
 
     // ----------[ Hooks ]----------
+
     /**
      * Shows the agent its heaviest active memories, at most the injected limit.
      *

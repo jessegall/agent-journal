@@ -30,6 +30,7 @@ final class CreateFirstUserTest extends EngineTestCase
             $stored->last_name,
             $stored->email,
         ]);
+
         $this->assertSame(implode(' ', ['Ada', 'Lovelace']), $stored->name);
         $this->assertNotSame('secret-words', $stored->password);
         $this->assertRaised(UserCreated::class);

@@ -31,7 +31,7 @@ launch_program() {
 }
 
 is_channel_chosen() {
-    [ "$(cat "$1/wake-way" 2> /dev/null)" = channel ]
+    [ "$(cat "$1/delivery-method" 2> /dev/null)" = channel ]
 }
 
 # The channel runs beside the program over its standard input and output, reading the chat folder.

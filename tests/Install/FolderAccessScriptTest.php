@@ -55,6 +55,7 @@ final class FolderAccessScriptTest extends TestCase
             'COMPOSE_PROJECT_NAME=journal-journal',
             'COMPOSE_FILE=compose.yaml:project-exports/compose.folders.yaml',
         ], $settings);
+
         $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/bound.list'));
         $this->assertSame('', $this->file('project-exports/asked.list'));
     }

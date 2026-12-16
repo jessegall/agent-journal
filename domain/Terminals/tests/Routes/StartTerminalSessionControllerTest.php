@@ -6,7 +6,7 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
-use App\Engine\Drivers\Enums\WakeWay;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -49,7 +49,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $response->assertExactJson([
             'session' => strtolower($run->id),
             'programLabel' => 'Codex',
-            'wakeWay' => WakeWay::Queue->value,
+            'deliveryMethod' => DeliveryMethod::Queue->value,
         ]);
 
         $this->assertSame([TerminalDriver::class, Model::Luna], [$agent->driver, $agent->model]);

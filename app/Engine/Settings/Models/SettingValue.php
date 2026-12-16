@@ -56,7 +56,11 @@ final class SettingValue extends RootModel
      */
     public function text(): string
     {
-        return is_array($this->value) ? implode(',', $this->value) : (string) $this->value;
+        if (is_array($this->value)) {
+            return implode(',', $this->value);
+        }
+
+        return (string) $this->value;
     }
 
     /**

@@ -73,6 +73,7 @@ final class AgentsRootState extends ActorState
     ) {}
 
     // ----------[ Lifecycle ]----------
+
     /**
      * Puts the state that follows the agent's shell lines on the stack, beside this root, for as long as it lives.
      *
@@ -86,6 +87,7 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Hooks ]----------
+
     /**
      * Starts each turn with no stop asked for, gives an agent that runs in a place of its own the journal's text, and
      * gives an agent back from another program what it missed in the chat.

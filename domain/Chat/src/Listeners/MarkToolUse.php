@@ -19,6 +19,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Draws a mark in the chat a run works for: the tool the agent is using, and done when it stops.
@@ -53,9 +54,7 @@ final readonly class MarkToolUse implements DisplayOnly
                     'details' => $details,
                 ]);
 
-                $this->commands->dispatch(
-                    new CreateChatMarkCommand($inboxId, $data, self::toolCallIdOf($call)),
-                );
+                $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($call->hookId)));
             }
         }
     }
@@ -107,7 +106,7 @@ final readonly class MarkToolUse implements DisplayOnly
         );
 
         foreach ($summary as $result) {
-            foreach ($call->toolUseId->flatMap(self::markOfToolCall(...)) as $mark) {
+            foreach ($this->runs->requestFor($call)->flatMap(self::markOfToolCall(...)) as $mark) {
                 $data = UpdateChatMarkData::from([
                     'label' => __('chat.listeners.mark_tool_use.result_label'),
                     'value' => $result,
@@ -131,7 +130,7 @@ final readonly class MarkToolUse implements DisplayOnly
     }
 
     /**
-     * The mark drawn for a tool call; none when none was drawn.
+     * The mark drawn for a tool request; none when none was drawn.
      *
      * @param  string  $toolCallId
      * @return Option<ChatMark>
@@ -139,16 +138,5 @@ final readonly class MarkToolUse implements DisplayOnly
     private static function markOfToolCall(string $toolCallId): Option
     {
         return ChatMark::query()->ofToolCall($toolCallId)->option();
-    }
-
-    /**
-     * The id of the tool call the mark shows: the shell call's, or the tool call's for any other tool.
-     *
-     * @param  HookCalled  $call
-     * @return Option<string>
-     */
-    private static function toolCallIdOf(HookCalled $call): Option
-    {
-        return $call->toolCallId()->orElse($call->toolUseId);
     }
 }

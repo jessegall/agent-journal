@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\ReaderSettingData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Support\AgentFilesDialog;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Models\Agent;
 use PhpOption\Option;
 
@@ -34,8 +40,7 @@ final class AgentReaderData extends RecordReaderData
             ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withBody(__('agents.reader.body', ['name' => $agent->name]))
-            ->withField(__('agents.reader_model'), $agent->model->key())
-            ->withField(__('agents.reader_effort'), $agent->effort->key())
+            ->withSettings(self::settingsOf($agent))
             ->withFieldWhenSet(__('agents.reader.files_in_use'), $inUse)
             ->withFieldWhenSet(__('agents.reader.files_waiting'), $waiting)
             ->withFieldWhenSet(__('agents.reader.delivery'), $failure);
@@ -45,6 +50,42 @@ final class AgentReaderData extends RecordReaderData
         }
 
         return $reader;
+    }
+
+    /**
+     * The agent's model and effort, each a dropdown of the values its driver offers, the agent's own marked.
+     *
+     * @param  Agent  $agent
+     * @return list<ReaderSettingData>
+     */
+    public static function settingsOf(Agent $agent): array
+    {
+        return [
+            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model),
+            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort),
+        ];
+    }
+
+    /**
+     * One setting of the agent with a choice for each value its driver offers, the current one marked.
+     */
+    private static function settingOf(
+        string $title,
+        string $agentId,
+        string $setting,
+        DriverModel|DriverEffort $current,
+    ): ReaderSettingData {
+        $choices = [];
+
+        foreach ($current::cases() as $value) {
+            $key = $value->key();
+            $url = ReaderActionAddress::of(UpdateAgentCommand::class, $agentId, [$setting => $key]);
+            $isCurrent = $key === $current->key();
+
+            $choices[] = ReaderChoiceData::from(['label' => $key, 'url' => $url, 'isCurrent' => $isCurrent]);
+        }
+
+        return ReaderSettingData::from(['title' => $title, 'choices' => $choices]);
     }
 
     /**

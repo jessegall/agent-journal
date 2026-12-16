@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Instructions',
+    'domain.description' => 'Write the standing instructions every agent reads when it starts working for you.',
+    'domain.title' => 'Instructions',
 
     // ----------[ Mcp ]----------
 

@@ -9,7 +9,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
-use App\Engine\Drivers\Enums\WakeWay;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\Choose;
@@ -194,7 +194,7 @@ final readonly class StartMenuReader
             'account' => self::offeredOrFirst($selection->account, $accounts),
             'model' => self::offeredOrFirst($selection->model, $models),
             'effort' => self::offeredOrFirst($selection->effort, $efforts),
-            'wake' => $this->wakeWayOf($project, $provider, $selection),
+            'wake' => $this->deliveryMethodOf($project, $provider, $selection),
             'tabChoices' => $selection->tabChoices,
             'canType' => $selection->canType,
             'skip' => self::offeredOrFirst($selection->skip, self::SKIP_CHOICES),
@@ -245,10 +245,10 @@ final readonly class StartMenuReader
         string $address,
         string $screen,
     ): TerminalMenuItemData {
-        $wakeWay = WakeWay::from($this->resolved($project, $selection)->wake);
+        $deliveryMethod = DeliveryMethod::from($this->resolved($project, $selection)->wake);
         $choice = new PostChoice($address, $screen, 'wake');
 
-        return TerminalMenuItemData::choosing('wake', __('terminals.menus.start.wake'), $wakeWay->label(), $choice);
+        return TerminalMenuItemData::choosing('wake', __('terminals.menus.start.wake'), $deliveryMethod->label(), $choice);
     }
 
     /**
@@ -386,7 +386,7 @@ final readonly class StartMenuReader
             'program' => array_map(self::programOption(...), $this->providers->all()),
             'account' => array_map(self::accountOption(...), $this->accountOptionsOf($project, $provider)),
             'model' => array_map(self::modelOption(...), $provider->models()),
-            'wake' => array_map(self::wakeWayOption(...), self::wakeWaysOf($provider, $resolved->canType)),
+            'wake' => array_map(self::deliveryMethodOption(...), self::deliveryMethodsOf($provider, $resolved->canType)),
             'skip' => array_map(self::skipOption(...), self::SKIP_CHOICES),
             'folder' => array_map(self::folderOption(...), self::folderKeysOf($resolved->isGitRepository)),
             default => array_map(self::effortOption(...), $provider->efforts()),
@@ -449,13 +449,13 @@ final readonly class StartMenuReader
      * The way to reach the program: the one chosen when it is offered, else the one the owner's local account keeps, else
      * the program's default.
      */
-    private function wakeWayOf(Project $project, AccountProvider $provider, StartSelection $selection): string
+    private function deliveryMethodOf(Project $project, AccountProvider $provider, StartSelection $selection): string
     {
-        $wakeWays = self::wakeWaysOf($provider, $selection->canType);
-        $offered = array_map(static fn (WakeWay $wakeWay): string => $wakeWay->value, $wakeWays);
+        $deliveryMethods = self::deliveryMethodsOf($provider, $selection->canType);
+        $offered = array_map(static fn (DeliveryMethod $method): string => $method->value, $deliveryMethods);
         $local = Account::query()->localOf($project->actor_id, $provider)->option();
-        $keptWakeWay = $local->flatMap(static fn (Account $account): Option => $account->wake_way);
-        $kept = $keptWakeWay->map(static fn (WakeWay $wakeWay): string => $wakeWay->value);
+        $keptDeliveryMethod = $local->flatMap(static fn (Account $account): Option => $account->delivery_method);
+        $kept = $keptDeliveryMethod->map(static fn (DeliveryMethod $deliveryMethod): string => $deliveryMethod->value);
         $given = Option::fromValue($selection->wake)->filter(static fn (string $wake): bool => $wake !== '');
         $wake = $given->orElse($kept)->getOrElse($offered[0]);
 
@@ -467,15 +467,15 @@ final readonly class StartMenuReader
      *
      * @param  AccountProvider  $provider
      * @param  bool  $canType
-     * @return list<WakeWay>
+     * @return list<DeliveryMethod>
      */
-    private static function wakeWaysOf(AccountProvider $provider, bool $canType): array
+    private static function deliveryMethodsOf(AccountProvider $provider, bool $canType): array
     {
         if ($canType) {
-            return $provider->wakeWays();
+            return $provider->deliveryMethods();
         }
 
-        return array_values(array_filter($provider->wakeWays(), WakeWay::Typing->isNot(...)));
+        return array_values(array_filter($provider->deliveryMethods(), DeliveryMethod::Typing->isNot(...)));
     }
 
     /**
@@ -604,9 +604,9 @@ final readonly class StartMenuReader
     /**
      * A way to reach the program as an option: its key and its name.
      */
-    private static function wakeWayOption(WakeWay $wakeWay): TerminalMenuItemData
+    private static function deliveryMethodOption(DeliveryMethod $deliveryMethod): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($wakeWay->value, $wakeWay->label(), Icon::Terminal, '');
+        return TerminalMenuItemData::of($deliveryMethod->value, $deliveryMethod->label(), Icon::Terminal, '');
     }
 
     /**

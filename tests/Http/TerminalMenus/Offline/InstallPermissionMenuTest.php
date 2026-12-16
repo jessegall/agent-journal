@@ -29,10 +29,12 @@ final class InstallPermissionMenuTest extends EngineTestCase
         $sections = app(InstallPermissionMenu::class)->toMenuResponse()->sections;
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
+
         $this->assertSame($this->selectionsOf([
             new GoBack(),
             new GoOn(),
         ]), array_map($this->selectionOf(...), $sections[2]->items));
+
         $this->assertEquals([new Move()->hint(), new Choose()->hint(), new GoBack()->hint()], $sections[3]->keys);
     }
 

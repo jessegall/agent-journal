@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Drivers\HookCall;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -162,11 +163,13 @@ final readonly class HookPayload
     }
 
     /**
-     * The id of the tool call.
+     * The id the driver gave the tool call; none when it gave none, or a blank one.
+     *
+     * @return Option<string>
      */
-    public function toolCallId(): string
+    public function toolCallId(): Option
     {
-        return $this->line->text(self::TOOL_USE_ID);
+        return HookCall::driverId($this->line->text(self::TOOL_USE_ID));
     }
 
     /**

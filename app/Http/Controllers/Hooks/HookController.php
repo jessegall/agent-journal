@@ -13,11 +13,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Middleware\ActAsDriverRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Where a running program's hook relay posts each hook call: the run's token names the run, the call is recorded as
- * the run's actor, and the answer comes back as the reply the relay plays.
+ * Where a running program's hook relay posts each hook call: the run's token names the run, the call gets an id of the
+ * journal's own and is recorded as the run's actor, and the answer comes back as the reply the relay plays.
  */
 final readonly class HookController
 {
@@ -33,7 +34,8 @@ final readonly class HookController
     {
         $hooks = $this->providers->hooksFor($provider)->getOrThrow(new NotFoundHttpException());
         $run = ActAsDriverRun::runOf($request);
-        $call = $hooks->callOf($request->json()->all(), $run->working_folder);
+        $hookId = (string) Str::ulid();
+        $call = $hooks->callOf($request->json()->all(), $run->working_folder)->withHookId($hookId);
         $response = $this->responseTo($run, $call);
 
         return new JsonResponse($hooks->replyOf($call, $response));

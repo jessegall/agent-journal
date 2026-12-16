@@ -45,7 +45,7 @@ final class AccountsSetupPageTest extends EngineTestCase
             ->where('addAccount.providers.0.value', 'claude')
             ->where('addAccount.providers.1.value', 'codex')
             ->where('header.stage', 4)
-            ->missing('header.skip')
+            ->has('header.skip')
             ->where('layout.back.href', route('setup.connected').'?back=1')
             ->where('nextHref', route('setup.ready'))
             ->where('accountLogins', [])

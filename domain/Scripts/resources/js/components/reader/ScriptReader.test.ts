@@ -90,6 +90,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
                 fields: [],
                 textBlocks: [],
                 sections: [],
+                settings: [],
                 factSections: [],
                 notices: [],
                 contextMenu: null,

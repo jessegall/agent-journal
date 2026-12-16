@@ -43,6 +43,7 @@ final class MessagesState extends ActorState
     ) {}
 
     // ----------[ Hooks ]----------
+
     /**
      * Gives the agent the messages with the tool it just finished.
      *

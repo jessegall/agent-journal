@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\DriverRunStore;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Models\DockItem;
@@ -20,7 +21,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
 {
     use ResolvesDock;
 
-    public function __construct(private RecordCardReader $cards) {}
+    public function __construct(private RecordCardReader $cards, private DriverRunStore $runs) {}
 
     /**
      * Docks the record in the chat, or shows its closed card again, and gives back the card.
@@ -42,7 +43,8 @@ final readonly class CreateDockItemHandler extends CommandHandler
     }
 
     /**
-     * The closed card shown again, or a new card when the record was never docked in the chat.
+     * The closed card shown again, or a new card when the record was never docked in the chat; either only in a chat
+     * the record may be docked in.
      *
      * @param  Option<DockItem>  $existing
      * @param  Inbox  $inbox
@@ -58,16 +60,16 @@ final readonly class CreateDockItemHandler extends CommandHandler
         CreateDockItemData $data,
         array $openItems,
     ): DockItem {
+        $record = RecordReference::fromText($data->record);
+        $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
+
         if ($existing->isDefined()) {
             $item = $existing->get();
 
-            $item->showAgain($inbox, $actor, $data, $openItems);
+            $item->showAgain($inbox, $actor, $openItems, $dockRestriction, $data);
 
             return $item;
         }
-
-        $record = RecordReference::fromText($data->record);
-        $dockRestriction = $this->restrictionOf($this->cards, $record);
 
         return DockItem::createForMember($inbox, $actor, $openItems, $dockRestriction, $data);
     }

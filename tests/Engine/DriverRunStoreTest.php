@@ -5,10 +5,17 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -62,6 +69,53 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->assertRaised(DriverRunStarted::class);
     }
 
+    public function test_a_tool_call_shows_its_result_only_when_its_id_names_one_request_and_one_finish(): void
+    {
+        $runId = $this->startRun('inbox:chat', 'token');
+
+        $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'toolu_1']);
+        $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'toolu_1', 'tool_response' => 'one']);
+        $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'toolu_2']);
+        $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'toolu_2']);
+        $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'toolu_2', 'tool_response' => 'two']);
+
+        $calls = $this->runs()->toolCallsOfTypes('inbox:chat', [ToolType::Read]);
+
+        $this->assertSame([false, false, true], array_map(static fn (DriverRunToolCall $call): bool => $call->output->isDefined(), $calls));
+    }
+
+    public function test_a_stopping_run_is_no_longer_active(): void
+    {
+        $runId = $this->startRun('inbox:chat', 'token');
+        $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
+        $origin = new RunOrigin($runId, $actorId, 'inbox:chat');
+
+        $this->assertTrue($this->runs()->active($origin)->isDefined());
+
+        $this->dispatch(new StopDriverRunCommand($runId));
+
+        $this->assertTrue($this->runs()->active($origin)->isEmpty());
+        $this->assertTrue($this->runs()->active(new RunOrigin($runId, $actorId, 'inbox:other'))->isEmpty());
+    }
+
+    /**
+     * Records a call of the run's file reading tool with the payload.
+     *
+     * @param  string  $runId
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     * @return void
+     */
+    private function recordRead(string $runId, string $event, array $payload): void
+    {
+        $call = new HookCall($event, 'Read', None::create(), $payload, ToolType::Read, None::create());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+    }
+
+    /**
+     * Starts a run of the acting actor for the subject and gives its id.
+     */
     private function startRun(string $subject, string $token): string
     {
         $actorId = $this->actor()->getKey();
@@ -69,6 +123,9 @@ final class DriverRunStoreTest extends EngineTestCase
         return $this->dispatch(new CreateDriverRunCommand($actorId, $subject, DriverRun::hashOf($token), StreamJsonDriver::class, None::create()))->id;
     }
 
+    /**
+     * The store of the driver runs.
+     */
     private function runs(): DriverRunStore
     {
         return $this->app->make(DriverRunStore::class);

@@ -287,6 +287,7 @@ describe("ListPageLayout", () => {
             facts: [],
             fields: [],
             sections: [],
+            settings: [],
             factSections: [],
             notices: [],
             textBlocks: [],

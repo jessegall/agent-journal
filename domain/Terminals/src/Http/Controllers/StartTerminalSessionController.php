@@ -52,12 +52,12 @@ final readonly class StartTerminalSessionController
             fn (): mixed => $this->commands->dispatch($command),
         );
 
-        $wakeWay = $this->settings->wakeWayOf($run->id)->get();
+        $deliveryMethod = $this->settings->deliveryMethodOf($run->id)->get();
 
         return new JsonResponse([
             'session' => strtolower($run->id),
             'programLabel' => $provider->label(),
-            'wakeWay' => $wakeWay,
+            'deliveryMethod' => $deliveryMethod,
         ]);
     }
 }

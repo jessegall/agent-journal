@@ -8,8 +8,8 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * A shell command a program runs through its shell tool: the provider's id of the tool call, the command line and what
- * it printed, none before it ran.
+ * A shell command a program runs through its shell tool: the id of the tool call (the journal's own for a request, the
+ * driver's for a finish), the command line and what it printed, none before it ran.
  */
 final readonly class ShellCall
 {
@@ -26,5 +26,13 @@ final readonly class ShellCall
     public static function requested(string $toolCallId, string $command): self
     {
         return new self($toolCallId, $command, None::create());
+    }
+
+    /**
+     * The same command under another tool call id.
+     */
+    public function withToolCallId(string $toolCallId): self
+    {
+        return clone ($this, ['toolCallId' => $toolCallId]);
     }
 }

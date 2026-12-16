@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Projects',
+    'domain.description' => 'Give agents a folder or a repository to work in, on this machine or in the journal.',
+    'domain.title' => 'Projects',
 
     // ----------[ Agents Reader Extension ]----------
 

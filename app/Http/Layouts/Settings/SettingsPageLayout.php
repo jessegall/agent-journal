@@ -294,7 +294,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         $href = route('settings.domains.show', DomainRegistry::keyOf($domain));
         $isCurrent = $href === $this->openHref();
 
-        return SectionLinkData::of($domain->label(), $href, $isCurrent);
+        return SectionLinkData::of($domain->title(), $href, $isCurrent);
     }
 
     /**

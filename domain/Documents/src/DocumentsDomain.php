@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -32,9 +33,15 @@ use Override;
 final readonly class DocumentsDomain implements Domain, RecordCardProvider, ScreenProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('documents.domain.label');
+        return __('documents.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('documents.domain.description');
     }
 
     #[Override]
@@ -132,7 +139,7 @@ final readonly class DocumentsDomain implements Domain, RecordCardProvider, Scre
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('documents.index', __('documents.navigation.label'), Icon::Documents));
+        return Navigation::of(new NavigationItem('documents.index', __('documents.navigation.label'), Icon::Documents, section: NavigationSection::Knowledge, position: 20));
     }
 
     #[Override]

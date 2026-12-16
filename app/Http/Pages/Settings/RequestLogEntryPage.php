@@ -37,42 +37,63 @@ final class RequestLogEntryPage extends RequestLogPageLayout implements PanelScr
     #[DataResolver(RequestLogEntryPanelDataResolver::class)]
     public ClosureLazy|RequestLogEntryPanelData $requestLogEntry;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'request';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function label(): string
     {
         return __('core.pages.settings.request_log.entry_label');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function icon(): Icon
     {
         return Icon::Activity;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function route(): string
     {
         return 'settings.request-log.show';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function position(): int
     {
         return 10;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'pages/settings/partials/RequestLogEntryPanel');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function panelTabs(): array
     {

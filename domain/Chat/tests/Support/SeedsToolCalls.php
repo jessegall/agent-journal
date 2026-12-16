@@ -11,6 +11,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use PhpOption\None;
 use PhpOption\Option;
@@ -34,6 +35,14 @@ trait SeedsToolCalls
         $command = new CreateDriverRunCommand($actor->getKey(), "inbox:{$inboxId}", DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: new Some(self::RUN_FOLDER));
 
         return $this->dispatch($command)->id;
+    }
+
+    /**
+     * Puts the run behind what follows, as a request of its program does.
+     */
+    protected function enterChatRun(string $runId): void
+    {
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
     }
 
     /**

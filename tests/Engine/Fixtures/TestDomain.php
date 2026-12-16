@@ -21,9 +21,15 @@ use Override;
 final readonly class TestDomain implements Domain
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
         return 'Boxes';
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return '';
     }
 
     #[Override]

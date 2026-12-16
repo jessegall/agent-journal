@@ -135,8 +135,8 @@ trait SeedsDockItems
     {
         $hookCall = new HookCall('PreToolUse', 'Bash', new Some($call), [], ToolType::Shell, None::create());
 
-        $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
+        $request = $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
 
-        return Process::query()->withToolCall($runId, $call->toolCallId)->firstOrFail();
+        return Process::query()->withToolCall($runId, $request->id)->firstOrFail();
     }
 }

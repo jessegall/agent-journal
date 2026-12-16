@@ -19,6 +19,8 @@ trait DriverRunRelationApi
     use DriverRunHookCallsAfterApi;
     use DriverRunNewestHookCallsApi;
     use DriverRunNewestToolRequestsApi;
-    use DriverRunNewestToolFinishesApi;
+    use DriverRunToolCallsWithDriverIdsApi;
+    use DriverRunRequestsOfDriverCallApi;
+    use DriverRunFinishesOfDriverCallApi;
     use DriverRunRefusedStopsApi;
 }

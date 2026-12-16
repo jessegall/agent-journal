@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Enums\Icon;
-use App\Http\Data\PageActionData;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageDialogData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Data\ReaderLineData;
-use App\Http\Data\ReaderSectionData;
+use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Domain\Core\Agents\Models\Agent;
-use Illuminate\Support\Collection;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every agent, newest number first: the list every agent page shows.
@@ -25,6 +26,12 @@ use PhpOption\Some;
  */
 abstract class AgentsPageLayout extends ListPageLayout
 {
+    /**
+     * The add account dialog the landing page's Add account card opens.
+     */
+    #[DataResolver(AddAccountDialogDataResolver::class)]
+    public ClosureLazy|AddAccountDialogData $addAccount;
+
     /**
      * The title of the agents list.
      */
@@ -66,7 +73,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     }
 
     /**
-     * How many agents there are and on how many accounts.
+     * How many agents there are.
      *
      * @return Option<string>
      */
@@ -74,51 +81,31 @@ abstract class AgentsPageLayout extends ListPageLayout
     final protected function landingLine(): Option
     {
         $agentCount = Agent::query()->count();
-        $accountCount = Account::query()->count();
-        $agents = trans_choice('agents.landing.agent_count', $agentCount, ['count' => $agentCount]);
-        $accounts = trans_choice('agents.landing.account_count', $accountCount, ['count' => $accountCount]);
 
-        return new Some(__('agents.landing.line', ['agents' => $agents, 'accounts' => $accounts]));
+        return new Some(trans_choice('agents.landing.agent_count', $agentCount, ['count' => $agentCount]));
     }
 
     /**
-     * The accounts the agents run on, each with how many agents it holds and the way to open it.
+     * Adding an account, as a card on the landing page; other domains add theirs, such as starting a chat.
      */
     #[Override]
-    final protected function landingSections(): array
+    final protected function ways(): array
     {
-        $agentCounts = Agent::query()->pluck('account_id')->countBy();
-        $lines = [];
-
-        foreach (Account::query()->newestFirst()->get() as $account) {
-            $lines[] = self::accountLineOf($account, $agentCounts);
-        }
-
         return [
-            ReaderSectionData::counted(__('agents.landing.accounts'), $lines),
+            WayData::of(Icon::Accounts, AddAccountDialogData::addAction(), __('agents.accounts.way_line')),
         ];
     }
 
     /**
-     * An account with its program and how many agents run on it, and Open.
+     * The dialog that signs in to a new account.
      *
-     * @param  Account  $account
-     * @param  Collection<string, int>  $agentCounts
-     * @return ReaderLineData
+     * @return list<PageDialogData>
      */
-    private static function accountLineOf(Account $account, Collection $agentCounts): ReaderLineData
+    #[Override]
+    protected function dialogs(): array
     {
-        $count = $agentCounts->get($account->id, 0);
-
-        $values = [
-            'provider' => $account->provider->label(),
-            'count' => $count,
+        return [
+            AddAccountDialogData::pageDialog(),
         ];
-
-        $line = trans_choice('agents.landing.account_line', $count, $values);
-        $href = route('accounts.show', $account->id);
-        $open = PageActionData::visit(__('agents.landing.open'), $href);
-
-        return ReaderLineData::withLineAndAction($account->label, $line, $open);
     }
 }

@@ -132,7 +132,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $path = ProjectNameReader::projectPath($file->path, dirname(__DIR__, 3));
+        $path = ProjectNameReader::projectPath($file->path, dirname(__DIR__, 4));
 
         if (! self::isNameSource($path)) {
             return [];

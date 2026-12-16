@@ -68,6 +68,10 @@ final class StartMenuRequest extends TerminalRequest
     {
         $notice = $this->optionalString('notice')->getOrElse('');
 
-        return in_array($notice, self::NOTICES, true) ? $notice : '';
+        if (in_array($notice, self::NOTICES, true)) {
+            return $notice;
+        }
+
+        return '';
     }
 }

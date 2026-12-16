@@ -45,6 +45,13 @@ final readonly class HookCall
     private const string NO_TOOL = '';
 
     /**
+     * The id the journal gave the call where it came in; none for a call that did not come through a hook request.
+     *
+     * @var Option<string>
+     */
+    public Option $hookId;
+
+    /**
      * @param  string  $event
      * @param  string  $toolName
      * @param  Option<ShellCall>  $shellCall
@@ -61,7 +68,9 @@ final readonly class HookCall
         public ToolType $toolType,
         public Option $toolSummary,
         public array $targetFiles = [],
-    ) {}
+    ) {
+        $this->hookId = None::create();
+    }
 
     /**
      * A call of the hook type about no tool, the way a program sends a session start.
@@ -76,6 +85,31 @@ final readonly class HookCall
             ToolType::Other,
             None::create(),
         );
+    }
+
+    /**
+     * The id a driver gave a tool call, as it gave it; none for a missing id, one that is not text, or a blank one.
+     *
+     * @param  mixed  $value
+     * @return Option<string>
+     */
+    public static function driverId(mixed $value): Option
+    {
+        return Option::fromValue($value)->filter(self::isDriverId(...));
+    }
+
+    /**
+     * The call with the id the journal gave it; a shell command it asks to run carries that id as its tool call's.
+     */
+    public function withHookId(string $hookId): self
+    {
+        $shellCall = $this->shellCall;
+
+        if ($this->isOf(HookType::ToolRequested)) {
+            $shellCall = $shellCall->map(static fn (ShellCall $shell): ShellCall => $shell->withToolCallId($hookId));
+        }
+
+        return clone ($this, ['hookId' => new Some($hookId), 'shellCall' => $shellCall]);
     }
 
     /**
@@ -144,13 +178,13 @@ final readonly class HookCall
     }
 
     /**
-     * The id of the tool call the hook is about; none for a hook that is not about a tool call.
+     * The id the driver gave the tool call the hook is about; none for a hook about no tool call, or a blank id.
      *
      * @return Option<string>
      */
     public function toolUseId(): Option
     {
-        return Option::fromValue($this->payload[self::TOOL_USE_ID] ?? null)->filter(is_string(...));
+        return self::driverId($this->payload[self::TOOL_USE_ID] ?? null);
     }
 
     /**
@@ -242,6 +276,14 @@ final readonly class HookCall
     private function isUnusableSize(mixed $tokens, mixed $window): bool
     {
         return ! is_int($tokens) || ! is_int($window) || $window <= 0;
+    }
+
+    /**
+     * Whether the value is text with more than blanks in it.
+     */
+    private static function isDriverId(mixed $value): bool
+    {
+        return is_string($value) && trim($value) !== '';
     }
 
     /**

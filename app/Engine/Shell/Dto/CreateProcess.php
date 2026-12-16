@@ -6,24 +6,24 @@ namespace App\Engine\Shell\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\ShellCall;
-use App\Engine\Records\Attributes\ExternalId;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * The shell command a process runs and the tool call it answers.
+ * The shell command a process runs and the id the journal saved its tool request under.
  */
 final class CreateProcess extends JournalDto
 {
     public function __construct(
-        #[ExternalId('the agent program')]
+        #[Ulid]
         public readonly string $toolCallId,
         public readonly string $command,
     ) {}
 
     /**
-     * The values of the call.
+     * The values of the shell command the saved request asked to run.
      */
-    public static function of(ShellCall $call): self
+    public static function of(string $requestId, ShellCall $call): self
     {
-        return self::from(['toolCallId' => $call->toolCallId, 'command' => $call->command]);
+        return self::from(['toolCallId' => $requestId, 'command' => $call->command]);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Log\Context\Repository;
 use PhpOption\Option;
@@ -20,6 +21,8 @@ final readonly class CurrentRun
 
     private const string ACTOR_ID = 'acting_run_actor_id';
 
+    private const string RUN_ID = 'acting_run_id';
+
     public function __construct(private Repository $context, private CurrentActor $current) {}
 
     /**
@@ -27,7 +30,11 @@ final readonly class CurrentRun
      */
     public function enter(DriverRun $run): void
     {
-        $this->context->addHidden([self::SUBJECT => $run->subject, self::ACTOR_ID => $run->actor_id]);
+        $this->context->addHidden([
+            self::SUBJECT => $run->subject,
+            self::ACTOR_ID => $run->actor_id,
+            self::RUN_ID => $run->id,
+        ]);
     }
 
     /**
@@ -41,5 +48,29 @@ final readonly class CurrentRun
         $acting = $this->current->acting()->filter(static fn (Actor $actor): bool => $actor->getKey() === $runActorId);
 
         return $acting->flatMap(fn (): Option => Option::fromValue($this->context->getHidden(self::SUBJECT)));
+    }
+
+    /**
+     * The run the current request came from; none outside a run, and none while another actor than the run's acts.
+     *
+     * @return Option<RunOrigin>
+     */
+    public function origin(): Option
+    {
+        return $this->subject()->flatMap($this->originOf(...));
+    }
+
+    /**
+     * The run behind the request, working for the subject; none when the context names no run.
+     *
+     * @param  string  $subject
+     * @return Option<RunOrigin>
+     */
+    private function originOf(string $subject): Option
+    {
+        $runId = Option::fromValue($this->context->getHidden(self::RUN_ID));
+        $actorId = $this->current->actor()->getKey();
+
+        return $runId->map(static fn (string $id): RunOrigin => new RunOrigin($id, $actorId, $subject));
     }
 }

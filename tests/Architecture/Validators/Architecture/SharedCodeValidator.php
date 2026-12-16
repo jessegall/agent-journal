@@ -41,13 +41,15 @@ final readonly class SharedCodeValidator extends CodeValidator
     private const float CLASS_SHARE = 0.75;
 
     /**
-     * Methods that list what is the class's own: the arguments a tool or a request takes, and the columns a model sets.
+     * Methods that list what is the class's own: the arguments a tool or a request takes, the columns a model sets, and
+     * the fields of a page's creation form.
      */
     private const array LISTING_METHODS = [
         'schema',
         'rules',
         'create',
         'casts',
+        'creationForms',
     ];
 
     /**

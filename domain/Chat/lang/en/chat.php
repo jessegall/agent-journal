@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Chat',
+    'domain.description' => 'Talk with your agents in conversations, share files with them and follow their work as it happens.',
+    'domain.title' => 'Chat',
 
     // ----------[ Actions ]----------
 
@@ -13,12 +14,10 @@ return [
 
     // ----------[ Agent Bar ]----------
 
-    'agent_bar.effort_label' => 'Effort',
     'agent_bar.idle' => 'Idle',
     'agent_bar.line' => ':driver · :model',
     'agent_bar.local_line' => ':driver · :model · local',
     'agent_bar.menu_label' => 'Agent menu',
-    'agent_bar.model_label' => 'Model',
     'agent_bar.offline' => 'Offline',
     'agent_bar.starting' => 'Starting',
     'agent_bar.open_agent_label' => 'Open agent',

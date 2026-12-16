@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -47,13 +48,15 @@ abstract class AgentContainerTestCase extends EngineTestCase
     }
 
     /**
-     * Signs in an agent whose turn runs in its container and gives the agent's id.
+     * Signs in an agent whose turn runs in its container, behind what follows as a request of its program, and gives
+     * the agent's id.
      */
     protected function workingAgent(): string
     {
         $actorId = $this->actor()->getKey();
+        $runId = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class, None::create()))->id;
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class, None::create()));
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
 
         $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
 

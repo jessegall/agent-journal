@@ -36,6 +36,7 @@ final class CreateDriverRunTest extends EngineTestCase
             $run->subject,
             $run->token_hash,
         ]);
+
         $this->assertSame(StreamJsonDriver::class, $run->driver);
         $this->assertSame(DriverRunType::Terminal, $run->type);
         $this->assertSame('/work', $run->working_folder->get());

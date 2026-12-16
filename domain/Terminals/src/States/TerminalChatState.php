@@ -40,6 +40,7 @@ final class TerminalChatState extends ActorState
     public string $lastWrittenWords = '';
 
     // ----------[ Hooks ]----------
+
     /**
      * Writes what the user typed in the program in the chat as the user's message, which the agent already has.
      *

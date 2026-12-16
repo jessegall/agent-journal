@@ -99,13 +99,13 @@ final readonly class ChooseSettingsMenuController
 
         $chosen = $this->start->chosen($project, $selection, $item, $option);
         $agent = $this->settings->agentOfRun($run);
-        $isWakeWay = $item === 'wake';
+        $isDeliveryMethod = $item === 'wake';
 
-        if ($isWakeWay) {
-            $this->keepWakeWay($project, $chosen);
+        if ($isDeliveryMethod) {
+            $this->keepDeliveryMethod($project, $chosen);
         }
 
-        if (! $isWakeWay) {
+        if (! $isDeliveryMethod) {
             $this->keep($agent, $chosen);
         }
 
@@ -135,10 +135,10 @@ final readonly class ChooseSettingsMenuController
     /**
      * Keeps the chosen way to reach the program on the owner's local account of it.
      */
-    private function keepWakeWay(Project $project, StartSelection $chosen): void
+    private function keepDeliveryMethod(Project $project, StartSelection $chosen): void
     {
         $local = $this->settings->localAccountOf($project, $chosen);
-        $data = UpdateAccountData::from(['wakeWay' => $chosen->wake]);
+        $data = UpdateAccountData::from(['deliveryMethod' => $chosen->wake]);
 
         $this->commands->dispatch(new UpdateAccountCommand($local->id, $data));
     }

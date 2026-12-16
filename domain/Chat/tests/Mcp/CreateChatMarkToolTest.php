@@ -25,14 +25,22 @@ final class CreateChatMarkToolTest extends EngineTestCase
             'subject' => 'Reading the tests',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chat->id, 'type' => 'working', 'subject' => 'Reading the tests']);
+        $this->assertDatabaseHas('chat_marks', [
+            'inbox_id' => $chat->id,
+            'type' => 'working',
+            'subject' => 'Reading the tests',
+        ]);
     }
 
     public function test_a_mark_only_the_journal_writes_is_refused(): void
     {
         $chat = $this->chat();
 
-        foreach (['record', 'stopped', 'using'] as $type) {
+        foreach ([
+            'record',
+            'stopped',
+            'using',
+        ] as $type) {
             JournalServer::tool(CreateChatMarkTool::class, ['inbox' => $chat->id, 'type' => $type, 'subject' => 'Bash'])
                 ->assertHasErrors();
         }

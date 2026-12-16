@@ -30,10 +30,12 @@ final class InstallGuideMenuTest extends EngineTestCase
         $sections = app(InstallGuideMenu::class)->toMenuResponse()->sections;
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
+
         $this->assertSame($this->selectionsOf([
             new GoOn(),
             new Close(),
         ]), array_map($this->selectionOf(...), $sections[2]->items));
+
         $this->assertEquals([new Move()->hint(), new Choose()->hint(), new Quit()->hint()], $sections[3]->keys);
     }
 

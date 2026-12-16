@@ -105,6 +105,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $menuViewer;
 
+    #[Hidden, FromContainer(LandingWayReader::class)]
+    public LandingWayReader $landingWays;
+
     /**
      * The records the page gave when it was first asked; none before.
      *
@@ -268,7 +271,7 @@ abstract class ListPageLayout extends PageObject implements Screen
 
     /**
      * The landing page beside the list while none of its records is chosen, also while it has none: the page's title,
-     * its ways to add and its sections; none for a page whose items open elsewhere.
+     * its ways to add, those other domains add, and its sections; none for a page whose items open elsewhere.
      *
      * @return Option<ListLandingData>
      */
@@ -279,7 +282,10 @@ abstract class ListPageLayout extends PageObject implements Screen
         $landing = ListLandingData::from([
             'title' => $this->title(),
             'line' => $line,
-            'ways' => $this->ways(),
+            'ways' => [
+                ...$this->ways(),
+                ...$this->landingWays->waysOf($this),
+            ],
             'sections' => array_values(array_filter($this->landingSections(), self::hasLines(...))),
         ]);
 

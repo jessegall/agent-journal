@@ -15,7 +15,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Contracts\TerminalProgram;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Drivers\Enums\WakeWay;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Override;
@@ -112,11 +112,11 @@ abstract readonly class AccountProvider implements Castable
     /**
      * The ways a waiting message can reach the provider's program in a terminal, the default first.
      *
-     * @return non-empty-list<WakeWay>
+     * @return non-empty-list<DeliveryMethod>
      */
-    public function wakeWays(): array
+    public function deliveryMethods(): array
     {
-        return $this->terminalDriver()::wakeWays();
+        return $this->terminalDriver()::deliveryMethods();
     }
 
     /**

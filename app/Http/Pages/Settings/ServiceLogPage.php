@@ -37,42 +37,63 @@ final class ServiceLogPage extends ServicesPageLayout implements PanelScreen
     #[DataResolver(ServiceLogResolver::class)]
     public ClosureLazy|ServiceLogData $serviceLog;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'log';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function label(): string
     {
         return __('core.pages.settings.services.log_label');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function icon(): Icon
     {
         return Icon::Terminal;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function route(): string
     {
         return 'settings.services.log';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function position(): int
     {
         return 10;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function panelComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'pages/settings/partials/ServiceLogPanel');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function panelTabs(): array
     {

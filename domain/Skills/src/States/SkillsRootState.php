@@ -96,6 +96,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Hooks ]----------
+
     /**
      * Takes the required skills of the version the session starts with, forgets what the agent read, and gives one
      * context line per skill it must read.

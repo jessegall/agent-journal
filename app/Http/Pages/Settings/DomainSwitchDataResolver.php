@@ -46,11 +46,11 @@ final readonly class DomainSwitchDataResolver implements PageResolver
         $href = ReaderActionAddress::withoutRecord(UpdateDomainSwitchCommand::class, $values);
 
         return DomainSwitchData::from([
-            'label' => $domain->label(),
+            'label' => $domain->title(),
             'isCore' => $domain instanceof CoreDomain,
             'isOn' => $isOn,
             'line' => $this->lineOf($domain, $isOn),
-            'confirmTitle' => __('core.pages.settings.domain_switch.confirm_title', ['label' => $domain->label()]),
+            'confirmTitle' => __('core.pages.settings.domain_switch.confirm_title', ['label' => $domain->title()]),
             'confirmLabel' => __('core.pages.settings.domain_switch.confirm_label'),
             'cancelLabel' => __('core.pages.settings.domain_switch.cancel_label'),
             'notice' => $this->noticeOf($domain, $isOn),
@@ -103,10 +103,10 @@ final readonly class DomainSwitchDataResolver implements PageResolver
     private function noticeOf(Domain $domain, bool $isOn): string
     {
         if ($isOn) {
-            return __('core.pages.settings.domain_switch.switched_off', ['label' => $domain->label()]);
+            return __('core.pages.settings.domain_switch.switched_off', ['label' => $domain->title()]);
         }
 
-        return __('core.pages.settings.domain_switch.switched_on', ['label' => $domain->label()]);
+        return __('core.pages.settings.domain_switch.switched_on', ['label' => $domain->title()]);
     }
 
     /**
@@ -125,7 +125,7 @@ final readonly class DomainSwitchDataResolver implements PageResolver
      */
     private static function namesOf(array $domains): string
     {
-        $labels = array_map(static fn (Domain $domain): string => $domain->label(), $domains);
+        $labels = array_map(static fn (Domain $domain): string => $domain->title(), $domains);
 
         sort($labels);
 

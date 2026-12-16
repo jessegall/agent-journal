@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
@@ -66,9 +67,15 @@ use Override;
 final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('agents.domain.label');
+        return __('agents.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('agents.domain.description');
     }
 
     #[Override]
@@ -210,11 +217,15 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
                 'agents.index',
                 __('agents.navigation.label.agents'),
                 Icon::Agents,
+                section: NavigationSection::Main,
+                position: 20,
             ),
             new NavigationItem(
                 'accounts.index',
                 __('agents.navigation.label.accounts'),
                 Icon::Accounts,
+                section: NavigationSection::Main,
+                position: 30,
             ),
         );
     }

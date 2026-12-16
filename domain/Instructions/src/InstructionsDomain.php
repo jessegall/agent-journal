@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
@@ -39,9 +40,15 @@ use Override;
 final readonly class InstructionsDomain implements Domain, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('instructions.domain.label');
+        return __('instructions.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('instructions.domain.description');
     }
 
     #[Override]
@@ -148,7 +155,7 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('instructions.index', __('instructions.navigation.label'), Icon::Journal));
+        return Navigation::of(new NavigationItem('instructions.index', __('instructions.navigation.label'), Icon::Journal, section: NavigationSection::Knowledge, position: 50));
     }
 
     #[Override]

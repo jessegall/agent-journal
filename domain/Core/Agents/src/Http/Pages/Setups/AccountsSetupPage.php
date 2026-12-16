@@ -102,15 +102,6 @@ final class AccountsSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * The step has a skip of its own, which goes on to the last page.
-     */
-    #[Override]
-    protected function canSkip(): bool
-    {
-        return false;
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]

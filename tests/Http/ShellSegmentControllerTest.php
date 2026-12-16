@@ -24,6 +24,12 @@ final class ShellSegmentControllerTest extends EngineTestCase
 {
     private const string SEGMENT_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC1';
 
+    private const string SECOND_SEGMENT_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC2';
+
+    private const string CALL_ID = '01M9MCQ7XKAE84GJKJ86Z3DTD1';
+
+    private const string SECOND_CALL_ID = '01M9MCQ7XKAE84GJKJ86Z3DTD2';
+
     private const string TOKEN = 'segment-token';
 
     public function test_a_segment_started_and_stopped_is_recorded_with_its_exit_code(): void
@@ -39,7 +45,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
             'exitCode' => 3,
         ], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
 
-        $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_1')[0];
+        $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf(self::CALL_ID)[0];
 
         $this->assertTrue($segment->startedAt->isDefined());
         $this->assertGreaterThanOrEqual($segment->startedAt->get(), $segment->stoppedAt->get());
@@ -61,7 +67,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
             'exitCode' => 0,
         ], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
 
-        $this->assertTrue($this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_1')[0]->stoppedAt->isDefined());
+        $this->assertTrue($this->app->make(ShellSegmentCache::class)->segmentsOf(self::CALL_ID)[0]->stoppedAt->isDefined());
     }
 
     public function test_a_report_without_the_run_token_is_refused(): void
@@ -100,6 +106,27 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $this->postJson('/shell-segments/process_1', ['signal' => 'started'])->assertUnauthorized();
     }
 
+    public function test_a_report_changes_only_the_segment_of_its_call(): void
+    {
+        $this->runWithSegment(self::SEGMENT_ID);
+
+        $other = new WrappedSegmentData(self::SECOND_SEGMENT_ID, 'npm test');
+
+        $this->dispatch(new RecordShellSegmentsCommand($this->actor()->getKey(), self::SECOND_CALL_ID, 'npm test', 'npm test', [$other]));
+
+        $this->postJson('/shell-segments/'.self::SEGMENT_ID, [
+            'signal' => 'stopped',
+            'exitCode' => 0,
+        ], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
+
+        $segments = $this->app->make(ShellSegmentCache::class);
+        $reported = $segments->segmentsOf(self::CALL_ID)[0];
+
+        $this->assertTrue($reported->stoppedAt->isDefined());
+        $this->assertSame(self::CALL_ID, $reported->callId);
+        $this->assertTrue($segments->segmentsOf(self::SECOND_CALL_ID)[0]->stoppedAt->isEmpty());
+    }
+
     /**
      * A run of the acting actor with one kept segment of a shell tool call.
      */
@@ -108,6 +135,6 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', [new WrappedSegmentData($segmentId, 'npm test')]));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, self::CALL_ID, 'npm test', 'npm test', [new WrappedSegmentData($segmentId, 'npm test')]));
     }
 }

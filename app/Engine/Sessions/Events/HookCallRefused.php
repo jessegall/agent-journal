@@ -15,14 +15,14 @@ final readonly class HookCallRefused implements DriverRunEvent
      * @param  string  $runId
      * @param  string  $actorId
      * @param  string  $subject
-     * @param  Option<string>  $toolUseId  the id of the refused tool call; none for a refused stop
+     * @param  Option<string>  $requestId  the id the refused tool request was saved under; none for a stop
      * @param  string  $reason  what the agent read
      */
     public function __construct(
         public string $runId,
         public string $actorId,
         public string $subject,
-        public Option $toolUseId,
+        public Option $requestId,
         public string $reason,
     ) {}
 }

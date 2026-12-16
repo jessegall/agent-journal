@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.label' => 'Autofill',
+    'domain.description' => 'Agents suggest titles and text for the forms you fill in, so you only check and adjust them.',
+    'domain.title' => 'Autofill',
 
     // ----------[ Commands ]----------
 

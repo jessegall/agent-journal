@@ -7,16 +7,13 @@ namespace Domain\Chat\Commands\DockRecord;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
-use App\Engine\Shell\Models\Process;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ResolvesDock;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
 use PhpOption\None;
@@ -63,25 +60,9 @@ final readonly class DockRecordHandler extends CommandHandler
         $record = $command->dockable->record();
         $existing = $this->existingItemIn($command->inboxId, $record);
         $openItems = $this->openItemsIn($this->cards, $command->inboxId);
-        $dockRestriction = $this->restrictionWithOrigin($record, $this->restrictionOf($this->cards, $record));
+        $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
 
         return self::offeredItem($command, $inbox, $existing, $openItems, $dockRestriction);
-    }
-
-    /**
-     * The restriction that also allows the chat a command was started in, which holds no mark of its own tool call.
-     */
-    private function restrictionWithOrigin(RecordReference $record, DockRestriction $restriction): DockRestriction
-    {
-        if (! $record->isOf(Process::class)) {
-            return $restriction;
-        }
-
-        foreach ($this->runs->subjectOfProcess($record->id)->flatMap(InboxSubject::inboxIdOf(...)) as $originId) {
-            return $restriction->including($originId);
-        }
-
-        return $restriction;
     }
 
     /**

@@ -70,6 +70,28 @@ final class CreationFormData extends JournalData
     }
 
     /**
+     * The form whose fields fill the command, sent to the address that runs it for a new record.
+     *
+     * @param  class-string<Command>  $command
+     * @param  string  $dialog
+     * @param  string  $title
+     * @param  list<CreationFieldData>  $fields
+     * @param  string  $submit
+     * @return self
+     */
+    public static function forCommand(
+        string $command,
+        string $dialog,
+        string $title,
+        array $fields,
+        string $submit,
+    ): self {
+        $url = ReaderActionAddress::withoutRecord($command);
+
+        return self::of($dialog, $title, $fields, $submit, $url);
+    }
+
+    /**
      * A dialog that gives a record another name, its one field filled with the name it has.
      */
     public static function rename(string $dialog, string $name, string $field, string $url): self

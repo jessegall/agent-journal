@@ -461,6 +461,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
                     $this->receiverCase('SharedUnknown', 'an unknown receiver is left when classes share it'),
                     $this->receiverCase('OutsideClass', 'a call on a class outside the project is left'),
                     $this->enumCase(),
+                    $this->localVariableCase(),
                 ];
             }
 
@@ -476,6 +477,19 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
                 return new ToolFixtureCase('an enum and the members spelling its word are renamed in one run', $tool, [
                     "{$path}/Caller.php",
                     "{$path}/Target/Kind.php",
+                ]);
+            }
+
+            /**
+             * A case renaming a local variable of a file under tests, whose names the scan reads from the project root.
+             */
+            private function localVariableCase(): ToolFixtureCase
+            {
+                $path = self::RECEIVER_FIXTURES.'/LocalVariable';
+                $tool = NameRenamer::fromArguments(['--map=frontier:unvisited', '--path='.$path]);
+
+                return new ToolFixtureCase('a local variable of a file under tests is renamed', $tool, [
+                    "{$path}/Explorer.php",
                 ]);
             }
 

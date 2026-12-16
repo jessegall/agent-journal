@@ -51,7 +51,6 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
- * @method static \App\Engine\Domains\ModelQuery<static> toolCallIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  *
@@ -216,18 +215,6 @@ final class Process extends RootModel
     protected function runIdOf(Builder $query, string $processId): void
     {
         $query->whereKey($processId)->select('run_id');
-    }
-
-    /**
-     * The id of the tool call that ran the process.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $processId
-     */
-    #[Scope]
-    protected function toolCallIdOf(Builder $query, string $processId): void
-    {
-        $query->whereKey($processId)->select('tool_call_id');
     }
 
     /**

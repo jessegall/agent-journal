@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
@@ -56,9 +57,15 @@ use Override;
 final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('integrations.domain.label');
+        return __('integrations.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('integrations.domain.description');
     }
 
     #[Override]
@@ -172,7 +179,7 @@ final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('integrations.index', __('integrations.navigation.label'), Icon::Connections));
+        return Navigation::of(new NavigationItem('integrations.index', __('integrations.navigation.label'), Icon::Connections, section: NavigationSection::Projects, position: 30));
     }
 
     #[Override]

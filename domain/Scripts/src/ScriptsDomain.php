@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
@@ -85,9 +86,15 @@ use Override;
 final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, ScreenProvider, ScriptComparisonProvider, ScriptKeywordProvider
 {
     #[Override]
-    public function label(): string
+    public function title(): string
     {
-        return __('scripts.domain.label');
+        return __('scripts.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('scripts.domain.description');
     }
 
     #[Override]
@@ -190,7 +197,7 @@ final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, Scre
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('scripts.index', __('scripts.navigation.label'), Icon::Command));
+        return Navigation::of(new NavigationItem('scripts.index', __('scripts.navigation.label'), Icon::Command, section: NavigationSection::Knowledge, position: 60));
     }
 
     #[Override]

@@ -213,6 +213,12 @@ def keys_row($section):
     | [.[0]] + [.[1:][] | [piece("   "; "verb")] + .] | add // []
     | row(.; []; false);
 
+# The value of the field being typed in with the caret where the cursor stands, cut to the cells it has so the caret
+# stays in view.
+def caret_pieces($value; $at; $cells; $caret):
+    ([$at - $cells, 0] | max) as $start
+    | [piece($value[$start:$at]; "text"), piece($caret; "accent"), piece($value[$at:$start + $cells]; "text")];
+
 # A field: its label, its value or its placeholder with the caret while typing, the line under it, and its error.
 # A text field: its label at the text column, its value where the longest label of the screen ends plus three cells,
 # and under the value its line, Accent while it is edited and Danger when refused with the reason under it.
@@ -227,7 +233,8 @@ def field_rows($section; $state):
     | (" " * ($valueAt - ($field.label | length))) as $between
     | [row([(if $editing then strong($field.label; "text") else piece($field.label; "muted") end), piece($between; "text")]
           + (if $value == "" and ($editing | not) then [piece($field.placeholder // ""; "disabled")]
-             else [piece($value | .[-($valueCells - 1):]; "text")] + (if $editing then [piece($caret; "accent")] else [] end) end);
+             elif $editing then caret_pieces($value; ($value | length) - ($state.back // 0); $valueCells - 1; $caret)
+             else [piece($value | .[-($valueCells - 1):]; "text")] end);
           []; (if $editing then "bare" else false end))]
       + [row([piece(" " * $valueAt; "text"), piece((if $colors == "no" then "-" elif $editing or $errored then "━" else "─" end) * $valueCells;
             (if $errored then "danger" elif $editing then "accent" else "line" end))]; []; false)]

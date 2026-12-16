@@ -7,16 +7,20 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\DockItemVersionData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Docking\Concerns\DocksAtOnce;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Docking\DockableProcess;
+use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
@@ -24,6 +28,7 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use PhpOption\Some;
 
 #[CommandTest(DockRecordCommand::class)]
 final class DockRecordTest extends EngineTestCase
@@ -114,6 +119,24 @@ final class DockRecordTest extends EngineTestCase
         $this->runQueuedDocks();
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+    }
+
+    public function test_a_command_is_not_docked_in_a_chat_its_run_did_not_work_in_even_where_its_tool_call_is_marked(): void
+    {
+        Queue::fake();
+
+        $processId = $this->commandIn($this->dockChat(), 'call-4');
+        $requestId = Process::query()->findOrFail($processId)->tool_call_id;
+        $secondChatId = $this->dockChat();
+        $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+
+        $this->dispatch(new CreateChatMarkCommand($secondChatId, $data, new Some($requestId)));
+
+        DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
+
+        $this->dispatch(new DockRecordCommand($secondChatId, new DockableProcess($processId)));
+
+        $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
     }
 
     /**
