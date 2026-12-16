@@ -1,0 +1,291 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\RootModel;
+use Domain\Toolkits\Data\EntryDefinitionData;
+use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Dto\ArchiveReview;
+use Domain\Toolkits\Dto\EntryReview;
+use Domain\Toolkits\Enums\EntryOrigin;
+use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Events\ToolkitEntryArchived;
+use Domain\Toolkits\Events\ToolkitEntryCreated;
+use Domain\Toolkits\Events\ToolkitEntryUpdated;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\Concerns\Api\ToolkitEntryRelationApi;
+use Domain\Toolkits\Resources\ToolkitEntryResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Override;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * A kit or a tool of the catalogue, under a key that never changes: created at version 1, each change a new revision,
+ * and a local entry archived once nothing uses it. An entry that ships with the journal is never changed here.
+ *
+ * @property string $id
+ * @property string $key
+ * @property EntryType $type
+ * @property EntryOrigin $origin
+ * @property string $name
+ * @property int $version
+ * @property EntryDefinitionData $definition
+ * @property string $words
+ * @property Option<string> $archived_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, ToolkitRevision> $revisions
+ * @property-read int|null $revisions_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> available()
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withKeys(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> withRevisionsNumbered(list<int> $numbers)
+ *
+ * @mixin \Eloquent
+ */
+#[Table('toolkit_entries')]
+final class ToolkitEntry extends RootModel
+{
+    use MatchesWords;
+    use ToolkitEntryRelationApi;
+
+    public const string WORDS_COLUMN = 'words';
+
+    /**
+     * @var array<string, int>
+     */
+    protected $attributes = [
+        'version' => 1,
+    ];
+
+    /**
+     * @column definition \Domain\Toolkits\Data\EntryDefinitionData
+     * @column type \Domain\Toolkits\Enums\EntryType
+     * @column origin \Domain\Toolkits\Enums\EntryOrigin
+     * @column archived_at \PhpOption\Option<string>
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'type' => EntryType::class,
+            'origin' => EntryOrigin::class,
+            'version' => 'integer',
+            'definition' => EntryDefinitionData::class,
+            'archived_at' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new entry of the review at version 1, with its first revision.
+     */
+    public static function create(EntryReview $review): self
+    {
+        $entry = new self();
+
+        $entry->key = $review->key;
+        $entry->type = $review->definition->type;
+        $entry->origin = $review->origin;
+
+        $entry->appendRevision($review);
+
+        $entry->raise(new ToolkitEntryCreated($entry->id, $entry->version));
+
+        return $entry;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The entry with the review as its next revision; refused for a shipped or archived entry, or a review made from
+     * an older version.
+     *
+     * @throws ToolkitRefused
+     */
+    public function updateWith(EntryReview $review): void
+    {
+        $this->assertEditable($review);
+
+        $this->version++;
+
+        $this->appendRevision($review);
+
+        $this->raise(new ToolkitEntryUpdated($this->id, $this->version));
+    }
+
+    /**
+     * Archives the local entry nothing uses any more; its revisions and every session that ran it stay.
+     *
+     * @throws ToolkitRefused
+     */
+    public function archive(ArchiveReview $review): void
+    {
+        $this->assertArchivable($review);
+
+        $this->archived_at = new Some(now()->toIso8601String());
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new ToolkitEntryArchived($this->id, $this->version));
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The loaded revisions of the entry, each as a manifest keeps it.
+     *
+     * @return list<FrozenEntryData>
+     */
+    public function frozenRevisions(): array
+    {
+        return $this->revisions
+            ->map(fn (ToolkitRevision $revision): FrozenEntryData => $revision->frozen($this))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ToolkitEntryResource
+    {
+        return ToolkitEntryResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * Every revision of the entry, its first one included.
+     *
+     * @return HasMany<ToolkitRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(ToolkitRevision::class);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to change a shipped or archived entry, or one that changed since the review was read.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertEditable(EntryReview $review): void
+    {
+        $this->assertLocal();
+
+        if ($review->expectedVersion !== $this->version) {
+            throw ToolkitRefused::stale();
+        }
+    }
+
+    /**
+     * Refuses to archive a shipped or archived entry, one that changed since it was checked, or one still in use.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertArchivable(ArchiveReview $review): void
+    {
+        $this->assertLocal();
+
+        if ($review->expectedVersion !== $this->version) {
+            throw ToolkitRefused::stale();
+        }
+
+        if ($review->blockerCount > 0) {
+            throw ToolkitRefused::inUse($review->blockerCount);
+        }
+    }
+
+    /**
+     * Refuses an entry that ships with the journal or is archived.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertLocal(): void
+    {
+        if ($this->origin->is(EntryOrigin::Shipped)) {
+            throw ToolkitRefused::shipped();
+        }
+
+        if ($this->archived_at->isDefined()) {
+            throw ToolkitRefused::archived();
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Writes the review's name and definition on the entry and keeps them as its revision of the current version.
+     */
+    private function appendRevision(EntryReview $review): void
+    {
+        $this->name = $review->name;
+        $this->words = "{$this->key} {$review->name}";
+        $this->definition = $review->definition;
+
+        $this->save();
+
+        $this->createRevision($review);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the entries to those not archived.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function available(Builder $query): void
+    {
+        $query->whereNull('archived_at');
+    }
+
+    /**
+     * Limits the entries to those of the keys.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function withKeys(Builder $query, array $keys): void
+    {
+        $query->whereIn('key', $keys);
+    }
+
+    /**
+     * Loads with each entry its revisions of these numbers.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<int>  $numbers
+     */
+    #[Scope]
+    protected function withRevisionsNumbered(Builder $query, array $numbers): void
+    {
+        $query->with([
+            'revisions' => static fn (HasMany $revisions): HasMany => $revisions->whereIn('number', $numbers),
+        ]);
+    }
+}

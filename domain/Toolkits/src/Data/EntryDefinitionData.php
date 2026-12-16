@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Data;
+
+use App\Engine\Data\JournalData;
+use Domain\Toolkits\Attributes\ValidEntryDefinition;
+use Domain\Toolkits\Contracts\EntryDefinition;
+use Domain\Toolkits\Enums\EntryType;
+
+/**
+ * The definition of a catalogue entry as it is sent and stored: its type and its value, checked for exactly the keys
+ * of that type at every depth before it is read.
+ */
+final class EntryDefinitionData extends JournalData
+{
+    /**
+     * @param  EntryType  $type
+     * @param  array<string, mixed>  $value
+     */
+    public function __construct(
+        public readonly EntryType $type,
+        #[ValidEntryDefinition]
+        public readonly array $value,
+    ) {}
+
+    /**
+     * The value as the definition of its type, checked.
+     */
+    public function typed(): EntryDefinition
+    {
+        $class = match ($this->type) {
+            EntryType::Toolkit => ToolkitDefinitionData::class,
+            EntryType::Tool => ToolDefinitionData::class,
+            EntryType::Step => InstallStepData::class,
+        };
+
+        ValidEntryDefinition::assertKeys($this->type, $this->value);
+
+        return $class::validateAndCreate($this->value);
+    }
+
+    /**
+     * The definition as it is stored: its type and its checked value.
+     *
+     * @return array{type: string, value: array<string, mixed>}
+     */
+    public function stored(): array
+    {
+        return [
+            'type' => $this->type->value,
+            'value' => $this->typed()->toArray(),
+        ];
+    }
+}

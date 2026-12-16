@@ -238,6 +238,10 @@ final readonly class TranslationKeyValidator extends CodeValidator
             return 'line';
         }
 
+        if ($call->isFirstClassCallable()) {
+            return '';
+        }
+
         $argument = $call->getArgs()[0]->value ?? null;
 
         if ($isCallOnScreen && in_array($method, ['text', 'item'], true) && $argument instanceof String_) {

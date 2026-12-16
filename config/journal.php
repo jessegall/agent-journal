@@ -20,6 +20,7 @@ use Domain\Scripts\ScriptsDomain;
 use Domain\Skills\SkillsDomain;
 use Domain\Tasks\TasksDomain;
 use Domain\Terminals\TerminalsDomain;
+use Domain\Toolkits\ToolkitsDomain;
 
 return [
 
@@ -72,6 +73,7 @@ return [
         SkillsDomain::class,
         InstructionsDomain::class,
         ProfilesDomain::class,
+        ToolkitsDomain::class,
         DocumentsDomain::class,
         QuestionsDomain::class,
         MemoryDomain::class,

@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits;
+
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
+use App\Engine\Domains\Navigation;
+use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\NothingToSearch;
+use Domain\Core\Actors\ActorsDomain;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Toolkits\Models\ToolkitEntry;
+use Override;
+
+/**
+ * Toolkits: the command-line programs each profile chooses for its agents, from a catalogue of kits and tools.
+ */
+final readonly class ToolkitsDomain implements Domain
+{
+    #[Override]
+    public function title(): string
+    {
+        return __('toolkits.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('toolkits.domain.description');
+    }
+
+    #[Override]
+    public function dependencies(): DependencyDeclaration
+    {
+        return new DependencyDeclaration(
+            required: [
+                ProfilesDomain::class,
+                ActorsDomain::class,
+            ],
+        );
+    }
+
+    #[Override]
+    public function api(): string
+    {
+        return ToolkitsApi::class;
+    }
+
+    #[Override]
+    public function commands(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function tools(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    #[Override]
+    public function routes(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function recordTypes(): array
+    {
+        return [
+            'toolkit' => ToolkitEntry::class,
+        ];
+    }
+
+    #[Override]
+    public function searchProvider(): SearchProvider
+    {
+        return new NothingToSearch();
+    }
+
+    #[Override]
+    public function settings(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function states(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function navigation(): Navigation
+    {
+        return Navigation::none();
+    }
+}

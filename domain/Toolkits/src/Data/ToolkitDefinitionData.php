@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Data;
+
+use App\Engine\Data\JournalData;
+use Domain\Toolkits\Contracts\EntryDefinition;
+use Domain\Toolkits\Dto\EntryLink;
+use Override;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Present;
+
+/**
+ * What a kit holds: the tools it offers and the kits it includes, each pinned at a version.
+ */
+final class ToolkitDefinitionData extends JournalData implements EntryDefinition
+{
+    /**
+     * @param  list<EntryReferenceData>  $tools
+     * @param  list<EntryReferenceData>  $includes
+     */
+    public function __construct(
+        #[Present, DataCollectionOf(EntryReferenceData::class)]
+        public readonly array $tools,
+        #[Present, DataCollectionOf(EntryReferenceData::class)]
+        public readonly array $includes,
+    ) {}
+
+    #[Override]
+    public function links(): array
+    {
+        return [
+            ...array_map(EntryLink::toolkit(...), $this->includes),
+            ...array_map(EntryLink::tool(...), $this->tools),
+        ];
+    }
+}

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Data;
+
+use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+
+/**
+ * What a choice of kits resolves to, frozen: the kits chosen, every entry they reach in build order, the install steps
+ * in that order, and the digest of all of it.
+ */
+final class ToolkitManifestData extends JournalData
+{
+    /**
+     * @param  list<EntryReferenceData>  $chosen
+     * @param  list<FrozenEntryData>  $entries
+     * @param  list<string>  $stepKeys
+     * @param  string  $digest
+     */
+    public function __construct(
+        #[DataCollectionOf(EntryReferenceData::class)]
+        public readonly array $chosen,
+        #[DataCollectionOf(FrozenEntryData::class)]
+        public readonly array $entries,
+        public readonly array $stepKeys,
+        public readonly string $digest,
+    ) {}
+}

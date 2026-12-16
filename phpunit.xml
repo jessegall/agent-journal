@@ -5,7 +5,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Chat,Comments,Documents,Instructions,Integrations,Memory,Notifications,Plans,Profiles,Projects,Questions,Reminders,Rules,Scripts,Skills,Tasks,Terminals,App"
+         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Chat,Comments,Documents,Instructions,Integrations,Memory,Notifications,Plans,Profiles,Projects,Questions,Reminders,Rules,Scripts,Skills,Tasks,Terminals,App,Toolkits"
 >
     <extensions>
         <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
@@ -93,6 +93,9 @@
         <!-- The architecture rules, their fixtures and their own tests: run on demand with test:architecture. -->
         <testsuite name="Architecture">
             <directory>tests/Architecture</directory>
+        </testsuite>
+        <testsuite name="Toolkits">
+            <directory>domain/Toolkits/tests</directory>
         </testsuite>
     </testsuites>
     <!-- Tests that play recordings or start a host run only when asked for: composer test:wire. -->
