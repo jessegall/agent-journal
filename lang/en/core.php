@@ -836,6 +836,8 @@ return [
     'terminal_texts.agents.profile_failed' => 'The rule for agents\' Docker could not be added: nothing was installed.',
     'terminal_texts.agents.profile_password' => 'Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once.',
     'terminal_texts.agents.profile_refused' => 'Nothing was installed: the Docker that agents work in does not start without that rule.',
+    'terminal_texts.agents.ids_password' => 'Projects can run their own Docker inside the one agents work in. Your Docker runs without root, so it needs more user numbers for that, which takes your password once.',
+    'terminal_texts.agents.ids_skipped' => 'Projects will not get a Docker of their own: your Docker runs without root and has too few user numbers for it. Everything else works.',
     'terminal_texts.agents.profile_rights' => 'This system needs a rule for the Docker that agents work in, which takes administrator rights: run the install line in a terminal, or as root.',
     'terminal_texts.connection.in_git' => 'journal: Git keeps the journal connection of this folder:',
     'terminal_texts.connection.logins_out_of_git' => 'Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.',

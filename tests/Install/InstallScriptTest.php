@@ -352,6 +352,31 @@ final class InstallScriptTest extends TestCase
         $this->assertSame('1000', $settings['AGENT_DAEMON_SOCKET_GROUP']);
     }
 
+    public function test_under_rootless_docker_a_short_id_range_gets_room_for_a_projects_own_docker(): void
+    {
+        $docker = $this->rootlessDockerWithIds('65536');
+
+        $run = $this->install($docker, $this->idEnvironment($docker));
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        $changes = (string) file_get_contents($docker->home.'/id-changes');
+        $restarts = (string) file_get_contents($docker->home.'/restarts');
+
+        $this->assertStringContainsString('--add-subuids 165536-427679 --add-subgids 165536-427679', $changes);
+        $this->assertStringContainsString('--user restart docker', $restarts);
+    }
+
+    public function test_under_rootless_docker_a_wide_enough_id_range_is_left_as_it_is(): void
+    {
+        $docker = $this->rootlessDockerWithIds('262144');
+
+        $run = $this->install($docker, $this->idEnvironment($docker));
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist($docker->home.'/id-changes');
+    }
+
     public function test_under_docker_run_by_root_the_agents_docker_keeps_its_rootless_image(): void
     {
         $docker = $this->installedDocker();
@@ -571,6 +596,43 @@ final class InstallScriptTest extends TestCase
 
         $this->assertSame('172.30.213.0/24', $settings['JOURNAL_DOCKER_SUBNET']);
         $this->assertSame('172.30.213.10', $settings['JOURNAL_DOCKER_JOURNAL_ADDRESS']);
+    }
+
+    /**
+     * A rootless Docker whose user has the number of ids in both range files, and whose usermod and systemctl each write
+     * down what they were asked.
+     */
+    private function rootlessDockerWithIds(string $count): RecordedDocker
+    {
+        $this->docker = RecordedDocker::fromFile($this->recording('rootless'));
+
+        $user = trim((string) shell_exec('id -un'));
+        $idRecorder = "#!/bin/sh\necho \"$*\" >> \"\$HOME/id-changes\"\n";
+        $restartRecorder = "#!/bin/sh\necho \"$*\" >> \"\$HOME/restarts\"\n";
+
+        file_put_contents($this->docker->home.'/subuid', "{$user}:100000:{$count}\n");
+        file_put_contents($this->docker->home.'/subgid', "{$user}:100000:{$count}\n");
+        file_put_contents($this->docker->home.'/bin/usermod', $idRecorder);
+        file_put_contents($this->docker->home.'/bin/systemctl', $restartRecorder);
+
+        chmod($this->docker->home.'/bin/usermod', 0755);
+        chmod($this->docker->home.'/bin/systemctl', 0755);
+
+        return $this->docker;
+    }
+
+    /**
+     * The environment that names the range files of that world.
+     *
+     * @param  RecordedDocker  $docker
+     * @return array<string, string>
+     */
+    private function idEnvironment(RecordedDocker $docker): array
+    {
+        return [
+            'JOURNAL_SUBUID_FILE' => $docker->home.'/subuid',
+            'JOURNAL_SUBGID_FILE' => $docker->home.'/subgid',
+        ];
     }
 
     /**

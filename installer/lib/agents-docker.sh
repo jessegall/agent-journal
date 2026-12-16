@@ -5,6 +5,11 @@
 AGENT_PROFILE=journal-agent-daemon
 APPARMOR_FOLDER="${JOURNAL_APPARMOR_FOLDER:-/etc/apparmor.d}"
 NAMESPACE_LIMIT="${JOURNAL_NAMESPACE_LIMIT:-/proc/sys/kernel/apparmor_restrict_unprivileged_userns}"
+SUBUID_FILE="${JOURNAL_SUBUID_FILE:-/etc/subuid}"
+SUBGID_FILE="${JOURNAL_SUBGID_FILE:-/etc/subgid}"
+# A project's own rootless Docker inside the agents' Docker maps 100000 and up: 262144 ids leave it room.
+NESTED_IDS=262144
+FIRST_FREE_ID=100000
 
 # Adds the profile when this system needs it, after the user agrees on the screen; without a screen it is added only
 # when no password is needed.
@@ -60,4 +65,57 @@ docker_is_rootless() {
 
 name_agent_profile() {
     ! needs_agent_profile || set_setting AGENT_DAEMON_APPARMOR "$AGENT_PROFILE"
+}
+
+# Under rootless Docker the user's own id range bounds the agents' Docker, too small for a project's own Docker inside
+# it: a range is added after the user agrees on the screen, or without a screen when no password is needed. Without it
+# only projects' own Docker is missing.
+widen_user_ids() {
+    local release=$1 shown=$2
+    docker_is_rootless || return 0
+    ! has_nested_ids || return 0
+    if [ "$shown" = yes ]; then
+        gain_admin_rights "$release" "$(text_of agents.ids_password)" || { skip_nested_ids; return 0; }
+    elif ! is_admin_without_password; then
+        skip_nested_ids
+        return 0
+    fi
+    add_nested_ids || skip_nested_ids
+}
+
+has_nested_ids() {
+    [ "$(id_count "$SUBUID_FILE")" -ge "$NESTED_IDS" ] && [ "$(id_count "$SUBGID_FILE")" -ge "$NESTED_IDS" ]
+}
+
+# How many ids the file gives the user, over all of the user's lines.
+id_count() {
+    local total=0 count
+    for count in $(grep "^$(id -un):" "$1" 2> /dev/null | cut -d: -f3); do
+        total=$((total + count))
+    done
+    printf '%s' "$total"
+}
+
+# One more range after every range either file gives out, then the user's Docker starts again to map it.
+add_nested_ids() {
+    local start end
+    start=$(free_id_start)
+    end=$((start + NESTED_IDS - 1))
+    as_admin usermod --add-subuids "$start-$end" --add-subgids "$start-$end" "$(id -un)" &&
+        systemctl --user restart docker
+}
+
+# The first id after the highest one the files give out, and never below the usual first one.
+free_id_start() {
+    local highest=$FIRST_FREE_ID line start count
+    for line in $(cut -d: -f2,3 "$SUBUID_FILE" "$SUBGID_FILE" 2> /dev/null); do
+        start=${line%%:*}
+        count=${line#*:}
+        [ $((start + count)) -le "$highest" ] || highest=$((start + count))
+    done
+    printf '%s' "$highest"
+}
+
+skip_nested_ids() {
+    printf '%s\n' "$(text_of agents.ids_skipped)" >&2
 }
