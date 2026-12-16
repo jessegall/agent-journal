@@ -25,6 +25,9 @@ use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Agents\Turns\CurrentInbox;
 use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Generator;
 use Override;
@@ -268,7 +271,58 @@ final class AgentsRootState extends ActorState implements ContextSource
         yield $waiting;
     }
 
+    /**
+     * Lets go of the held notice of a message that was deleted.
+     *
+     * @param  MessageDeleted  $event
+     * @return iterable<never>
+     */
+    public function onMessageDeleted(MessageDeleted $event): iterable
+    {
+        unset($this->heldNotices["message:{$event->messageId}"], $this->heldInboxIds["message:{$event->messageId}"]);
+
+        return [];
+    }
+
+    /**
+     * Lets go of the held notices of an inbox that was deleted.
+     *
+     * @param  InboxDeleted  $event
+     * @return iterable<never>
+     */
+    public function onInboxDeleted(InboxDeleted $event): iterable
+    {
+        $this->forgetHeldOf($event->inboxId);
+
+        return [];
+    }
+
+    /**
+     * Lets go of the held notices of an inbox the actor left.
+     *
+     * @param  InboxMemberRemoved  $event
+     * @return iterable<never>
+     */
+    public function onInboxMemberRemoved(InboxMemberRemoved $event): iterable
+    {
+        if ($event->memberId === $this->actorId) {
+            $this->forgetHeldOf($event->inboxId);
+        }
+
+        return [];
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Lets go of every held notice about the inbox.
+     */
+    private function forgetHeldOf(string $inboxId): void
+    {
+        foreach (array_keys($this->heldInboxIds, $inboxId, true) as $source) {
+            unset($this->heldNotices[$source], $this->heldInboxIds[$source]);
+        }
+    }
 
     /**
      * The work held for the actor as context lines, sent once, and the agent as the reader of each message among it.

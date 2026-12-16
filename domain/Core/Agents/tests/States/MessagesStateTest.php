@@ -20,6 +20,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Turns\InboxSubject;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
@@ -33,6 +34,8 @@ final class MessagesStateTest extends EngineTestCase
     use SeedsAccounts;
 
     private const string TEXT = 'Use the blue one.';
+
+    private const string OTHER_TEXT = 'Use the red one.';
 
     private Actor $agent;
 
@@ -106,14 +109,52 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertStringNotContainsString(self::TEXT, $this->listen(HookType::ToolFinished)->context);
     }
 
+    public function test_a_message_deleted_before_it_reached_the_agent_lets_it_stop(): void
+    {
+        $this->startTurnIn($this->inboxId);
+
+        $messageId = $this->write($this->inboxId);
+
+        $this->dispatch(new DeleteMessageCommand($this->inboxId, $messageId));
+
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested)->decision);
+    }
+
+    public function test_only_the_message_that_is_still_there_reaches_the_agent(): void
+    {
+        $this->startTurnIn($this->inboxId);
+
+        $deletedId = $this->write($this->inboxId);
+
+        $this->write($this->inboxId, self::OTHER_TEXT);
+        $this->dispatch(new DeleteMessageCommand($this->inboxId, $deletedId));
+
+        $context = $this->listen(HookType::ToolFinished)->context;
+
+        $this->assertStringContainsString(self::OTHER_TEXT, $context);
+        $this->assertStringNotContainsString(self::TEXT, $context);
+    }
+
+    public function test_an_agent_removed_from_the_inbox_during_its_turn_is_let_go(): void
+    {
+        $this->startTurnIn($this->inboxId);
+
+        $this->write($this->inboxId);
+        $this->inboxes()->removeMember($this->inboxId, $this->agent);
+
+        $response = $this->listen(HookType::StopRequested);
+
+        $this->assertNotSame(HookDecision::Deny, $response->decision);
+    }
+
     private function startTurnIn(string $inboxId): void
     {
         $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), InboxSubject::of($inboxId), DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
     }
 
-    private function write(string $inboxId): void
+    private function write(string $inboxId, string $body = self::TEXT): string
     {
-        $this->inboxes()->createMessage($inboxId, CreateMessageData::from(['body' => self::TEXT]));
+        return $this->inboxes()->createMessage($inboxId, CreateMessageData::from(['body' => $body]))->id;
     }
 
     private function listen(HookType $type): HookResponse

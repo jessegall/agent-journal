@@ -18,10 +18,15 @@ use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Turns\InboxSubject;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Message;
 use Generator;
+use PhpOption\Option;
 
 /**
  * Gives a working agent the messages written in the inbox its turn is about, so its reply covers them. A message in
@@ -55,13 +60,15 @@ final class MessagesState extends ActorState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        if ($this->inboxIdsByMessage === []) {
+        $messages = $this->pendingMessages();
+
+        if ($messages === []) {
             return;
         }
 
-        yield new ContextLine($this->textAfter(__('agents.states.messages_root.while_working')));
+        yield new ContextLine($this->textAfter(__('agents.states.messages_root.while_working'), $messages));
 
-        yield from $this->readMessages();
+        yield from $this->readMessages($messages);
     }
 
     /**
@@ -73,13 +80,15 @@ final class MessagesState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        if ($this->inboxIdsByMessage === []) {
+        $messages = $this->pendingMessages();
+
+        if ($messages === []) {
             return;
         }
 
-        yield StateResponse::deny($this->textAfter(__('agents.states.messages_root.at_a_stop')));
+        yield StateResponse::deny($this->textAfter(__('agents.states.messages_root.at_a_stop'), $messages));
 
-        yield from $this->readMessages();
+        yield from $this->readMessages($messages);
     }
 
     // ----------[ Events ]----------
@@ -114,7 +123,56 @@ final class MessagesState extends ActorState
         return [];
     }
 
+    /**
+     * Lets go of a message that was deleted.
+     *
+     * @param  MessageDeleted  $event
+     * @return iterable<never>
+     */
+    public function onMessageDeleted(MessageDeleted $event): iterable
+    {
+        unset($this->inboxIdsByMessage[$event->messageId]);
+
+        return [];
+    }
+
+    /**
+     * Lets go of the messages of an inbox that was deleted.
+     *
+     * @param  InboxDeleted  $event
+     * @return iterable<never>
+     */
+    public function onInboxDeleted(InboxDeleted $event): iterable
+    {
+        $this->forgetInbox($event->inboxId);
+
+        return [];
+    }
+
+    /**
+     * Lets go of the messages of an inbox the agent left.
+     *
+     * @param  InboxMemberRemoved  $event
+     * @return iterable<never>
+     */
+    public function onInboxMemberRemoved(InboxMemberRemoved $event): iterable
+    {
+        if ($event->memberId === $this->actorId) {
+            $this->forgetInbox($event->inboxId);
+        }
+
+        return [];
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Lets go of every message kept of the inbox.
+     */
+    private function forgetInbox(string $inboxId): void
+    {
+        $this->inboxIdsByMessage = array_diff($this->inboxIdsByMessage, [$inboxId]);
+    }
 
     /**
      * Whether another actor wrote the message in the inbox the agent's running turn is about.
@@ -144,27 +202,46 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * The messages as the agent reads them, oldest first, after what it has to do with them.
+     * The kept messages that are still there in an inbox the agent is a member of, oldest first.
+     *
+     * @return list<Message>
      */
-    private function textAfter(string $opening): string
+    private function pendingMessages(): array
     {
-        $messages = [];
+        $reader = $this->actors->actorOf($this->actorId);
+        $found = [];
 
         foreach ($this->messageIdsByInbox() as $inboxId => $messageIds) {
-            foreach ($this->inboxes->messagesOf($inboxId, $messageIds) as $message) {
-                $messages[$message->id] = $message;
+            foreach ($this->inboxes->memberInboxOf($reader, $inboxId) as $inbox) {
+                foreach ($this->inboxes->messagesOf($inbox->id, $messageIds) as $message) {
+                    $found[$message->id] = $message;
+                }
             }
         }
 
         $ordered = [];
 
         foreach (array_keys($this->inboxIdsByMessage) as $messageId) {
-            $ordered[] = $messages[$messageId];
+            foreach (Option::fromArraysValue($found, $messageId) as $message) {
+                $ordered[] = $message;
+            }
         }
 
+        return $ordered;
+    }
+
+    /**
+     * The messages as the agent reads them, after what it has to do with them.
+     *
+     * @param  string  $opening
+     * @param  list<Message>  $messages
+     * @return string
+     */
+    private function textAfter(string $opening, array $messages): string
+    {
         $reader = $this->actors->actorOf($this->actorId);
 
-        return implode("\n\n", [$opening, $this->writer->textsOf($ordered, $reader)]);
+        return implode("\n\n", [$opening, $this->writer->textsOf($messages, $reader)]);
     }
 
     /**
@@ -186,12 +263,13 @@ final class MessagesState extends ActorState
     /**
      * Records the agent as the reader of each message, so none of them starts a turn.
      *
+     * @param  list<Message>  $messages
      * @return Generator<mixed, ReadMessageCommand>
      */
-    private function readMessages(): Generator
+    private function readMessages(array $messages): Generator
     {
-        foreach ($this->inboxIdsByMessage as $messageId => $inboxId) {
-            yield new ReadMessageCommand($inboxId, $messageId);
+        foreach ($messages as $message) {
+            yield new ReadMessageCommand($message->inbox_id, $message->id);
         }
     }
 }
