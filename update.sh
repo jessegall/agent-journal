@@ -337,10 +337,26 @@ start_services() {
     port=$(read_setting APP_PORT)
     echo "Restarting the services"
     prepare_backups_folder || abort_update "$1" "The backups folder could not be made." restart
+    roll_app "$seconds" || abort_update "$1" "The new app did not become healthy." restart
     docker compose up -d || abort_update "$1" "The services did not start." restart
     release_new_work
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||
         abort_update "$1" "The journal does not answer at port ${port:-54700} after the update." restart
+}
+
+# Starts the new app beside the running one and stops the old one once the new one is healthy, so the front door always
+# has an app to pass a request to; a journal whose app does not run yet starts it with the other services.
+roll_app() {
+    local seconds=$1 old container
+    old=$(docker compose ps -q app) || return 1
+    [ -n "$old" ] || return 0
+    if ! docker compose up -d --wait --wait-timeout "$seconds" --no-deps --no-recreate --scale app=2 app; then
+        docker compose up -d --no-deps --no-recreate --scale app=1 app >/dev/null 2>&1 || :
+        return 1
+    fi
+    for container in $old; do
+        docker stop "$container" >/dev/null && docker rm "$container" >/dev/null || return 1
+    done
 }
 
 # Gives the old release back (its files and the images it was built from) and ends the update, naming what failed.

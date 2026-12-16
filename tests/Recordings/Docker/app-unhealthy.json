@@ -1,0 +1,46 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "ps",
+            "-q",
+            "app"
+        ],
+        "output": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--wait",
+            "--wait-timeout",
+            "2",
+            "--no-deps",
+            "--no-recreate",
+            "--scale",
+            "app=2",
+            "app"
+        ],
+        "output": "",
+        "error": " Container journal-fake-app-1  Running\n Container journal-fake-app-2  Creating\n Container journal-fake-app-2  Created\n Container journal-fake-app-2  Starting\n Container journal-fake-app-2  Started\n Container journal-fake-app-2  Waiting\n Container journal-fake-app-1  Waiting\napplication not healthy after 2s\n",
+        "exit": 1
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--no-deps",
+            "--no-recreate",
+            "--scale",
+            "app=1",
+            "app"
+        ],
+        "output": "",
+        "error": " Container journal-fake-app-1  Running\n Container journal-fake-app-2  Stopping\n Container journal-fake-app-2  Stopped\n Container journal-fake-app-2  Removing\n Container journal-fake-app-2  Removed\n",
+        "exit": 0
+    }
+]

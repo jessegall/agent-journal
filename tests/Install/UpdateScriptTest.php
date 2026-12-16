@@ -49,6 +49,14 @@ final class UpdateScriptTest extends TestCase
 
     private const string SAMPLE_COMPOSE_EXEC_UP = 'compose exec -T app php artisan up';
 
+    private const string ROLL_APP = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
+
+    private const string OLD_APP = '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b';
+
+    private const string NEW_APP_UNHEALTHY = 'The new app did not become healthy.';
+
+    private const string DROP_NEW_APP = 'compose up -d --no-deps --no-recreate --scale app=1 app';
+
     private RecordedDocker|null $docker = null;
 
     private ReleaseRepository|null $repository = null;
@@ -350,6 +358,45 @@ final class UpdateScriptTest extends TestCase
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
         $this->assertContains(self::SAMPLE_TAG_JOURNAL_FAKE, $this->docker()->calls());
+    }
+
+    public function test_the_new_app_answers_beside_the_old_one_before_the_old_one_stops(): void
+    {
+        $this->installation();
+
+        $before = count($this->docker()->calls());
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+        $calls = array_values(array_slice($this->docker()->calls(), $before));
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $rolled = array_search(self::ROLL_APP, $calls, true);
+        $stopped = array_search('stop '.self::OLD_APP, $calls, true);
+        $started = array_search(self::SAMPLE_COMPOSE_UP_D, $calls, true);
+
+        $this->assertIsInt($rolled);
+        $this->assertGreaterThan($rolled, $stopped);
+        $this->assertGreaterThan($stopped, $started);
+        $this->assertContains('rm '.self::OLD_APP, $calls);
+    }
+
+    public function test_a_new_app_that_does_not_become_healthy_leaves_the_old_app_and_release_running(): void
+    {
+        $this->installation('app-unhealthy');
+
+        $this->publishWebChange();
+
+        $run = $this->update(['JOURNAL_UPDATE_WAIT' => '2']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString(self::NEW_APP_UNHEALTHY, $run->errorOutput);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/old.txt');
+        $this->assertContains(self::DROP_NEW_APP, $this->docker()->calls());
+        $this->assertNotContains('stop '.self::OLD_APP, $this->docker()->calls());
     }
 
     public function test_a_journal_that_cannot_say_whether_work_runs_stops_the_update_with_its_reason(): void

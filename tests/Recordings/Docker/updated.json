@@ -96,6 +96,53 @@
     {
         "arguments": [
             "compose",
+            "ps",
+            "-q",
+            "app"
+        ],
+        "output": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--wait",
+            "--wait-timeout",
+            "600",
+            "--no-deps",
+            "--no-recreate",
+            "--scale",
+            "app=2",
+            "app"
+        ],
+        "output": "",
+        "error": " Container journal-fake-app-1  Running\n Container journal-fake-app-2  Creating\n Container journal-fake-app-2  Created\n Container journal-fake-app-2  Starting\n Container journal-fake-app-2  Started\n Container journal-fake-app-2  Waiting\n Container journal-fake-app-1  Waiting\n Container journal-fake-app-2  Healthy\n Container journal-fake-app-1  Healthy\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "stop",
+            "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b"
+        ],
+        "output": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "rm",
+            "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b"
+        ],
+        "output": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
             "up",
             "-d"
         ],
