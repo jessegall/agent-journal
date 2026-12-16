@@ -7,12 +7,19 @@ namespace Domain\Toolkits\Dto;
 use App\Engine\Data\JournalDto;
 
 /**
- * What an archive was checked against: the version it was asked at and how many profiles and kits still use the entry.
+ * What an archive was checked against: the version it was asked at, how many kits and tools still name the entry, and
+ * the keys of the first of them.
  */
 final class ArchiveReview extends JournalDto
 {
+    /**
+     * @param  int  $expectedVersion
+     * @param  int  $blockerCount
+     * @param  list<string>  $firstBlockers
+     */
     public function __construct(
         public readonly int $expectedVersion,
         public readonly int $blockerCount,
+        public readonly array $firstBlockers,
     ) {}
 }

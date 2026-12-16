@@ -36,11 +36,68 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
-     * Refuses to archive an entry profiles or kits still use.
+     * Refuses to archive an entry kits or tools still name, naming the first of them.
+     *
+     * @param  int  $count
+     * @param  list<string>  $firstBlockers
+     * @return self
      */
-    public static function inUse(int $count): self
+    public static function inUse(int $count, array $firstBlockers): self
     {
-        return new self('toolkit.in_use', trans_choice('toolkits.refused.in_use', $count));
+        $names = implode(', ', $firstBlockers);
+
+        return new self('toolkit.in_use', trans_choice('toolkits.refused.in_use', $count, ['names' => $names]));
+    }
+
+    /**
+     * Refuses a new entry under a key that is taken, also by an archived entry.
+     */
+    public static function keyTaken(string $key): self
+    {
+        return new self('toolkit.key_taken', __('toolkits.refused.key_taken', ['key' => $key]));
+    }
+
+    /**
+     * Refuses a change whose review no longer matches the one its author saw.
+     */
+    public static function previewChanged(): self
+    {
+        return new self('toolkit.preview_changed', __('toolkits.refused.preview_changed'));
+    }
+
+    /**
+     * Refuses a tool copy that does not give a new name to every program, and only to those.
+     */
+    public static function exports(): self
+    {
+        return new self('toolkit.exports', __('toolkits.refused.exports'));
+    }
+
+    /**
+     * Refuses a copy of an install step whose files cannot move to another folder.
+     */
+    public static function notRelocatable(): self
+    {
+        return new self('toolkit.not_relocatable', __('toolkits.refused.not_relocatable'));
+    }
+
+    /**
+     * Refuses an install step written by hand.
+     */
+    public static function stepWritten(): self
+    {
+        return new self('toolkit.step_written', __('toolkits.refused.step_written'));
+    }
+
+    /**
+     * Refuses a program another tool of the catalogue already offers.
+     */
+    public static function programTaken(string $name, string $owner): self
+    {
+        return new self('toolkit.program_taken', __('toolkits.refused.program_taken', [
+            'name' => $name,
+            'owner' => $owner,
+        ]));
     }
 
     /**

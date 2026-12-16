@@ -11,6 +11,8 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
 use Spatie\LaravelData\Support\Validation\ValidationPath;
 
@@ -90,11 +92,30 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
     #[Override]
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $type = EntryType::tryFrom((string) ($this->data['type'] ?? ''));
+        $hasShape = $this->typeBeside($attribute)->filter(
+            static fn (EntryType $type): bool => is_array($value) && self::hasShape($type, $value),
+        );
 
-        if ($type === null || ! is_array($value) || ! self::hasShape($type, $value)) {
+        if ($hasShape->isEmpty()) {
             $fail(__('toolkits.refused.definition_keys'));
         }
+    }
+
+    /**
+     * The type given beside the checked value, as text or as its case.
+     *
+     * @return Option<EntryType>
+     */
+    private function typeBeside(string $attribute): Option
+    {
+        $typePath = preg_replace('/value$/', 'type', $attribute);
+        $type = data_get($this->data, $typePath);
+
+        if ($type instanceof EntryType) {
+            return new Some($type);
+        }
+
+        return Option::fromValue(EntryType::tryFrom(is_string($type) ? $type : ''));
     }
 
     /**

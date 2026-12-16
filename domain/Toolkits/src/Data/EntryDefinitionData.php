@@ -26,6 +26,17 @@ final class EntryDefinitionData extends JournalData
     ) {}
 
     /**
+     * The stored form of a typed definition.
+     */
+    public static function of(EntryDefinition $typed): self
+    {
+        return self::from([
+            'type' => $typed->entryType(),
+            'value' => $typed->toArray(),
+        ]);
+    }
+
+    /**
      * The value as the definition of its type, checked.
      */
     public function typed(): EntryDefinition

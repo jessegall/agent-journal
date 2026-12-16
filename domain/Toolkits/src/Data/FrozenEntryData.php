@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Toolkits\Contracts\EntryDefinition;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
 
 /**
  * One entry as a manifest keeps it: its pin, its name and origin at that version, and its definition.
@@ -45,6 +47,16 @@ final class FrozenEntryData extends JournalData
         }
 
         return $pins;
+    }
+
+    /**
+     * The definition of a copy of this entry under the copy's key.
+     *
+     * @throws ToolkitRefused
+     */
+    public function copied(CopyToolkitEntryData $copy): EntryDefinition
+    {
+        return $this->definition->typed()->copied($this->reference->key, $copy);
     }
 
     /**

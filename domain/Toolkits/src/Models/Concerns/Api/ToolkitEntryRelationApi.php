@@ -13,4 +13,5 @@ use App\Engine\Attributes\Generated;
 trait ToolkitEntryRelationApi
 {
     use ToolkitEntryRevisionsApi;
+    use ToolkitEntryRevisionsNumberedApi;
 }

@@ -27,7 +27,7 @@ final readonly class ToolkitResolver
      */
     public function resolve(array $chosen, callable $entriesOf): ToolkitManifestData
     {
-        $resolution = new Resolution($this->loaded($chosen, $entriesOf));
+        $resolution = new Resolution($this->loaded($chosen, $entriesOf, []));
 
         foreach ($chosen as $reference) {
             $root = $resolution->entryAt([], EntryLink::toolkit($reference));
@@ -39,19 +39,39 @@ final readonly class ToolkitResolver
     }
 
     /**
-     * Every entry the chosen kits reach, keyed by pin, read one frontier of new pins per query.
+     * The manifest of everything one entry reaches, itself included, for an entry that need not be saved yet.
      *
-     * @param  list<EntryReferenceData>  $chosen
+     * @param  FrozenEntryData  $entry
+     * @param  callable(list<EntryReferenceData>): array<string, FrozenEntryData>  $entriesOf  the found entries by pin
+     * @return ToolkitManifestData
+     *
+     * @throws ToolkitRefused
+     */
+    public function closureOf(FrozenEntryData $entry, callable $entriesOf): ToolkitManifestData
+    {
+        $pin = $entry->reference->pin();
+        $linked = array_values($entry->linkedPins());
+        $loaded = $this->loaded($linked, $entriesOf, [$pin => true]);
+        $resolution = new Resolution([...$loaded, $pin => $entry]);
+
+        $this->visit($entry, [], $resolution);
+
+        return $resolution->manifest([$entry->reference]);
+    }
+
+    /**
+     * Every entry the pins reach, keyed by pin, read one frontier of new pins per query.
+     *
+     * @param  list<EntryReferenceData>  $frontier
      * @param  callable(list<EntryReferenceData>): array<string, FrozenEntryData>  $entriesOf
+     * @param  array<string, true>  $asked  the pins not to read
      * @return array<string, FrozenEntryData>
      *
      * @throws ToolkitRefused
      */
-    private function loaded(array $chosen, callable $entriesOf): array
+    private function loaded(array $frontier, callable $entriesOf, array $asked): array
     {
         $loaded = [];
-        $asked = [];
-        $frontier = $chosen;
 
         while ($frontier !== []) {
             foreach ($frontier as $pin) {

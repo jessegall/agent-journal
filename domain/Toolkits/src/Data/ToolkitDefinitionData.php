@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use Domain\Toolkits\Contracts\EntryDefinition;
 use Domain\Toolkits\Dto\EntryLink;
+use Domain\Toolkits\Enums\EntryType;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -34,5 +35,28 @@ final class ToolkitDefinitionData extends JournalData implements EntryDefinition
             ...array_map(EntryLink::toolkit(...), $this->includes),
             ...array_map(EntryLink::tool(...), $this->tools),
         ];
+    }
+
+    #[Override]
+    public function entryType(): EntryType
+    {
+        return EntryType::Toolkit;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * A kit's copy keeps its exact pins.
+     */
+    #[Override]
+    public function copied(string $fromKey, CopyToolkitEntryData $copy): self
+    {
+        return $this;
+    }
+
+    #[Override]
+    public function offeredPrograms(): array
+    {
+        return [];
     }
 }

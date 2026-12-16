@@ -6,11 +6,14 @@ namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
 use Domain\Toolkits\Data\EntryDefinitionData;
+use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Enums\EntryOrigin;
+use Domain\Toolkits\ToolkitDigest;
 
 /**
- * A checked definition of a catalogue entry, ready to be saved as its next revision: its key, origin, name and
- * definition, the digest of that definition, the keys it reaches, and the version it was read at.
+ * A checked change of a catalogue entry, ready to be saved as its next revision: what it saves, what it reaches, the
+ * fingerprint of the review as it stands now beside the one its author saw, and whether its key is taken.
  */
 final class EntryReview extends JournalDto
 {
@@ -22,6 +25,9 @@ final class EntryReview extends JournalDto
      * @param  string  $digest  the SHA-256 of the definition in its canonical order
      * @param  list<string>  $reachableKeys  every entry key the definition reaches, itself included
      * @param  int  $expectedVersion  the version the change was made from; 0 for a new entry
+     * @param  string  $fingerprint  the fingerprint of the review now
+     * @param  string  $givenFingerprint  the fingerprint of the review the author saw
+     * @param  bool  $isKeyTaken  whether an entry of the key exists, archived ones included
      */
     public function __construct(
         public readonly string $key,
@@ -31,5 +37,32 @@ final class EntryReview extends JournalDto
         public readonly string $digest,
         public readonly array $reachableKeys,
         public readonly int $expectedVersion,
+        public readonly string $fingerprint,
+        public readonly string $givenFingerprint,
+        public readonly bool $isKeyTaken,
     ) {}
+
+    /**
+     * The review of a candidate entry with what it reaches, its fingerprint now and the one its author saw.
+     */
+    public static function of(
+        FrozenEntryData $candidate,
+        ToolkitManifestData $closure,
+        string $fingerprint,
+        string $givenFingerprint,
+        bool $isKeyTaken,
+    ): self {
+        return self::from([
+            'key' => $candidate->reference->key,
+            'origin' => $candidate->origin,
+            'name' => $candidate->name,
+            'definition' => $candidate->definition,
+            'digest' => ToolkitDigest::of($candidate->definition->stored()),
+            'reachableKeys' => $closure->keys(),
+            'expectedVersion' => $candidate->reference->version - 1,
+            'fingerprint' => $fingerprint,
+            'givenFingerprint' => $givenFingerprint,
+            'isKeyTaken' => $isKeyTaken,
+        ]);
+    }
 }

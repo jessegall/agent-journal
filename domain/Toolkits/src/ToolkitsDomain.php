@@ -11,6 +11,10 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
+use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
+use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
+use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
 
@@ -51,7 +55,12 @@ final readonly class ToolkitsDomain implements Domain
     #[Override]
     public function commands(): array
     {
-        return [];
+        return [
+            CreateToolkitEntryCommand::class,
+            UpdateToolkitEntryCommand::class,
+            CopyToolkitEntryCommand::class,
+            ArchiveToolkitEntryCommand::class,
+        ];
     }
 
     #[Override]

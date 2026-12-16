@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Contracts;
 
+use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Domain\Toolkits\Dto\EntryLink;
+use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Illuminate\Contracts\Support\Arrayable;
 
 /**
@@ -20,4 +23,23 @@ interface EntryDefinition extends Arrayable
      * @return list<EntryLink>
      */
     public function links(): array;
+
+    /**
+     * The type of entry the definition is of.
+     */
+    public function entryType(): EntryType;
+
+    /**
+     * The definition of a copy of the entry of one key under another key.
+     *
+     * @throws ToolkitRefused
+     */
+    public function copied(string $fromKey, CopyToolkitEntryData $copy): self;
+
+    /**
+     * The command names the definition offers.
+     *
+     * @return list<string>
+     */
+    public function offeredPrograms(): array;
 }

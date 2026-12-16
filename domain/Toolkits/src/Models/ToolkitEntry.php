@@ -51,7 +51,10 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> offeringAnyProgram(list<string> $programs)
+ * @method static \App\Engine\Domains\ModelQuery<static> orderedByKey()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> reachingKey(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> withKeys(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> withRevisionsNumbered(list<int> $numbers)
  *
@@ -100,6 +103,8 @@ final class ToolkitEntry extends RootModel
     public static function create(EntryReview $review): self
     {
         $entry = new self();
+
+        $entry->assertCreatable($review);
 
         $entry->key = $review->key;
         $entry->type = $review->definition->type;
@@ -151,6 +156,22 @@ final class ToolkitEntry extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The revision of the number as a copy starts from; refused for an archived entry or a number it never had.
+     *
+     * @throws ToolkitRefused
+     */
+    public function revisionToCopy(int $number): FrozenEntryData
+    {
+        $this->assertAvailable();
+
+        $missing = ToolkitRefused::missing([], "{$this->key}@{$number}");
+
+        return $this->firstRevisionsNumbered($number)
+            ->map(fn (ToolkitRevision $revision): FrozenEntryData => $revision->frozen($this))
+            ->getOrThrow($missing);
+    }
+
+    /**
      * The loaded revisions of the entry, each as a manifest keeps it.
      *
      * @return list<FrozenEntryData>
@@ -184,7 +205,31 @@ final class ToolkitEntry extends RootModel
         return $this->hasMany(ToolkitRevision::class);
     }
 
+    /**
+     * The revision of the number, when the entry had it.
+     *
+     * @return HasMany<ToolkitRevision, $this>
+     */
+    public function revisionsNumbered(int $number): HasMany
+    {
+        return $this->revisions()->where('number', $number);
+    }
+
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a new entry under a taken key, or one whose review changed since its author saw it.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertCreatable(EntryReview $review): void
+    {
+        if ($review->isKeyTaken) {
+            throw ToolkitRefused::keyTaken($review->key);
+        }
+
+        $this->assertSameReview($review);
+    }
 
     /**
      * Refuses to change a shipped or archived entry, or one that changed since the review was read.
@@ -197,6 +242,20 @@ final class ToolkitEntry extends RootModel
 
         if ($review->expectedVersion !== $this->version) {
             throw ToolkitRefused::stale();
+        }
+
+        $this->assertSameReview($review);
+    }
+
+    /**
+     * Refuses a change whose review no longer matches the one its author saw.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertSameReview(EntryReview $review): void
+    {
+        if ($review->fingerprint !== $review->givenFingerprint) {
+            throw ToolkitRefused::previewChanged();
         }
     }
 
@@ -214,7 +273,7 @@ final class ToolkitEntry extends RootModel
         }
 
         if ($review->blockerCount > 0) {
-            throw ToolkitRefused::inUse($review->blockerCount);
+            throw ToolkitRefused::inUse($review->blockerCount, $review->firstBlockers);
         }
     }
 
@@ -229,6 +288,16 @@ final class ToolkitEntry extends RootModel
             throw ToolkitRefused::shipped();
         }
 
+        $this->assertAvailable();
+    }
+
+    /**
+     * Refuses an archived entry.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertAvailable(): void
+    {
         if ($this->archived_at->isDefined()) {
             throw ToolkitRefused::archived();
         }
@@ -273,6 +342,49 @@ final class ToolkitEntry extends RootModel
     protected function withKeys(Builder $query, array $keys): void
     {
         $query->whereIn('key', $keys);
+    }
+
+    /**
+     * Limits the entries to those whose current revision reaches the key, other than the entry of the key itself.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reachingKey(Builder $query, string $key): void
+    {
+        $query->where('key', '!=', $key)->whereHas(
+            'revisions',
+            static fn (Builder $revisions): Builder => $revisions
+                ->whereColumn('toolkit_revisions.number', 'toolkit_entries.version')
+                ->whereJsonContains('reachable_keys', $key),
+        );
+    }
+
+    /**
+     * Limits the entries to the tools whose current definition offers any of the programs.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $programs
+     */
+    #[Scope]
+    protected function offeringAnyProgram(Builder $query, array $programs): void
+    {
+        $query->where('type', EntryType::Tool)->where(static function (Builder $tools) use ($programs): void {
+            foreach ($programs as $program) {
+                $tools->orWhereJsonContains('definition->value->programs', $program);
+            }
+        });
+    }
+
+    /**
+     * Orders the entries by key.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orderedByKey(Builder $query): void
+    {
+        $query->orderBy('key');
     }
 
     /**

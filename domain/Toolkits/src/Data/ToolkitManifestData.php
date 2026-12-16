@@ -27,4 +27,14 @@ final class ToolkitManifestData extends JournalData
         public readonly array $stepKeys,
         public readonly string $digest,
     ) {}
+
+    /**
+     * The keys of every entry of the manifest, in build order.
+     *
+     * @return list<string>
+     */
+    public function keys(): array
+    {
+        return array_map(static fn (FrozenEntryData $entry): string => $entry->reference->key, $this->entries);
+    }
 }
