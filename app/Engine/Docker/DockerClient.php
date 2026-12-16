@@ -80,7 +80,6 @@ final readonly class DockerClient
         $query = [
             't' => $image->name(),
             'dockerfile' => $image->dockerfileName(),
-            'version' => '2',
         ];
 
         $scratch = storage_path('framework/docker-contexts/'.Str::ulid());

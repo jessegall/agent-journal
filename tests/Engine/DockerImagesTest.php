@@ -68,7 +68,7 @@ final class DockerImagesTest extends EngineTestCase
 
         $this->docker()->buildImage($this->image());
 
-        Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build?') && str_contains($request->url(), 'version=2'));
+        Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build?') && ! str_contains($request->url(), 'version=2'));
         Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build/prune') && str_contains($request->url(), 'keep-storage='));
     }
 

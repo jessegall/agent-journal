@@ -162,7 +162,7 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
 
         foreach ($parts as $index => $part) {
             $stages .= "FROM {$part->reference} AS part{$index}\n";
-            $copies .= "COPY --link --from=part{$index} {$part->directory}/ {$part->directory}/\n";
+            $copies .= "COPY --from=part{$index} {$part->directory}/ {$part->directory}/\n";
         }
 
         $exportSteps = self::exportSteps($exports);
