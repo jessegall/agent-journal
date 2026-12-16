@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use App\Engine\Data\JournalData;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -214,13 +215,14 @@ final readonly class PhpTextReader
     {
         $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
 
-        if (! $call instanceof Expr\New_ || ! $call->class instanceof Name || preg_match('/^\p{Lu}\p{Ll}+$/u', $words) !== 1) {
+        if (! $call instanceof Expr\New_ || ! $call->class instanceof Name || preg_match('/^\p{Lu}\p{Ll}+…?$/u', $words) !== 1) {
             return false;
         }
 
         $written = CodebaseTree::resolvedNameOf($call->class);
         $class = in_array($written, ['self', 'static'], true) ? self::classAround($holder) : $written;
-        $isPageValue = preg_match('/\\\\Data\\\\\w+Data$/', $class) === 1;
+        $isPageValue = preg_match('/\\\\Data\\\\\w+Data$/', $class) === 1
+            || array_any(self::ancestorsOf($class), static fn (string $ancestor): bool => $ancestor === JournalData::class);
 
         return $isPageValue && array_intersect(NameWordSplitter::of($name), self::NAMING_WORDS) === [];
     }

@@ -81,53 +81,31 @@ final class ShellData extends JournalData
      */
     public static function withSignOut(string $signOutHref, array $menuOwners): self
     {
-        $breadcrumbLabel = __('core.app_context.shell.with_sign_out.breadcrumb_label');
-        $actionsLabel = __('core.app_context.shell.with_sign_out.actions_label');
-        $searchLabel = __('core.app_context.shell.with_sign_out.search_label');
-        $searchResultsLabel = __('core.app_context.shell.with_sign_out.search_results_label');
-        $filterLabel = __('core.app_context.shell.with_sign_out.filter_label');
-        $filterActiveLabel = __('core.app_context.shell.with_sign_out.filter_active_label');
-        $searchInLabel = __('core.app_context.shell.with_sign_out.search_in_label');
-        $allRecordsLabel = __('core.app_context.shell.with_sign_out.all_records_label');
-        $searchingOnlyLabel = __('core.app_context.shell.with_sign_out.searching_only_label');
-        $removeFilterLabel = __('core.app_context.shell.with_sign_out.remove_filter_label');
-        $filteredPlaceholder = __('core.app_context.shell.with_sign_out.filtered_placeholder');
-        $searchHint = __('core.app_context.shell.with_sign_out.search_hint');
-        $noResultsLabel = __('core.app_context.shell.with_sign_out.no_results_label');
-        $expandSidebar = __('core.app_context.shell.with_sign_out.expand_sidebar');
-        $collapseSidebar = __('core.app_context.shell.with_sign_out.collapse_sidebar');
-        $accountLabel = __('core.app_context.shell.with_sign_out.account_label');
-        $pagesLabel = __('core.app_context.shell.with_sign_out.pages_label');
-        $ownerLabel = __('core.app_context.shell.with_sign_out.owner_label');
-        $memberLabel = __('core.app_context.shell.with_sign_out.member_label');
-        $focusModeLabel = __('core.app_context.shell.with_sign_out.focus_mode_label');
-        $leaveFocusModeLabel = __('core.app_context.shell.with_sign_out.leave_focus_mode_label');
-        $accountMenu = AccountMenu::of($signOutHref);
         return new self(
-            breadcrumbLabel: $breadcrumbLabel,
-            actionsLabel: $actionsLabel,
-            searchLabel: $searchLabel,
-            searchResultsLabel: $searchResultsLabel,
-            filterLabel: $filterLabel,
-            filterActiveLabel: $filterActiveLabel,
-            searchInLabel: $searchInLabel,
-            allRecordsLabel: $allRecordsLabel,
-            searchingOnlyLabel: $searchingOnlyLabel,
-            removeFilterLabel: $removeFilterLabel,
-            filteredPlaceholder: $filteredPlaceholder,
-            searchHint: $searchHint,
-            noResultsLabel: $noResultsLabel,
-            expandSidebar: $expandSidebar,
-            collapseSidebar: $collapseSidebar,
-            accountLabel: $accountLabel,
-            pagesLabel: $pagesLabel,
-            ownerLabel: $ownerLabel,
-            memberLabel: $memberLabel,
-            focusModeLabel: $focusModeLabel,
-            leaveFocusModeLabel: $leaveFocusModeLabel,
+            breadcrumbLabel: __('core.app_context.shell.with_sign_out.breadcrumb_label'),
+            actionsLabel: __('core.app_context.shell.with_sign_out.actions_label'),
+            searchLabel: __('core.app_context.shell.with_sign_out.search_label'),
+            searchResultsLabel: __('core.app_context.shell.with_sign_out.search_results_label'),
+            filterLabel: __('core.app_context.shell.with_sign_out.filter_label'),
+            filterActiveLabel: __('core.app_context.shell.with_sign_out.filter_active_label'),
+            searchInLabel: __('core.app_context.shell.with_sign_out.search_in_label'),
+            allRecordsLabel: __('core.app_context.shell.with_sign_out.all_records_label'),
+            searchingOnlyLabel: __('core.app_context.shell.with_sign_out.searching_only_label'),
+            removeFilterLabel: __('core.app_context.shell.with_sign_out.remove_filter_label'),
+            filteredPlaceholder: __('core.app_context.shell.with_sign_out.filtered_placeholder'),
+            searchHint: __('core.app_context.shell.with_sign_out.search_hint'),
+            noResultsLabel: __('core.app_context.shell.with_sign_out.no_results_label'),
+            expandSidebar: __('core.app_context.shell.with_sign_out.expand_sidebar'),
+            collapseSidebar: __('core.app_context.shell.with_sign_out.collapse_sidebar'),
+            accountLabel: __('core.app_context.shell.with_sign_out.account_label'),
+            pagesLabel: __('core.app_context.shell.with_sign_out.pages_label'),
+            ownerLabel: __('core.app_context.shell.with_sign_out.owner_label'),
+            memberLabel: __('core.app_context.shell.with_sign_out.member_label'),
+            focusModeLabel: __('core.app_context.shell.with_sign_out.focus_mode_label'),
+            leaveFocusModeLabel: __('core.app_context.shell.with_sign_out.leave_focus_mode_label'),
             reconnecting: __('core.app_context.shell.with_sign_out.reconnecting'),
             retry: __('core.app_context.shell.with_sign_out.retry'),
-            accountMenu: $accountMenu,
+            accountMenu: AccountMenu::of($signOutHref),
             menu: ShellMenuData::texts(),
             menuOwners: $menuOwners,
         );

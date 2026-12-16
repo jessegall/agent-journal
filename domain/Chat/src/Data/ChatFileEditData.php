@@ -34,15 +34,12 @@ final class ChatFileEditData extends JournalData implements Contextual
      */
     public static function fromDriverRunFileChangeResource(DriverRunFileChangeResource $change): self
     {
-        $isLong = ChangedFileMenu::isLong($change);
-        $showAllLabel = ChangedFileMenu::showAllLabel($change);
-
         return new self(
             $change->id,
             $change,
-            $isLong,
+            ChangedFileMenu::isLong($change),
             ChangedFileMenu::SHOWN_LINES,
-            $showAllLabel,
+            ChangedFileMenu::showAllLabel($change),
             ChangedFileMenu::showFewerLabel(),
         );
     }

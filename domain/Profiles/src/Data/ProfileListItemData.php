@@ -18,13 +18,11 @@ final class ProfileListItemData extends ListPageItemData
      */
     public static function fromProfile(Profile $profile): ListPageItemData
     {
-        $href = route('profiles.show', $profile->id);
-
         return self::of(
             $profile->id,
             $profile->name,
             Icon::IdCard,
-            $href,
+            route('profiles.show', $profile->id),
         )->withLine("{$profile->program->label()} · {$profile->model}");
     }
 }

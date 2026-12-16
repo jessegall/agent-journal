@@ -85,8 +85,6 @@ final class GuidelineCode extends RefactorTool
                 $path = base_path('tests/Fixtures/RefactorTools/GuidelineCode/Sample.php');
                 $codeOf = new ReflectionMethod(GuidelineCode::class, 'codeOf');
 
-                $code = $codeOf->invoke(null, $path);
-
                 $this->assertSame(implode("\n", [
                     '/**',
                     ' * A counter a guideline shows.',
@@ -98,7 +96,7 @@ final class GuidelineCode extends RefactorTool
                     '        return 3;',
                     '    }',
                     '}',
-                ]), $code);
+                ]), $codeOf->invoke(null, $path));
             }
 
             public function test_a_file_that_does_not_exist_is_refused(): void

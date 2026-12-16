@@ -253,15 +253,12 @@ final class DomainRegistryTest extends EngineTestCase
      */
     private function registryOf(string ...$domains): DomainRegistry
     {
-        $reflectors = $this->app->make(ReflectorFactory::class);
-        $switches = $this->app->make(SwitchedOffDomainReader::class);
-
         return new DomainRegistry(
             array_values($domains),
             new Filesystem(),
             self::NO_CORE_DOMAINS,
-            $reflectors,
-            $switches,
+            $this->app->make(ReflectorFactory::class),
+            $this->app->make(SwitchedOffDomainReader::class),
             new NullLogger(),
         );
     }

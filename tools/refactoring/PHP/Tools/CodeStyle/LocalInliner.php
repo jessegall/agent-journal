@@ -22,8 +22,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Fixes what InlineLocalValidator finds: writes the local's value in the return or yield that hands it on, and drops
- * the local. Takes no arguments.
+ * Fixes what InlineLocalValidator finds: writes the local's value in the return, yield or call argument that hands it
+ * on, and drops the local. Takes no arguments.
  */
 final class LocalInliner extends RefactorTool
 {
@@ -47,7 +47,7 @@ final class LocalInliner extends RefactorTool
      */
     private function inlineLocals(CodebaseTree $tree): void
     {
-        foreach ($tree->files(['return', 'yield']) as $file) {
+        foreach ($tree->files() as $file) {
             if ($file->isTouched()) {
                 continue;
             }
@@ -72,9 +72,8 @@ final class LocalInliner extends RefactorTool
     private function inline(TreeFile $file, FunctionLike $function, int $position, string $name): void
     {
         $setting = $function->stmts[$position];
-        $next = $function->stmts[$position + 1];
         $value = $setting instanceof Expression && $setting->expr instanceof Assign ? $setting->expr->expr : null;
-        $use = NodeIndex::findFirst($next, static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
+        $use = self::firstUseAfter($function, $position, $name);
 
         if ($value === null || $use === null) {
             return;
@@ -94,6 +93,22 @@ final class LocalInliner extends RefactorTool
         array_splice($function->stmts, $position, 1);
 
         $file->markChanged();
+    }
+
+    /**
+     * The first use of the variable in the statements after the one that sets it.
+     */
+    private static function firstUseAfter(FunctionLike $function, int $position, string $name): Variable|null
+    {
+        foreach (array_slice($function->stmts, $position + 1) as $statement) {
+            $use = NodeIndex::findFirst($statement, static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
+
+            if ($use instanceof Variable) {
+                return $use;
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -27,7 +27,7 @@ final readonly class RawTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'raw-text:3';
+        return 'raw-text:4';
     }
 
     #[Override]
@@ -119,6 +119,16 @@ final readonly class RawTextValidator extends CodeValidator
                         ],
                         [
                             "12\tNo note yet",
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a text given as a named argument of a page value is found',
+                        [
+                            'tests/Fixtures/RawTexts/StatusData.php',
+                        ],
+                        [
+                            "22\tReconnecting…",
+                            "23\tRetry",
                         ],
                     ),
                 ];

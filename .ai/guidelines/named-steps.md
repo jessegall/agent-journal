@@ -6,6 +6,7 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
   - a call spread over several lines;
   - a call that builds a string from several values (`md5($a.'|'.$b)`, `"{$a}:{$b}"`);
   - in a call whose arguments run over several lines, a call with arguments anywhere inside an argument. That includes a concatenation (`'load_'.str_replace('.', '_', $key)`), arithmetic (`$start + strlen($bytes)`), a ternary or a cast that holds such a call.
+- A call whose arguments are all plain values may stand as an argument, also in a call written over several lines. A plain value is a literal, a variable, a property, a constant or a class name, so `__('core.key')` and `AccountMenu::of($href)` stay inline. What gets a local is a call that works something out in its own arguments: a call inside it, a concatenation, arithmetic or a ternary (`md5($a.$b)`, `format(trim($text))`).
 - Bind such a value to a local variable named for what it holds, just before the statement, or name it as a private method. Arrays and `new` list their values and are not searched inside. An exception's own `new self(...)` may build its message inline; any other class's `new self(...)` follows the rule.
 - **Closures.** A closure is never kept in a variable, never holds another closure, and never loops (`array_any`, `array_filter`, a collection's `contains`) as one side of `&&` or `||`. Write a private method named for the question it answers, and pass it on as a first-class callable: `array_map($this->stepAt(...), $places)`.
 - A closure that builds an object from several computed values is a private method too (`typedSecretAt(int $index): TypedSecret`).
@@ -30,6 +31,6 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
   place of the fallback and the if that throws, and a map that ends in the return where the if returns
   (`TestedFallbackValidator`, `php tools/refactor tested-fallbacks --apply`).
 - A return or a yield may chain. A local that only the next return or yield hands on (as its value, the start of its
-  chain, or an array argument) is written in place there (`InlineLocalValidator`,
+  chain, or an array argument), or that holds a call with plain arguments which only the next statement passes as an argument of a call over several lines, is written in place there (`InlineLocalValidator`,
   `php tools/refactor inline-locals --apply`); a commented local and a record read keep their own line.
 - Wrap a nullable value with `Option::fromValue` and use `filter` or `filterNot` for the other conditions. Pass a method as a first-class callable when it takes no arguments.

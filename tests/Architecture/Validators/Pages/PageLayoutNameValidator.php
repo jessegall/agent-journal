@@ -94,11 +94,10 @@ final readonly class PageLayoutNameValidator extends CodeValidator
                 ];
 
                 $findings = self::validatorFindings(PageLayoutNameValidator::class, ['tests/Fixtures/PageLayoutNames']);
-                $actual = $this->textsOf($findings);
 
                 $this->assertSame(
                     $expected,
-                    $actual,
+                    $this->textsOf($findings),
                 );
             }
 

@@ -55,10 +55,8 @@ final readonly class ExtractedComponent
      */
     public static function of(string $path, array $occurrences, ComponentDraft $draft): self
     {
-        $name = basename($path, '.vue');
-
         return new self(
-            $name,
+            basename($path, '.vue'),
             $path,
             $occurrences,
             $draft,

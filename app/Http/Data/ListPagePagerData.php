@@ -37,16 +37,14 @@ final class ListPagePagerData extends JournalData
     public static function fromPaginator(LengthAwarePaginator $paginator): self
     {
         $lastPage = $paginator->lastPage();
-        $firstPageUrl = $paginator->url(1);
-        $lastPageUrl = $paginator->url($lastPage);
 
         return new self(
             $paginator->currentPage(),
             $lastPage,
-            $firstPageUrl,
+            $paginator->url(1),
             $paginator->previousPageUrl(),
             $paginator->nextPageUrl(),
-            $lastPageUrl,
+            $paginator->url($lastPage),
         );
     }
 }

@@ -49,18 +49,15 @@ final class CreateDriverRunHookCall extends JournalDto
     public static function of(HookCall $call, HookResponse $response): self
     {
         $id = $call->hookId->getOrCall(Optional::create(...));
-        $toolName = Option::fromValue($call->toolName, '');
-
-        $refusal = $response->refusal();
 
         return new self(
             $id,
             $call->event,
             $call->payload,
-            $toolName,
+            Option::fromValue($call->toolName, ''),
             $call->toolType,
             $call->toolSummary,
-            $refusal,
+            $response->refusal(),
             $call->toolUseId(),
             $response->decision,
         );

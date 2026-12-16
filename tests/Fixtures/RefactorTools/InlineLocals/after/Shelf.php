@@ -80,5 +80,38 @@ final class Shelf
         return ($shade->is(Shade::Dark) || $shade->is(Shade::Pale)) && $isLit;
     }
 
+    public function placed(string $first, string $second): void
+    {
+        $this->place(
+            $this->labelOf($first),
+            $second,
+        );
+    }
+
+    public function placedWorked(string $first, string $second): void
+    {
+        $label = $this->labelOf(trim($first));
+
+        $this->place(
+            $label,
+            $second,
+        );
+    }
+
+    public function chained(string $first, string $second): void
+    {
+        $this->place(
+            $this->labelOf($first),
+            $this->labelOf($second),
+        );
+    }
+
     private function keep(array $labels): void {}
+
+    private function labelOf(string $first): string
+    {
+        return $first;
+    }
+
+    private function place(string $label, string $second): void {}
 }

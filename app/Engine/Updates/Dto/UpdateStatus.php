@@ -83,7 +83,6 @@ final class UpdateStatus extends JournalDto
         $running = Option::fromArraysValue($values, 'running')->select(self::RUNNING);
         $started = Option::fromArraysValue($values, 'started')->flatMap(self::timeOf(...));
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
-        $target = self::commitAt($values, 'target');
 
         return new self(
             $installed,
@@ -93,7 +92,7 @@ final class UpdateStatus extends JournalDto
             $step,
             $started,
             $finished,
-            $target,
+            self::commitAt($values, 'target'),
         );
     }
 

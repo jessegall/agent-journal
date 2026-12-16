@@ -125,12 +125,11 @@ final readonly class PageComponentFileScan extends CodeValidator
                 $fixture = 'tests/Fixtures/PageComponentPaths';
                 $folders = [base_path($fixture)];
                 $faults = $this->missingComponentsIn($folders);
-                $locations = self::locationsOf($faults);
 
                 $this->assertSame([
                     "{$fixture}/Http/Pages/NotePage.php:9",
                     "{$fixture}/Http/Pages/NotePage.php:15",
-                ], $locations);
+                ], self::locationsOf($faults));
             }
 
             /**

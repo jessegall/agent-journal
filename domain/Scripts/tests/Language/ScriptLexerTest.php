@@ -15,8 +15,6 @@ final class ScriptLexerTest extends EngineTestCase
 {
     public function test_each_word_text_symbol_and_line_break_is_a_token(): void
     {
-        $tokens = $this->tokensOf("IF hook.tool >= \"a,(b\" AND (1.5 < true)\nEND");
-
         $this->assertSame([
             [
                 'Name',
@@ -66,7 +64,7 @@ final class ScriptLexerTest extends EngineTestCase
                 'Name',
                 'END',
             ],
-        ], $tokens);
+        ], $this->tokensOf("IF hook.tool >= \"a,(b\" AND (1.5 < true)\nEND"));
     }
 
     public function test_a_position_behind_an_emoji_is_counted_in_characters(): void

@@ -62,10 +62,8 @@ final class CreateChatMarkData extends JournalData
      */
     public static function refusalOf(string $toolName): self
     {
-        $details = [
+        return new self(ChatMarkType::Refused, $toolName, details: [
             __('chat.mark.refusal_label') => __('chat.mark_summary.request_refused'),
-        ];
-
-        return new self(ChatMarkType::Refused, $toolName, details: $details);
+        ]);
     }
 }

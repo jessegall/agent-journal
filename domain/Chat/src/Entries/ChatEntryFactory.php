@@ -74,18 +74,15 @@ final readonly class ChatEntryFactory
         $author = $this->authorOf($message->actor_id);
         $isByViewer = $this->isViewer($message->actor_id);
         $replyTo = $message->replies_to_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
-        $delivery = $this->deliveryOf($message);
-        $attachments = $this->attachmentsOf($message);
-        $reactions = $this->reactionsOf($message);
 
         return ChatEntryData::ofMessage(
             $message,
             $author,
             $isByViewer,
             $replyTo,
-            $delivery,
-            $attachments,
-            $reactions,
+            $this->deliveryOf($message),
+            $this->attachmentsOf($message),
+            $this->reactionsOf($message),
         );
     }
 

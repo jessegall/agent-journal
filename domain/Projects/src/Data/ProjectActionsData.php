@@ -180,12 +180,10 @@ final class ProjectActionsData extends RecordActionsData
         string $label,
         string $notice,
     ): PageActionData {
-        $values = [
+        return PageActionData::ofCommand($label, ChangeProjectDockerCommand::class, $project->id, [
             'action' => $action->value,
             'notice' => $notice,
-        ];
-
-        return PageActionData::ofCommand($label, ChangeProjectDockerCommand::class, $project->id, $values);
+        ]);
     }
 
     /**

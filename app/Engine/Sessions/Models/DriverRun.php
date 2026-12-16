@@ -313,9 +313,8 @@ final class DriverRun extends RootModel
     {
         $requests = $this->getRequestsOfDriverCall($toolName, $callId)->all();
         $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
-        $matcher = new ToolCallMatcher([...$requests, ...$finishes]);
 
-        return $matcher->requestOf($toolName, $callId)->map(self::idOf(...));
+        return new ToolCallMatcher([...$requests, ...$finishes])->requestOf($toolName, $callId)->map(self::idOf(...));
     }
 
     /**

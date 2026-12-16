@@ -15,6 +15,7 @@ use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\Clone_;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
@@ -28,6 +29,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
@@ -42,8 +44,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
 
 /**
- * A local that only the next return or yield hands on, or that holds enum comparisons the next return or if condition
- * joins with && or ||, written in place; a commented statement and a record read keep their line. Each fault is
+ * A local that only the next return or yield hands on, that holds enum comparisons the next return or if condition
+ * joins with && or ||, or that holds a call with plain arguments the next statement passes as an argument of a call over
+ * several lines, written in place; a commented statement and a record read keep their line. Each fault is
  * "line<TAB>$variable".
  *
  * @extends CodeValidator<string>
@@ -70,7 +73,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'inline-local:2';
+        return 'inline-local:3';
     }
 
     /**
@@ -98,7 +101,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Write the value in the return or yield that hands it on. Fix them all with php tools/refactor '
+        return 'Write the value in the return, yield or call argument that hands it on. Fix them all with php tools/refactor '
             .'inline-locals --apply';
     }
 
@@ -134,17 +137,20 @@ final readonly class InlineLocalValidator extends CodeValidator
             $assign = self::assignOf($statement);
             $variable = $assign?->var;
             $name = $variable instanceof Variable && is_string($variable->name) ? $variable->name : null;
+            $target = $name === null ? $next : self::spreadTargetOf($statements, $position, $name);
+            $isArgument = $name !== null && self::isSpreadArgument($target, $name, $assign->expr);
+            $subject = $isArgument ? $target : $next;
             $joinsCondition = $name !== null && self::joinsCondition($next, $name, $assign->expr);
-            $isHandedOn = $joinsCondition || ($name !== null && self::handsOn($next, $name, $assign->expr));
-            $isUsedOnce = $isHandedOn && self::usesOf($statements, $name) === 2 && self::usesOf([$next], $name) === 1;
+            $isHandedOn = $joinsCondition || $isArgument || ($name !== null && self::handsOn($next, $name, $assign->expr));
+            $isUsedOnce = $isHandedOn && self::usesOf($statements, $name) === 2 && self::usesOf([$subject], $name) === 1;
 
-            $isUncommented = $statement->getComments() === [] && $next->getComments() === [];
+            $isUncommented = $statement->getComments() === [] && $subject->getComments() === [] && $next->getComments() === [];
 
             if (! $isUsedOnce || ! $isUncommented) {
                 continue;
             }
 
-            $fits = $joinsCondition || self::fitsIn($next, $assign->expr, $name, $code);
+            $fits = $joinsCondition || ($isArgument ? self::fitsArgument($subject, $assign->expr, $name, $code) : self::fitsIn($next, $assign->expr, $name, $code));
 
             if (! self::readsRecord($assign->expr) && $fits) {
                 $found[$position] = $name;
@@ -171,6 +177,76 @@ final readonly class InlineLocalValidator extends CodeValidator
         }
 
         return null;
+    }
+
+    /**
+     * The statement the local is used in, past the locals after it that hold calls with plain arguments and do not use it:
+     * those move into their own statement the same way, so the whole run stands in place.
+     *
+     * @param  array<int, Stmt>  $statements
+     * @param  int  $position
+     * @param  string  $name
+     * @return Stmt
+     */
+    private static function spreadTargetOf(array $statements, int $position, string $name): Stmt
+    {
+        $target = $statements[$position + 1];
+
+        for ($index = $position + 1; isset($statements[$index]); $index++) {
+            $target = $statements[$index];
+            $assign = self::assignOf($target);
+            $isLocalOfCall = $assign !== null && InlineArgumentScan::isPlainCall($assign->expr) && self::usesOf([$target], $name) === 0;
+
+            if (! $isLocalOfCall || ! isset($statements[$index + 1])) {
+                return $target;
+            }
+        }
+
+        return $target;
+    }
+
+    /**
+     * Whether the value is a call with plain arguments on one line, and the next statement passes the variable as an
+     * argument of a call whose arguments run over several lines: it is written in place there. A statement with a closure
+     * keeps its local, as the value would run later.
+     */
+    private static function isSpreadArgument(Stmt $next, string $name, Expr $value): bool
+    {
+        $isPlain = InlineArgumentScan::isPlainCall($value) && $value->getStartLine() === $value->getEndLine();
+        $hasClosure = NodeIndex::findInstanceOf([$next], Expr\Closure::class) !== []
+            || NodeIndex::findInstanceOf([$next], Expr\ArrowFunction::class) !== [];
+
+        if (! $isPlain || $hasClosure) {
+            return false;
+        }
+
+        foreach (NodeIndex::findInstanceOf([$next], CallLike::class) as $call) {
+            $isSpread = ! $call->isFirstClassCallable() && InlineArgumentScan::spreadsArguments($call);
+
+            if ($isSpread && array_any($call->getArgs(), static fn (Arg $argument): bool => self::isVariable($argument->value, $name))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the value written in the place of the variable keeps the line of the argument within the widest line.
+     */
+    private static function fitsArgument(Stmt $next, Expr $value, string $name, string $code): bool
+    {
+        $use = NodeIndex::findFirst($next, static fn (Node $node): bool => self::isVariable($node, $name));
+
+        if ($use === null) {
+            return false;
+        }
+
+        $lines = explode("\n", $code);
+        $lineWidth = strlen($lines[$use->getStartLine() - 1] ?? '');
+        $valueText = substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
+
+        return $lineWidth - strlen($name) - 1 + strlen($valueText) <= self::WIDEST_LINE;
     }
 
     /**
@@ -266,13 +342,32 @@ final readonly class InlineLocalValidator extends CodeValidator
             return false;
         }
 
-        $isChainStart = self::isVariable(self::chainStartOf($handed), $name);
+        $isChainStart = self::isVariable(self::chainStartOf($handed), $name) && self::canStartChain($handed, $name, $value);
         $arguments = $handed instanceof CallLike && ! $handed->isFirstClassCallable() ? $handed->getArgs() : [];
 
         $isArrayArgument = $value instanceof Array_
             && array_any($arguments, static fn (Arg $argument): bool => self::isVariable($argument->value, $name));
 
         return $isChainStart || $isArrayArgument;
+    }
+
+    /**
+     * Whether the value can stand where the variable is: a clone at the start of a longer chain would need brackets the
+     * printer does not write.
+     */
+    private static function canStartChain(Expr $handed, string $name, Expr $value): bool
+    {
+        return self::isVariable($handed, $name) || ! self::isClone($value);
+    }
+
+    /**
+     * Whether the value is a clone, written as clone $value or clone($value, [...]).
+     */
+    private static function isClone(Expr $value): bool
+    {
+        $isCloneCall = $value instanceof FuncCall && $value->name instanceof Name && $value->name->toLowerString() === 'clone';
+
+        return $value instanceof Clone_ || $isCloneCall;
     }
 
     /**
@@ -383,7 +478,7 @@ final readonly class InlineLocalValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a local the next return or yield hands on, and an enum comparison the next condition joins, is found; '
-                            .'one passed as a plain argument, used twice, not handed on next or another value is not',
+                            .'a call with plain arguments the next call over several lines takes as an argument is found too; one passed as a plain argument, used twice, not handed on next, a call that works something out or another value is not',
                         [
                             'tests/Fixtures/InlineLocals',
                         ],
@@ -394,6 +489,9 @@ final readonly class InlineLocalValidator extends CodeValidator
                             "66\t\$isDark",
                             "73\t\$isPale",
                             "89\t\$isEither",
+                            "96\t\$label",
+                            "116\t\$label",
+                            "117\t\$other",
                         ],
                         leftAfterTool: [],
                     ),

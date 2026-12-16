@@ -83,11 +83,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $isStarting = $hasUnread;
 
         $isOffline = ! $isStarting && $foundAgent->filterNot($this->isOnline(...))->isDefined();
-        $restingLabel = self::restingLabelOf($isStarting, $isOffline);
 
         return new ChatAgentBarData(
             $stop->isDefined(),
-            $restingLabel,
+            self::restingLabelOf($isStarting, $isOffline),
             $agent,
             __('chat.agent_bar.menu_label'),
             __('chat.agent_bar.open_agent_label'),

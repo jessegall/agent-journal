@@ -98,11 +98,9 @@ final readonly class MarkMemory implements DisplayOnly, Job
     {
         $preview = __('memory.mark.number', ['number' => $memory->number]);
 
-        $payload = [
+        return new MarkContent($preview, [
             'number' => $memory->number,
             'text' => $memory->text,
-        ];
-
-        return new MarkContent($preview, $payload);
+        ]);
     }
 }

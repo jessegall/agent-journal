@@ -43,7 +43,6 @@ final class ContainerConfigData extends JournalData
     public static function fromStart(ContainerStart $start): self
     {
         $labels = (object) $start->labels;
-        $hostConfig = HostConfigData::fromStart($start);
 
         return new self(
             $start->image,
@@ -51,7 +50,7 @@ final class ContainerConfigData extends JournalData
             $start->environmentEntries(),
             $labels,
             (string) $start->workingFolder,
-            $hostConfig,
+            HostConfigData::fromStart($start),
         );
     }
 }

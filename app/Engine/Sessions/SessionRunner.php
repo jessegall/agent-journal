@@ -153,12 +153,10 @@ final readonly class SessionRunner
         string $token,
         Option $programImage,
     ): DriverRunResource {
-        $tokenHash = DriverRun::hashOf($token);
-
         $command = new CreateDriverRunCommand(
             $agent->getKey(),
             $settings->subject,
-            $tokenHash,
+            DriverRun::hashOf($token),
             $settings->driver,
             new Some($settings->workingFolder),
             programImage: $programImage,

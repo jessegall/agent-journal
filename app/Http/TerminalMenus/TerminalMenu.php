@@ -139,18 +139,14 @@ abstract class TerminalMenu implements Screen
     final public function toMenuResponse(): MenuResponseData
     {
         $sections = $this->sections();
-        $refreshAddress = $this->refreshAddress();
-        $bindings = $this->allBindings($sections);
-        $title = $this->title();
-        $values = $this->values();
 
         return MenuResponseData::of(
             static::key(),
-            $title,
+            $this->title(),
             $sections,
-            $refreshAddress,
-            $values,
-            $bindings,
+            $this->refreshAddress(),
+            $this->values(),
+            $this->allBindings($sections),
         );
     }
 

@@ -32,11 +32,10 @@ final readonly class StartTerminalSessionController
     {
         $projectId = $request->project()->id;
         $provider = $this->providers->of($request->providerKey());
-        $data = $request->agent($provider);
 
         $command = new StartTerminalSessionCommand(
             $projectId,
-            $data,
+            $request->agent($provider),
             $request->tokenHash(),
             $provider,
             $request->newLocalAccountId(),

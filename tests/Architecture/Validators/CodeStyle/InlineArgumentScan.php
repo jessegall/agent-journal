@@ -28,7 +28,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ArgumentHoister;
 
 /**
- * The arguments of a file's calls that work something out inline, and the objects built with new for a returned or
+ * The arguments of a file's calls that work something out inline (a call with plain arguments, such as __('core.key') or
+ * AccountMenu::of($href), is not such work), and the objects built with new for a returned or
  * yielded call that take more than two arguments on one line. An exception factory's message for new self() passes.
  *
  * @extends CodeValidator<array{line: int, fault: string}>
@@ -45,7 +46,7 @@ final readonly class InlineArgumentScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'inline-arguments-5';
+        return 'inline-arguments-6';
     }
 
     /**
@@ -120,7 +121,7 @@ final readonly class InlineArgumentScan extends CodeValidator
             return 'a call building a string from several values passed as an argument: name it as a private method';
         }
 
-        if ($isInSpreadCall && self::holdsCallWithArguments($value)) {
+        if ($isInSpreadCall && ! self::isPlainCall($value) && self::holdsCallWithArguments($value)) {
             return 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method';
         }
 
@@ -131,7 +132,7 @@ final readonly class InlineArgumentScan extends CodeValidator
      * Whether the call's arguments run over several lines and there are several of them: one argument wrapped in a
      * call, such as new JsonResponse(...), is not a list of work.
      */
-    private static function spreadsArguments(CallLike $call): bool
+    public static function spreadsArguments(CallLike $call): bool
     {
         $arguments = $call->getArgs();
 
@@ -186,6 +187,50 @@ final readonly class InlineArgumentScan extends CodeValidator
             $value instanceof FuncCall => $value->name instanceof Node\Name,
             $value instanceof StaticCall, $value instanceof New_ => $value->class instanceof Node\Name,
             $value instanceof MethodCall => self::isConstant($value->var) || self::isCurrent($value->var),
+            default => false,
+        };
+    }
+
+    /**
+     * Whether the expression is a call whose arguments, and the object or class it is called on, are all plain values, such
+     * as AccountMenu::of($href) or $this->states->sizeOf($source). A call that works something out in its own arguments is
+     * not plain.
+     */
+    public static function isPlainCall(Node $value): bool
+    {
+        if (! $value instanceof CallLike || $value->isFirstClassCallable()) {
+            return false;
+        }
+
+        if (! array_all($value->getArgs(), fn (Node\Arg $argument) => self::isPlainValue($argument->value))) {
+            return false;
+        }
+
+        return match (true) {
+            $value instanceof FuncCall => $value->name instanceof Node\Name,
+            $value instanceof StaticCall, $value instanceof New_ => $value->class instanceof Node\Name,
+            $value instanceof MethodCall, $value instanceof NullsafeMethodCall => self::isPlainValue($value->var),
+            default => false,
+        };
+    }
+
+    /**
+     * Whether the expression is a plain value: a literal, a variable, a property, a constant, a class name, or an array of
+     * them.
+     */
+    private static function isPlainValue(Node $value): bool
+    {
+        if ($value instanceof Node\Scalar) {
+            return ! $value instanceof InterpolatedString;
+        }
+
+        return match (true) {
+            $value instanceof Expr\Variable, $value instanceof Expr\ConstFetch, $value instanceof Expr\ClassConstFetch => true,
+            $value instanceof Expr\PropertyFetch, $value instanceof Expr\NullsafePropertyFetch => self::isPlainValue($value->var),
+            $value instanceof Expr\StaticPropertyFetch => $value->class instanceof Node\Name,
+            $value instanceof Expr\UnaryMinus => self::isPlainValue($value->expr),
+            $value instanceof Expr\Array_ => array_all($value->items, fn (Node\ArrayItem $item) => self::isPlainValue($item->value)
+                && ($item->key === null || self::isPlainValue($item->key))),
             default => false,
         };
     }
@@ -352,10 +397,6 @@ final readonly class InlineArgumentScan extends CodeValidator
                             'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
                         ],
                         [
-                            'line' => 35,
-                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
-                        ],
-                        [
                             'line' => 69,
                             'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
                         ],
@@ -363,8 +404,14 @@ final readonly class InlineArgumentScan extends CodeValidator
                             'line' => 77,
                             'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
                         ],
+                    ]),
+                    new FixtureCase('a call with plain arguments stands inline and one that works something out does not', ['tests/Fixtures/InlineArgumentsPlain'], [
                         [
-                            'line' => 48,
+                            'line' => 28,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 34,
                             'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
                         ],
                     ]),
@@ -382,19 +429,11 @@ final readonly class InlineArgumentScan extends CodeValidator
                             'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
                         ],
                         [
-                            'line' => 35,
-                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
-                        ],
-                        [
                             'line' => 69,
                             'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
                         ],
                         [
                             'line' => 77,
-                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
-                        ],
-                        [
-                            'line' => 48,
                             'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
                         ],
                     ]),
@@ -412,19 +451,11 @@ final readonly class InlineArgumentScan extends CodeValidator
                             'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
                         ],
                         [
-                            'line' => 35,
-                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
-                        ],
-                        [
                             'line' => 69,
                             'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
                         ],
                         [
                             'line' => 77,
-                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
-                        ],
-                        [
-                            'line' => 48,
                             'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
                         ],
                     ]),
@@ -455,10 +486,8 @@ final readonly class InlineArgumentScan extends CodeValidator
                         'CopyService:16',
                         'CopyService:24',
                         'CopyService:29',
-                        'CopyService:35',
                         'CopyService:69',
                         'CopyService:77',
-                        'StartedState:48',
                     ],
                     $actual,
                 );
@@ -467,6 +496,18 @@ final readonly class InlineArgumentScan extends CodeValidator
             public function test_the_tool_moves_every_inline_argument_of_the_fixture(): void
             {
                 $this->assertSame([], self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, [self::FIXTURE]));
+            }
+
+            public function test_the_tool_leaves_calls_with_plain_arguments_and_moves_the_others(): void
+            {
+                $left = self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, ['tests/Fixtures/InlineArgumentsPlain']);
+
+                $this->assertSame([
+                    [
+                        'line' => 35,
+                        'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                    ],
+                ], $left);
             }
 
             /**

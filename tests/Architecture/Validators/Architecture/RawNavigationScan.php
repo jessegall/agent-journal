@@ -172,7 +172,6 @@ final readonly class RawNavigationScan extends CodeValidator
                 ];
 
                 $findings = $this->findingsIn($paths);
-                $locations = self::locationsOf($findings);
 
                 $this->assertSame(
                     [
@@ -187,7 +186,7 @@ final readonly class RawNavigationScan extends CodeValidator
                         "{$component}:3",
                         "{$component}:7",
                     ],
-                    $locations,
+                    self::locationsOf($findings),
                 );
             }
 

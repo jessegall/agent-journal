@@ -42,7 +42,6 @@ final class ScriptReadingData extends JournalData
     {
         $workingCopy = $script->source;
         $compilation = ScriptCompilationData::ofSource($workingCopy);
-        $language = ScriptLanguageGuide::text();
 
         return new self(
             $script->id,
@@ -50,7 +49,7 @@ final class ScriptReadingData extends JournalData
             $script->source,
             $workingCopy,
             $compilation->problems,
-            $language,
+            ScriptLanguageGuide::text(),
         );
     }
 }

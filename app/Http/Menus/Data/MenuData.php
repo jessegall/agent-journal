@@ -95,9 +95,8 @@ final class MenuData extends JournalData
     public function withForm(string $label, CreationFormData $form): self
     {
         $item = MenuItemData::fromPageActionData(PageActionData::dialog($label, $form->dialog));
-        $menu = $this->withGroup(MenuGroupData::items($form->dialog, [$item]));
 
-        return $menu->withFormKept($form);
+        return $this->withGroup(MenuGroupData::items($form->dialog, [$item]))->withFormKept($form);
     }
 
     /**

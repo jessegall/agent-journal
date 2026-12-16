@@ -72,13 +72,12 @@ final class MenuItemData extends JournalData
     {
         $collected = self::collect($page->options);
         $items = array_values($collected);
-        $action = self::actionOf($page, $items);
 
         return new self(
             (string) $page->key,
             $page->label,
             $page->icon,
-            $action,
+            self::actionOf($page, $items),
             $items,
             $page->disabledReason,
             $page->isDangerous,

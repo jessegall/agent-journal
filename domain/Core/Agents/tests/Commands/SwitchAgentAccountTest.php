@@ -85,9 +85,8 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $agent = $this->claudeAgent();
         $accountId = $this->codexAccount('Work');
-        $address = ReaderActionAddress::of(SwitchAgentAccountCommand::class, $agent->id);
 
-        $this->from('/agents')->post($address, [
+        $this->from('/agents')->post(ReaderActionAddress::of(SwitchAgentAccountCommand::class, $agent->id), [
             'account' => $accountId,
             'model' => 'gpt-6-luna',
             'effort' => 'low',

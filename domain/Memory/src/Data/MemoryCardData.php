@@ -47,15 +47,13 @@ final class MemoryCardData extends RecordCardData
         $badgeTone = $isFaded ? StateTone::Quiet : StateTone::Good;
         $badge = ReaderStateData::from(['label' => $badgeLabel, 'tone' => $badgeTone]);
         $status = $isFaded ? RecordCardStatus::Ended : RecordCardStatus::Open;
-        $title = Str::limit($memory->text, self::TITLE_LENGTH);
-        $href = route('memories.show', $memory->id);
 
         return new self(
             __('memory.card.from_memory.label', ['number' => $memory->number]),
-            $title,
+            Str::limit($memory->text, self::TITLE_LENGTH),
             $badge,
             $status,
-            $href,
+            route('memories.show', $memory->id),
             $memory->text,
         );
     }

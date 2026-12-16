@@ -36,7 +36,6 @@ final class DockItemData extends JournalData
     public static function ofItem(DockItem $item, Inbox $chat, RecordCardData $card): self
     {
         $actions = self::ofActions($item);
-        $fromLabel = __('chat.dock.from_label', ['chat' => $chat->label]);
 
         return new self(
             $item->id,
@@ -44,7 +43,7 @@ final class DockItemData extends JournalData
             $item->is_pinned,
             $actions->pin,
             $actions->close,
-            $fromLabel,
+            __('chat.dock.from_label', ['chat' => $chat->label]),
         );
     }
 

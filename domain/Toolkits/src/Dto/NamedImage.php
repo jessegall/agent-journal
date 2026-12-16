@@ -26,13 +26,11 @@ final class NamedImage extends JournalDto
      */
     public static function of(Profile $profile, int $version, ProfileImage $image): self
     {
-        $href = route('toolkits.images.show', $profile->id);
-
         return new self(
             $profile->id,
             $profile->number,
             $profile->name,
-            $href,
+            route('toolkits.images.show', $profile->id),
             $version,
             $image,
         );

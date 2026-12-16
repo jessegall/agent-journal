@@ -33,14 +33,13 @@ final class TaskCardData extends RecordCardData
     public static function fromTask(Task $task): self
     {
         $badge = ReaderStateData::from(['label' => $task->status->label(), 'tone' => $task->status->tone()]);
-        $href = route('tasks.show', $task->id);
 
         return new self(
             __('tasks.card.from_task.label', ['number' => $task->number]),
             $task->title,
             $badge,
             $task->status->cardStatus(),
-            $href,
+            route('tasks.show', $task->id),
         );
     }
 }

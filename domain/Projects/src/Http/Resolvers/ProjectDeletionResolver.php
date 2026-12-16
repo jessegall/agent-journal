@@ -92,13 +92,11 @@ final readonly class ProjectDeletionResolver implements PageResolver
         $title = __('projects.storage_delete_dialog.title');
         $line = __('projects.storage_delete_dialog.line');
 
-        $sections = [
+        return DeletionData::of($storage->id, $title, $line, [
             ...self::sectionsOf($contents),
             ...self::dockerSectionsOf($project->dockerFoldersOf($storage)),
             $backupSection,
-        ];
-
-        return DeletionData::of($storage->id, $title, $line, $sections, $delete);
+        ], $delete);
     }
 
     /**
@@ -143,17 +141,13 @@ final readonly class ProjectDeletionResolver implements PageResolver
         ];
 
         $label = __('core.page_action.delete');
-        $delete = PageActionData::ofCommand($label, DeleteProjectCommand::class, $project->id, $values);
 
-        $title = __('projects.actions.delete_question');
-        $line = __('projects.project_delete_dialog.line');
-
-        return DeletionData::of($project->id, $title, $line, [
+        return DeletionData::of($project->id, __('projects.actions.delete_question'), __('projects.project_delete_dialog.line'), [
             $agentSection,
             ...self::volumeSectionsOf($project, $contents),
             ...self::dockerSectionsOf($project->dockerFolders()),
             $backupSection,
-        ], $delete);
+        ], PageActionData::ofCommand($label, DeleteProjectCommand::class, $project->id, $values));
     }
 
     /**

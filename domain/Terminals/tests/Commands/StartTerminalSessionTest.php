@@ -303,12 +303,10 @@ final class StartTerminalSessionTest extends EngineTestCase
             'effort' => 'low',
         ]);
 
-        $tokenHash = DriverRun::hashOf(self::TOKEN);
-
         return new StartTerminalSessionCommand(
             $project->id,
             $data,
-            $tokenHash,
+            DriverRun::hashOf(self::TOKEN),
             new CodexAccountProvider(),
             self::LOCAL_ACCOUNT,
             $chat,

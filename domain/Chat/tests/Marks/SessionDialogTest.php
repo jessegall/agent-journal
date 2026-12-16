@@ -97,15 +97,13 @@ final class SessionDialogTest extends EngineTestCase
      */
     private function read(array $changes): MarkDialogData
     {
-        $payload = [
+        return $this->app->make(SessionDialog::class)->read($this->mark, $this->viewer, [
             'hook' => self::HOOK,
             'file' => null,
             'subjects' => [],
             'actorOnly' => false,
             'unavailable' => false,
             ...$changes,
-        ];
-
-        return $this->app->make(SessionDialog::class)->read($this->mark, $this->viewer, $payload);
+        ]);
     }
 }

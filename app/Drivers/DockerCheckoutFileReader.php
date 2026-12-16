@@ -79,9 +79,7 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
      */
     private function run(WorkingFolder $folder, array $environment): CheckoutFileOutput
     {
-        $mounts = $folder->readOnlyMountsAt(CheckoutFileRunner::CHECKOUT_FOLDER);
-
-        return $this->runner->run($mounts, [
+        return $this->runner->run($folder->readOnlyMountsAt(CheckoutFileRunner::CHECKOUT_FOLDER), [
             'BYTES_LIMIT' => (string) self::BYTES_LIMIT,
             'FILES_LIMIT' => (string) self::FILES_LIMIT,
             ...$environment,

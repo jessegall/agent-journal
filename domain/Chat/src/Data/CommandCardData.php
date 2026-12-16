@@ -63,24 +63,16 @@ final class CommandCardData extends RecordCardData
      */
     public static function ofProcess(ProcessResource $process, string $href): self
     {
-        $isRunning = $process->status->is(ProcessStatus::Running);
-        $badge = self::badgeOf($process);
-        $emptyText = self::emptyTextOf($process);
-        $title = $process->name->getOrElse($process->command);
-        $status = self::cardStatusOf($process->status);
-        $output = $process->output->getOrElse('');
-        $stop = self::stopOf($process);
-
         return new self(
             __('chat.command_card.label'),
-            $title,
-            $badge,
-            $status,
+            $process->name->getOrElse($process->command),
+            self::badgeOf($process),
+            self::cardStatusOf($process->status),
             $href,
-            $output,
-            $emptyText,
-            $isRunning,
-            $stop,
+            $process->output->getOrElse(''),
+            self::emptyTextOf($process),
+            $process->status->is(ProcessStatus::Running),
+            self::stopOf($process),
         );
     }
 

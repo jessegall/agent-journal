@@ -91,5 +91,43 @@ final class Shelf
         return $isEither && $isLit;
     }
 
+    public function placed(string $first, string $second): void
+    {
+        $label = $this->labelOf($first);
+
+        $this->place(
+            $label,
+            $second,
+        );
+    }
+
+    public function placedWorked(string $first, string $second): void
+    {
+        $label = $this->labelOf(trim($first));
+
+        $this->place(
+            $label,
+            $second,
+        );
+    }
+
+    public function chained(string $first, string $second): void
+    {
+        $label = $this->labelOf($first);
+        $other = $this->labelOf($second);
+
+        $this->place(
+            $label,
+            $other,
+        );
+    }
+
     private function keep(array $labels): void {}
+
+    private function labelOf(string $first): string
+    {
+        return $first;
+    }
+
+    private function place(string $label, string $second): void {}
 }

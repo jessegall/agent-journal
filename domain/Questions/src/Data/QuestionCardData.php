@@ -60,18 +60,16 @@ final class QuestionCardData extends RecordCardData
     public static function fromQuestion(Question $question): self
     {
         $badge = ReaderStateData::from(['label' => $question->status->label(), 'tone' => $question->status->tone()]);
-        $href = route('questions.show', $question->id);
-        $answerUrl = ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id);
 
         return new self(
             __('questions.card.from_question.label', ['number' => $question->number]),
             $question->title,
             $badge,
             $question->status->cardStatus(),
-            $href,
+            route('questions.show', $question->id),
             $question->context,
             $question->answer,
-            $answerUrl,
+            ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id),
         );
     }
 }

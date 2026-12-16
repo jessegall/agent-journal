@@ -41,11 +41,9 @@ final readonly class ProfileForm
         $title = __('profiles.form.for_edit.title', ['number' => $profile->number]);
         $url = route('profiles.update', $profile->id);
 
-        $start = ProfileStartFieldFactory::ofProfile($profile);
-
         $fields = self::fieldsOf(
             $profile->name,
-            $start,
+            ProfileStartFieldFactory::ofProfile($profile),
             $profile->brief,
             $profile->access,
             $profile->requirements->items(),
@@ -149,7 +147,6 @@ final readonly class ProfileForm
     private static function accessFields(ProfileAccessData $access): array
     {
         $tools = array_column($access->tools, 'value');
-        $folders = implode("\n", $access->folders);
 
         return [
             CreationFieldData::choices('tools', __('profiles.form.access_fields.label.tools'), __('profiles.form.every_tool'), self::toolOptions(), $tools),
@@ -165,7 +162,7 @@ final readonly class ProfileForm
                 'folders',
                 __('profiles.form.access_fields.label.folders_it_may'),
                 __('profiles.form.every_folder'),
-                $folders,
+                implode("\n", $access->folders),
                 __('profiles.form.folders_hint'),
             ),
         ];

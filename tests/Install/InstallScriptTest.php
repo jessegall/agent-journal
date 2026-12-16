@@ -92,10 +92,9 @@ final class InstallScriptTest extends EngineTestCase
 
     public function test_an_install_over_ssh_prints_the_port_forwarding_command(): void
     {
-        $docker = $this->installedDocker();
         $port = $this->freePort();
 
-        $run = $this->install($docker, [
+        $run = $this->install($this->installedDocker(), [
             'APP_PORT' => (string) $port,
             'SSH_CONNECTION' => '203.0.113.7 51000 198.51.100.2 22',
         ]);

@@ -64,10 +64,8 @@ final readonly class ProjectBackupRunner
      */
     public function testRestore(string $source, ProjectBackupResource $backup, string $key): ProjectBackupReport
     {
-        $installationId = $this->installation->value();
-
         $reservation = VolumeReservation::of(
-            $installationId,
+            $this->installation->value(),
             $backup->storageId,
             $backup->id,
             VolumePurpose::RestoreTest,

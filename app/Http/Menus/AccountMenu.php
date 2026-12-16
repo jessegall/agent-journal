@@ -28,7 +28,7 @@ final readonly class AccountMenu
     {
         $signOut = PageActionData::post(__('core.app_context.account_menu.of.sign_out'), $signOutHref);
 
-        $groups = [
+        return MenuData::forSubject(self::KEY, '', [
             MenuGroupData::items('scheme', [
                 self::schemeItem('system', __('core.app_context.account_menu.of.system'), Icon::Monitor),
                 self::schemeItem('light', __('core.app_context.account_menu.of.light'), Icon::Sun),
@@ -42,9 +42,7 @@ final readonly class AccountMenu
             MenuGroupData::items('sign-out', [
                 MenuItemData::action('sign-out', $signOut->label, PageMenuActionData::from(['page' => $signOut]), Icon::SignOut),
             ]),
-        ];
-
-        return MenuData::forSubject(self::KEY, '', $groups);
+        ]);
     }
 
     /**

@@ -20,10 +20,10 @@ use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Actions\PostChoice;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\Start;
+use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\Data\MenuNoticeData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
@@ -132,19 +132,16 @@ final readonly class StartMenuReader
         $resolved = $this->resolved($project, $selection);
         $options = $this->markedOptionsOf($project, $resolved, $item);
         $line = "{$this->journalName} · {$project->name}";
-        $chosen = $this->valuesOf($project, $resolved);
-        $heading = self::headingOf($item);
-        $hint = self::hintOf($item);
 
         return new StartChoiceMenu(
             $address,
             $item,
-            $heading,
+            self::headingOf($item),
             $line,
             $options,
-            $hint,
+            self::hintOf($item),
             self::choiceKeys(),
-            $chosen,
+            $this->valuesOf($project, $resolved),
         );
     }
 

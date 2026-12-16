@@ -64,9 +64,7 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
      */
     public static function ofAccount(Account $account): MenuData
     {
-        $menu = MenuData::forSubject(self::KEY, $account->id, [MenuGroupData::ofDelete(self::removalOf($account))]);
-
-        return $menu
+        return MenuData::forSubject(self::KEY, $account->id, [MenuGroupData::ofDelete(self::removalOf($account))])
             ->withGroup(MenuGroupData::ofActions('account', self::actionsOf($account)))
             ->withForm(__('agents.account.rename'), self::renameFormOf($account));
     }

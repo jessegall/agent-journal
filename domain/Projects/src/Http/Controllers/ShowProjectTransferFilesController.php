@@ -35,9 +35,7 @@ final readonly class ShowProjectTransferFilesController
             return new Response('', 204);
         }
 
-        $file = $this->applier->archiveOf($transfer);
-
-        return new BinaryFileResponse($file, 200, [
+        return new BinaryFileResponse($this->applier->archiveOf($transfer), 200, [
             'Content-Type' => 'application/x-tar',
             'Cache-Control' => 'no-store',
         ]);

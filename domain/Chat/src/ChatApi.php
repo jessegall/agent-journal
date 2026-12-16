@@ -146,13 +146,11 @@ final readonly class ChatApi implements DomainApi
     ): InboxResource {
         $hidden = HiddenProfileData::from(['key' => $profileKey, 'profile' => $profile]);
         $chosen = $this->accounts->resolve($hidden->profile);
-
-        $chat = CreateChatData::from(['label' => $label, 'model' => $chosen->model, 'effort' => $chosen->effort]);
         $message = FirstMessageData::from(['body' => $body, 'files' => $files]);
 
         $command = new CreateChatCommand(
             $chosen->accountId,
-            $chat,
+            CreateChatData::from(['label' => $label, 'model' => $chosen->model, 'effort' => $chosen->effort]),
             None::create(),
             None::create(),
             new Some($subject),

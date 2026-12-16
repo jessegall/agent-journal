@@ -55,20 +55,15 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         $hook = HookPayload::fromArray($payload);
 
         $toolName = $hook->toolName();
-        $toolType = $this->toolTypeOf($toolName);
-        $toolSummary = $this->detailOf($hook);
-        $event = $hook->eventName();
-        $shellCall = $this->shellCallOf($hook);
-        $targetFiles = $this->targetFilesOf($hook, $projectFolder);
 
         return new HookCall(
-            $event,
+            $hook->eventName(),
             $toolName,
-            $shellCall,
+            $this->shellCallOf($hook),
             $payload,
-            $toolType,
-            $toolSummary,
-            $targetFiles,
+            $this->toolTypeOf($toolName),
+            $this->detailOf($hook),
+            $this->targetFilesOf($hook, $projectFolder),
         );
     }
 

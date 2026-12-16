@@ -68,9 +68,6 @@ final readonly class ChatEntryReader
         $unreadIds = $window->unreadIds;
         $repliedIds = $window->repliedIds;
         $isAgentAway = $this->chatAgents->awayAgentOf($inbox)->isDefined();
-        $uploadsByMessage = self::uploadsByMessage($window->uploads);
-        $cardsByRecord = $this->cards->cardsOf($records);
-        $reactionsByMessage = self::reactionsByMessage($window->reactions);
 
         return new ChatEntryFactory(
             $authorsByActorId,
@@ -79,9 +76,9 @@ final readonly class ChatEntryReader
             $unreadIds,
             $repliedIds,
             $isAgentAway,
-            $uploadsByMessage,
-            $cardsByRecord,
-            $reactionsByMessage,
+            self::uploadsByMessage($window->uploads),
+            $this->cards->cardsOf($records),
+            self::reactionsByMessage($window->reactions),
             $this->summaries,
             $this->marks,
         );

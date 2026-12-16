@@ -121,8 +121,6 @@ final class ChatEntryData extends JournalData implements Contextual
         $at = $message->created_at->toIso8601String();
         $position = ChronologicalPosition::of($message)->toText();
 
-        $shownDelivery = MessageDeliveryData::of($delivery);
-
         return new self(
             $message->id,
             $position,
@@ -136,7 +134,7 @@ final class ChatEntryData extends JournalData implements Contextual
             None::create(),
             [],
             $replyTo,
-            $shownDelivery,
+            MessageDeliveryData::of($delivery),
             $attachments,
             None::create(),
             $reactions,
@@ -179,8 +177,6 @@ final class ChatEntryData extends JournalData implements Contextual
 
         $type = ChatEntryType::Mark;
 
-        $delivery = MessageDeliveryData::of(MessageDelivery::Read);
-
         return new self(
             $id,
             $position,
@@ -194,7 +190,7 @@ final class ChatEntryData extends JournalData implements Contextual
             $shownIcon,
             $details,
             $replyTo,
-            $delivery,
+            MessageDeliveryData::of(MessageDelivery::Read),
             [],
             None::create(),
             [],
@@ -214,13 +210,6 @@ final class ChatEntryData extends JournalData implements Contextual
         RecordCardData $card,
     ): self {
         $type = ChatEntryType::Card;
-        $html = e($card->title);
-        $icon = new Some($card->icon);
-        $shownCard = new Some($card);
-
-        $replyTo = None::create();
-
-        $delivery = MessageDeliveryData::of(MessageDelivery::Read);
 
         return new self(
             $id,
@@ -230,14 +219,14 @@ final class ChatEntryData extends JournalData implements Contextual
             $author,
             false,
             $card->title,
-            $html,
+            e($card->title),
             $at,
-            $icon,
+            new Some($card->icon),
             [],
-            $replyTo,
-            $delivery,
+            None::create(),
+            MessageDeliveryData::of(MessageDelivery::Read),
             [],
-            $shownCard,
+            new Some($card),
         );
     }
 }

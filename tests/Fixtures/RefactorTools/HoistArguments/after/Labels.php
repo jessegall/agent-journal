@@ -25,4 +25,19 @@ final class Labels
     {
         return strtoupper(trim($text));
     }
+
+    public function spread(string $first, string $second): void
+    {
+        $this->append(
+            $this->labelOf($first),
+            $second,
+        );
+    }
+
+    private function append(string $label, string $second): void {}
+
+    private function labelOf(string $first): string
+    {
+        return $first;
+    }
 }

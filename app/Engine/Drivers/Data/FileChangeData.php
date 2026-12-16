@@ -68,14 +68,11 @@ final class FileChangeData extends JournalData
         array $entries,
         string|Optional $movedFrom = new Optional(),
     ): self {
-        $added = FileChangeEntryData::countOf($entries, FileChangeEntryData::ADDED);
-        $removed = FileChangeEntryData::countOf($entries, FileChangeEntryData::REMOVED);
-
         return new self(
             $path,
             $type,
-            $added,
-            $removed,
+            FileChangeEntryData::countOf($entries, FileChangeEntryData::ADDED),
+            FileChangeEntryData::countOf($entries, FileChangeEntryData::REMOVED),
             $entries,
             $movedFrom,
         );

@@ -423,9 +423,7 @@ final readonly class InboxesApi implements DomainApi
      */
     public function uploadsOfMessage(string $inboxId, string $messageId): Collection
     {
-        $message = $this->messageOf($inboxId, $messageId);
-
-        return $message->allUploads();
+        return $this->messageOf($inboxId, $messageId)->allUploads();
     }
 
     /**
@@ -435,9 +433,7 @@ final readonly class InboxesApi implements DomainApi
      */
     public function repliedMessageOf(string $inboxId, string $messageId): Option
     {
-        $message = $this->messageOf($inboxId, $messageId);
-
-        return $message->repliedMessage();
+        return $this->messageOf($inboxId, $messageId)->repliedMessage();
     }
 
     /**
@@ -690,12 +686,10 @@ final readonly class InboxesApi implements DomainApi
         string $messageId,
         Reaction $reaction,
     ): MessageResource {
-        $data = MessageReactionData::from(['reaction' => $reaction]);
-
         $command = new AddMessageReactionCommand(
             $inboxId,
             $messageId,
-            $data,
+            MessageReactionData::from(['reaction' => $reaction]),
         );
 
         return $this->commands->dispatch($command);
@@ -709,12 +703,10 @@ final readonly class InboxesApi implements DomainApi
         string $messageId,
         Reaction $reaction,
     ): MessageResource {
-        $data = MessageReactionData::from(['reaction' => $reaction]);
-
         $command = new RemoveMessageReactionCommand(
             $inboxId,
             $messageId,
-            $data,
+            MessageReactionData::from(['reaction' => $reaction]),
         );
 
         return $this->commands->dispatch($command);

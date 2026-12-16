@@ -380,8 +380,6 @@ final readonly class LibraryReuseValidator extends CodeValidator
                 $found = self::offendersIn($root, [$root.'/domain', $root.'/resources']);
                 $component = 'domain/Notes/resources/js/components/Progress.vue';
 
-                $actual = array_values($found);
-
                 $this->assertSame(
                     [
                         "{$component}:role=progressbar",
@@ -391,7 +389,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
                         "{$component}:role=menuitemcheckbox",
                         "{$component}:role=alertdialog",
                     ],
-                    $actual,
+                    array_values($found),
                 );
             }
 

@@ -174,13 +174,10 @@ final readonly class BindingRuleValidator
             return [];
         }
 
-        $ownerName = $this->ownerNameOf($singleton->file);
-        $ownerNameOfClass = $this->ownerNameOfClass($captured);
-
         return [
             $singleton->violation(
-                $ownerName,
-                $ownerNameOfClass,
+                $this->ownerNameOf($singleton->file),
+                $this->ownerNameOfClass($captured),
                 "the singleton {$class} keeps the per-request {$captured} beyond its request",
             ),
         ];

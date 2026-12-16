@@ -103,11 +103,9 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $conversationData = StartConversationData::from(['label' => $command->data->name, 'agent' => $agentData]);
         $conversation = $this->agents->startConversation($accountId, $conversationData);
 
-        $subject = InboxSubject::of($conversation->inboxId);
-
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $conversation->agentActorId,
-            $subject,
+            InboxSubject::of($conversation->inboxId),
             $command->tokenHash,
             $command->data->driver,
             $workingFolder,

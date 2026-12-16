@@ -39,14 +39,13 @@ final class PlanCardData extends RecordCardData
 
         $badge = ReaderStateData::from(['label' => $badgeLabel, 'tone' => $plan->status->tone()]);
         $status = $plan->status->isEnded() ? RecordCardStatus::Ended : RecordCardStatus::Open;
-        $href = route('plans.show', $plan->id);
 
         return new self(
             __('plans.card.from_plan.label', ['number' => $plan->number]),
             $plan->title,
             $badge,
             $status,
-            $href,
+            route('plans.show', $plan->id),
         );
     }
 }

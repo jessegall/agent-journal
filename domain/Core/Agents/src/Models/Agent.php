@@ -290,15 +290,13 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     public function sessionSettingsFor(string $inboxId, string $workingFolder, array $mounts): SessionSettings
     {
-        $subject = InboxSubject::of($inboxId);
-
         return new SessionSettings(
             $this->driver,
             $this->account_id,
             $this->model,
             $this->effort,
             $workingFolder,
-            $subject,
+            InboxSubject::of($inboxId),
             $mounts,
         );
     }

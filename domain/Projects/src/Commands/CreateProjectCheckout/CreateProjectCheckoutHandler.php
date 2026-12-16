@@ -40,16 +40,14 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         $working = Project::query()->withActiveCheckoutOf($actor->getKey())->get()->values()->all();
         $source = $project->checkoutSource();
         $heldLocks = StorageLock::query()->heldNear($source->location, $source->identity)->get()->all();
-        $installationId = $this->installation->value();
-        $space = $this->disk->space();
 
         $checkout = $project->startCheckoutFor(
             $actor,
             $data,
             $working,
             $heldLocks,
-            $installationId,
-            $space,
+            $this->installation->value(),
+            $this->disk->space(),
             $this->neededBytes,
         );
 

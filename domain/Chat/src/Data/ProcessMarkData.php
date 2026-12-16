@@ -57,18 +57,15 @@ final class ProcessMarkData extends JournalData
         $isRunning = $process->status->is(ProcessStatus::Running);
         $end = $isRunning ? $now : $observation->updatedAt;
         $elapsedMs = (int) max(0, $observation->createdAt->diffInMilliseconds($end));
-        $emptyText = CommandCardData::emptyTextOf($process);
-        $shownSegments = ChatShellSegmentData::collect($segments);
-        $output = $process->output->getOrElse('');
 
         return new self(
             $process->command,
-            $output,
-            $emptyText,
+            $process->output->getOrElse(''),
+            CommandCardData::emptyTextOf($process),
             $elapsedMs,
             $process->exitCode,
             $isRunning,
-            $shownSegments,
+            ChatShellSegmentData::collect($segments),
         );
     }
 }
