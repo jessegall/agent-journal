@@ -15,6 +15,7 @@ use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Publishing\AgentPublicationRunner;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -233,14 +234,21 @@ final readonly class SessionRunner
             return None::create();
         }
 
-        $whenTaken();
+        $delivery = new PromptDelivery(self::beginNothing(...), $whenTaken);
 
-        $run->send($this->prompts->promptFor($start, $prompt));
-
-        $run->stop();
+        try {
+            $run->send($this->prompts->promptFor($start, $prompt), $delivery);
+        } finally {
+            $run->stop();
+        }
 
         return new Some($run->sessionId());
     }
+
+    /**
+     * Does nothing just before a prompt is handed over; the turn's work follows only once it was taken.
+     */
+    private static function beginNothing(): void {}
 
     /**
      * Records the session the agent's turn ran in, with the image its run ran on, while the run is still open, so its

@@ -17,6 +17,7 @@ use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
@@ -41,8 +42,8 @@ final class TerminalDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
-        $run->send('Reply with exactly the word: apple');
-        $run->send('Now reply with exactly the word: banana');
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+        $run->send('Now reply with exactly the word: banana', PromptDelivery::unfollowed());
 
         $run->stop();
         $run->stop();
@@ -62,7 +63,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $events = new EventRecorder();
 
-        new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events)->send('Reply with exactly the word: apple');
+        new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events)->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $this->assertSame(['banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted], $events->turnEnds);
@@ -89,7 +90,7 @@ final class TerminalDriverTest extends EngineTestCase
             public function output(DriverOutput $output): void
             {
                 try {
-                    $this->run?->send('Another prompt');
+                    $this->run?->send('Another prompt', PromptDelivery::unfollowed());
                 } catch (PromptRefused $refused) {
                     $this->refusals[] = $refused::class;
                 }
@@ -111,7 +112,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $events->run = $run;
 
-        $run->send('Reply with exactly the word: apple');
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $this->assertSame([PromptRefused::class], $refusals);
     }
@@ -123,7 +124,7 @@ final class TerminalDriverTest extends EngineTestCase
         $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused', ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, $events);
 
-        $run->send('Reply with exactly the word: cherry');
+        $run->send('Reply with exactly the word: cherry', PromptDelivery::unfollowed());
 
         $this->assertSame(['cherry', 'cherry'], $events->texts);
         $this->assertSame(self::SESSION, $run->sessionId());
@@ -135,7 +136,7 @@ final class TerminalDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
-        $run->send('/exit');
+        $run->send('/exit', PromptDelivery::unfollowed());
 
         $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
         $this->assertTrue($launcher->terminals[0]->isClosed);
@@ -226,7 +227,7 @@ final class TerminalDriverTest extends EngineTestCase
         $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, new Some(Effort::High), '/work', None::create(), self::SESSION, ['JOURNAL_TOKEN' => self::TOKEN]);
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($start, new EventRecorder());
 
-        $run->send('Reply with exactly the word: apple');
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $this->assertContains('--effort', $launcher->starts[0]->arguments);
     }

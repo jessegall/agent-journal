@@ -18,4 +18,12 @@ final class ProgramUnreachable extends RuntimeException
     {
         return new self("The program's socket at {$socketPath} did not open.");
     }
+
+    /**
+     * Fails for a write the program's socket took no more bytes of.
+     */
+    public static function writeFailed(): self
+    {
+        return new self("The program's socket took no more of what was written to it.");
+    }
 }

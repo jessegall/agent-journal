@@ -13,6 +13,7 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\PromptDelivery;
 use Generator;
 use Override;
 
@@ -38,19 +39,22 @@ abstract class OneShotRun implements RunningDriver
      * {@inheritDoc}
      */
     #[Override]
-    final public function send(string $prompt): void
+    final public function send(string $prompt, PromptDelivery $delivery): void
     {
         $program = $this->start->programStart($this->program(), $this->argumentsFor());
 
         $connection = $this->launcher->start($program);
 
-        $connection->write($prompt);
+        try {
+            $delivery->transfer(static function () use ($connection, $prompt): void {
+                $connection->write($prompt);
+                $connection->endInput();
+            });
 
-        $connection->endInput();
-
-        $this->readTurn($connection);
-
-        $connection->close();
+            $this->readTurn($connection);
+        } finally {
+            $connection->close();
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Drivers\Codex\Model;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
@@ -29,8 +30,8 @@ final class ExecDriverTest extends EngineTestCase
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), '/work', None::create(), 'unused'), $events);
 
-        $run->send('Reply with exactly the word: apple');
-        $run->send('Now reply with exactly the word: banana');
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+        $run->send('Now reply with exactly the word: banana', PromptDelivery::unfollowed());
 
         $run->stop();
         $run->stop();
@@ -50,7 +51,7 @@ final class ExecDriverTest extends EngineTestCase
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, new Some(Effort::High), '/work', None::create(), 'unused'), new EventRecorder());
 
-        $run->send('Reply with exactly the word: apple');
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $run->stop();
 

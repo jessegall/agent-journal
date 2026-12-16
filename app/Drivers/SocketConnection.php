@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Contracts\ProgramSocket;
+use App\Drivers\Exceptions\ProgramUnreachable;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use Override;
 use PhpOption\None;
@@ -21,7 +22,17 @@ final readonly class SocketConnection implements ProgramConnection
     #[Override]
     public function write(string $line): void
     {
-        fwrite($this->socket->stream(), $line."\n");
+        $bytes = $line."\n";
+
+        while ($bytes !== '') {
+            $written = fwrite($this->socket->stream(), $bytes);
+
+            if ($written === false || $written === 0) {
+                throw ProgramUnreachable::writeFailed();
+            }
+
+            $bytes = substr($bytes, $written);
+        }
     }
 
     #[Override]

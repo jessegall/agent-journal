@@ -10,17 +10,29 @@ use App\Drivers\Codex\Model;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
 use PhpOption\Some;
+use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
 
 #[Tests(AppServerDriver::class)]
 final class AppServerDriverTest extends EngineTestCase
 {
     private const string THREAD = '00000000-0000-4000-8000-000000000002';
+
+    public function test_each_prompt_is_taken_once_after_it_was_written(): void
+    {
+        $counted = new CountedDelivery();
+        $run = new AppServerDriver($this->recordedCodex())->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), 'fake-cwd', None::create(), 'unused'), new EventRecorder());
+
+        $run->send('Reply with exactly the word: apple', $counted->delivery());
+
+        $this->assertSame(['begin', 'taken'], $counted->moments);
+    }
 
     public function test_two_turns_are_replied_and_a_third_is_stopped(): void
     {
@@ -29,9 +41,9 @@ final class AppServerDriverTest extends EngineTestCase
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), 'fake-cwd', None::create(), 'unused'), $events);
 
-        $run->send('Reply with exactly the word: apple');
-        $run->send('Reply with exactly the word: banana');
-        $run->send('Count slowly from 1 to 200, one number per line, with no other words.');
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+        $run->send('Reply with exactly the word: banana', PromptDelivery::unfollowed());
+        $run->send('Count slowly from 1 to 200, one number per line, with no other words.', PromptDelivery::unfollowed());
 
         $run->stop();
         $run->stop();
@@ -59,7 +71,7 @@ final class AppServerDriverTest extends EngineTestCase
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
 
-        $run->send('Which fruit word did you reply with first? Reply with that one word only.');
+        $run->send('Which fruit word did you reply with first? Reply with that one word only.', PromptDelivery::unfollowed());
 
         $this->assertSame(['app-server', '--stdio'], $launcher->starts[1]->arguments);
         $this->assertSame(['apple', 'apple'], $events->texts);

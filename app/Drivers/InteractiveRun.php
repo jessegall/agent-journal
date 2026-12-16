@@ -16,6 +16,7 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
 use Override;
@@ -70,7 +71,7 @@ abstract class InteractiveRun implements RunningDriver
      * {@inheritDoc}
      */
     #[Override]
-    final public function send(string $prompt): void
+    final public function send(string $prompt, PromptDelivery $delivery): void
     {
         if ($this->isBusy) {
             throw PromptRefused::whileBusy(static::class);
@@ -80,11 +81,9 @@ abstract class InteractiveRun implements RunningDriver
 
         $this->isBusy = true;
 
-        $terminal = $this->sendPrompt($prompt);
+        $delivery->transfer(fn () => $this->handOver($prompt));
 
-        $this->terminal = new Some($terminal);
-
-        $this->readTurn($terminal, $token);
+        $this->readTurn($this->terminal->get(), $token);
 
         $this->isBusy = false;
     }
@@ -268,5 +267,14 @@ abstract class InteractiveRun implements RunningDriver
     private function emitOutput(DriverOutputType $type, string $text): void
     {
         $this->events->output(new DriverOutput($type, $text));
+    }
+
+    /**
+     * Hands the prompt to the program: the start of a new terminal with the prompt, or the prompt typed into the one
+     * that runs, ending with Enter.
+     */
+    private function handOver(string $prompt): void
+    {
+        $this->terminal = new Some($this->sendPrompt($prompt));
     }
 }

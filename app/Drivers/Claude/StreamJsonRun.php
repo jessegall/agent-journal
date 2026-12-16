@@ -6,6 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\PromptDelivery;
 use Generator;
 use Override;
 use PhpOption\Some;
@@ -32,9 +33,9 @@ final class StreamJsonRun extends JsonLinesRun
      * {@inheritDoc}
      */
     #[Override]
-    public function send(string $prompt): void
+    public function send(string $prompt, PromptDelivery $delivery): void
     {
-        $this->writeJson(StreamJsonRequest::prompt($prompt));
+        $delivery->transfer(fn () => $this->writeJson(StreamJsonRequest::prompt($prompt)));
 
         $this->readUntil(StreamJsonEventType::Result);
     }

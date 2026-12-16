@@ -11,11 +11,13 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use PhpOption\None;
 use PhpOption\Some;
+use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
 
 #[Tests(StreamJsonDriver::class)]
@@ -31,9 +33,9 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), $events);
 
-        $run->send('Reply with exactly the word: apple');
-        $run->send('Reply with exactly the word: banana');
-        $run->send('Count slowly from 1 to 200, one number per line.');
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+        $run->send('Reply with exactly the word: banana', PromptDelivery::unfollowed());
+        $run->send('Count slowly from 1 to 200, one number per line.', PromptDelivery::unfollowed());
 
         $run->stop();
         $run->stop();
@@ -50,6 +52,18 @@ final class StreamJsonDriverTest extends EngineTestCase
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
     }
 
+    public function test_each_prompt_is_taken_once_after_it_was_written(): void
+    {
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
+        $counted = new CountedDelivery();
+        $run = new StreamJsonDriver($launcher)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION), new EventRecorder());
+
+        $run->send('Reply with exactly the word: apple', $counted->delivery());
+        $run->send('Reply with exactly the word: banana', $counted->delivery());
+
+        $this->assertSame(['begin', 'taken', 'begin', 'taken'], $counted->moments);
+    }
+
     public function test_a_turn_ends_on_its_result_and_not_on_that_of_a_command_that_ended_in_the_background(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-finished-task.jsonl'));
@@ -58,7 +72,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', new Some(self::SESSION), 'unused'), $events);
 
-        $run->send('Answer with the word banana.');
+        $run->send('Answer with the word banana.', PromptDelivery::unfollowed());
 
         $this->assertSame(['banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted], $events->turnEnds);
