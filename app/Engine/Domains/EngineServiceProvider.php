@@ -147,6 +147,10 @@ final class EngineServiceProvider extends ServiceProvider
             $this->loadTextsOf($listed);
         }
 
+        foreach ($domains->installable() as $installable) {
+            $this->loadMigrationsFrom($installable->migrations());
+        }
+
         $recordTypes = [];
 
         foreach ($domains->domains() as $domain) {
@@ -233,12 +237,10 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Loads the domain's migrations, routes and pages and wires its listeners.
+     * Loads the domain's routes and pages and wires its listeners.
      */
     private function bootDomain(Domain $domain, Dispatcher $events): void
     {
-        $this->loadMigrationsFrom($domain->migrations());
-
         foreach ($domain->routes() as $routes) {
             Route::middleware(['web', 'auth'])->group($routes);
         }

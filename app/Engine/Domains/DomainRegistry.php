@@ -86,6 +86,24 @@ final class DomainRegistry
     }
 
     /**
+     * Every listed domain whose required domains are listed too, on or off: the domains whose tables an installation
+     * keeps up to date, so a domain switched on again finds its tables as its code expects them.
+     *
+     * @return list<Domain>
+     */
+    public function installable(): array
+    {
+        $domains = $this->listed();
+
+        do {
+            $before = count($domains);
+            $domains = self::withRequirementsMet($domains);
+        } while (count($domains) < $before);
+
+        return $domains;
+    }
+
+    /**
      * The listed domain the key names, on or off; none for a key no listed domain has.
      *
      * @param  string  $key

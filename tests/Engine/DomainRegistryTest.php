@@ -205,6 +205,33 @@ final class DomainRegistryTest extends EngineTestCase
         $this->assertSame([TestDomain::class, BoxLabelsDomain::class], array_map(get_class(...), $registry->listed()));
     }
 
+    public function test_a_switched_off_domain_keeps_its_tables_up_to_date(): void
+    {
+        Bus::fake([ReloadServer::class]);
+
+        $this->app->forgetInstance(CommandBus::class);
+
+        $this->actor();
+
+        $this->app->instance(DomainRegistry::class, $this->registryOf(TestDomain::class, BoxLabelsDomain::class));
+
+        $data = UpdateDomainSwitchData::from(['isOn' => false]);
+
+        $this->dispatch(new UpdateDomainSwitchCommand('test', $data));
+
+        $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
+        $installable = array_map(get_class(...), $registry->installable());
+
+        $this->assertSame([TestDomain::class, BoxLabelsDomain::class], $installable);
+    }
+
+    public function test_a_domain_whose_requirement_is_not_listed_brings_no_tables(): void
+    {
+        $registry = $this->registryOf(BoxLabelsDomain::class);
+
+        $this->assertSame([], $registry->installable());
+    }
+
     public function test_every_core_domain_runs_without_being_listed(): void
     {
         $reflectors = $this->app->make(ReflectorFactory::class);
