@@ -420,7 +420,7 @@ return [
     'mcp.tools.create_link.target.description' => 'The other record, written type:number or type:id, such as rule:12.',
     'mcp.tools.delete_link.description' => 'Unlinks two records.',
     'mcp.tools.delete_link.link.description' => 'The id of the link.',
-    'mcp.tools.learn_shell_classification.actions.description' => 'Every action the command takes; none for one that reads, writes and runs nothing.',
+    'mcp.tools.learn_shell_classification.actions.description' => 'Every action the command takes. Send an empty list for one that reads, writes and runs nothing, such as one that only prints its version.',
     'mcp.tools.learn_shell_classification.description' => 'Classifies a shell command the journal could not classify: give the command as the journal showed it and every action it takes. The journal then knows every command of its shape.',
     'mcp.tools.learn_shell_classification.segment.description' => 'The command as the journal showed it.',
     'mcp.tools.read_process.description' => 'Reads a process that was started with processes_start: whether it still runs, the code it ended with and the last lines it printed.',

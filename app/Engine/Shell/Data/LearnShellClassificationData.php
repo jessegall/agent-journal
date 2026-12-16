@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Shell\Classifying\Enums\Action;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * A segment an agent ran, as the journal showed it, and the actions the agent says it takes.
@@ -21,6 +22,7 @@ final class LearnShellClassificationData extends JournalData
     public function __construct(
         #[Min(1), Max(4000)]
         public readonly string $segment,
+        #[Present]
         public readonly array $actions,
     ) {}
 }

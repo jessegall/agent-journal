@@ -36,4 +36,22 @@ final class LearnShellClassificationToolTest extends EngineTestCase
             'actions' => 'read,build',
         ]);
     }
+
+    public function test_a_command_that_does_nothing_special_is_classified_with_no_actions(): void
+    {
+        $this->actor();
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        JournalServer::tool(LearnShellClassificationTool::class, [
+            'segment' => 'zork --version',
+            'actions' => [],
+        ])
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('shell_dynamic_learned_classifications', [
+            'program' => 'zork',
+            'actions' => '',
+        ]);
+    }
 }
