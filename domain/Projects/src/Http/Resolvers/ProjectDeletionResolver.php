@@ -13,6 +13,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogRecordRequest;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
+use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageEntryData;
 use Domain\Projects\Enums\StorageEntryType;
@@ -91,7 +92,13 @@ final readonly class ProjectDeletionResolver implements PageResolver
         $title = __('projects.storage_delete_dialog.title');
         $line = __('projects.storage_delete_dialog.line');
 
-        return DeletionData::of($storage->id, $title, $line, [...self::sectionsOf($contents), $backupSection], $delete);
+        $sections = [
+            ...self::sectionsOf($contents),
+            ...self::dockerSectionsOf($project->dockerFoldersOf($storage)),
+            $backupSection,
+        ];
+
+        return DeletionData::of($storage->id, $title, $line, $sections, $delete);
     }
 
     /**
@@ -144,8 +151,33 @@ final readonly class ProjectDeletionResolver implements PageResolver
         return DeletionData::of($project->id, $title, $line, [
             $agentSection,
             ...self::volumeSectionsOf($project, $contents),
+            ...self::dockerSectionsOf($project->dockerFolders()),
             $backupSection,
         ], $delete);
+    }
+
+    /**
+     * The section that says the folders' Docker images, containers and databases go too, when any folder kept them.
+     *
+     * @param  list<DockerStoreFolderData>  $folders
+     * @return list<ReaderSectionData>
+     */
+    private static function dockerSectionsOf(array $folders): array
+    {
+        if ($folders === []) {
+            return [];
+        }
+
+        $line = ReaderLineData::from(['text' => __('projects.docker.deleted_too')]);
+
+        return [
+            ReaderSectionData::from([
+                'title' => __('projects.docker.title'),
+                'lines' => [
+                    $line,
+                ],
+            ]),
+        ];
     }
 
     /**

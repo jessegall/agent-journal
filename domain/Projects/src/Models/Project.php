@@ -31,6 +31,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateProjectTransferData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\DeleteProjectStorageData;
+use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
@@ -214,6 +215,26 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $store->grantTo($containerId, $actorId);
 
         return $store;
+    }
+
+    /**
+     * Every folder generation of the project that kept its own Docker.
+     *
+     * @return list<DockerStoreFolderData>
+     */
+    public function dockerFolders(): array
+    {
+        return array_values($this->dockerStores->map->folder()->all());
+    }
+
+    /**
+     * The generations of the storage's folder that kept their own Docker.
+     *
+     * @return list<DockerStoreFolderData>
+     */
+    public function dockerFoldersOf(ProjectStorage $storage): array
+    {
+        return array_values($this->dockerStores->where('storage_id', $storage->id)->map->folder()->all());
     }
 
     /**

@@ -47,9 +47,9 @@ final class ProjectDockerFolder extends JournalDto
     }
 
     /**
-     * The folder of this folder generation.
+     * The folder of this folder generation, which holds its socket and its data.
      */
-    private function folder(): string
+    public function folder(): string
     {
         return "{$this->root}/{$this->storageId}/{$this->generation}";
     }

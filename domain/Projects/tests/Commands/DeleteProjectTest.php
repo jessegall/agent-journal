@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
@@ -16,15 +17,41 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
-use Domain\Projects\Tests\Support\SeedsStorage;
+use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\File;
 
 #[CommandTest(DeleteProjectCommand::class)]
 final class DeleteProjectTest extends EngineTestCase
 {
-    use SeedsStorage;
+    use SeedsDockerWriters;
 
     private const string CONTENTS = "new 12 notes.txt\nfingerprint of-the-notes";
+
+    public function test_the_docker_of_its_folders_stops_and_its_data_goes_with_the_project(): void
+    {
+        $this->actor();
+
+        $root = storage_path('framework/testing/project-docker');
+
+        config(['journal.projects.docker_root' => $root]);
+
+        $agent = $this->dockerWriter();
+        $checkout = $this->checkoutOf($agent);
+        $docker = $this->startAgent($agent);
+        $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}";
+        $daemons = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => $start->runsDocker);
+        $daemonName = $daemons[array_key_last($daemons)]->name;
+
+        File::put("{$folder}/data/database.db", 'rows');
+
+        Bus::fake([RemoveProjectLeftover::class]);
+
+        $this->dispatch(new DeleteProjectCommand($checkout->project_id, DeleteProjectData::from([])));
+
+        $this->assertNull($docker->inspectNamed($daemonName));
+        $this->assertDirectoryDoesNotExist($folder);
+    }
 
     public function test_the_project_goes_and_what_is_left_of_it_is_written_down_for_its_cleanup(): void
     {

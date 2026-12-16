@@ -511,4 +511,5 @@ return [
     'docker.last_used' => 'Last used',
     'docker.not_used' => 'Docker hasn’t run in this project yet. It starts when an agent uses it.',
     'docker.off' => 'Docker is off. Turn it on in this project.',
+    'docker.deleted_too' => 'Its Docker images, containers and databases are deleted too. They cannot be restored.',
 ];

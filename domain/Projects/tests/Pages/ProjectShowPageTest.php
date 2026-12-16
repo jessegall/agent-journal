@@ -253,6 +253,10 @@ final class ProjectShowPageTest extends EngineTestCase
                 ->where('projectDocker.folders.0.state', __('projects.docker.running'))
                 ->where('projectDocker.switchAction.label', __('projects.actions.turn_off_docker'))
                 ->where('projectDocker.switchAction.href', fn (string $href): bool => str_contains($href, 'disable'))));
+
+        $this->get("/projects/{$project->id}?record={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
+                ->where('deletion.sections', fn (Collection $sections): bool => $sections->contains('title', __('projects.docker.title')))));
     }
 
     public function test_deleting_a_copy_stays_on_the_project_and_deleting_the_project_goes_to_the_list(): void

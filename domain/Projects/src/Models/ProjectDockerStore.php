@@ -7,6 +7,7 @@ namespace Domain\Projects\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Carbon\CarbonImmutable;
+use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Enums\ProjectDockerState;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Resources\ProjectDockerStoreResource;
@@ -122,6 +123,14 @@ final class ProjectDockerStore extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The folder generation the store keeps its Docker in.
+     */
+    public function folder(): DockerStoreFolderData
+    {
+        return DockerStoreFolderData::from(['storageId' => $this->storage_id, 'generation' => $this->generation]);
+    }
 
     /**
      * The label of the folder the store belongs to, as the project shows its files.

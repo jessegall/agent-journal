@@ -17,12 +17,14 @@ use App\Engine\Shell\ProcessReader;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
+use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectDockerStore;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Filesystem\Filesystem;
 use Override;
 use PhpOption\Option;
 
@@ -44,6 +46,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         private DriverRunStore $runs,
         private ProcessReader $processes,
         private DiskSpaceReader $disks,
+        private Filesystem $files,
         #[Config('journal.projects.docker_root')]
         private string $root,
     ) {}
@@ -104,6 +107,23 @@ final readonly class ProjectDockerRunner implements ProjectDocker
 
         foreach ($stores as $store) {
             $this->daemons->stop($this->storeFolderOf($store));
+        }
+    }
+
+    /**
+     * Stops the daemon of each folder and deletes its socket and data.
+     *
+     * @param  list<DockerStoreFolderData>  $folders
+     * @return void
+     */
+    public function remove(array $folders): void
+    {
+        foreach ($folders as $removed) {
+            $folder = $this->folderAt($removed->storageId, $removed->generation);
+
+            $this->daemons->stop($folder);
+
+            $this->files->deleteDirectory($folder->folder());
         }
     }
 
