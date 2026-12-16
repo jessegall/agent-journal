@@ -16,9 +16,16 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
+use App\Engine\Docker\Dto\ImageInspection;
+use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Exceptions\IncompleteDockerReply;
+use App\Engine\Docker\Support\BuildLines;
 use App\Engine\Docker\Support\DockerLogText;
+use Carbon\CarbonImmutable;
+use Generator;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Psr7\BufferStream;
 use Illuminate\Container\Attributes\Config;
@@ -39,14 +46,15 @@ use PhpOption\Some;
 final readonly class DockerClient
 {
     /**
-     * The longest a build may take: a first build downloads its base image and packages.
-     */
-    private const int BUILD_SECONDS_LIMIT = 900;
-
     /**
      * The longest a read of an attached output waits for bytes, so a silent command does not block its reader.
      */
     private const int READ_WAIT_SECOND_LIMIT = 1;
+
+    /**
+     * The longest line of a build's answer the journal reads.
+     */
+    private const int BUILD_LINE_BYTES_LIMIT = 1048576;
 
     public function __construct(
         private Factory $http,
@@ -56,12 +64,16 @@ final readonly class DockerClient
     ) {}
 
     /**
-     * Builds the image from its Dockerfile with the Dockerfile's folder as the context, and returns each step of it.
+     * Builds the image from its Dockerfile with the Dockerfile's folder as the context, and gives each line of Docker's
+     * answer as it comes, until the deadline.
      *
      * @param  DockerImage  $image
-     * @return array<int, BuildStep>
+     * @param  CarbonImmutable  $deadline
+     * @return Generator<int, BuildStep>
+     *
+     * @throws ImageBuildFailed when a line is longer than the journal reads, or the answer stops inside a line
      */
-    public function buildImage(DockerImage $image): array
+    public function buildSteps(DockerImage $image, CarbonImmutable $deadline): Generator
     {
         $query = [
             't' => $image->name(),
@@ -69,15 +81,59 @@ final readonly class DockerClient
         ];
 
         $context = $this->contextOf($image->contextFolder());
+        $seconds = max(1, (int) ceil(CarbonImmutable::now()->diffInSeconds($deadline)));
 
         $response = $this->endpoint()
-            ->timeout(self::BUILD_SECONDS_LIMIT)
+            ->timeout($seconds)
+            ->withOptions(['stream' => true])
             ->withQueryParameters($query)
             ->withBody($context, 'application/x-tar')
             ->post('build')
             ->throw();
 
-        return self::stepsOf($response);
+        $lines = new BuildLines($response->toPsrResponse()->getBody(), self::BUILD_LINE_BYTES_LIMIT);
+
+        foreach ($lines->read() as $line) {
+            yield BuildStep::fromLine($line);
+        }
+
+        if ($lines->wasCut()) {
+            throw ImageBuildFailed::truncated($image->name());
+        }
+    }
+
+    /**
+     * What Docker reports of the image; none when Docker holds no image of that name.
+     *
+     * @param  string  $reference
+     * @return Option<ImageInspection>
+     */
+    public function inspectImage(string $reference): Option
+    {
+        $image = rawurlencode($reference);
+        $response = $this->endpoint()->get("images/{$image}/json");
+
+        if ($response->notFound()) {
+            return None::create();
+        }
+
+        return new Some(ImageInspection::from($response->throw()->json()));
+    }
+
+    /**
+     * Removes the one tag, without force, so an image a container still uses stays; a tag that is gone counts as
+     * removed.
+     */
+    public function removeImageTag(string $tag): void
+    {
+        $image = rawurlencode($tag);
+        $response = $this->endpoint()->delete("images/{$image}");
+
+        if ($response->notFound()) {
+            return;
+        }
+
+        $response->throw();
     }
 
     /**
@@ -93,20 +149,6 @@ final readonly class DockerClient
         }
 
         return $response->throw()->successful();
-    }
-
-    /**
-     * The steps a build answered with: one JSON object per line rather than one document, so each line is decoded on
-     * its own; a failed step says so in its error field.
-     *
-     * @param  Response  $response
-     * @return list<BuildStep>
-     */
-    private static function stepsOf(Response $response): array
-    {
-        $lines = explode("\n", trim($response->body()));
-
-        return array_map(BuildStep::fromLine(...), $lines);
     }
 
     /**
@@ -301,12 +343,20 @@ final readonly class DockerClient
 
     /**
      * Waits until the container's command ends, at most the seconds given, and returns its exit code.
+     *
+     * @throws IncompleteDockerReply when Docker's answer holds no exit code or an error
      */
     public function waitForContainer(string $containerId, int $seconds): int
     {
         $response = $this->containers()->timeout($seconds)->post("{$containerId}/wait")->throw();
+        $exitCode = $response->json('StatusCode');
+        $isComplete = is_int($exitCode) && $response->json('Error') === null;
 
-        return (int) $response->json('StatusCode');
+        if ($isComplete) {
+            return $exitCode;
+        }
+
+        throw IncompleteDockerReply::waiting($containerId);
     }
 
     /**
@@ -338,7 +388,25 @@ final readonly class DockerClient
      */
     public function machineCapacity(): MachineCapacityData
     {
-        return MachineCapacityData::from($this->endpoint()->get('info')->throw()->json());
+        return MachineCapacityData::from($this->info());
+    }
+
+    /**
+     * The machine Docker builds and runs images on.
+     */
+    public function imageMachine(): ImageMachine
+    {
+        return ImageMachine::from($this->info());
+    }
+
+    /**
+     * What Docker reports of itself and the machine it runs on.
+     *
+     * @return array<string, mixed>
+     */
+    private function info(): array
+    {
+        return $this->endpoint()->get('info')->throw()->json();
     }
 
     /**

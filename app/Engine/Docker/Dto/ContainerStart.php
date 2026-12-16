@@ -31,6 +31,7 @@ final class ContainerStart extends JournalDto
      * @param  string|null  $workingFolder  where the command starts, or the image's own when none is given
      * @param  ContainerLimit|null  $limit
      * @param  bool  $isOffline
+     * @param  bool  $hasBoundedLogs  whether Docker keeps at most a small log of what it printed
      */
     public function __construct(
         public readonly string $image,
@@ -43,6 +44,7 @@ final class ContainerStart extends JournalDto
         public readonly string|null $workingFolder = null,
         public readonly ContainerLimit|null $limit = null,
         public readonly bool $isOffline = false,
+        public readonly bool $hasBoundedLogs = false,
     ) {}
 
     /**
@@ -132,6 +134,15 @@ final class ContainerStart extends JournalDto
     public function withoutNetwork(): self
     {
         return clone ($this, ['isOffline' => true]);
+    }
+
+    /**
+     * The same start for a check of an image: no network, and a small log, so a check that prints without end fills
+     * nothing.
+     */
+    public function asCheck(): self
+    {
+        return clone ($this, ['isOffline' => true, 'hasBoundedLogs' => true]);
     }
 
     /**

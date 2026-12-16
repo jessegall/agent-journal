@@ -13,9 +13,11 @@ use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
+use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Log\LogManager;
 use Override;
@@ -38,6 +40,51 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     public function buildImage(DockerImage $image): void
     {
         $this->logged('build image', $image->name(), fn () => $this->docker->buildImage($image));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
+    {
+        $this->logged('build image', $image->name(), fn () => $this->docker->buildWithOutput($image, $deadline, $receive));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function inspectImage(string $reference): Option
+    {
+        return $this->logged('inspect image', $reference, fn (): Option => $this->docker->inspectImage($reference));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeImageTag(string $tag): void
+    {
+        $this->logged('remove image tag', $tag, fn () => $this->docker->removeImageTag($tag));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function imageMachine(): ImageMachine
+    {
+        return $this->docker->imageMachine();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function boundedLogs(string $containerId, Closure $receive): void
+    {
+        $this->logged('read logs', $containerId, fn () => $this->docker->boundedLogs($containerId, $receive));
     }
 
     /**

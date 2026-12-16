@@ -12,12 +12,16 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
+use App\Engine\Docker\Dto\ImageInspection;
+use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Docker\ExecOutput;
+use Carbon\CarbonImmutable;
 use Closure;
 use PhpOption\Option;
 
@@ -30,6 +34,46 @@ interface DockerService
      * Builds the image from its Dockerfile, with the Dockerfile's folder as the build's context.
      */
     public function buildImage(DockerImage $image): void;
+
+    /**
+     * Builds the image before the deadline, handing each piece of what the build printed to the receiver; a build that
+     * fails inside Docker's answer, stops early or leaves no image fails.
+     *
+     * @param  DockerImage  $image
+     * @param  CarbonImmutable  $deadline
+     * @param  Closure(string): void  $receive
+     * @return void
+     *
+     * @throws ImageBuildFailed
+     */
+    public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void;
+
+    /**
+     * What Docker reports of the image; none when Docker holds no image of that name.
+     *
+     * @param  string  $reference
+     * @return Option<ImageInspection>
+     */
+    public function inspectImage(string $reference): Option;
+
+    /**
+     * Removes one tag of an image without force; a tag that is gone counts as removed.
+     */
+    public function removeImageTag(string $tag): void;
+
+    /**
+     * The machine Docker builds and runs images on.
+     */
+    public function imageMachine(): ImageMachine;
+
+    /**
+     * Hands what the container printed, its output and errors in the order they came, to the receiver.
+     *
+     * @param  string  $containerId
+     * @param  Closure(string): void  $receive
+     * @return void
+     */
+    public function boundedLogs(string $containerId, Closure $receive): void;
 
     /**
      * Whether Docker holds an image of this name.

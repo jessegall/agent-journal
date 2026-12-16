@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Docker\Dto;
+
+use App\Engine\Data\JournalDto;
+use Spatie\LaravelData\Attributes\MapInputName;
+
+/**
+ * What Docker reports of an image: its id, the system and processor it runs on, its configuration and its layers.
+ */
+final class ImageInspection extends JournalDto
+{
+    /**
+     * @param  string  $id  the image's content digest, such as sha256:d9e8…
+     * @param  string  $os
+     * @param  string  $architecture
+     * @param  array<string, mixed>  $config  the image's own settings: its command, environment and working folder
+     * @param  array{Type?: string, Layers?: list<string>}  $rootFs
+     */
+    public function __construct(
+        #[MapInputName('Id')]
+        public readonly string $id,
+        #[MapInputName('Os')]
+        public readonly string $os,
+        #[MapInputName('Architecture')]
+        public readonly string $architecture,
+        #[MapInputName('Config')]
+        public readonly array $config,
+        #[MapInputName('RootFS')]
+        public readonly array $rootFs,
+    ) {}
+
+    /**
+     * The platform the image runs on, such as linux/arm64.
+     */
+    public function platform(): string
+    {
+        return "{$this->os}/{$this->architecture}";
+    }
+}

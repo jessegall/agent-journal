@@ -15,6 +15,7 @@ use App\Engine\Docker\Dto\ContainerState;
 use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
+use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
@@ -100,6 +101,13 @@ final class SeenDocker implements DockerService
     public array $builtImages = [];
 
     /**
+     * The ids of the containers that were killed.
+     *
+     * @var list<string>
+     */
+    public array $killedContainers = [];
+
+    /**
      * @var list<ContainerStart>
      */
     public array $startedContainers = [];
@@ -130,6 +138,51 @@ final class SeenDocker implements DockerService
     public function buildImage(DockerImage $image): void
     {
         $this->builtImages[] = $image;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
+    {
+        $this->builtImages[] = $image;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function inspectImage(string $reference): Option
+    {
+        throw self::notMade(__FUNCTION__);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeImageTag(string $tag): void
+    {
+        throw self::notMade(__FUNCTION__);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function imageMachine(): ImageMachine
+    {
+        throw self::notMade(__FUNCTION__);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function boundedLogs(string $containerId, Closure $receive): void
+    {
+        $receive($this->outputOf($containerId));
     }
 
     /**
@@ -341,7 +394,7 @@ final class SeenDocker implements DockerService
     #[Override]
     public function isRunning(string $containerId): bool
     {
-        return false;
+        return $this->isStillRunning;
     }
 
     /**
@@ -350,7 +403,7 @@ final class SeenDocker implements DockerService
     #[Override]
     public function killContainer(string $containerId): void
     {
-        throw self::notMade(__FUNCTION__);
+        $this->killedContainers[] = $containerId;
     }
 
     /**

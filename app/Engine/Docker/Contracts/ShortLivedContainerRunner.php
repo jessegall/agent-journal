@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Contracts;
 
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use Closure;
+use PhpOption\Option;
 
 /**
  * Runs short-lived containers of an image built from its Dockerfile, and removes each once it ended.
@@ -48,4 +51,15 @@ interface ShortLivedContainerRunner
         array $mounts,
         int $secondsLimit,
     ): ContainerResult;
+
+    /**
+     * Runs a check in a container of an image Docker already holds, without network and with its logs bounded: its exit
+     * code, none when it still ran at the limit; what it printed goes to the receiver, also when it timed out.
+     *
+     * @param  ContainerStart  $start
+     * @param  int  $seconds
+     * @param  Closure(string): void  $receive
+     * @return Option<int>
+     */
+    public function checkImage(ContainerStart $start, int $seconds, Closure $receive): Option;
 }

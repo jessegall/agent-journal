@@ -21,12 +21,24 @@ final class HostConfigData extends JournalData
     private const string NO_NETWORK = 'none';
 
     /**
+     * A log of at most one file of one megabyte, for a container whose output is only read once.
+     */
+    private const array BOUNDED_LOG = [
+        'Type' => 'json-file',
+        'Config' => [
+            'max-size' => '1m',
+            'max-file' => '1',
+        ],
+    ];
+
+    /**
      * @param  bool  $hasInit
      * @param  list<string>  $extraHosts  each as name:address
      * @param  list<MountConfigData>  $mounts
      * @param  int|Optional  $nanoCpus
      * @param  int|Optional  $memoryBytes
      * @param  string|Optional  $networkMode
+     * @param  array{Type: string, Config: array<string, string>}|Optional  $logConfig
      */
     public function __construct(
         #[MapOutputName('Init')]
@@ -41,6 +53,8 @@ final class HostConfigData extends JournalData
         public readonly int|Optional $memoryBytes,
         #[MapOutputName('NetworkMode')]
         public readonly string|Optional $networkMode = new Optional(),
+        #[MapOutputName('LogConfig')]
+        public readonly array|Optional $logConfig = new Optional(),
     ) {}
 
     /**
@@ -61,6 +75,10 @@ final class HostConfigData extends JournalData
 
         if ($start->isOffline) {
             $config['networkMode'] = self::NO_NETWORK;
+        }
+
+        if ($start->hasBoundedLogs) {
+            $config['logConfig'] = self::BOUNDED_LOG;
         }
 
         return self::from($config);

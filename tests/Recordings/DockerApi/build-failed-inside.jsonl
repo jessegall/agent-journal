@@ -1,0 +1,8 @@
+{"stream":"Step 1/2 : FROM alpine:3.20"}
+{"stream":"\n"}
+{"stream":" ---\u003e d9e853e87e55\n"}
+{"stream":"Step 2/2 : RUN echo about-to-fail \u0026\u0026 false"}
+{"stream":"\n"}
+{"stream":" ---\u003e Running in a56a04e202a7\n"}
+{"stream":"about-to-fail\n"}
+{"error":"The command '/bin/sh -c echo about-to-fail \u0026\u0026 false' returned a non-zero code: 1","errorDetail":{"code":1,"message":"The command '/bin/sh -c echo about-to-fail \u0026\u0026 false' returned a non-zero code: 1"}}

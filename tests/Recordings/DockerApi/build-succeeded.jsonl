@@ -1,0 +1,12 @@
+{"stream":"Step 1/2 : FROM alpine:3.20"}
+{"stream":"\n"}
+{"stream":" ---\u003e d9e853e87e55\n"}
+{"stream":"Step 2/2 : RUN echo built-ok"}
+{"stream":"\n"}
+{"stream":" ---\u003e Running in c74c54a1b173\n"}
+{"stream":"built-ok\n"}
+{"stream":" ---\u003e Removed intermediate container c74c54a1b173\n"}
+{"stream":" ---\u003e a68c87359877\n"}
+{"aux":{"ID":"sha256:a68c8735987762bfb15da011dd88d2caf41528962436e4de9a9215f188c20740"}}
+{"stream":"Successfully built a68c87359877\n"}
+{"stream":"Successfully tagged journal-record-ok:1\n"}

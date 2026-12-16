@@ -65,6 +65,51 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function checkImage(ContainerStart $start, int $seconds, Closure $receive): Option
+    {
+        $check = $this->checkWithin($seconds, $receive);
+
+        return $this->docker->withTemporaryContainer($start->asCheck(), $check);
+    }
+
+    /**
+     * The check that reads how a container ended within the seconds, and hands what it printed to the receiver.
+     *
+     * @param  int  $seconds
+     * @param  Closure(string): void  $receive
+     * @return Closure(Container): Option<int>
+     */
+    private function checkWithin(int $seconds, Closure $receive): Closure
+    {
+        return fn (Container $container): Option => $this->checkedExit($container, $seconds, $receive);
+    }
+
+    /**
+     * The container's exit code within the seconds; a container still running is stopped, and its output is read in
+     * every case.
+     *
+     * @param  Container  $container
+     * @param  int  $seconds
+     * @param  Closure(string): void  $receive
+     * @return Option<int>
+     */
+    private function checkedExit(Container $container, int $seconds, Closure $receive): Option
+    {
+        try {
+            return $this->exitCodeWithin($container->id, $seconds);
+        } finally {
+            if ($this->docker->isRunning($container->id)) {
+                $this->docker->killContainer($container->id);
+            }
+
+            $this->docker->boundedLogs($container->id, $receive);
+        }
+    }
+
+    /**
      * The report that reads how a container ended within the seconds.
      *
      * @param  int  $secondsLimit

@@ -15,4 +15,20 @@ final class ImageBuildFailed extends RuntimeException
     {
         return new self("Docker could not build the image {$image}: {$error}");
     }
+
+    /**
+     * Fails for a build whose answer stopped before Docker said it built the image, or that left no image behind.
+     */
+    public static function unfinished(string $image): self
+    {
+        return new self("Docker's build of the image {$image} ended without the image it should have built.");
+    }
+
+    /**
+     * Fails for a build that printed a line longer than the journal reads.
+     */
+    public static function truncated(string $image): self
+    {
+        return new self("Docker's build of the image {$image} printed a line too long to read.");
+    }
 }

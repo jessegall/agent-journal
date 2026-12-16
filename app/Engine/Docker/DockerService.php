@@ -13,6 +13,7 @@ use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
+use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
@@ -22,6 +23,7 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Sleep;
 use Override;
 use PhpOption\Option;
@@ -35,6 +37,11 @@ final readonly class DockerService implements Contracts\DockerService
 
     private const int EXEC_WAIT_MILLISECONDS = 200;
 
+    /**
+     * The longest a build without a deadline of its own may take: a first build downloads its base image and packages.
+     */
+    private const int BUILD_SECONDS_LIMIT = 900;
+
     private const int STILL_RUNNING = -1;
 
     public function __construct(private DockerClient $client) {}
@@ -45,12 +52,76 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function buildImage(DockerImage $image): void
     {
-        foreach ($this->client->buildImage($image) as $step) {
-            if ($step->error !== null) {
-                throw ImageBuildFailed::of($image->name(), $step->error);
+        $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
+
+        $this->buildWithOutput($image, $deadline, self::discard(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
+    {
+        $isComplete = false;
+
+        foreach ($this->client->buildSteps($image, $deadline) as $step) {
+            $step->assertSucceeded($image);
+
+            if ($step->stream !== null) {
+                $receive($step->stream);
             }
+
+            $isComplete = $isComplete || $step->isCompletion();
+        }
+
+        $isBuilt = $isComplete && $this->client->inspectImage($image->name())->isDefined();
+
+        if (! $isBuilt) {
+            throw ImageBuildFailed::unfinished($image->name());
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function inspectImage(string $reference): Option
+    {
+        return $this->client->inspectImage($reference);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeImageTag(string $tag): void
+    {
+        $this->client->removeImageTag($tag);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function imageMachine(): ImageMachine
+    {
+        return $this->client->imageMachine();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function boundedLogs(string $containerId, Closure $receive): void
+    {
+        $receive($this->client->containerLogs($containerId));
+    }
+
+    /**
+     * Drops what a build printed, for a build nobody reads the output of.
+     */
+    private static function discard(string $printed): void {}
 
     /**
      * {@inheritDoc}
