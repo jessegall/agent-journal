@@ -24,7 +24,8 @@ def roles: {
     line: {dark: 237, light: 251, plain: 8},
     key: {dark: 254, light: 234, plain: null, bold: true},
     verb: {dark: 247, light: 59, plain: 8},
-    track: {dark: 237, light: 252, plain: 8}
+    track: {dark: 237, light: 252, plain: 8},
+    onaccent: {dark: 234, light: 231, plain: null, bold: true}
 };
 
 def fill_colour: if $theme == "dark" then 236 else 254 end;
@@ -201,8 +202,16 @@ def confirm_rows($section; $focus; $keys):
         gap
     ]);
 
+# A button: its label with two cells of fill on each side, focused in Accent with › two cells before it; in plain
+# characters [ Continue ].
 def button_rows($section; $focus):
-    [row([strong($section.label; "text")]; []; ($focus == $section.key))];
+    ($focus == $section.key) as $focused
+    | (if $focused then [piece((if ascii then ">" else "›" end); "accent") + {bold: true}, piece(" "; "text")]
+       else [piece("  "; "text")] end) as $sign
+    | (if ascii then [{text: ("[ " + $section.label + " ]"), role: "text", bold: $focused}]
+       elif $focused then [{text: ("  " + $section.label + "  "), role: "onaccent", bold: true, fill: "accent"}]
+       else [{text: ("  " + $section.label + "  "), role: "text", bold: false, fill: "fill"}] end) as $body
+    | [row($sign + $body; []; false)];
 
 # A notice: its sign at the text column and its words two cells after it, a second line under the words in Muted;
 # without colour the sign stands in brackets and the words four cells after it.

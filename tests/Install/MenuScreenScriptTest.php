@@ -100,6 +100,33 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertMatchesRegularExpression('/\b\d+-10 of 10\b/', $drawn);
     }
 
+    public function test_a_focused_button_stands_in_brackets_after_the_cursor_in_plain_characters(): void
+    {
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    [
+                        'type' => 'header',
+                        'title' => 'Send files',
+                        'line' => null,
+                    ],
+                    [
+                        'type' => 'button',
+                        'key' => 'move',
+                        'label' => 'Send 1 file',
+                        'onSelect' => [],
+                    ],
+                ],
+            ],
+            'focus' => 'move',
+            'values' => [],
+        ];
+
+        $drawn = $this->drawnScreen(70, 14, $screen);
+
+        $this->assertMatchesRegularExpression('/>.*\[ Send 1 file \]/', $drawn);
+    }
+
     public function test_a_screen_24_lines_high_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
     {
         $lines = array_map(static fn (int $at): array => [
