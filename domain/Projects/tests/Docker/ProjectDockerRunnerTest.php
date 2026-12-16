@@ -94,6 +94,26 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(0, $this->dockerStores()->heldBy($agentId)->count());
     }
 
+    public function test_a_terminal_of_the_writer_gets_its_folders_docker_and_lets_it_go_when_it_closes(): void
+    {
+        $agent = $this->dockerWriter();
+        $docker = $this->startAgent($agent);
+
+        $terminal = $this->app->make(DockerProgramLauncher::class)->startTerminal($this->startOf($agent));
+
+        $terminalStart = $this->startedNamed($docker, 'journal-run-');
+        $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');
+        $terminalId = $this->idOf($docker, $terminalStart);
+
+        $this->assertSame(['1000'], $terminalStart->groups);
+        $this->assertSame($terminalId, $daemonStart->networkOf);
+        $this->assertSame(1, $this->dockerStores()->heldBy($terminalId)->count());
+
+        $terminal->close();
+
+        $this->assertSame(0, $this->dockerStores()->heldBy($terminalId)->count());
+    }
+
     public function test_an_unused_daemon_stops_and_keeps_its_data_and_the_next_turn_starts_it_on_the_same_data(): void
     {
         $agent = $this->dockerWriter();

@@ -216,11 +216,15 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             $containerStart = $containerStart->withEnvironmentEntry($variable, $value);
         }
 
-        $container = $this->docker->startContainer($containerStart);
+        $this->ensureProjectDockerFolder($start);
+
+        $container = $this->docker->startContainer($this->withProjectSocket($containerStart, $start));
+
+        $this->registerProjectDocker($start, $container->id);
 
         $socket = new UnixSocket("{$source}/stdio.sock");
 
-        return new ContainerSocket($socket, $this->docker, $container->id);
+        return new ContainerSocket($socket, $this->docker, $container->id, $this->projectDockers());
     }
 
     /**
