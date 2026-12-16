@@ -30,7 +30,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * requiring it" or "path:line<TAB>Domain holds an id of Other's Model".
  *
  * @phpstan-type Fact array{
- *     type: 'requires'|'optional'|'uses'|'model'|'holds'|'engine-part',
+ *     type: 'requires'|'optional'|'uses'|'model'|'holds'|'contract-id',
  *     domain: string,
  *     named: list<string>,
  *     marks: list<string>,
@@ -75,7 +75,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-requirement:4';
+        return 'domain-requirement:5';
     }
 
     /**
@@ -145,7 +145,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
         $holds = [];
         $models = [];
         $coreModels = [];
-        $engineSubjects = [];
+        $contractIds = [];
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
             match ($fact['type']) {
@@ -155,7 +155,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
                     $fact['domain'],
                     $fact['marks'] !== [],
                 ],
-                'engine-part' => $engineSubjects[$fact['named'][0]] = true,
+                'contract-id' => $contractIds[$fact['named'][0]] = true,
                 default => $named[$fact['type']][$fact['domain']] = $fact['named'],
             };
         }
@@ -186,8 +186,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
                 ...$optional,
             ];
 
-            $isEngineWord = isset($engineSubjects["{$model}s"]);
-            $isCore = ($coreModels[$model] ?? false) || $isEngineWord;
+            $isCore = ($coreModels[$model] ?? false) || isset($contractIds[$model]);
 
             if (! $isCore && $owner !== $hold['domain'] && ! in_array($owner, $usableDomains, true)) {
                 $faults[] = "{$hold['location']}\t{$hold['domain']} holds an id of {$owner}'s {$model}";
@@ -212,7 +211,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     }
 
     /**
-     * @param  'requires'|'optional'|'uses'|'model'|'holds'|'engine-part'  $type
+     * @param  'requires'|'optional'|'uses'|'model'|'holds'|'contract-id'  $type
      * @param  string  $domain
      * @param  list<string>  $named
      * @param  list<string>  $marks
@@ -278,7 +277,8 @@ final readonly class DomainRequirementValidator extends CodeValidator
     }
 
     /**
-     * The facts of the id properties an engine class declares; a contract, which a domain fills in, is left out.
+     * The facts of an app class: the ids its contract declares, which a domain that fills it in may hold, or else the
+     * id properties it declares.
      *
      * @param  ClassLike  $class
      * @param  string  $className
@@ -291,17 +291,33 @@ final readonly class DomainRequirementValidator extends CodeValidator
             return [];
         }
 
-        $segments = explode('\\', $className);
-        $engineSubjects = ($segments[1] ?? '') === 'Engine' ? [self::fact('engine-part', self::ENGINE, [$segments[2] ?? ''])] : [];
-
         if ($class instanceof Interface_) {
-            return $engineSubjects;
+            return self::contractIdFactsOf($class);
         }
 
-        return [
-            ...$engineSubjects,
-            ...self::propertyFactsOf($class, self::ENGINE, [], $relative),
-        ];
+        return self::propertyFactsOf($class, self::ENGINE, [], $relative);
+    }
+
+    /**
+     * The model of each id a contract's methods take, such as Project for $projectId.
+     *
+     * @return list<Fact>
+     */
+    private static function contractIdFactsOf(Interface_ $contract): array
+    {
+        $facts = [];
+
+        foreach ($contract->getMethods() as $method) {
+            foreach ($method->params as $parameter) {
+                $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+
+                if (str_ends_with($name, 'Id') && $name !== 'actorId') {
+                    $facts[] = self::fact('contract-id', self::ENGINE, [ucfirst(substr($name, 0, -2))]);
+                }
+            }
+        }
+
+        return $facts;
     }
 
     /**
@@ -427,12 +443,13 @@ final readonly class DomainRequirementValidator extends CodeValidator
                         ],
                     ),
                     new FixtureCase(
-                        'an id of a record of a domain that is not required is found, in a property or a column, and one of its own or a required domain is not',
+                        'an id of a record of a domain that is not required is found, in a property or a column, also beside an engine part of its name; one of its own, of a required domain or named by a contract of the journal is not',
                         [
                             'tests/Fixtures/DomainRecordIds',
                         ],
                         [
                             "tests/Fixtures/DomainRecordIds/Domain/Zebras/MoveZebraCommand.php:12\tZebras holds an id of Stables's Stable",
+                            "tests/Fixtures/DomainRecordIds/Domain/Zebras/MoveZebraCommand.php:13\tZebras holds an id of Barns's Barn",
                             "tests/Fixtures/DomainRecordIds/migrations/domain/Zebras/database/migrations/2026_01_01_000000_create_zebras_table.php:16\tZebras holds an id of Stables's Stable",
                         ],
                     ),
