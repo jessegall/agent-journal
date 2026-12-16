@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
+import { onMounted } from "vue";
 import OutcomeMark from "@components/feedback/OutcomeMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import SetupActions from "@components/layout/SetupActions.vue";
@@ -9,7 +10,8 @@ import { visitWhen } from "@shared/visitWhen";
 
 /**
  * A step of a setup as the server configures it, wherever it stands: its mark, title, line, option cards, content and
- * buttons. A form step is a form that Enter submits; a step given the address it goes on to goes there by itself, once.
+ * buttons. A form step is a form that Enter submits; a step given the address it goes on to goes there by itself, once;
+ * a step whose only way on is a card the page acts on takes it by itself.
  */
 
 // ----------[ Setup ]----------
@@ -34,6 +36,7 @@ const emit = defineEmits<{
 // ----------[ Lifecycle ]----------
 
 visitWhen(hasNextHref, nextHrefOf);
+onMounted(takeOnlyWay);
 
 // ----------[ Methods ]----------
 
@@ -43,6 +46,20 @@ function hasNextHref(): boolean {
 
 function nextHrefOf(): string {
     return props.nextHref ?? "";
+}
+
+function onlyActedWay(): SetupOptionData | null {
+    const isOnlyWay = props.layout.options.length === 1 && !props.layout.primary;
+
+    return isOnlyWay && props.layout.options[0].href === null ? props.layout.options[0] : null;
+}
+
+function takeOnlyWay(): void {
+    const option = onlyActedWay();
+
+    if (option) {
+        choose(option);
+    }
 }
 
 function choose(option: SetupOptionData): void {

@@ -44,4 +44,17 @@ describe("a setup step", () => {
 
         expect(view.emitted("option")).toEqual([[command]]);
     });
+
+    it("takes the only way on by itself when the page acts on it", () => {
+        const view = mount(SetupStepBody, { props: { layout } });
+
+        expect(view.emitted("option")).toEqual([[command]]);
+    });
+
+    it("waits for a choice when the step has a button of its own beside its one card", () => {
+        const withButton = { ...layout, primary: { label: "Next", href: "/setup/next" } };
+        const view = mount(SetupStepBody, { props: { layout: withButton } });
+
+        expect(view.emitted("option")).toBeUndefined();
+    });
 });
