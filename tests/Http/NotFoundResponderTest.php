@@ -30,7 +30,7 @@ final class NotFoundResponderTest extends TestDomainTestCase
     {
         Route::middleware(['web', 'auth'])->get('/boxes/{id}', $this->showCollection(...));
 
-        $expected = 'This box does not exist, or it was deleted.';
+        $expected = __('core.responses.not_found_responder.for_missing_record', ['record' => 'box']);
 
         $this->withExceptionHandling()
             ->actingAs($this->signedInUser())

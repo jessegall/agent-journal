@@ -40,7 +40,9 @@ final class RulesRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $expected = "Rule {$first->number}: Run the judge before a commit.\nRule {$second->number}: Name things plainly.";
+        $firstLine = __('rules.to_context_line.text', ['number' => $first->number, 'text' => $first->text]);
+        $secondLine = __('rules.to_context_line.text', ['number' => $second->number, 'text' => $second->text]);
+        $expected = "{$firstLine}\n{$secondLine}";
 
         $this->assertSame($expected, $response->context);
     }

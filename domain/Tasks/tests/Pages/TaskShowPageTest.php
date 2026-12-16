@@ -37,7 +37,7 @@ final class TaskShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $task->id)
             ->where('frame.slotComponent.path', 'components/reader/TaskReader')
-            ->where('reader.meta', "Task {$task->number}")
+            ->where('reader.meta', __('tasks.from_task.with_meta', ['number' => $task->number]))
             ->where('reader.title', 'Fix the socket')
             ->where('reader.state.label', 'Open')
             ->where('reader.menu.groups.0.items.0.label', 'Start')

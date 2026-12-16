@@ -17,6 +17,11 @@ use Override;
  */
 final class MenuScreenScriptTest extends EngineTestCase
 {
+    /**
+     * The line a pulled image shows as in the details of a step.
+     */
+    private const string IMAGE_PULLED = 'Image pulled';
+
     private const string ENTER = "\e[?1049h";
 
     private const string LEAVE = "\e[?1049l";
@@ -443,7 +448,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $lines = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertSame([
-            ['source' => 'web', 'text' => 'Image pulled'],
+            ['source' => 'web', 'text' => self::IMAGE_PULLED],
             ['source' => 'web', 'text' => 'RUN make'],
             ['source' => 'build', 'text' => 'load build definition from Dockerfile'],
             ['source' => '', 'text' => "FROM alpine \u{2713} fertig"],

@@ -23,7 +23,7 @@ final class RuleShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $rule->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.meta', "Rule {$rule->number}")
+            ->where('reader.meta', __('rules.from_rule.with_meta', ['number' => $rule->number]))
             ->where('reader.title', 'Write plain English.')
             ->where('reader.state.label', 'Proposed')
             ->where('reader.menu.groups.0.items.0.label', 'Approve')

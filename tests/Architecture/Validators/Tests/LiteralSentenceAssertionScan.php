@@ -30,6 +30,40 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class LiteralSentenceAssertionScan extends CodeValidator
 {
+    /**
+     * Wording: two or more words in letters and the marks of a sentence, starting with a capitalised word, never a
+     * command, a keyword in capitals, a path, a pattern or a program's output.
+     */
+    private const string PROSE = '/^\p{Lu}(?=\p{Ll}|\s)[\p{L}\p{N}.,!?:;\'"()’]*(?:\s+[\p{L}\p{N}.,!?:;\'"()’]+)+$/u';
+
+    /**
+     * A placeholder of a script or a template in a quoted text, such as {hook.tool}, read as any value.
+     */
+    private const string PLACEHOLDER = '/\\\\\{[^}]*?\\\\\}/';
+
+    /**
+     * Where a longer text, such as a script a test runs, splits into the lines and quoted texts it holds.
+     */
+    private const string FRAGMENT_EDGE = '/["\n]/';
+
+    /**
+     * The word a value put into a literal text is read as.
+     */
+    private const string VALUE = 'value';
+
+    /**
+     * The class of the page Inertia's testing helper hands an assertion closure.
+     */
+    private const string INERTIA_PAGE = 'AssertableInertia';
+
+    /**
+     * The page assertions that compare a prop with a value.
+     */
+    private const array PAGE_WHERES = [
+        'where',
+        'whereAll',
+        'whereContains',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -39,7 +73,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'literal-sentence-assertions-7';
+        return 'literal-sentence-assertions-8';
     }
 
     /**
@@ -48,17 +82,172 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
+        $results = [];
+        $arranged = self::arrangedTextsOf($file->statements);
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Node\Stmt\ClassMethod::class) as $method) {
+            $results = [
+                ...$results,
+                ...self::findingsIn($method),
+            ];
+        }
+
+        return array_values(array_filter($results, static fn (array $finding): bool => ! self::isArranged($finding['sentence'], $arranged)));
+    }
+
+    /**
+     * The literal texts the file writes outside every assertion, such as the values a test seeds or the script it
+     * runs, which an assertion may compare as the test's own data.
+     *
+     * @param  array<Node>  $statements
+     * @return list<string>
+     */
+    private static function arrangedTextsOf(array $statements): array
+    {
+        $inAssertions = [];
+
+        $assertedLocals = [];
+
+        foreach (self::assertionCallsOf($statements) as $call) {
+            foreach (NodeIndex::find($call->args, self::isLiteral(...)) as $literal) {
+                $inAssertions[spl_object_id($literal)] = true;
+            }
+
+            foreach (array_filter($call->args, static fn (Node $argument): bool => $argument instanceof Node\Arg) as $argument) {
+                $assertedLocals = [
+                    ...$assertedLocals,
+                    ...self::comparedLocalsOf($argument->value),
+                ];
+            }
+        }
+
+        foreach (NodeIndex::findInstanceOf($statements, Expr\Assign::class) as $assign) {
+            if ($assign->var instanceof Expr\Variable && in_array($assign->var->name, $assertedLocals, true)) {
+                $inAssertions[spl_object_id($assign->expr)] = true;
+            }
+        }
+
+        $arranged = [];
+
+        foreach (NodeIndex::findInstanceOf($statements, Expr::class) as $literal) {
+            $text = self::isLiteral($literal) ? self::literalTextOf($literal) : null;
+
+            if ($text !== null && ! isset($inAssertions[spl_object_id($literal)])) {
+                $arranged = [
+                    ...$arranged,
+                    $text,
+                    ...self::regexSplit(self::FRAGMENT_EDGE, $text),
+                ];
+            }
+        }
+
+        return $arranged;
+    }
+
+    /**
+     * The locals an expected value compares: itself, or one in a list, a construction or a static call, at any depth.
+     *
+     * @return list<string>
+     */
+    private static function comparedLocalsOf(Expr $value): array
+    {
+        if ($value instanceof Expr\Variable && is_string($value->name)) {
+            return [
+                $value->name,
+            ];
+        }
+
+        $parts = match (true) {
+            $value instanceof Expr\Array_ => array_map(static fn (Node\ArrayItem $item) => $item->value, $value->items),
+            $value instanceof Expr\New_, $value instanceof Expr\StaticCall && ! $value->isFirstClassCallable() => array_map(static fn (Node\Arg $argument) => $argument->value, $value->getArgs()),
+            default => [],
+        };
+
+        return array_merge([], ...array_map(self::comparedLocalsOf(...), array_values($parts)));
+    }
+
+    /**
+     * The calls of the statements that assert: an assert verb, or a where of a page.
+     *
+     * @param  array<Node>  $statements
+     * @return list<Expr\MethodCall|Expr\StaticCall>
+     */
+    private static function assertionCallsOf(array $statements): array
+    {
         $calls = [
-            ...NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class),
-            ...NodeIndex::findInstanceOf($file->statements, Expr\StaticCall::class),
+            ...NodeIndex::findInstanceOf($statements, Expr\MethodCall::class),
+            ...NodeIndex::findInstanceOf($statements, Expr\StaticCall::class),
+        ];
+
+        return array_values(array_filter($calls, self::isAssertingCall(...)));
+    }
+
+    /**
+     * Whether the call asserts: an assert verb, or a where that compares a prop.
+     */
+    private static function isAssertingCall(Expr\MethodCall|Expr\StaticCall $call): bool
+    {
+        $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+
+        return self::isAssertion($call) || in_array($name, self::PAGE_WHERES, true);
+    }
+
+    /**
+     * Whether the node writes a literal text: a string, one with values put into it, or such texts joined.
+     */
+    private static function isLiteral(Node $node): bool
+    {
+        return $node instanceof String_ || $node instanceof InterpolatedString || $node instanceof Expr\BinaryOp\Concat;
+    }
+
+    /**
+     * Whether the sentence is one of the test's own texts: part of a text it writes elsewhere, or that text with its
+     * values filled in.
+     *
+     * @param  list<string>  $arranged
+     */
+    private static function isArranged(string $sentence, array $arranged): bool
+    {
+        foreach ($arranged as $text) {
+            $quoted = str_replace(self::VALUE, '.+', preg_quote($text, '/'));
+            $pattern = '/^'.self::regexReplace(self::PLACEHOLDER, '.+', $quoted).'$/su';
+
+            if (str_contains($text, $sentence) || self::regexMatch($pattern, $sentence) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The sentences the assertions of one method compare, with the sentences its locals hold and the Inertia pages
+     * its closures assert on.
+     *
+     * @return list<array{line: int, sentence: string}>
+     */
+    private static function findingsIn(Node\Stmt\ClassMethod $method): array
+    {
+        $statements = $method->stmts ?? [];
+        $calls = [
+            ...NodeIndex::findInstanceOf($statements, Expr\MethodCall::class),
+            ...NodeIndex::findInstanceOf($statements, Expr\StaticCall::class),
         ];
 
         usort($calls, fn (Node $first, Node $second) => $first->getStartFilePos() <=> $second->getStartFilePos());
 
+        $locals = self::sentenceLocalsOf($statements);
+        $pages = self::inertiaPagesOf($statements);
         $results = [];
 
-        foreach (array_filter($calls, self::isAssertion(...)) as $call) {
-            foreach (self::sentencesOf($call) as $sentence) {
+        foreach ($calls as $call) {
+            $isPageWhere = $call instanceof Expr\MethodCall && self::isPageWhere($call, $pages);
+
+            if (! $isPageWhere && ! self::isAssertion($call)) {
+                continue;
+            }
+
+            foreach (self::sentencesOf($call, $locals) as $sentence) {
                 $results[] = [
                     'line' => $call->getStartLine(),
                     'sentence' => $sentence,
@@ -67,6 +256,65 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
         }
 
         return $results;
+    }
+
+    /**
+     * The literal text each local of the statements is given, by the local's name.
+     *
+     * @param  array<Node>  $statements
+     * @return array<string, string>
+     */
+    private static function sentenceLocalsOf(array $statements): array
+    {
+        $locals = [];
+
+        foreach (NodeIndex::findInstanceOf($statements, Expr\Assign::class) as $assign) {
+            $text = self::literalTextOf($assign->expr);
+
+            if ($assign->var instanceof Expr\Variable && is_string($assign->var->name) && $text !== null) {
+                $locals[$assign->var->name] = $text;
+            }
+        }
+
+        return $locals;
+    }
+
+    /**
+     * The names of the closure parameters that stand for an Inertia page under test.
+     *
+     * @param  array<Node>  $statements
+     * @return list<string>
+     */
+    private static function inertiaPagesOf(array $statements): array
+    {
+        $pages = [];
+
+        foreach (NodeIndex::findInstanceOf($statements, Node\Param::class) as $parameter) {
+            $isPage = $parameter->type instanceof Node\Name && $parameter->type->getLast() === self::INERTIA_PAGE;
+
+            if ($isPage && $parameter->var instanceof Expr\Variable && is_string($parameter->var->name)) {
+                $pages[] = $parameter->var->name;
+            }
+        }
+
+        return $pages;
+    }
+
+    /**
+     * Whether the call is a where of Inertia's page assertions, made on one of the pages.
+     *
+     * @param  list<string>  $pages
+     */
+    private static function isPageWhere(Expr\MethodCall $call, array $pages): bool
+    {
+        $isWhere = $call->name instanceof Node\Identifier && in_array($call->name->toString(), self::PAGE_WHERES, true);
+        $root = $call->var;
+
+        while ($root instanceof Expr\MethodCall) {
+            $root = $root->var;
+        }
+
+        return $isWhere && $root instanceof Expr\Variable && in_array($root->name, $pages, true);
     }
 
     /**
@@ -116,13 +364,14 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     }
 
     /**
-     * The literal sentences handed to the call itself, not those inside a call or construction among its arguments,
-     * nor the failure message an assertion shows when it fails.
+     * The literal sentences handed to the call, also inside a construction or a static call among its arguments and
+     * through a local that holds one, but not the failure message an assertion shows when it fails.
      *
      * @param  Expr\MethodCall|Expr\StaticCall  $call
+     * @param  array<string, string>  $locals
      * @return list<string>
      */
-    private static function sentencesOf(Expr\MethodCall|Expr\StaticCall $call): array
+    private static function sentencesOf(Expr\MethodCall|Expr\StaticCall $call, array $locals): array
     {
         if ($call->isFirstClassCallable()) {
             return [];
@@ -136,8 +385,8 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
                 continue;
             }
 
-            foreach (self::literalTextsOf($argument->value) as $text) {
-                if (self::regexMatch('/\S\s+\S/', $text) === 1) {
+            foreach (self::literalTextsOf($argument->value, $locals) as $text) {
+                if (self::regexMatch(self::PROSE, $text) === 1) {
                     $sentences[] = $text;
                 }
             }
@@ -147,14 +396,27 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     }
 
     /**
-     * The literal texts an expected value writes: the value's own, or each item's of a list, at any depth, so a
-     * sentence wrapped in an array is read as well.
+     * The literal texts an expected value writes: the value's own, a local's, each item's of a list and each
+     * argument's of a construction or a static call, at any depth.
      *
      * @param  Expr  $value
+     * @param  array<string, string>  $locals
      * @return list<string>
      */
-    private static function literalTextsOf(Expr $value): array
+    private static function literalTextsOf(Expr $value, array $locals): array
     {
+        if ($value instanceof Expr\Variable && is_string($value->name) && isset($locals[$value->name])) {
+            return [
+                $locals[$value->name],
+            ];
+        }
+
+        if ($value instanceof Expr\New_ || ($value instanceof Expr\StaticCall && ! $value->isFirstClassCallable())) {
+            $arguments = array_filter($value->args, fn (Node $argument) => $argument instanceof Node\Arg);
+
+            return array_merge([], ...array_map(fn (Node\Arg $argument) => self::literalTextsOf($argument->value, $locals), $arguments));
+        }
+
         if (! $value instanceof Expr\Array_) {
             $text = self::literalTextOf($value);
 
@@ -169,7 +431,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
 
         $items = array_filter($value->items, fn (Node\ArrayItem|null $item = null) => $item !== null);
 
-        return array_merge([], ...array_map(fn (Node\ArrayItem $item) => self::literalTextsOf($item->value), $items));
+        return array_merge([], ...array_map(fn (Node\ArrayItem $item) => self::literalTextsOf($item->value, $locals), $items));
     }
 
     /**
@@ -217,7 +479,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
                 return null;
             }
 
-            return ($left ?? 'value').($right ?? 'value');
+            return ($left ?? self::VALUE).($right ?? self::VALUE);
         }
 
         if (! $value instanceof InterpolatedString) {
@@ -225,7 +487,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
         }
 
         return implode('', array_map(
-            fn (Node $piece) => $piece instanceof InterpolatedStringPart ? $piece->value : 'value',
+            fn (Node $piece) => $piece instanceof InterpolatedStringPart ? $piece->value : self::VALUE,
             $value->parts,
         ));
     }
@@ -248,7 +510,21 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [
+                    new FixtureCase('a sentence in a construction, a local or a page is found; the test\'s own texts, commands and keywords pass', ['tests/Fixtures/LiteralSentences/HiddenSentences.php'], [
+                        [
+                            'line' => 18,
+                            'sentence' => 'The task was closed.',
+                        ],
+                        [
+                            'line' => 25,
+                            'sentence' => 'The plan was started.',
+                        ],
+                        [
+                            'line' => 30,
+                            'sentence' => 'Open tasks',
+                        ],
+                    ]),
+                    new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences/SentenceAssertion.php'], [
                         [
                             'line' => 17,
                             'sentence' => 'The task was closed.',
@@ -262,7 +538,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
                             'sentence' => 'The plan was started.',
                         ],
                     ]),
-                    new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [
+                    new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences/SentenceAssertion.php'], [
                         [
                             'line' => 17,
                             'sentence' => 'The task was closed.',

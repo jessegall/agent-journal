@@ -37,7 +37,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.primary.label', 'New project')
+            ->where('frame.actions.primary.label', __('projects.actions.label'))
             ->where('frame.actions.primary.dialog', 'projects.add'));
     }
 

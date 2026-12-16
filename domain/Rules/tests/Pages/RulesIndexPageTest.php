@@ -35,7 +35,7 @@ final class RulesIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.primary.label', 'New rule')
+            ->where('frame.actions.primary.label', __('rules.actions.label'))
             ->where('landing.ways.0.line', __('rules.landing.way_line'))
             ->where('frame.actions.primary.dialog', 'rules.create'));
     }
@@ -46,7 +46,7 @@ final class RulesIndexPageTest extends EngineTestCase
 
         $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.forms.0.dialog', 'rules.create')
-            ->where('frame.forms.0.title', 'New rule')
+            ->where('frame.forms.0.title', __('rules.creation_forms.title'))
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateRuleCommand::class))
             ->where('frame.forms.0.fields.0.name', 'text'));
     }

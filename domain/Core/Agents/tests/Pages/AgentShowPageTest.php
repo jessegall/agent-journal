@@ -55,7 +55,7 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('selectedKey', $agent->id)
             ->where('frame.slotComponent.path', 'components/reader/PanelRecordReader')
             ->missing('panel.openKey')
-            ->where('reader.meta', "Agent {$agent->number}")
+            ->where('reader.meta', __('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->where('reader.title', 'Ada')
             ->where('reader.icon', 'agents')
             ->has('reader.settings', 2)

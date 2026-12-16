@@ -28,7 +28,7 @@ final class CommentShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $comment->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.meta', "Comment {$comment->number}")
+            ->where('reader.meta', __('comments.from_comment.with_meta', ['number' => $comment->number]))
             ->where('reader.title', 'This needs a test.')
             ->where('reader.menu.groups.0.items.0.label', 'Reply'));
     }

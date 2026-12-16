@@ -102,7 +102,11 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $response = $this->beginSession($agent);
 
-        $named = "Skill {$skill->number} (Messages)";
+        $named = __('skills.states.root.on_session_started.text', [
+            'number' => $skill->number,
+            'skill' => 'Messages',
+            'id' => $skill->id,
+        ]);
 
         $this->assertStringContainsString($named, $response->context);
         $this->assertStringContainsString($skill->id, $response->context);

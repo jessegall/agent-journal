@@ -33,7 +33,7 @@ final class PlanShowPageTest extends EngineTestCase
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $plan->id)
-            ->where('reader.meta', "Plan {$plan->number}")
+            ->where('reader.meta', __('plans.from_plan.with_meta', ['number' => $plan->number]))
             ->where('reader.title', 'Ship it')
             ->where('reader.state.label', 'Draft')
             ->where('reader.facts.0', '0 of 1 tasks done')

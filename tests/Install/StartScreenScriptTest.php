@@ -15,6 +15,11 @@ use Override;
 final class StartScreenScriptTest extends EngineTestCase
 {
     /**
+     * The name the fixture's settings give the journal.
+     */
+    private const string APP_NAME = 'Team Journal';
+
+    /**
      * The status a start screen that is left with Esc ends with.
      */
     private const int LEFT = 130;
@@ -64,7 +69,7 @@ final class StartScreenScriptTest extends EngineTestCase
         $home = $this->runFixture('unreachable');
 
         $this->assertSame('journal-offline', $this->written($home, 'second-screen'));
-        $this->assertStringStartsWith('Team Journal', $this->written($home, 'second-title'));
+        $this->assertStringStartsWith(self::APP_NAME, $this->written($home, 'second-title'));
         $this->assertSame('1', $this->written($home, 'posts'));
         $this->assertSame('', $this->written($home, 'stdout'));
         $this->assertSame((string) self::LEFT, $this->written($home, 'status'));

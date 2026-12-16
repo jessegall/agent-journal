@@ -19,6 +19,11 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(ToolkitEntryShowPage::class)]
 final class ToolkitEntryShowPageTest extends EngineTestCase
 {
+    /**
+     * The name the shipped catalog gives the web development toolkit.
+     */
+    private const string WEB_DEVELOPMENT = 'Web development';
+
     use SavesToolkitChoices;
     use SeedsProfiles;
     use SeedsToolkitEntries;
@@ -39,7 +44,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
     public function test_a_toolkit_shows_the_toolkits_in_it_and_that_the_base_has_it_all(): void
     {
         $this->get($this->addressOf('web-development'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.title', 'Web development')
+            ->where('reader.title', self::WEB_DEVELOPMENT)
             ->where('reader.subtitle', __('toolkits.reader.about_base'))
             ->where('reader.foldedFacts', __('toolkits.reader.details'))
             ->where('reader.fields.0.value', 'web-development')

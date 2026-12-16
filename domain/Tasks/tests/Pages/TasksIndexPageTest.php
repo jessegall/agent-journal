@@ -68,7 +68,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.primary.label', 'New task')
+            ->where('frame.actions.primary.label', __('tasks.actions.label'))
             ->where('frame.actions.primary.dialog', 'tasks.create'));
     }
 
@@ -78,7 +78,7 @@ final class TasksIndexPageTest extends EngineTestCase
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.forms.0.dialog', 'tasks.create')
-            ->where('frame.forms.0.title', 'New task')
+            ->where('frame.forms.0.title', __('tasks.creation_forms.title'))
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateTaskCommand::class))
             ->where('frame.forms.0.fields.0.name', 'title'));
     }

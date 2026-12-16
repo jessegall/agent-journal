@@ -24,7 +24,7 @@ final class NotificationShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $notification->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.meta', "Notification {$notification->number}")
+            ->where('reader.meta', __('notifications.from_notification.with_meta', ['number' => $notification->number]))
             ->where('reader.title', 'Task 12 is done')
             ->where('reader.state.label', 'Unread')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('The worker finished it.'))
