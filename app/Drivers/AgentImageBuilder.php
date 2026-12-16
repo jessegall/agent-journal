@@ -177,8 +177,8 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
     }
 
     /**
-     * The recipe steps that link each exported program into /opt/exports and put that folder last on the PATH; nothing
-     * without exports.
+     * The recipe step that links every exported program into /opt/exports, one step as each costs a container, and puts
+     * that folder last on the PATH; nothing without exports.
      *
      * @param  array<string, string>  $exports
      * @return string
@@ -191,16 +191,20 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
 
         ksort($exports);
 
-        $links = '';
+        $steps = [
+            'mkdir -p /opt/exports',
+        ];
 
         foreach ($exports as $alias => $absolute) {
-            $links .= "RUN ln -s {$absolute} /opt/exports/{$alias}\n";
+            $steps[] = "ln -s {$absolute} /opt/exports/{$alias}";
         }
+
+        $links = implode(" \\\n && ", $steps);
 
         return <<<DOCKERFILE
             USER root
-            RUN mkdir -p /opt/exports
-            {$links}ENV PATH=\$PATH:/opt/exports
+            RUN {$links}
+            ENV PATH=\$PATH:/opt/exports
 
             DOCKERFILE;
     }
