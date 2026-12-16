@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits;
 
+use App\Engine\Domains\ModelQuery;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
@@ -25,11 +26,34 @@ final readonly class CatalogEntrySource
      */
     public function entries(array $pins): array
     {
+        return $this->entriesIn(ToolkitEntry::query()->available(), $pins);
+    }
+
+    /**
+     * The entries of the pins, archived ones included, for reading what a saved entry was made of.
+     *
+     * @param  list<EntryReferenceData>  $pins
+     * @return array<string, FrozenEntryData>
+     */
+    public function keptEntries(array $pins): array
+    {
+        return $this->entriesIn(ToolkitEntry::query(), $pins);
+    }
+
+    /**
+     * The entries of the pins among those of the query, keyed by pin.
+     *
+     * @param  ModelQuery<ToolkitEntry>  $query
+     * @param  list<EntryReferenceData>  $pins
+     * @return array<string, FrozenEntryData>
+     */
+    private function entriesIn(ModelQuery $query, array $pins): array
+    {
         $listed = collect($pins);
         $keys = $listed->pluck('key')->unique()->values()->all();
         $numbers = $listed->pluck('version')->unique()->values()->all();
         $wanted = array_flip($listed->map->pin()->all());
-        $entries = ToolkitEntry::query()->available()->withKeys($keys)->withRevisionsNumbered($numbers)->get();
+        $entries = $query->withKeys($keys)->withRevisionsNumbered($numbers)->get();
         $found = [];
 
         foreach ($entries as $entry) {
@@ -134,5 +158,24 @@ final readonly class CatalogEntrySource
             ->map(static fn (ToolkitSelection $selection): string => $selection->latestChoice->profile_name)
             ->values()
             ->all();
+    }
+
+    /**
+     * How many profiles have each entry on, itself or through a kit, by key; an entry no profile has on is left out.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, int>
+     */
+    public function profileCounts(array $keys): array
+    {
+        $counts = [];
+
+        foreach (ToolkitSelection::query()->active()->usingAnyKey($keys)->get() as $selection) {
+            foreach (array_intersect($keys, $selection->applied_keys) as $key) {
+                $counts[$key] = ($counts[$key] ?? 0) + 1;
+            }
+        }
+
+        return $counts;
     }
 }

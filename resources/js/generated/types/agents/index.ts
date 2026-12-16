@@ -124,6 +124,7 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+readonly section: string | null,
 };
 export type AgentPanelPageLayout = {
 reader?: RecordReaderData,
@@ -233,6 +234,15 @@ readonly driver: string,
 readonly model: string,
 readonly effort: string,
 };
+export type DeliveryObservation = {
+readonly causeKey: string,
+readonly messageIds: string[],
+readonly status: TurnDeliveryStatus,
+readonly reason: string,
+};
+export type DeliveryVersionData = {
+readonly version: number,
+};
 export type FinishedWaitNotice = {
 readonly agentActorId: string,
 readonly inboxId: string,
@@ -283,6 +293,12 @@ readonly event: string,
 readonly tool: string,
 readonly command: string,
 };
+export type TurnDeliveryResource = {
+readonly id: string,
+readonly version: number,
+readonly status: TurnDeliveryStatus,
+};
+export type TurnDeliveryStatus = 'waiting' | 'sending' | 'accepted';
 export type UpdateAgentData = {
 readonly name?: string,
 readonly model?: string,

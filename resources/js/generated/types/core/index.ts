@@ -33,6 +33,11 @@ export type ActorPresenceResource = {
 readonly actorId: string,
 readonly isOnline: boolean,
 };
+export type AgentActivity = {
+readonly isTurnFree: boolean,
+readonly hasOpenRun: boolean,
+readonly backgroundCommands: number,
+};
 export type AgentChangesData = {
 readonly actorId: string,
 readonly name: string,
@@ -140,7 +145,11 @@ export type BindOptionData = {
 readonly NonRecursive: boolean,
 };
 export type BuildStep = {
+readonly stream: string | null,
 readonly error: string | null,
+readonly aux: {
+ID?: string,
+} | null,
 };
 export type ChangedSettingsData = {
 readonly text: string,
@@ -222,6 +231,7 @@ readonly id: string,
 readonly state: ContainerState,
 readonly config: ReportedConfig,
 readonly mounts: Record<string, any>[],
+readonly imageDigest: string,
 };
 export type ContainerLimit = {
 readonly nanoCpus: number,
@@ -242,6 +252,7 @@ readonly labels: Record<string, string>,
 readonly workingFolder: string | null,
 readonly limit: ContainerLimit | null,
 readonly isOffline: boolean,
+readonly hasBoundedLogs: boolean,
 };
 export type ContainerState = {
 readonly isRunning: boolean,
@@ -258,6 +269,7 @@ readonly state: string,
 readonly status: string,
 readonly created: number,
 readonly labels: Record<string, string>,
+readonly imageId: string,
 };
 export type ContainerUsageData = {
 readonly cpuPercent: number | null,
@@ -286,6 +298,7 @@ readonly tokenHash: string,
 readonly driver: string,
 readonly type: DriverRunType,
 readonly workingFolder: string | null,
+readonly programImage: ProgramImageData | null,
 };
 export type CreateDriverRunHookCall = {
 readonly id?: string,
@@ -648,6 +661,7 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+readonly section: string | null,
 };
 export type HereDocument = {
 readonly delimiter: string,
@@ -675,8 +689,53 @@ readonly Mounts: MountConfigData[],
 readonly NanoCpus?: number,
 readonly Memory?: number,
 readonly NetworkMode?: string,
+readonly LogConfig?: {
+Type: string,
+Config: Record<string, string>,
+},
 };
-export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal';
+export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolkit' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal';
+export type ImageChange = {
+readonly operation: ImageOperation,
+readonly installation: string,
+readonly machine: string,
+readonly platform: string,
+readonly key: string,
+readonly tag: string,
+readonly generation: number,
+readonly ownerHash: string,
+readonly expiresAt: string,
+readonly imageDigest: string | null,
+readonly useKey: string | null,
+};
+export type ImageInspection = {
+readonly id: string,
+readonly os: string,
+readonly architecture: string,
+readonly config: Record<string, any>,
+readonly rootFs: {
+Type?: string,
+Layers?: string[],
+},
+};
+export type ImageMachine = {
+readonly id: string,
+readonly os: string,
+readonly architecture: string,
+};
+export type ImageOperation = 'reserve' | 'publish' | 'hold' | 'release' | 'retire' | 'stamp_removal';
+export type ImagePart = {
+readonly key: string,
+readonly reference: string,
+readonly directory: string,
+readonly digest: string,
+};
+export type ImagePlan = {
+readonly key: string,
+readonly directory: string,
+readonly parts: ImagePart[],
+readonly recipe: undefined,
+};
 export type InstallationData = {
 readonly name: string,
 readonly version: string,
@@ -809,6 +868,7 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+readonly section: string | null,
 };
 export type ListPageLayout<TModel> = {
 results?: ListResultsData,
@@ -843,6 +903,12 @@ readonly noMatch: string,
 readonly clearLabel: string,
 readonly parameter: string,
 readonly href: string,
+};
+export type LockedFile = {
+readonly url: string,
+readonly path: string,
+readonly algorithm: string,
+readonly digest: string,
 };
 export type LogLineData = {
 readonly time: string | null,
@@ -1115,6 +1181,7 @@ export type PageLinkData = {
 readonly label: string,
 readonly href: string,
 readonly isCurrent: boolean,
+readonly count?: number,
 };
 export type PageMenuActionData = {
 readonly page: PageActionData,
@@ -1174,6 +1241,28 @@ readonly exitCode: number | null,
 readonly workingFolder: string | null,
 };
 export type ProcessStatus = 'running' | 'finished' | 'stopped';
+export type ProgramImageData = {
+readonly selectionDigest: string,
+readonly providerDigest: string,
+readonly machine: string,
+readonly platform: string,
+readonly imageDigest: string,
+readonly proofDigest: string,
+readonly programs: string[],
+};
+export type ProgramImageResource = {
+readonly id: string,
+readonly contentKey: string,
+readonly privateTag: string,
+readonly generation: number,
+readonly state: ProgramImageState,
+};
+export type ProgramImageState = 'reserved' | 'published' | 'retired' | 'removed';
+export type ProgramImageUseResource = {
+readonly id: string,
+readonly programImageId: string,
+readonly reservationKey: string,
+};
 export type ProgramRuleSetData = {
 readonly spellings: string[],
 readonly rules: ClassificationRuleData[],
@@ -1232,6 +1321,7 @@ readonly note?: string,
 readonly action?: PageActionData,
 readonly line?: string,
 readonly usage?: UsageData,
+readonly href?: string,
 };
 export type ReaderNoticeData = {
 readonly isDanger: boolean,
@@ -1264,6 +1354,11 @@ readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type RecordAgentSession = {
+readonly driver: string,
+readonly providerSessionId: string,
+readonly programImage: ProgramImageData | null,
 };
 export type RecordCardData = {
 readonly label: string,
@@ -1575,6 +1670,9 @@ searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
 };
+export type SessionVersionData = {
+readonly version: number,
+};
 export type SettingData = {
 resetLabel: string,
 readonly key: string,
@@ -1766,6 +1864,12 @@ export type SimpleCommandNode = {
 readonly segment: CommandSegment,
 readonly substitutions: CommandListNode[],
 };
+export type StagedFile = {
+readonly source: string,
+readonly destination: string,
+readonly mode: string,
+readonly digest: string,
+};
 export type StartAccountLoginData = {
 readonly provider: string,
 };
@@ -1793,6 +1897,7 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+readonly section: string | null,
 };
 export type TextBlockData = {
 readonly html: string | null,

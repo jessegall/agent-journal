@@ -44,6 +44,8 @@ enum Icon: string
     case Laptop = 'laptop';
     case File = 'file';
     case Terminal = 'term';
+    case Toolkit = 'toolkit';
+    case Layers = 'layers';
     case Restart = 'refresh';
     case Start = 'start';
     case Continue = 'arrow';

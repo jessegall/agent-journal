@@ -82,6 +82,16 @@ final class FrozenEntryData extends JournalData
     }
 
     /**
+     * The command names the entry offers itself.
+     *
+     * @return list<string>
+     */
+    public function offeredPrograms(): array
+    {
+        return $this->definition->typed()->offeredPrograms();
+    }
+
+    /**
      * The digest of an install step's reviewed folder.
      */
     public function recipeDigest(): string
@@ -115,7 +125,7 @@ final class FrozenEntryData extends JournalData
      */
     public function installsFiles(): bool
     {
-        return $this->hasType(EntryType::Step) && $this->definition->value['source'] !== StepSource::Base->value;
+        return $this->hasType(EntryType::Step) && $this->definition->stepSource()->isNot(StepSource::Base);
     }
 
     /**

@@ -39,4 +39,77 @@ return [
     'refused.release_file_digest' => 'The release file :member does not match the one its install step was reviewed with. Install the release again.',
     'refused.shipped' => 'This entry ships with the journal. Copy it to change it.',
     'refused.stale' => 'This entry changed since you opened it. Look again, then save.',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Toolkits',
+
+    // ----------[ Sections ]----------
+
+    'sections.enabled' => 'Enabled',
+    'sections.disabled' => 'Disabled',
+
+    // ----------[ Profiles ]----------
+
+    'profiles' => '{1} 1 profile|[2,*] :count profiles',
+
+    // ----------[ Reader ]----------
+
+    'reader.enabled' => 'Enabled in :profiles',
+    'reader.version' => 'version :number',
+    'reader.version_title' => 'Version :number',
+    'reader.version_shipped' => 'Added :date',
+    'reader.version_saved' => 'Saved :date',
+    'reader.versions' => 'Versions',
+    'reader.about_shipped' => 'Comes with the journal and is updated with it.',
+    'reader.about_local' => 'Made here. Each change makes a new version, and a profile keeps the one it saved.',
+    'reader.type' => 'Type',
+    'reader.tools' => 'Tools',
+    'reader.tools_direct' => '{0} :total, all from other toolkits|{1} :total, 1 of its own|[2,*] :total, :count of its own',
+    'reader.includes' => 'Includes',
+    'reader.from' => 'from :name',
+    'reader.through' => 'through :name',
+    'reader.programs' => 'Programs',
+    'reader.check' => 'Check',
+    'reader.group' => 'Group',
+    'reader.step' => 'Install step',
+    'reader.in_kits' => 'In toolkits',
+    'reader.installs' => 'Installs',
+    'reader.folder' => 'Folder',
+    'reader.downloads' => 'Downloads',
+    'reader.platforms' => 'Platforms',
+    'reader.needs' => 'Needs',
+    'reader.needs_nothing' => 'Nothing',
+    'reader.step_tools' => 'Tools from this step',
+
+    // ----------[ Landing Line ]----------
+
+    'landing_line' => 'Command-line programs to give the agents of a profile.',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.title' => 'No entries here',
+    'empty_notice.text' => 'Kits, tools and install steps made here show in this list.',
+
+    // ----------[ Filters ]----------
+
+    'filters.toolkits' => 'Toolkits',
+    'filters.tools' => 'Tools',
+    'filters.steps' => 'Install steps',
+    'filters.local' => 'Local',
+
+    // ----------[ Types ]----------
+
+    'types.toolkit' => 'Toolkit',
+    'types.tool' => 'Tool',
+    'types.step' => 'Install step',
+
+    // ----------[ Summary ]----------
+
+    'summary.includes' => 'Includes :names',
+    'summary.empty' => 'No tools yet',
+    'summary.recipe' => 'Reviewed recipe',
+    'summary.archive' => 'Release archive',
+    'summary.base' => 'Already in the agent',
+    'summary.tools' => '{0} No tools|{1} 1 tool|[2,*] :count tools',
 ];

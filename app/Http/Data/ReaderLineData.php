@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One line of a reader's section, such as a record's log line: its text with an optional line under it, and at its right
  * end an optional value, such as its time, and an optional action on it, such as Review; a line about something that
- * fills up, such as a disk, has a bar of how full it is.
+ * fills up, such as a disk, has a bar of how full it is, and a line that stands for a record links to it whole.
  */
 #[TypeScript]
 final class ReaderLineData extends JournalData
@@ -24,6 +24,7 @@ final class ReaderLineData extends JournalData
         public readonly PageActionData|Optional $action = new Optional(),
         public readonly string|Optional $line = new Optional(),
         public readonly UsageData|Optional $usage = new Optional(),
+        public readonly string|Optional $href = new Optional(),
     ) {}
 
     /**
@@ -32,6 +33,22 @@ final class ReaderLineData extends JournalData
     public static function withNote(string $text, string $note): self
     {
         return new self($text, $note);
+    }
+
+    /**
+     * A line about a record with a line under it, the whole of it a link to the record.
+     */
+    public static function linkingTo(string $text, string $line, string $href): self
+    {
+        return self::from(['text' => $text, 'line' => $line, 'href' => $href]);
+    }
+
+    /**
+     * A line of text with a line under it.
+     */
+    public static function withLineUnder(string $text, string $line): self
+    {
+        return self::from(['text' => $text, 'line' => $line]);
     }
 
     /**

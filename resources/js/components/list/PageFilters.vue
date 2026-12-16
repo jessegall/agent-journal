@@ -25,7 +25,12 @@ function choose(filter: PageLinkData): void {
 <template>
     <div class="flex flex-none flex-wrap gap-2 border-b border-line px-4 py-2" data-page-filters>
         <template v-for="filter in filters" :key="filter.label">
-            <ChipButton shape="pill" :pressed="filter.isCurrent" @click="choose(filter)">{{ filter.label }}</ChipButton>
+            <ChipButton shape="pill" :pressed="filter.isCurrent" @click="choose(filter)">
+                {{ filter.label }}
+                <template v-if="filter.count !== undefined">
+                    <span class="text-text-3 tabular-nums" data-filter-count>{{ filter.count }}</span>
+                </template>
+            </ChipButton>
         </template>
     </div>
 </template>

@@ -8,9 +8,12 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\NothingToSearch;
+use App\Enums\Icon;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\ProfilesDomain;
@@ -23,6 +26,8 @@ use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
+use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
+use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
 use Domain\Toolkits\Listeners\ReconcileProfileToolkits;
 use Domain\Toolkits\Models\ToolkitEntry;
@@ -31,7 +36,7 @@ use Override;
 /**
  * Toolkits: the command-line programs each profile chooses for its agents, from a catalogue of kits and tools.
  */
-final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider
+final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -118,6 +123,15 @@ final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider
     }
 
     #[Override]
+    public function screens(): array
+    {
+        return [
+            ToolkitsIndexPage::class,
+            ToolkitEntryShowPage::class,
+        ];
+    }
+
+    #[Override]
     public function recordTypes(): array
     {
         return [
@@ -128,7 +142,7 @@ final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new NothingToSearch();
+        return new ToolkitSearch();
     }
 
     #[Override]
@@ -146,6 +160,6 @@ final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::none();
+        return Navigation::of(new NavigationItem('toolkits.index', __('toolkits.title'), Icon::Toolkit, section: NavigationSection::Knowledge, position: 50));
     }
 }

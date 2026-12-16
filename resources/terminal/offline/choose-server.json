@@ -27,7 +27,8 @@
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": []
+                    "actions": [],
+                    "section": null
                 }
             ],
             "pageSize": 0,

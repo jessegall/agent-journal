@@ -47,4 +47,12 @@ final readonly class SearchHit
     {
         return clone ($this, ['line' => new Some($line)]);
     }
+
+    /**
+     * The hit opening another address than its record's plain one, such as with a filter beside it.
+     */
+    public function withAddress(string $address): self
+    {
+        return clone ($this, ['address' => $address]);
+    }
 }

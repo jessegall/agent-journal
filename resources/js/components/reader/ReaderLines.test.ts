@@ -45,6 +45,14 @@ describe("ReaderLines", () => {
         expect(view.get("[data-line-under]").text()).toBe("Tested");
     });
 
+    it("links a line about a record to it, and leaves another line plain", () => {
+        const lines = [{ text: "rg", line: "rg · search-tools", href: "/toolkits/1" }, { text: "Version 1" }];
+        const items = mount(ReaderLines, { props: { lines } }).findAll("li");
+
+        expect(items[0]?.get("a").attributes("href")).toBe("/toolkits/1");
+        expect(items[1]?.find("a").exists()).toBe(false);
+    });
+
     it("draws the action of a line as a button beside it", () => {
         const view = mount(hosted(ReaderLines), {
             props: { lines: [{ text: "Ada", note: "Writing now", action: review }] },

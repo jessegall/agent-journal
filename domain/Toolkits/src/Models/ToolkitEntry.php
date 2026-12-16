@@ -7,15 +7,20 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\ToolkitEntryReaderData;
 use Domain\Toolkits\Dto\ArchiveReview;
 use Domain\Toolkits\Dto\EntryReview;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitEntryArchived;
 use Domain\Toolkits\Events\ToolkitEntryCreated;
+use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Events\ToolkitEntryUpdated;
+use Domain\Toolkits\Events\ToolkitSelectionEvent;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitEntryRelationApi;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
@@ -55,9 +60,12 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
  * @method static \App\Engine\Domains\ModelQuery<static> ofType(\Domain\Toolkits\Enums\EntryType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> offeringAnyProgram(list<string> $programs)
+ * @method static \App\Engine\Domains\ModelQuery<static> onAnyStep(list<string> $stepKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByKey()
+ * @method static \App\Engine\Domains\ModelQuery<static> orderedByName()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reachingKey(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> shipped()
@@ -68,7 +76,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('toolkit_entries')]
-final class ToolkitEntry extends RootModel
+final class ToolkitEntry extends RootModel implements ReadableRecord
 {
     use MatchesWords;
     use ToolkitEntryRelationApi;
@@ -248,7 +256,68 @@ final class ToolkitEntry extends RootModel
         return ToolkitEntryResource::from($this);
     }
 
+    /**
+     * The entry's newest revision as a manifest keeps it.
+     */
+    public function frozen(): FrozenEntryData
+    {
+        return $this->getLatestRevision()->frozen($this);
+    }
+
+    /**
+     * The keys of the entries of the type this one names itself.
+     *
+     * @return list<string>
+     */
+    public function linkedKeys(EntryType $type): array
+    {
+        $keys = [];
+
+        foreach ($this->definition->typed()->links() as $link) {
+            if ($link->type->is($type)) {
+                $keys[] = $link->reference->key;
+            }
+        }
+
+        return $keys;
+    }
+
+    #[Override]
+    public function toRecordReader(): RecordReaderData
+    {
+        return ToolkitEntryReaderData::from($this);
+    }
+
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            ToolkitEntryEvent::class,
+            ToolkitSelectionEvent::class,
+        ];
+    }
+
+    /**
+     * The command names the entry offers itself.
+     *
+     * @return list<string>
+     */
+    public function offeredPrograms(): array
+    {
+        return $this->definition->typed()->offeredPrograms();
+    }
+
     // ----------[ Relations ]----------
+
+    /**
+     * The newest revisions of the entry, the last one first.
+     *
+     * @return HasMany<ToolkitRevision, $this>
+     */
+    public function newestRevisions(int $limit): HasMany
+    {
+        return $this->revisions()->latest('number')->limit($limit);
+    }
 
     /**
      * Every revision of the entry, its first one included.
@@ -499,6 +568,56 @@ final class ToolkitEntry extends RootModel
     protected function withoutKeys(Builder $query, array $keys): void
     {
         $query->whereNotIn('key', $keys);
+    }
+
+    /**
+     * Limits the entries to those of the origin.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofOrigin(Builder $query, EntryOrigin $origin): void
+    {
+        $query->where('origin', $origin);
+    }
+
+    /**
+     * Limits the entries to the tools that stand on any of the install steps now.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $stepKeys
+     */
+    #[Scope]
+    protected function onAnyStep(Builder $query, array $stepKeys): void
+    {
+        $query->where('type', EntryType::Tool)->whereIn('definition->value->step->key', $stepKeys);
+    }
+
+    /**
+     * Orders the entries a profile has on before those none has.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function enabledFirst(Builder $query): void
+    {
+        $uses = ToolkitSelection::query()
+            ->selectRaw('count(*) > 0')
+            ->active()
+            ->whereRaw('applied_keys @> to_jsonb(toolkit_entries.key::text)');
+
+        $query->orderByDesc($uses);
+    }
+
+    /**
+     * Orders the entries by name.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orderedByName(Builder $query): void
+    {
+        $query->orderBy('name')->orderBy('key');
     }
 
     /**

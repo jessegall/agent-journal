@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Toolkits\Enums\EntryType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -36,5 +37,17 @@ final class ToolkitManifestData extends JournalData
     public function keys(): array
     {
         return array_map(static fn (FrozenEntryData $entry): string => $entry->reference->key, $this->entries);
+    }
+
+    /**
+     * The entries of the type, in build order.
+     *
+     * @return list<FrozenEntryData>
+     */
+    public function entriesOf(EntryType $type): array
+    {
+        $entries = array_filter($this->entries, static fn (FrozenEntryData $entry): bool => $entry->hasType($type));
+
+        return array_values($entries);
     }
 }

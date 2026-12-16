@@ -46,6 +46,25 @@ final readonly class ListQuery
     }
 
     /**
+     * How many records the filter leaves; every record of a list that came as one finished page.
+     *
+     * @param  callable(Builder<TModel>): void  $filter
+     * @return int
+     */
+    public function count(callable $filter): int
+    {
+        if ($this->records instanceof LengthAwarePaginator) {
+            return $this->records->total();
+        }
+
+        $query = clone $this->records;
+
+        $filter($query);
+
+        return $query->count();
+    }
+
+    /**
      * The event groups that change the records; none for records that name none, and for an API's page.
      *
      * @return list<class-string>

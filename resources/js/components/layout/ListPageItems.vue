@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, type Component } from "vue";
+import GroupLabel from "@components/list/GroupLabel.vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import ListPager from "@components/list/ListPager.vue";
@@ -7,7 +8,7 @@ import type { ListFrameData, ListPageItemData, ListResultsData } from "@/generat
 
 /**
  * The items of a list page, with its note above them and its pager under them, each drawn by the layout's row, the
- * page's own or the default one. The chosen item leads back to the list, so clicking it again closes it.
+ * page's own or the default one, and under a heading where a section of the list begins. The chosen item leads back to the list, so clicking it again closes it.
  */
 
 // ----------[ Setup ]----------
@@ -41,6 +42,13 @@ function shownItemOf(item: ListPageItemData): ListPageItemData {
 
     return { ...item, href: props.listHref };
 }
+
+function headingAt(index: number): string | null {
+    const section = props.results.items[index]?.section ?? null;
+    const before = props.results.items[index - 1]?.section ?? null;
+
+    return section === before ? null : section;
+}
 </script>
 
 <template>
@@ -48,7 +56,12 @@ function shownItemOf(item: ListPageItemData): ListPageItemData {
         <p class="px-4 py-2 text-small text-text-3" data-list-page-note>{{ frame.note }}</p>
     </template>
     <ul role="list" data-list-page-items>
-        <template v-for="row in results.items" :key="row.key">
+        <template v-for="(row, index) in results.items" :key="row.key">
+            <template v-if="headingAt(index)">
+                <li class="border-b border-line px-4 pt-5 pb-2" data-list-section>
+                    <GroupLabel>{{ headingAt(index) }}</GroupLabel>
+                </li>
+            </template>
             <li>
                 <component :is="itemComponent" :item="shownItemOf(row)" :selected="row.key === selectedKey" />
             </li>

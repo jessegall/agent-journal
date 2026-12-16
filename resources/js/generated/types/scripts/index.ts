@@ -349,6 +349,7 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+readonly section: string | null,
 };
 export type ScriptNameData = {
 readonly name: string,

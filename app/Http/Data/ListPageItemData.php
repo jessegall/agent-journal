@@ -27,6 +27,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  string|null  $markLabel
      * @param  string|null  $contextMenu
      * @param  list<PageActionData>  $actions
+     * @param  string|null  $section  the heading the item stands under, with the items after it that name the same one
      */
     public function __construct(
         public readonly string $key,
@@ -39,6 +40,7 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly string|null $contextMenu = null,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
+        public readonly string|null $section = null,
     ) {}
 
     /**
@@ -50,11 +52,31 @@ class ListPageItemData extends JournalData implements Contextual
     }
 
     /**
+     * The item opening its record beside the list as it is now, with its filter, search and page.
+     */
+    public function besideList(string $listState): static
+    {
+        if ($this->href === '' || $listState === '') {
+            return $this;
+        }
+
+        return clone ($this, ['href' => "{$this->href}?{$listState}"]);
+    }
+
+    /**
      * The item with a line under its label.
      */
     public function withLine(string $line): static
     {
         return clone ($this, ['line' => $line]);
+    }
+
+    /**
+     * The item under a heading of the list; the list orders its items so that those of one heading stand together.
+     */
+    public function inSection(string $section): static
+    {
+        return clone ($this, ['section' => $section]);
     }
 
     /**

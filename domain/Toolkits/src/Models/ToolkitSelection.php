@@ -285,6 +285,22 @@ final class ToolkitSelection extends RootModel
     }
 
     /**
+     * Limits the selections to those whose applied choice reaches any of the keys.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function usingAnyKey(Builder $query, array $keys): void
+    {
+        $query->where(static function (Builder $users) use ($keys): void {
+            foreach ($keys as $key) {
+                $users->orWhereJsonContains('applied_keys', $key);
+            }
+        });
+    }
+
+    /**
      * Orders the selections by profile.
      *
      * @param  Builder<self>  $query

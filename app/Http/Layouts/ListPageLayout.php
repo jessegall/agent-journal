@@ -376,6 +376,14 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
+     * Whether each filter shows how many of the list's records it holds; not unless the page says so.
+     */
+    protected function countsFilters(): bool
+    {
+        return false;
+    }
+
+    /**
      * The actions of the page's bar and of its empty state: the primary create action and any beside it; none unless
      * the page declares them.
      */
@@ -545,7 +553,12 @@ abstract class ListPageLayout extends PageObject implements Screen
     private function readResults(): ListResultsData
     {
         $paginator = $this->listQuery()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
-        $items = $this->itemsOf(array_values($paginator->items()));
+        $listState = $this->listState();
+        $listed = $this->itemsOf(array_values($paginator->items()));
+        $items = array_map(
+            static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState),
+            $listed,
+        );
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 
@@ -727,7 +740,8 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function buildFilters(): ListFiltersData
     {
-        $listHref = $this->listHref();
+        $listState = $this->listState();
+        $listHref = rtrim("{$this->listHref()}?{$listState}", '?');
         $choices = $this->filterChoices();
         $search = $this->listSearch();
 
@@ -803,7 +817,23 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         $isCurrent = $this->chosenFilter()->getOrElse(null) === $filter;
 
-        return PageLinkData::of($filter->label(), $href, $isCurrent);
+        $choice = PageLinkData::of($filter->label(), $href, $isCurrent);
+
+        if (! $this->countsFilters()) {
+            return $choice;
+        }
+
+        return $choice->withCount($this->listQuery()->count($filter->filter(...)));
+    }
+
+    /**
+     * The filter, search and page the list shows now, as the query of an address; empty for the list as it starts.
+     */
+    private function listState(): string
+    {
+        $values = $this->layoutRequest->only([self::FILTER_PARAMETER, self::SEARCH_PARAMETER, self::PAGE_PARAMETER]);
+
+        return http_build_query(array_filter($values));
     }
 
     /**
