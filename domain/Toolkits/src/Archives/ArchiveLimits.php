@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Archives;
+
+use Domain\Toolkits\Archives\Dto\ArchiveMember;
+use Domain\Toolkits\Exceptions\ArchiveRefused;
+
+/**
+ * What a release archive may hold: a bounded number of files, a bounded size once unpacked, and only paths inside it.
+ */
+final class ArchiveLimits
+{
+    private const int MEMBERS_LIMIT = 20_000;
+
+    private const int BYTES_LIMIT = 1_000_000_000;
+
+    /**
+     * The files of the archive, each checked as it is read.
+     *
+     * @param  iterable<ArchiveMember>  $members
+     * @return list<ArchiveMember>
+     *
+     * @throws ArchiveRefused
+     */
+    public static function checked(iterable $members): array
+    {
+        $checked = [];
+        $bytes = 0;
+
+        foreach ($members as $member) {
+            self::assertInside($member->path);
+
+            $checked[] = $member;
+            $bytes += $member->bytes;
+
+            if (count($checked) > self::MEMBERS_LIMIT || $bytes > self::BYTES_LIMIT) {
+                throw ArchiveRefused::tooLarge();
+            }
+        }
+
+        return $checked;
+    }
+
+    /**
+     * Refuses a path that leads out of the archive: one from the root, with a step up, a drive, a backslash or a NUL.
+     *
+     * @throws ArchiveRefused
+     */
+    private static function assertInside(string $path): void
+    {
+        $isInside = preg_match('~^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\.\.(?:/|$))[^\x00\\\\]+$~', $path) === 1;
+
+        if (! $isInside) {
+            throw ArchiveRefused::outside($path);
+        }
+    }
+}

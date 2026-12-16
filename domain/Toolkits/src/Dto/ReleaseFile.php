@@ -21,6 +21,7 @@ final class ReleaseFile extends JournalDto
      * @param  Option<string>  $member  the path of the file in the download
      * @param  string  $memberSha256  the SHA-256 of that file; empty for a whole download
      * @param  string  $target
+     * @param  bool  $isFromPerson  whether a person gave the link, so it is fetched from a public address only
      */
     public function __construct(
         public readonly string $platform,
@@ -29,5 +30,6 @@ final class ReleaseFile extends JournalDto
         public readonly Option $member,
         public readonly string $memberSha256,
         public readonly string $target,
+        public readonly bool $isFromPerson = false,
     ) {}
 }

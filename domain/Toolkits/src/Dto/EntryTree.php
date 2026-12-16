@@ -72,7 +72,7 @@ final class EntryTree extends JournalDto
         foreach ($this->toolsUnder($entry) as $tool) {
             $names = [
                 ...$names,
-                ...$tool->offeredPrograms(),
+                ...$tool->availablePrograms(),
             ];
         }
 
@@ -92,7 +92,7 @@ final class EntryTree extends JournalDto
             if (! $this->isInBase($tool)) {
                 $names = [
                     ...$names,
-                    ...$tool->offeredPrograms(),
+                    ...$tool->availablePrograms(),
                 ];
             }
         }
@@ -160,7 +160,7 @@ final class EntryTree extends JournalDto
 
         foreach ($entries as $entry) {
             foreach ($this->toolsUnder($entry) as $tool) {
-                foreach ($tool->offeredPrograms() as $name) {
+                foreach ($tool->availablePrograms() as $name) {
                     $holders[$name][$tool->reference->key] = $tool->reference->key;
                 }
             }

@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use Domain\Profiles\Models\Profile;
 
 /**
- * The image of a profile with the profile's name and driver and the address of its page.
+ * The image of a profile with the profile's name and the address of its page.
  */
 final class NamedImage extends JournalDto
 {
@@ -16,7 +16,6 @@ final class NamedImage extends JournalDto
         public readonly string $profileId,
         public readonly int $profileNumber,
         public readonly string $name,
-        public readonly string $driver,
         public readonly string $href,
         public readonly int $version,
         public readonly ProfileImage $image,
@@ -29,8 +28,6 @@ final class NamedImage extends JournalDto
     {
         $href = route('toolkits.images.show', $profile->id);
 
-        $driver = $profile->program->label();
-
-        return new self($profile->id, $profile->number, $profile->name, $driver, $href, $version, $image);
+        return new self($profile->id, $profile->number, $profile->name, $href, $version, $image);
     }
 }

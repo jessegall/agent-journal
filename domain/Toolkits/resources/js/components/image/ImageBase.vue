@@ -5,7 +5,7 @@ import CommandNames from "./CommandNames.vue";
 import { translate } from "@shared/translate";
 
 /**
- * The base of an image: the commands every agent on the driver has, under a lock as nothing takes them away.
+ * The base image: the commands every agent has, under a lock as nothing takes them away.
  */
 
 // ----------[ Setup ]----------

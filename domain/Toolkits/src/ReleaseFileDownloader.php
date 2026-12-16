@@ -6,11 +6,12 @@ namespace Domain\Toolkits;
 
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Dto\LockedFile;
+use Domain\Toolkits\Archives\ArchiveReaderResolver;
+use Domain\Toolkits\Archives\PublicFileDownloader;
 use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use PharData;
 
 /**
  * Puts the release files of an install step into its build folder, each download checked against its digest: whole for
@@ -22,6 +23,8 @@ final readonly class ReleaseFileDownloader
 
     public function __construct(
         private LockedFileSource $downloads,
+        private PublicFileDownloader $publicDownloads,
+        private ArchiveReaderResolver $readers,
         private Filesystem $files,
     ) {}
 
@@ -33,15 +36,16 @@ final readonly class ReleaseFileDownloader
     public function fetch(ReleaseFile $file, string $buildFolder): void
     {
         $destination = "{$buildFolder}/{$file->target}";
-        $download = LockedFile::of($file->url, $file->target, 'sha256', $file->sha256);
+
+        $this->files->ensureDirectoryExists(dirname($destination));
 
         foreach ($file->member as $member) {
-            $this->fetchMember($download, $member, $file->memberSha256, $destination);
+            $this->fetchMember($file, $member, $destination);
 
             return;
         }
 
-        $this->downloads->fetch($download, $destination);
+        $this->download($file, $destination);
     }
 
     /**
@@ -49,27 +53,38 @@ final readonly class ReleaseFileDownloader
      *
      * @throws ReleaseFileRefused
      */
-    private function fetchMember(LockedFile $download, string $member, string $sha256, string $destination): void
+    private function fetchMember(ReleaseFile $file, string $member, string $destination): void
     {
         $scratch = storage_path('app/private/toolkits/downloads/'.Str::ulid());
-        $archive = "{$scratch}/download.tar.gz";
+        $archive = "{$scratch}/archive";
 
         try {
             $this->files->ensureDirectoryExists($scratch);
-            $this->downloads->fetch($download, $archive);
+            $this->download($file, $archive);
+            $this->readers->readerOf($archive)->extract($archive, $member, "{$scratch}/program");
 
-            new PharData($archive)->extractTo($scratch, $member, true);
-
-            $taken = $this->files->hash("{$scratch}/{$member}", 'sha256');
-
-            if ($taken !== $sha256) {
+            if ($this->files->hash("{$scratch}/program", 'sha256') !== $file->memberSha256) {
                 throw ReleaseFileRefused::digest($member);
             }
 
-            $this->files->move("{$scratch}/{$member}", $destination);
+            $this->files->move("{$scratch}/program", $destination);
             $this->files->chmod($destination, self::PROGRAM_MODE);
         } finally {
             $this->files->deleteDirectory($scratch);
         }
+    }
+
+    /**
+     * Writes the whole download to the path, its digest checked.
+     */
+    private function download(ReleaseFile $file, string $path): void
+    {
+        if ($file->isFromPerson) {
+            $this->publicDownloads->fetch($file->url, $file->sha256, $path);
+
+            return;
+        }
+
+        $this->downloads->fetch(LockedFile::of($file->url, $file->target, 'sha256', $file->sha256), $path);
     }
 }

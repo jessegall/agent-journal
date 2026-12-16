@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ToolkitEntryListItemData extends ListPageItemData
 {
     /**
-     * Where the entry is now, such as In the base or In 2 images.
+     * Where the entry is now, such as In the base image or 2 uses.
      */
     public string $usage = '';
 

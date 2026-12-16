@@ -195,7 +195,7 @@ final readonly class CatalogEntrySource
         $owners = [];
 
         foreach (ToolkitEntry::query()->available()->offeringAnyProgram($programs)->get() as $tool) {
-            $offered = $tool->definition->typed()->offeredPrograms();
+            $offered = $tool->definition->typed()->availablePrograms();
 
             foreach (array_intersect($programs, $offered) as $program) {
                 $owners[$program] = $tool->key;

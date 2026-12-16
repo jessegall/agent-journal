@@ -50,7 +50,7 @@ final class ImageCardData extends JournalData
             'state' => $state,
             'toolkits' => $named->image->toolkitNames(),
             'bareLine' => __('toolkits.images.bare'),
-            'baseLine' => __('toolkits.images.base', ['driver' => $named->driver]),
+            'baseLine' => __('toolkits.images.base'),
             'description' => __('toolkits.images.description', [
                 'name' => $named->name,
                 'toolkits' => $named->image->stackLine(),

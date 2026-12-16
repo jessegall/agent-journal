@@ -315,9 +315,9 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      *
      * @return list<string>
      */
-    public function offeredPrograms(): array
+    public function availablePrograms(): array
     {
-        return $this->definition->typed()->offeredPrograms();
+        return $this->definition->typed()->availablePrograms();
     }
 
     // ----------[ Relations ]----------

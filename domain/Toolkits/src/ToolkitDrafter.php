@@ -9,12 +9,17 @@ use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
+use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\SaveToolkitSelectionData;
+use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
+use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\SelectionMode;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Generator;
 use Illuminate\Support\Str;
 
 /**
@@ -122,6 +127,39 @@ final readonly class ToolkitDrafter
         ]);
 
         return $selection->seenAs($this->selections->review($profile, $selection)->fingerprint);
+    }
+
+    /**
+     * The entries a checked archive becomes: the install step that puts its programs in a folder of their own, then a tool
+     * for each program.
+     *
+     * @return Generator<int, FrozenEntryData>
+     */
+    public function entriesOf(ToolkitArchive $archive): Generator
+    {
+        $name = $archive->name;
+        $programs = $archive->programList();
+        $stepKey = $this->freeKeyFor("{$name} files");
+        $step = $archive->installStep($stepKey);
+
+        yield FrozenEntryData::at($stepKey, 1, $name, EntryOrigin::Local, EntryDefinitionData::of($step));
+
+        foreach ($programs as $program) {
+            $tool = ToolDefinitionData::from([
+                'step' => [
+                    'key' => $stepKey,
+                    'version' => 1,
+                ],
+                'programs' => [
+                    $program->command => $program->command,
+                ],
+                'arguments' => $program->argumentList(),
+                'group' => $name,
+            ]);
+            $key = $this->freeKeyFor($program->command);
+
+            yield FrozenEntryData::at($key, 1, $program->command, EntryOrigin::Local, EntryDefinitionData::of($tool));
+        }
     }
 
     /**

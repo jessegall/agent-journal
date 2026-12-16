@@ -82,12 +82,16 @@ final readonly class PageCommandInput implements CommandInput
     }
 
     /**
-     * The value as the form sent it: an empty text for a field left empty.
+     * The value as the form sent it: an empty text for a field left empty, also inside a list.
      */
     private static function sentValueOf(mixed $value): mixed
     {
         if ($value === null) {
             return '';
+        }
+
+        if (is_array($value)) {
+            return array_map(self::sentValueOf(...), $value);
         }
 
         return $value;

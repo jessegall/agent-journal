@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Toolkits\Dto\OfferedProgram;
+use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\ProgramRun;
 use Domain\Toolkits\Enums\CheckStatus;
 use PhpOption\Option;
@@ -48,7 +48,7 @@ final class ProgramCheckData extends JournalData
     /**
      * The check of a program by one run of it, with the end of its output within the bytes left for it.
      */
-    public static function ofRun(OfferedProgram $program, ProgramRun $run, int $bytesLeft): self
+    public static function ofRun(AvailableProgram $program, ProgramRun $run, int $bytesLeft): self
     {
         $output = $run->output($bytesLeft);
 

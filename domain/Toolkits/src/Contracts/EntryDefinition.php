@@ -41,5 +41,5 @@ interface EntryDefinition extends Arrayable
      *
      * @return list<string>
      */
-    public function offeredPrograms(): array;
+    public function availablePrograms(): array;
 }

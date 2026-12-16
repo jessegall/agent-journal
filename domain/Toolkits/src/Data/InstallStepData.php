@@ -10,6 +10,7 @@ use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\ToolkitDigest;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -38,6 +39,44 @@ final class InstallStepData extends JournalData implements EntryDefinition
         #[Present]
         public readonly array $inputs,
     ) {}
+
+    /**
+     * The step that puts the programs of a checked archive into the folder of its key.
+     *
+     * @param  list<ArchiveFileData>  $programs
+     */
+    public static function ofArchive(string $key, string $url, string $sha256, string $platform, array $programs): self
+    {
+        $files = [];
+        $exports = [];
+
+        foreach ($programs as $program) {
+            $exports[$program->command] = self::PROGRAMS_FOLDER."/{$key}/bin/{$program->command}";
+
+            $files[] = [
+                'member' => $program->member,
+                'sha256' => $program->sha256,
+                'command' => $program->command,
+            ];
+        }
+
+        $inputs = [
+            'url' => $url,
+            'sha256' => $sha256,
+            'files' => $files,
+            'exports' => $exports,
+        ];
+
+        return self::from([
+            'requires' => [],
+            'platforms' => [
+                $platform,
+            ],
+            'source' => StepSource::Archive,
+            'recipeDigest' => ToolkitDigest::of($inputs),
+            'inputs' => $inputs,
+        ]);
+    }
 
     #[Override]
     public function links(): array
@@ -91,7 +130,7 @@ final class InstallStepData extends JournalData implements EntryDefinition
     }
 
     #[Override]
-    public function offeredPrograms(): array
+    public function availablePrograms(): array
     {
         return [];
     }

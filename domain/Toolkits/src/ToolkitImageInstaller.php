@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Dto\BuildWork;
+use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
@@ -75,7 +76,7 @@ final readonly class ToolkitImageInstaller
             foreach ($this->checks->verify($image, $work, $driverProgram) as $check) {
                 $this->report($work, AttemptObservation::checked($work, $check));
             }
-        } catch (ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused $failed) {
+        } catch (ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused $failed) {
             $this->report($work, self::stoppedReport($work, $failed, $printed, true));
 
             throw $failed;

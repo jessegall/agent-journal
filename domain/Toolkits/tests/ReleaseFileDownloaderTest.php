@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests;
 
+use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Dto\ReleaseFile;
@@ -90,8 +91,9 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
             'memberSha256' => $memberSha256,
             'target' => $target,
         ]);
-        $downloads = new ServedArchive($this->files, "{$this->folder}/demo.tar.gz");
 
-        new ReleaseFileDownloader($downloads, $this->files)->fetch($file, "{$this->folder}/build");
+        $this->app->instance(LockedFileSource::class, new ServedArchive($this->files, "{$this->folder}/demo.tar.gz"));
+
+        $this->app->make(ReleaseFileDownloader::class)->fetch($file, "{$this->folder}/build");
     }
 }

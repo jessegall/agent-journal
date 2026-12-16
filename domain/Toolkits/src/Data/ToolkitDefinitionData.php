@@ -55,7 +55,7 @@ final class ToolkitDefinitionData extends JournalData implements EntryDefinition
     }
 
     #[Override]
-    public function offeredPrograms(): array
+    public function availablePrograms(): array
     {
         return [];
     }

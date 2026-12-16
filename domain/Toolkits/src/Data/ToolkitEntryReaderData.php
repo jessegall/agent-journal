@@ -65,7 +65,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
 
         return match (true) {
             $entry->type->is(EntryType::Tool) => __('toolkits.reader.gives', [
-                'commands' => ListedWords::of($entry->offeredPrograms()),
+                'commands' => ListedWords::of($entry->availablePrograms()),
             ]),
             $entry->origin->is(EntryOrigin::Local) => __('toolkits.reader.about_local'),
             $isToolkit && $tree->isInBase($entry->frozen()) => __('toolkits.reader.about_base'),
@@ -118,7 +118,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
      */
     private static function withTool(self $reader, ToolkitEntry $tool): self
     {
-        $programs = $tool->offeredPrograms();
+        $programs = $tool->availablePrograms();
         $arguments = array_map(self::quotedArgument(...), $tool->definition->value['arguments']);
         $holders = ToolkitEntry::query()->available()->reachingKey($tool->key)->ofType(EntryType::Toolkit);
         $described = $reader

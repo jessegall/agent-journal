@@ -1,9 +1,34 @@
 import { ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, StagedFile, CreationFormData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
+export type ArchiveCheckData = {
+readonly status: ArchiveStatus,
+readonly line: string,
+readonly saveHref: string,
+readonly name: string,
+readonly url: string,
+readonly sha256: string,
+readonly platform: string,
+readonly programs: ArchiveFileData[],
+};
+export type ArchiveFileData = {
+readonly member: string,
+readonly command: string,
+readonly arguments: string,
+readonly sha256: string,
+};
+export type ArchiveFindingsData = {
+readonly programs: ArchiveFileData[],
+readonly problem: string,
+};
+export type ArchiveMember = {
+readonly path: string,
+readonly bytes: number,
+};
 export type ArchiveReview = {
 readonly expectedVersion: number,
 readonly blockerCount: number,
 readonly firstBlockers: string[],
 };
+export type ArchiveStatus = 'checking' | 'checked' | 'refused' | 'saved';
 export type ArrangeToolkitSelectionData = {
 readonly arrangement: string[],
 };
@@ -25,6 +50,14 @@ readonly status: BuildStatus,
 readonly withheldTools: string[],
 readonly imageDigest: string | null,
 readonly proofDigest: string | null,
+};
+export type AvailableProgram = {
+readonly tool: string,
+readonly name: string,
+readonly path: string,
+readonly arguments: string[],
+readonly isEssential: boolean,
+readonly isInstalled: boolean,
 };
 export type BoundedProgramOutput = {
 readonly tail: string,
@@ -58,7 +91,7 @@ readonly provider: string,
 readonly platform: string,
 readonly steps: FrozenEntryData[],
 readonly exports: Record<string, string>,
-readonly programs: OfferedProgram[],
+readonly programs: AvailableProgram[],
 readonly baseCommands: string[],
 readonly deadline: string,
 };
@@ -67,6 +100,13 @@ readonly previous: undefined | null,
 readonly review: EntryReview,
 };
 export type CheckStatus = 'passed' | 'failed' | 'interrupted' | 'not_run';
+export type CheckToolkitArchiveData = {
+readonly name: string,
+readonly url: string,
+readonly sha256: string,
+readonly platform: string,
+readonly programs: Array<any>,
+};
 export type CopyToolkitEntryData = {
 readonly revision: number,
 readonly key: string,
@@ -200,6 +240,7 @@ draft?: ImageDraftData,
 additions?: ToolkitAdditionsData,
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
+archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -225,18 +266,11 @@ readonly inputs: Record<string, any>,
 };
 export type NamedImage = {
 readonly profileId: string,
+readonly profileNumber: number,
 readonly name: string,
-readonly driver: string,
 readonly href: string,
+readonly version: number,
 readonly image: ProfileImage,
-};
-export type OfferedProgram = {
-readonly tool: string,
-readonly name: string,
-readonly path: string,
-readonly arguments: string[],
-readonly isEssential: boolean,
-readonly isInstalled: boolean,
 };
 export type ProfileImage = {
 readonly stack: FrozenEntryData[],
@@ -270,6 +304,12 @@ readonly sha256: string,
 readonly member: string | null,
 readonly memberSha256: string,
 readonly target: string,
+readonly isFromPerson: boolean,
+};
+export type RepeatedProgram = {
+readonly command: string,
+readonly firstMember: string,
+readonly secondMember: string,
 };
 export type SaveToolkitSelectionData = {
 readonly version: number,
@@ -301,6 +341,11 @@ readonly reviewedFiles: StagedFile[],
 readonly releaseFiles: ReleaseFile[],
 };
 export type StepSource = 'shipped' | 'archive' | 'base';
+export type TarHeader = {
+readonly path: string,
+readonly bytes: number,
+readonly type: string,
+};
 export type TargetChange = {
 readonly isProfileGone: boolean,
 readonly provider: string | null,
@@ -319,6 +364,18 @@ readonly group: string,
 };
 export type ToolkitAdditionsData = {
 readonly items: ToolkitEntryListItemData[],
+};
+export type ToolkitArchiveFormData = {
+readonly checkHref: string,
+readonly platforms: string[],
+readonly platform: string,
+readonly check?: ArchiveCheckData,
+};
+export type ToolkitArchiveResource = {
+readonly id: string,
+readonly name: string,
+readonly status: ArchiveStatus,
+readonly programs: Record<string, string>[],
 };
 export type ToolkitAttemptResource = {
 readonly id: string,
@@ -424,6 +481,7 @@ reader?: RecordReaderData,
 placement?: ToolkitPlacementData,
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
+archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -471,6 +529,7 @@ export type ToolkitsIndexPage = {
 overview?: ImageOverviewData,
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
+archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -485,6 +544,7 @@ selectedKey: string | null,
 export type ToolkitsPageLayout = {
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
+archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,

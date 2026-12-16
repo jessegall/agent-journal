@@ -61,7 +61,7 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
     public function renamedPrograms(array $exports): self
     {
         $given = array_keys($exports);
-        $offered = $this->offeredPrograms();
+        $offered = $this->availablePrograms();
 
         sort($given);
         sort($offered);
@@ -96,7 +96,7 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
     }
 
     #[Override]
-    public function offeredPrograms(): array
+    public function availablePrograms(): array
     {
         return array_keys($this->programs);
     }

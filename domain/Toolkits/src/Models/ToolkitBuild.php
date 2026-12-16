@@ -14,10 +14,10 @@ use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Dto\AttemptObservation;
+use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Dto\BuildWork;
-use Domain\Toolkits\Dto\OfferedProgram;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitBuildChanged;
@@ -578,7 +578,7 @@ final class ToolkitBuild extends RootModel
 
         $steps = array_filter($entries, static fn (FrozenEntryData $entry): bool => $entry->installsFiles());
         $programs = self::programsOf($entries);
-        $installed = array_filter($programs, static fn (OfferedProgram $program): bool => $program->isInstalled);
+        $installed = array_filter($programs, static fn (AvailableProgram $program): bool => $program->isInstalled);
 
         return BuildWork::from([
             'buildId' => $this->id,
@@ -599,7 +599,7 @@ final class ToolkitBuild extends RootModel
      * Every command name the choice's tools offer, with the file it must lead to.
      *
      * @param  list<FrozenEntryData>  $entries
-     * @return list<OfferedProgram>
+     * @return list<AvailableProgram>
      */
     private static function programsOf(array $entries): array
     {
@@ -624,7 +624,7 @@ final class ToolkitBuild extends RootModel
                 $key = $entry->reference->key;
                 $isInstalled = $step->installsFiles();
 
-                $programs[] = OfferedProgram::ofTool($key, $name, $path, $definition->arguments, $isInstalled);
+                $programs[] = AvailableProgram::ofTool($key, $name, $path, $definition->arguments, $isInstalled);
             }
         }
 

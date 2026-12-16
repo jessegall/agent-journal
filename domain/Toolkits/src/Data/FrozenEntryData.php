@@ -86,9 +86,9 @@ final class FrozenEntryData extends JournalData
      *
      * @return list<string>
      */
-    public function offeredPrograms(): array
+    public function availablePrograms(): array
     {
-        return $this->definition->typed()->offeredPrograms();
+        return $this->definition->typed()->availablePrograms();
     }
 
     /**
@@ -126,6 +126,14 @@ final class FrozenEntryData extends JournalData
     public function installsFiles(): bool
     {
         return $this->hasType(EntryType::Step) && $this->definition->stepSource()->isNot(StepSource::Base);
+    }
+
+    /**
+     * Whether the step unpacks a release archive.
+     */
+    public function fromArchive(): bool
+    {
+        return $this->definition->stepSource()->is(StepSource::Archive);
     }
 
     /**

@@ -82,6 +82,18 @@ final readonly class EntryReviewer
     }
 
     /**
+     * The review of an entry made of a checked release archive, whose commands no other tool may give.
+     *
+     * @throws ToolkitRefused
+     */
+    public function checked(FrozenEntryData $candidate): EntryReview
+    {
+        $this->assertProgramsFree($candidate->availablePrograms());
+
+        return $this->review('archive', $candidate);
+    }
+
+    /**
      * The review of an archive: the version it was asked at, and the kits, tools and profile choices that still use the
      * entry.
      */
@@ -130,7 +142,7 @@ final readonly class EntryReviewer
     {
         $copied = $source->copied($data);
 
-        $this->assertProgramsFree($copied->offeredPrograms());
+        $this->assertProgramsFree($copied->availablePrograms());
 
         return EntryDefinitionData::of($copied);
     }

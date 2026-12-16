@@ -10,8 +10,8 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Sessions\Dto\ImagePart;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\ProgramCheckData;
+use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\BuildWork;
-use Domain\Toolkits\Dto\OfferedProgram;
 use Domain\Toolkits\Dto\ProgramRun;
 use Domain\Toolkits\Enums\CheckStatus;
 use Generator;
@@ -46,7 +46,7 @@ final readonly class ToolkitProgramChecks
     {
         $bytesLeft = self::BYTE_LIMIT;
         $programs = [
-            OfferedProgram::ofDriver($driverProgram),
+            AvailableProgram::ofDriver($driverProgram),
             ...$work->programs,
         ];
 
@@ -66,7 +66,7 @@ final readonly class ToolkitProgramChecks
     /**
      * Runs the program once, for as long as the build's time and the limit of one check allow.
      */
-    private function runOf(OfferedProgram $program, ImagePart $image, CarbonImmutable $deadline): ProgramRun
+    private function runOf(AvailableProgram $program, ImagePart $image, CarbonImmutable $deadline): ProgramRun
     {
         $startedAt = CarbonImmutable::now();
         $secondsLeft = (int) $startedAt->diffInSeconds($deadline);
@@ -94,7 +94,7 @@ final readonly class ToolkitProgramChecks
     /**
      * The container that runs the program once through the image's own check script.
      */
-    private static function startOf(OfferedProgram $program, ImagePart $image): ContainerStart
+    private static function startOf(AvailableProgram $program, ImagePart $image): ContainerStart
     {
         $id = (string) Str::ulid();
 

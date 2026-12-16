@@ -10,13 +10,17 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Toolkits\Data\ToolkitArchiveFormData;
 use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Data\ToolkitEditorReviewData;
 use Domain\Toolkits\EntryUsageReader;
+use Domain\Toolkits\Events\ToolkitArchiveEvent;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
+use Domain\Toolkits\Http\Resolvers\ToolkitArchiveFormResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorReviewResolver;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
 use PhpOption\Option;
@@ -40,6 +44,12 @@ abstract class ToolkitsPageLayout extends ListPageLayout
      */
     #[DataResolver(ToolkitEditorReviewResolver::class)]
     public OptionalProp|ToolkitEditorReviewData $editorReview;
+
+    /**
+     * The archive the viewer is making tools of, read again while its check runs.
+     */
+    #[DataResolver(ToolkitArchiveFormResolver::class, invalidatedBy: [ToolkitArchiveEvent::class])]
+    public LiveProp|ToolkitArchiveFormData $archive;
 
     #[Override]
     final public function title(): string
@@ -96,7 +106,9 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        return PageActionSetData::withPrimary(ToolkitEditorData::action(ToolkitEditorData::CREATE));
+        return PageActionSetData::withOptions(ToolkitEditorData::action(ToolkitEditorData::CREATE), [
+            ToolkitArchiveFormData::action(),
+        ]);
     }
 
     #[Override]
@@ -108,7 +120,10 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     #[Override]
     final protected function dialogs(): array
     {
-        return ToolkitEditorData::dialogs();
+        return [
+            ...ToolkitEditorData::dialogs(),
+            ToolkitArchiveFormData::dialog(),
+        ];
     }
 
     #[Override]

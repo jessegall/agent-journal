@@ -8,8 +8,8 @@ return [
     'image.retried' => 'Building again.',
     'image.saved' => 'Saved. Building the image.',
     'image.clash' => '{1} :commands comes from two toolkits. Take one of them out.|[2,*] :commands come from two toolkits. Take one of them out.',
-    'image.meta' => 'Image · :driver',
-    'image.base' => ':driver · always there',
+    'image.meta' => 'Image',
+    'image.base' => 'Always there',
     'image.save' => 'Save :number · :toolkits',
     'image.step' => 'Step :step of :count',
     'image.ready' => 'New agents start with this.',
@@ -32,7 +32,7 @@ return [
     'frontend.image.drop_out' => 'Drop here to take it out',
     'frontend.image.leave_title' => 'Leave without saving?',
     'frontend.image.leave_line' => 'An image has changes that are not saved. They are lost when you leave.',
-    'frontend.image.empty' => 'Only the base so far. Drag a toolkit here to give these agents more commands.',
+    'frontend.image.empty' => 'Only the base image so far. Drag a toolkit here to give these agents more commands.',
     'frontend.image.add_toolkit' => 'Add toolkit',
     'frontend.image.close' => 'Close',
     'frontend.image.waiting' => 'Reading the toolkits',
@@ -62,7 +62,7 @@ return [
     'frontend.image.unsaved_line' => 'Agents don’t have this yet. Save to build it.',
     'frontend.image.restore' => 'Restore',
     'frontend.image.restore_named' => 'Restore save :number',
-    'frontend.image.base' => 'Base',
+    'frontend.image.base' => 'Base image',
     'frontend.image.saves' => 'Saves',
     'frontend.image.in_use' => 'in use',
     'frontend.placement.add' => 'Add to image',
@@ -82,6 +82,22 @@ return [
     'frontend.editor.none' => 'Nothing has “:words”',
     'frontend.editor.gives' => 'Gives :commands',
     'frontend.editor.choose' => 'Choose what goes in it',
+    'frontend.archive.title' => 'New tool from an archive',
+    'frontend.archive.line' => 'One download of ready-made programs. It is checked before anything is unpacked, and nothing in it is run.',
+    'frontend.archive.name' => 'Name',
+    'frontend.archive.platform' => 'Platform',
+    'frontend.archive.url' => 'Archive link',
+    'frontend.archive.url_hint' => 'A .zip or .tar.gz file of at most 500 MB',
+    'frontend.archive.sha256' => 'SHA-256',
+    'frontend.archive.sha256_hint' => 'From the release page',
+    'frontend.archive.programs' => 'Programs in the archive',
+    'frontend.archive.member' => 'File in the archive',
+    'frontend.archive.command' => 'Command',
+    'frontend.archive.arguments' => 'Check with',
+    'frontend.archive.add' => 'Add a program',
+    'frontend.archive.cancel' => 'Cancel',
+    'frontend.archive.check' => 'Check archive',
+    'frontend.archive.save' => 'Save',
 
     // ----------[ Blocks ]----------
 
@@ -112,17 +128,17 @@ return [
 
     // ----------[ Usage ]----------
 
-    'usage.base' => 'In the base',
-    'usage.images' => '{0} In no image|{1} In 1 image|[2,*] In :count images',
+    'usage.base' => 'In the base image',
+    'usage.images' => '{0} Not used|{1} 1 use|[2,*] :count uses',
 
     // ----------[ Images ]----------
 
     'images.title' => 'Images',
-    'images.line' => 'An image is what an agent starts with: the base, and the toolkits you put on it. Each profile has one.',
+    'images.line' => 'An image is what an agent starts with: the base image, and the toolkits you put on it. Each profile has one.',
     'images.hint' => 'Open one to change it, or drag a toolkit onto it.',
     'images.phone_hint' => 'Open one to change it.',
-    'images.bare' => 'Only the base',
-    'images.base' => 'Base · :driver',
+    'images.bare' => 'No toolkits',
+    'images.base' => 'Base image',
     'images.description' => 'Image of :name: :toolkits, :state',
 
     // ----------[ Phone Tabs ]----------
@@ -159,7 +175,7 @@ return [
     'refused.exports' => 'Give every program of the tool a new name, and only those.',
     'refused.in_use' => '{1} :names still uses this entry. Remove it there first.|[2,*] :count kits and tools still use this entry, such as :names. Remove it there first.',
     'refused.key_taken' => 'The key :key is taken. Choose another key.',
-    'refused.no_build' => 'This profile has only the base, so there is nothing to build.',
+    'refused.no_build' => 'This profile has no toolkits, so there is nothing to build.',
     'refused.no_choice' => 'This profile has no saved choice :number. Pick one from its history.',
     'refused.no_draft' => 'There is no draft to discard. Reload to see the profile as it is.',
     'refused.not_relocatable' => 'This install step ships with the journal and cannot be copied. Copy the tool that uses it instead.',
@@ -168,6 +184,27 @@ return [
     'refused.build_failed' => 'The programs of the profile :profile could not be installed. Build them again or turn off its toolkits.',
     'refused.shipped' => 'This entry ships with the journal. Copy it to change it.',
     'refused.stale' => 'This entry changed since you opened it. Look again, then save.',
+
+    // ----------[ Archive ]----------
+
+    'archive.checking' => 'Downloading the archive and checking it',
+    'archive.checked' => 'The SHA-256 matches, and :commands can be saved.',
+    'archive.saved' => '{1} Saved as a tool. Put it in a toolkit to use it.|[2,*] Saved as :count tools. Put them in a toolkit to use them.',
+
+    // ----------[ Archive Refused ]----------
+
+    'archive_refused.unreadable' => 'This is no ZIP or tar.gz file, or it is damaged or locked with a password.',
+    'archive_refused.too_large' => 'The archive is larger than a tool may be: 500 MB packed, 1 GB unpacked.',
+    'archive_refused.outside' => 'The archive holds :path, which points outside its folder. Archives with such files are refused.',
+    'archive_refused.missing' => ':path is not in the archive. It holds: :members.',
+    'archive_refused.not_public' => 'Use an https:// link to a public site.',
+    'archive_refused.unreachable' => 'The link gives no file. Check it in a browser.',
+    'archive_refused.digest' => 'The file’s SHA-256 starts with :found, not :given. Check the link and the SHA-256 the release page gives.',
+    'archive_refused.architecture' => ':path is not a program for :platform. Choose the archive made for it.',
+    'archive_refused.sha256' => 'A SHA-256 is 64 letters and digits, from a to f and 0 to 9.',
+    'archive_refused.member' => 'Name the file in the archive.',
+    'archive_refused.command' => 'A command has small letters, digits, dots and dashes, and no spaces.',
+    'archive_refused.not_checked' => 'Check the archive first, then save it.',
 
     // ----------[ Title ]----------
 
@@ -182,18 +219,18 @@ return [
     'reader.version' => 'version :number',
     'reader.versions' => 'Versions',
     'reader.about_shipped' => 'Comes with the journal and is updated with it.',
-    'reader.about_base' => 'Everything in it is in the base already.',
-    'reader.about_local' => 'Made here.',
+    'reader.about_base' => 'Everything in it is in the base image already.',
+    'reader.about_local' => 'Custom.',
     'reader.gives' => 'Gives agents :commands.',
     'reader.key' => 'Key',
     'reader.details' => 'Details',
     'reader.tools' => 'Tools',
     'reader.includes' => 'Includes',
     'reader.images' => 'Images',
-    'reader.images_none' => 'No image has it yet.',
-    'reader.images_base' => 'Every image has these commands already: they are in the base.',
+    'reader.images_none' => 'No image uses it yet.',
+    'reader.images_base' => 'Every image has these commands already: they are in the base image.',
     'reader.installed_by' => 'Installed by',
-    'reader.base' => 'the base',
+    'reader.base' => 'the base image',
     'reader.check' => 'Check',
     'reader.in_kits' => 'Toolkits',
     'reader.folder' => 'Folder',
@@ -206,6 +243,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.create' => 'New toolkit',
+    'actions.archive' => 'New tool from an archive',
     'actions.copy' => 'Copy',
     'actions.edit' => 'Edit',
 
@@ -227,7 +265,7 @@ return [
     'mcp.tools.create.description' => 'Makes a toolkit of tools and other toolkits. It is on no image until you put it on one with toolkits_save.',
     'mcp.tools.create.name' => 'What a person calls it, such as Data work.',
     'mcp.tools.create.contents' => 'The tools and toolkits in it, each by its key from toolkits_index.',
-    'mcp.tools.update.description' => 'Changes a toolkit that was made here, as its next version. Images that have it keep the version they were saved with.',
+    'mcp.tools.update.description' => 'Changes a custom toolkit, as its next version. Images that have it keep the version they were saved with.',
     'mcp.tools.update.toolkit' => 'The key of the toolkit.',
     'mcp.tools.update.version' => 'The version you read it at.',
     'mcp.tools.update.name' => 'A new name. Leave it out to keep the name.',
@@ -236,7 +274,7 @@ return [
     'mcp.tools.copy.toolkit' => 'The key of the toolkit or tool to copy.',
     'mcp.tools.copy.name' => 'The name of the copy.',
     'mcp.tools.copy.commands' => 'For a tool only: each of its commands with the new name the copy gives it.',
-    'mcp.tools.archive.description' => 'Takes a toolkit that was made here out of the list. It is refused while an image or another toolkit has it.',
+    'mcp.tools.archive.description' => 'Takes a custom toolkit out of the list. It is refused while an image or another toolkit has it.',
     'mcp.tools.archive.toolkit' => 'The key of the toolkit.',
     'mcp.tools.archive.version' => 'The version you read it at.',
     'mcp.tools.save.description' => 'Puts exactly these toolkits on the image of a profile and builds it. New agents of the profile start on it once it is ready; running agents keep what they started with.',
@@ -263,7 +301,7 @@ return [
 
     'filters.toolkits' => 'Toolkits',
     'filters.tools' => 'Tools',
-    'filters.local' => 'Made here',
+    'filters.local' => 'Custom',
 
     // ----------[ Types ]----------
 

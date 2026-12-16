@@ -54,20 +54,19 @@ final readonly class ImageResolver implements PageResolver
         $selection = ToolkitSelection::query()->forProfile($profile->id)->active()->option();
         $build = ToolkitBuild::query()->inUse()->forProfile($profile->id)->newestFirst()->option();
         $image = ProfileImage::of($selection->getOrElse(null), $build->getOrElse(null));
-        $driver = $profile->program->label();
         $keeping = $this->sessions->countOnImages($profile->agentActorIds());
         $blocks = new ImageBlockReader()->blocksOf($image);
 
         return ImageData::from([
             'profileId' => $profile->id,
             'name' => $profile->name,
-            'meta' => __('toolkits.image.meta', ['driver' => $driver]),
+            'meta' => __('toolkits.image.meta'),
             'state' => $image->state(),
             'sentence' => trim(self::sentenceOf($image).' '.trans_choice('toolkits.image.keeping', $keeping)),
             'steps' => self::stepsOf($image)->getOrElse(Optional::create()),
             'repair' => $image->incompleteBuild()->map(ImageRepairData::ofBuild(...))->getOrElse(Optional::create()),
             'blocks' => $blocks,
-            'baseLine' => __('toolkits.image.base', ['driver' => $driver]),
+            'baseLine' => __('toolkits.image.base'),
             'baseCommands' => new CatalogEntrySource()->baseCommands(),
             'saves' => $selection->map($this->savesOf(...))->getOrElse([]),
             'version' => $selection->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0),

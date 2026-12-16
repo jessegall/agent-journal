@@ -1,0 +1,99 @@
+// @vitest-environment happy-dom
+import { mount, type VueWrapper } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ArchiveCheckData, ToolkitArchiveFormData } from "@/generated/types/toolkits";
+
+const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
+
+vi.mock("@inertiajs/vue3", () => ({
+    router: { post: (href: string, values: Record<string, unknown>) => post(href, values) },
+    usePage: () => ({ props: { errors: {} } }),
+}));
+
+const { default: ToolkitArchiveDialog } = await import("./ToolkitArchiveDialog.vue");
+
+const sha256 = "a".repeat(64);
+
+const checked: ArchiveCheckData = {
+    status: "checked",
+    line: "duckdb can be saved.",
+    saveHref: "/actions/import",
+    name: "DuckDB",
+    url: "https://releases.example/duckdb.zip",
+    sha256,
+    platform: "linux/arm64",
+    programs: [{ member: "duckdb", command: "duckdb", arguments: "--version", sha256: "b".repeat(64) }],
+};
+
+function archiveWith(check: ArchiveCheckData | undefined): ToolkitArchiveFormData {
+    return {
+        checkHref: "/actions/check",
+        platforms: ["linux/arm64", "linux/amd64"],
+        platform: "linux/arm64",
+        check,
+    };
+}
+
+describe("ToolkitArchiveDialog", () => {
+    let dialog: VueWrapper;
+
+    beforeEach(() => post.mockClear());
+    afterEach(() => dialog.unmount());
+
+    const find = (selector: string) => document.body.querySelector<HTMLElement>(selector);
+    const button = (selector: string) => find(selector) as HTMLButtonElement;
+
+    async function open(check: ArchiveCheckData | undefined): Promise<void> {
+        dialog = mount(ToolkitArchiveDialog, { attachTo: document.body, props: { archive: archiveWith(check) } });
+        await dialog.vm.$nextTick();
+    }
+
+    async function fill(selector: string, text: string): Promise<void> {
+        const input = find(`${selector} input`) ?? find(`input${selector}`);
+
+        (input as HTMLInputElement).value = text;
+        input?.dispatchEvent(new Event("input"));
+        await dialog.vm.$nextTick();
+    }
+
+    it("sends what is filled in to be checked, a pasted digest without its prefix", async () => {
+        await open(undefined);
+
+        expect(button("[data-archive-check]").disabled).toBe(true);
+
+        await fill("[data-archive-name]", " DuckDB ");
+        await fill("[data-archive-url]", checked.url);
+        await fill("[data-archive-sha256]", `sha256:${sha256}`);
+        await fill('[data-entry-column="member"]', "duckdb");
+        await fill('[data-entry-column="command"]', "duckdb");
+        button("[data-archive-check]").click();
+
+        expect(post).toHaveBeenCalledWith("/actions/check", {
+            name: "DuckDB",
+            url: checked.url,
+            sha256,
+            platform: "linux/arm64",
+            programs: [{ member: "duckdb", command: "duckdb", arguments: "--version" }],
+        });
+    });
+
+    it("saves what was checked, and no longer once something in the form changed", async () => {
+        await open(checked);
+
+        button("[data-archive-save]").click();
+
+        expect(post).toHaveBeenCalledWith("/actions/import", {});
+
+        await fill('[data-entry-column="command"]', "duck");
+
+        expect(button("[data-archive-save]").disabled).toBe(true);
+        expect(find("[data-archive-result]")).toBeNull();
+    });
+
+    it("shows why an archive is refused", async () => {
+        await open({ ...checked, status: "refused", line: "duckdb is not in the archive." });
+
+        expect(find("[data-archive-result]")?.textContent).toContain("duckdb is not in the archive.");
+        expect(button("[data-archive-save]").disabled).toBe(true);
+    });
+});

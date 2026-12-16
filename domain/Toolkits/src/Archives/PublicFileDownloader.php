@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Archives;
+
+use Domain\Toolkits\Archives\Contracts\HostResolver;
+use Domain\Toolkits\Exceptions\ArchiveRefused;
+use GuzzleHttp\Psr7\UriResolver;
+use GuzzleHttp\Psr7\Utils;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\Response;
+
+/**
+ * Downloads a file from a link a person gave: over https, from a public address only, through at most three redirects
+ * that are checked the same way, and no more bytes than a release needs.
+ */
+final readonly class PublicFileDownloader
+{
+    private const int REDIRECTS_LIMIT = 3;
+
+    private const int SECONDS_LIMIT = 600;
+
+    private const int BYTES_LIMIT = 500_000_000;
+
+    /**
+     * How curl starts its refusal of a file over the limit.
+     */
+    private const string TOO_LARGE = 'cURL error 63:';
+
+    public function __construct(
+        private Factory $http,
+        private Filesystem $files,
+        private HostResolver $hosts,
+    ) {}
+
+    /**
+     * Writes the file of the link to the path, and checks that its bytes have the digest.
+     *
+     * @throws ArchiveRefused
+     */
+    public function fetch(string $url, string $sha256, string $path): void
+    {
+        $this->files->ensureDirectoryExists(dirname($path));
+
+        $current = $url;
+
+        for ($redirects = 0; $redirects <= self::REDIRECTS_LIMIT; $redirects++) {
+            $response = $this->get($current, $path);
+
+            if (! $response->redirect()) {
+                $this->assertArrived($response, $sha256, $path);
+
+                return;
+            }
+
+            $current = (string) UriResolver::resolve(Utils::uriFor($current), Utils::uriFor($response->header('Location')));
+        }
+
+        throw ArchiveRefused::unreachable();
+    }
+
+    /**
+     * The answer of one address, its bytes written to the path.
+     *
+     * @throws ArchiveRefused
+     */
+    private function get(string $url, string $path): Response
+    {
+        $link = PublicLink::of($url, $this->hosts);
+
+        try {
+            return $this->http
+                ->timeout(self::SECONDS_LIMIT)
+                ->withoutRedirecting()
+                ->withOptions([
+                    'curl' => [
+                        CURLOPT_RESOLVE => [$link->pinned()],
+                        CURLOPT_MAXFILESIZE => self::BYTES_LIMIT,
+                    ],
+                ])
+                ->sink($path)
+                ->get($link->url);
+        } catch (ConnectionException $failed) {
+            if (str_contains($failed->getMessage(), self::TOO_LARGE)) {
+                throw ArchiveRefused::tooLarge($failed);
+            }
+
+            throw ArchiveRefused::unreachable($failed);
+        }
+    }
+
+    /**
+     * Refuses an answer that is no file, is too large, or has other bytes than the digest says; nothing of it is kept.
+     *
+     * @throws ArchiveRefused
+     */
+    private function assertArrived(Response $response, string $sha256, string $path): void
+    {
+        if (! $response->successful()) {
+            throw ArchiveRefused::unreachable();
+        }
+
+        if ($this->files->size($path) > self::BYTES_LIMIT) {
+            throw ArchiveRefused::tooLarge();
+        }
+
+        $found = (string) $this->files->hash($path, 'sha256');
+
+        if ($found !== $sha256) {
+            throw ArchiveRefused::digest($found, $sha256);
+        }
+    }
+}

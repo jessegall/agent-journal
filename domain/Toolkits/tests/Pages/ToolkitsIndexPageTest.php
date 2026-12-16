@@ -9,9 +9,14 @@ use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Toolkits\Commands\CheckToolkitArchive\CheckToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
+use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
+use Domain\Toolkits\Models\ToolkitArchive;
+use Domain\Toolkits\Tests\Support\ChecksArchives;
 use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
@@ -20,6 +25,7 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(ToolkitsIndexPage::class)]
 final class ToolkitsIndexPageTest extends EngineTestCase
 {
+    use ChecksArchives;
     use SavesToolkitChoices;
     use SeedsProfiles;
     use SeedsToolkitEntries;
@@ -209,5 +215,51 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         );
 
         return $review;
+    }
+
+    public function test_the_archive_dialog_starts_blank_and_shows_the_viewers_own_check_until_it_is_saved(): void
+    {
+        $data = $this->servedArchive($this->zipOf(['duckdb' => $this->program('linux/arm64')]));
+
+        $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.secondary.0.label', __('toolkits.actions.archive'))
+            ->missing('archive.check'));
+
+        $this->post(ReaderActionAddress::withoutRecord(CheckToolkitArchiveCommand::class), $data->toArray())->assertSessionHasNoErrors();
+
+        $archive = ToolkitArchive::query()->sole();
+
+        $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('archive.check.status', ArchiveStatus::Checked->value)
+            ->where('archive.check.url', $data->url)
+            ->where('archive.check.line', __('toolkits.archive.checked', ['commands' => 'duckdb'])));
+
+        $this->post(ReaderActionAddress::of(ImportToolkitArchiveCommand::class, $archive->id))
+            ->assertInertiaFlash('notice', trans_choice('toolkits.archive.saved', 1));
+
+        $this->get(route('toolkits.index', ['filter' => 'tools', 'search' => 'duckdb']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->missing('archive.check'));
+    }
+
+    public function test_the_archive_dialog_says_at_each_field_what_is_wrong_with_it(): void
+    {
+        $values = [
+            'name' => 'DuckDB',
+            'url' => 'no link',
+            'sha256' => 'short',
+            'platform' => 'linux/arm64',
+            'programs' => [
+                [
+                    'member' => 'duckdb',
+                    'command' => 'Two Words',
+                    'arguments' => '',
+                ],
+            ],
+        ];
+
+        $this->withExceptionHandling()
+            ->post(ReaderActionAddress::withoutRecord(CheckToolkitArchiveCommand::class), $values)
+            ->assertSessionHasErrors(['url', 'sha256', 'programs.0.command']);
     }
 }

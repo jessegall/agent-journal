@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Tests\Commands;
+
+use App\Engine\Testing\Attributes\CommandTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
+use Domain\Toolkits\Enums\ArchiveStatus;
+use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Exceptions\ArchiveRefused;
+use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Tests\Support\ChecksArchives;
+use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
+
+#[CommandTest(ImportToolkitArchiveCommand::class)]
+final class ImportToolkitArchiveTest extends EngineTestCase
+{
+    use ChecksArchives;
+    use SeedsToolkitEntries;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actor();
+    }
+
+    public function test_the_programs_become_tools_on_one_install_step(): void
+    {
+        $archive = $this->checkedArchive($this->servedArchive($this->zipOf(['duckdb' => $this->program('linux/arm64')])));
+
+        $this->dispatch(new ImportToolkitArchiveCommand($archive->id));
+
+        $this->assertTrue($archive->refresh()->status->is(ArchiveStatus::Saved));
+
+        $tool = ToolkitEntry::query()->available()->ofType(EntryType::Tool)->withKeys(['duckdb'])->sole();
+
+        $this->assertSame(['duckdb'], $tool->availablePrograms());
+        $this->assertSame(['duckdb-files@1'], array_keys($tool->frozen()->linkedPins()));
+        $this->assertTrue(ToolkitEntry::query()->ofType(EntryType::Step)->withKeys(['duckdb-files'])->exists());
+    }
+
+    public function test_two_programs_of_one_archive_become_two_tools_on_the_same_step(): void
+    {
+        $data = $this->servedArchive(
+            $this->zipOf(['duck' => $this->program('linux/arm64'), 'quack' => $this->program('linux/arm64')]),
+            [
+                'programs' => [
+                    ['member' => 'duck', 'command' => 'duck', 'arguments' => '--version'],
+                    ['member' => 'quack', 'command' => 'quack', 'arguments' => '--version'],
+                ],
+            ],
+        );
+        $archive = $this->checkedArchive($data);
+
+        $this->dispatch(new ImportToolkitArchiveCommand($archive->id));
+
+        $steps = ToolkitEntry::query()->ofType(EntryType::Tool)
+            ->withKeys(['duck', 'quack'])
+            ->get()
+            ->map(static fn (ToolkitEntry $tool): string => array_key_first($tool->frozen()->linkedPins()))
+            ->unique();
+
+        $this->assertSame(['duckdb-files@1'], $steps->values()->all());
+    }
+
+    public function test_an_archive_is_saved_once_and_only_by_who_had_it_checked(): void
+    {
+        $archive = $this->checkedArchive($this->servedArchive($this->zipOf(['duckdb' => $this->program('linux/arm64')])));
+
+        $this->dispatch(new ImportToolkitArchiveCommand($archive->id));
+        $this->expectExceptionObject(ArchiveRefused::notChecked());
+
+        $this->dispatch(new ImportToolkitArchiveCommand($archive->id));
+    }
+}

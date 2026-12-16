@@ -40,7 +40,7 @@ final readonly class ProfileImageReader
     }
 
     /**
-     * The images the toolkit is on, each with its driver and its state and leading to its page.
+     * The images the toolkit is on, each with its state and leading to its page.
      *
      * @return list<ReaderLineData>
      */
@@ -52,7 +52,6 @@ final readonly class ProfileImageReader
             if ($named->image->holds($toolkitKey)) {
                 $lines[] = ReaderLineData::from([
                     'text' => $named->name,
-                    'line' => $named->driver,
                     'note' => $named->image->state()->label,
                     'href' => $named->href,
                 ]);

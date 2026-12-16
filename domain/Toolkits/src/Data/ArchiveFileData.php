@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Data;
+
+use App\Engine\Data\Attributes\Trimmed;
+use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\Validation\Filled;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Present;
+use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One program of a release archive: the file in it, the command agents run it by, and what its check runs it with. Its
+ * digest is known once the archive was checked.
+ */
+#[TypeScript]
+final class ArchiveFileData extends JournalData
+{
+    public function __construct(
+        #[Trimmed]
+        #[Filled, Max(500)]
+        public readonly string $member,
+        #[Trimmed]
+        #[Regex('/^[a-z0-9][a-z0-9.+_-]{0,63}$/')]
+        public readonly string $command,
+        #[Present, Max(200)]
+        public readonly string $arguments,
+        #[Present]
+        public readonly string $sha256 = '',
+    ) {}
+
+    /**
+     * The same program with the digest its file in the archive has.
+     */
+    public function withDigest(string $sha256): self
+    {
+        return clone ($this, ['sha256' => $sha256]);
+    }
+
+    /**
+     * The arguments of the check, one by one.
+     *
+     * @return list<string>
+     */
+    public function argumentList(): array
+    {
+        return array_values(array_filter(explode(' ', $this->arguments), static fn (string $argument): bool => $argument !== ''));
+    }
+}

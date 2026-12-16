@@ -30,10 +30,14 @@ final readonly class StepRecipeReader
     ) {}
 
     /**
-     * The recipe of the step's reviewed folder.
+     * The recipe of the step's reviewed folder, or for a step of a release archive the one that copies its programs.
      */
     public function recipeOf(FrozenEntryData $step): StepRecipe
     {
+        if ($step->fromArchive()) {
+            return StepRecipe::ofArchive($step);
+        }
+
         $stepFolder = "{$this->folder}/{$step->reference->key}/{$step->recipeDigest()}";
         $reviewed = array_values(array_filter($this->files->allFiles($stepFolder), self::isReviewedFile(...)));
 

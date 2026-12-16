@@ -25,10 +25,13 @@ use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
+use Domain\Toolkits\Commands\CheckToolkitArchive\CheckToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
+use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
+use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
@@ -92,12 +95,15 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
         return [
             CreateToolkitEntryCommand::class,
             UpdateToolkitEntryCommand::class,
+            CheckToolkitArchiveCommand::class,
             CopyToolkitEntryCommand::class,
             ArchiveToolkitEntryCommand::class,
             ImportToolkitCatalogCommand::class,
             SaveToolkitSelectionCommand::class,
             ArrangeToolkitSelectionCommand::class,
             ReconcileToolkitSelectionCommand::class,
+            ImportToolkitArchiveCommand::class,
+            RecordArchiveFindingsCommand::class,
             RepairToolkitBuildCommand::class,
             ResumeToolkitBuildCommand::class,
             RetryToolkitBuildCommand::class,

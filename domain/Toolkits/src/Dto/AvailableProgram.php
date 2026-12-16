@@ -10,7 +10,7 @@ use App\Engine\Data\JournalDto;
  * A command name an image offers: the tool it belongs to, the file it must lead to, what a check runs it with, whether
  * the image is of no use without it, and whether an install step brings the file or the agent image already holds it.
  */
-final class OfferedProgram extends JournalDto
+final class AvailableProgram extends JournalDto
 {
     /**
      * The name the checks of a driver's own program stand under, in place of a tool.

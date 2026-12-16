@@ -10,8 +10,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\ProgramCheckData;
+use Domain\Toolkits\Dto\AvailableProgram;
 use Domain\Toolkits\Dto\BuildWork;
-use Domain\Toolkits\Dto\OfferedProgram;
 use Domain\Toolkits\Enums\CheckStatus;
 use Domain\Toolkits\ToolkitProgramChecks;
 use Tests\Drivers\SeenDocker;
@@ -137,8 +137,8 @@ final class ToolkitProgramChecksTest extends EngineTestCase
     /**
      * A search program of the name.
      */
-    private function program(string $name): OfferedProgram
+    private function program(string $name): AvailableProgram
     {
-        return OfferedProgram::ofTool($name, $name, "/opt/programs/search-tools/bin/{$name}", ['--version'], true);
+        return AvailableProgram::ofTool($name, $name, "/opt/programs/search-tools/bin/{$name}", ['--version'], true);
     }
 }
