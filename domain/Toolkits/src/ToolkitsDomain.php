@@ -12,14 +12,17 @@ use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
+use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
+use Domain\Toolkits\Listeners\ReconcileProfileToolkits;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
 
@@ -67,6 +70,7 @@ final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider
             ArchiveToolkitEntryCommand::class,
             ImportToolkitCatalogCommand::class,
             SaveToolkitSelectionCommand::class,
+            ReconcileToolkitSelectionCommand::class,
         ];
     }
 
@@ -90,7 +94,11 @@ final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [
+            ProfileEvent::class => [
+                ReconcileProfileToolkits::class,
+            ],
+        ];
     }
 
     #[Override]

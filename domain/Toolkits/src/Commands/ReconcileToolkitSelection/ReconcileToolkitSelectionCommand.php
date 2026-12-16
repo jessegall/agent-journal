@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Commands\ReconcileToolkitSelection;
+
+use App\Engine\Bus\Contracts\InternalCommand;
+use Domain\Toolkits\Commands\CatalogCommand;
+use Domain\Toolkits\Dto\TargetObservation;
+use PhpOption\Option;
+
+/**
+ * Brings a profile's selection in line with its profile and its target: retires it for a profile that is gone, and
+ * requests the build its applied choice needs on the profile's driver.
+ */
+final readonly class ReconcileToolkitSelectionCommand extends CatalogCommand implements InternalCommand
+{
+    /**
+     * @param  string  $profileId
+     * @param  Option<TargetObservation>  $observation  what Docker showed of the target, when the reconcile follows an observation
+     */
+    public function __construct(
+        public string $profileId,
+        public Option $observation,
+    ) {}
+}

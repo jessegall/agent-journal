@@ -8,10 +8,15 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Profiles\ProfilesApi;
+use Domain\Toolkits\BuildTargetResolver;
 use Domain\Toolkits\Data\SaveToolkitSelectionData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Domain\Toolkits\SelectionReviewer;
+use Generator;
+use PhpOption\None;
+use PhpOption\Some;
 
 #[Handles(SaveToolkitSelectionCommand::class)]
 final readonly class SaveToolkitSelectionHandler extends CommandHandler
@@ -19,23 +24,40 @@ final readonly class SaveToolkitSelectionHandler extends CommandHandler
     public function __construct(
         private ProfilesApi $profiles,
         private SelectionReviewer $reviewer,
+        private BuildTargetResolver $targets,
     ) {}
 
     /**
-     * Locks the profile and its selection, reviews the Save against the catalogue and records it on the selection.
+     * Locks the profile and its selection, reviews the Save against the catalogue and records it on the selection; a
+     * choice it applies gets its build on the profile's driver, or an observation of the driver's target first.
+     *
+     * @return Generator<int, object, mixed, ToolkitSelection>
      */
     public function handle(
         SaveToolkitSelectionCommand $command,
         Actor $actor,
         SaveToolkitSelectionData $data,
-    ): ToolkitSelection {
+    ): Generator {
         $unavailable = ToolkitRefused::profileUnavailable();
         $profile = $this->profiles->lockedOffered($command->profileId)->getOrThrow($unavailable);
         $existing = ToolkitSelection::query()->forProfile($command->profileId)->lockForUpdate()->option();
-        $review = $this->reviewer->review($profile->asResource(), $data);
+        $resource = $profile->asResource();
+        $review = $this->reviewer->review($resource, $data);
         $selection = $existing->getOrCall(static fn (): ToolkitSelection => ToolkitSelection::create($review));
 
         $selection->saveChoice($actor, $review);
+
+        if ($review->mode->isApplying()) {
+            $change = $this->targets->reconcile($selection, new Some($resource), None::create());
+
+            $selection->reconcile($change);
+
+            foreach ($change->request as $request) {
+                ToolkitBuild::create($request);
+            }
+
+            yield from $change->observation;
+        }
 
         return $selection;
     }

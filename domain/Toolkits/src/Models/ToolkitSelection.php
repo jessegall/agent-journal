@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\SelectionReview;
+use Domain\Toolkits\Dto\TargetChange;
 use Domain\Toolkits\Enums\SelectionMode;
 use Domain\Toolkits\Events\ToolkitSelectionChanged;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -146,6 +147,22 @@ final class ToolkitSelection extends RootModel
         }
 
         $this->raise(new ToolkitSelectionChanged($this->id, $this->version));
+    }
+
+    /**
+     * Applies a reconcile: retires the selection of a profile that is gone, or notes the driver its builds are for.
+     */
+    public function reconcile(TargetChange $change): void
+    {
+        if ($change->isProfileGone) {
+            $this->retire();
+
+            return;
+        }
+
+        $this->last_provider = $change->provider;
+
+        $this->save();
     }
 
     /**

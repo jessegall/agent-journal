@@ -23,12 +23,14 @@ use Domain\Toolkits\Events\ToolkitSelectionChanged;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Domain\Toolkits\SelectionReviewer;
+use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 
 #[CommandTest(SaveToolkitSelectionCommand::class)]
 final class SaveToolkitSelectionTest extends EngineTestCase
 {
+    use SavesToolkitChoices;
     use SeedsProfiles;
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
@@ -40,6 +42,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         parent::setUp();
 
         $this->actor();
+        $this->useDockerStandIn();
         $this->dispatch(new ImportToolkitCatalogCommand());
 
         $this->worker = $this->profile();
