@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\RecordedDocker;
+use Override;
+use PHPUnit\Framework\TestCase;
+
+final class OldLoginsScriptTest extends TestCase
+{
+    private RecordedDocker|null $docker = null;
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    public function test_remove_on_the_screen_removes_the_folders_it_listed(): void
+    {
+        $docker = $this->worldWithOldLogin();
+
+        $run = $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'CHOICE' => 'remove']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['old-logins'], file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES));
+        $this->assertSame(["{$docker->home}/project/.journal/server/chat-1"], $this->listedFolders($docker));
+        $this->assertDirectoryDoesNotExist("{$docker->home}/project/.journal/server/chat-1");
+    }
+
+    public function test_keeping_them_leaves_the_folders_in_place(): void
+    {
+        $docker = $this->worldWithOldLogin();
+
+        $run = $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'CHOICE' => 'keep']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertDirectoryExists("{$docker->home}/project/.journal/server/chat-1");
+    }
+
+    /**
+     * The folders the screen was given to list.
+     *
+     * @return list<string>
+     */
+    private function listedFolders(RecordedDocker $docker): array
+    {
+        $values = json_decode((string) file_get_contents("{$docker->home}/values"), true, flags: JSON_THROW_ON_ERROR);
+
+        return array_column($values['folders'], 'folder');
+    }
+
+    /**
+     * A project whose journal folder holds a chat folder of the earlier layout with a login in it.
+     */
+    private function worldWithOldLogin(): RecordedDocker
+    {
+        $this->docker = RecordedDocker::missing();
+
+        mkdir("{$this->docker->home}/project/.journal/server/chat-1", 0755, true);
+        touch("{$this->docker->home}/project/.journal/server/chat-1/auth.json");
+
+        return $this->docker;
+    }
+
+    /**
+     * The script that runs the question.
+     */
+    private function script(): string
+    {
+        return dirname(__DIR__).'/Fixtures/TerminalMenu/old-logins.sh';
+    }
+}

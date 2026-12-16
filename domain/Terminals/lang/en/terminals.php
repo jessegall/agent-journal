@@ -95,7 +95,7 @@ return [
     'menus.transfer.nothing.title' => 'Nothing to move',
     'menus.transfer.nothing.send' => 'The journal already has the files of this folder.',
     'menus.transfer.nothing.get' => 'The journal has no changes this folder is missing.',
-    'menus.transfer.unsupported' => 'These files cannot be moved:',
+    'menus.transfer.unsupported' => 'These files cannot be moved',
 
     // ----------[ Continuation ]----------
 

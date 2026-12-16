@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\ChooseServer;
 use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -45,8 +48,16 @@ final class ChooseServerMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), '{state.project}'),
-            Menu::list('servers', []),
+            Menu::repeatedList('servers', 'servers', $this->serverItem()),
             Menu::keys([new Move(), new Choose(), new Quit()]),
         ];
+    }
+
+    /**
+     * The row of one linked journal, which chooses it.
+     */
+    private function serverItem(): TerminalMenuItemData
+    {
+        return TerminalMenuItemData::of('{row.name}', '{row.name}', Icon::Terminal, '')->onSelect(new ChooseServer('{row.name}'));
     }
 }

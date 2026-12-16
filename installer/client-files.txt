@@ -38,7 +38,9 @@ offline/failure.json	resources/terminal/offline/failure.json
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
 offline/link-waiting.json	resources/terminal/offline/link-waiting.json
+offline/old-logins.json	resources/terminal/offline/old-logins.json
 offline/running-conversations.json	resources/terminal/offline/running-conversations.json
+offline/switch-key.json	resources/terminal/offline/switch-key.json
 project-tools.sh	resources/terminal/project-tools.sh
 run-provider.sh	resources/terminal/run-provider.sh
 screen-address.jq	resources/terminal/screen-address.jq

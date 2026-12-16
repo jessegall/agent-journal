@@ -573,6 +573,31 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringContainsString('10:40', $items[1]['markLabel']);
     }
 
+    public function test_the_server_choice_has_one_row_for_each_linked_journal_that_chooses_it(): void
+    {
+        $docker = $this->world();
+
+        $values = json_encode([
+            'project' => 'atlas',
+            'servers' => [
+                ['name' => 'first'],
+                ['name' => 'second'],
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'repeat',
+            'SCREEN' => 'choose-server',
+            'VALUES' => $values,
+        ]);
+
+        $items = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame(['first', 'second'], array_column($items, 'key'));
+        $this->assertSame(['first', 'second'], array_column($items, 'label'));
+    }
+
     public function test_open_in_browser_on_a_machine_without_a_browser_says_where_to_open_the_address(): void
     {
         $docker = $this->world();

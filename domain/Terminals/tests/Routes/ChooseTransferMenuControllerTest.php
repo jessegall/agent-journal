@@ -44,6 +44,7 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
 
         $this->assertSame(['notes.md'], $project->fresh()->getTransfer($transfer->id)->chosenPaths());
         $this->assertSame(trans_choice('terminals.menus.transfer.move.send', 1), $without->json('sections.3.label'));
+        $this->assertSame(['unticked', 'ticked'], array_column($without->json('sections.1.items'), 'mark'));
 
         $this->withToken($key)->postJson($address, [
             'button' => $fileKey,

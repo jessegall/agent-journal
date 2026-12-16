@@ -33,11 +33,13 @@ use App\Http\TerminalMenus\Offline\InstallSharingMenu;
 use App\Http\TerminalMenus\Offline\InstallWhereMenu;
 use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
 use App\Http\TerminalMenus\Offline\LinkWaitingMenu;
+use App\Http\TerminalMenus\Offline\OldLoginsMenu;
 use App\Http\TerminalMenus\Offline\OpenPageMenu;
 use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
 use App\Http\TerminalMenus\Offline\RunningConversationsMenu;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
 use App\Http\TerminalMenus\Offline\StartOverMenu;
+use App\Http\TerminalMenus\Offline\SwitchKeyMenu;
 use App\Http\TerminalMenus\Offline\TransferComparingMenu;
 use App\Http\TerminalMenus\Offline\TransferMovingMenu;
 use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
@@ -91,6 +93,8 @@ final class TerminalFileWriter extends Command
         OpenPageMenu::class,
         WaitingForOwnerMenu::class,
         FailureMenu::class,
+        OldLoginsMenu::class,
+        SwitchKeyMenu::class,
         RunningConversationsMenu::class,
         TransferComparingMenu::class,
         TransferMovingMenu::class,

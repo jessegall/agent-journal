@@ -16,7 +16,6 @@ use App\Http\TerminalMenus\Sections\MenuButtonData;
 use App\Http\TerminalMenus\Sections\MenuListData;
 use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use App\Http\TerminalMenus\Sections\MenuProgressData;
-use App\Http\TerminalMenus\Sections\MenuTextData;
 use Domain\Projects\Data\TransferChoiceData;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\TransferDirection;
@@ -104,7 +103,7 @@ final readonly class TransferMenuReader
      *
      * @param  TransferState  $transfer
      * @param  bool  $includesHistory
-     * @return list<MenuButtonData|MenuListData|MenuNoticeData|MenuProgressData|MenuTextData>
+     * @return list<MenuButtonData|MenuListData|MenuNoticeData|MenuProgressData>
      */
     private static function stepsOf(TransferState $transfer, bool $includesHistory): array
     {
@@ -125,17 +124,17 @@ final readonly class TransferMenuReader
      *
      * @param  TransferState  $transfer
      * @param  bool  $includesHistory
-     * @return list<MenuButtonData|MenuListData|MenuNoticeData|MenuTextData>
+     * @return list<MenuButtonData|MenuListData|MenuNoticeData>
      */
     private static function choosingStepsOf(TransferState $transfer, bool $includesHistory): array
     {
         $view = $transfer->view;
-        $unsupportedTexts = self::unsupportedTextsOf($view->unsupported);
+        $unsupportedNotices = self::unsupportedNoticesOf($view->unsupported);
 
         if ($view->choices === []) {
             return [
                 self::nothingNoticeOf($transfer->direction),
-                ...$unsupportedTexts,
+                ...$unsupportedNotices,
             ];
         }
 
@@ -149,7 +148,7 @@ final readonly class TransferMenuReader
         return [
             Menu::pagedList('files', $fileItems),
             ...self::historyListsOf($transfer->direction, $includesHistory, $address),
-            ...$unsupportedTexts,
+            ...$unsupportedNotices,
             ...self::moveButtonsOf($transfer->direction, $view->choices),
         ];
     }
@@ -158,16 +157,18 @@ final readonly class TransferMenuReader
      * The files neither side can send, such as a link to outside the folder, or nothing when there are none.
      *
      * @param  list<string>  $unsupported
-     * @return list<MenuTextData>
+     * @return list<MenuNoticeData>
      */
-    private static function unsupportedTextsOf(array $unsupported): array
+    private static function unsupportedNoticesOf(array $unsupported): array
     {
         if ($unsupported === []) {
             return [];
         }
 
+        $notice = PageNoticeData::of(Icon::Terminal, __('terminals.menus.transfer.unsupported'), implode(', ', $unsupported));
+
         return [
-            Menu::text([__('terminals.menus.transfer.unsupported'), ...$unsupported]),
+            Menu::notice($notice, MenuRole::Warning),
         ];
     }
 
@@ -200,10 +201,10 @@ final readonly class TransferMenuReader
         $key = self::keyOf($choice);
 
         if ($choice->isChosen) {
-            return self::toggleItemOf($key, $choice->path, "{$choice->change} · {$choice->size}", $address);
+            return self::toggleItemOf($key, $choice->path, $address)->withMark('ticked', "{$choice->change} · {$choice->size}");
         }
 
-        return self::toggleItemOf($key, $choice->path, __('terminals.menus.transfer.left_out'), $address);
+        return self::toggleItemOf($key, $choice->path, $address)->withMark('unticked', __('terminals.menus.transfer.left_out'));
     }
 
     /**
@@ -222,24 +223,20 @@ final readonly class TransferMenuReader
         $label = __('terminals.menus.transfer.history.label');
 
         if ($includesHistory) {
-            return self::toggleItemOf(self::HISTORY, $label, __('terminals.menus.transfer.history.yes'), $address);
+            return self::toggleItemOf(self::HISTORY, $label, $address)->withMark('ticked', __('terminals.menus.transfer.history.yes'));
         }
 
-        return self::toggleItemOf(self::HISTORY, $label, __('terminals.menus.transfer.history.no'), $address);
+        return self::toggleItemOf(self::HISTORY, $label, $address)->withMark('unticked', __('terminals.menus.transfer.history.no'));
     }
 
     /**
      * A row of the transfer that choosing puts in or leaves out, the screen taking the place of the open one.
      */
-    private static function toggleItemOf(
-        string $button,
-        string $label,
-        string $line,
-        string $address,
-    ): TerminalMenuItemData {
+    private static function toggleItemOf(string $button, string $label, string $address): TerminalMenuItemData
+    {
         $toggle = new PostChoice($address, 'transfer', $button, MenuTarget::Open);
 
-        return TerminalMenuItemData::choosing($button, $label, $line, $toggle);
+        return TerminalMenuItemData::of($button, $label, Icon::Terminal, '')->onSelect($toggle);
     }
 
     /**
@@ -312,6 +309,6 @@ final readonly class TransferMenuReader
             __('terminals.menus.transfer.failed.text'),
         );
 
-        return Menu::notice($failed, MenuRole::Warning);
+        return Menu::notice($failed, MenuRole::Danger);
     }
 }

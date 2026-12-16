@@ -140,6 +140,14 @@ final class Menu
     }
 
     /**
+     * Rows that only report, one item repeated for each row of the screen value of that name.
+     */
+    public static function repeatedReport(string $key, string $valueName, ListPageItemData $item): MenuListData
+    {
+        return MenuListData::repeatedReport($key, $valueName, $item);
+    }
+
+    /**
      * A question before a deletion, framed in Danger, with the choice that keeps everything focused first.
      */
     public static function confirm(

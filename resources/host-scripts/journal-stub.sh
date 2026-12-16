@@ -86,15 +86,12 @@ choose_server() {
 
 # The client's screen of the linked journals, one row each; prints the name chosen, and nothing on Esc.
 show_servers() {
-    local folder=$1 client=$2 work names status=0
+    local folder=$1 client=$2 work status=0
     work=$(mktemp -d) || return 1
-    names=$(linked_names "$folder")
-    printf '%s\n' "$names" |
-        jq -R -s '[split("\n")[] | select(. != "") | {key: ., label: ., line: null, onSelect: {type: "choose_server", values: {server: .}}}]' \
-            > "$work/items.json" &&
-        jq --slurpfile items "$work/items.json" '(.sections[] | select(.key == "servers") | .items) = $items[0]' \
-            "$client/offline/choose-server.json" > "$work/screen.json" &&
-        jq -n --arg project "$(basename "${folder%/.journal}")" '{project: $project}' > "$work/values.json" || status=1
+    cp "$client/offline/choose-server.json" "$work/screen.json" &&
+        linked_names "$folder" | jq -R -s --arg project "$(basename "${folder%/.journal}")" \
+            '{project: $project, servers: [split("\n")[] | select(. != "") | {name: .}]}' > "$work/values.json" ||
+        status=1
     if [ "$status" -eq 0 ]; then
         show_screen "$client" "$work" || status=1
     fi

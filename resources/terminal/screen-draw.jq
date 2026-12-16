@@ -140,6 +140,16 @@ def option_row($item; $focus):
         [piece($item.markLabel // ""; "muted")];
         ($focus == $item.key));
 
+# A row put in or left out: [✓] in Chosen for one put in, [ ] in Muted for one left out, the label bold when it is put
+# in or focused, and its detail Muted at the right edge; without colour [x] or [ ].
+def ticked_row($item; $focus):
+    ($item.mark == "ticked") as $on
+    | (if ascii then (if $on then "[x]" else "[ ]" end) else (if $on then "[✓]" else "[ ]" end) end) as $sign
+    | row([piece($sign; (if $on then "chosen" else "muted" end)), piece(" "; "text"),
+            (if $on or $focus == $item.key then strong($item.label; "text") else piece($item.label; "text") end)];
+        [piece($item.markLabel // ""; "muted")];
+        ($focus == $item.key));
+
 # The rows of a list: a check with its mark, an option with its circle, or an item with its line, the focused one bold
 # and, in a list that only reports, its label Muted beside its value.
 def all_list_rows($section; $focus; $longest):
@@ -147,6 +157,7 @@ def all_list_rows($section; $focus; $longest):
         | . as $item
         | if ($item | is_check) then check_row($item)
           elif $item.mark == "chosen" or $item.mark == "option" then option_row($item; $focus)
+          elif $item.mark == "ticked" or $item.mark == "unticked" then ticked_row($item; $focus)
           else row(
             [(if $focus == $item.key then strong($item.label; "text")
               elif $section.isChoosable == false and $item.line then piece($item.label; "muted")

@@ -21,7 +21,6 @@ connection.in_git	journal: Git keeps the journal connection of this folder:
 connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.
 connection.old_logins	journal: earlier chats left logins inside this project:
 connection.out_of_git	Take it out of Git with git rm -r --cached .journal, link the folder again, then run journal.
-connection.remove_question	Remove the folders of those chats now? [y/N]
 connection.removed	journal: removed. Sign in to the driver again to replace the login those folders held.
 dev.database_created	The test database :database was created.
 dev.database_exists	The test database :database already exists.
@@ -158,14 +157,9 @@ stub.no_link	journal: this project has no confirmed server link.
 stub.not_linked	journal: :server is not a server linked to this project.
 stub.server_name	journal: --server needs a linked server name.
 stub.several_journals	journal: this folder is linked to more than one journal; pass --server followed by its name.
-switch.confirm	Press :key once more to confirm your terminal sends it.
-switch.current	The switch key is :key. Press the function key to use instead, or o to turn switching off.
-switch.enter	Enter and Ctrl-J belong to the driver, so they cannot switch.
-switch.kept	That was another key, so the switch key stays :key.
+switch.current	Current
 switch.off	Switching is off: no key is taken from the driver. Open the settings with journal settings.
 switch.set	:key now opens the settings over a running driver.
-switch.typed	Typed text belongs to the driver; choose a function key from F1 to F12.
-switch.unclear	Your terminal sends that key in a way the switch cannot tell apart; choose a function key from F1 to F12.
 tools.arrival_not_told	The journal could not be told the files arrived.
 tools.choice_not_taken	The journal did not take the choice. Look again and get.
 tools.choose_preview_send_get	Choose preview, send or get.

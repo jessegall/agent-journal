@@ -1,0 +1,481 @@
+{
+    "key": "switch-key",
+    "title": "Switch key",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Switch key",
+            "line": null,
+            "isDone": false
+        },
+        {
+            "type": "text",
+            "lines": [
+                "The key that opens the settings over a running driver.",
+                "Off leaves every key to the driver; open the settings with journal settings."
+            ],
+            "look": "lead"
+        },
+        {
+            "type": "list",
+            "key": "keys",
+            "items": [
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F1"
+                        }
+                    },
+                    "key": "F1",
+                    "label": "F1",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F1}",
+                    "markLabel": "{state.current_F1}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F2"
+                        }
+                    },
+                    "key": "F2",
+                    "label": "F2",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F2}",
+                    "markLabel": "{state.current_F2}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F3"
+                        }
+                    },
+                    "key": "F3",
+                    "label": "F3",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F3}",
+                    "markLabel": "{state.current_F3}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F4"
+                        }
+                    },
+                    "key": "F4",
+                    "label": "F4",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F4}",
+                    "markLabel": "{state.current_F4}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F5"
+                        }
+                    },
+                    "key": "F5",
+                    "label": "F5",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F5}",
+                    "markLabel": "{state.current_F5}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F6"
+                        }
+                    },
+                    "key": "F6",
+                    "label": "F6",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F6}",
+                    "markLabel": "{state.current_F6}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F7"
+                        }
+                    },
+                    "key": "F7",
+                    "label": "F7",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F7}",
+                    "markLabel": "{state.current_F7}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F8"
+                        }
+                    },
+                    "key": "F8",
+                    "label": "F8",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F8}",
+                    "markLabel": "{state.current_F8}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F9"
+                        }
+                    },
+                    "key": "F9",
+                    "label": "F9",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F9}",
+                    "markLabel": "{state.current_F9}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F10"
+                        }
+                    },
+                    "key": "F10",
+                    "label": "F10",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F10}",
+                    "markLabel": "{state.current_F10}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F11"
+                        }
+                    },
+                    "key": "F11",
+                    "label": "F11",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F11}",
+                    "markLabel": "{state.current_F11}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "F12"
+                        }
+                    },
+                    "key": "F12",
+                    "label": "F12",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_F12}",
+                    "markLabel": "{state.current_F12}",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_switch_key",
+                        "values": {
+                            "key": "off"
+                        }
+                    },
+                    "key": "off",
+                    "label": "Off",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.mark_off}",
+                    "markLabel": "{state.current_off}",
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true,
+            "repeatFor": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
+                    "label": "move",
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "choose",
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "back",
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": [],
+    "bindings": [
+        {
+            "key": "↑",
+            "input": [
+                "up"
+            ],
+            "label": "previous",
+            "onSelect": {
+                "type": "previous",
+                "values": []
+            }
+        },
+        {
+            "key": "↓",
+            "input": [
+                "down"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "Tab",
+            "input": [
+                "tab"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "cursor left",
+            "onSelect": {
+                "type": "move_cursor_left",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "cursor right",
+            "onSelect": {
+                "type": "move_cursor_right",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "previous tab",
+            "onSelect": {
+                "type": "previous_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "next tab",
+            "onSelect": {
+                "type": "next_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
+            "key": "Space",
+            "input": [
+                "text: "
+            ],
+            "label": "select",
+            "onSelect": {
+                "type": "toggle_option",
+                "values": []
+            }
+        },
+        {
+            "key": "Backspace",
+            "input": [
+                "backspace"
+            ],
+            "label": "delete",
+            "onSelect": {
+                "type": "delete_character",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+U",
+            "input": [
+                "ctrl+u"
+            ],
+            "label": "clear",
+            "onSelect": {
+                "type": "clear_field",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+D",
+            "input": [
+                "ctrl+d"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "F12",
+            "input": [
+                "f12"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "↑ ↓",
+            "input": [
+                "up",
+                "down"
+            ],
+            "label": "move",
+            "onSelect": {
+                "type": "move",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "back",
+            "onSelect": {
+                "type": "go_back",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        }
+    ]
+}

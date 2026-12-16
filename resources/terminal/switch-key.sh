@@ -1,48 +1,43 @@
 #!/bin/sh
-# Chooses the key that switches between a running program and its settings: a function key pressed twice, or o for Off.
+# Chooses the key that switches between a running driver and its settings on the switch key screen: F1 to F12, or Off.
 # Usage: switch-key.sh
 set -u
 
-. "$(dirname "$0")/lib/switch-key.sh"
+JOURNAL_BUNDLE=${JOURNAL_BUNDLE:-$(dirname "$0")}
 # shellcheck disable=SC1091
-. "$(dirname "$0")/lib/texts.sh"
+. "$JOURNAL_BUNDLE/lib/switch-key.sh"
+# shellcheck disable=SC1091
+. "$JOURNAL_BUNDLE/lib/texts.sh"
+# shellcheck disable=SC1091
+. "$JOURNAL_BUNDLE/lib/menu.sh"
 
 main() {
-    local saved_mode first second name
-    saved_mode=$(stty -g < /dev/tty) || exit 1
-    trap "stty $saved_mode < /dev/tty" 0
-    printf '%s\r\n' "$(text_of switch.current key "$(switch_key)")" > /dev/tty
-    first=$(read_key)
-    if [ "$first" = o ]; then
-        save_key off
-        printf '%s\r\n' "$(text_of switch.off)" > /dev/tty
-        return 0
-    fi
-    name=$(switch_key_named "$first") || refuse_key "$first"
-    printf '%s\r\n' "$(text_of switch.confirm key "$name")" > /dev/tty
-    second=$(read_key)
-    if [ "$second" != "$first" ]; then
-        printf '%s\r\n' "$(text_of switch.kept key "$(switch_key)")" > /dev/tty
-        return 1
-    fi
-    save_key "$name"
-    printf '%s\r\n' "$(text_of switch.set key "$name")" > /dev/tty
+    local values status=0
+    values=$(mktemp) || exit 1
+    write_choices "$(switch_key)" "$(text_of switch.current)" > "$values" &&
+        screen_act "$JOURNAL_BUNDLE/offline/switch-key.json" "$values" || status=$?
+    rm -f -- "$values"
+    return "$status"
 }
 
-# One key as the terminal sends it: a lone byte, or an escape sequence read until the terminal is quiet.
-read_key() {
-    stty raw -echo min 1 time 1 < /dev/tty
-    dd bs=16 count=1 < /dev/tty 2> /dev/null
+# The screen's values: the current key chosen and named Current, every other one an option.
+write_choices() {
+    jq -n --arg current "$1" --arg label "$2" \
+        '[("F" + (range(1; 13) | tostring)), "off"] | map({("mark_" + .): (if . == $current then "chosen" else "option" end),
+            ("current_" + .): (if . == $current then $label else "" end)}) | add'
 }
 
-# Enter, Ctrl-J, text and any key that is not a function key the switch can tell apart are refused with the reason.
-refuse_key() {
-    case "$1" in
-        "$(printf '\033')"*) printf '%s\r\n' "$(text_of switch.unclear)" > /dev/tty ;;
-        "$(printf '\r')" | "$(printf '\n')" | '') printf '%s\r\n' "$(text_of switch.enter)" > /dev/tty ;;
-        *) printf '%s\r\n' "$(text_of switch.typed)" > /dev/tty ;;
-    esac
-    exit 1
+# The key chosen on the screen is kept for this user, and said once the screen is gone.
+action_set_switch_key() {
+    local name
+    name=$(action_value "$1" key)
+    save_key "$name" || return 1
+    if [ "$name" = off ]; then
+        printf '%s\n' "$(text_of switch.off)" > /dev/tty
+    else
+        printf '%s\n' "$(text_of switch.set key "$name")" > /dev/tty
+    fi
+    return 0
 }
 
 save_key() (

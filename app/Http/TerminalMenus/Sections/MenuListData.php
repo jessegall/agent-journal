@@ -66,6 +66,15 @@ final class MenuListData extends JournalData implements MenuSection
     }
 
     /**
+     * Rows that only report, one item repeated for each row of the screen value, such as the folders only the machine
+     * knows.
+     */
+    public static function repeatedReport(string $key, string $valueName, ListPageItemData $item): self
+    {
+        return new self($key, [$item], 0, false, new Some($valueName));
+    }
+
+    /**
      * Rows that only report what they found, which the cursor passes by.
      *
      * @param  string  $key
