@@ -189,6 +189,18 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                         ],
                     ),
                     new ToolFixtureCase(
+                        'a class named through an imported namespace is followed inside that namespace and imported once it leaves it',
+                        new ClassMover([
+                            self::SPACE.'\Docks\Crane' => self::SPACE.'\Yard\Crane',
+                            self::SPACE.'\Docks\Winch' => self::SPACE.'\Docks\Ropes\Winch',
+                        ], base_path()),
+                        [
+                            'tests/Fixtures/RefactorTools/MoveClasses/Docks/Crane.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Docks/Winch.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Foreman.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
                         'two moved classes that take one short name are written through their namespaces, never imported twice',
                         new ClassMover([
                             self::SPACE.'\Drivers\ClaudeDriver' => self::SPACE.'\Claude\Driver',

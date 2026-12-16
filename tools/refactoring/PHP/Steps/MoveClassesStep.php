@@ -199,11 +199,16 @@ final readonly class MoveClassesStep implements RefactorStep
         }
 
         $first = strtolower($name->getFirst());
+        $imported = $file->imports()[$first] ?? null;
 
-        if (isset($file->imports()[$first])) {
-            $renamedFirst = $shortRenames[$first] ?? $name->getFirst();
+        if ($name->isQualified() && $imported !== null && str_starts_with($new, "{$imported}\\")) {
+            $name->name = $name->getFirst().substr($new, strlen($imported));
 
-            $name->name = implode('\\', [$renamedFirst, ...array_slice($name->getParts(), 1)]);
+            return;
+        }
+
+        if (! $name->isQualified() && $imported !== null) {
+            $name->name = $shortRenames[$first] ?? $name->getFirst();
 
             return;
         }
