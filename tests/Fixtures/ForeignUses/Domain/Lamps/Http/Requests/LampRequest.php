@@ -8,6 +8,11 @@ use Tests\Fixtures\ForeignUses\Domain\Lamps\Models\Lamp;
 
 final class LampRequest
 {
+    public function recordId(): string
+    {
+        return 'lamp-1';
+    }
+
     public function record(): Lamp
     {
         return new Lamp();

@@ -48,6 +48,11 @@ final readonly class ForeignUseValidator extends CodeValidator
     private const string OFFERED = '/^(?:\w+|(?:\w+\\\\)?(?:Events|Contracts|Concerns|Data|Dto|Resources|Enums|Exceptions|Scripting|Models|Attributes)\\\\.+|Http\\\\(?:Layouts|Requests)\\\\.+)$/';
 
     /**
+     * The one read of another domain's form request a domain may make: the id of the record its address names.
+     */
+    private const string REQUEST_ID_READ = 'recordId';
+
+    /**
      * A status, which only its own domain judges.
      */
     private const string STATUS = '/\\\\Enums\\\\\w*Status$/';
@@ -113,6 +118,7 @@ final readonly class ForeignUseValidator extends CodeValidator
             array_push($facts, ...self::usesOf($class, $domain));
             array_push($facts, ...self::relationsOf($class, $domain));
             array_push($facts, ...self::recordReadsOf($class, $domain));
+            array_push($facts, ...self::requestReadsOf($class, $domain));
         }
 
         return $facts;
@@ -282,18 +288,7 @@ final readonly class ForeignUseValidator extends CodeValidator
      */
     private static function foreignRequestRecordsOf(ClassLike $class, string $domain): array
     {
-        $requests = [];
-
-        foreach (NodeIndex::findInstanceOf($class, Param::class) as $parameter) {
-            $type = $parameter->type instanceof Name ? DomainDependencyReader::fullNameOf($parameter->type) : '';
-            [$owner, $path] = self::pathOf($type);
-            $isForeignRequest = $owner !== '' && $owner !== $domain && str_starts_with($path, 'Http\\Requests\\');
-
-            if ($isForeignRequest && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
-                $requests[$parameter->var->name] = $owner;
-            }
-        }
-
+        $requests = self::foreignRequestsOf($class, $domain);
         $records = [];
 
         foreach (NodeIndex::findInstanceOf($class, Assign::class) as $assign) {
@@ -307,6 +302,55 @@ final readonly class ForeignUseValidator extends CodeValidator
         }
 
         return $records;
+    }
+
+    /**
+     * The other domains' form requests the class is handed, by their name, with the domain that owns each.
+     *
+     * @return array<string, string>
+     */
+    private static function foreignRequestsOf(ClassLike $class, string $domain): array
+    {
+        $requests = [];
+
+        foreach (NodeIndex::findInstanceOf($class, Param::class) as $parameter) {
+            $type = $parameter->type instanceof Name ? DomainDependencyReader::fullNameOf($parameter->type) : '';
+            [$owner, $path] = self::pathOf($type);
+            $isForeignRequest = $owner !== '' && $owner !== $domain && str_starts_with($path, 'Http\\Requests\\');
+
+            if ($isForeignRequest && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
+                $requests[$parameter->var->name] = $owner;
+            }
+        }
+
+        return $requests;
+    }
+
+    /**
+     * A fault for each call on another domain's form request but the id of the record it names: record() and every
+     * other read run that domain's query.
+     *
+     * @return list<Fact>
+     */
+    private static function requestReadsOf(ClassLike $class, string $domain): array
+    {
+        $requests = self::foreignRequestsOf($class, $domain);
+        $facts = [];
+
+        if ($requests === []) {
+            return [];
+        }
+
+        foreach (NodeIndex::findInstanceOf($class, MethodCall::class) as $call) {
+            $owner = $requests[self::heldNameOf($call->var)] ?? '';
+            $method = $call->name instanceof Identifier ? $call->name->toString() : '';
+
+            if ($owner !== '' && $method !== self::REQUEST_ID_READ) {
+                $facts[] = self::fact('fault', $domain, ["reads {$owner}'s record through its request with {$method}()"], (string) $call->getStartLine());
+            }
+        }
+
+        return $facts;
     }
 
     /**
@@ -461,7 +505,7 @@ final readonly class ForeignUseValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a helper, a status, a command, a relation and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found; the API, an event, a value, a record\'s own column and a command a state yields are not',
+                        'a helper, a status, a command, a relation and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column and a command a state yields are not',
                         [
                             'tests/Fixtures/ForeignUses',
                         ],
@@ -474,6 +518,7 @@ final readonly class ForeignUseValidator extends CodeValidator
                             "42\tShades reads getBulbs of Lamps's record",
                             "57\tShades reads getBulbs of Lamps's record",
                             "50\tShades reads bulbIds of Lamps's record",
+                            "55\tShades reads Lamps's record through its request with record()",
                         ],
                     ),
                 ];

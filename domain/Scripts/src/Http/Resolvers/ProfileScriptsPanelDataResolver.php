@@ -12,6 +12,7 @@ use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Profiles\Http\Requests\ProfileRequest;
+use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Data\ProfileScriptsPanelData;
 use Domain\Scripts\Models\Script;
@@ -27,6 +28,7 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
 {
     public function __construct(
         private ProfileRequest $request,
+        private ProfilesApi $profiles,
         private CurrentActor $current,
         private ScriptBindingRegistry $bindings,
     ) {}
@@ -37,7 +39,7 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
     #[Override]
     public function resolve(): ProfileScriptsPanelData
     {
-        $profile = $this->request->record();
+        $profile = $this->profiles->findOrFail($this->request->recordId());
         $record = RecordReference::of($profile);
         $bound = Script::query()->boundTo($record)->newestFirst()->get()->values()->all();
         $scripts = array_map(self::itemOf(...), $bound);

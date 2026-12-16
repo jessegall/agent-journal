@@ -57,6 +57,11 @@ final readonly class ShadeReader
         return $lamp->getBulbs();
     }
 
+    public function lampIdOf(LampRequest $request): string
+    {
+        return $request->recordId();
+    }
+
     public function dataOf(LampLit $event): LampData
     {
         return $this->lamps->dataOf($event->lampId);

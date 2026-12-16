@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
+use Domain\Core\Agents\Models\Agent;
 use Override;
 
 /**
@@ -12,7 +14,7 @@ use Override;
  */
 final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataResolver
 {
-    public function __construct(private AgentRequest $request) {}
+    public function __construct(private AgentRequest $request, private AgentsApi $agents) {}
 
     /**
      * {@inheritDoc}
@@ -20,7 +22,7 @@ final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataReso
     #[Override]
     protected function actorId(): string
     {
-        return $this->request->record()->actor_id;
+        return $this->agent()->actor_id;
     }
 
     /**
@@ -47,7 +49,7 @@ final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataReso
     #[Override]
     protected function clearQuestion(): string
     {
-        return __('scripts.agent_store_panel.clear_question', ['agent' => $this->request->record()->name]);
+        return __('scripts.agent_store_panel.clear_question', ['agent' => $this->agent()->name]);
     }
 
     /**
@@ -57,5 +59,13 @@ final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataReso
     protected function clearHref(): string
     {
         return route('agents.store.clear', ['agent' => $this->request->recordId()]);
+    }
+
+    /**
+     * The agent the page is about, read once through its domain.
+     */
+    private function agent(): Agent
+    {
+        return $this->agents->findOrFail($this->request->recordId());
     }
 }
