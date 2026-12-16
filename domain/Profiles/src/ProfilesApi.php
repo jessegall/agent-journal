@@ -78,6 +78,40 @@ final readonly class ProfilesApi implements DomainApi
         return Profile::query()->ofAgent($actorId)->option();
     }
 
+    /**
+     * The profile the agent works by when it is one users can choose; none for a hidden profile or no profile.
+     *
+     * @param  string  $actorId
+     * @return Option<Profile>
+     */
+    public function offeredForAgent(string $actorId): Option
+    {
+        return Profile::query()->offered()->ofAgent($actorId)->option();
+    }
+
+    /**
+     * The offered profile, locked until the caller's transaction ends; none for a hidden or missing one.
+     *
+     * @param  string  $id
+     * @return Option<Profile>
+     */
+    public function lockedOffered(string $id): Option
+    {
+        return Profile::query()->offered()->whereKey($id)->lockForUpdate()->option();
+    }
+
+    /**
+     * The names of the offered profiles among the ids, by id; a hidden or missing one is left out. A caller names at most
+     * fifty.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    public function offeredByIds(array $ids): array
+    {
+        return Profile::query()->offered()->whereKey($ids)->pluck('name', 'id')->all();
+    }
+
     // ----------[ Writes ]----------
 
     /**
