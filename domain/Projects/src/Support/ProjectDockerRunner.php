@@ -165,8 +165,6 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         return $this->disks->read($this->root);
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * The mounts of the start's project folder and what is hidden in it, so the daemon sees its files where the agent does.
      *

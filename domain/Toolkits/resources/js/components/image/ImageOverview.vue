@@ -23,6 +23,8 @@ const props = defineProps<{
 const stack = useImageStack();
 const { forget } = useLastImage();
 
+// ----------[ Lifecycle ]----------
+
 toolkitDrag.onDrop((item, place) => {
     const image = props.overview.images.find((card) => card.profileId === place.element.dataset.imageCard);
 
@@ -31,8 +33,6 @@ toolkitDrag.onDrop((item, place) => {
     stack.addOnOpen(image.profileId, item.block);
     router.visit(image.href);
 });
-
-// ----------[ Lifecycle ]----------
 
 onMounted(forget);
 </script>

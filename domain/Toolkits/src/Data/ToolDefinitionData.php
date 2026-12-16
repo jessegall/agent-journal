@@ -35,6 +35,9 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
         public readonly string $group,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function links(): array
     {
@@ -43,6 +46,9 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function entryType(): EntryType
     {
@@ -78,10 +84,7 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
             $renamed[$exports[$name]] = $source;
         }
 
-        return self::from([
-            ...$this->toArray(),
-            'programs' => $renamed,
-        ]);
+        return self::from([...$this->toArray(), 'programs' => $renamed]);
     }
 
     /**
@@ -95,6 +98,9 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
         return $this->renamedPrograms($copy->exports);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function availablePrograms(): array
     {

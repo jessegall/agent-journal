@@ -559,6 +559,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         foreach ($this->projectDockers() as $projects) {
             foreach ($projects->directoryFor($start) as $path) {
                 $this->files->ensureDirectoryExists($path);
+
                 $this->files->chmod($path, self::SHARED_FOLDER_MODE);
             }
         }

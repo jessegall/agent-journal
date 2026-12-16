@@ -207,7 +207,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $this->raise(new ToolkitEntryArchived($this->id, $this->version));
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Predicates ]----------
 
     /**
      * Whether the entry is offered with this name and definition as its newest revision.
@@ -221,6 +221,8 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
             static fn (ToolkitRevision $revision): bool => $revision->name === $name && $revision->digest === $digest,
         )->isDefined();
     }
+
+    // ----------[ Getters ]----------
 
     /**
      * The revision of the number as a copy starts from; refused for an archived entry or a number it never had.
@@ -295,19 +297,13 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         return $keys;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return ToolkitEntryReaderData::from($this);
-    }
-
-    #[Override]
-    public static function invalidatedBy(): array
-    {
-        return [
-            ToolkitEntryEvent::class,
-            ToolkitSelectionEvent::class,
-        ];
     }
 
     /**
@@ -490,6 +486,20 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $this->save();
 
         $this->createRevision($review);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            ToolkitEntryEvent::class,
+            ToolkitSelectionEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

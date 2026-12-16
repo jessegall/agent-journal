@@ -37,24 +37,51 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
      */
     private const array SHAPES = [
         'toolkit' => [
-            'keys' => ['tools', 'includes'],
-            'referenceLists' => ['tools', 'includes'],
+            'keys' => [
+                'tools',
+                'includes',
+            ],
+            'referenceLists' => [
+                'tools',
+                'includes',
+            ],
             'references' => [],
             'textLists' => [],
             'textMaps' => [],
         ],
         'tool' => [
-            'keys' => ['step', 'programs', 'arguments', 'group'],
+            'keys' => [
+                'step',
+                'programs',
+                'arguments',
+                'group',
+            ],
             'referenceLists' => [],
-            'references' => ['step'],
-            'textLists' => ['arguments'],
-            'textMaps' => ['programs'],
+            'references' => [
+                'step',
+            ],
+            'textLists' => [
+                'arguments',
+            ],
+            'textMaps' => [
+                'programs',
+            ],
         ],
         'step' => [
-            'keys' => ['requires', 'platforms', 'source', 'recipeDigest', 'inputs'],
-            'referenceLists' => ['requires'],
+            'keys' => [
+                'requires',
+                'platforms',
+                'source',
+                'recipeDigest',
+                'inputs',
+            ],
+            'referenceLists' => [
+                'requires',
+            ],
             'references' => [],
-            'textLists' => ['platforms'],
+            'textLists' => [
+                'platforms',
+            ],
             'textMaps' => [],
         ],
     ];

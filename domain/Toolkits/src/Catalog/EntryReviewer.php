@@ -100,6 +100,7 @@ final readonly class EntryReviewer
     public function archive(ToolkitEntryResource $entry, ToolkitVersionData $data): ArchiveReview
     {
         $blockerCount = $this->catalog->countParentsOf($entry->key) + $this->catalog->countChoicesUsing($entry->key);
+
         $firstBlockers = [
             ...$this->catalog->firstParentsOf($entry->key),
             ...$this->catalog->firstChoicesUsing($entry->key),
@@ -121,12 +122,14 @@ final readonly class EntryReviewer
     private function review(string $operation, FrozenEntryData $candidate): EntryReview
     {
         $closure = $this->resolver->closureOf($candidate, $this->catalog->entries(...));
+
         $fingerprint = ToolkitDigest::of([
             'operation' => $operation,
             'candidate' => $candidate->toArray(),
             'closure' => $closure->digest,
             'heads' => $this->catalog->headsOf($closure->keys()),
         ]);
+
         $isKeyTaken = $this->catalog->isKeyTaken($candidate->reference->key);
 
         return EntryReview::of($candidate, $closure, $fingerprint, $isKeyTaken);

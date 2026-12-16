@@ -77,6 +77,9 @@ final class AgentImageResolverTest extends EngineTestCase
         $this->assertSame('selection-new', $this->resolve(None::create())->selectionDigest);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function extraDomains(): array
     {
@@ -85,6 +88,9 @@ final class AgentImageResolverTest extends EngineTestCase
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

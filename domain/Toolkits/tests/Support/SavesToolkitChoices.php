@@ -39,9 +39,7 @@ trait SavesToolkitChoices
      */
     protected function holdBuilds(): void
     {
-        Queue::fake([
-            RunToolkitBuild::class,
-        ]);
+        Queue::fake([RunToolkitBuild::class]);
     }
 
     /**
@@ -68,11 +66,9 @@ trait SavesToolkitChoices
             'chosen' => array_map(self::pinReference(...), $pins),
             'preview' => '',
         ];
+
         $review = $this->app->make(SelectionReviewer::class)->review($profile, SaveToolkitSelectionData::from($fields));
-        $data = SaveToolkitSelectionData::from([
-            ...$fields,
-            'preview' => $review->fingerprint,
-        ]);
+        $data = SaveToolkitSelectionData::from([...$fields, 'preview' => $review->fingerprint]);
 
         $this->dispatch(new SaveToolkitSelectionCommand($profile->id, $data));
     }

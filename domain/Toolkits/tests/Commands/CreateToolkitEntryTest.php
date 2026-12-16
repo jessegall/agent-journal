@@ -53,10 +53,7 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->seedSearch();
 
         $creation = $this->creation('web', 'toolkit', $this->kitValue([], ['search@1']));
-        $unreviewed = CreateToolkitEntryData::from([
-            ...$creation->toArray(),
-            'preview' => str_repeat('0', 64),
-        ]);
+        $unreviewed = CreateToolkitEntryData::from([...$creation->toArray(), 'preview' => str_repeat('0', 64)]);
 
         $this->assertRefused(ToolkitRefused::previewChanged(), $unreviewed);
     }

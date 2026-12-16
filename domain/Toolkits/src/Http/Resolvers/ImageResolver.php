@@ -117,6 +117,7 @@ final readonly class ImageResolver implements PageResolver
     {
         $count = count($image->stepKeys()) + 1;
         $done = count($image->finishedSteps());
+
         $steps = ImageStepsData::from([
             'count' => $count,
             'done' => $done,

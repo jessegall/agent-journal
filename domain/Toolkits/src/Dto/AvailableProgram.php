@@ -39,7 +39,16 @@ final class AvailableProgram extends JournalDto
      */
     public static function ofDriver(string $name): self
     {
-        return new self(self::DRIVER, $name, "/usr/local/bin/{$name}", ['--version'], true, false);
+        return new self(
+            self::DRIVER,
+            $name,
+            "/usr/local/bin/{$name}",
+            [
+                '--version',
+            ],
+            true,
+            false,
+        );
     }
 
     /**
@@ -54,6 +63,13 @@ final class AvailableProgram extends JournalDto
      */
     public static function ofTool(string $tool, string $name, string $path, array $arguments, bool $isInstalled): self
     {
-        return new self($tool, $name, $path, $arguments, false, $isInstalled);
+        return new self(
+            $tool,
+            $name,
+            $path,
+            $arguments,
+            false,
+            $isInstalled,
+        );
     }
 }

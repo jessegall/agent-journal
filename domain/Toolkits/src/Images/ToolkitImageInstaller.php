@@ -100,6 +100,7 @@ final readonly class ToolkitImageInstaller
 
         foreach ($work->steps as $step) {
             $plan = $this->renderer->plan($step, $work->platform);
+
             $parts[] = $this->images->obtain(
                 $plan,
                 $work->deadline,

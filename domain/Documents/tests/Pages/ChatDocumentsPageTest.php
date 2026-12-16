@@ -48,7 +48,12 @@ final class ChatDocumentsPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$user])->id;
-        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from(['title' => 'Notes', 'abstract' => 'Short.', 'body' => 'Text.']));
+
+        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
+            'title' => 'Notes',
+            'abstract' => 'Short.',
+            'body' => 'Text.',
+        ]));
 
         $this->domain(ChatApi::class)->dock($chatId, new DockableDocument($document->id));
 

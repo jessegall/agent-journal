@@ -209,6 +209,7 @@ final class AgentImageBuilderTest extends EngineTestCase
             $link = dirname($source).'/fd-link';
 
             File::delete($link);
+
             File::link($source, $link);
 
             $source = $link;
@@ -259,11 +260,15 @@ final class AgentImageBuilderTest extends EngineTestCase
         $path = storage_path("framework/testing/image-sources/{$name}");
 
         File::ensureDirectoryExists(dirname($path));
+
         File::put($path, $bytes);
 
         return $path;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -274,6 +279,7 @@ final class AgentImageBuilderTest extends EngineTestCase
         $this->app->instance(DockerService::class, $this->docker);
 
         File::deleteDirectory(storage_path('app/agent-images/contexts'));
+
         File::ensureDirectoryExists(storage_path('app/agent-images/staging'));
     }
 }

@@ -39,6 +39,9 @@ final class ProfileImageSourceTest extends EngineTestCase
 
     private Actor $agent;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -59,7 +62,11 @@ final class ProfileImageSourceTest extends EngineTestCase
 
     public function test_an_agent_starts_on_the_checked_image_of_its_profile_with_the_names_that_passed(): void
     {
-        $this->docker()->containerExitCodes = [0, 0, 127];
+        $this->docker()->containerExitCodes = [
+            0,
+            0,
+            127,
+        ];
 
         $this->saveKits($this->profile, 0, ['both-kit@1']);
 
@@ -69,7 +76,11 @@ final class ProfileImageSourceTest extends EngineTestCase
         $this->assertTrue($build->status->is(BuildStatus::Partial));
         $this->assertSame(['demo'], $image->programs);
         $this->assertSame($build->firstAttemptsNumbered(1)->get()->image_digest->get(), $image->imageDigest);
-        $this->assertSame([$image->imageDigest], $this->source()->protectedImages([$image->imageDigest, 'sha256:other']));
+
+        $this->assertSame([$image->imageDigest], $this->source()->protectedImages([
+            $image->imageDigest,
+            'sha256:other',
+        ]));
     }
 
     public function test_a_profile_without_toolkits_and_an_agent_without_a_profile_get_no_image_of_their_own(): void
@@ -129,6 +140,7 @@ final class ProfileImageSourceTest extends EngineTestCase
         $image = $this->imageFor(None::create())->get();
 
         $this->travel(30)->days();
+
         $this->app->call(IdleImageCleaner::class);
 
         $this->assertContains($image->imageDigest, $this->docker()->heldImages);

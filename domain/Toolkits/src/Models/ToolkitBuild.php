@@ -215,6 +215,7 @@ final class ToolkitBuild extends RootModel
             $attempt->interrupt();
 
             $this->active_attempt = None::create();
+
             $mayTryAgain = $this->recoveries < self::OWN_RECOVERIES_LIMIT;
 
             if ($mayTryAgain) {
@@ -252,6 +253,24 @@ final class ToolkitBuild extends RootModel
 
             $this->finish($owned, $observed);
         }
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the build ended without the whole image, so a person may want to do something about it.
+     */
+    public function isIncomplete(): bool
+    {
+        return $this->status->isOneOf(BuildStatus::Partial, BuildStatus::Failed, BuildStatus::Interrupted);
+    }
+
+    /**
+     * Whether the build is queued or a worker is on it.
+     */
+    public function isInProgress(): bool
+    {
+        return $this->status->isOneOf(BuildStatus::Queued, BuildStatus::Building, BuildStatus::Checking);
     }
 
     // ----------[ Getters ]----------
@@ -337,24 +356,6 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Whether the build ended without the whole image, so a person may want to do something about it.
-     */
-    public function isIncomplete(): bool
-    {
-        return $this->status->isOneOf(BuildStatus::Partial, BuildStatus::Failed, BuildStatus::Interrupted);
-    }
-
-    /**
-     * Whether the build is queued or a worker is on it.
-     */
-    public function isInProgress(): bool
-    {
-        return $this->status->isOneOf(BuildStatus::Queued, BuildStatus::Building, BuildStatus::Checking);
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -362,6 +363,8 @@ final class ToolkitBuild extends RootModel
     {
         return ToolkitBuildResource::from($this);
     }
+
+    // ----------[ Relations ]----------
 
     /**
      * The attempt of the number, when the build had it.
@@ -381,6 +384,36 @@ final class ToolkitBuild extends RootModel
     public function checksOfAttempt(int $attemptNumber): HasMany
     {
         return $this->checks()->where('attempt_number', $attemptNumber)->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * The selection of the profile the build is for, also once it is retired.
+     *
+     * @return BelongsTo<ToolkitSelection, $this>
+     */
+    public function selection(): BelongsTo
+    {
+        return $this->belongsTo(ToolkitSelection::class, 'profile_id', 'profile_id');
+    }
+
+    /**
+     * Every attempt of the build.
+     *
+     * @return HasMany<ToolkitAttempt, $this>
+     */
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(ToolkitAttempt::class);
+    }
+
+    /**
+     * Every program check of every attempt of the build.
+     *
+     * @return HasMany<ToolkitCheck, $this>
+     */
+    public function checks(): HasMany
+    {
+        return $this->hasMany(ToolkitCheck::class);
     }
 
     // ----------[ Asserts ]----------
@@ -514,6 +547,7 @@ final class ToolkitBuild extends RootModel
             $failed->isNotEmpty() => BuildStatus::Partial,
             default => BuildStatus::Ready,
         };
+
         $proof = [
             'target' => $this->target_digest,
             'image' => $observed->imageDigest->getOrElse(''),
@@ -674,38 +708,6 @@ final class ToolkitBuild extends RootModel
         $this->raise(new ToolkitBuildChanged($this->id, $this->version, $this->status));
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The selection of the profile the build is for, also once it is retired.
-     *
-     * @return BelongsTo<ToolkitSelection, $this>
-     */
-    public function selection(): BelongsTo
-    {
-        return $this->belongsTo(ToolkitSelection::class, 'profile_id', 'profile_id');
-    }
-
-    /**
-     * Every attempt of the build.
-     *
-     * @return HasMany<ToolkitAttempt, $this>
-     */
-    public function attempts(): HasMany
-    {
-        return $this->hasMany(ToolkitAttempt::class);
-    }
-
-    /**
-     * Every program check of every attempt of the build.
-     *
-     * @return HasMany<ToolkitCheck, $this>
-     */
-    public function checks(): HasMany
-    {
-        return $this->hasMany(ToolkitCheck::class);
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -738,11 +740,7 @@ final class ToolkitBuild extends RootModel
     #[Scope]
     protected function notEnded(Builder $query): void
     {
-        $query->whereIn('status', [
-            BuildStatus::Queued,
-            BuildStatus::Building,
-            BuildStatus::Checking,
-        ]);
+        $query->whereIn('status', [BuildStatus::Queued, BuildStatus::Building, BuildStatus::Checking]);
     }
 
     /**
@@ -802,10 +800,7 @@ final class ToolkitBuild extends RootModel
     #[Scope]
     protected function inWork(Builder $query): void
     {
-        $query->whereIn('status', [
-            BuildStatus::Building,
-            BuildStatus::Checking,
-        ]);
+        $query->whereIn('status', [BuildStatus::Building, BuildStatus::Checking]);
     }
 
     /**
@@ -839,10 +834,7 @@ final class ToolkitBuild extends RootModel
     #[Scope]
     protected function problems(Builder $query): void
     {
-        $query->whereIn('status', [
-            BuildStatus::Failed,
-            BuildStatus::Interrupted,
-        ]);
+        $query->whereIn('status', [BuildStatus::Failed, BuildStatus::Interrupted]);
     }
 
     /**

@@ -330,6 +330,7 @@ final class MenuScreenScriptTest extends TestCase
 
         $this->assertContains('[!] Unreachable', $lines);
         $this->assertContains(str_repeat(' ', 4).'Online?', $lines);
+
         $failure = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/installer/menus/install-failure.json'), true);
         $retry = array_values(array_filter($failure['sections'], static fn (array $section): bool => $section['type'] === 'list'))[0]['items'][0]['label'];
 
@@ -375,6 +376,7 @@ final class MenuScreenScriptTest extends TestCase
     public function test_without_colour_a_unicode_terminal_keeps_its_signs_and_bars(): void
     {
         $docker = $this->world();
+
         $values = [
             'steps_done' => 2,
             'steps_total' => 4,
@@ -423,6 +425,7 @@ final class MenuScreenScriptTest extends TestCase
     public function test_the_details_give_each_line_its_source_and_keep_its_words_whole(): void
     {
         $docker = $this->world();
+
         $log = implode("\n", [
             ' Image journal-fake-web Pulled ',
             '',
@@ -788,6 +791,7 @@ final class MenuScreenScriptTest extends TestCase
     private function drawnInColours(string $theme): string
     {
         $docker = $this->world();
+
         $screen = [
             'screen' => [
                 'sections' => [

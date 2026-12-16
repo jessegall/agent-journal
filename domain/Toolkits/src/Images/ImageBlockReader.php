@@ -47,6 +47,7 @@ final readonly class ImageBlockReader
             $newer = $isOlder ? $newest : null;
             $below = array_slice($image->stack, $place + 1);
             $clash = $image->clashOf($toolkit);
+
             $note = match (true) {
                 $clash->isDefined() => __('toolkits.blocks.clash', [
                     'command' => $clash->get()->command,
@@ -116,6 +117,7 @@ final readonly class ImageBlockReader
 
         foreach ($below as $other) {
             $shared = array_values(array_intersect($own, $tree->installedCommandsUnder($other)));
+
             $values = [
                 'commands' => ListedWords::of($shared),
                 'name' => $other->name,
@@ -142,6 +144,7 @@ final readonly class ImageBlockReader
         $newest = $tree->commandsUnder($newer);
         $added = array_values(array_diff($newest, $commands));
         $removed = array_values(array_diff($commands, $newest));
+
         $values = [
             'version' => $newer->reference->version,
             'added' => ListedWords::of($added),
@@ -171,11 +174,24 @@ final readonly class ImageBlockReader
         $isBuilt = $status->isOneOf(BuildStatus::Building, BuildStatus::Checking);
 
         $leftOutLine = __('toolkits.blocks.left_out', ['commands' => ListedWords::of($leftOut)]);
+
         $mark = match (true) {
-            $status->is(BuildStatus::Partial) && $leftOut !== [] => [$leftOutLine, StateTone::Warn],
-            $status->is(BuildStatus::Failed) && self::isAtHand($toolkit, $image) => [__('toolkits.blocks.not_installed'), StateTone::Danger],
-            self::isBusy($toolkit, $image) => [__('toolkits.blocks.installing'), StateTone::Busy],
-            $isBuilt && $isInstalled => [__('toolkits.blocks.installed'), StateTone::Good],
+            $status->is(BuildStatus::Partial) && $leftOut !== [] => [
+                $leftOutLine,
+                StateTone::Warn,
+            ],
+            $status->is(BuildStatus::Failed) && self::isAtHand($toolkit, $image) => [
+                __('toolkits.blocks.not_installed'),
+                StateTone::Danger,
+            ],
+            self::isBusy($toolkit, $image) => [
+                __('toolkits.blocks.installing'),
+                StateTone::Busy,
+            ],
+            $isBuilt && $isInstalled => [
+                __('toolkits.blocks.installed'),
+                StateTone::Good,
+            ],
             default => null,
         };
 

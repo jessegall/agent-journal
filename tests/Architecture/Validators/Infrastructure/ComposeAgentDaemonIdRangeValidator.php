@@ -29,12 +29,18 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'compose-agent-daemon-id-range:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -45,6 +51,9 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -55,6 +64,9 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -65,6 +77,9 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
         return self::shortRangesOf($file);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -108,6 +123,9 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

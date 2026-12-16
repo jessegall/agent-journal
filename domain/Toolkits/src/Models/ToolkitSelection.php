@@ -231,24 +231,6 @@ final class ToolkitSelection extends RootModel
     }
 
     /**
-     * Which of two toolkits its owner placed higher.
-     */
-    private function inArrangement(FrozenEntryData $first, FrozenEntryData $second): int
-    {
-        return $this->placeOf($first) <=> $this->placeOf($second);
-    }
-
-    /**
-     * The place its owner gave the toolkit; before all others for one without a place.
-     */
-    private function placeOf(FrozenEntryData $toolkit): int
-    {
-        $place = array_search($toolkit->reference->key, $this->arrangement, true);
-
-        return $place === false ? -1 : (int) $place;
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -320,6 +302,30 @@ final class ToolkitSelection extends RootModel
         if ($review->mode->is(SelectionMode::Discard) && $this->draft->isEmpty()) {
             throw ToolkitRefused::noDraft();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Which of two toolkits its owner placed higher.
+     */
+    private function inArrangement(FrozenEntryData $first, FrozenEntryData $second): int
+    {
+        return $this->placeOf($first) <=> $this->placeOf($second);
+    }
+
+    /**
+     * The place its owner gave the toolkit; before all others for one without a place.
+     */
+    private function placeOf(FrozenEntryData $toolkit): int
+    {
+        $place = array_search($toolkit->reference->key, $this->arrangement, true);
+
+        if ($place === false) {
+            return -1;
+        }
+
+        return (int) $place;
     }
 
     // ----------[ Scopes ]----------

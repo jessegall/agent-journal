@@ -53,6 +53,9 @@ abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
      */
     abstract public static function emptyNoticeText(): string;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public static function emptyNotice(): PageNoticeData
     {
@@ -63,6 +66,9 @@ abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public static function panelComponent(): PageComponentData
     {

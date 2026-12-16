@@ -38,6 +38,12 @@ final class IndexToolkitImagesToolTest extends EngineTestCase
         $this->saveKits($profile, 0, ['demo-kit@1']);
 
         JournalServer::tool(IndexToolkitImagesTool::class, [])
-            ->assertSee(['"baseCommands":[', "\"profile\":{$profile->number}", '"toolkits":["demo-kit@1"]', '"state":"ready"', '"version":1']);
+            ->assertSee([
+                '"baseCommands":[',
+                "\"profile\":{$profile->number}",
+                '"toolkits":["demo-kit@1"]',
+                '"state":"ready"',
+                '"version":1',
+            ]);
     }
 }

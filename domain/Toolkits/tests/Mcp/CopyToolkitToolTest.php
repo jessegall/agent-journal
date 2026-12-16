@@ -33,11 +33,15 @@ final class CopyToolkitToolTest extends EngineTestCase
 
     public function test_an_agent_copies_a_toolkit_under_a_name_of_its_own(): void
     {
-        JournalServer::tool(CopyToolkitTool::class, ['toolkit' => 'demo-kit', 'name' => 'My demo'])->assertHasNoErrors();
+        JournalServer::tool(CopyToolkitTool::class, [
+            'toolkit' => 'demo-kit',
+            'name' => 'My demo',
+        ])->assertHasNoErrors();
 
         $copy = $this->entryWithKey('my-demo');
 
         $this->assertSame(1, $copy->version);
+
         $this->assertSame(
             array_keys($this->entryWithKey('demo-kit')->frozen()->linkedPins()),
             array_keys($copy->frozen()->linkedPins()),

@@ -39,6 +39,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
     {
         $tree = new CatalogEntrySource()->treeOf([$entry]);
         $version = __('toolkits.reader.version', ['number' => $entry->version]);
+
         $reader = self::titled($entry->name)
             ->withIcon($entry->type->icon())
             ->withMeta(implode(self::SEPARATOR, [$entry->type->label(), $version]))
@@ -82,6 +83,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
         $images = Container::getInstance()->make(ProfileImageReader::class)->linesHolding($toolkit->key);
         $tools = self::linesOf(self::entriesNamed($toolkit->linkedKeys(EntryType::Tool)));
         $included = self::linesOf(self::entriesNamed($toolkit->linkedKeys(EntryType::Toolkit)));
+
         $described = $reader->withFilledSection(__('toolkits.reader.tools'), $tools)
             ->withFilledSection(__('toolkits.reader.includes'), $included);
 
@@ -121,6 +123,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
         $programs = $tool->availablePrograms();
         $arguments = array_map(self::quotedArgument(...), $tool->definition->value['arguments']);
         $holders = ToolkitEntry::query()->available()->reachingKey($tool->key)->ofType(EntryType::Toolkit);
+
         $described = $reader
             ->withField(__('toolkits.reader.check'), implode(' ', [$programs[0], ...$arguments]))
             ->withCountedSection(__('toolkits.reader.in_kits'), self::linesOf($holders->orderedByName()->get()));
@@ -133,7 +136,11 @@ final class ToolkitEntryReaderData extends RecordReaderData
      */
     private static function quotedArgument(string $argument): string
     {
-        return str_contains($argument, ' ') ? "'{$argument}'" : $argument;
+        if (str_contains($argument, ' ')) {
+            return "'{$argument}'";
+        }
+
+        return $argument;
     }
 
     /**

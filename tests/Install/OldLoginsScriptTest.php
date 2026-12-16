@@ -12,6 +12,9 @@ final class OldLoginsScriptTest extends TestCase
 {
     private RecordedDocker|null $docker = null;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -62,6 +65,7 @@ final class OldLoginsScriptTest extends TestCase
         $this->docker = RecordedDocker::missing();
 
         mkdir("{$this->docker->home}/project/.journal/server/chat-1", 0755, true);
+
         touch("{$this->docker->home}/project/.journal/server/chat-1/auth.json");
 
         return $this->docker;

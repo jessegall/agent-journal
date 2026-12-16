@@ -24,6 +24,7 @@ trait SeedsToolkitBuilds
     {
         $selectionId = (string) Str::ulid();
         $keysJson = json_encode($keys, JSON_THROW_ON_ERROR);
+
         $manifest = json_encode([
             'chosen' => [],
             'entries' => [],
@@ -40,6 +41,7 @@ trait SeedsToolkitBuilds
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
         DB::table('toolkit_choices')->insert([
             'id' => (string) Str::ulid(),
             'toolkit_selection_id' => $selectionId,
@@ -75,6 +77,7 @@ trait SeedsToolkitBuilds
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
         DB::table('toolkit_attempts')->insert([
             'id' => (string) Str::ulid(),
             'toolkit_build_id' => $buildId,

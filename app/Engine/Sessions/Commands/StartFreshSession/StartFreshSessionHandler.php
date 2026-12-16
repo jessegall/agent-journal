@@ -34,6 +34,7 @@ final readonly class StartFreshSessionHandler extends CommandHandler
     {
         $isTurnFree = TransactionLock::named($this->database, "agent-turn:{$command->agentId}")->tryAcquire();
         $session = AgentSession::query()->lockForUpdate()->findOrFail($command->sessionId);
+
         $activity = AgentActivity::from([
             'isTurnFree' => $isTurnFree,
             'hasOpenRun' => $this->runs->openRunOfActor($command->agentId)->isDefined(),

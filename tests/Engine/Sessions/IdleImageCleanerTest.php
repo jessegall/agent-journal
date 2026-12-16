@@ -27,6 +27,9 @@ final class IdleImageCleanerTest extends EngineTestCase
 {
     private SeenDocker $docker;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -71,6 +74,7 @@ final class IdleImageCleanerTest extends EngineTestCase
         $container = $this->docker->startContainer(ContainerStart::shortLived($image->image_digest->get(), [], []));
 
         $this->docker->endContainer($container->name);
+
         $this->travel(8)->days();
         $this->clean();
 

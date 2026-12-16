@@ -14,9 +14,9 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Tests\Support\MakesArchives;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[Tests(ArchiveReaderResolver::class)]
 #[Tests(ZipReader::class)]
 #[Tests(TarReader::class)]
+#[Tests(ArchiveReaderResolver::class)]
 final class ArchiveReaderResolverTest extends EngineTestCase
 {
     use MakesArchives;
@@ -80,8 +80,12 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     public static function formats(): array
     {
         return [
-            'zip' => ['zip'],
-            'tar.gz' => ['tar.gz'],
+            'zip' => [
+                'zip',
+            ],
+            'tar.gz' => [
+                'tar.gz',
+            ],
         ];
     }
 
@@ -91,11 +95,26 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     public static function outsidePaths(): array
     {
         return [
-            'a step up in a tar' => ['tar.gz', '../../usr/bin/tool'],
-            'a step up in a zip' => ['zip', 'bin/../../tool'],
-            'from the root' => ['tar.gz', '/usr/bin/tool'],
-            'a drive' => ['zip', 'C:/tool'],
-            'a backslash' => ['tar.gz', 'bin\\tool'],
+            'a step up in a tar' => [
+                'tar.gz',
+                '../../usr/bin/tool',
+            ],
+            'a step up in a zip' => [
+                'zip',
+                'bin/../../tool',
+            ],
+            'from the root' => [
+                'tar.gz',
+                '/usr/bin/tool',
+            ],
+            'a drive' => [
+                'zip',
+                'C:/tool',
+            ],
+            'a backslash' => [
+                'tar.gz',
+                'bin\\tool',
+            ],
         ];
     }
 
@@ -108,7 +127,11 @@ final class ArchiveReaderResolverTest extends EngineTestCase
      */
     private function archiveOf(string $format, array $files): string
     {
-        return $format === 'zip' ? $this->zipOf($files) : $this->tarOf($files);
+        if ($format === 'zip') {
+            return $this->zipOf($files);
+        }
+
+        return $this->tarOf($files);
     }
 
     /**

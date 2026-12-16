@@ -19,6 +19,7 @@ final class ImageScratchCleanerTest extends EngineTestCase
 
         File::ensureDirectoryExists($old);
         File::ensureDirectoryExists($new);
+
         touch($old, now()->subHours(2)->getTimestamp());
 
         $this->app->make(ImageScratchCleaner::class)();

@@ -79,42 +79,6 @@ final class TurnDelivery extends RootModel
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * The delivery of the batch after what the turn observed: made at its first observation, moved on at each later one,
-     * and refused when it would go back.
-     *
-     * @param  Option<self>  $prior  the delivery of the batch so far, locked
-     * @param  Actor  $actor
-     * @param  string  $inboxId
-     * @param  DeliveryObservation  $observation
-     * @return self
-     *
-     * @throws AgentRefused
-     */
-    public static function record(Option $prior, Actor $actor, string $inboxId, DeliveryObservation $observation): self
-    {
-        foreach ($prior as $delivery) {
-            $delivery->moveTo($observation);
-
-            return $delivery;
-        }
-
-        $delivery = new self();
-
-        $delivery->actor_id = $actor->getKey();
-        $delivery->inbox_id = $inboxId;
-        $delivery->cause_key = $observation->causeKey;
-        $delivery->message_ids = $observation->messageIds;
-        $delivery->status = $observation->status;
-        $delivery->reason = Option::fromValue($observation->reason)->filterNot(self::isEmpty(...));
-
-        $delivery->save();
-
-        return $delivery;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -201,12 +165,50 @@ final class TurnDelivery extends RootModel
         }
     }
 
+    // ----------[ Internals ]----------
+
     /**
      * Whether a reason says nothing.
      */
     private static function isEmpty(string $reason): bool
     {
         return $reason === '';
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The delivery of the batch after what the turn observed: made at its first observation, moved on at each later one,
+     * and refused when it would go back.
+     *
+     * @param  Option<self>  $prior  the delivery of the batch so far, locked
+     * @param  Actor  $actor
+     * @param  string  $inboxId
+     * @param  DeliveryObservation  $observation
+     * @return self
+     *
+     * @throws AgentRefused
+     */
+    public static function record(Option $prior, Actor $actor, string $inboxId, DeliveryObservation $observation): self
+    {
+        foreach ($prior as $delivery) {
+            $delivery->moveTo($observation);
+
+            return $delivery;
+        }
+
+        $delivery = new self();
+
+        $delivery->actor_id = $actor->getKey();
+        $delivery->inbox_id = $inboxId;
+        $delivery->cause_key = $observation->causeKey;
+        $delivery->message_ids = $observation->messageIds;
+        $delivery->status = $observation->status;
+        $delivery->reason = Option::fromValue($observation->reason)->filterNot(self::isEmpty(...));
+
+        $delivery->save();
+
+        return $delivery;
     }
 
     // ----------[ Scopes ]----------

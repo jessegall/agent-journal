@@ -48,6 +48,7 @@ final class MemoryIndexPageTest extends EngineTestCase
             ->where('landing.ways', [])
             ->missing('frame.actions.primary')
             ->where('frame.forms', []));
+
         $this->assertEquals(Navigation::none(), new MemoryDomain()->navigation());
     }
 }

@@ -566,10 +566,12 @@ abstract class ListPageLayout extends PageObject implements Screen
         $paginator = $this->listQuery()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
         $listState = $this->listState();
         $listed = $this->itemsOf(array_values($paginator->items()));
+
         $items = array_map(
             static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState),
             $listed,
         );
+
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 

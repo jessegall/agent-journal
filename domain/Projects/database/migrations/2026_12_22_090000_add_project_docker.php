@@ -20,12 +20,15 @@ return new class extends Migration
 
         Schema::create('project_docker_stores', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
             $table->foreignUlid('storage_id')->constrained('project_storage')->cascadeOnDelete();
 
             $table->ulid('generation');
+
             $table->string('state', 24);
             $table->string('writer_id', 64)->nullable();
+
             $table->ulid('actor_id')->nullable();
             $table->timestampTz('used_at');
             $table->unsignedInteger('grant_version')->default(0);

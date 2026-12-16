@@ -56,6 +56,7 @@ final readonly class InstalledToolkitCatalog
         foreach ($this->entries() as $shipped) {
             $definition = $shipped->pinnedTo($versions);
             $current = ToolkitEntry::query()->withKeys([$shipped->key])->option();
+
             $unchanged = $current->filter(
                 static fn (ToolkitEntry $entry): bool => $entry->holdsRelease($shipped->name, $definition),
             );
@@ -69,6 +70,7 @@ final readonly class InstalledToolkitCatalog
             $this->assertNotLocal($current);
 
             $version = $current->map(static fn (ToolkitEntry $entry): int => $entry->version + 1)->getOrElse(1);
+
             $candidate = FrozenEntryData::at(
                 $shipped->key,
                 $version,
@@ -76,6 +78,7 @@ final readonly class InstalledToolkitCatalog
                 EntryOrigin::Shipped,
                 $definition,
             );
+
             $versions[$shipped->key] = $version;
 
             yield new CatalogChange($current, $this->reviewer->shipped($candidate));

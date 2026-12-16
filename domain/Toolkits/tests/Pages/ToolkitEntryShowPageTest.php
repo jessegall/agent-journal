@@ -24,11 +24,15 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->actor();
+
         $this->dispatch(new ImportToolkitCatalogCommand());
     }
 
@@ -56,6 +60,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
 
         $reviewer = $this->profile(['name' => 'Reviewer']);
         $writer = $this->profile(['name' => 'Writer']);
+
         $this->saveKits($reviewer, 0, ['demo-kit@1']);
 
         $this->get($this->addressOf('demo-kit'))->assertInertia(fn (AssertableInertia $page) => $page
@@ -69,7 +74,10 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
                 ->whereIn('profileId', [$reviewer->id, $writer->id])
                 ->pluck('hasToolkit', 'name')
                 ->sortKeys()
-                ->all() === ['Reviewer' => true, 'Writer' => false]));
+                ->all() === [
+                    'Reviewer' => true,
+                    'Writer' => false,
+                ]));
     }
 
     public function test_a_toolkit_is_copied_and_edited_only_when_it_was_made_here(): void
@@ -78,6 +86,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
 
         $this->get($this->addressOf('search'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.groups.0.items', $this->hasLabels([__('toolkits.actions.copy')])));
+
         $this->get($this->addressOf('mine'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.subtitle', __('toolkits.reader.about_local'))
             ->where('reader.menu.groups.0.items', $this->hasLabels([

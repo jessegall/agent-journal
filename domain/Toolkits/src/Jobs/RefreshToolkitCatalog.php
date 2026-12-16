@@ -31,6 +31,7 @@ final class RefreshToolkitCatalog implements BusMessage, ShouldQueue
         }
 
         $commands->dispatch(new ImportToolkitCatalogCommand());
+
         $cache->forever(self::IMPORTED_DIGEST, $digest);
     }
 }

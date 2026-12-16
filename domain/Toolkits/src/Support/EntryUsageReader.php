@@ -46,6 +46,7 @@ final readonly class EntryUsageReader
         $isInBase = $tree->isInBase($frozen);
         $commands = implode(', ', $tree->commandsUnder($frozen));
         $address = route('toolkits.show', $entry->id);
+
         $item = ToolkitEntryListItemData::of($entry->id, $entry->name, $entry->type->icon(), $address)
             ->withLine($commands)
             ->withUsage(self::usageOf($isInBase, $count));

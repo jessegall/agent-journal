@@ -51,6 +51,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         $this->dispatch(new RecordTurnDeliveryCommand($delivery->actor_id, 'inbox-1', $taken));
 
         $this->assertSame(TurnDeliveryStatus::Accepted, TurnDelivery::query()->findOrFail($delivery->id)->status);
+
         $this->assertThrows(
             fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::from(['version' => 2]))),
             AgentRefused::class,

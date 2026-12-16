@@ -108,7 +108,7 @@ final class ToolkitCheck extends ChildModel
         return $record;
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Predicates ]----------
 
     /**
      * Whether the program ran as the check expects.
@@ -125,6 +125,8 @@ final class ToolkitCheck extends ChildModel
     {
         return $this->status->is(CheckStatus::Failed);
     }
+
+    // ----------[ Getters ]----------
 
     /**
      * The command with the end of its output and how it exited.

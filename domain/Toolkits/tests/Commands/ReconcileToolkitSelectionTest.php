@@ -24,6 +24,9 @@ final class ReconcileToolkitSelectionTest extends EngineTestCase
     use SavesToolkitChoices;
     use SeedsProfiles;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -92,11 +95,10 @@ final class ReconcileToolkitSelectionTest extends EngineTestCase
     public function test_two_profiles_with_equal_choices_each_get_their_own_build(): void
     {
         $first = $this->profile();
-        $second = $this->profile([
-            'name' => 'Reviewer',
-        ]);
+        $second = $this->profile(['name' => 'Reviewer']);
 
         $this->observeTarget('claude');
+
         $this->saveKits($first, 0, ['search@1']);
         $this->saveKits($second, 0, ['search@1']);
 

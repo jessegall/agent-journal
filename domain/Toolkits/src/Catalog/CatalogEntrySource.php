@@ -79,6 +79,7 @@ final readonly class CatalogEntrySource
 
         foreach ($roots as $root) {
             $frozen = $root->frozen();
+
             $level[$frozen->reference->pin()] = $frozen;
         }
 
@@ -112,6 +113,7 @@ final readonly class CatalogEntrySource
                 ...$found,
                 ...$level,
             ];
+
             $level = $this->levelUnder($level, $found);
         }
 

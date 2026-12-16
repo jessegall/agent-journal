@@ -22,8 +22,14 @@ final class ImageDraftRequest extends FormRequest
     public function rules(): array
     {
         return [
-            self::CHOSEN => ['array', 'max:200'],
-            self::CHOSEN.'.*' => ['string', 'regex:/^[a-z0-9][a-z0-9-]*@[1-9][0-9]*$/'],
+            self::CHOSEN => [
+                'array',
+                'max:200',
+            ],
+            self::CHOSEN.'.*' => [
+                'string',
+                'regex:/^[a-z0-9][a-z0-9-]*@[1-9][0-9]*$/',
+            ],
         ];
     }
 

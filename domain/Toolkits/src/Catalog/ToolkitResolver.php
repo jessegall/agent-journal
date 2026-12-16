@@ -81,7 +81,11 @@ final readonly class ToolkitResolver
             }
 
             $found = $entriesOf($pending);
-            $loaded = [...$loaded, ...$found];
+
+            $loaded = [
+                ...$loaded,
+                ...$found,
+            ];
 
             if (count($loaded) > Resolution::MOST_ENTRIES) {
                 throw ToolkitRefused::tooLarge([]);
@@ -105,7 +109,10 @@ final readonly class ToolkitResolver
         $pins = [];
 
         foreach ($entries as $entry) {
-            $pins = [...$pins, ...$entry->linkedPins()];
+            $pins = [
+                ...$pins,
+                ...$entry->linkedPins(),
+            ];
         }
 
         return array_values(array_diff_key($pins, $asked));

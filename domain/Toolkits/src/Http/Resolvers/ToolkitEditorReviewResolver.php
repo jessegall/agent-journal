@@ -36,6 +36,7 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         $name = $this->request->named();
         $picks = $this->request->picks();
         $pins = array_map(static fn (EntryReferenceData $pick): string => $pick->pin(), $picks);
+
         $values = [
             'asked' => implode(' ', [$name, ...$pins]),
             'key' => $this->drafter->freeKeyFor($name),

@@ -116,12 +116,22 @@ trait SeedsDockerWriters
     {
         $folder = Mount::writable("/srv/journal/projects/{$agent->getKey()}", ProjectFolderSource::FOLDER);
         $mask = Mount::mask(ProjectFolderSource::FOLDER.'/.journal/server');
+
         $mounts = [
             $folder,
             $mask,
         ];
 
-        return new ProgramStartOptions($agent->getKey(), 'claude', ['--print'], ProjectFolderSource::FOLDER, None::create(), mounts: $mounts);
+        return new ProgramStartOptions(
+            $agent->getKey(),
+            'claude',
+            [
+                '--print',
+            ],
+            ProjectFolderSource::FOLDER,
+            None::create(),
+            mounts: $mounts,
+        );
     }
 
     /**

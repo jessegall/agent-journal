@@ -42,7 +42,6 @@ const COLUMNS = [
 // ----------[ State ]----------
 
 const isSending = ref(false);
-
 const form = reactive(valuesOf(props.archive.check));
 
 // ----------[ Composables ]----------

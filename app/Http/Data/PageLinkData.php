@@ -35,9 +35,7 @@ final class PageLinkData extends JournalData
      */
     public function withCount(int $count): self
     {
-        return clone ($this, [
-            'count' => $count,
-        ]);
+        return clone ($this, ['count' => $count]);
     }
 
     /**

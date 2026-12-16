@@ -80,7 +80,10 @@ final class ShippedEntryData extends JournalData
      */
     private static function repinned(array $value, array $versions): array
     {
-        $isReference = array_keys($value) === ['key', 'version'] && is_string($value['key']);
+        $isReference = array_keys($value) === [
+            'key',
+            'version',
+        ] && is_string($value['key']);
 
         if ($isReference) {
             return [

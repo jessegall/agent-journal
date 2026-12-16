@@ -52,6 +52,7 @@ final readonly class DockItemCardReader
             if ($card !== null) {
                 $framedCard = $card->withoutContextMenu();
                 $panelCard = $this->panels->addressOf($item)->map($framedCard->withHref(...))->getOrElse($framedCard);
+
                 $shown[] = DockItemData::ofItem($item, $panelCard);
             }
         }

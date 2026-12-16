@@ -50,17 +50,26 @@ final class ImportToolkitCatalogTest extends EngineTestCase
     {
         $this->dispatch(new ImportToolkitCatalogCommand());
 
-        $reference = EntryReferenceData::from([
-            'key' => 'web-development',
-            'version' => 1,
-        ]);
+        $reference = EntryReferenceData::from(['key' => 'web-development', 'version' => 1]);
         $source = $this->app->make(CatalogEntrySource::class);
         $manifest = $this->app->make(ToolkitResolver::class)->resolve([$reference], $source->entries(...));
         $keys = $manifest->keys();
 
         sort($keys);
 
-        $this->assertSame(['agent-base', 'curl', 'git', 'javascript', 'jq', 'node', 'npm', 'npx', 'web-basics', 'web-development'], $keys);
+        $this->assertSame([
+            'agent-base',
+            'curl',
+            'git',
+            'javascript',
+            'jq',
+            'node',
+            'npm',
+            'npx',
+            'web-basics',
+            'web-development',
+        ], $keys);
+
         $this->assertSame(['agent-base'], $manifest->stepKeys);
     }
 
@@ -116,6 +125,7 @@ final class ImportToolkitCatalogTest extends EngineTestCase
             ToolkitRefused::class,
             ToolkitRefused::catalogCollision('mine')->getMessage(),
         );
+
         $this->assertSame(1, $this->entryWithKey('demo')->version);
         $this->assertTrue($this->entryWithKey('mine')->origin->is(EntryOrigin::Local));
     }
@@ -129,6 +139,7 @@ final class ImportToolkitCatalogTest extends EngineTestCase
             ToolkitRefused::class,
             ToolkitRefused::catalogDamaged('demo-files')->getMessage(),
         );
+
         $this->assertSame(0, DB::table('toolkit_entries')->count());
     }
 

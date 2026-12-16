@@ -59,11 +59,7 @@ final class DockerAccessMenu extends TerminalMenu
         return [
             Menu::header($this->title(), $this->text('line')),
             Menu::notice($refusal, MenuRole::Warning),
-            Menu::lead([
-                $this->text('add_user'),
-                '{state.access_command}',
-                '{state.access_address}',
-            ]),
+            Menu::lead([$this->text('add_user'), '{state.access_command}', '{state.access_address}']),
             Menu::keys([new Close(), new Quit()]),
         ];
     }

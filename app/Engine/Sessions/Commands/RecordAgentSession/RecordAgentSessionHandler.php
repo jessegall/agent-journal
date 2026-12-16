@@ -27,6 +27,7 @@ final readonly class RecordAgentSessionHandler extends CommandHandler
         TransactionLock::named($this->database, "session:{$command->agentId}:{$command->driver}")->acquire();
 
         $existing = AgentSession::query()->ofActor($agent)->onDriver($command->driver)->lockForUpdate()->option();
+
         $data = RecordAgentSession::from([
             'driver' => $command->driver,
             'providerSessionId' => $command->providerSessionId,

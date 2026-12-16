@@ -39,6 +39,7 @@ final class ImageRepairData extends JournalData
         $retryHref = ReaderActionAddress::of(RetryToolkitBuildCommand::class, $build->id, [
             'notice' => __('toolkits.image.retried'),
         ]);
+
         $hasNothing = $build->status->is(BuildStatus::Failed) && $build->choice_version > 1;
         $earlierSave = $hasNothing ? $build->choice_version - 1 : Optional::create();
 

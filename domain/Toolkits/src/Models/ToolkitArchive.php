@@ -106,6 +106,7 @@ final class ToolkitArchive extends RootModel
 
         if ($findings->problem !== '') {
             $this->problem = new Some($findings->problem);
+
             $this->changeStatus(ArchiveStatus::Refused);
 
             return;
@@ -124,6 +125,7 @@ final class ToolkitArchive extends RootModel
     public function finish(Actor $actor): void
     {
         $this->assertReadyFor($actor);
+
         $this->changeStatus(ArchiveStatus::Saved);
     }
 

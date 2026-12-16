@@ -25,6 +25,7 @@ trait SeedsToolkitEntries
     protected function seedSearch(): ToolkitEntry
     {
         $this->seedStep('rg-files');
+
         $this->createEntry('rg', 'tool', $this->toolValue('rg-files', ['rg']));
 
         return $this->createEntry('search', 'toolkit', $this->kitValue(['rg@1']));
@@ -75,10 +76,7 @@ trait SeedsToolkitEntries
 
         $review = $this->app->make(EntryReviewer::class)->creation(CreateToolkitEntryData::from($fields));
 
-        return CreateToolkitEntryData::from([
-            ...$fields,
-            'preview' => $review->fingerprint,
-        ]);
+        return CreateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
     }
 
     /**
@@ -95,6 +93,7 @@ trait SeedsToolkitEntries
             'rg' => "/opt/programs/{$key}/bin/rg",
             'jq' => "/opt/programs/{$key}/bin/jq",
         ];
+
         $definition = [
             'type' => 'step',
             'value' => [
@@ -108,6 +107,7 @@ trait SeedsToolkitEntries
                 'inputs' => $inputs,
             ],
         ];
+
         $entryId = (string) Str::ulid();
         $json = json_encode($definition, JSON_THROW_ON_ERROR);
 
@@ -123,6 +123,7 @@ trait SeedsToolkitEntries
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
         DB::table('toolkit_revisions')->insert([
             'id' => (string) Str::ulid(),
             'toolkit_entry_id' => $entryId,

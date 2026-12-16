@@ -26,8 +26,6 @@ final readonly class ToolkitAdditionsResolver implements PageResolver
     {
         $toolkits = ToolkitEntry::query()->available()->ofType(EntryType::Toolkit)->orderedByName()->get();
 
-        return ToolkitAdditionsData::from([
-            'items' => new EntryUsageReader()->itemsOf(array_values($toolkits->all())),
-        ]);
+        return ToolkitAdditionsData::from(['items' => new EntryUsageReader()->itemsOf(array_values($toolkits->all()))]);
     }
 }

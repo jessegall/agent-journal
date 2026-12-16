@@ -41,7 +41,15 @@ final class TurnPromptWriterTest extends EngineTestCase
      */
     private function start(): DriverStartOptions
     {
-        return new DriverStartOptions('actor-1', None::create(), Model::Haiku, None::create(), '/projects/scratch', None::create(), 'session-1');
+        return new DriverStartOptions(
+            'actor-1',
+            None::create(),
+            Model::Haiku,
+            None::create(),
+            '/projects/scratch',
+            None::create(),
+            'session-1',
+        );
     }
 
     /**

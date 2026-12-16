@@ -71,6 +71,7 @@ final class DomainSettingsPageTest extends EngineTestCase
             __('profiles.domain.title'),
             __('toolkits.domain.title'),
         ]);
+
         $line = trans_choice('core.pages.settings.domain_switch.off_line', 4, ['names' => $names]);
         $title = __('core.pages.settings.domain_switch.confirm_title', ['label' => __('notifications.domain.title')]);
 

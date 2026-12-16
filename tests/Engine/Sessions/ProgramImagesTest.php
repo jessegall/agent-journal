@@ -96,6 +96,9 @@ final class ProgramImagesTest extends EngineTestCase
         $this->assertSame($first->reference, $images->providerImage($claude)->reference);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

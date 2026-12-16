@@ -26,7 +26,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/toolkits', 'toolkits.index')]
 final class ToolkitsIndexPage extends ToolkitsPageLayout
 {
-    #[DataResolver(ImageOverviewResolver::class, invalidatedBy: [ToolkitBuildEvent::class, ToolkitSelectionEvent::class, ProfileEvent::class])]
+    #[DataResolver(ImageOverviewResolver::class, invalidatedBy: [
+        ToolkitBuildEvent::class,
+        ToolkitSelectionEvent::class,
+        ProfileEvent::class,
+    ])]
     public LiveProp|ImageOverviewData $overview;
 
     #[Override]

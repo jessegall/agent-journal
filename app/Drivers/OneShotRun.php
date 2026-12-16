@@ -48,6 +48,7 @@ abstract class OneShotRun implements RunningDriver
         try {
             $delivery->transfer(static function () use ($connection, $prompt): void {
                 $connection->write($prompt);
+
                 $connection->endInput();
             });
 

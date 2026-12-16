@@ -31,11 +31,15 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->actor();
+
         $this->dispatch(new ImportToolkitCatalogCommand());
     }
 
@@ -75,9 +79,14 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->get(route('toolkits.index', ['search' => 'PYTHON']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.label', 'Python'));
+
         $this->get(route('toolkits.index', ['search' => 'python-toolkit']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1));
-        $this->get(route('toolkits.index', ['filter' => 'tools', 'search' => 'python']))->assertInertia(fn (AssertableInertia $page) => $page
+
+        $this->get(route('toolkits.index', [
+            'filter' => 'tools',
+            'search' => 'python',
+        ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.line', 'python, python3')
             ->where('results.items.0.href', fn (string $href): bool => str_ends_with($href, '?filter=tools&search=python'))
@@ -119,12 +128,26 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
     public function test_a_toolkit_is_made_from_the_review_of_what_is_filled_in_and_opens_its_page(): void
     {
-        $review = $this->reviewOf(['mode' => 'create', 'named' => 'Data work', 'picks' => ['rg@1', 'python-toolkit@1']]);
+        $review = $this->reviewOf([
+            'mode' => 'create',
+            'named' => 'Data work',
+            'picks' => [
+                'rg@1',
+                'python-toolkit@1',
+            ],
+        ]);
 
         $this->assertSame('data-work', $review['key']);
         $this->assertSame('', $review['problem']);
+
         $this->assertSame(['python', 'python3', 'pip', 'pip3', 'rg'], collect($review['commands'])->sortBy(
-            static fn (string $command): int|false => array_search($command, ['python', 'python3', 'pip', 'pip3', 'rg'], true),
+            static fn (string $command): int|false => array_search($command, [
+                'python',
+                'python3',
+                'pip',
+                'pip3',
+                'rg',
+            ], true),
         )->values()->all());
 
         $this->post(ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class), [
@@ -139,7 +162,14 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     {
         $this->assertSame('', $this->reviewOf(['mode' => 'create', 'named' => '', 'picks' => ['rg@1']])['preview']);
         $this->assertSame('', $this->reviewOf(['mode' => 'create', 'named' => 'Empty', 'picks' => []])['preview']);
-        $this->assertSame('search-2', $this->reviewOf(['mode' => 'create', 'named' => 'Search', 'picks' => ['fd@1']])['key']);
+
+        $this->assertSame('search-2', $this->reviewOf([
+            'mode' => 'create',
+            'named' => 'Search',
+            'picks' => [
+                'fd@1',
+            ],
+        ])['key']);
     }
 
     public function test_the_local_filter_shows_every_type_made_here_and_hides_what_shipped(): void
@@ -147,10 +177,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->seedSearchCopy();
 
         $this->get(route('toolkits.index', ['filter' => 'local']))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items', $this->hasLines([
-                'My-kit' => 'jq, rg, fd',
-                'My-tool' => 'jq',
-            ]))
+            ->where('results.items', $this->hasLines(['My-kit' => 'jq, rg, fd', 'My-tool' => 'jq']))
             ->where('results.items.1.icon', Icon::Terminal->value));
     }
 
@@ -163,12 +190,16 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $profile = $this->profile(['name' => 'Researcher']);
 
         $this->profile(['name' => 'Reviewer']);
+
         $this->saveKits($profile, 0, ['python-toolkit@1', 'search@1']);
 
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('overview.images', fn ($images): bool => collect($images)->pluck('toolkits', 'name')->all() === [
                 'Reviewer' => [],
-                'Researcher' => ['Python', 'Search'],
+                'Researcher' => [
+                    'Python',
+                    'Search',
+                ],
             ])
             ->where('overview.images.0.state.label', __('toolkits.states.ready'))
             ->where('overview.images.1.state.label', __('toolkits.states.queued'))
@@ -182,6 +213,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     private function seedSearchCopy(): void
     {
         $this->seedStep('my-files');
+
         $this->createEntry('my-tool', 'tool', $this->toolValue('my-files', ['jq']));
         $this->createEntry('my-kit', 'toolkit', $this->kitValue(['my-tool@1'], ['search@1']));
     }
@@ -237,7 +269,10 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->post(ReaderActionAddress::of(ImportToolkitArchiveCommand::class, $archive->id))
             ->assertInertiaFlash('notice', trans_choice('toolkits.archive.saved', 1));
 
-        $this->get(route('toolkits.index', ['filter' => 'tools', 'search' => 'duckdb']))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('toolkits.index', [
+            'filter' => 'tools',
+            'search' => 'duckdb',
+        ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->missing('archive.check'));
     }

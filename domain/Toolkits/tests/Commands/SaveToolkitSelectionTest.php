@@ -37,6 +37,9 @@ final class SaveToolkitSelectionTest extends EngineTestCase
 
     private ProfileResource $worker;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -78,6 +81,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     public function test_a_catalogue_that_moved_during_review_is_refused_and_the_applied_choice_stays(): void
     {
         $this->createEntry('my-kit', 'toolkit', $this->kitValue([], ['search@1']));
+
         $this->save('save', 0, ['search@1']);
 
         $data = $this->reviewed('save', 1, ['my-kit@1']);
@@ -89,6 +93,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             ToolkitRefused::class,
             ToolkitRefused::previewChanged()->getMessage(),
         );
+
         $this->assertSame(1, $this->selection()->applied_version);
     }
 
@@ -138,8 +143,10 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     public function test_a_restore_of_a_choice_whose_kit_was_archived_is_refused_naming_it(): void
     {
         $this->createEntry('my-kit', 'toolkit', $this->kitValue([], ['search@1']));
+
         $this->save('save', 0, ['my-kit@1']);
         $this->save('save', 1, ['search@1']);
+
         $this->dispatch(new ArchiveToolkitEntryCommand($this->entryWithKey('my-kit')->id, ToolkitVersionData::from(['version' => 1])));
 
         $this->assertRefused(ToolkitRefused::missing([], 'my-kit@1'), 'restore', 2, [], 1);
@@ -153,13 +160,9 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             'model' => 'sonnet',
             'brief' => 'Merge the work.',
         ]);
+
         $hidden = $this->domain(ProfilesApi::class)->createHidden('merger', $data);
-        $save = SaveToolkitSelectionData::from([
-            'version' => 0,
-            'mode' => 'save',
-            'chosen' => [],
-            'preview' => '',
-        ]);
+        $save = SaveToolkitSelectionData::from(['version' => 0, 'mode' => 'save', 'chosen' => [], 'preview' => '']);
 
         $this->assertThrows(
             fn () => $this->dispatch(new SaveToolkitSelectionCommand($hidden->id, $save)),
@@ -202,12 +205,10 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             'preview' => '',
             'restoreVersion' => $restoreVersion,
         ];
+
         $review = $this->app->make(SelectionReviewer::class)->review($this->worker, SaveToolkitSelectionData::from($fields));
 
-        return SaveToolkitSelectionData::from([
-            ...$fields,
-            'preview' => $review->fingerprint,
-        ]);
+        return SaveToolkitSelectionData::from([...$fields, 'preview' => $review->fingerprint]);
     }
 
     /**
@@ -240,6 +241,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     private function moveMyKit(): void
     {
         $kit = $this->entryWithKey('my-kit');
+
         $fields = [
             'version' => 1,
             'name' => 'My kit',
@@ -249,11 +251,9 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             ],
             'preview' => '',
         ];
+
         $review = $this->app->make(EntryReviewer::class)->change($kit->asResource(), UpdateToolkitEntryData::from($fields));
-        $update = UpdateToolkitEntryData::from([
-            ...$fields,
-            'preview' => $review->fingerprint,
-        ]);
+        $update = UpdateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
 
         $this->dispatch(new UpdateToolkitEntryCommand($kit->id, $update));
     }

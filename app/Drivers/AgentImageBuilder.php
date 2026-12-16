@@ -88,6 +88,7 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
         $platform = $this->docker->imageMachine()->platform();
         $contents = $this->contentsFor($provider, $platform);
         $recipe = $this->imageFor($provider);
+
         $inputs = [
             'platform' => $platform,
             'base' => $this->locks->base($platform),
@@ -348,7 +349,12 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
 
         foreach ($files as $file) {
             $segments = explode('/', $file->destination);
-            $escapes = $file->destination === '' || str_starts_with($file->destination, '/') || array_intersect($segments, ['..', '.', '']) !== [];
+
+            $escapes = $file->destination === '' || str_starts_with($file->destination, '/') || array_intersect($segments, [
+                '..',
+                '.',
+                '',
+            ]) !== [];
 
             if ($escapes) {
                 throw ImageContextRefused::escaping($file->destination);
@@ -434,6 +440,7 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
             $path = "{$folder}/{$name}";
 
             $this->files->ensureDirectoryExists(dirname($path));
+
             $this->files->put($path, $text);
         }
     }

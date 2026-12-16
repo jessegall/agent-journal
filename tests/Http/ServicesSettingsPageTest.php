@@ -69,7 +69,9 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asCheck());
 
         $this->app->instance(DockerService::class, $docker);
+
         $this->writeReport(time());
+
         $this->actor();
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page

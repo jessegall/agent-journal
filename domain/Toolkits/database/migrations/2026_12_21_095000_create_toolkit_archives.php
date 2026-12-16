@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('url', 2048);
             $table->string('sha256', 64);
             $table->string('platform', 32);
+
             $table->jsonb('programs');
             $table->string('status', 16);
             $table->text('problem')->nullable();

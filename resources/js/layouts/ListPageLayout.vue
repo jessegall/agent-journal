@@ -94,6 +94,7 @@ const slotComponent = computed(() => {
 
 const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
 const isReaderShown = computed(() => slotComponent.value !== null);
+
 const phoneTabs = computed(() => {
     const named = props.frame.phoneTabs;
 

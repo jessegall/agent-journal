@@ -24,6 +24,9 @@ final class ArrangeToolkitSelectionTest extends EngineTestCase
 
     private ProfileResource $profile;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();

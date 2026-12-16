@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\Turns\CurrentInbox;
 
 /**
  * Offers a new bookmark to the dock of the chat its agent works in; left out while Chat is off.

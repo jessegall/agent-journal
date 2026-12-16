@@ -27,6 +27,9 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
 
     private string $folder;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,9 +42,13 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
         $archive = new PharData("{$this->folder}/demo.tar");
 
         $archive->addFromString('demo-1.0/demo', self::PROGRAM);
+
         $archive->compress(\Phar::GZ);
     }
 
+    /**
+     * @return void
+     */
     protected function tearDown(): void
     {
         $this->files->deleteDirectory($this->folder);
@@ -63,6 +70,7 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
             fn () => $this->fetch(new Some('demo-1.0/demo'), str_repeat('0', 64), 'demo'),
             ReleaseFileRefused::class,
         );
+
         $this->assertFalse($this->files->exists("{$this->folder}/build/demo"));
     }
 

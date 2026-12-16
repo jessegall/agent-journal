@@ -27,6 +27,9 @@ final class ResumeToolkitBuildsTest extends EngineTestCase
 
     private ToolkitBuild $build;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,6 +42,7 @@ final class ResumeToolkitBuildsTest extends EngineTestCase
         $profile = $this->profile();
 
         $this->observeTarget('claude');
+
         $this->saveKits($profile, 0, ['search@1']);
 
         $this->build = $this->buildsOf($profile)->sole();
@@ -51,6 +55,7 @@ final class ResumeToolkitBuildsTest extends EngineTestCase
         Queue::assertPushedTimes(RunToolkitBuild::class, 1);
 
         $this->travel(36)->minutes();
+
         $this->resumeBuilds();
 
         Queue::assertPushedTimes(RunToolkitBuild::class, 2);

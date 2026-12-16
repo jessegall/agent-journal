@@ -156,6 +156,7 @@ final readonly class ToolkitDrafter
                 'arguments' => $program->argumentList(),
                 'group' => $name,
             ]);
+
             $key = $this->freeKeyFor($program->command);
 
             yield FrozenEntryData::at($key, 1, $program->command, EntryOrigin::Local, EntryDefinitionData::of($tool));

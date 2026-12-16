@@ -168,7 +168,7 @@ final class ToolkitAttempt extends ChildModel
         $this->save();
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Predicates ]----------
 
     /**
      * Whether the observation comes from the worker holding this attempt: the attempt is open, its lease has not run
@@ -192,6 +192,8 @@ final class ToolkitAttempt extends ChildModel
         return $this->ended_at->isEmpty()
             && $this->lease_until->filter(static fn (string $until): bool => now()->gte($until))->isDefined();
     }
+
+    // ----------[ Getters ]----------
 
     /**
      * {@inheritDoc}

@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('type', 16);
             $table->string('origin', 16);
             $table->string('name', 120);
+
             $table->unsignedInteger('version')->default(1);
             $table->jsonb('definition');
             $table->text('words');

@@ -31,18 +31,10 @@ const emit = defineEmits<{
 
 const stack = useImageStack();
 
-toolkitDrag.onDrop((item, place) => {
-    if (place.zone === "list" && item.isFromImage) stack.remove(item.block.key);
-    if (place.zone !== "image") return;
-    if (item.isFromImage) move(item.block.key, place.index);
-    else stack.add(item.block, place.index);
-});
-
 // ----------[ Computed ]----------
 
 const isNew = computed(() => toolkitDrag.drag.value?.item.isFromImage === false);
 
-/** The place a drop would land at now; none while nothing is dragged over the card. */
 const dropIndex = computed(() => {
     const over = toolkitDrag.drag.value?.over;
 
@@ -57,6 +49,15 @@ const slotText = computed(() => {
     if (props.blocks.length === 0) return translate("toolkits.frontend.image.empty");
 
     return translate("toolkits.frontend.image.slot");
+});
+
+// ----------[ Lifecycle ]----------
+
+toolkitDrag.onDrop((item, place) => {
+    if (place.zone === "list" && item.isFromImage) stack.remove(item.block.key);
+    if (place.zone !== "image") return;
+    if (item.isFromImage) move(item.block.key, place.index);
+    else stack.add(item.block, place.index);
 });
 
 // ----------[ Methods ]----------

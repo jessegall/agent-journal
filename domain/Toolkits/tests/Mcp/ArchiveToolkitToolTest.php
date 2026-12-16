@@ -37,7 +37,11 @@ final class ArchiveToolkitToolTest extends EngineTestCase
         $this->createEntry('mine', 'toolkit', $this->kitValue(['extra@1']));
         $this->createEntry('outer', 'toolkit', $this->kitValue([], ['mine@1']));
 
-        JournalServer::tool(ArchiveToolkitTool::class, ['toolkit' => 'mine', 'version' => 1])->assertHasErrors(['outer']);
+        JournalServer::tool(ArchiveToolkitTool::class, [
+            'toolkit' => 'mine',
+            'version' => 1,
+        ])->assertHasErrors(['outer']);
+
         JournalServer::tool(ArchiveToolkitTool::class, ['toolkit' => 'outer', 'version' => 1])->assertHasNoErrors();
         JournalServer::tool(ArchiveToolkitTool::class, ['toolkit' => 'mine', 'version' => 1])->assertHasNoErrors();
 

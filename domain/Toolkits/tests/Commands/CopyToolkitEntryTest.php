@@ -38,11 +38,9 @@ final class CopyToolkitEntryTest extends EngineTestCase
             ],
             'preview' => '',
         ];
+
         $review = $this->app->make(EntryReviewer::class)->change($search->asResource(), UpdateToolkitEntryData::from($fields));
-        $update = UpdateToolkitEntryData::from([
-            ...$fields,
-            'preview' => $review->fingerprint,
-        ]);
+        $update = UpdateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
 
         $this->dispatch(new UpdateToolkitEntryCommand($search->id, $update));
 
@@ -82,6 +80,7 @@ final class CopyToolkitEntryTest extends EngineTestCase
     public function test_a_shipped_install_step_cannot_be_copied_and_an_archive_step_moves_to_its_new_folder(): void
     {
         $this->seedStep('rg-files');
+
         $this->seedStep('tool-files', 'archive', [
             'files' => [
                 [
@@ -115,10 +114,7 @@ final class CopyToolkitEntryTest extends EngineTestCase
         $source = $entry->revisionToCopy($revision);
         $review = $this->app->make(EntryReviewer::class)->copy($source, $unreviewed);
 
-        return CopyToolkitEntryData::from([
-            ...$unreviewed->toArray(),
-            'preview' => $review->fingerprint,
-        ]);
+        return CopyToolkitEntryData::from([...$unreviewed->toArray(), 'preview' => $review->fingerprint]);
     }
 
     /**

@@ -45,6 +45,7 @@ final class ToolkitTablesTest extends EngineTestCase
 
         try {
             $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from(['version' => 1])));
+
             $this->fail('Archiving search was not refused.');
         } catch (ToolkitRefused $refused) {
             $this->assertEquals(ToolkitRefused::inUse(1, ['Profile profile-1']), $refused);
@@ -66,6 +67,7 @@ final class ToolkitTablesTest extends EngineTestCase
             fn () => DB::transaction(fn (): string => $this->seedSelection('profile-1', [])),
             UniqueConstraintViolationException::class,
         );
+
         $this->assertThrows(
             fn () => DB::transaction(fn (): string => $this->seedBuild('profile-1', str_repeat('f', 64))),
             UniqueConstraintViolationException::class,

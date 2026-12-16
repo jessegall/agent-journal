@@ -21,6 +21,9 @@ final class ToolkitProgramChecksTest extends EngineTestCase
 {
     private SeenDocker $docker;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,7 +56,12 @@ final class ToolkitProgramChecksTest extends EngineTestCase
 
     public function test_a_program_that_does_not_run_fails_alone_with_what_it_printed(): void
     {
-        $this->docker->containerExitCodes = [0, 0, 127];
+        $this->docker->containerExitCodes = [
+            0,
+            0,
+            127,
+        ];
+
         $this->docker->containerOutputs = [
             "/usr/local/bin/claude\n",
             "/opt/exports/rg\n",
@@ -67,6 +75,7 @@ final class ToolkitProgramChecksTest extends EngineTestCase
             CheckStatus::Passed,
             CheckStatus::Failed,
         ], array_column($checks, 'status'));
+
         $this->assertSame('fd: cannot open shared object file', $checks[2]->tail);
         $this->assertSame(127, $checks[2]->exitCode->get());
     }
@@ -84,7 +93,11 @@ final class ToolkitProgramChecksTest extends EngineTestCase
 
     public function test_a_program_that_was_killed_or_ran_out_of_time_is_interrupted_and_never_failed(): void
     {
-        $this->docker->containerExitCodes = [0, 137, 0];
+        $this->docker->containerExitCodes = [
+            0,
+            137,
+            0,
+        ];
 
         $this->assertTrue($this->checksWithin(60)[1]->status->is(CheckStatus::Interrupted));
 
@@ -114,6 +127,7 @@ final class ToolkitProgramChecksTest extends EngineTestCase
             'directory' => '/',
             'digest' => 'sha256:made',
         ]);
+
         $work = BuildWork::from([
             'buildId' => 'build-1',
             'number' => 1,

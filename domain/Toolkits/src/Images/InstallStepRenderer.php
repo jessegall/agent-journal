@@ -31,6 +31,7 @@ final readonly class InstallStepRenderer
     {
         $recipe = $this->recipes->recipeOf($step);
         $prefix = "/opt/programs/{$step->reference->key}";
+
         $key = $this->keys->step([
             'platform' => $platform,
             'recipe' => $step->recipeDigest(),
@@ -39,6 +40,7 @@ final readonly class InstallStepRenderer
             'files' => [],
             'prerequisites' => [],
         ]);
+
         $tag = "journal-toolkit-step:{$step->reference->key}";
         $image = $this->builder->installImage($tag, $recipe->dockerfile, $recipe->reviewedFiles);
 
@@ -72,6 +74,7 @@ final readonly class InstallStepRenderer
             'exports' => $work->exports,
             'path' => '',
         ]);
+
         $image = $this->builder->assembledImage(
             'journal-toolkit-image',
             $provider,

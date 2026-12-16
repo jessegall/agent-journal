@@ -38,6 +38,7 @@ final class RecordAgentSessionTest extends EngineTestCase
             $session->provider_session_id,
             $session->version,
         ]);
+
         $this->assertSame($this->receipt()->toArray(), $session->program_image->get()->toArray());
     }
 

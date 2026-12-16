@@ -47,6 +47,7 @@ final readonly class ImageDraftResolver implements PageResolver
         $before = array_diff($saved->commands(), $base);
         $problem = self::problemOf($image);
         $pins = array_map(static fn (EntryReferenceData $pin): string => $pin->pin(), $chosen);
+
         $values = [
             'chosen' => $pins,
             'blocks' => new ImageBlockReader()->blocksOf($image),

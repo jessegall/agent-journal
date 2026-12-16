@@ -22,7 +22,11 @@ final class TarHeader extends JournalDto
     /**
      * The types of a plain file: the one of today and the one of the first tar.
      */
-    private const array FILE_TYPES = ['0', "\0", ''];
+    private const array FILE_TYPES = [
+        '0',
+        "\0",
+        '',
+    ];
 
     /**
      * An entry that holds the long path of the entry after it, as GNU tar writes it.
@@ -90,7 +94,11 @@ final class TarHeader extends JournalDto
             return rtrim($bytes, "\0");
         }
 
-        return preg_match('/^\d+ path=([^\n]+)$/m', $bytes, $found) === 1 ? $found[1] : '';
+        if (preg_match('/^\d+ path=([^\n]+)$/m', $bytes, $found) === 1) {
+            return $found[1];
+        }
+
+        return '';
     }
 
     /**

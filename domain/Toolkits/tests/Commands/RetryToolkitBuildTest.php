@@ -37,6 +37,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
         $profile = $this->profile();
 
         $this->observeTarget('claude');
+
         $this->saveKits($profile, 0, ['search@1']);
 
         $this->build = $this->buildsOf($profile)->sole();
@@ -45,6 +46,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
     public function test_two_retries_at_once_leave_one_queued_attempt(): void
     {
         $this->claim($this->build, 'secret-1');
+
         $this->finish($this->build, 1, 'secret-1');
 
         $version = $this->build->refresh()->version;
@@ -63,8 +65,10 @@ final class RetryToolkitBuildTest extends EngineTestCase
     public function test_retrying_a_partial_build_stops_new_starts_using_its_image_and_a_ready_build_refuses(): void
     {
         $this->claim($this->build, 'secret-1');
+
         $this->check($this->build, 1, 'secret-1', 'rg', 'passed');
         $this->check($this->build, 1, 'secret-1', 'fd', 'failed');
+
         $this->finish($this->build, 1, 'secret-1');
         $this->retryBuild($this->build);
 
@@ -72,8 +76,10 @@ final class RetryToolkitBuildTest extends EngineTestCase
         $this->assertSame(1, $this->build->firstAttemptsNumbered(1)->get()->number);
 
         $this->claim($this->build, 'secret-2');
+
         $this->check($this->build, 2, 'secret-2', 'rg', 'passed');
         $this->check($this->build, 2, 'secret-2', 'fd', 'passed');
+
         $this->finish($this->build, 2, 'secret-2');
 
         $ready = ToolkitVersionData::from(['version' => $this->build->refresh()->version]);
@@ -88,6 +94,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
     public function test_a_retry_asked_at_an_older_version_is_refused(): void
     {
         $this->claim($this->build, 'secret-1');
+
         $this->finish($this->build, 1, 'secret-1');
 
         $stale = ToolkitVersionData::from(['version' => 1]);

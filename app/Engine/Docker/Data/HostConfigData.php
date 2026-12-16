@@ -118,6 +118,7 @@ final class HostConfigData extends JournalData
             $config['devices'] = [
                 self::TUN_DEVICE,
             ];
+
             $config['securityOptions'] = self::DOCKER_DAEMON_SECURITY;
             $config['maskedPaths'] = [];
             $config['readOnlyPaths'] = [];

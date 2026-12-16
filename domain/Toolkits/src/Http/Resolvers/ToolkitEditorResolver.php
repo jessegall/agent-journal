@@ -91,12 +91,14 @@ final readonly class ToolkitEditorResolver implements PageResolver
     private function picksBeside(array $held, string $ownKey = ''): array
     {
         $heldKeys = array_map(static fn (EntryReferenceData $pin): string => $pin->key, array_values($held));
+
         $others = ToolkitEntry::query()
             ->available()
             ->ofTypes([EntryType::Toolkit, EntryType::Tool])
             ->withoutKeys([...$heldKeys, $ownKey])
             ->orderedByName()
             ->get();
+
         $tree = $this->catalog->treeOf(array_values($others->all()));
         $heldTree = $this->catalog->treeOfPins(array_values($held));
         $picks = [];
@@ -105,7 +107,10 @@ final readonly class ToolkitEditorResolver implements PageResolver
             $picks[] = self::pickOf($heldTree->entries[$pin], $heldTree);
         }
 
-        foreach ([EntryType::Toolkit, EntryType::Tool] as $type) {
+        foreach ([
+            EntryType::Toolkit,
+            EntryType::Tool,
+        ] as $type) {
             foreach ($others->where('type', $type) as $entry) {
                 if (! $tree->isInBase($entry->frozen())) {
                     $picks[] = self::pickOf($entry->frozen(), $tree);

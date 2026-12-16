@@ -39,13 +39,19 @@ final class SaveToolkitSelectionToolTest extends EngineTestCase
         JournalServer::tool(SaveToolkitSelectionTool::class, [
             'profile' => $profile->number,
             'version' => 0,
-            'toolkits' => ['demo-kit'],
+            'toolkits' => [
+                'demo-kit',
+            ],
         ])->assertHasNoErrors();
 
         $this->assertSame(['demo-kit'], $this->selectionOf($profile)->arrangement);
         $this->assertCount(1, $this->buildsOf($profile));
 
-        JournalServer::tool(SaveToolkitSelectionTool::class, ['profile' => $profile->number, 'version' => 0, 'toolkits' => []])
+        JournalServer::tool(SaveToolkitSelectionTool::class, [
+            'profile' => $profile->number,
+            'version' => 0,
+            'toolkits' => [],
+        ])
             ->assertHasErrors([ToolkitRefused::stale()->getMessage()]);
     }
 }

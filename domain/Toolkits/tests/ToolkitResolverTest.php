@@ -74,6 +74,7 @@ final class ToolkitResolverTest extends EngineTestCase
 
         for ($level = 1; $level < 30; $level++) {
             $next = $level + 1;
+
             $source->kit("kit-{$level}@1", [], ["kit-{$next}@1"]);
         }
 
@@ -215,9 +216,6 @@ final class ToolkitResolverTest extends EngineTestCase
     {
         [$key, $version] = explode('@', $pin);
 
-        return EntryReferenceData::from([
-            'key' => $key,
-            'version' => (int) $version,
-        ]);
+        return EntryReferenceData::from(['key' => $key, 'version' => (int) $version]);
     }
 }

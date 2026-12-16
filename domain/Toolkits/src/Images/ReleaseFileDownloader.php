@@ -60,7 +60,9 @@ final readonly class ReleaseFileDownloader
 
         try {
             $this->files->ensureDirectoryExists($scratch);
+
             $this->download($file, $archive);
+
             $this->readers->readerOf($archive)->extract($archive, $member, "{$scratch}/program");
 
             if ($this->files->hash("{$scratch}/program", 'sha256') !== $file->memberSha256) {
@@ -68,6 +70,7 @@ final readonly class ReleaseFileDownloader
             }
 
             $this->files->move("{$scratch}/program", $destination);
+
             $this->files->chmod($destination, self::PROGRAM_MODE);
         } finally {
             $this->files->deleteDirectory($scratch);

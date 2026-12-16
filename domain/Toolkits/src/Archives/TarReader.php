@@ -16,6 +16,9 @@ use Override;
  */
 final readonly class TarReader implements ArchiveReader
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function members(string $path): array
     {
@@ -28,6 +31,9 @@ final readonly class TarReader implements ArchiveReader
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function extract(string $path, string $member, string $destination): void
     {

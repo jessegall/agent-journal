@@ -36,7 +36,14 @@ final class UpdateToolkitToolTest extends EngineTestCase
     {
         $this->createEntry('mine', 'toolkit', $this->kitValue(['extra@1']));
 
-        JournalServer::tool(UpdateToolkitTool::class, ['toolkit' => 'mine', 'version' => 1, 'contents' => ['extra', 'demo-kit']])
+        JournalServer::tool(UpdateToolkitTool::class, [
+            'toolkit' => 'mine',
+            'version' => 1,
+            'contents' => [
+                'extra',
+                'demo-kit',
+            ],
+        ])
             ->assertHasNoErrors();
 
         $toolkit = $this->entryWithKey('mine');
@@ -50,7 +57,13 @@ final class UpdateToolkitToolTest extends EngineTestCase
 
     public function test_a_toolkit_that_comes_with_the_journal_is_not_changed(): void
     {
-        JournalServer::tool(UpdateToolkitTool::class, ['toolkit' => 'demo-kit', 'version' => 1, 'contents' => ['extra']])
+        JournalServer::tool(UpdateToolkitTool::class, [
+            'toolkit' => 'demo-kit',
+            'version' => 1,
+            'contents' => [
+                'extra',
+            ],
+        ])
             ->assertHasErrors([ToolkitRefused::shipped()->getMessage()]);
     }
 }

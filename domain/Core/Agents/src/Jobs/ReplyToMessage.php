@@ -198,7 +198,11 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      */
     private function secondsToNextTry(): int
     {
-        return $this->attempt < self::SOON_ATTEMPTS ? self::RETRY_SECONDS : self::LATER_RETRY_SECONDS;
+        if ($this->attempt < self::SOON_ATTEMPTS) {
+            return self::RETRY_SECONDS;
+        }
+
+        return self::LATER_RETRY_SECONDS;
     }
 
     /**

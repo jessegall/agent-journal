@@ -23,6 +23,7 @@ final class RefreshToolkitCatalogTest extends EngineTestCase
         $this->assertSame('python-toolkit', $this->entryWithKey('python-toolkit')->key);
 
         $this->recordEvents();
+
         $this->app->call([new RefreshToolkitCatalog(), 'handle']);
 
         $this->assertNotRaised(ToolkitEntryEvent::class);
@@ -31,8 +32,11 @@ final class RefreshToolkitCatalogTest extends EngineTestCase
     public function test_a_new_release_is_imported_on_the_next_run(): void
     {
         $this->installCatalog('first');
+
         $this->app->call([new RefreshToolkitCatalog(), 'handle']);
+
         $this->installCatalog('second');
+
         $this->app->call([new RefreshToolkitCatalog(), 'handle']);
 
         $this->assertSame(2, $this->entryWithKey('demo')->version);

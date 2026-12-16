@@ -35,6 +35,7 @@ final class RecordToolkitAttemptTest extends EngineTestCase
         $profile = $this->profile();
 
         $this->observeTarget('claude');
+
         $this->saveKits($profile, 0, ['search@1']);
 
         $this->build = $this->buildsOf($profile)->sole();
@@ -43,8 +44,10 @@ final class RecordToolkitAttemptTest extends EngineTestCase
     public function test_a_build_where_fd_failed_and_rg_passed_ends_partial_with_only_rg_offered(): void
     {
         $this->claim($this->build, 'secret-1');
+
         $this->check($this->build, 1, 'secret-1', 'rg', 'passed');
         $this->check($this->build, 1, 'secret-1', 'fd', 'failed');
+
         $this->finish($this->build, 1, 'secret-1');
 
         $build = $this->build->refresh();
@@ -105,6 +108,7 @@ final class RecordToolkitAttemptTest extends EngineTestCase
         $version = $this->build->refresh()->version;
 
         $this->check($this->build, 1, 'secret-1', 'rg', 'passed');
+
         $this->finish($this->build, 1, 'secret-1');
         $this->finish($this->build, 2, 'not-the-secret');
 

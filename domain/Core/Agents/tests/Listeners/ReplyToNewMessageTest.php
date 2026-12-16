@@ -150,6 +150,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
             'actor_id' => $agent->getKey(),
             'replies_to_message_id' => $messageIds[1],
         ]);
+
         $this->assertSame([TurnDeliveryStatus::Accepted], TurnDelivery::query()->get()->pluck('status')->all());
     }
 
@@ -164,7 +165,10 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
-        $this->assertThrows(fn () => $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]), 'handle']), RuntimeException::class);
+        $this->assertThrows(fn () => $this->app->call([
+            new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]),
+            'handle',
+        ]), RuntimeException::class);
 
         $this->assertSame($messageIds, $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
         $this->assertSame(0, TurnDelivery::query()->count());

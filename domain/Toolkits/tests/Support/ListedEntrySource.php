@@ -74,7 +74,10 @@ final class ListedEntrySource
      * @param  list<string>  $platforms
      * @return self
      */
-    public function step(string $pin, array $requires = [], array $platforms = ['linux/amd64', 'linux/arm64']): self
+    public function step(string $pin, array $requires = [], array $platforms = [
+        'linux/amd64',
+        'linux/arm64',
+    ]): self
     {
         return $this->add($pin, 'step', [
             'requires' => array_map(self::reference(...), $requires),

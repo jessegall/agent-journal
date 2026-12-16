@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('actor_id', 64);
             $table->string('inbox_id', 64);
             $table->string('cause_key', 191)->unique();
+
             $table->jsonb('message_ids');
             $table->string('status', 16);
             $table->unsignedInteger('version')->default(1);

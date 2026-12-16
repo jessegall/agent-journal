@@ -38,18 +38,23 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
     public function test_an_entry_still_named_by_kits_lists_every_blocker_and_is_archived_once_they_let_go(): void
     {
         $this->seedSearch();
+
         $this->createEntry('web', 'toolkit', $this->kitValue([], ['search@1']));
 
         $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
 
         try {
             $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from(['version' => 1])));
+
             $this->fail('Archiving rg was not refused.');
         } catch (ToolkitRefused $refused) {
             $this->assertEquals(ToolkitRefused::inUse(2, ['search', 'web']), $refused);
         }
 
-        foreach (['web', 'search'] as $key) {
+        foreach ([
+            'web',
+            'search',
+        ] as $key) {
             $kit = ToolkitEntry::query()->withKeys([$key])->sole();
 
             $this->dispatch(new ArchiveToolkitEntryCommand($kit->id, ToolkitVersionData::from(['version' => 1])));
@@ -79,6 +84,7 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
             fn () => $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from(['version' => 1]))),
             ToolkitRefused::class,
         );
+
         $this->assertSame(1, $rg->refresh()->version);
     }
 }

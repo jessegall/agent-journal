@@ -117,14 +117,8 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     public function scheduledJobs(): array
     {
         return [
-            ScheduledJob::from([
-                'job' => RefreshToolkitCatalog::class,
-                'minutes' => 1,
-            ]),
-            ScheduledJob::from([
-                'job' => ResumeToolkitBuilds::class,
-                'minutes' => 1,
-            ]),
+            ScheduledJob::from(['job' => RefreshToolkitCatalog::class, 'minutes' => 1]),
+            ScheduledJob::from(['job' => ResumeToolkitBuilds::class, 'minutes' => 1]),
         ];
     }
 

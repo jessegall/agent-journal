@@ -88,11 +88,11 @@ final class ReplyToMessageTest extends EngineTestCase
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
         $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
 
-        foreach ([12, 39] as $attempt) {
-            $this->app->call([
-                new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, $attempt),
-                'handle',
-            ]);
+        foreach ([
+            12,
+            39,
+        ] as $attempt) {
+            $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, $attempt), 'handle']);
         }
 
         $tried = Queue::pushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt > 0);

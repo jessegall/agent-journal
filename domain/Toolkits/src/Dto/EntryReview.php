@@ -73,8 +73,6 @@ final class EntryReview extends JournalDto
      */
     public function seenAs(string $givenFingerprint): self
     {
-        return clone ($this, [
-            'givenFingerprint' => $givenFingerprint,
-        ]);
+        return clone ($this, ['givenFingerprint' => $givenFingerprint]);
     }
 }

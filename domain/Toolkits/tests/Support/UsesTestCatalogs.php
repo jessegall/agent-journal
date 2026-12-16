@@ -34,6 +34,7 @@ trait UsesTestCatalogs
     protected function importCatalog(string $name): void
     {
         $this->installCatalog($name);
+
         $this->dispatch(new ImportToolkitCatalogCommand());
     }
 

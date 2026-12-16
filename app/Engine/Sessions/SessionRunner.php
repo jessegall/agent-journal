@@ -86,7 +86,9 @@ final readonly class SessionRunner
     {
         $start = $this->publications->publishedStartOf($agent, $this->imagedStartOf($agent, $settings));
         $collector = new TurnCollector();
+
         $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);
+
         $this->recordUsage($settings, $collector);
 
         return $collector->turnReply();

@@ -32,6 +32,7 @@ final readonly class SelectionReviewer
     public function review(ProfileResource $profile, SaveToolkitSelectionData $data): SelectionReview
     {
         $manifest = $this->manifestOf($profile, $data);
+
         $fingerprint = ToolkitDigest::of([
             'mode' => $data->mode,
             'profile' => $profile->id,

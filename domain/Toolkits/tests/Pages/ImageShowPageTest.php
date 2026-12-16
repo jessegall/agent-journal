@@ -30,6 +30,9 @@ final class ImageShowPageTest extends EngineTestCase
 
     private ProfileResource $profile;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -76,13 +79,17 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.blocks.0.name', 'Demo-Kit')
-            ->where('image.blocks.0.note', trans_choice('toolkits.blocks.shared', 1, ['commands' => 'demo', 'name' => 'Both-Kit']))
+            ->where('image.blocks.0.note', trans_choice('toolkits.blocks.shared', 1, [
+                'commands' => 'demo',
+                'name' => 'Both-Kit',
+            ]))
             ->where('image.blocks.1.note', ''));
     }
 
     public function test_an_image_that_waits_for_its_build_shows_the_first_step(): void
     {
         $this->holdBuilds();
+
         $this->saveKits($this->profile, 0, ['both-kit@1']);
 
         $this->openImage(fn (AssertableInertia $page) => $page
@@ -95,7 +102,11 @@ final class ImageShowPageTest extends EngineTestCase
 
     public function test_a_command_that_did_not_pass_its_check_is_shown_as_left_out(): void
     {
-        $this->app->make(DockerService::class)->containerExitCodes = [0, 0, 127];
+        $this->app->make(DockerService::class)->containerExitCodes = [
+            0,
+            0,
+            127,
+        ];
 
         $this->saveKits($this->profile, 0, ['both-kit@1']);
 
@@ -125,7 +136,9 @@ final class ImageShowPageTest extends EngineTestCase
     public function test_a_build_that_fails_after_a_save_offers_the_save_before(): void
     {
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
+
         $this->app->make(DockerService::class)->exitCode = 1;
+
         $this->saveKits($this->profile, 1, ['both-kit@1']);
 
         $this->openImage(fn (AssertableInertia $page) => $page
@@ -168,12 +181,16 @@ final class ImageShowPageTest extends EngineTestCase
     {
         $this->seedStep('my-files');
         $this->seedStep('other-files');
+
         $this->createEntry('my-rg', 'tool', $this->toolValue('my-files', ['rg']));
         $this->createEntry('other-rg', 'tool', $this->toolValue('other-files', ['rg']));
         $this->createEntry('my-kit', 'toolkit', $this->kitValue(['my-rg@1']));
         $this->createEntry('other-kit', 'toolkit', $this->kitValue(['other-rg@1']));
 
-        $this->get($this->draftAddress(['my-kit@1', 'other-kit@1']))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get($this->draftAddress([
+            'my-kit@1',
+            'other-kit@1',
+        ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('draft', fn (AssertableInertia $reload) => $reload
                 ->where('draft.problem', trans_choice('toolkits.image.clash', 1, ['commands' => 'rg']))
                 ->where('draft.preview', '')
@@ -201,10 +218,7 @@ final class ImageShowPageTest extends EngineTestCase
      */
     private function draftAddress(array $chosen): string
     {
-        return route('toolkits.images.show', [
-            'profile' => $this->profile->id,
-            'chosen' => $chosen,
-        ]);
+        return route('toolkits.images.show', ['profile' => $this->profile->id, 'chosen' => $chosen]);
     }
 
     /**

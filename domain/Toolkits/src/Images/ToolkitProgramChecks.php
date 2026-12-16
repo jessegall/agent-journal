@@ -45,6 +45,7 @@ final readonly class ToolkitProgramChecks
     public function verify(ImagePart $image, BuildWork $work, string $driverProgram): Generator
     {
         $bytesLeft = self::BYTE_LIMIT;
+
         $programs = [
             AvailableProgram::ofDriver($driverProgram),
             ...$work->programs,
@@ -78,9 +79,11 @@ final readonly class ToolkitProgramChecks
         $printed = [];
         $seconds = min(self::SECONDS_LIMIT, $secondsLeft);
         $start = self::startOf($program, $image);
+
         $exitCode = $this->runner->checkImage($start, $seconds, static function (string $piece) use (&$printed): void {
             $printed[] = $piece;
         });
+
         $elapsedMs = (int) $startedAt->diffInMilliseconds(CarbonImmutable::now());
 
         return ProgramRun::from([

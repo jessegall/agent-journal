@@ -48,11 +48,20 @@ final class ImportToolkitArchiveTest extends EngineTestCase
             $this->zipOf(['duck' => $this->program('linux/arm64'), 'quack' => $this->program('linux/arm64')]),
             [
                 'programs' => [
-                    ['member' => 'duck', 'command' => 'duck', 'arguments' => '--version'],
-                    ['member' => 'quack', 'command' => 'quack', 'arguments' => '--version'],
+                    [
+                        'member' => 'duck',
+                        'command' => 'duck',
+                        'arguments' => '--version',
+                    ],
+                    [
+                        'member' => 'quack',
+                        'command' => 'quack',
+                        'arguments' => '--version',
+                    ],
                 ],
             ],
         );
+
         $archive = $this->checkedArchive($data);
 
         $this->dispatch(new ImportToolkitArchiveCommand($archive->id));

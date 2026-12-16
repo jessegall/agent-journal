@@ -47,7 +47,11 @@ final class ChatPlanPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$user])->id;
-        $plan = $this->domain(PlansApi::class)->create(CreatePlanData::from(['title' => 'Roadmap', 'brief' => 'All of it.']));
+
+        $plan = $this->domain(PlansApi::class)->create(CreatePlanData::from([
+            'title' => 'Roadmap',
+            'brief' => 'All of it.',
+        ]));
 
         $this->domain(ChatApi::class)->dock($chatId, new DockablePlan($plan->id));
 

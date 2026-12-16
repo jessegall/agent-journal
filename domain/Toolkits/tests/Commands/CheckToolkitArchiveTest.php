@@ -30,7 +30,11 @@ final class CheckToolkitArchiveTest extends EngineTestCase
     public function test_a_good_archive_is_checked_with_the_digest_of_each_program(): void
     {
         $program = $this->program('linux/arm64');
-        $archive = $this->checkedArchive($this->servedArchive($this->zipOf(['duckdb' => $program, 'LICENSE' => 'Free.'])));
+
+        $archive = $this->checkedArchive($this->servedArchive($this->zipOf([
+            'duckdb' => $program,
+            'LICENSE' => 'Free.',
+        ])));
 
         $this->assertTrue($archive->status->is(ArchiveStatus::Checked));
         $this->assertSame(hash('sha256', $program), $archive->programList()[0]->sha256);
@@ -41,6 +45,7 @@ final class CheckToolkitArchiveTest extends EngineTestCase
         $archive = $this->checkedArchive($this->servedArchive($this->zipOf(['bin/duckdb' => 'four'])));
 
         $this->assertTrue($archive->status->is(ArchiveStatus::Refused));
+
         $this->assertSame(
             ArchiveRefused::missing('duckdb', [new ArchiveMember('bin/duckdb', 4)])->getMessage(),
             $archive->problem->get(),

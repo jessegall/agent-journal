@@ -29,6 +29,7 @@ trait ChecksArchives
         $bytes = (string) file_get_contents($archive);
 
         $this->app->instance(DnsHostResolver::class, new NamedHosts(['releases.example' => ['93.184.215.14']]));
+
         Http::fake(['https://releases.example/*' => Http::response($bytes)]);
 
         return CheckToolkitArchiveData::from([

@@ -18,15 +18,27 @@ final class PublicFileDownloaderTest extends EngineTestCase
 {
     private const string LINK = 'https://releases.example/tool.zip';
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->app->instance(DnsHostResolver::class, new NamedHosts([
-            'releases.example' => ['93.184.215.14'],
-            'files.example' => ['93.184.215.15'],
-            'inner.example' => ['10.0.0.1'],
-            'mixed.example' => ['93.184.215.14', '127.0.0.1'],
+            'releases.example' => [
+                '93.184.215.14',
+            ],
+            'files.example' => [
+                '93.184.215.15',
+            ],
+            'inner.example' => [
+                '10.0.0.1',
+            ],
+            'mixed.example' => [
+                '93.184.215.14',
+                '127.0.0.1',
+            ],
         ]));
     }
 
@@ -56,9 +68,7 @@ final class PublicFileDownloaderTest extends EngineTestCase
 
     public function test_a_redirect_to_an_inner_address_is_not_followed(): void
     {
-        Http::fake([
-            self::LINK => Http::response('', 302, ['Location' => 'https://inner.example/secrets']),
-        ]);
+        Http::fake([self::LINK => Http::response('', 302, ['Location' => 'https://inner.example/secrets'])]);
 
         $this->assertThrows(fn () => $this->downloads()->fetch(self::LINK, str_repeat('0', 64), $this->path()), ArchiveRefused::class);
 
@@ -67,9 +77,7 @@ final class PublicFileDownloaderTest extends EngineTestCase
 
     public function test_a_chain_of_redirects_ends_after_the_third(): void
     {
-        Http::fake([
-            '*' => Http::response('', 302, ['Location' => self::LINK]),
-        ]);
+        Http::fake(['*' => Http::response('', 302, ['Location' => self::LINK])]);
 
         $this->assertThrows(fn () => $this->downloads()->fetch(self::LINK, str_repeat('0', 64), $this->path()), ArchiveRefused::class);
 
@@ -78,9 +86,7 @@ final class PublicFileDownloaderTest extends EngineTestCase
 
     public function test_other_bytes_than_the_digest_says_are_refused_with_both_digests(): void
     {
-        Http::fake([
-            self::LINK => Http::response('changed'),
-        ]);
+        Http::fake([self::LINK => Http::response('changed')]);
 
         $this->expectExceptionObject(ArchiveRefused::digest(hash('sha256', 'changed'), str_repeat('a', 64)));
 
@@ -93,16 +99,36 @@ final class PublicFileDownloaderTest extends EngineTestCase
     public static function refusedLinks(): array
     {
         return [
-            'plain http' => ['http://releases.example/tool.zip'],
-            'a file' => ['file:///etc/passwd'],
-            'an inner address' => ['https://inner.example/tool.zip'],
-            'a name with a public and an inner address' => ['https://mixed.example/tool.zip'],
-            'a login in the link' => ['https://user:secret@releases.example/tool.zip'],
-            'only a user name in the link' => ['https://user@releases.example/tool.zip'],
-            'an address in place of a name' => ['https://127.0.0.1/tool.zip'],
-            'two hosts in one link' => ['https://releases.example\\@inner.example/tool.zip'],
-            'another port' => ['https://releases.example:8443/tool.zip'],
-            'a name that leads nowhere' => ['https://nowhere.example/tool.zip'],
+            'plain http' => [
+                'http://releases.example/tool.zip',
+            ],
+            'a file' => [
+                'file:///etc/passwd',
+            ],
+            'an inner address' => [
+                'https://inner.example/tool.zip',
+            ],
+            'a name with a public and an inner address' => [
+                'https://mixed.example/tool.zip',
+            ],
+            'a login in the link' => [
+                'https://user:secret@releases.example/tool.zip',
+            ],
+            'only a user name in the link' => [
+                'https://user@releases.example/tool.zip',
+            ],
+            'an address in place of a name' => [
+                'https://127.0.0.1/tool.zip',
+            ],
+            'two hosts in one link' => [
+                'https://releases.example\\@inner.example/tool.zip',
+            ],
+            'another port' => [
+                'https://releases.example:8443/tool.zip',
+            ],
+            'a name that leads nowhere' => [
+                'https://nowhere.example/tool.zip',
+            ],
         ];
     }
 

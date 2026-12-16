@@ -78,12 +78,18 @@ final class InstallStepData extends JournalData implements EntryDefinition
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function links(): array
     {
         return array_map(EntryLink::step(...), $this->requires);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function entryType(): EntryType
     {
@@ -112,10 +118,7 @@ final class InstallStepData extends JournalData implements EntryDefinition
             }
         });
 
-        return self::from([
-            ...$this->toArray(),
-            'inputs' => $inputs,
-        ]);
+        return self::from([...$this->toArray(), 'inputs' => $inputs]);
     }
 
     /**
@@ -129,6 +132,9 @@ final class InstallStepData extends JournalData implements EntryDefinition
         return $this->relocated($fromKey, $copy->key);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function availablePrograms(): array
     {

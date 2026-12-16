@@ -60,10 +60,13 @@ final class ServiceLogPageTest extends EngineTestCase
     public function test_the_log_of_a_check_of_an_image_is_empty(): void
     {
         $docker = new SeenDocker();
+
         $docker->output = 'printed by a check';
+
         $check = $docker->startContainer(ContainerStart::shortLived('journal-check', [], [])->asCheck());
 
         $this->app->instance(DockerService::class, $docker);
+
         $this->actor();
 
         $values = [

@@ -34,9 +34,6 @@ final class ToolkitEntryResource extends JournalResource implements CreatedAddre
         return __('toolkits.resource.created_notice', ['name' => $this->name]);
     }
 
-    /**
-     * The entry's own page, which opens once the entry is created.
-     */
     #[Override]
     public function createdAddress(): string
     {

@@ -28,6 +28,9 @@ final class RunToolkitBuildTest extends EngineTestCase
     use SeedsProfiles;
     use UsesTestCatalogs;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -58,7 +61,11 @@ final class RunToolkitBuildTest extends EngineTestCase
     {
         $this->importCatalog('two-steps');
 
-        $this->docker()->containerExitCodes = [0, 0, 127];
+        $this->docker()->containerExitCodes = [
+            0,
+            0,
+            127,
+        ];
 
         $profile = $this->profile();
 
@@ -133,9 +140,7 @@ final class RunToolkitBuildTest extends EngineTestCase
         $this->importCatalog('two-steps');
 
         $failed = $this->profile();
-        $interrupted = $this->profile([
-            'name' => 'Reviewer',
-        ]);
+        $interrupted = $this->profile(['name' => 'Reviewer']);
 
         $this->saveWhileDownloadsStop($failed, ReleaseFileRefused::digest('extra'));
         $this->saveWhileDownloadsStop($interrupted, new ConnectionException('Connection reset'));
@@ -150,6 +155,7 @@ final class RunToolkitBuildTest extends EngineTestCase
     private function saveWhileDownloadsStop(ProfileResource $profile, Throwable $fault): void
     {
         $this->app->instance(LockedFileSource::class, new RefusingDownloads($fault));
+
         $this->assertThrows(fn () => $this->saveKits($profile, 0, ['both-kit@1']), $fault::class);
     }
 

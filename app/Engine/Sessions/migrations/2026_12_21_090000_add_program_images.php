@@ -20,6 +20,7 @@ return new class extends Migration
     {
         Schema::table('agent_sessions', static function (Blueprint $table): void {
             $table->jsonb('program_image')->nullable();
+
             $table->unsignedInteger('version')->default(1);
         });
 
@@ -35,15 +36,19 @@ return new class extends Migration
             $table->string('platform', 32);
             $table->string('content_key', 64);
             $table->string('private_tag', 255)->unique();
+
             $table->unsignedInteger('generation')->default(1);
             $table->string('owner_hash', 64)->nullable();
             $table->timestampTz('expires_at')->nullable();
+
             $table->string('state', 16);
             $table->string('image_digest', 80)->nullable();
+
             $table->timestampTz('last_used_at')->nullable();
             $table->timestampTz('removed_at')->nullable();
 
             $table->timestampsTz();
+
             $table->index(['state', 'expires_at']);
             $table->index(['state', 'last_used_at', 'id']);
         });

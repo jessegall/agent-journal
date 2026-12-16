@@ -38,12 +38,14 @@ final class StartFreshSessionTest extends EngineTestCase
         $session = $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', None::create());
 
         $this->recordSession($agent, StreamJsonDriver::class, 'claude-2', None::create());
+
         $this->endOpenRuns();
 
         $this->assertThrows(
             fn () => $this->dispatch(new StartFreshSessionCommand($agent->getKey(), $session->id, SessionVersionData::from(['version' => 1]))),
             ProgramStartRefused::class,
         );
+
         $this->assertSame(1, AgentSession::query()->count());
     }
 
@@ -56,6 +58,7 @@ final class StartFreshSessionTest extends EngineTestCase
             fn () => $this->dispatch(new StartFreshSessionCommand($agent->getKey(), $session->id, SessionVersionData::from(['version' => 1]))),
             ProgramStartRefused::class,
         );
+
         $this->assertSame(1, AgentSession::query()->count());
     }
 

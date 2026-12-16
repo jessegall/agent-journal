@@ -32,36 +32,54 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout implements 
      */
     abstract public static function listPage(): string;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public static function key(): string
     {
         return static::listPage()::key();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public static function label(): string
     {
         return static::listPage()::label();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public static function icon(): Icon
     {
         return static::listPage()::icon();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public static function position(): int
     {
         return static::listPage()::position();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public static function emptyNotice(): PageNoticeData
     {
         return static::listPage()::emptyNotice();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public static function panelComponent(): PageComponentData
     {

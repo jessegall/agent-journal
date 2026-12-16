@@ -53,6 +53,7 @@ final readonly class ArchiveInspector
                 }
 
                 $reader->extract($archive, $program->member, $file);
+
                 $this->architecture->assertRunsOn($platform, $file, $program->member);
 
                 $checked[] = $program->withDigest((string) $this->files->hash($file, 'sha256'));

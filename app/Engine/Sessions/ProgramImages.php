@@ -134,7 +134,14 @@ final readonly class ProgramImages
         $lock->block($seconds);
 
         try {
-            return $this->obtainHeld($plan, $machine, $deadline, $prepare, $receive, $lock);
+            return $this->obtainHeld(
+                $plan,
+                $machine,
+                $deadline,
+                $prepare,
+                $receive,
+                $lock,
+            );
         } finally {
             $lock->release();
         }
@@ -224,8 +231,11 @@ final readonly class ProgramImages
         $this->commands->dispatch(new RecordProgramImageCommand($reservation));
 
         $prepare();
+
         $this->assertSources($plan);
+
         $this->docker->buildWithOutput(new DockerImage($tag, $plan->recipe->dockerfile()), $deadline, $receive);
+
         $this->assertSources($plan);
 
         $built = $this->docker->inspectImage($tag)->getOrThrow(ImageBuildFailed::unfinished($tag));
@@ -272,6 +282,7 @@ final readonly class ProgramImages
     private function held(ImagePlan $plan, ProgramImage $winner): ImagePart
     {
         $digest = $winner->image_digest->get();
+
         $hold = ImageChange::from([
             'operation' => ImageOperation::Hold,
             'installation' => $winner->installation,
@@ -377,7 +388,15 @@ final readonly class ProgramImages
      */
     private function lookupOf(ImagePlan $plan, ImageMachine $machine): ImageChange
     {
-        return $this->changeOf($plan, $machine, ImageOperation::Hold, '', '', CarbonImmutable::now(), None::create());
+        return $this->changeOf(
+            $plan,
+            $machine,
+            ImageOperation::Hold,
+            '',
+            '',
+            CarbonImmutable::now(),
+            None::create(),
+        );
     }
 
     /**

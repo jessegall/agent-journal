@@ -21,7 +21,10 @@ use Spatie\LaravelData\Attributes\Validation\Url;
  */
 final class CheckToolkitArchiveData extends JournalData
 {
-    public const array PLATFORMS = ['linux/arm64', 'linux/amd64'];
+    public const array PLATFORMS = [
+        'linux/arm64',
+        'linux/amd64',
+    ];
 
     /**
      * @param  string  $name

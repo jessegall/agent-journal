@@ -90,6 +90,9 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
         return ContainerStart::from(['image' => 'sha256:d9e8', 'name' => 'journal-check-1', 'command' => ['rg', '--version']]);
     }
 
+    /**
+     * @return SeenDocker
+     */
     private function seenDocker(): SeenDocker
     {
         $docker = new SeenDocker();

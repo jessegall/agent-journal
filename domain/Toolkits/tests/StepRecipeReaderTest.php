@@ -23,19 +23,21 @@ final class StepRecipeReaderTest extends EngineTestCase
     {
         $this->dispatch(new ImportToolkitCatalogCommand());
 
-        $pin = EntryReferenceData::from([
-            'key' => $key,
-            'version' => 1,
-        ]);
+        $pin = EntryReferenceData::from(['key' => $key, 'version' => 1]);
         $step = $this->app->make(CatalogEntrySource::class)->entries([$pin])["{$key}@1"];
         $recipe = $this->app->make(StepRecipeReader::class)->recipeOf($step);
         $reviewed = array_map(static fn (StagedFile $file): string => $file->destination, $recipe->reviewedFiles);
 
         preg_match_all('/^(?:COPY|ADD) (\S+) /m', $recipe->dockerfile, $copied);
+
         sort($copied[1]);
 
-        foreach (['linux/amd64', 'linux/arm64'] as $platform) {
+        foreach ([
+            'linux/amd64',
+            'linux/arm64',
+        ] as $platform) {
             $fetched = array_map(static fn (ReleaseFile $file): string => $file->target, $recipe->releaseFilesFor($platform));
+
             $present = [
                 ...$reviewed,
                 ...$fetched,

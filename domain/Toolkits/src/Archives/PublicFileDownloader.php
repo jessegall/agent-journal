@@ -76,7 +76,9 @@ final readonly class PublicFileDownloader
                 ->withoutRedirecting()
                 ->withOptions([
                     'curl' => [
-                        CURLOPT_RESOLVE => [$link->pinned()],
+                        CURLOPT_RESOLVE => [
+                            $link->pinned(),
+                        ],
                         CURLOPT_MAXFILESIZE => self::BYTES_LIMIT,
                     ],
                 ])

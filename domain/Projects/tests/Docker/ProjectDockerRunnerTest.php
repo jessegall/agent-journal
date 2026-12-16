@@ -22,6 +22,9 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 {
     use SeedsDockerWriters;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -173,6 +176,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->assertCount(2, $daemons);
         $this->assertNotSame($daemons[0]->name, $daemons[1]->name);
+
         $networks = array_map(static fn (ContainerStart $daemon): string|null => $daemon->networkOf, $daemons);
 
         $this->assertSame($writerIds, $networks);
@@ -196,11 +200,17 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(1, $this->dockerStores()->heldBy('container-2')->count());
     }
 
+    /**
+     * @return string
+     */
     private function idOf(SeenDocker $docker, ContainerStart $start): string
     {
         return $docker->inspectNamed($start->name)->id;
     }
 
+    /**
+     * @return ContainerStart
+     */
     private function startedNamed(SeenDocker $docker, string $prefix): ContainerStart
     {
         $starts = $this->startsNamed($docker, $prefix);
@@ -218,6 +228,9 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         return array_filter($docker->startedContainers, $isNamed);
     }
 
+    /**
+     * @return ProjectDockerRunner
+     */
     private function runner(): ProjectDockerRunner
     {
         return $this->app->make(ProjectDockerRunner::class);

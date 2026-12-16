@@ -43,11 +43,6 @@ final class ToolkitDefinitionData extends JournalData implements EntryDefinition
         return EntryType::Toolkit;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * A kit's copy keeps its exact pins.
-     */
     #[Override]
     public function copied(string $fromKey, CopyToolkitEntryData $copy): self
     {

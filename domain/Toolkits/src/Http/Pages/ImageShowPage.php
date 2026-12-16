@@ -29,7 +29,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/toolkits/images/{profile}', 'toolkits.images.show')]
 final class ImageShowPage extends ToolkitsPageLayout
 {
-    #[DataResolver(ImageResolver::class, invalidatedBy: [ToolkitBuildEvent::class, ToolkitSelectionEvent::class, ProfileEvent::class])]
+    #[DataResolver(ImageResolver::class, invalidatedBy: [
+        ToolkitBuildEvent::class,
+        ToolkitSelectionEvent::class,
+        ProfileEvent::class,
+    ])]
     public LiveProp|ImageData $image;
 
     #[DataResolver(ImageDraftResolver::class)]

@@ -12,6 +12,9 @@ final class SwitchKeyScriptTest extends TestCase
 {
     private RecordedDocker|null $docker = null;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -62,6 +65,7 @@ final class SwitchKeyScriptTest extends TestCase
         $bundle = "{$this->docker->home}/bundle";
 
         mkdir("{$bundle}/lib", 0755, true);
+
         copy("{$release}/switch-key.sh", "{$bundle}/switch-key.sh");
         copy("{$release}/lib/switch-key.sh", "{$bundle}/lib/switch-key.sh");
         copy("{$release}/lib/texts.sh", "{$bundle}/lib/texts.sh");

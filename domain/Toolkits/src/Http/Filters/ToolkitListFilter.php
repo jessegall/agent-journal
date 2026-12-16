@@ -34,14 +34,15 @@ enum ToolkitListFilter: string implements ListFilter
             EntryType::Tool => self::Tools,
             EntryType::Step => self::Toolkits,
         };
-        $values = array_filter([
-            'entry' => $entry->id,
-            'filter' => $filter->value,
-        ]);
+
+        $values = array_filter(['entry' => $entry->id, 'filter' => $filter->value]);
 
         return route('toolkits.show', $values);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function label(): string
     {
@@ -52,6 +53,9 @@ enum ToolkitListFilter: string implements ListFilter
         };
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function filter(Builder $query): void
     {

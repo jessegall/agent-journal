@@ -69,6 +69,7 @@ final class ReconcileProfileToolkitsTest extends EngineTestCase
         $profile = $this->profile();
 
         $this->observeTarget('claude');
+
         $this->saveKits($profile, 0, ['search@1']);
 
         Queue::fake();

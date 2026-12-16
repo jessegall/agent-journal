@@ -40,6 +40,7 @@ final class InspectToolkitArchive implements BusMessage, ShouldQueue
                 $archive->platform,
                 $archive->programList(),
             );
+
             $findings = ArchiveFindingsData::from(['programs' => $programs, 'problem' => '']);
         } catch (ArchiveRefused $refused) {
             $findings = ArchiveFindingsData::from(['programs' => [], 'problem' => $refused->getMessage()]);

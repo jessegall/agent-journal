@@ -162,6 +162,7 @@ final class SeenDocker implements DockerService
     public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
     {
         $this->builtImages[] = $image;
+
         $this->heldImages[$image->name()] = 'sha256:'.hash('sha256', $image->name());
     }
 

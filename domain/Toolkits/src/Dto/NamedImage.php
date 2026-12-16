@@ -28,6 +28,13 @@ final class NamedImage extends JournalDto
     {
         $href = route('toolkits.images.show', $profile->id);
 
-        return new self($profile->id, $profile->number, $profile->name, $href, $version, $image);
+        return new self(
+            $profile->id,
+            $profile->number,
+            $profile->name,
+            $href,
+            $version,
+            $image,
+        );
     }
 }

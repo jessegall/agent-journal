@@ -34,6 +34,7 @@ final readonly class ReconcileToolkitSelectionHandler extends CommandHandler
         $profile = $this->profiles
             ->lockedOffered($command->profileId)
             ->map(static fn (Profile $found): ProfileResource => $found->asResource());
+
         $inUse = ToolkitSelection::query()->forProfile($command->profileId)->active()->lockForUpdate()->option();
         $reconciled = [];
 

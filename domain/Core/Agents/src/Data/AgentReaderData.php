@@ -149,6 +149,7 @@ final class AgentReaderData extends RecordReaderData
         $programs = $session->program_image->map(self::programsOf(...))->getOrElse('');
         $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->diffForHumans()]);
         $note = trim("{$programs} {$lastUsed}");
+
         $values = [
             'session' => $session->id,
             'version' => $session->version,

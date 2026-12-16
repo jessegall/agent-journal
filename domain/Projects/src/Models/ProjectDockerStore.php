@@ -160,6 +160,17 @@ final class ProjectDockerStore extends ChildModel
         return ProjectDockerStoreResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -172,17 +183,6 @@ final class ProjectDockerStore extends ChildModel
         $this->save();
 
         $this->raise(new ProjectDockerChanged($this->project_id, $this->root->number, $this->id, $this->state));
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function root(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Scopes ]----------

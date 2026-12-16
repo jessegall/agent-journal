@@ -33,10 +33,7 @@ final class EntryDefinitionData extends JournalData
      */
     public static function of(EntryDefinition $typed): self
     {
-        return self::from([
-            'type' => $typed->entryType(),
-            'value' => $typed->toArray(),
-        ]);
+        return self::from(['type' => $typed->entryType(), 'value' => $typed->toArray()]);
     }
 
     /**

@@ -25,13 +25,24 @@ final class UpdateToolkitEntryTest extends EngineTestCase
         $search = $this->seedSearch();
 
         $this->createEntry('jq', 'tool', $this->toolValue('rg-files', ['jq']));
+
         $this->recordEvents();
 
-        $updated = $this->entryOf($this->dispatch(new UpdateToolkitEntryCommand($search->id, $this->update($search, 1, ['rg@1', 'jq@1']))));
+        $updated = $this->entryOf($this->dispatch(new UpdateToolkitEntryCommand($search->id, $this->update($search, 1, [
+            'rg@1',
+            'jq@1',
+        ]))));
 
         $this->assertSame(2, $updated->version);
         $this->assertSame(2, $updated->countRevisions());
-        $this->assertSame(['rg-files', 'jq', 'rg', 'search'], $updated->firstRevisionsNumbered(2)->get()->reachable_keys);
+
+        $this->assertSame([
+            'rg-files',
+            'jq',
+            'rg',
+            'search',
+        ], $updated->firstRevisionsNumbered(2)->get()->reachable_keys);
+
         $this->assertSame(['rg-files', 'rg', 'search'], $updated->firstRevisionsNumbered(1)->get()->reachable_keys);
         $this->assertRaised(ToolkitEntryUpdated::class);
     }
@@ -44,10 +55,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $this->dispatch(new UpdateToolkitEntryCommand($search->id, $first));
 
-        $stale = UpdateToolkitEntryData::from([
-            ...$first->toArray(),
-            'name' => 'Search again',
-        ]);
+        $stale = UpdateToolkitEntryData::from([...$first->toArray(), 'name' => 'Search again']);
 
         $this->assertRefused(ToolkitRefused::stale(), $search, $stale);
         $this->assertSame(2, DB::table('toolkit_revisions')->where('toolkit_entry_id', $search->id)->count());
@@ -82,12 +90,10 @@ final class UpdateToolkitEntryTest extends EngineTestCase
             ],
             'preview' => '',
         ];
+
         $review = $this->app->make(EntryReviewer::class)->change($kit->asResource(), UpdateToolkitEntryData::from($fields));
 
-        return UpdateToolkitEntryData::from([
-            ...$fields,
-            'preview' => $review->fingerprint,
-        ]);
+        return UpdateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
     }
 
     /**

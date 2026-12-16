@@ -33,6 +33,7 @@ final class ArchiveLimits
             self::assertInside($member->path);
 
             $checked[] = $member;
+
             $bytes += $member->bytes;
 
             if (count($checked) > self::MEMBERS_LIMIT || $bytes > self::BYTES_LIMIT) {

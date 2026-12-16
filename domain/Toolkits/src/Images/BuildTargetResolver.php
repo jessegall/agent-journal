@@ -51,6 +51,7 @@ final readonly class BuildTargetResolver
         $provider = $this->providers->of($providerKey);
         $image = $this->images->providerImage($provider);
         $machine = $this->docker->imageMachine();
+
         $target = BuildTargetData::from([
             'machine' => $machine->id,
             'platform' => $machine->platform(),
@@ -63,10 +64,7 @@ final readonly class BuildTargetResolver
 
         $this->cache->forever(self::cacheKeyOf($providerKey), $target->toArray());
 
-        return TargetObservation::from([
-            'generation' => $this->catalog->digest(),
-            'target' => $target,
-        ]);
+        return TargetObservation::from(['generation' => $this->catalog->digest(), 'target' => $target]);
     }
 
     /**
@@ -143,6 +141,7 @@ final readonly class BuildTargetResolver
     private function targetOf(string $providerKey, Option $observation): Option
     {
         $generation = $this->catalog->digest();
+
         $observed = $observation
             ->filter(static fn (TargetObservation $seen): bool => $seen->generation === $generation)
             ->map(static fn (TargetObservation $seen): BuildTargetData => $seen->target)
@@ -171,6 +170,7 @@ final readonly class BuildTargetResolver
     private function requestFor(ToolkitSelection $selection, BuildTargetData $target): Option
     {
         $targetDigest = $target->digest();
+
         $exists = ToolkitBuild::query()
             ->forProfile($selection->profile_id)
             ->forChoice($selection->applied_version, $targetDigest)

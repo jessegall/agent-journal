@@ -357,6 +357,9 @@ final class DockerProgramLauncherTest extends EngineTestCase
         ]);
     }
 
+    /**
+     * @return SeenDocker
+     */
     private function dockerMock(): SeenDocker
     {
         $docker = new SeenDocker();

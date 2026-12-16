@@ -47,6 +47,7 @@ final class LockedFileDownloaderTest extends EngineTestCase
         $path = $this->path();
 
         File::ensureDirectoryExists(dirname($path));
+
         File::put($path, self::BYTES);
 
         $this->app->make(LockedFileDownloader::class)->fetch($this->lockedFile(), $path);

@@ -47,7 +47,11 @@ final class ChatTaskPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$user])->id;
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Socket', 'brief' => 'It drops.']));
+
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => 'Socket',
+            'brief' => 'It drops.',
+        ]));
 
         $this->domain(ChatApi::class)->dock($chatId, new DockableTask($task->id));
 

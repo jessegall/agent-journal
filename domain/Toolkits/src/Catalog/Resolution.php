@@ -147,6 +147,7 @@ final class Resolution
         $pin = $entry->reference->pin();
 
         $this->included[$pin] = $entry;
+
         $this->children[$pin] = [];
 
         if (count($this->included) > self::MOST_ENTRIES) {
@@ -173,6 +174,7 @@ final class Resolution
         }
 
         $this->children[$parent->pin()][] = $child->pin();
+
         $this->linkCount++;
 
         if ($this->linkCount > self::MOST_LINKS) {
@@ -206,6 +208,7 @@ final class Resolution
 
         $roots = $this->sortedRoots($chosen);
         $stepKeys = $this->stepKeysOf($entries);
+
         $digest = ToolkitDigest::of([
             'schema' => 1,
             'chosen' => array_map(static fn (EntryReferenceData $root): string => $root->pin(), $roots),
@@ -237,6 +240,7 @@ final class Resolution
             foreach ($waiting as $pin => $entry) {
                 if (array_all($this->children[$pin], static fn (string $child): bool => isset($placed[$child]))) {
                     $placed[$pin] = true;
+
                     $order[] = $entry;
 
                     unset($waiting[$pin]);

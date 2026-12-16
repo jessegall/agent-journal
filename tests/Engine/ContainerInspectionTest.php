@@ -33,6 +33,7 @@ final class ContainerInspectionTest extends EngineTestCase
     {
         $wanted = ContainerStart::from(['image' => 'sha256:wanted', 'name' => 'journal-agent-1', 'command' => ['sleep']])->withDigestLabel();
         $labels = $wanted->labels;
+
         $running = static fn (string $image): ContainerInspection => ContainerInspection::from([
             'Id' => 'c1',
             'Image' => $image,
