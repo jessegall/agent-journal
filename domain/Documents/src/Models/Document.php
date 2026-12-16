@@ -66,6 +66,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withRevisionCount()
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Documents\Enums\DocumentStatus $statuses)
  *
  * @mixin \Eloquent
  */

@@ -20,10 +20,15 @@ use PhpOption\Option;
  */
 final readonly class TerminalChatsMenuReader
 {
+    /**
+     * The most conversations the screen lists, the latest used; older ones stay on the journal's pages.
+     */
+    private const int SHOWN_CHATS = 100;
+
     public function __construct(private ChatAgentReader $chatAgents, private InboxesApi $inboxes) {}
 
     /**
-     * The screen of the owner's conversations in the project, newest first, with their times in the zone; only those on
+     * The screen of the owner's latest conversations in the project, newest first, with their times in the zone; only those on
      * the program when one is named. Their agents and accounts are read once for the whole list.
      *
      * @param  Project  $project
@@ -36,7 +41,7 @@ final readonly class TerminalChatsMenuReader
         $chats = TerminalChat::query()
             ->ofProject($project->id)
             ->ofOwner($project->actor_id)
-            ->latestUsedFirst()
+            ->latestUsed(self::SHOWN_CHATS)
             ->get()
             ->values()
             ->all();

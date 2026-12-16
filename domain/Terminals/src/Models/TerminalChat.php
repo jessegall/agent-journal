@@ -55,7 +55,7 @@ use PhpOption\Some;
  * @property bool $is_continue_allowed
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
- * @method static \App\Engine\Domains\ModelQuery<static> latestUsedFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> latestUsed(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
@@ -382,14 +382,14 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Orders the chats by when they were last used, newest first.
+     * Orders the conversations by when they were last used, the latest first, and keeps the latest of them.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function latestUsedFirst(Builder $query): void
+    protected function latestUsed(Builder $query, int $count): void
     {
-        $query->orderByDesc('updated_at');
+        $query->orderByDesc('updated_at')->limit($count);
     }
 
     /**

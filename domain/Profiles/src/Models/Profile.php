@@ -73,6 +73,7 @@ use Spatie\LaravelData\DataCollection;
  * @property-read int|null $agents_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forMainAgent()
  * @method static \App\Engine\Domains\ModelQuery<static> hidden()
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenAs(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> mainAgentFirst()

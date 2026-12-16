@@ -55,6 +55,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Rules\Enums\RuleStatus $statuses)
  *
  * @mixin \Eloquent
  */

@@ -75,6 +75,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
+ * @method static \App\Engine\Domains\ModelQuery<static> onHeldAccounts()
+ * @method static \App\Engine\Domains\ModelQuery<static> onLocalAccounts()
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
