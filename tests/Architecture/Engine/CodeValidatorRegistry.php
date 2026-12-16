@@ -269,6 +269,7 @@ use Tests\Architecture\Validators\Tests\TestClassMethodScan;
 use Tests\Architecture\Validators\Tests\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
 use Tests\Architecture\Validators\Tests\TestOverlapValidator;
+use Tests\Architecture\Validators\Tests\TestRowWriteValidator;
 use Tests\Architecture\Validators\Tests\WaitingTestValidator;
 use Tests\Architecture\Validators\Tests\WireTestsValidator;
 use Tests\Architecture\Validators\Wording\AgentTextToolNameValidator;
@@ -491,6 +492,7 @@ final class CodeValidatorRegistry
         ValueRulesValidator::class,
         WireArrayScan::class,
         TestBaseValidator::class,
+        TestRowWriteValidator::class,
         WaitingTestValidator::class,
         WireTestsValidator::class,
         WrappedTextKeyScan::class,

@@ -8,6 +8,7 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\WritesRows;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -18,6 +19,7 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
 use PhpOption\None;
@@ -112,7 +114,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $docker->ensureVolume($storage->reservation($this->installationId()));
 
-        $project->getOperation($checkout->operation_id)->forceFill(['progress' => 1])->save();
+        $this->stopAtStep($project->getOperation($checkout->operation_id), 1);
 
         $this->runJob($project, $checkout);
 
@@ -162,5 +164,14 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $name = $this->app->make(ActorNameReader::class)->namesOf([$actorId])[$actorId];
 
         return implode('/', ['journal', $project->number, Str::slug($name)]);
+    }
+
+    /**
+     * Leaves the work at the step, as a worker that stopped there.
+     */
+    #[WritesRows('work a crashed worker left halfway; no command stops work at a step')]
+    private function stopAtStep(StorageOperation $operation, int $step): void
+    {
+        $operation->forceFill(['progress' => $step])->save();
     }
 }

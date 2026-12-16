@@ -6,6 +6,7 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\WritesRows;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -13,6 +14,7 @@ use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
@@ -47,7 +49,7 @@ final class PrepareProjectVolumeTest extends EngineTestCase
 
         $this->docker->ensureVolume($storage->reservation($this->installationId()));
 
-        $project->allOperations()->sole()->forceFill(['progress' => 1])->save();
+        $this->stopAtStep($project->allOperations()->sole(), 1);
 
         $this->runJob($project);
 
@@ -62,7 +64,7 @@ final class PrepareProjectVolumeTest extends EngineTestCase
 
         $this->docker->ensureVolume($storage->reservation($this->installationId()));
 
-        $project->allOperations()->sole()->forceFill(['progress' => 2])->save();
+        $this->stopAtStep($project->allOperations()->sole(), 2);
 
         $this->runJob($project);
 
@@ -133,5 +135,14 @@ final class PrepareProjectVolumeTest extends EngineTestCase
     private function volumesNamed(string $name): int
     {
         return count(array_filter($this->docker->volumes, static fn (VolumeInspection $volume): bool => $volume->name === $name));
+    }
+
+    /**
+     * Leaves the work at the step, as a worker that stopped there.
+     */
+    #[WritesRows('work a crashed worker left halfway; no command stops work at a step')]
+    private function stopAtStep(StorageOperation $operation, int $step): void
+    {
+        $operation->forceFill(['progress' => $step])->save();
     }
 }

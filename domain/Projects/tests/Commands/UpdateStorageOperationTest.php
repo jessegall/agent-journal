@@ -6,6 +6,7 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\CommandTest;
+use App\Engine\Testing\Attributes\WritesRows;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
@@ -23,6 +24,7 @@ use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use PhpOption\None;
@@ -77,7 +79,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
 
         $storage = $checkout->project->getStorage($checkout->storage_id);
 
-        $storage->forceFill(['generation' => '01jz0000000000000000000000'])->save();
+        $this->replaceFilesUnder($storage);
 
         $this->confirmCheckout($checkout, self::prepared());
 
@@ -146,5 +148,14 @@ final class UpdateStorageOperationTest extends EngineTestCase
             $project,
             $project->allOperations()->sole()->id,
         ];
+    }
+
+    /**
+     * Gives the storage another generation, as files replaced while the work ran.
+     */
+    #[WritesRows('files replaced under running work happen outside the journal; no command makes that')]
+    private function replaceFilesUnder(ProjectStorage $storage): void
+    {
+        $storage->forceFill(['generation' => '01jz0000000000000000000000'])->save();
     }
 }

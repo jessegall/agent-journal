@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
+use App\Engine\Testing\Attributes\WritesRows;
 use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
@@ -87,6 +88,7 @@ trait SeedsToolkitEntries
      * @param  array<string, mixed>  $inputs
      * @return void
      */
+    #[WritesRows('a step of a made-up release, which only the release importer writes')]
     protected function seedStep(string $key, string $source = 'shipped', array $inputs = []): void
     {
         $inputs['exports'] = [

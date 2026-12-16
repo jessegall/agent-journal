@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Testing\Attributes\CommandTest;
+use App\Engine\Testing\Attributes\WritesRows;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
@@ -43,7 +44,7 @@ final class UpdateProfileTest extends EngineTestCase
     {
         $profile = $this->profile();
 
-        DB::table('profiles')->update(['model' => 'retired']);
+        $this->storeRetiredModel();
 
         $renamed = $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from([
             'name' => 'Builder',
@@ -142,5 +143,14 @@ final class UpdateProfileTest extends EngineTestCase
     private static function heading(string $key): string
     {
         return implode(' ', ['===', $key, '===']);
+    }
+
+    /**
+     * Stores a model name the driver no longer offers on every profile.
+     */
+    #[WritesRows('a model the driver no longer offers was stored by an older version; no command stores one now')]
+    private function storeRetiredModel(): void
+    {
+        DB::table('profiles')->update(['model' => 'retired']);
     }
 }

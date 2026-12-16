@@ -10,11 +10,10 @@ use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Data\DockItemVersionData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
-use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(FloatingDockItemsResolver::class)]
@@ -46,29 +45,10 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
      */
     private function foreignDockItem(): string
     {
-        $item = DockItem::query()->firstOrFail();
-        $foreignId = (string) Str::ulid();
-        $foreignInbox = (string) Str::ulid();
+        $stranger = $this->newActor();
+        $data = CreateInboxData::from(['label' => 'Elsewhere']);
+        $foreignInbox = $this->domain(InboxesApi::class)->create($data, [$stranger])->id;
 
-        DB::table('inboxes')->insert([
-            'id' => $foreignInbox,
-            'label' => 'Elsewhere',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        DB::table('chat_dock_items')->insert([
-            'id' => $foreignId,
-            'inbox_id' => $foreignInbox,
-            'record' => $item->record,
-            'is_pinned' => false,
-            'is_waiting' => false,
-            'shown_at' => now(),
-            'version' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        return $foreignId;
+        return $this->asActor($stranger, fn (): string => $this->dockTask($foreignInbox)->id);
     }
 }

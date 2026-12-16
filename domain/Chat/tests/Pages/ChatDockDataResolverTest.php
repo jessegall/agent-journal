@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\WritesRows;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Models\DockItem;
@@ -79,6 +80,7 @@ final class ChatDockDataResolverTest extends EngineTestCase
      * @param  list<string>  $records
      * @return int
      */
+    #[WritesRows('cards stored while their domain was on, which no command docks once it is off')]
     private function pinnedCardsIn(string $chatId, array $records): int
     {
         foreach ($records as $record) {
