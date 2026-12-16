@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -20,7 +21,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * states, cards and tools, its API included), so it is optional. A core domain always runs, so requiring one is never
  * too much.
  *
- * @phpstan-type ClassFact array{name: string, parent: string, isDomain: bool, required: list<string>, uses: list<string>}
+ * @phpstan-type ClassFact array{name: string, parent: string, isDomain: bool, isRoot: bool, required: list<string>, uses: list<string>}
  *
  * @extends CodeValidator<ClassFact>
  */
@@ -34,7 +35,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
     /**
      * The folders of a domain whose classes can be left out on their own.
      */
-    private const string EXTRA = '/\\\\(?:Http\\\\(?:Pages|Controllers|Requests|Resolvers|Data)|Listeners|States|Mcp\\\\Tools|RecordCards)\\\\/';
+    private const string EXTRA = '/\\\\(?:Http\\\\(?:Pages|Controllers|Requests|Resolvers|Data|Menus|Extensions)|Listeners|States|Mcp\\\\Tools|RecordCards|Jobs|Scripting)\\\\/';
 
     private const string PAGES = '\\Http\\Pages\\';
 
@@ -48,7 +49,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'required-domain-use:3';
+        return 'required-domain-use:5';
     }
 
     /**
@@ -87,6 +88,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
                 'name' => $class->namespacedName?->toString() ?? '',
                 'parent' => $class instanceof Class_ && $class->extends !== null ? DomainDependencyReader::fullNameOf($class->extends) : '',
                 'isDomain' => $isDomain,
+                'isRoot' => self::isRootState($class),
                 'required' => $isDomain
                     ? array_map(DomainDependencyReader::classNamedBy(...), DomainDependencyReader::requiredOf($class))
                     : [],
@@ -107,6 +109,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
         $usesByDomain = [];
         $required = [];
         $parents = [];
+        $roots = [];
 
         foreach (array_merge([], ...array_values($facts)) as $class) {
             $domain = self::domainOf($class['name']);
@@ -115,6 +118,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
                 $required[$domain] = $class['required'];
             } elseif ($domain !== '') {
                 $usesByDomain[$domain][$class['name']] = $class['uses'];
+                $roots[$class['name']] = $class['isRoot'];
 
                 $parents[$class['name']] = $class['parent'];
             }
@@ -124,7 +128,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
 
         foreach ($required as $domain => $names) {
             foreach (array_filter($names, static fn (string $name): bool => ! str_contains($name, self::CORE)) as $name) {
-                $extras = self::extrasNeeding(self::domainOf($name), $usesByDomain[$domain] ?? [], $parents);
+                $extras = self::extrasNeeding(self::domainOf($name), $usesByDomain[$domain] ?? [], $parents, $roots);
 
                 if ($extras !== []) {
                     $classes = implode(', ', array_map(class_basename(...), $extras));
@@ -155,9 +159,10 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
      * @param  string  $domain
      * @param  array<string, list<string>>  $uses  what each class of the requiring domain uses
      * @param  array<string, string>  $parents  the class each class extends
+     * @param  array<string, bool>  $roots  whether each class is a domain's root state
      * @return list<string>
      */
-    private static function extrasNeeding(string $domain, array $uses, array $parents): array
+    private static function extrasNeeding(string $domain, array $uses, array $parents, array $roots): array
     {
         $needing = [];
 
@@ -173,16 +178,79 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
             }
         } while (count($needing) > $before);
 
-        $isExtra = static fn (string $class): bool => self::regexMatch(self::EXTRA, $class) === 1
-            && (! str_contains($class, self::PAGES) || self::domainOf($parents[$class] ?? '') === $domain);
-
+        $extras = self::extrasOf($domain, $uses, $parents, $roots);
         $hasMore = count($needing) < count($uses);
 
-        if ($hasMore && array_all($needing, $isExtra)) {
+        if ($hasMore && array_all($needing, static fn (string $class): bool => isset($extras[$class]))) {
             return array_values($needing);
         }
 
         return [];
+    }
+
+    /**
+     * The classes the domain could leave out on their own: those in an extra's folder, and every class only extras use.
+     *
+     * @param  string  $domain
+     * @param  array<string, list<string>>  $uses
+     * @param  array<string, string>  $parents
+     * @param  array<string, bool>  $roots
+     * @return array<string, true>
+     */
+    private static function extrasOf(string $domain, array $uses, array $parents, array $roots): array
+    {
+        $extras = [];
+
+        foreach (array_keys($uses) as $class) {
+            $isPageOfOther = str_contains($class, self::PAGES) && self::domainOf($parents[$class] ?? '') !== $domain;
+
+            if (self::regexMatch(self::EXTRA, $class) === 1 && ! $isPageOfOther && ! ($roots[$class] ?? false)) {
+                $extras[$class] = true;
+            }
+        }
+
+        do {
+            $before = count($extras);
+
+            foreach (array_keys($uses) as $class) {
+                $users = array_keys(array_filter($uses, static fn (array $used): bool => in_array($class, $used, true)));
+
+                if (! isset($extras[$class]) && $users !== [] && array_all($users, static fn (string $user): bool => isset($extras[$user]))) {
+                    $extras[$class] = true;
+                }
+            }
+        } while (count($extras) > $before);
+
+        return $extras;
+    }
+
+    /**
+     * Whether the class is a domain's root state, which the domain cannot run without.
+     */
+    private static function isRootState(ClassLike $class): bool
+    {
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $isState = $attribute->name->getLast() === 'State';
+                $rootArgs = array_filter($attribute->args, self::isRootArgument(...));
+
+                if ($isState && $rootArgs !== []) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the argument is isRoot: true.
+     */
+    private static function isRootArgument(Node\Arg $argument): bool
+    {
+        return $argument->name?->toString() === 'isRoot'
+            && $argument->value instanceof Node\Expr\ConstFetch
+            && $argument->value->name->toLowerString() === 'true';
     }
 
     /**
@@ -218,10 +286,19 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
                     new FixtureCase(
                         'a domain only a page, its controller and a state using its API use is found, one a model uses is not',
                         [
-                            'tests/Fixtures/RequiredDomainUse',
+                            'tests/Fixtures/RequiredDomainUse/Domains.php',
                         ],
                         [
                             'Zebras requires StablesDomain, which only StallPage, StallController, GrazingState use',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a helper only a state uses is an extra, a root state never is',
+                        [
+                            'tests/Fixtures/RequiredDomainUse/HelpersAndRoots.php',
+                        ],
+                        [
+                            'Ponies requires BarnsDomain, which only StableNotice, TrottingState use',
                         ],
                     ),
                 ];
