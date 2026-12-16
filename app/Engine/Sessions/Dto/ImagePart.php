@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Drivers\Dto;
+namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Data\JournalDto;
 

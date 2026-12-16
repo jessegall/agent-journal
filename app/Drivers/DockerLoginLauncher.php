@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Sessions\ProgramImages;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -39,7 +40,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
 
     public function __construct(
         private DockerService $docker,
-        private AgentImageBuilder $images,
+        private ProgramImages $images,
         private Filesystem $files,
         private LoginFileWriter $logins,
         #[Config('journal.accounts.root')]
@@ -52,9 +53,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     #[Override]
     public function start(string $loginId, AccountProvider $provider): string
     {
-        $image = $this->images->buildFor($provider);
+        $image = $this->images->providerImage($provider);
 
-        $start = $this->containerStartOf($loginId, $provider, $image->name());
+        $start = $this->containerStartOf($loginId, $provider, $image->reference);
 
         return $this->docker->startContainer($start)->id;
     }

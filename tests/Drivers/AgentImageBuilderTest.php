@@ -6,11 +6,11 @@ namespace Tests\Drivers;
 
 use App\Drivers\AgentImageBuilder;
 use App\Drivers\Contracts\LockedFileSource;
-use App\Drivers\Dto\ImagePart;
 use App\Drivers\Dto\StagedFile;
 use App\Drivers\Exceptions\ImageContextRefused;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Sessions\Dto\ImagePart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
@@ -74,7 +74,9 @@ final class AgentImageBuilderTest extends EngineTestCase
 
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
 
-        $this->app->make(AgentImageBuilder::class)->buildFor($claude);
+        $builder = $this->app->make(AgentImageBuilder::class);
+
+        $builder->prepare($claude, $builder->plan($claude));
 
         $paths = array_keys($downloads->fetched);
 
@@ -84,7 +86,6 @@ final class AgentImageBuilderTest extends EngineTestCase
         $this->assertNotContains('npm/tarballs/claude-code-linux-arm64-musl-2.1.348.tgz', $paths);
         $this->assertNotContains('npm/tarballs/claude-code-linux-x64-2.1.348.tgz', $paths);
         $this->assertSame('sha512', $downloads->fetched['npm/tarballs/claude-code-2.1.348.tgz']->algorithm);
-        $this->assertSame([$this->docker->builtImages[0]->name()], ['journal-agent-claude']);
     }
 
     public function test_the_codex_lock_keeps_the_version_its_newest_model_needs(): void

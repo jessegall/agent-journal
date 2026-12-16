@@ -23,4 +23,12 @@ final class ProgramStartRefused extends DomainRefusal
 
         return new self('program_start.commands_running', __('core.engine.drivers.program_start_refused.commands_running', ['commands' => $named]));
     }
+
+    /**
+     * Refuses a start whose image is gone, was built on another machine or no longer has the bytes it ran on.
+     */
+    public static function imageUnavailable(): self
+    {
+        return new self('program_start.image_unavailable', __('core.engine.drivers.program_start_refused.image_unavailable'));
+    }
 }

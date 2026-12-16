@@ -5,21 +5,24 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Contracts\LockedFileSource;
-use App\Drivers\Dto\ImagePart;
 use App\Drivers\Dto\StagedFile;
 use App\Drivers\Exceptions\ImageContextRefused;
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\ProviderImagePlanner;
+use App\Engine\Sessions\Dto\ImagePart;
+use App\Engine\Sessions\Dto\ImagePlan;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * The agent image of a provider: the shared base recipe with the provider's own steps inserted at its marker, written
  * with both recipes' files and the locks of the machine's platform into a build folder.
  */
-final readonly class AgentImageBuilder
+final readonly class AgentImageBuilder implements ProviderImagePlanner
 {
     private const string PROVIDER_STEPS_MARKER = '# driver';
 
@@ -57,6 +60,7 @@ final readonly class AgentImageBuilder
         private DockerService $docker,
         private AgentImageLockReader $locks,
         private LockedFileSource $lockedFiles,
+        private ImageKeyCalculator $keys,
     ) {}
 
     /**
@@ -76,22 +80,39 @@ final readonly class AgentImageBuilder
     }
 
     /**
-     * Builds the provider's agent image from its locks: every package, Node.js and npm package is put into the build
-     * folder, checked against its lock, before Docker builds it without fetching anything.
+     * {@inheritDoc}
      */
-    public function buildFor(AccountProvider $provider): Contracts\DockerImage
+    #[Override]
+    public function plan(AccountProvider $provider): ImagePlan
     {
-        $image = $this->imageFor($provider);
         $platform = $this->docker->imageMachine()->platform();
-        $folder = $image->contextFolder();
+        $contents = $this->contentsFor($provider, $platform);
+        $recipe = $this->imageFor($provider);
+        $inputs = [
+            'platform' => $platform,
+            'base' => $this->locks->base($platform),
+            'recipes' => $contents,
+            'files' => [],
+            'locks' => [],
+        ];
+
+        $key = $this->keys->provider($inputs);
+
+        return ImagePlan::from(['key' => $key, 'directory' => '/', 'parts' => [], 'recipe' => $recipe]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function prepare(AccountProvider $provider, ImagePlan $plan): void
+    {
+        $platform = $this->docker->imageMachine()->platform();
+        $folder = $plan->recipe->contextFolder();
 
         foreach ($this->locks->files($provider->resourceFolder(), $platform) as $file) {
             $this->lockedFiles->fetch($file, "{$folder}/{$file->path}");
         }
-
-        $this->docker->buildImage($image);
-
-        return $image;
     }
 
     /**

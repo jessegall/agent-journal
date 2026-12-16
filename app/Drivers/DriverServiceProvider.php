@@ -16,6 +16,7 @@ use App\Engine\Drivers\Accounts;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\ProviderImagePlanner;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
@@ -66,6 +67,7 @@ final class DriverServiceProvider extends ServiceProvider
     {
         $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
         $this->app->bind(LockedFileSource::class, LockedFileDownloader::class);
+        $this->app->bind(ProviderImagePlanner::class, AgentImageBuilder::class);
         $this->app->bind(ProcessLauncher::class, DockerProcessLauncher::class);
         $this->app->bind(CheckoutFileReader::class, DockerCheckoutFileReader::class);
         $this->app->bind(FolderSnapshotReader::class, DockerFolderSnapshotReader::class);

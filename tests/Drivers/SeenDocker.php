@@ -15,6 +15,7 @@ use App\Engine\Docker\Dto\ContainerState;
 use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
+use App\Engine\Docker\Dto\ImageInspection;
 use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeInspection;
@@ -101,6 +102,13 @@ final class SeenDocker implements DockerService
     public array $builtImages = [];
 
     /**
+     * The id of each image Docker holds, by its tag; a test may point a tag at other bytes.
+     *
+     * @var array<string, string>
+     */
+    public array $heldImages = [];
+
+    /**
      * The ids of the containers that were killed.
      *
      * @var list<string>
@@ -147,6 +155,7 @@ final class SeenDocker implements DockerService
     public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
     {
         $this->builtImages[] = $image;
+        $this->heldImages[$image->name()] = 'sha256:'.hash('sha256', $image->name());
     }
 
     /**
@@ -155,7 +164,9 @@ final class SeenDocker implements DockerService
     #[Override]
     public function inspectImage(string $reference): Option
     {
-        throw self::notMade(__FUNCTION__);
+        $id = $this->heldImages[$reference] ?? (in_array($reference, $this->heldImages, true) ? $reference : null);
+
+        return Option::fromValue($id)->map(self::inspectionOfImage(...));
     }
 
     /**
@@ -164,7 +175,7 @@ final class SeenDocker implements DockerService
     #[Override]
     public function removeImageTag(string $tag): void
     {
-        throw self::notMade(__FUNCTION__);
+        unset($this->heldImages[$tag]);
     }
 
     /**
@@ -508,6 +519,14 @@ final class SeenDocker implements DockerService
     public function machineCapacity(): MachineCapacityData
     {
         throw self::notMade(__FUNCTION__);
+    }
+
+    /**
+     * An image of this machine's platform with the id.
+     */
+    private static function inspectionOfImage(string $id): ImageInspection
+    {
+        return ImageInspection::from(['Id' => $id, 'Os' => 'linux', 'Architecture' => 'arm64', 'Config' => [], 'RootFS' => []]);
     }
 
     /**

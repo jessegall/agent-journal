@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Sessions\Enums\ImageOperation;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * One change to the inventory of built images: what it does, the image's key, machine, platform and installation, its
@@ -34,11 +35,21 @@ final class ImageChange extends JournalDto
         public readonly string $machine,
         public readonly string $platform,
         public readonly string $key,
+        #[Present]
         public readonly string $tag,
         public readonly int $generation,
+        #[Present]
         public readonly string $ownerHash,
         public readonly CarbonImmutable $expiresAt,
         public readonly Option $imageDigest,
         public readonly Option $useKey,
     ) {}
+
+    /**
+     * The change that retires the image of the tag, on the same key.
+     */
+    public function retiring(string $tag): self
+    {
+        return clone ($this, ['operation' => ImageOperation::Retire, 'tag' => $tag]);
+    }
 }

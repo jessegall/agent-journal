@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Jobs;
 
-use App\Drivers\AgentImageBuilder;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Sessions\ProgramImages;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -27,10 +27,10 @@ final class BuildEveryAgentImage implements BusMessage, ShouldQueue
     /**
      * Builds the image of each provider.
      */
-    public function handle(AccountProviderRegistry $providers, AgentImageBuilder $images): void
+    public function handle(AccountProviderRegistry $providers, ProgramImages $images): void
     {
         foreach ($providers->all() as $provider) {
-            $images->buildFor($provider);
+            $images->providerImage($provider);
         }
     }
 }

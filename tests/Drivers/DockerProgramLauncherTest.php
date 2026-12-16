@@ -12,14 +12,17 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
+use App\Engine\Drivers\Exceptions\ProgramImagePreparing;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 use LogicException;
 use PhpOption\None;
 
@@ -43,7 +46,8 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $launcher->start($start);
         $launcher->start($start);
 
-        $this->assertSame('journal-agent-claude', $docker->builtImages[0]->name());
+        $this->assertCount(1, $docker->builtImages);
+        $this->assertStringStartsWith('journal-image:', $docker->builtImages[0]->name());
         $this->assertStringContainsString('@anthropic-ai/claude-code', (string) file_get_contents($docker->builtImages[0]->dockerfile()));
         $this->assertCount(1, $docker->startedContainers);
 
@@ -159,15 +163,30 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertSame([], $docker->removedContainers);
     }
 
-    public function test_an_agent_container_names_what_its_image_was_built_from_so_a_changed_image_replaces_it(): void
+    public function test_an_agent_container_runs_on_its_image_by_id_and_names_it_so_a_changed_image_replaces_it(): void
     {
         $docker = $this->dockerMock();
 
         $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create()));
 
-        $builtFrom = basename(dirname($docker->builtImages[0]->dockerfile()));
+        $imageId = $docker->heldImages[$docker->builtImages[0]->name()];
 
-        $this->assertSame($builtFrom, $docker->startedContainers[0]->labels['journal.image']);
+        $this->assertSame($imageId, $docker->startedContainers[0]->labels['journal.image']);
+        $this->assertSame($imageId, $docker->startedContainers[0]->image);
+    }
+
+    public function test_a_start_whose_image_is_not_built_yet_asks_for_it_once_and_is_tried_again_later(): void
+    {
+        $this->dockerMock();
+
+        Queue::fake();
+
+        $start = new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create());
+
+        $this->assertThrows(fn () => $this->app->make(DockerProgramLauncher::class)->assertStartable($start), ProgramImagePreparing::class);
+        $this->assertThrows(fn () => $this->app->make(DockerProgramLauncher::class)->assertStartable($start), ProgramImagePreparing::class);
+
+        Queue::assertPushed(PrepareProviderImage::class, 1);
     }
 
     public function test_stopping_an_agents_container_removes_it(): void

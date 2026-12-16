@@ -157,6 +157,8 @@ return [
     'engine.drivers.accounts.setting_refused.effort_unknown' => ':provider has no effort level :effort.',
     'engine.drivers.accounts.setting_refused.model_unknown' => ':provider has no model :model.',
     'engine.drivers.accounts.sign_in.by_login.aside' => 'Subscription',
+    'engine.drivers.program_start_refused.image_unavailable' => 'The image this agent ran on is gone. Start fresh to run on the current one.',
+    'engine.drivers.program_image_preparing.refusal' => 'The agent\'s image is being prepared. The message is sent once it is ready.',
     'engine.drivers.program_start_refused.commands_running' => 'Settings saved. The agent restarts when :commands finishes. Stop it to restart now.',
     'engine.drivers.tool_type.label.editing_files' => 'editing files',
     'engine.drivers.tool_type.label.other_tools' => 'other tools',

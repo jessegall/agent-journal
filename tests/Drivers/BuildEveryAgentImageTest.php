@@ -8,6 +8,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Jobs\BuildEveryAgentImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Sessions\Models\ProgramImage;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue as QueueFake;
@@ -26,10 +27,9 @@ final class BuildEveryAgentImageTest extends EngineTestCase
 
         $providers = $this->app->make(AccountProviderRegistry::class)->all();
 
-        $this->assertSame(
-            array_map(static fn ($provider): string => "journal-agent-{$provider->key()}", $providers),
-            array_map(static fn ($image): string => $image->name(), $docker->builtImages),
-        );
+        $this->assertCount(count($providers), $docker->builtImages);
+        $this->assertCount(count($providers), ProgramImage::query()->get());
+
     }
 
     public function test_the_job_runs_once_and_outlasts_the_queue_workers_time_limit(): void
