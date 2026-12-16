@@ -6,17 +6,12 @@ namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\CatalogEntrySource;
-use Domain\Toolkits\Data\CreateToolkitEntryData;
-use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolkitEditorReviewData;
-use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Dto\EntryTree;
-use Domain\Toolkits\EntryReviewer;
-use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Requests\ToolkitEditorRequest;
-use Illuminate\Support\Str;
+use Domain\Toolkits\ToolkitDrafter;
 use Override;
 
 /**
@@ -26,9 +21,11 @@ use Override;
  */
 final readonly class ToolkitEditorReviewResolver implements PageResolver
 {
-    private const int KEY_LENGTH = 60;
-
-    public function __construct(private ToolkitEditorRequest $request, private EntryReviewer $reviewer) {}
+    public function __construct(
+        private ToolkitEditorRequest $request,
+        private ToolkitDrafter $drafter,
+        private CatalogEntrySource $catalog,
+    ) {}
 
     /**
      * The commands it gives, and why it cannot be saved or the fingerprint to save it with.
@@ -38,15 +35,12 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
     {
         $name = $this->request->named();
         $picks = $this->request->picks();
-        $tree = new CatalogEntrySource()->treeOfPins($picks);
         $pins = array_map(static fn (EntryReferenceData $pick): string => $pick->pin(), $picks);
-        $key = self::freeKeyFor($name);
-        $definition = self::definitionOf($tree, $picks);
         $values = [
             'asked' => implode(' ', [$name, ...$pins]),
-            'key' => $key,
-            'definition' => $definition,
-            'commands' => self::commandsOf($tree, $pins),
+            'key' => $this->drafter->freeKeyFor($name),
+            'definition' => $this->drafter->definitionOf($picks),
+            'commands' => self::commandsOf($this->catalog->treeOfPins($picks), $pins),
         ];
 
         if ($name === '' || $picks === []) {
@@ -54,7 +48,7 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         }
 
         try {
-            $preview = $this->previewOf($key, $name, $definition);
+            $preview = $this->previewOf($name, $picks);
         } catch (ToolkitRefused $refused) {
             return ToolkitEditorReviewData::from([...$values, 'problem' => $refused->getMessage(), 'preview' => '']);
         }
@@ -65,61 +59,21 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
     /**
      * The fingerprint of the new toolkit, or of the next version of the one the dialog edits.
      *
+     * @param  string  $name
+     * @param  list<EntryReferenceData>  $picks
+     * @return string
+     *
      * @throws ToolkitRefused
      */
-    private function previewOf(string $key, string $name, EntryDefinitionData $definition): string
+    private function previewOf(string $name, array $picks): string
     {
         if (! $this->request->isEdit()) {
-            $creation = CreateToolkitEntryData::from([
-                'key' => $key,
-                'name' => $name,
-                'definition' => $definition,
-                'preview' => '',
-            ]);
-
-            return $this->reviewer->creation($creation)->fingerprint;
+            return $this->drafter->creation($name, $picks)->preview;
         }
 
-        $toolkit = $this->request->toolkit()->getOrThrow(ToolkitRefused::missing([], $key));
-        $change = UpdateToolkitEntryData::from([
-            'version' => $toolkit->version,
-            'name' => $name,
-            'definition' => $definition,
-            'preview' => '',
-        ]);
+        $toolkit = $this->request->toolkit()->getOrThrow(ToolkitRefused::missing([], $name));
 
-        return $this->reviewer->change($toolkit->asResource(), $change)->fingerprint;
-    }
-
-    /**
-     * The chosen toolkits and tools as the definition of a toolkit.
-     *
-     * @param  EntryTree  $tree
-     * @param  list<EntryReferenceData>  $picks
-     * @return EntryDefinitionData
-     */
-    private static function definitionOf(EntryTree $tree, array $picks): EntryDefinitionData
-    {
-        $tools = [];
-        $includes = [];
-
-        foreach ($picks as $pick) {
-            $isTool = isset($tree->entries[$pick->pin()]) && $tree->entries[$pick->pin()]->hasType(EntryType::Tool);
-
-            if ($isTool) {
-                $tools[] = $pick->toArray();
-            } else {
-                $includes[] = $pick->toArray();
-            }
-        }
-
-        return EntryDefinitionData::from([
-            'type' => EntryType::Toolkit->value,
-            'value' => [
-                'tools' => $tools,
-                'includes' => $includes,
-            ],
-        ]);
+        return $this->drafter->change($toolkit, $toolkit->version, $name, $picks)->preview;
     }
 
     /**
@@ -141,24 +95,5 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         }
 
         return array_values(array_unique($names));
-    }
-
-    /**
-     * A key made of the name that no entry has yet, with a number behind it when the plain one is taken.
-     */
-    private static function freeKeyFor(string $name): string
-    {
-        $slug = Str::slug(Str::limit($name, self::KEY_LENGTH, ''));
-        $plain = preg_match('/^[a-z]/', $slug) === 1 ? $slug : "toolkit-{$slug}";
-        $source = new CatalogEntrySource();
-        $key = rtrim($plain, '-');
-        $number = 2;
-
-        while ($source->isKeyTaken($key)) {
-            $key = "{$plain}-{$number}";
-            $number++;
-        }
-
-        return $key;
     }
 }

@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Mcp\Tools;
+
+use App\Mcp\IndexTool;
+use Domain\Toolkits\CatalogEntrySource;
+use Domain\Toolkits\Http\Filters\ToolkitListFilter;
+use Domain\Toolkits\Models\ToolkitEntry;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\Attributes\Description;
+use Override;
+
+/**
+ * @extends IndexTool<ToolkitEntry>
+ */
+#[Description('toolkits.mcp.tools.index.description')]
+final class IndexToolkitsTool extends IndexTool
+{
+    protected string $name = 'toolkits_index';
+
+    #[Override]
+    protected function query(Request $request): Builder
+    {
+        return ToolkitEntry::query()->available()->orderedByName();
+    }
+
+    #[Override]
+    protected function itemOf(Model $record): array
+    {
+        $tree = new CatalogEntrySource()->treeOf([$record]);
+        $entry = $record->frozen();
+
+        return [
+            'toolkit' => $record->key,
+            'name' => $record->name,
+            'version' => $record->version,
+            'type' => $record->type->value,
+            'origin' => $record->origin->value,
+            'commands' => $tree->commandsUnder($entry),
+            'contents' => array_keys($entry->linkedPins()),
+            'isInBase' => $tree->isInBase($entry),
+        ];
+    }
+
+    #[Override]
+    protected function filterType(): string
+    {
+        return ToolkitListFilter::class;
+    }
+}

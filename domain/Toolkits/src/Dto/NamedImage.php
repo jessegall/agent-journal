@@ -14,19 +14,23 @@ final class NamedImage extends JournalDto
 {
     public function __construct(
         public readonly string $profileId,
+        public readonly int $profileNumber,
         public readonly string $name,
         public readonly string $driver,
         public readonly string $href,
+        public readonly int $version,
         public readonly ProfileImage $image,
     ) {}
 
     /**
-     * The image under the name of its profile.
+     * The image under the name of its profile, at the version of its last Save; 0 for one never saved.
      */
-    public static function of(Profile $profile, ProfileImage $image): self
+    public static function of(Profile $profile, int $version, ProfileImage $image): self
     {
         $href = route('toolkits.images.show', $profile->id);
 
-        return new self($profile->id, $profile->name, $profile->program->label(), $href, $image);
+        $driver = $profile->program->label();
+
+        return new self($profile->id, $profile->number, $profile->name, $driver, $href, $version, $image);
     }
 }

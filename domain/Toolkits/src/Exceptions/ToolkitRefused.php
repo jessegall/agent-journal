@@ -138,6 +138,14 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a retry for a profile whose image was never built.
+     */
+    public static function noBuild(): self
+    {
+        return new self('toolkits.no_build', __('toolkits.refused.no_build'));
+    }
+
+    /**
      * Refuses to discard a draft that is not there.
      */
     public static function noDraft(): self

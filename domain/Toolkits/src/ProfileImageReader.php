@@ -30,9 +30,10 @@ final readonly class ProfileImageReader
         $images = [];
 
         foreach ($this->profiles->all() as $profile) {
-            $image = ProfileImage::of($selections->get($profile->id), $builds->get($profile->id));
+            $selection = $selections->get($profile->id);
+            $image = ProfileImage::of($selection, $builds->get($profile->id));
 
-            $images[] = NamedImage::of($profile, $image);
+            $images[] = NamedImage::of($profile, $selection->version ?? 0, $image);
         }
 
         return $images;

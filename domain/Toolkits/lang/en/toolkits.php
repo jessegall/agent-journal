@@ -159,6 +159,7 @@ return [
     'refused.exports' => 'Give every program of the tool a new name, and only those.',
     'refused.in_use' => '{1} :names still uses this entry. Remove it there first.|[2,*] :count kits and tools still use this entry, such as :names. Remove it there first.',
     'refused.key_taken' => 'The key :key is taken. Choose another key.',
+    'refused.no_build' => 'This profile has only the base, so there is nothing to build.',
     'refused.no_choice' => 'This profile has no saved choice :number. Pick one from its history.',
     'refused.no_draft' => 'There is no draft to discard. Reload to see the profile as it is.',
     'refused.not_relocatable' => 'This install step ships with the journal and cannot be copied. Copy the tool that uses it instead.',
@@ -214,6 +215,36 @@ return [
     'editor.copy_note' => 'The copy is yours to change. It is not updated with the journal.',
     'editor.edit_note' => 'Images that have it keep the version they were saved with until you update them.',
     'editor.saved' => 'Saved.',
+
+    // ----------[ Mark ]----------
+
+    'mark.request' => 'Toolkit request',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.index.description' => 'Lists the toolkits, or the tools that can go in one, with the commands each gives and what is in it.',
+    'mcp.tools.images.description' => 'Lists the image of every profile: the toolkits on it, the commands they add to those every image has, and whether it is ready.',
+    'mcp.tools.create.description' => 'Makes a toolkit of tools and other toolkits. It is on no image until you put it on one with toolkits_save.',
+    'mcp.tools.create.name' => 'What a person calls it, such as Data work.',
+    'mcp.tools.create.contents' => 'The tools and toolkits in it, each by its key from toolkits_index.',
+    'mcp.tools.update.description' => 'Changes a toolkit that was made here, as its next version. Images that have it keep the version they were saved with.',
+    'mcp.tools.update.toolkit' => 'The key of the toolkit.',
+    'mcp.tools.update.version' => 'The version you read it at.',
+    'mcp.tools.update.name' => 'A new name. Leave it out to keep the name.',
+    'mcp.tools.update.contents' => 'Everything that is in it after the change, each by its key.',
+    'mcp.tools.copy.description' => 'Copies a toolkit, or a tool whose commands need other names. A copy is not updated with the journal.',
+    'mcp.tools.copy.toolkit' => 'The key of the toolkit or tool to copy.',
+    'mcp.tools.copy.name' => 'The name of the copy.',
+    'mcp.tools.copy.commands' => 'For a tool only: each of its commands with the new name the copy gives it.',
+    'mcp.tools.archive.description' => 'Takes a toolkit that was made here out of the list. It is refused while an image or another toolkit has it.',
+    'mcp.tools.archive.toolkit' => 'The key of the toolkit.',
+    'mcp.tools.archive.version' => 'The version you read it at.',
+    'mcp.tools.save.description' => 'Puts exactly these toolkits on the image of a profile and builds it. New agents of the profile start on it once it is ready; running agents keep what they started with.',
+    'mcp.tools.save.profile' => 'The number of the profile.',
+    'mcp.tools.save.version' => 'The version of the image you read in toolkit_images_index; 0 for one that was never saved.',
+    'mcp.tools.save.toolkits' => 'Every toolkit on the image after the save, each by its key, or as key@version to keep an older one.',
+    'mcp.tools.retry.description' => 'Builds the image of a profile again after its build failed or stopped.',
+    'mcp.tools.retry.profile' => 'The number of the profile.',
 
     // ----------[ Resource ]----------
 

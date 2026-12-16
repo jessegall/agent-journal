@@ -5,20 +5,17 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\CatalogEntrySource;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ImageDraftData;
-use Domain\Toolkits\Data\SaveToolkitSelectionData;
 use Domain\Toolkits\Dto\ProfileImage;
-use Domain\Toolkits\Enums\SelectionMode;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Requests\ImageDraftRequest;
 use Domain\Toolkits\Http\Requests\ImageRequest;
 use Domain\Toolkits\ImageBlockReader;
 use Domain\Toolkits\ListedWords;
 use Domain\Toolkits\Models\ToolkitSelection;
-use Domain\Toolkits\SelectionReviewer;
+use Domain\Toolkits\ToolkitDrafter;
 use Override;
 
 /**
@@ -31,7 +28,7 @@ final readonly class ImageDraftResolver implements PageResolver
     public function __construct(
         private ImageRequest $request,
         private ImageDraftRequest $draft,
-        private SelectionReviewer $reviewer,
+        private ToolkitDrafter $drafter,
     ) {}
 
     /**
@@ -62,7 +59,7 @@ final readonly class ImageDraftResolver implements PageResolver
         }
 
         try {
-            $preview = $this->previewOf($profile, $selection->version ?? 0, $chosen);
+            $preview = $this->drafter->selection($profile->asResource(), $selection->version ?? 0, $chosen)->preview;
         } catch (ToolkitRefused $refused) {
             return ImageDraftData::from([...$values, 'problem' => $refused->getMessage(), 'preview' => '']);
         }
@@ -82,27 +79,5 @@ final readonly class ImageDraftResolver implements PageResolver
         }
 
         return trans_choice('toolkits.image.clash', count($commands), ['commands' => ListedWords::of($commands)]);
-    }
-
-    /**
-     * The fingerprint of the review a Save of these toolkits sends back.
-     *
-     * @param  Profile  $profile
-     * @param  int  $version
-     * @param  list<EntryReferenceData>  $chosen
-     * @return string
-     *
-     * @throws ToolkitRefused
-     */
-    private function previewOf(Profile $profile, int $version, array $chosen): string
-    {
-        $data = SaveToolkitSelectionData::from([
-            'version' => $version,
-            'mode' => SelectionMode::Save,
-            'chosen' => $chosen,
-            'preview' => '',
-        ]);
-
-        return $this->reviewer->review($profile->asResource(), $data)->fingerprint;
     }
 }

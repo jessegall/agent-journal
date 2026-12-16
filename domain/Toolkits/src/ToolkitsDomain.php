@@ -15,6 +15,10 @@ use App\Engine\Domains\ScheduledJob;
 use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Profiles\Events\ProfileEvent;
@@ -37,13 +41,21 @@ use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
 use Domain\Toolkits\Jobs\ResumeToolkitBuilds;
 use Domain\Toolkits\Listeners\ReconcileProfileToolkits;
+use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
+use Domain\Toolkits\Mcp\Tools\CopyToolkitTool;
+use Domain\Toolkits\Mcp\Tools\CreateToolkitTool;
+use Domain\Toolkits\Mcp\Tools\IndexToolkitImagesTool;
+use Domain\Toolkits\Mcp\Tools\IndexToolkitsTool;
+use Domain\Toolkits\Mcp\Tools\RetryToolkitBuildTool;
+use Domain\Toolkits\Mcp\Tools\SaveToolkitSelectionTool;
+use Domain\Toolkits\Mcp\Tools\UpdateToolkitTool;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
 
 /**
  * Toolkits: the command-line programs each profile chooses for its agents, from a catalogue of kits and tools.
  */
-final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
+final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSourceProvider, Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -125,9 +137,28 @@ final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain,
     }
 
     #[Override]
+    public function actionMarks(): array
+    {
+        $preview = new MarkPreview(__('toolkits.mark.request'), Icon::Toolkit);
+
+        return [
+            new ActionDefinition('toolkits', MarkStep::Request, $preview, isDefault: true),
+        ];
+    }
+
+    #[Override]
     public function tools(): array
     {
-        return [];
+        return [
+            IndexToolkitsTool::class,
+            IndexToolkitImagesTool::class,
+            CreateToolkitTool::class,
+            UpdateToolkitTool::class,
+            CopyToolkitTool::class,
+            ArchiveToolkitTool::class,
+            SaveToolkitSelectionTool::class,
+            RetryToolkitBuildTool::class,
+        ];
     }
 
     #[Override]

@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use Domain\Toolkits\Data\Concerns\HasPreview;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -17,6 +18,8 @@ use Spatie\LaravelData\Attributes\Validation\Present;
  */
 final class UpdateToolkitEntryData extends JournalData
 {
+    use HasPreview;
+
     public function __construct(
         #[Min(1)]
         public readonly int $version,

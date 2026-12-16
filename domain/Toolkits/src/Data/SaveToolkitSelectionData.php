@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Toolkits\Data\Concerns\HasPreview;
 use Domain\Toolkits\Enums\SelectionMode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -17,6 +18,8 @@ use Spatie\LaravelData\Attributes\Validation\Present;
  */
 final class SaveToolkitSelectionData extends JournalData
 {
+    use HasPreview;
+
     /**
      * @param  int  $version
      * @param  SelectionMode  $mode
