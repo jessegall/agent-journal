@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
+use Tests\Drivers\SeenDownloads;
 
 #[PageTest(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
@@ -67,6 +69,7 @@ final class AgentShowPageTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
+        $this->app->instance(LockedFileSource::class, new SeenDownloads());
 
         $docker->output = "file\nsome-digest\n2048 notes.txt\n";
 
