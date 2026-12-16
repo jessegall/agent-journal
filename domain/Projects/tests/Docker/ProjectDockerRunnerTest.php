@@ -8,6 +8,7 @@ use App\Drivers\AgentContainer;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerProgramLauncher;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -29,7 +30,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->actor();
 
-        config(['journal.projects.docker_root' => '/store/docker']);
+        config(['journal.projects.docker_root' => storage_path('framework/testing/project-docker')]);
     }
 
     public function test_an_agent_that_may_write_anywhere_gets_its_folders_docker_and_asking_writes_nothing(): void
@@ -39,7 +40,9 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $directory = $this->runner()->directoryFor($this->startOf($agent));
 
-        $this->assertSame("/store/docker/{$checkout->storage_id}/{$checkout->generation}", $directory->get());
+        $root = storage_path('framework/testing/project-docker');
+
+        $this->assertSame("{$root}/{$checkout->storage_id}/{$checkout->generation}/socket", $directory->get());
         $this->assertSame(0, $this->dockerStores()->count());
     }
 
@@ -75,25 +78,52 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->app->instance(LockedFileSource::class, new SeenDownloads());
 
-        config([
-            'journal.projects.docker_root' => $root,
-            'journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio'),
-        ]);
+        $stdioRoot = storage_path('framework/testing/driver-stdio');
 
-        File::ensureDirectoryExists(new AgentContainer($agent->getKey())->sharedFolderIn(storage_path('framework/testing/driver-stdio')));
+        config(['journal.accounts.driver_stdio_root' => $stdioRoot]);
+
+        File::ensureDirectoryExists(new AgentContainer($agent->getKey())->sharedFolderIn($stdioRoot));
 
         $this->app->make(DockerProgramLauncher::class)->start($this->startOf($agent));
 
-        $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}";
+        $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}/socket";
         $socketFolder = Mount::readOnly($folder, '/run/project-docker');
-        $position = array_key_last($docker->startedContainers);
-        $container = $docker->startedContainers[$position];
+        $agentStart = $this->startedNamed($docker, 'journal-agent-');
+        $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');
+        $agentId = $docker->inspectNamed($agentStart->name)->id;
 
-        $this->assertContainsEquals($socketFolder, $container->mounts);
+        $this->assertContainsEquals($socketFolder, $agentStart->mounts);
+        $this->assertSame(['1000'], $agentStart->groups);
         $this->assertDirectoryExists($folder);
-        $containerId = 'container-'.($position + 1);
+        $this->assertTrue($daemonStart->runsDocker);
+        $this->assertSame($agentId, $daemonStart->networkOf);
+        $this->assertSame(1, $this->dockerStores()->heldBy($agentId)->count());
 
-        $this->assertSame(1, $this->dockerStores()->heldBy($containerId)->count());
+        $this->app->make(DockerProgramLauncher::class)->start($this->startOf($agent));
+
+        $this->assertCount(1, $this->startsNamed($docker, 'journal-project-docker-'));
+
+        $this->app->make(DockerProgramLauncher::class)->stopAgentContainer($agent->getKey());
+
+        $this->assertNull($docker->inspectNamed($daemonStart->name));
+        $this->assertSame(0, $this->dockerStores()->heldBy($agentId)->count());
+    }
+
+    private function startedNamed(SeenDocker $docker, string $prefix): ContainerStart
+    {
+        $starts = $this->startsNamed($docker, $prefix);
+
+        return $starts[array_key_last($starts)];
+    }
+
+    /**
+     * @return array<int, ContainerStart>
+     */
+    private function startsNamed(SeenDocker $docker, string $prefix): array
+    {
+        $isNamed = static fn (ContainerStart $start): bool => str_starts_with($start->name, $prefix);
+
+        return array_filter($docker->startedContainers, $isNamed);
     }
 
     private function runner(): ProjectDockerRunner

@@ -37,6 +37,9 @@ final class ContainerStart extends JournalDto
      * @param  ContainerLimit|null  $limit
      * @param  bool  $isOffline
      * @param  bool  $hasBoundedLogs  whether Docker keeps at most a small log of what it printed
+     * @param  bool  $runsDocker  whether the container runs a rootless Docker daemon of its own
+     * @param  string|null  $networkOf  the container whose network it shares, or its own network when none
+     * @param  list<string>  $groups  the groups its user joins beside its own
      */
     public function __construct(
         public readonly string $image,
@@ -50,6 +53,9 @@ final class ContainerStart extends JournalDto
         public readonly ContainerLimit|null $limit = null,
         public readonly bool $isOffline = false,
         public readonly bool $hasBoundedLogs = false,
+        public readonly bool $runsDocker = false,
+        public readonly string|null $networkOf = null,
+        public readonly array $groups = [],
     ) {}
 
     /**
@@ -139,6 +145,22 @@ final class ContainerStart extends JournalDto
     public function withoutNetwork(): self
     {
         return clone ($this, ['isOffline' => true]);
+    }
+
+    /**
+     * The start of a container that runs a rootless Docker daemon of its own, on the network of another container.
+     */
+    public function asDockerDaemonOn(string $containerId): self
+    {
+        return clone ($this, ['runsDocker' => true, 'networkOf' => $containerId]);
+    }
+
+    /**
+     * The start with its user also in the group.
+     */
+    public function withGroup(string $group): self
+    {
+        return clone ($this, ['groups' => [...$this->groups, $group]]);
     }
 
     /**

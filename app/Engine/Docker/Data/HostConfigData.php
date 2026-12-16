@@ -21,6 +21,24 @@ final class HostConfigData extends JournalData
     private const string NO_NETWORK = 'none';
 
     /**
+     * The device a rootless Docker daemon makes its network through.
+     */
+    private const array TUN_DEVICE = [
+        'PathOnHost' => '/dev/net/tun',
+        'PathInContainer' => '/dev/net/tun',
+        'CgroupPermissions' => 'rwm',
+    ];
+
+    /**
+     * The protections a rootless Docker daemon lifts inside its own user namespace to make its containers.
+     */
+    private const array DOCKER_DAEMON_SECURITY = [
+        'seccomp=unconfined',
+        'apparmor=unconfined',
+        'systempaths=unconfined',
+    ];
+
+    /**
      * A log of at most one file of one megabyte, for a container whose output is only read once.
      */
     private const array BOUNDED_LOG = [
@@ -39,6 +57,9 @@ final class HostConfigData extends JournalData
      * @param  int|Optional  $memoryBytes
      * @param  string|Optional  $networkMode
      * @param  array{Type: string, Config: array<string, string>}|Optional  $logConfig
+     * @param  list<array{PathOnHost: string, PathInContainer: string, CgroupPermissions: string}>|Optional  $devices
+     * @param  list<string>|Optional  $securityOptions
+     * @param  list<string>|Optional  $groups
      */
     public function __construct(
         #[MapOutputName('Init')]
@@ -55,6 +76,12 @@ final class HostConfigData extends JournalData
         public readonly string|Optional $networkMode = new Optional(),
         #[MapOutputName('LogConfig')]
         public readonly array|Optional $logConfig = new Optional(),
+        #[MapOutputName('Devices')]
+        public readonly array|Optional $devices = new Optional(),
+        #[MapOutputName('SecurityOpt')]
+        public readonly array|Optional $securityOptions = new Optional(),
+        #[MapOutputName('GroupAdd')]
+        public readonly array|Optional $groups = new Optional(),
     ) {}
 
     /**
@@ -79,6 +106,21 @@ final class HostConfigData extends JournalData
 
         if ($start->hasBoundedLogs) {
             $config['logConfig'] = self::BOUNDED_LOG;
+        }
+
+        if ($start->runsDocker) {
+            $config['devices'] = [
+                self::TUN_DEVICE,
+            ];
+            $config['securityOptions'] = self::DOCKER_DAEMON_SECURITY;
+        }
+
+        if ($start->networkOf !== null) {
+            $config['networkMode'] = "container:{$start->networkOf}";
+        }
+
+        if ($start->groups !== []) {
+            $config['groups'] = $start->groups;
         }
 
         return self::from($config);

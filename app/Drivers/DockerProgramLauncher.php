@@ -93,6 +93,11 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
     private const int SHARED_FOLDER_MODE = 0777;
 
+    /**
+     * The group a project's rootless Docker gives its socket, which the agent joins to reach it.
+     */
+    private const string PROJECT_DOCKER_GROUP = '1000';
+
     public function __construct(
         private DockerService $docker,
         private DomainRegistry $domains,
@@ -533,6 +538,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         foreach ($this->projectDockers() as $projects) {
             foreach ($projects->directoryFor($start) as $path) {
                 return $container->withMount(Mount::readOnly($path, '/run/project-docker'))
+                    ->withGroup(self::PROJECT_DOCKER_GROUP)
                     ->withEnvironmentEntry('TESTCONTAINERS_HOST_OVERRIDE', '127.0.0.1')
                     ->withEnvironmentEntry('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE', '/var/run/docker.sock');
             }
@@ -548,7 +554,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     {
         foreach ($this->projectDockers() as $projects) {
             foreach ($projects->directoryFor($start) as $path) {
-                $this->files->ensureDirectoryExists($path, self::SHARED_FOLDER_MODE);
+                $this->files->ensureDirectoryExists($path);
+                $this->files->chmod($path, self::SHARED_FOLDER_MODE);
             }
         }
     }

@@ -12,7 +12,9 @@ use App\Engine\Projects\Contracts\ProjectDocker;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectDockerStore;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Container\Container;
 use Override;
@@ -27,6 +29,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         private DomainRegistry $domains,
         private Container $container,
         private CommandBus $commands,
+        private ProjectDockerDaemonLauncher $daemons,
         #[Config('journal.projects.docker_root')]
         private string $root,
     ) {}
@@ -40,7 +43,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     #[Override]
     public function directoryFor(ProgramStartOptions $start): Option
     {
-        return $this->eligibleCheckout($start->actorId)->map($this->directoryOf(...));
+        return $this->eligibleCheckout($start->actorId)->map($this->socketFolderOf(...));
     }
 
     /**
@@ -53,6 +56,8 @@ final readonly class ProjectDockerRunner implements ProjectDocker
             $grant = new GrantProjectDockerCommand($checkout->project_id, $checkout->storage_id, $containerId);
 
             $this->commands->dispatch($grant);
+
+            $this->daemons->start($this->folderOf($checkout), $containerId);
         }
     }
 
@@ -62,6 +67,12 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     #[Override]
     public function beforeRemoval(string $containerId): void
     {
+        $held = ProjectDockerStore::queryUnder(Project::query())->heldBy($containerId)->get();
+
+        foreach ($held as $store) {
+            $this->daemons->stop($this->storeFolderOf($store));
+        }
+
         $this->commands->dispatch(new ReleaseProjectDockerCommand($containerId));
     }
 
@@ -104,10 +115,38 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     }
 
     /**
-     * The folder of the checkout's folder generation, where its Docker lives.
+     * The socket folder of the checkout's folder generation, which the agent's container mounts.
      */
-    private function directoryOf(ProjectCheckout $checkout): string
+    private function socketFolderOf(ProjectCheckout $checkout): string
     {
-        return "{$this->root}/{$checkout->storage_id}/{$checkout->generation}";
+        return $this->folderOf($checkout)->socket();
+    }
+
+    /**
+     * Where the checkout's folder generation keeps its own Docker.
+     */
+    private function folderOf(ProjectCheckout $checkout): ProjectDockerFolder
+    {
+        return $this->folderAt($checkout->storage_id, $checkout->generation);
+    }
+
+    /**
+     * Where the store's folder generation keeps its own Docker.
+     */
+    private function storeFolderOf(ProjectDockerStore $store): ProjectDockerFolder
+    {
+        return $this->folderAt($store->storage_id, $store->generation);
+    }
+
+    /**
+     * Where one generation of a folder keeps its own Docker.
+     */
+    private function folderAt(string $storageId, string $generation): ProjectDockerFolder
+    {
+        return ProjectDockerFolder::from([
+            'root' => $this->root,
+            'storageId' => $storageId,
+            'generation' => $generation,
+        ]);
     }
 }

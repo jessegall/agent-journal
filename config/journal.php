@@ -249,7 +249,7 @@ return [
         |
         */
 
-        'docker_root' => '/store/docker',
+        'docker_root' => '/srv/journal/project-docker',
 
         /*
         |--------------------------------------------------------------------------
