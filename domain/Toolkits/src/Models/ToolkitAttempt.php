@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Dto\AttemptObservation;
+use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Resources\ToolkitAttemptResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -151,13 +152,16 @@ final class ToolkitAttempt extends ChildModel
     }
 
     /**
-     * Saves how the attempt ended and when, and gives up its lease.
+     * Saves how the attempt ended and when with the end of what it printed, and gives up its lease.
      */
-    public function finish(AttemptOutcomeData $outcome): void
+    public function finish(AttemptOutcomeData $outcome, BoundedProgramOutput $output): void
     {
         $this->status = $outcome->status;
         $this->image_digest = $outcome->imageDigest;
         $this->proof_digest = $outcome->proofDigest;
+        $this->tail = $output->tail;
+        $this->dropped_bytes = $output->droppedBytes;
+        $this->dropped_lines = $output->droppedLines;
         $this->ended_at = new Some(now()->toIso8601String());
         $this->lease_until = None::create();
 

@@ -7,6 +7,8 @@ namespace Domain\Toolkits;
 use App\Engine\Domains\ModelQuery;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Dto\EntryTree;
+use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Models\ToolkitSelection;
 
@@ -63,6 +65,103 @@ final readonly class CatalogEntrySource
         }
 
         return array_intersect_key($found, $wanted);
+    }
+
+    /**
+     * The entries with everything they reach.
+     *
+     * @param  list<ToolkitEntry>  $roots
+     * @return EntryTree
+     */
+    public function treeOf(array $roots): EntryTree
+    {
+        $level = [];
+
+        foreach ($roots as $root) {
+            $frozen = $root->frozen();
+            $level[$frozen->reference->pin()] = $frozen;
+        }
+
+        return $this->grownFrom($level);
+    }
+
+    /**
+     * The entries of the pins with everything they reach, archived ones included.
+     *
+     * @param  list<EntryReferenceData>  $pins
+     * @return EntryTree
+     */
+    public function treeOfPins(array $pins): EntryTree
+    {
+        return $this->grownFrom($this->keptEntries($pins));
+    }
+
+    /**
+     * The entries with everything they reach, read one level at a time.
+     *
+     * @param  array<string, FrozenEntryData>  $roots
+     * @return EntryTree
+     */
+    private function grownFrom(array $roots): EntryTree
+    {
+        $found = [];
+        $level = $roots;
+
+        while ($level !== []) {
+            $found = [
+                ...$found,
+                ...$level,
+            ];
+            $level = $this->levelUnder($level, $found);
+        }
+
+        return new EntryTree($found);
+    }
+
+    /**
+     * The entries the level names that were not found yet; none once everything is.
+     *
+     * @param  array<string, FrozenEntryData>  $level
+     * @param  array<string, FrozenEntryData>  $found
+     * @return array<string, FrozenEntryData>
+     */
+    private function levelUnder(array $level, array $found): array
+    {
+        $missing = [];
+
+        foreach ($level as $entry) {
+            $missing = [
+                ...$missing,
+                ...array_diff_key($entry->linkedPins(), $found),
+            ];
+        }
+
+        if ($missing === []) {
+            return [];
+        }
+
+        return $this->keptEntries(array_values($missing));
+    }
+
+    /**
+     * The commands every agent image already holds, sorted.
+     *
+     * @return list<string>
+     */
+    public function baseCommands(): array
+    {
+        $commands = [];
+
+        foreach (ToolkitEntry::query()->available()->ofType(EntryType::Step)->get() as $step) {
+            if (! $step->frozen()->installsFiles()) {
+                $commands = [
+                    ...$commands,
+                    ...array_keys($step->frozen()->stepExports()),
+                ];
+            }
+        }
+
+        return collect($commands)->unique()->sort()->values()->all();
     }
 
     /**

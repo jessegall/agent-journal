@@ -3921,6 +3921,64 @@ RenderPageControllerdc526de64a9fd232af73e6ce10cdd931.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/images/{profile}'
+*/
+const RenderPageController23c166846b455e009f29e4f112706529 = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController23c166846b455e009f29e4f112706529.url(args, options),
+    method: 'get',
+})
+
+RenderPageController23c166846b455e009f29e4f112706529.definition = {
+    methods: ["get","head"],
+    url: '/toolkits/images/{profile}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/images/{profile}'
+*/
+RenderPageController23c166846b455e009f29e4f112706529.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return RenderPageController23c166846b455e009f29e4f112706529.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/images/{profile}'
+*/
+RenderPageController23c166846b455e009f29e4f112706529.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController23c166846b455e009f29e4f112706529.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/images/{profile}'
+*/
+RenderPageController23c166846b455e009f29e4f112706529.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController23c166846b455e009f29e4f112706529.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/toolkits/{entry}'
 */
 const RenderPageController82606e5b8577e158499f459414f0cf38 = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5155,6 +5213,7 @@ const RenderPageController = {
     '/profiles': RenderPageControllerd65df2d1a7654f6080c3201dacd92be8,
     '/profiles/{profile}': RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc,
     '/toolkits': RenderPageControllerdc526de64a9fd232af73e6ce10cdd931,
+    '/toolkits/images/{profile}': RenderPageController23c166846b455e009f29e4f112706529,
     '/toolkits/{entry}': RenderPageController82606e5b8577e158499f459414f0cf38,
     '/documents': RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190,
     '/documents/{document}': RenderPageController31fcaabd29cb1f797972cec330c8fe14,

@@ -20,6 +20,7 @@ final class SelectionReview extends JournalDto
      * @param  SelectionMode  $mode
      * @param  int  $expectedVersion
      * @param  ToolkitManifestData  $manifest
+     * @param  list<string>  $arrangement  the keys of the chosen kits in the order they were given
      * @param  int  $restoreVersion  the number of the choice a restore applies again; 0 for any other Save
      * @param  string  $fingerprint
      * @param  string  $givenFingerprint
@@ -30,6 +31,7 @@ final class SelectionReview extends JournalDto
         public readonly SelectionMode $mode,
         public readonly int $expectedVersion,
         public readonly ToolkitManifestData $manifest,
+        public readonly array $arrangement,
         public readonly int $restoreVersion,
         public readonly string $fingerprint,
         public readonly string $givenFingerprint,

@@ -66,19 +66,21 @@ final readonly class ToolkitImageInstaller
      */
     public function execute(BuildWork $work): void
     {
+        $printed = new CollectedOutput();
+
         try {
-            $image = $this->assembledImage($work);
+            $image = $this->assembledImage($work, $printed);
             $driverProgram = $this->providers->of($work->provider)->programName();
 
             foreach ($this->checks->verify($image, $work, $driverProgram) as $check) {
                 $this->report($work, AttemptObservation::checked($work, $check));
             }
         } catch (ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused $failed) {
-            $this->report($work, AttemptObservation::stopped($work, installFailed: true));
+            $this->report($work, self::stoppedReport($work, $failed, $printed, true));
 
             throw $failed;
         } catch (Throwable $stopped) {
-            $this->report($work, AttemptObservation::stopped($work, installFailed: false));
+            $this->report($work, self::stoppedReport($work, $stopped, $printed, false));
 
             throw $stopped;
         }
@@ -89,7 +91,7 @@ final readonly class ToolkitImageInstaller
     /**
      * The driver's image with every step installed into it, each step reported as it is done.
      */
-    private function assembledImage(BuildWork $work): ImagePart
+    private function assembledImage(BuildWork $work, CollectedOutput $printed): ImagePart
     {
         $provider = $this->images->providerImage($this->providers->of($work->provider));
         $parts = [];
@@ -100,7 +102,7 @@ final readonly class ToolkitImageInstaller
                 $plan,
                 $work->deadline,
                 fn () => $this->renderer->prepare($step, $work->platform, $plan),
-                self::discard(...),
+                $printed->add(...),
             );
 
             $this->report($work, AttemptObservation::stepFinished($work, $step->reference->key));
@@ -112,7 +114,7 @@ final readonly class ToolkitImageInstaller
 
         $assembly = $this->renderer->assembly($provider, $parts, $work);
 
-        return $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), self::discard(...));
+        return $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $printed->add(...));
     }
 
     /**
@@ -124,9 +126,18 @@ final readonly class ToolkitImageInstaller
     }
 
     /**
-     * Leaves what a build printed.
+     * The report of an attempt that stopped, with what was printed last and why it stopped.
      */
-    private static function discard(string $output): void {}
+    private static function stoppedReport(
+        BuildWork $work,
+        Throwable $reason,
+        CollectedOutput $printed,
+        bool $installFailed,
+    ): AttemptObservation {
+        $text = trim($printed->text()."\n".$reason->getMessage());
+
+        return AttemptObservation::stopped($work, $installFailed, $text);
+    }
 
     /**
      * Prepares nothing, as the assembly copies only from images.

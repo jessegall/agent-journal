@@ -1,0 +1,208 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Tests\Pages;
+
+use App\Drivers\Contracts\LockedFileSource;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Toolkits\Exceptions\ReleaseFileRefused;
+use Domain\Toolkits\Http\Pages\ImageShowPage;
+use Domain\Toolkits\Tests\Support\RefusingDownloads;
+use Domain\Toolkits\Tests\Support\SavesToolkitChoices;
+use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Inertia\Testing\AssertableInertia;
+
+#[PageTest(ImageShowPage::class)]
+final class ImageShowPageTest extends EngineTestCase
+{
+    use SavesToolkitChoices;
+    use SeedsProfiles;
+    use SeedsToolkitEntries;
+    use UsesTestCatalogs;
+
+    private ProfileResource $profile;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actor();
+        $this->useDockerStandIn();
+        $this->importCatalog('two-steps');
+        $this->observeTarget('claude');
+
+        $this->profile = $this->profile(['name' => 'Researcher']);
+    }
+
+    public function test_an_image_without_toolkits_is_only_the_base_and_ready(): void
+    {
+        $this->openImage(fn (AssertableInertia $page) => $page
+            ->where('image.name', 'Researcher')
+            ->where('image.state.label', __('toolkits.states.ready'))
+            ->has('image.blocks', 0)
+            ->has('image.saves', 0)
+            ->missing('image.steps'));
+    }
+
+    public function test_a_ready_image_shows_its_toolkits_with_their_commands_and_its_saves(): void
+    {
+        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $this->saveKits($this->profile, 1, ['both-kit@1']);
+
+        $this->openImage(fn (AssertableInertia $page) => $page
+            ->where('image.state.label', __('toolkits.states.ready'))
+            ->where('image.sentence', __('toolkits.image.ready'))
+            ->has('image.blocks', 1)
+            ->where('image.blocks.0.name', 'Both-Kit')
+            ->where('image.blocks.0.commands.0.name', 'demo')
+            ->where('image.blocks.0.commands.0.isLeftOut', false)
+            ->missing('image.blocks.0.mark')
+            ->where('image.saves.0.number', 2)
+            ->where('image.saves.0.isInUse', true)
+            ->where('image.saves.1.isInUse', false));
+    }
+
+    public function test_two_toolkits_with_the_same_tool_say_it_is_installed_once(): void
+    {
+        $this->saveKits($this->profile, 0, ['demo-kit@1', 'both-kit@1']);
+
+        $this->openImage(fn (AssertableInertia $page) => $page
+            ->where('image.blocks.0.name', 'Demo-Kit')
+            ->where('image.blocks.0.note', trans_choice('toolkits.blocks.shared', 1, ['commands' => 'demo', 'name' => 'Both-Kit']))
+            ->where('image.blocks.1.note', ''));
+    }
+
+    public function test_an_image_that_waits_for_its_build_shows_the_first_step(): void
+    {
+        $this->holdBuilds();
+        $this->saveKits($this->profile, 0, ['both-kit@1']);
+
+        $this->openImage(fn (AssertableInertia $page) => $page
+            ->where('image.state.label', __('toolkits.states.queued'))
+            ->where('image.sentence', __('toolkits.image.queued'))
+            ->where('image.steps.count', 3)
+            ->where('image.steps.done', 0)
+            ->where('image.steps.line', __('toolkits.image.step', ['step' => 1, 'count' => 3])));
+    }
+
+    public function test_a_command_that_did_not_pass_its_check_is_shown_as_left_out(): void
+    {
+        $this->app->make(DockerService::class)->containerExitCodes = [0, 0, 127];
+
+        $this->saveKits($this->profile, 0, ['both-kit@1']);
+
+        $this->openImage(fn (AssertableInertia $page) => $page
+            ->where('image.state.label', __('toolkits.states.partial'))
+            ->where('image.sentence', trans_choice('toolkits.image.partial', 1, ['commands' => 'extra']))
+            ->where('image.blocks.0.commands.1', ['name' => 'extra', 'isLeftOut' => true, 'isClashing' => false])
+            ->where('image.blocks.0.mark.label', __('toolkits.blocks.left_out', ['commands' => 'extra']))
+            ->where('image.repair.output', "extra\nexit 127")
+            ->missing('image.repair.earlierSave'));
+    }
+
+    public function test_a_toolkit_that_could_not_be_installed_is_named(): void
+    {
+        $this->app->instance(LockedFileSource::class, new RefusingDownloads(ReleaseFileRefused::digest('extra')));
+
+        $this->assertThrows(fn () => $this->saveKits($this->profile, 0, ['both-kit@1']), ReleaseFileRefused::class);
+
+        $this->openImage(fn (AssertableInertia $page) => $page
+            ->where('image.state.label', __('toolkits.states.failed'))
+            ->where('image.sentence', __('toolkits.image.failed', ['name' => 'Both-Kit']))
+            ->where('image.blocks.0.mark.label', __('toolkits.blocks.not_installed'))
+            ->missing('image.steps')
+            ->where('image.repair.output', ReleaseFileRefused::digest('extra')->getMessage()));
+    }
+
+    public function test_a_build_that_fails_after_a_save_offers_the_save_before(): void
+    {
+        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $this->app->make(DockerService::class)->exitCode = 1;
+        $this->saveKits($this->profile, 1, ['both-kit@1']);
+
+        $this->openImage(fn (AssertableInertia $page) => $page
+            ->where('image.state.label', __('toolkits.states.failed'))
+            ->where('image.repair.earlierSave', 1));
+    }
+
+    public function test_a_change_is_reviewed_on_its_reload_with_what_it_adds_and_takes_away(): void
+    {
+        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+
+        $this->get($this->draftAddress(['both-kit@1']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('draft')
+            ->reloadOnly('draft', fn (AssertableInertia $reload) => $reload
+                ->where('draft.chosen', ['both-kit@1'])
+                ->where('draft.blocks.0.name', 'Both-Kit')
+                ->where('draft.added', ['extra'])
+                ->where('draft.removed', [])
+                ->where('draft.problem', '')
+                ->where('draft.preview', fn (string $preview): bool => $preview !== '')));
+
+        $this->get($this->draftAddress([]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('draft', fn (AssertableInertia $reload) => $reload
+                ->where('draft.blocks', [])
+                ->where('draft.removed', ['demo'])));
+    }
+
+    public function test_two_toolkits_with_different_programs_under_one_name_cannot_be_saved(): void
+    {
+        $this->seedStep('my-files');
+        $this->seedStep('other-files');
+        $this->createEntry('my-rg', 'tool', $this->toolValue('my-files', ['rg']));
+        $this->createEntry('other-rg', 'tool', $this->toolValue('other-files', ['rg']));
+        $this->createEntry('my-kit', 'toolkit', $this->kitValue(['my-rg@1']));
+        $this->createEntry('other-kit', 'toolkit', $this->kitValue(['other-rg@1']));
+
+        $this->get($this->draftAddress(['my-kit@1', 'other-kit@1']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('draft', fn (AssertableInertia $reload) => $reload
+                ->where('draft.problem', trans_choice('toolkits.image.clash', 1, ['commands' => 'rg']))
+                ->where('draft.preview', '')
+                ->where('draft.blocks.0.isClashing', true)
+                ->where('draft.blocks.0.note', __('toolkits.blocks.clash', ['command' => 'rg', 'name' => 'Other-kit']))
+                ->where('draft.blocks.0.commands.0.isClashing', true)));
+    }
+
+    public function test_a_hidden_profile_has_no_image_page(): void
+    {
+        $hidden = $this->domain(ProfilesApi::class)->createHidden('toolkits.try', CreateProfileData::from([
+            'name' => 'Hidden',
+            'program' => 'claude',
+            'model' => 'haiku',
+            'brief' => 'Try the image.',
+        ]));
+
+        $this->withExceptionHandling()->get(route('toolkits.images.show', $hidden->id))->assertNotFound();
+    }
+
+    /**
+     * The address of the image with toolkits that are not saved yet.
+     *
+     * @param  list<string>  $chosen
+     */
+    private function draftAddress(array $chosen): string
+    {
+        return route('toolkits.images.show', [
+            'profile' => $this->profile->id,
+            'chosen' => $chosen,
+        ]);
+    }
+
+    /**
+     * Opens the page of the profile's image and checks what it sends.
+     *
+     * @param  callable(AssertableInertia): AssertableInertia  $check
+     */
+    private function openImage(callable $check): void
+    {
+        $this->get(route('toolkits.images.show', $this->profile->id))->assertInertia($check);
+    }
+}

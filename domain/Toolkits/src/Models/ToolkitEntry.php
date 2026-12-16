@@ -58,7 +58,6 @@ use PhpOption\Some;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> available()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> enabledFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
@@ -592,22 +591,6 @@ final class ToolkitEntry extends RootModel implements ReadableRecord
     protected function onAnyStep(Builder $query, array $stepKeys): void
     {
         $query->where('type', EntryType::Tool)->whereIn('definition->value->step->key', $stepKeys);
-    }
-
-    /**
-     * Orders the entries a profile has on before those none has.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function enabledFirst(Builder $query): void
-    {
-        $uses = ToolkitSelection::query()
-            ->selectRaw('count(*) > 0')
-            ->active()
-            ->whereRaw('applied_keys @> to_jsonb(toolkit_entries.key::text)');
-
-        $query->orderByDesc($uses);
     }
 
     /**

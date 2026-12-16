@@ -28,6 +28,7 @@ final class AttemptObservation extends JournalDto
      * @param  Option<ProgramCheckData>  $check
      * @param  Option<string>  $imageDigest
      * @param  bool  $installFailed
+     * @param  string  $output  the end of what was printed before it stopped
      */
     public function __construct(
         public readonly AttemptOperation $operation,
@@ -39,6 +40,7 @@ final class AttemptObservation extends JournalDto
         public readonly Option $check,
         public readonly Option $imageDigest,
         public readonly bool $installFailed,
+        public readonly string $output = '',
     ) {}
 
     /**
@@ -88,9 +90,11 @@ final class AttemptObservation extends JournalDto
     /**
      * The report that the work's attempt ended without an image, because an install failed for good or it was stopped.
      */
-    public static function stopped(BuildWork $work, bool $installFailed): self
+    public static function stopped(BuildWork $work, bool $installFailed, string $output): self
     {
-        return self::ofWork($work, AttemptOperation::Finish, None::create(), None::create(), $installFailed);
+        $report = self::ofWork($work, AttemptOperation::Finish, None::create(), None::create(), $installFailed);
+
+        return clone ($report, ['output' => $output]);
     }
 
     /**

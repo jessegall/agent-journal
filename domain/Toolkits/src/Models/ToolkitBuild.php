@@ -14,6 +14,7 @@ use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Dto\AttemptObservation;
+use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Dto\OfferedProgram;
@@ -65,11 +66,15 @@ use PhpOption\Some;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forChoice(int $choiceVersion, string $targetDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> forProfile(string $profileId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> inWork()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
+ * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
+ * @method static \App\Engine\Domains\ModelQuery<static> publishing(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withProof(string $proofDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
@@ -85,6 +90,11 @@ final class ToolkitBuild extends RootModel
      * How often a build is queued again by itself after its worker stopped halfway.
      */
     private const int OWN_RECOVERIES_LIMIT = 1;
+
+    /**
+     * The most of its output an attempt keeps.
+     */
+    private const int OUTPUT_BYTE_LIMIT = 16 * 1024;
 
     /**
      * How long a build may wait in the queue before its job counts as lost; longer than one build takes.
@@ -269,9 +279,56 @@ final class ToolkitBuild extends RootModel
     public function publishedTools(): array
     {
         $checks = $this->publishedChecks();
-        $failed = $checks->reject->hasPassed()->pluck('tool');
+        $failed = $this->failedTools();
 
         return $checks->where('essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
+    }
+
+    /**
+     * The attempt started last.
+     *
+     * @return Option<ToolkitAttempt>
+     */
+    public function newestAttempt(): Option
+    {
+        return $this->firstAttemptsNumbered($this->countAttempts());
+    }
+
+    /**
+     * What went wrong in the newest attempt as a person reads it: each command that did not run as it should with the end
+     * of its output, and the end of what the build itself printed.
+     */
+    public function problemText(): string
+    {
+        $parts = [];
+
+        foreach ($this->newestAttempt() as $attempt) {
+            foreach ($this->getChecksOfAttempt($attempt->number)->reject->hasPassed() as $check) {
+                $parts[] = $check->problemText();
+            }
+
+            $parts[] = $attempt->tail;
+        }
+
+        return trim(implode("\n\n", array_filter($parts)));
+    }
+
+    /**
+     * The command names of the tools the published attempt left out.
+     *
+     * @return list<string>
+     */
+    public function leftOutCommands(): array
+    {
+        return $this->publishedChecks()->whereIn('tool', $this->failedTools())->pluck('alias')->values()->all();
+    }
+
+    /**
+     * Whether the build ended without the whole image, so a person may want to do something about it.
+     */
+    public function isIncomplete(): bool
+    {
+        return $this->status->isOneOf(BuildStatus::Partial, BuildStatus::Failed, BuildStatus::Interrupted);
     }
 
     /**
@@ -397,7 +454,7 @@ final class ToolkitBuild extends RootModel
     {
         $outcome = $this->checkedOutcome($attempt, $observed);
 
-        $attempt->finish($outcome);
+        $attempt->finish($outcome, BoundedProgramOutput::endOf($observed->output, self::OUTPUT_BYTE_LIMIT));
 
         $this->active_attempt = None::create();
 
@@ -458,6 +515,16 @@ final class ToolkitBuild extends RootModel
         }
 
         return new Some(ToolkitDigest::of($proof));
+    }
+
+    /**
+     * The tools with a command that did not pass its check in the published attempt.
+     *
+     * @return list<string>
+     */
+    private function failedTools(): array
+    {
+        return $this->publishedChecks()->reject->hasPassed()->pluck('tool')->unique()->values()->all();
     }
 
     /**
@@ -675,6 +742,28 @@ final class ToolkitBuild extends RootModel
         $query->whereHas('attempts', static function (Builder $attempts) use ($digests): void {
             $attempts->whereIn('image_digest', $digests)->whereColumn('number', 'toolkit_builds.published_attempt');
         });
+    }
+
+    /**
+     * Orders the builds from the newest to the first requested.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Orders the builds from the first requested to the newest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('created_at')->orderBy('id');
     }
 
     /**

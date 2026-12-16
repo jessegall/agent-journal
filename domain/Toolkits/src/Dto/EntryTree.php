@@ -1,0 +1,173 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Dto;
+
+use App\Engine\Data\JournalDto;
+use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Enums\EntryType;
+
+/**
+ * Entries with everything they reach, by pin, to read what one of them gives: its own tools and those of the toolkits in
+ * it, each once.
+ */
+final class EntryTree extends JournalDto
+{
+    /**
+     * @param  array<string, FrozenEntryData>  $entries
+     */
+    public function __construct(public readonly array $entries) {}
+
+    /**
+     * The tools the entry gives, itself when it is one.
+     *
+     * @return list<FrozenEntryData>
+     */
+    public function toolsUnder(FrozenEntryData $entry): array
+    {
+        if ($entry->hasType(EntryType::Tool)) {
+            return [
+                $entry,
+            ];
+        }
+
+        $tools = [];
+
+        foreach ($this->toolsFirst($entry) as $linked) {
+            foreach ($this->toolsUnder($linked) as $tool) {
+                $tools[$tool->reference->key] = $tool;
+            }
+        }
+
+        return array_values($tools);
+    }
+
+    /**
+     * The entries the entry names, its own tools before the toolkits in it.
+     *
+     * @return list<FrozenEntryData>
+     */
+    private function toolsFirst(FrozenEntryData $entry): array
+    {
+        $pins = array_keys($entry->linkedPins());
+        $linked = array_map(fn (string $pin): FrozenEntryData => $this->entries[$pin], $pins);
+        $tools = array_filter($linked, static fn (FrozenEntryData $found): bool => $found->hasType(EntryType::Tool));
+
+        return [
+            ...$tools,
+            ...array_diff_key($linked, $tools),
+        ];
+    }
+
+    /**
+     * The command names the entry gives.
+     *
+     * @return list<string>
+     */
+    public function commandsUnder(FrozenEntryData $entry): array
+    {
+        $names = [];
+
+        foreach ($this->toolsUnder($entry) as $tool) {
+            $names = [
+                ...$names,
+                ...$tool->offeredPrograms(),
+            ];
+        }
+
+        return $names;
+    }
+
+    /**
+     * The command names of the entry that an install step brings, not the agent image.
+     *
+     * @return list<string>
+     */
+    public function installedCommandsUnder(FrozenEntryData $entry): array
+    {
+        $names = [];
+
+        foreach ($this->toolsUnder($entry) as $tool) {
+            if (! $this->isInBase($tool)) {
+                $names = [
+                    ...$names,
+                    ...$tool->offeredPrograms(),
+                ];
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * The names of the toolkits in the entry itself.
+     *
+     * @return list<string>
+     */
+    public function includedIn(FrozenEntryData $entry): array
+    {
+        $names = [];
+
+        foreach ($this->toolsFirst($entry) as $linked) {
+            if ($linked->hasType(EntryType::Toolkit)) {
+                $names[] = $linked->name;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Whether the agent image already holds everything the entry gives, so adding it changes nothing.
+     */
+    public function isInBase(FrozenEntryData $entry): bool
+    {
+        return $this->stepKeysUnder($entry) === [];
+    }
+
+    /**
+     * The install steps that bring the entry's tools; none for tools the agent image already holds.
+     *
+     * @return list<string>
+     */
+    public function stepKeysUnder(FrozenEntryData $entry): array
+    {
+        $keys = [];
+
+        foreach ($this->toolsUnder($entry) as $tool) {
+            foreach (array_keys($tool->linkedPins()) as $pin) {
+                $step = $this->entries[$pin];
+
+                if ($step->installsFiles()) {
+                    $keys[$step->reference->key] = $step->reference->key;
+                }
+            }
+        }
+
+        return array_values($keys);
+    }
+
+    /**
+     * The command names two different tools under the entries both give, each with the keys of those tools.
+     *
+     * @param  list<FrozenEntryData>  $entries
+     * @return array<string, list<string>>
+     */
+    public function clashesAmong(array $entries): array
+    {
+        $holders = [];
+
+        foreach ($entries as $entry) {
+            foreach ($this->toolsUnder($entry) as $tool) {
+                foreach ($tool->offeredPrograms() as $name) {
+                    $holders[$name][$tool->reference->key] = $tool->reference->key;
+                }
+            }
+        }
+
+        $clashes = array_filter($holders, static fn (array $tools): bool => count($tools) > 1);
+
+        return array_map(array_values(...), $clashes);
+    }
+}

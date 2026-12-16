@@ -47,6 +47,7 @@ final readonly class SelectionReviewer
             'mode' => $data->mode,
             'expectedVersion' => $data->version,
             'manifest' => $manifest,
+            'arrangement' => array_map(static fn (EntryReferenceData $kit): string => $kit->key, $data->chosen),
             'restoreVersion' => $data->restoreVersion,
             'fingerprint' => $fingerprint,
             'givenFingerprint' => $data->preview,

@@ -34,8 +34,7 @@
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 },
                 {
                     "key": "quit",
@@ -46,8 +45,7 @@
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 }
             ],
             "pageSize": 0,

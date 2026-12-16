@@ -32,6 +32,7 @@ const LIST_WIDTH = 460;
             <section
                 v-if="!listHidden"
                 scroll-region
+                data-list-pane
                 class="shrink-0 overflow-y-auto border-border @2xl:block @2xl:max-h-none @2xl:border-b-0"
                 :class="{
                     'max-h-[45%] border-b': narrowShows === 'both' && $slots.reader,

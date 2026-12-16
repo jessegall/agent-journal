@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
- * Which entries the catalogue lists: the kits, the tools, the install steps, or everything made here.
+ * Which entries the catalogue lists: the toolkits, the tools, or everything made here.
  */
 enum ToolkitListFilter: string implements ListFilter
 {
@@ -21,18 +21,18 @@ enum ToolkitListFilter: string implements ListFilter
 
     case Toolkits = '';
     case Tools = 'tools';
-    case Steps = 'steps';
     case Local = 'local';
 
     /**
-     * The address of an entry, with the catalogue beside it showing entries of its type.
+     * The address of an entry, with the list beside it showing entries of its type; an
+     * install step stands beside the toolkits, as it is in no list.
      */
     public static function addressOf(ToolkitEntry $entry): string
     {
         $filter = match ($entry->type) {
             EntryType::Toolkit => self::Toolkits,
             EntryType::Tool => self::Tools,
-            EntryType::Step => self::Steps,
+            EntryType::Step => self::Toolkits,
         };
         $values = array_filter([
             'entry' => $entry->id,
@@ -48,7 +48,6 @@ enum ToolkitListFilter: string implements ListFilter
         return match ($this) {
             self::Toolkits => __('toolkits.filters.toolkits'),
             self::Tools => __('toolkits.filters.tools'),
-            self::Steps => __('toolkits.filters.steps'),
             self::Local => __('toolkits.filters.local'),
         };
     }
@@ -59,7 +58,6 @@ enum ToolkitListFilter: string implements ListFilter
         match ($this) {
             self::Toolkits => $query->scopes(['ofType' => [EntryType::Toolkit]]),
             self::Tools => $query->scopes(['ofType' => [EntryType::Tool]]),
-            self::Steps => $query->scopes(['ofType' => [EntryType::Step]]),
             self::Local => $query->scopes(['ofOrigin' => [EntryOrigin::Local]]),
         };
     }

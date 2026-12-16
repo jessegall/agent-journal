@@ -6,10 +6,10 @@ namespace Domain\Toolkits\Data;
 
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Enums\StateTone;
 use Domain\Toolkits\CatalogEntrySource;
 use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\EntrySummaryReader;
+use Domain\Toolkits\EntryUsageReader;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
@@ -50,24 +50,11 @@ final class ToolkitEntryReaderData extends RecordReaderData
             EntryType::Step => self::withStep($reader, $entry),
         };
 
-        return self::withUsage($described, $entry)
+        $state = new EntryUsageReader()->stateOf($entry);
+
+        return $described
+            ->withState($state->label, $state->tone)
             ->withCountedSection(__('toolkits.reader.versions'), self::versionLinesOf($entry));
-    }
-
-    /**
-     * The reader with whether any profile has the entry on, and how many do.
-     */
-    private static function withUsage(RecordReaderData $reader, ToolkitEntry $entry): RecordReaderData
-    {
-        $profileCount = new CatalogEntrySource()->profileCounts([$entry->key])[$entry->key] ?? 0;
-
-        if ($profileCount === 0) {
-            return $reader->withState(__('toolkits.sections.disabled'), StateTone::Quiet);
-        }
-
-        $profiles = trans_choice('toolkits.profiles', $profileCount);
-
-        return $reader->withState(__('toolkits.reader.enabled', ['profiles' => $profiles]), StateTone::Good);
     }
 
     /**

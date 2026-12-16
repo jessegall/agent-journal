@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Dto;
+
+use App\Engine\Data\JournalDto;
+use App\Http\Data\ReaderStateData;
+use Domain\Toolkits\Data\EntryReferenceData;
+use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Models\ToolkitAttempt;
+use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Models\ToolkitSelection;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * The image of one profile as it is now: the toolkits on its base, from the top down, with everything they reach, and the
+ * newest build of that choice. An image with only the base needs no build and is always ready.
+ */
+final class ProfileImage extends JournalDto
+{
+    /**
+     * @param  list<FrozenEntryData>  $stack
+     * @param  EntryTree  $tree
+     * @param  Option<ToolkitBuild>  $build
+     */
+    public function __construct(
+        public readonly array $stack,
+        public readonly EntryTree $tree,
+        public readonly Option $build,
+    ) {}
+
+    /**
+     * The image of the selection, or only the base for a profile that never had one.
+     *
+     * @param  ToolkitSelection|null  $selection
+     * @param  ToolkitBuild|null  $build
+     * @return self
+     */
+    public static function of(ToolkitSelection|null $selection, ToolkitBuild|null $build): self
+    {
+        $tree = $selection?->tree() ?? new EntryTree([]);
+
+        return new self($selection?->stack() ?? [], $tree, Option::fromValue($build));
+    }
+
+    /**
+     * The image these toolkits would make, without a build.
+     *
+     * @param  list<EntryReferenceData>  $chosen
+     * @param  EntryTree  $tree
+     * @return self
+     */
+    public static function ofPins(array $chosen, EntryTree $tree): self
+    {
+        $stack = [];
+
+        foreach ($chosen as $reference) {
+            foreach (Option::fromArraysValue($tree->entries, $reference->pin()) as $toolkit) {
+                $stack[] = $toolkit;
+            }
+        }
+
+        return new self($stack, $tree, None::create());
+    }
+
+    /**
+     * Every command its toolkits give, each once.
+     *
+     * @return list<string>
+     */
+    public function commands(): array
+    {
+        $names = [];
+
+        foreach ($this->stack as $toolkit) {
+            $names = [
+                ...$names,
+                ...$this->tree->commandsUnder($toolkit),
+            ];
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * Where the image is.
+     */
+    public function status(): BuildStatus
+    {
+        if ($this->stack === []) {
+            return BuildStatus::Ready;
+        }
+
+        return $this->build
+            ->map(static fn (ToolkitBuild $build): BuildStatus => $build->status)
+            ->getOrElse(BuildStatus::Queued);
+    }
+
+    /**
+     * The build that ended without the whole image, so a person may want to do something about it.
+     *
+     * @return Option<ToolkitBuild>
+     */
+    public function incompleteBuild(): Option
+    {
+        return $this->build->filter(static fn (ToolkitBuild $build): bool => $build->isIncomplete());
+    }
+
+    /**
+     * The image's state as a badge.
+     */
+    public function state(): ReaderStateData
+    {
+        $status = $this->status();
+
+        return ReaderStateData::from(['label' => $status->label(), 'tone' => $status->tone()]);
+    }
+
+    /**
+     * The names of its toolkits, from the top down.
+     *
+     * @return list<string>
+     */
+    public function toolkitNames(): array
+    {
+        return array_map(static fn (FrozenEntryData $toolkit): string => $toolkit->name, $this->stack);
+    }
+
+    /**
+     * The names of its toolkits after each other, or that only the base is there.
+     */
+    public function stackLine(): string
+    {
+        return implode(', ', $this->toolkitNames()) ?: __('toolkits.images.bare');
+    }
+
+    /**
+     * The command names two different tools on the image both give.
+     *
+     * @return list<string>
+     */
+    public function clashingCommands(): array
+    {
+        return array_keys($this->tree->clashesAmong($this->stack));
+    }
+
+    /**
+     * The first command of the toolkit another one on the image gives too, as another program.
+     *
+     * @return Option<ToolkitClash>
+     */
+    public function clashOf(FrozenEntryData $toolkit): Option
+    {
+        $own = array_values(array_intersect($this->tree->commandsUnder($toolkit), $this->clashingCommands()));
+
+        foreach ($this->stack as $other) {
+            $shared = array_intersect($own, $this->tree->commandsUnder($other));
+
+            if ($shared !== [] && $other !== $toolkit) {
+                return new Some(new ToolkitClash(array_first($shared), $other->name));
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The install steps of the image in the order they are installed.
+     *
+     * @return list<string>
+     */
+    public function stepKeys(): array
+    {
+        $keys = [];
+
+        foreach ($this->tree->entries as $entry) {
+            if ($entry->installsFiles()) {
+                $keys[] = $entry->reference->key;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * The install steps the newest attempt finished.
+     *
+     * @return list<string>
+     */
+    public function finishedSteps(): array
+    {
+        return $this->build
+            ->flatMap(static fn (ToolkitBuild $build): Option => $build->newestAttempt())
+            ->map(static fn (ToolkitAttempt $attempt): array => $attempt->steps)
+            ->getOrElse([]);
+    }
+
+    /**
+     * The install step the newest attempt is at, or stopped at; none once all are finished.
+     *
+     * @return Option<string>
+     */
+    public function stepAtHand(): Option
+    {
+        $left = array_diff($this->stepKeys(), $this->finishedSteps());
+
+        return Option::fromValue(array_first($left));
+    }
+
+    /**
+     * The first toolkit the install step belongs to.
+     *
+     * @return Option<FrozenEntryData>
+     */
+    public function toolkitOfStep(string $step): Option
+    {
+        foreach ($this->stack as $toolkit) {
+            if (in_array($step, $this->tree->stepKeysUnder($toolkit), true)) {
+                return new Some($toolkit);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The command names left out of the image, as a command of their tool did not pass its check.
+     *
+     * @return list<string>
+     */
+    public function leftOutCommands(): array
+    {
+        return $this->build->map(static fn (ToolkitBuild $build): array => $build->leftOutCommands())->getOrElse([]);
+    }
+}

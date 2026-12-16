@@ -21,6 +21,16 @@ final class EntryReferenceData extends JournalData
     ) {}
 
     /**
+     * The entry a pin such as search-tools@2 names.
+     */
+    public static function ofPin(string $pin): self
+    {
+        [$key, $version] = explode('@', $pin, 2);
+
+        return new self($key, (int) $version);
+    }
+
+    /**
      * The pin as one word, such as search-tools@2.
      */
     public function pin(): string

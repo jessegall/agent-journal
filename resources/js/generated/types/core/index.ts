@@ -661,7 +661,6 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
-readonly section: string | null,
 };
 export type HereDocument = {
 readonly delimiter: string,
@@ -868,7 +867,6 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
-readonly section: string | null,
 };
 export type ListPageLayout<TModel> = {
 results?: ListResultsData,
@@ -1897,7 +1895,6 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
-readonly section: string | null,
 };
 export type TextBlockData = {
 readonly html: string | null,

@@ -127,6 +127,16 @@ final class ToolkitCheck extends ChildModel
     }
 
     /**
+     * The command with the end of its output and how it exited.
+     */
+    public function problemText(): string
+    {
+        $exit = $this->exit_code->map(static fn (int $code): string => "exit {$code}")->getOrElse('');
+
+        return trim(implode("\n", array_filter([$this->alias, $this->tail, $exit])));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

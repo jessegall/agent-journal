@@ -32,7 +32,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
         $this->get($this->addressOf('web-development'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.title', 'Web development')
             ->where('reader.meta', 'web-development · version 1')
-            ->where('reader.state.label', __('toolkits.sections.disabled'))
+            ->where('reader.state.label', __('toolkits.usage.base'))
             ->where('reader.fields.1.value', trans_choice('toolkits.reader.tools_direct', 0, ['total' => 6]))
             ->has('reader.sections.0.lines', 6)
             ->where('reader.sections.0.lines', fn ($lines): bool => collect($lines)->contains([

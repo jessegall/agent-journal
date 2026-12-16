@@ -7,7 +7,10 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use Domain\Toolkits\Data\ArrangeToolkitSelectionData;
+use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Dto\SelectionReview;
 use Domain\Toolkits\Dto\TargetChange;
 use Domain\Toolkits\Enums\SelectionMode;
@@ -43,6 +46,7 @@ use PhpOption\Some;
  * @property Option<string> $retired_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property list<string> $arrangement
  * @property-read Collection<int, ToolkitChoice> $choices
  * @property-read int|null $choices_count
  * @property-read ToolkitChoice|null $latestChoice
@@ -55,6 +59,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usingAnyKey(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> usingKey(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> withPrograms()
  *
  * @mixin \Eloquent
  */
@@ -70,10 +75,12 @@ final class ToolkitSelection extends RootModel
         'version' => 0,
         'applied_version' => 0,
         'applied_keys' => '[]',
+        'arrangement' => '[]',
     ];
 
     /**
      * @column applied_keys list<string>
+     * @column arrangement list<string>
      * @column draft \PhpOption\Option<\Domain\Toolkits\Data\ToolkitManifestData>
      * @column draft_actor_id \PhpOption\Option<string>
      * @column draft_at \PhpOption\Option<string>
@@ -89,6 +96,7 @@ final class ToolkitSelection extends RootModel
             'version' => 'integer',
             'applied_version' => 'integer',
             'applied_keys' => 'array',
+            'arrangement' => 'array',
             'draft' => OptionCast::class.':'.ToolkitManifestData::class,
             'draft_actor_id' => OptionCast::class,
             'draft_at' => OptionCast::class,
@@ -139,6 +147,7 @@ final class ToolkitSelection extends RootModel
         if ($review->mode->isApplying()) {
             $this->applied_version = $this->version;
             $this->applied_keys = $review->manifest->keys();
+            $this->arrangement = $review->arrangement;
         }
 
         $this->save();
@@ -146,6 +155,18 @@ final class ToolkitSelection extends RootModel
         if ($review->mode->isApplying()) {
             $this->createChoice($actor, $review);
         }
+
+        $this->raise(new ToolkitSelectionChanged($this->id, $this->version));
+    }
+
+    /**
+     * Keeps the order its owner gave the toolkits, which is no new version, as it changes nothing for agents.
+     */
+    public function arrange(ArrangeToolkitSelectionData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->save();
 
         $this->raise(new ToolkitSelectionChanged($this->id, $this->version));
     }
@@ -187,6 +208,47 @@ final class ToolkitSelection extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Everything the applied choice reaches; nothing before the first Save.
+     */
+    public function tree(): EntryTree
+    {
+        return $this->latestChoice?->manifest->tree() ?? new EntryTree([]);
+    }
+
+    /**
+     * The toolkits of the applied choice from the top of the image down, in the order their owner gave them; one without
+     * a place yet stands on top.
+     *
+     * @return list<FrozenEntryData>
+     */
+    public function stack(): array
+    {
+        $chosen = $this->latestChoice?->manifest->chosenToolkits() ?? [];
+
+        usort($chosen, $this->inArrangement(...));
+
+        return $chosen;
+    }
+
+    /**
+     * Which of two toolkits its owner placed higher.
+     */
+    private function inArrangement(FrozenEntryData $first, FrozenEntryData $second): int
+    {
+        return $this->placeOf($first) <=> $this->placeOf($second);
+    }
+
+    /**
+     * The place its owner gave the toolkit; before all others for one without a place.
+     */
+    private function placeOf(FrozenEntryData $toolkit): int
+    {
+        $place = array_search($toolkit->reference->key, $this->arrangement, true);
+
+        return $place === false ? -1 : (int) $place;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -215,6 +277,16 @@ final class ToolkitSelection extends RootModel
     public function choicesNumbered(int $number): HasMany
     {
         return $this->choices()->where('number', $number);
+    }
+
+    /**
+     * The choices saved last, newest first.
+     *
+     * @return HasMany<ToolkitChoice, $this>
+     */
+    public function newestChoices(int $limit): HasMany
+    {
+        return $this->choices()->orderByDesc('number')->limit($limit);
     }
 
     /**

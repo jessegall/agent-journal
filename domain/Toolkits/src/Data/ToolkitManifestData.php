@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Enums\EntryType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -49,5 +50,42 @@ final class ToolkitManifestData extends JournalData
         $entries = array_filter($this->entries, static fn (FrozenEntryData $entry): bool => $entry->hasType($type));
 
         return array_values($entries);
+    }
+
+    /**
+     * The manifest's entries by pin, to read what each of them gives.
+     */
+    public function tree(): EntryTree
+    {
+        $entries = [];
+
+        foreach ($this->entries as $entry) {
+            $entries[$entry->reference->pin()] = $entry;
+        }
+
+        return new EntryTree($entries);
+    }
+
+    /**
+     * The chosen toolkits, sorted by key.
+     *
+     * @return list<FrozenEntryData>
+     */
+    public function chosenToolkits(): array
+    {
+        $entries = $this->tree()->entries;
+        $pins = array_map(static fn (EntryReferenceData $chosen): string => $chosen->pin(), $this->chosen);
+
+        return array_map(static fn (string $pin): FrozenEntryData => $entries[$pin], $pins);
+    }
+
+    /**
+     * The names of the chosen toolkits, or that only the base is there.
+     */
+    public function chosenLine(): string
+    {
+        $names = array_map(static fn (FrozenEntryData $toolkit): string => $toolkit->name, $this->chosenToolkits());
+
+        return implode(', ', $names) ?: __('toolkits.images.bare');
     }
 }

@@ -8,9 +8,7 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Toolkits\CatalogEntrySource;
-use Domain\Toolkits\Data\ToolkitEntryListItemData;
-use Domain\Toolkits\EntrySummaryReader;
+use Domain\Toolkits\EntryUsageReader;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
@@ -18,8 +16,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The catalogue of kits, tools and install steps, one type at a time, those a profile has on first, and the entry shown
- * beside it.
+ * The list of toolkits and tools, one type at a time, beside the images they go in.
  *
  * @extends ListPageLayout<ToolkitEntry>
  */
@@ -34,23 +31,25 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListQuery
     {
-        return new ListQuery(ToolkitEntry::query()->available()->enabledFirst()->orderedByName());
+        return new ListQuery(ToolkitEntry::query()->available()->orderedByName());
     }
 
     #[Override]
     final protected function itemsOf(array $records): array
     {
-        $summaries = new EntrySummaryReader()->summariesOf($records);
-        $profileCounts = new CatalogEntrySource()->profileCounts(array_keys($summaries));
-        $items = [];
+        return new EntryUsageReader()->itemsOf($records);
+    }
 
-        foreach ($records as $entry) {
-            $profileCount = $profileCounts[$entry->key] ?? 0;
+    #[Override]
+    final protected function topComponent(): Option
+    {
+        return self::relativeComponent('components/image/UnsavedImages');
+    }
 
-            $items[] = ToolkitEntryListItemData::summarized($entry, $summaries[$entry->key], $profileCount);
-        }
-
-        return $items;
+    #[Override]
+    final protected function itemComponent(): Option
+    {
+        return self::relativeComponent('components/list/ToolkitListItem');
     }
 
     #[Override]
@@ -73,12 +72,6 @@ abstract class ToolkitsPageLayout extends ListPageLayout
             'title' => __('toolkits.empty_notice.title'),
             'text' => __('toolkits.empty_notice.text'),
         ]);
-    }
-
-    #[Override]
-    final protected function landingLine(): Option
-    {
-        return new Some(__('toolkits.landing_line'));
     }
 
     #[Override]

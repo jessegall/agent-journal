@@ -21,8 +21,7 @@
                     "mark": "{state.state_docker}",
                     "markLabel": "",
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 },
                 {
                     "key": "docker_running",
@@ -33,8 +32,7 @@
                     "mark": "{state.state_docker_running}",
                     "markLabel": "",
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 },
                 {
                     "key": "version",
@@ -45,8 +43,7 @@
                     "mark": "{state.state_version}",
                     "markLabel": "",
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 },
                 {
                     "key": "address",
@@ -57,8 +54,7 @@
                     "mark": "{state.state_address}",
                     "markLabel": "",
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 },
                 {
                     "key": "space",
@@ -69,8 +65,7 @@
                     "mark": "{state.state_space}",
                     "markLabel": "",
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 },
                 {
                     "key": "earlier",
@@ -81,8 +76,7 @@
                     "mark": "{state.state_earlier}",
                     "markLabel": "",
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 }
             ],
             "pageSize": 0,

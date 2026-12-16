@@ -20,6 +20,7 @@ use Domain\Core\Actors\ActorsDomain;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
+use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
@@ -29,6 +30,7 @@ use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
+use Domain\Toolkits\Http\Pages\ImageShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
@@ -81,6 +83,7 @@ final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain,
             ArchiveToolkitEntryCommand::class,
             ImportToolkitCatalogCommand::class,
             SaveToolkitSelectionCommand::class,
+            ArrangeToolkitSelectionCommand::class,
             ReconcileToolkitSelectionCommand::class,
             ResumeToolkitBuildCommand::class,
             RetryToolkitBuildCommand::class,
@@ -152,6 +155,7 @@ final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain,
     {
         return [
             ToolkitsIndexPage::class,
+            ImageShowPage::class,
             ToolkitEntryShowPage::class,
         ];
     }

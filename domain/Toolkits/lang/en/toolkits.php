@@ -3,6 +3,105 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Image ]----------
+
+    'image.retried' => 'Building again.',
+    'image.saved' => 'Saved. Building the image.',
+    'image.clash' => '{1} :commands comes from two toolkits. Take one of them out.|[2,*] :commands come from two toolkits. Take one of them out.',
+    'image.meta' => 'Image · :driver',
+    'image.base' => ':driver · always there',
+    'image.save' => 'Save :number · :toolkits',
+    'image.step' => 'Step :step of :count',
+    'image.ready' => 'New agents start with this.',
+    'image.queued' => 'New agents wait until this is built.',
+    'image.building' => 'Installing :name. New agents wait until it is done.',
+    'image.assembling' => 'Putting it together. New agents wait until this is built.',
+    'image.checking' => 'Checking every command. New agents wait until this is built.',
+    'image.partial' => '{1} :commands didn’t pass its check and is left out. Everything else works.|[2,*] :commands didn’t pass their check and are left out. Everything else works.',
+    'image.failed' => ':name couldn’t be installed, so new agents can’t start.',
+    'image.failed_whole' => 'The image couldn’t be built, so new agents can’t start.',
+    'image.interrupted' => 'The build was cut off before it was done. Your toolkits are fine. New agents wait until you retry.',
+    'image.keeping' => '{0} |{1} 1 running agent keeps what it started with.|[2,*] :count running agents keep what they started with.',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.image.retry' => 'Retry',
+    'frontend.image.earlier' => 'Go back to save :number',
+    'frontend.image.details' => 'Details',
+    'frontend.image.drop' => 'Drop it here',
+    'frontend.image.drop_out' => 'Drop here to take it out',
+    'frontend.image.leave_title' => 'Leave without saving?',
+    'frontend.image.leave_line' => 'An image has changes that are not saved. They are lost when you leave.',
+    'frontend.image.empty' => 'Only the base so far. Drag a toolkit here to give these agents more commands.',
+    'frontend.image.slot' => 'Drag a toolkit here',
+    'frontend.image.order' => 'Arrange them as you like. The order changes nothing for agents.',
+    'frontend.image.added' => 'Added',
+    'frontend.image.held' => 'In image',
+    'frontend.image.add' => 'Add',
+    'frontend.image.add_named' => 'Add :name',
+    'frontend.image.renew' => 'Update',
+    'frontend.image.grip' => 'Move :name with the arrow keys',
+    'frontend.image.more' => 'More for :name',
+    'frontend.image.take_out' => 'Take out :name',
+    'frontend.image.open' => 'Open toolkit',
+    'frontend.image.up' => 'Move up',
+    'frontend.image.down' => 'Move down',
+    'frontend.image.remove' => 'Remove',
+    'frontend.image.taken_out' => 'Taken out',
+    'frontend.image.put_back' => 'Put back',
+    'frontend.image.adds' => 'Adds',
+    'frontend.image.takes_away' => 'Takes away',
+    'frontend.image.same' => 'Agents keep the same commands.',
+    'frontend.image.discard' => 'Discard',
+    'frontend.image.save' => 'Save',
+    'frontend.image.unsaved' => 'Not saved',
+    'frontend.image.unsaved_line' => 'Agents don’t have this yet. Save to build it.',
+    'frontend.image.restore' => 'Restore',
+    'frontend.image.restore_named' => 'Restore save :number',
+    'frontend.image.base' => 'Base',
+    'frontend.image.saves' => 'Saves',
+    'frontend.image.in_use' => 'in use',
+
+    // ----------[ Blocks ]----------
+
+    'blocks.clash' => ':command comes from :name too. Keep one of them.',
+    'blocks.includes' => 'Includes :names.',
+    'blocks.shared' => '{1} :commands is in :name too, and installed once.|[2,*] :commands are in :name too, and installed once.',
+    'blocks.newer' => 'Version :version updates what it installs.',
+    'blocks.newer_adds' => 'Version :version adds :added.',
+    'blocks.newer_removes' => 'Version :version takes away :removed.',
+    'blocks.newer_changes' => 'Version :version adds :added and takes away :removed.',
+    'blocks.left_out' => ':commands left out',
+    'blocks.not_installed' => 'Not installed',
+    'blocks.installing' => 'Installing',
+    'blocks.installed' => 'Installed',
+
+    // ----------[ And ]----------
+
+    'and' => ' and ',
+
+    // ----------[ States ]----------
+
+    'states.queued' => 'Waiting to build',
+    'states.building' => 'Building',
+    'states.ready' => 'Ready',
+    'states.partial' => 'Partly ready',
+    'states.failed' => 'Failed',
+    'states.interrupted' => 'Stopped halfway',
+
+    // ----------[ Usage ]----------
+
+    'usage.base' => 'In the base',
+    'usage.images' => '{0} In no image|{1} In 1 image|[2,*] In :count images',
+
+    // ----------[ Images ]----------
+
+    'images.title' => 'Images',
+    'images.line' => 'An image is what an agent starts with: the base, and the toolkits you put on it. Each profile has one. Open one to change it, or drag a toolkit onto it.',
+    'images.bare' => 'Only the base',
+    'images.base' => 'Base · :driver',
+    'images.description' => 'Image of :name: :toolkits, :state',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Choose the command-line programs each profile gives its agents.',
@@ -46,18 +145,8 @@ return [
 
     'title' => 'Toolkits',
 
-    // ----------[ Sections ]----------
-
-    'sections.enabled' => 'Enabled',
-    'sections.disabled' => 'Disabled',
-
-    // ----------[ Profiles ]----------
-
-    'profiles' => '{1} 1 profile|[2,*] :count profiles',
-
     // ----------[ Reader ]----------
 
-    'reader.enabled' => 'Enabled in :profiles',
     'reader.version' => 'version :number',
     'reader.version_title' => 'Version :number',
     'reader.version_shipped' => 'Added :date',
@@ -88,10 +177,6 @@ return [
 
     'running_work' => 'Builds the image of :profile',
 
-    // ----------[ Landing Line ]----------
-
-    'landing_line' => 'Command-line programs to give the agents of a profile.',
-
     // ----------[ Empty Notice ]----------
 
     'empty_notice.title' => 'No entries here',
@@ -101,8 +186,7 @@ return [
 
     'filters.toolkits' => 'Toolkits',
     'filters.tools' => 'Tools',
-    'filters.steps' => 'Install steps',
-    'filters.local' => 'Local',
+    'filters.local' => 'Made here',
 
     // ----------[ Types ]----------
 

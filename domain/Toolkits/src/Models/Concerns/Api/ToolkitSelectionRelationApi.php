@@ -14,5 +14,6 @@ trait ToolkitSelectionRelationApi
 {
     use ToolkitSelectionChoicesApi;
     use ToolkitSelectionChoicesNumberedApi;
+    use ToolkitSelectionNewestChoicesApi;
     use ToolkitSelectionLatestChoiceApi;
 }

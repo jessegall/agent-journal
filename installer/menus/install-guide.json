@@ -34,8 +34,7 @@
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 },
                 {
                     "onSelect": {
@@ -50,8 +49,7 @@
                     "mark": null,
                     "markLabel": null,
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 }
             ],
             "pageSize": 0,

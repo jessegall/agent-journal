@@ -5,29 +5,38 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Http\Data\ListPageItemData;
-use Domain\Toolkits\Models\ToolkitEntry;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A catalogue entry in the list: its name with what it holds under it, among the entries a profile has on or those none
- * has.
+ * A toolkit or a tool in the list: its name with the commands it gives under it, and in how many images it is.
  */
 #[TypeScript]
 final class ToolkitEntryListItemData extends ListPageItemData
 {
     /**
-     * The entry's item with what it holds, and how many profiles have it on.
+     * Where the entry is now, such as In the base or In 2 images.
      */
-    public static function summarized(ToolkitEntry $entry, string $summary, int $profileCount): ListPageItemData
+    public string $usage = '';
+
+    /**
+     * The toolkit as a block to put on an image; none for a tool, or a toolkit that changes nothing on one.
+     */
+    public ImageBlockData|Optional $block;
+
+    /**
+     * The item with the block it puts on an image.
+     */
+    public function withBlock(ImageBlockData $block): self
     {
-        $item = self::of($entry->id, $entry->name, $entry->type->icon(), route('toolkits.show', $entry->id));
+        return clone ($this, ['block' => $block]);
+    }
 
-        if ($profileCount === 0) {
-            return $item->withLine($summary)->inSection(__('toolkits.sections.disabled'));
-        }
-
-        $profiles = trans_choice('toolkits.profiles', $profileCount);
-
-        return $item->withLine("{$summary} · {$profiles}")->inSection(__('toolkits.sections.enabled'));
+    /**
+     * The item with the words for where the entry is now.
+     */
+    public function withUsage(string $usage): self
+    {
+        return clone ($this, ['usage' => $usage]);
     }
 }

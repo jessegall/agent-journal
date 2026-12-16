@@ -62,21 +62,6 @@ const landing: ListLandingData = {
 };
 
 describe("ListPageLayout", () => {
-    it("draws the heading of a section once, above the first row that names it", () => {
-        const [first, second] = rows;
-        const items = [
-            { ...first!, section: "Enabled" },
-            { ...second!, section: "Enabled" },
-            { ...first!, key: "third", section: "Disabled" },
-        ];
-        const props = listPageLayout({ title: "Agents", items, ...notices });
-        const view = mount(hosted(ListPage), { props });
-
-        const headings = view.findAll("[data-list-section]").map((heading) => heading.text());
-
-        expect(headings).toEqual(["Enabled", "Disabled"]);
-    });
-
     it("draws the layout a page object sends: rows with icon, mark and line, actions, views and filters", async () => {
         const props = listPageLayout({
             title: "Agents",

@@ -22,8 +22,7 @@
                     "mark": null,
                     "markLabel": "Started {row.started}",
                     "contextMenu": null,
-                    "actions": [],
-                    "section": null
+                    "actions": []
                 }
             ],
             "pageSize": 0,

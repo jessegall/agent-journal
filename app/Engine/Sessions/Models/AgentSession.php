@@ -41,6 +41,8 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> onChosenPrograms()
  * @method static \App\Engine\Domains\ModelQuery<static> onDriver(class-string<\App\Engine\Drivers\Contracts\Driver> $driver)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usingImages(list<string> $digests)
@@ -173,5 +175,28 @@ final class AgentSession extends RootModel
     protected function onDriver(Builder $query, string $driver): void
     {
         $query->where('driver', $driver::key());
+    }
+
+    /**
+     * Limits the sessions to those of the actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function ofActorIds(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the sessions to those on an image with chosen programs, not on a driver's own image alone.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onChosenPrograms(Builder $query): void
+    {
+        $query->whereNotNull('program_image')->where('program_image->selectionDigest', '!=', '');
     }
 }

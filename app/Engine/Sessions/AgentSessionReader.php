@@ -42,4 +42,15 @@ final readonly class AgentSessionReader
 
         return $session->flatMap(static fn (AgentSession $kept): Option => Option::fromValue($kept->updated_at));
     }
+
+    /**
+     * How many sessions of the actors run on an image of their own choice of programs, which each keeps.
+     *
+     * @param  list<string>  $actorIds
+     * @return int
+     */
+    public function countOnImages(array $actorIds): int
+    {
+        return AgentSession::query()->ofActorIds($actorIds)->onChosenPrograms()->count();
+    }
 }
