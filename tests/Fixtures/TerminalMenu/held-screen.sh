@@ -20,6 +20,7 @@ main() {
         held) menu_held run_slow_screens ;;
         stopped) menu_held stop_between_screens ;;
         chosen) draw_chosen_row ;;
+        turns) spinner_turns "$STATE_JSON" > "$HOME/result" ;;
         details) printf '%s' "$LOG_TEXT" > "$HOME/steps.log"
             # shellcheck disable=SC1091
             . "$RELEASE/installer/lib/install-menu.sh"

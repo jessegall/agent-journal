@@ -127,6 +127,29 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertMatchesRegularExpression('/>.*\[ Send 1 file \]/', $drawn);
     }
 
+    public function test_a_running_check_keeps_its_spinner_turning_and_finished_checks_do_not(): void
+    {
+        $turns = fn (string $mark): string => $this->spinnerTurns([
+            'screen' => [
+                'sections' => [
+                    [
+                        'type' => 'list',
+                        'items' => [
+                            [
+                                'key' => 'space',
+                                'label' => 'Disk space',
+                                'mark' => $mark,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertSame('true', $turns('running'));
+        $this->assertSame('false', $turns('done'));
+    }
+
     public function test_a_screen_24_lines_high_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
     {
         $lines = array_map(static fn (int $at): array => [
@@ -675,5 +698,23 @@ final class MenuScreenScriptTest extends TestCase
         $this->docker = RecordedDocker::missing();
 
         return $this->docker;
+    }
+
+    /**
+     * Whether the menu library keeps the screen turning for its spinners.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    private function spinnerTurns(array $state): string
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'turns',
+            'STATE_JSON' => (string) json_encode($state),
+        ]);
+
+        return trim((string) file_get_contents("{$docker->home}/result"));
     }
 }
