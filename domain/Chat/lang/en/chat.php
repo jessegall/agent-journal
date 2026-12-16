@@ -197,7 +197,7 @@ return [
 
     // ----------[ Mark Dialog ]----------
 
-    'mark_dialog.unavailable' => 'This content is not available to you.',
+    'mark_dialog.unavailable' => 'This content cannot be shown.',
     'mark_dialog.unavailable_label' => 'Details',
 
     // ----------[ Process Outcome ]----------

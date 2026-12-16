@@ -14,7 +14,7 @@ use Domain\Chat\Models\ChatMark;
 use Override;
 
 /**
- * Opens the mark of a saved or edited memory: the text as it was saved, for the agent the memory belongs to only.
+ * Opens the mark of a saved or edited memory: the text as it was saved, for everyone who reads the chat.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class MemoryDialog implements MarkDialog
@@ -35,7 +35,7 @@ final readonly class MemoryDialog implements MarkDialog
     public function read(ChatMark $mark, Actor $viewer, array $payload): MarkDialogData
     {
         $text = $payload['text'] ?? null;
-        $isReadable = $viewer->getKey() === $mark->actor_id && is_int($payload['number'] ?? null) && is_string($text);
+        $isReadable = is_int($payload['number'] ?? null) && is_string($text);
 
         if (! $isReadable) {
             return MarkDialogData::unavailable($mark);

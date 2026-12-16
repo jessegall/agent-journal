@@ -58,7 +58,7 @@ final class MarkMemoryTest extends EngineTestCase
         $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
     }
 
-    public function test_a_memory_saved_in_a_chat_run_is_marked_once_with_its_number_and_opens_for_its_agent_only(): void
+    public function test_a_memory_saved_in_a_chat_run_is_marked_once_with_its_number_and_opens_for_everyone_in_the_chat(): void
     {
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
@@ -68,7 +68,7 @@ final class MarkMemoryTest extends EngineTestCase
         $this->assertCount(1, $this->marksOf(MarkMemory::SAVED));
         $this->assertSame(__('memory.mark.number', ['number' => $memory->number]), $mark->preview);
         $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($mark, $this->agent)[1]);
-        $this->assertNotContains(self::SAMPLE_TEXT, $this->factsOf($mark, $this->user));
+        $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($mark, $this->user)[1]);
     }
 
     public function test_the_text_of_a_memory_never_stands_in_the_mark_s_line_or_its_details(): void
