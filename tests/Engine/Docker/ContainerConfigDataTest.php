@@ -19,7 +19,9 @@ final class ContainerConfigDataTest extends EngineTestCase
         $hostConfig = ContainerConfigData::fromStart($start->asDockerDaemonOn('writer-1'))->toArray()['HostConfig'];
 
         $this->assertSame('/dev/net/tun', $hostConfig['Devices'][0]['PathOnHost']);
-        $this->assertSame(['seccomp=unconfined', 'apparmor=unconfined', 'systempaths=unconfined'], $hostConfig['SecurityOpt']);
+        $this->assertSame(['seccomp=unconfined', 'apparmor=unconfined'], $hostConfig['SecurityOpt']);
+        $this->assertSame([], $hostConfig['MaskedPaths']);
+        $this->assertSame([], $hostConfig['ReadonlyPaths']);
         $this->assertSame('container:writer-1', $hostConfig['NetworkMode']);
         $this->assertArrayNotHasKey('GroupAdd', $hostConfig);
     }

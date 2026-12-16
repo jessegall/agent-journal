@@ -111,7 +111,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
     }
 
     /**
-     * Stops the daemon of each folder and deletes its socket and data.
+     * Stops the daemon of each folder and deletes its socket folder and its data volume.
      *
      * @param  list<DockerStoreFolderData>  $folders
      * @return void
@@ -121,7 +121,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         foreach ($folders as $removed) {
             $folder = $this->folderAt($removed->storageId, $removed->generation);
 
-            $this->daemons->stop($folder);
+            $this->daemons->removeData($folder);
 
             $this->files->deleteDirectory($folder->folder());
         }

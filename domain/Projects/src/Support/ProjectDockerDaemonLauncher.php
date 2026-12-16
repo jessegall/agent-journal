@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\Mount;
-use Illuminate\Filesystem\Filesystem;
+use App\Engine\Docker\Dto\VolumeRemoval;
 use PhpOption\Option;
 
 /**
@@ -26,22 +27,20 @@ final readonly class ProjectDockerDaemonLauncher
 
     private const string DATA_FOLDER = '/home/rootless/.local/share/docker';
 
-    private const int STOP_GRACE_SECONDS = 10;
-
     /**
-     * The daemon's own user, mapped to an id of its own by the agents' Docker, writes the folders.
+     * The folder the image declares for a Docker run by root, which the rootless daemon never uses; covered so it gets
+     * no volume of its own.
      */
-    private const int SHARED_FOLDER_MODE = 0777;
+    private const string ROOTFUL_DATA_FOLDER = '/var/lib/docker';
+
+    private const int STOP_GRACE_SECONDS = 10;
 
     /**
      * The label that names the container whose network the daemon shares.
      */
     private const string WRITER_LABEL = 'journal.project-docker.writer';
 
-    public function __construct(
-        private DockerService $docker,
-        private Filesystem $files,
-    ) {}
+    public function __construct(private DockerService $docker) {}
 
     /**
      * Starts the daemon on the network of the writer's container with the writer's project folder mounted where the
@@ -64,8 +63,6 @@ final readonly class ProjectDockerDaemonLauncher
         $this->stop($folder);
 
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
-        $this->files->ensureDirectoryExists($folder->data());
-        $this->files->chmod($folder->data(), self::SHARED_FOLDER_MODE);
 
         $start = ContainerStart::from([
             'image' => self::IMAGE,
@@ -77,7 +74,8 @@ final readonly class ProjectDockerDaemonLauncher
             ],
             'mounts' => [
                 Mount::writable($folder->socket(), self::SOCKET_FOLDER),
-                Mount::writable($folder->data(), self::DATA_FOLDER),
+                Mount::writable($folder->dataVolume(), self::DATA_FOLDER),
+                Mount::mask(self::ROOTFUL_DATA_FOLDER),
                 ...$projectMounts,
             ],
             'labels' => [
@@ -99,7 +97,21 @@ final readonly class ProjectDockerDaemonLauncher
     }
 
     /**
-     * Stops and removes the daemon; its data stays in the folder.
+     * Deletes the volume of the daemon's images, containers and volumes; the daemon is stopped first.
+     */
+    public function removeData(ProjectDockerFolder $folder): void
+    {
+        $this->stop($folder);
+
+        foreach ($this->docker->inspectVolume($folder->dataVolume()) as $found) {
+            $removal = VolumeRemoval::from(['volume' => VolumeInspectionData::fromVolumeInspection($found)]);
+
+            $this->docker->removeVolume($removal);
+        }
+    }
+
+    /**
+     * Stops and removes the daemon; its data stays in its volume.
      */
     public function stop(ProjectDockerFolder $folder): void
     {

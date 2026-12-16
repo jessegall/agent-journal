@@ -19,7 +19,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\File;
 
 #[CommandTest(DeleteProjectCommand::class)]
 final class DeleteProjectTest extends EngineTestCase
@@ -42,8 +41,6 @@ final class DeleteProjectTest extends EngineTestCase
         $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}";
         $daemons = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => $start->runsDocker);
         $daemonName = $daemons[array_key_last($daemons)]->name;
-
-        File::put("{$folder}/data/database.db", 'rows');
 
         Bus::fake([RemoveProjectLeftover::class]);
 

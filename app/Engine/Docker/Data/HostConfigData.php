@@ -30,12 +30,12 @@ final class HostConfigData extends JournalData
     ];
 
     /**
-     * The protections a rootless Docker daemon lifts inside its own user namespace to make its containers.
+     * The protections a rootless Docker daemon lifts inside its own user namespace to make its containers; with them it
+     * also gets its /proc without masked or read-only paths, as it mounts a fresh one for each container it starts.
      */
     private const array DOCKER_DAEMON_SECURITY = [
         'seccomp=unconfined',
         'apparmor=unconfined',
-        'systempaths=unconfined',
     ];
 
     /**
@@ -60,6 +60,8 @@ final class HostConfigData extends JournalData
      * @param  list<array{PathOnHost: string, PathInContainer: string, CgroupPermissions: string}>|Optional  $devices
      * @param  list<string>|Optional  $securityOptions
      * @param  list<string>|Optional  $groups
+     * @param  list<string>|Optional  $maskedPaths
+     * @param  list<string>|Optional  $readOnlyPaths
      */
     public function __construct(
         #[MapOutputName('Init')]
@@ -82,6 +84,10 @@ final class HostConfigData extends JournalData
         public readonly array|Optional $securityOptions = new Optional(),
         #[MapOutputName('GroupAdd')]
         public readonly array|Optional $groups = new Optional(),
+        #[MapOutputName('MaskedPaths')]
+        public readonly array|Optional $maskedPaths = new Optional(),
+        #[MapOutputName('ReadonlyPaths')]
+        public readonly array|Optional $readOnlyPaths = new Optional(),
     ) {}
 
     /**
@@ -113,6 +119,8 @@ final class HostConfigData extends JournalData
                 self::TUN_DEVICE,
             ];
             $config['securityOptions'] = self::DOCKER_DAEMON_SECURITY;
+            $config['maskedPaths'] = [];
+            $config['readOnlyPaths'] = [];
         }
 
         if ($start->networkOf !== null) {

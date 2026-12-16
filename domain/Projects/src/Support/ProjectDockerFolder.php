@@ -8,7 +8,8 @@ use App\Engine\Data\JournalDto;
 use Illuminate\Support\Str;
 
 /**
- * Where one generation of a project folder keeps its own Docker: the socket its agent reaches, and the daemon's data.
+ * Where one generation of a project folder keeps its own Docker: the socket its agent reaches, and the volume of the
+ * daemon's data.
  */
 final class ProjectDockerFolder extends JournalDto
 {
@@ -29,11 +30,12 @@ final class ProjectDockerFolder extends JournalDto
     }
 
     /**
-     * The folder that holds the daemon's images, containers and volumes.
+     * The volume that holds the daemon's images, containers and volumes; Docker gives a new one the owner the image gives
+     * the folder, so the rootless daemon can take it.
      */
-    public function data(): string
+    public function dataVolume(): string
     {
-        return "{$this->folder()}/data";
+        return $this->daemonName();
     }
 
     /**
@@ -47,7 +49,7 @@ final class ProjectDockerFolder extends JournalDto
     }
 
     /**
-     * The folder of this folder generation, which holds its socket and its data.
+     * The folder of this folder generation, which holds its socket folder.
      */
     public function folder(): string
     {
