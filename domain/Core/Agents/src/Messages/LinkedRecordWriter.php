@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Messages;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\Models\Link;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
+use App\Http\Menus\VisibleRecordReader;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\None;
@@ -20,17 +21,17 @@ use PhpOption\Some;
  */
 final readonly class LinkedRecordWriter
 {
-    public function __construct(private LinkReader $links, private RecordTypeRegistry $types) {}
+    public function __construct(private LinkReader $links, private VisibleRecordReader $records) {}
 
     /**
-     * The line naming each record the inbox is linked to; empty for an inbox linked to none.
+     * The line naming each record the inbox is linked to that the reader may see; empty for an inbox linked to none.
      */
-    public function lineOf(Inbox $inbox): string
+    public function lineOf(Inbox $inbox, Actor $reader): string
     {
         $names = [];
 
         foreach ($this->links->of(RecordReference::of($inbox)) as $link) {
-            foreach ($this->nameOf(self::recordBeside($inbox, $link)) as $name) {
+            foreach ($this->nameOf(self::recordBeside($inbox, $link), $reader) as $name) {
                 $names[] = $name;
             }
         }
@@ -57,17 +58,16 @@ final readonly class LinkedRecordWriter
     }
 
     /**
-     * The record by its type, its id and its name; none once it is deleted or while its domain is off, which keeps the
-     * link for when the domain is on again.
+     * The record by its type, its id and its name; none once it is deleted, while its domain is off, which keeps the
+     * link for when the domain is on again, or when the reader may not see it.
      *
      * @param  RecordReference  $reference
+     * @param  Actor  $reader
      * @return Option<string>
      */
-    private function nameOf(RecordReference $reference): Option
+    private function nameOf(RecordReference $reference, Actor $reader): Option
     {
-        foreach ($this->types->findClassOf($reference->type) as $class) {
-            $record = $class::query()->find($reference->id);
-
+        foreach ($this->records->find($reference, $reader) as $record) {
             if ($record instanceof RootModel) {
                 return new Some($this->namedOf($reference, $record));
             }

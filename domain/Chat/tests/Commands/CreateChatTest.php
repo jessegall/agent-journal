@@ -204,7 +204,7 @@ final class CreateChatTest extends EngineTestCase
         $created = $this->dispatch($this->subjectChat($task->id));
 
         $message = $this->domain(InboxesApi::class)->findOrFail($created->id)->messages()->sole();
-        $read = $this->app->make(MessageTextWriter::class)->textOf($message);
+        $read = $this->app->make(MessageTextWriter::class)->textOf($message, $this->actor());
 
         $this->assertDatabaseCount('profiles', 1);
         $this->assertDatabaseCount('agent_profiles', 2);

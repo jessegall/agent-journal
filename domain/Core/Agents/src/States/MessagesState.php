@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -40,6 +41,7 @@ final class MessagesState extends ActorState
         private readonly DriverRunStore $runs,
         private readonly InboxesApi $inboxes,
         private readonly MessageTextWriter $writer,
+        private readonly ActorResolver $actors,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -154,13 +156,15 @@ final class MessagesState extends ActorState
             }
         }
 
-        $texts = [];
+        $ordered = [];
 
         foreach (array_keys($this->inboxIdsByMessage) as $messageId) {
-            $texts[] = $this->writer->textOf($messages[$messageId]);
+            $ordered[] = $messages[$messageId];
         }
 
-        return implode("\n\n", [$opening, ...$texts]);
+        $reader = $this->actors->actorOf($this->actorId);
+
+        return implode("\n\n", [$opening, $this->writer->textsOf($ordered, $reader)]);
     }
 
     /**

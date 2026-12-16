@@ -24,8 +24,42 @@ final class LinkedRecordWriterTest extends EngineTestCase
 
         $this->dispatch(new CreateLinkCommand($source, 'switched-off:01JAAAAAAAAAAAAAAAAAAAAAAA'));
 
-        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($model);
+        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($model, $this->actor());
 
         $this->assertSame('', $line);
+    }
+
+    public function test_a_linked_record_the_reader_may_not_see_is_left_out(): void
+    {
+        $reader = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$reader]);
+        $hidden = $inboxes->create(CreateInboxData::from(['label' => 'Private']), [$this->newActor()]);
+        $model = $inboxes->findOrFail($inbox->id);
+        $source = RecordReference::of($model)->toText();
+        $target = RecordReference::of($inboxes->findOrFail($hidden->id))->toText();
+
+        $this->dispatch(new CreateLinkCommand($source, $target));
+
+        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($model, $reader);
+
+        $this->assertSame('', $line);
+    }
+
+    public function test_a_linked_record_the_reader_may_see_is_named(): void
+    {
+        $reader = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$reader]);
+        $shared = $inboxes->create(CreateInboxData::from(['label' => 'Shared']), [$reader]);
+        $model = $inboxes->findOrFail($inbox->id);
+        $source = RecordReference::of($model)->toText();
+        $target = RecordReference::of($inboxes->findOrFail($shared->id))->toText();
+
+        $this->dispatch(new CreateLinkCommand($source, $target));
+
+        $line = $this->app->make(LinkedRecordWriter::class)->lineOf($model, $reader);
+
+        $this->assertStringContainsString($shared->id, $line);
     }
 }

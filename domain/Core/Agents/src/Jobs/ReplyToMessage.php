@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Contracts\PassingRefusal;
 use App\Engine\Bus\Exceptions\DomainRefusal;
@@ -84,18 +85,17 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         $waitingIds = $inboxes->waitingMessageIdsOf($this->inboxId, $actor);
 
         if (in_array($this->messageId, $waitingIds, true)) {
-            $runner->deliver($this->noticeOf($inboxes, $writer));
+            $runner->deliver($this->noticeOf($inboxes, $writer, $actor));
         }
     }
 
     /**
      * The notice of this job's message, carrying the message as the agent reads it.
      */
-    private function noticeOf(InboxesApi $inboxes, MessageTextWriter $writer): InboxMessageNotice
+    private function noticeOf(InboxesApi $inboxes, MessageTextWriter $writer, Actor $actor): InboxMessageNotice
     {
         $messages = $inboxes->messagesOf($this->inboxId, [$this->messageId]);
-        $texts = array_map($writer->textOf(...), $messages);
-        $messageText = implode("\n\n", $texts);
+        $messageText = $writer->textsOf($messages, $actor);
 
         return InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId, $messageText);
     }
@@ -126,7 +126,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             return;
         }
 
-        $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
+        $prompt = $this->promptOf($waitingIds, $inboxes, $writer, $actor);
 
         $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $waitingIds);
     }
@@ -219,13 +219,13 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * @param  list<string>  $waitingIds
      * @param  InboxesApi  $inboxes
      * @param  MessageTextWriter  $writer
+     * @param  Actor  $actor
      * @return string
      */
-    private function promptOf(array $waitingIds, InboxesApi $inboxes, MessageTextWriter $writer): string
+    private function promptOf(array $waitingIds, InboxesApi $inboxes, MessageTextWriter $writer, Actor $actor): string
     {
         $messages = $inboxes->messagesOf($this->inboxId, $waitingIds);
-        $texts = array_map($writer->textOf(...), $messages);
 
-        return implode("\n\n", $texts);
+        return $writer->textsOf($messages, $actor);
     }
 }

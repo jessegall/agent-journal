@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Records;
 
-use App\Engine\Domains\RootModel;
-use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Records\RecordReference;
+use App\Http\Menus\VisibleRecordReader;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -19,15 +21,19 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class DownloadRecordController
 {
-    public function __construct(private RecordTypeRegistry $records, private ResponseFactory $responses) {}
+    public function __construct(
+        private VisibleRecordReader $records,
+        private CurrentActor $actors,
+        private ResponseFactory $responses,
+    ) {}
 
     /**
      * The record's text as a file to save; not found for a record that is gone or cannot be a file.
      */
     public function __invoke(string $type, string $id): Response
     {
-        $record = $this->records->findClassOf($type)
-            ->flatMap(static fn (string $class): Option => $class::query()->whereKey($id)->option())
+        $reference = new RecordReference($type, $id);
+        $record = $this->records->find($reference, $this->actors->actor())
             ->flatMap(self::downloadableOf(...))
             ->getOrThrow(new NotFoundHttpException());
 
@@ -42,10 +48,10 @@ final readonly class DownloadRecordController
     /**
      * The record as one that can be a file; none for any other.
      *
-     * @param  RootModel  $record
+     * @param  Model  $record
      * @return Option<DownloadableRecord>
      */
-    private static function downloadableOf(RootModel $record): Option
+    private static function downloadableOf(Model $record): Option
     {
         if ($record instanceof DownloadableRecord) {
             return new Some($record);
