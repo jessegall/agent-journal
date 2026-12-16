@@ -87,6 +87,7 @@ use PhpOption\Some;
  * @property string $name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $docker_allowed
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
@@ -152,6 +153,17 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
     protected const string WORDS_COLUMN = 'name';
 
+    /**
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'docker_allowed' => 'boolean',
+        ];
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -185,6 +197,19 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function addTransfer(CreateProjectTransferData $data): ProjectTransfer
     {
         return $this->createTransfer($data);
+    }
+
+    /**
+     * Gives the folder's own Docker store, made the first time it is asked for, to the container as its live writer.
+     */
+    public function grantDocker(ProjectStorage $storage, string $containerId): ProjectDockerStore
+    {
+        $store = $this->firstDockerStoreOf($storage->id, $storage->generation)
+            ->getOrCall(fn (): ProjectDockerStore => $this->createDockerStoreOf($storage));
+
+        $store->grantTo($containerId);
+
+        return $store;
     }
 
     /**
@@ -1333,6 +1358,18 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function storages(): HasMany
     {
         return $this->hasMany(ProjectStorage::class, 'project_id')->orderBy('id');
+    }
+
+    /**
+     * The Docker store of one generation of a folder.
+     *
+     * @return HasMany<ProjectDockerStore, $this>
+     */
+    public function dockerStoreOf(string $storageId, string $generation): HasMany
+    {
+        return $this->hasMany(ProjectDockerStore::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('generation', $generation);
     }
 
     /**

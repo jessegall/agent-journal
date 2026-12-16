@@ -51,6 +51,18 @@ final class ProfileAccessData extends JournalData
     ) {}
 
     /**
+     * Whether an agent of the profile may use a project's own Docker: it may write anywhere in the project and run
+     * commands, with nothing taken away.
+     */
+    public function allowsDocker(): bool
+    {
+        return $this->folders === []
+            && $this->refusalOfTool(ToolType::Write)->isEmpty()
+            && $this->refusalOfTool(ToolType::Shell)->isEmpty()
+            && $this->refusalOfJournalTool(self::PROCESS_TOOL)->isEmpty();
+    }
+
+    /**
      * Why the call is refused; none when the profile allows it.
      *
      * @param  HookCall  $call

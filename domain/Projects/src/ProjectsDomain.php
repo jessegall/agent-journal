@@ -14,6 +14,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Projects\Contracts\ProjectDockerProvider;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -51,10 +52,12 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
+use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
+use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
@@ -106,6 +109,7 @@ use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\RunningStorageWork;
 use Override;
@@ -113,7 +117,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements ActionMarkProvider, Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements ActionMarkProvider, Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ProjectDockerProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function title(): string
@@ -125,6 +129,12 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function description(): string
     {
         return __('projects.domain.description');
+    }
+
+    #[Override]
+    public function projectDocker(): string
+    {
+        return ProjectDockerRunner::class;
     }
 
     #[Override]
@@ -151,6 +161,8 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function commands(): array
     {
         return [
+            GrantProjectDockerCommand::class,
+            ReleaseProjectDockerCommand::class,
             CreateProjectCommand::class,
             UpdateProjectCommand::class,
             DeleteProjectCommand::class,

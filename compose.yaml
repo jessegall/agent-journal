@@ -181,6 +181,8 @@ services:
             # The kept drivers' stdio folders, where the real Docker suite starts its generations
             # (journal.accounts.driver_stdio_root).
             - driver-stdio-data:/srv/journal/driver-stdio
+            # Each project folder's own Docker keeps its socket and data here (journal.projects.docker_root).
+            - project-docker-data:/store/docker
             - uploads-data:/srv/journal/uploads
             # The credential service's socket: GitHub reads run there, with a token this container never sees.
             - credentials-socket:/run/journal-credentials
@@ -356,6 +358,8 @@ services:
             - session-skills-data:/srv/journal/session-skills
             # The kept drivers' stdio folders, at the path the journal names when it mounts a generation's socket folder.
             - driver-stdio-data:/srv/journal/driver-stdio
+            # The project folders' own Docker stores, at the path the journal names when it mounts one into an agent.
+            - project-docker-data:/store/docker
             # The files given in chats, at the path the journal names when it mounts a chat's folder into an agent.
             - uploads-data:/srv/journal/uploads
         networks:
@@ -367,6 +371,7 @@ services:
             retries: 30
 
 volumes:
+    project-docker-data:
     postgres-data:
     redis-data:
     agent-docker-data:

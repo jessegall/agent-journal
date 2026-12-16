@@ -241,6 +241,18 @@ return [
 
         /*
         |--------------------------------------------------------------------------
+        | Project Docker store
+        |--------------------------------------------------------------------------
+        |
+        | Where each project folder's own Docker keeps its images, volumes and
+        | socket, inside the agents' Docker. One subfolder per store.
+        |
+        */
+
+        'docker_root' => '/store/docker',
+
+        /*
+        |--------------------------------------------------------------------------
         | Backups folder
         |--------------------------------------------------------------------------
         |

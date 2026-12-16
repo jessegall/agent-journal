@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionFilterProvider;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Projects\Contracts\DockerAccessProvider;
 use App\Engine\Publishing\Contracts\InternalAgentSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -50,13 +51,14 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\Scripting\ProfileScriptBinding;
 use Domain\Profiles\States\ProfileRootState;
+use Domain\Profiles\Support\ProfileDockerAccess;
 use Override;
 
 /**
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements ActionMarkProvider, Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider
+final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessProvider, Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider
 {
     #[Override]
     public function title(): string
@@ -238,5 +240,11 @@ final readonly class ProfilesDomain implements ActionMarkProvider, Domain, Instr
             ProfilesIndexPage::class,
             ProfileShowPage::class,
         ];
+    }
+
+    #[Override]
+    public function dockerAccess(): string
+    {
+        return ProfileDockerAccess::class;
     }
 }
