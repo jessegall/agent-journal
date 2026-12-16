@@ -12,7 +12,7 @@ use Domain\Chat\Data\UndockItemsData;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Closes the cards of a record that are not pinned, once the wait the record asks for is over.
+ * Closes the cards of a record that are not pinned, once the wait the record sets is over.
  */
 final readonly class CloseRecordDockLater implements BusMessage, DisplayOnly, ShouldQueue
 {

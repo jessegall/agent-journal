@@ -40,7 +40,7 @@ final class ImageShowPage extends ToolkitsPageLayout
     public OptionalProp|ImageDraftData $draft;
 
     /**
-     * Every toolkit to add, read when a phone asks for them.
+     * Every toolkit to add, read when a phone requests them.
      */
     #[DataResolver(ToolkitAdditionsResolver::class)]
     public OptionalProp|ToolkitAdditionsData $additions;

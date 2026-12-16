@@ -24,7 +24,7 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
 final class HiddenAwareDataTransformer extends DataClassTransformer
 {
     /**
-     * The Inertia prop types a page property may be declared with, each sent only when Inertia asks for it.
+     * The Inertia prop types a page property may be declared with, each sent only when Inertia requests it.
      */
     private const array INERTIA_PROPERTY_TYPES = [
         OptionalProp::class,

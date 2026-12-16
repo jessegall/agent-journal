@@ -42,7 +42,7 @@ interface ProjectChoiceSource
     public function busyFor(Actor $actor): array;
 
     /**
-     * Whether the actor can choose the project, asked of the one project alone.
+     * Whether the actor can choose the project, checked for the one project alone.
      */
     public function offers(Actor $actor, string $projectId): bool;
 }

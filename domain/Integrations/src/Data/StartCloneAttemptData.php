@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
- * The digest of the one-time token the next clone attempt asks the journal for its login with.
+ * The digest of the one-time token the next clone attempt sends the journal to get its login.
  */
 final class StartCloneAttemptData extends JournalData
 {

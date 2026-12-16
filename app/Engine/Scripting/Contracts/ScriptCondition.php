@@ -17,7 +17,7 @@ interface ScriptCondition
     public static function words(): array;
 
     /**
-     * What the condition asks, in one sentence for the writer of a script.
+     * What the condition checks, in one sentence for the writer of a script.
      */
     public function help(): string;
 }

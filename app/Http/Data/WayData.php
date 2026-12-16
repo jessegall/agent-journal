@@ -41,7 +41,7 @@ final class WayData extends JournalData
     }
 
     /**
-     * The way that asks an agent to draft the dialog's record for you to check.
+     * The way that has an agent draft the dialog's record for you to check.
      */
     public static function draft(string $dialog, string $label, string $line): self
     {

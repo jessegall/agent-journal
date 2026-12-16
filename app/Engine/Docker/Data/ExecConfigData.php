@@ -38,7 +38,7 @@ final class ExecConfigData extends JournalData
     ) {}
 
     /**
-     * The configuration Docker is asked to create a run from for the start.
+     * The configuration Docker creates a run from for the start.
      */
     public static function fromStart(ExecStart $start): self
     {

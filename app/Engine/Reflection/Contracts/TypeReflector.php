@@ -7,7 +7,7 @@ namespace App\Engine\Reflection\Contracts;
 use App\Engine\Reflection\Exceptions\ClassMissing;
 
 /**
- * Gives a domain what it may ask of a class, read once for the process; the engine's own code takes the full
+ * Gives a domain what it may read of a class, read once for the process; the engine's own code takes the full
  * ReflectorFactory instead.
  */
 interface TypeReflector

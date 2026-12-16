@@ -7,7 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\JsonLine;
 
 /**
- * One event `codex exec` printed as a JSON line, read by the questions the run asks of it.
+ * One event `codex exec` printed as a JSON line, read through the questions the run puts to it.
  */
 final readonly class ExecEvent
 {

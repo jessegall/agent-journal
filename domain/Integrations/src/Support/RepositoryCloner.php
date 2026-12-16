@@ -14,8 +14,8 @@ use Illuminate\Container\Attributes\Config;
 use PhpOption\Option;
 
 /**
- * Clones a repository into a project's volume in a container named after its attempt, whose Git asks the journal for the
- * login with a one-time token, so a retry after a crash finds the attempt that ran.
+ * Clones a repository into a project's volume in a container named after its attempt, whose Git requests from the
+ * journal the login with a one-time token, so a retry after a crash finds the attempt that ran.
  */
 final readonly class RepositoryCloner
 {

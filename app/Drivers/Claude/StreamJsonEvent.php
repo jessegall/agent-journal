@@ -7,7 +7,7 @@ namespace App\Drivers\Claude;
 use App\Drivers\JsonLine;
 
 /**
- * One event Claude wrote in stream-json mode, read by the questions the run asks of it.
+ * One event Claude wrote in stream-json mode, read by the questions the run puts to it.
  */
 final readonly class StreamJsonEvent
 {

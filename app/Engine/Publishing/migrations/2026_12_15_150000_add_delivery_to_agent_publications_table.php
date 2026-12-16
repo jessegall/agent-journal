@@ -7,12 +7,12 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The digest of the version of its files an agent uses, which delivery was asked for last, and why the last one failed.
+ * The digest of the version of its files an agent uses, which delivery was requested last, and why the last one failed.
  */
 return new class extends Migration
 {
     /**
-     * Adds the version in use, the number of the newest delivery asked for and the reason of a failed delivery.
+     * Adds the version in use, the number of the newest delivery requested and the reason of a failed delivery.
      */
     public function up(): void
     {

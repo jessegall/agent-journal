@@ -17,7 +17,7 @@ use Domain\Questions\Models\Question;
 use PhpOption\Option;
 
 /**
- * Writes the answer to a question in the chat it was asked in, so its agent goes on with it.
+ * Writes the answer to a question in the chat of the question, so its agent goes on with it.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class WriteQuestionAnswer implements Job
@@ -26,7 +26,7 @@ final readonly class WriteQuestionAnswer implements Job
 
     /**
      * Writes the answer once in the question's chat, so its agent always has it; an answer given by someone outside the
-     * chat is written by the chat's user and names who gave it. Nothing for a question asked in no chat.
+     * chat is written by the chat's user and names who gave it. Nothing for a question with no chat.
      */
     public function handle(ChatApi $chat, InboxesApi $inboxes, AgentsApi $agents, CurrentActor $current): void
     {

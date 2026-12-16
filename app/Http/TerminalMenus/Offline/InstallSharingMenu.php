@@ -11,7 +11,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * Asks whether a journal on this machine may read the home folder, so its folder picker lists the folders there; it
+ * Confirms whether a journal on this machine may read the home folder, so its folder picker lists the folders there; it
  * starts on keeping them private.
  */
 #[Pregenerated('installer/menus/install-sharing.json')]

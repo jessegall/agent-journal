@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Reflection\Contracts;
 
 /**
- * What a domain may ask of one reflected class: whether it declares a method, calling that method on an instance,
+ * What a domain may use of one reflected class: whether it declares a method, calling that method on an instance,
  * and an instance whose constructor runs only on its first use.
  *
  * @template-covariant T of object

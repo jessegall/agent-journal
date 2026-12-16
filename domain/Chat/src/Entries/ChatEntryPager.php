@@ -43,7 +43,7 @@ final readonly class ChatEntryPager
     }
 
     /**
-     * The page the cursor asks for.
+     * The page the cursor names.
      */
     public function at(Inbox $inbox, ChatEntryCursor $cursor): ChatEntryPage
     {

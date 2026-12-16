@@ -46,7 +46,7 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
     }
 
     /**
-     * Clear store, which asks first and reads only the store again.
+     * Clear store, which confirms first and reads only the store again.
      */
     private function clearAction(): PageActionData
     {
@@ -71,7 +71,7 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
     abstract protected function emptyLine(): string;
 
     /**
-     * The question Clear store asks first.
+     * The question Clear store shows first.
      */
     abstract protected function clearQuestion(): string;
 

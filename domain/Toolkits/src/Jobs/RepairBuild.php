@@ -23,7 +23,7 @@ final class RepairBuild implements BusMessage, ShouldBeUnique, ShouldQueue
     ) {}
 
     /**
-     * The build and its image, so every start that misses the same one asks once.
+     * The build and its image, so every start that misses the same one starts one repair.
      */
     public function uniqueId(): string
     {

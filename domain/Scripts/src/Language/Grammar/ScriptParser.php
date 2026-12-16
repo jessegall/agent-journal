@@ -22,8 +22,8 @@ use Domain\Scripts\Language\ScriptSyntaxError;
 use Illuminate\Container\Container;
 
 /**
- * Parses a script into its handlers. It holds the parser of each part; the cursor travels through the tokens and asks it
- * for the part that is next.
+ * Parses a script into its handlers. It holds the parser of each part; the cursor travels through the tokens and takes from it
+ * the part that is next.
  */
 final readonly class ScriptParser
 {

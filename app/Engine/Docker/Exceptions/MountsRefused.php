@@ -7,7 +7,7 @@ namespace App\Engine\Docker\Exceptions;
 use RuntimeException;
 
 /**
- * Docker made a container's mounts other than asked, so it was removed before its command ran.
+ * Docker made a container's mounts other than requested, so it was removed before its command ran.
  */
 final class MountsRefused extends RuntimeException
 {

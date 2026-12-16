@@ -12,7 +12,7 @@ use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\Sections\MenuNoticeData;
 
 /**
- * A notice the start screen shows on top, named by the terminal that asks for the screen again.
+ * A notice the start screen shows on top, named by the terminal that requests the screen again.
  */
 enum StartNotice: string
 {

@@ -10,7 +10,7 @@ use App\Http\TerminalMenus\Attributes\Pregenerated;
 use Override;
 
 /**
- * The installer names the work agents have in the journal it would delete, and asks a second time.
+ * The installer names the work agents have in the journal it would delete, and confirms a second time.
  */
 #[Pregenerated('installer/menus/install-review.json')]
 final class InstallReviewMenu extends InstallChoiceMenu

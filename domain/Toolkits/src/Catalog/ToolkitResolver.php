@@ -98,7 +98,7 @@ final readonly class ToolkitResolver
     }
 
     /**
-     * The pins the entries name that were not asked for yet, each once.
+     * The pins the entries name that were not read yet, each once.
      *
      * @param  array<string, FrozenEntryData>  $entries
      * @param  array<string, true>  $asked

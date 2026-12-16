@@ -150,7 +150,7 @@ final class DockItem extends RootModel
 
     /**
      * Closes the card because of what happened to its record; a close that comes later leaves a card that was pinned or
-     * changed since it was asked.
+     * changed since the close was requested.
      */
     public function closeForRecord(UndockItemsData $data): void
     {
@@ -273,7 +273,7 @@ final class DockItem extends RootModel
     }
 
     /**
-     * Whether a later close leaves the card: it is pinned, or it changed since the version the close was asked at.
+     * Whether a later close leaves the card: it is pinned, or it changed since the version the close was requested at.
      */
     private function isKeptFrom(UndockItemsData $data): bool
     {

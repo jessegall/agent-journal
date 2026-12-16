@@ -235,7 +235,7 @@ final class RecordedDocker
 
     /**
      * Responds to the call every time with the answer the recording holds for another call of the same meaning, such
-     * as the version of Compose asked for in full or in short.
+     * as the version of Compose requested in full or in short.
      *
      * @param  string  $path
      * @param  string  $recordedCall

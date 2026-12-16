@@ -13,7 +13,7 @@ use App\Http\TerminalMenus\Menu;
 use Override;
 
 /**
- * The installer asks whether the journal in the folder chosen may be deleted for the new one.
+ * The installer's question whether the journal in the folder chosen may be deleted for the new one.
  */
 #[Pregenerated('installer/menus/install-replace.json')]
 final class ReplaceInstallMenu extends InstallChoiceMenu

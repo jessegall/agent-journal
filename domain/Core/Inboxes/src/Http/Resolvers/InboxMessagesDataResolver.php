@@ -36,7 +36,7 @@ final readonly class InboxMessagesDataResolver implements PageResolver
     ) {}
 
     /**
-     * The page of messages the visit asks for, the newest when it names none, each with its author's name.
+     * The page of messages the visit names, the newest when it names none, each with its author's name.
      */
     #[Override]
     public function resolve(): ScrollListData

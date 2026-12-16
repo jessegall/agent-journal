@@ -9,7 +9,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * A change the journal refuses for a reason the one who asked can read and act on. It has a code, its message, and the
+ * A change the journal refuses for a reason the one who made the request can read and act on. It has a code, its message, and the
  * form field it is about when there is one.
  */
 abstract class DomainRefusal extends RuntimeException

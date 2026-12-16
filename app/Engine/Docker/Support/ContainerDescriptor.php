@@ -11,14 +11,14 @@ use App\Engine\Docker\Enums\MountType;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 
 /**
- * What a container is asked to be, in the same shape whether read from the start the journal requested or from what
+ * What a container is started with, in the same shape whether read from the start the journal requested or from what
  * Docker reports: image, command, working folder, the journal's labels and every mount. Its digest is set on the
  * container as a label when it is made, so a later comparison shows whether the container is still the one requested.
  */
 final readonly class ContainerDescriptor
 {
     /**
-     * The label that carries the digest of what the container was asked to be.
+     * The label that carries the digest of what the container was started with.
      */
     public const string LABEL = 'journal.start';
 
@@ -43,7 +43,7 @@ final readonly class ContainerDescriptor
     ) {}
 
     /**
-     * Describes what a start asks for.
+     * Describes what a start requests.
      */
     public static function ofStart(ContainerStart $start): self
     {
@@ -125,7 +125,7 @@ final readonly class ContainerDescriptor
     }
 
     /**
-     * The mount a start asks for, as one line to compare.
+     * The mount a start names, as one line to compare.
      */
     private static function requestedMount(Mount $mount): string
     {

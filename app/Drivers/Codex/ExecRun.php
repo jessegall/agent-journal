@@ -17,7 +17,7 @@ use PhpOption\Some;
 final class ExecRun extends OneShotRun
 {
     /**
-     * The options every call takes after its model: no git checkout asked for, and no approval or sandbox in the
+     * The options every call takes after its model: no git checkout requested, and no approval or sandbox in the
      * agent's own container.
      */
     private const array OPTIONS = [

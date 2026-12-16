@@ -27,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class QuestionsChatPage extends ChatPanelPageLayout
 {
     /**
-     * The questions asked in the chat, the newest first.
+     * The questions put in the chat, the newest first.
      *
      * @var list<ListPageItemData>
      */

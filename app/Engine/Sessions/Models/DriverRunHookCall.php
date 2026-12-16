@@ -102,7 +102,7 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * The shell command the call starts: one the agent asked to run and the states let through; none for any other.
+     * The shell command the call starts: one the agent requested to run and the states let through; none for any other.
      *
      * @param  HookCall  $call
      * @return Option<ShellCall>
@@ -117,7 +117,7 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the call asked to use a tool and the journal let it; false for a call saved before its decision was kept.
+     * Whether the call requested a tool and the journal let it; false for a call saved before its decision was kept.
      */
     public function isAllowedRequest(): bool
     {
@@ -170,7 +170,7 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether the decision keeps the program from going on as it asked.
+     * Whether the decision keeps the program from going on as it requested.
      */
     private static function isRefusal(HookDecision $decision): bool
     {
@@ -215,7 +215,7 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
-     * Limits the query to the calls made as the program asked to use a tool, the newest first.
+     * Limits the query to the calls made as the program requested to use a tool, the newest first.
      *
      * @param  Builder<self>  $query
      */
@@ -226,7 +226,7 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
-     * Limits the query to the calls made as the program asked to use a tool or as a tool finished.
+     * Limits the query to the calls made as the program requested to use a tool or as a tool finished.
      *
      * @param  Builder<self>  $query
      */

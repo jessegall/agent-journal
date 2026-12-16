@@ -14,7 +14,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The check of a release archive as its dialog shows it: what was asked, how far it is, and where it is saved.
+ * The check of a release archive as its dialog shows it: what was requested, how far it is, and where it is saved.
  */
 #[TypeScript]
 final class ArchiveCheckData extends JournalData

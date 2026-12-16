@@ -10,7 +10,7 @@ use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Models\Project;
 
 /**
- * Asks the server to give the Docker of the agents a folder of the owner for the project.
+ * Requests that the server give the Docker of the agents a folder of the owner for the project.
  */
 final readonly class RequestFolderAccessCommand extends ProjectCommand
 {

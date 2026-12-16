@@ -11,7 +11,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Builds a provider's agent image ahead of the start that found it missing, once for every start that asks.
+ * Builds a provider's agent image ahead of the start that found it missing, once for every start that needs it.
  */
 final class PrepareProviderImage implements Job, ShouldBeUnique, ShouldQueue
 {
@@ -21,7 +21,7 @@ final class PrepareProviderImage implements Job, ShouldBeUnique, ShouldQueue
     public string $connection = 'images';
 
     /**
-     * A build is not tried again by the queue: the next start that misses the image asks for it again.
+     * A build is not tried again by the queue: the next start that misses the image requests it again.
      */
     public int $tries = 1;
 

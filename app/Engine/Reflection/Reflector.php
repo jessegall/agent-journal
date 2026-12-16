@@ -53,7 +53,7 @@ final class Reflector implements Contracts\Reflector
     private array $properties;
 
     /**
-     * Each method asked for, by its lowercase name.
+     * Each method requested, by its lowercase name.
      *
      * @var array<string, ReflectedMethod>
      */

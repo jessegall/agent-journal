@@ -22,14 +22,14 @@ final class ReflectorCache
     private array $reflectors = [];
 
     /**
-     * The canonical name of each loaded type by a lowercase spelling it was asked by: its own name or an alias.
+     * The canonical name of each loaded type by a lowercase spelling it was looked up by: its own name or an alias.
      *
      * @var array<string, class-string>
      */
     private array $canonicalNames = [];
 
     /**
-     * The one Reflector of the type a spelling names, built by $build the first time the type is asked for.
+     * The one Reflector of the type a spelling names, built by $build the first time the type is requested.
      *
      * @param  string  $name  any spelling PHP accepts for the type
      * @param  Closure(class-string): Reflector<object>  $build

@@ -7,7 +7,7 @@ namespace App\Engine\Reflection\Exceptions;
 use RuntimeException;
 
 /**
- * A reflection was asked for a class, interface, trait or enum that no autoloader can load.
+ * A reflection was requested for a class, interface, trait or enum that no autoloader can load.
  */
 final class ClassMissing extends RuntimeException
 {

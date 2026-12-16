@@ -40,7 +40,7 @@ final readonly class StateResponse
 
     /**
      * An answer that keeps the agent working instead of stopping, with what to do first. Its words until now are
-     * kept for the user, so it is asked not to write about the journal.
+     * kept for the user, so it is instructed not to write about the journal.
      */
     public static function refuseStop(string $reason): self
     {

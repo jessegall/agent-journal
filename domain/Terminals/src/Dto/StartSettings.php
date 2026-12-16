@@ -38,7 +38,8 @@ final class StartSettings extends JournalDto
     ) {}
 
     /**
-     * The settings with one more notice, which the screen keeps while it is read again under the name it was asked by.
+     * The settings with one more notice, which the screen keeps while it is read again under the name it was requested
+     * by.
      */
     public function withNotice(string $name, MenuNoticeData $notice): self
     {

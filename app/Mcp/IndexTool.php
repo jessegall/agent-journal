@@ -95,7 +95,7 @@ abstract class IndexTool extends JournalTool
     abstract protected function itemOf(Model $record): array;
 
     /**
-     * The filters the tool narrows by, the one it uses unless asked otherwise first.
+     * The filters the tool narrows by, the one it uses unless another is requested first.
      *
      * @return class-string<ListFilter&BackedEnum>
      */

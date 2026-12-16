@@ -65,8 +65,8 @@ abstract class ConditionNode extends JournalData implements PropertyMorphableDat
     abstract public function validateWith(ScriptValidation $validation): void;
 
     /**
-     * The scope the condition asks the actor to be in, such as Journal.Actors.Scope.Agent; none when it asks nothing
-     * about the actor's type, or nothing that holds for certain.
+     * The scope the condition requires the actor to be in, such as Journal.Actors.Scope.Agent; none when it
+     * requires nothing about the actor's type, or nothing that holds for certain.
      *
      * @return Option<string>
      */
@@ -76,8 +76,8 @@ abstract class ConditionNode extends JournalData implements PropertyMorphableDat
     }
 
     /**
-     * The scope the condition asks the actor to be in when it asks nothing else, so failing it means the actor is
-     * outside that scope; none otherwise.
+     * The scope the condition requires the actor to be in when it requires nothing else, so failing it means the actor
+     * is outside that scope; none otherwise.
      *
      * @return Option<string>
      */

@@ -12,7 +12,7 @@ use App\Engine\Sessions\Models\DriverRun;
 final readonly class StopDriverRunHandler extends CommandHandler
 {
     /**
-     * Asks the run's program to stop its turn.
+     * Requests that the run's program stop its turn.
      */
     public function handle(DriverRun $run): void
     {

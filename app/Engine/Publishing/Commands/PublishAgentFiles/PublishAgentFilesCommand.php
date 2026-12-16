@@ -10,7 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Publishing\Enums\PublicationMode;
 
 /**
- * Asks for the newest files to be delivered to each of the agents, their publication made the first time.
+ * Requests that the newest files be delivered to each of the agents, their publication made the first time.
  */
 final readonly class PublishAgentFilesCommand extends Command
 {

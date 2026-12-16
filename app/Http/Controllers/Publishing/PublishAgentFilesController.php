@@ -21,7 +21,7 @@ final readonly class PublishAgentFilesController
     ) {}
 
     /**
-     * Asks for the delivery to the agents and goes back to the page.
+     * Requests the delivery to the agents and goes back to the page.
      */
     public function __invoke(PublishAgentFilesRequest $request): RedirectResponse
     {

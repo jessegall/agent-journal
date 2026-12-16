@@ -8,7 +8,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use Domain\Chat\Enums\ChatEntryDirection;
 
 /**
- * Which page of a chat is asked for: the entries older or newer than a position, or around it.
+ * Which page of a chat is requested: the entries older or newer than a position, or around it.
  */
 final readonly class ChatEntryCursor
 {

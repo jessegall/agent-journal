@@ -38,7 +38,7 @@ final class ContainerConfigData extends JournalData
     ) {}
 
     /**
-     * The configuration Docker is asked to create a container from for the start.
+     * The configuration Docker creates a container from for the start.
      */
     public static function fromStart(ContainerStart $start): self
     {

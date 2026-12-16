@@ -50,7 +50,7 @@ final readonly class VerifiedProgramReader
     }
 
     /**
-     * The image of the selection's applied choice. A choice without a build for the driver's image of now asks for one
+     * The image of the selection's applied choice. A choice without a build for the driver's image of now needs one
      * first, and one whose image Docker lost has it built again.
      */
     private function imageFor(ToolkitSelection $selection, AccountProvider $provider): ProgramImageData

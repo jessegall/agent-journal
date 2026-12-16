@@ -92,7 +92,7 @@ final class AccountLogin extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Shows what the login asks the user to do, and waits for it.
+     * Shows what the login needs the user to do, and waits for it.
      */
     public function showChallenge(LoginChallengeData $challenge): void
     {

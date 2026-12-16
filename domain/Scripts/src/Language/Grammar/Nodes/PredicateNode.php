@@ -74,7 +74,7 @@ final class PredicateNode extends ConditionNode
     }
 
     /**
-     * Adds a problem when the question cannot be asked of a value of the type.
+     * Adds a problem when the question cannot apply to a value of the type.
      */
     private function validateType(ScriptValidation $validation, ScriptType $type): void
     {

@@ -39,7 +39,7 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
-     * The page of entries the address asks for; none for the one the chat opens with.
+     * The page of entries the address names; none for the one the chat opens with.
      *
      * @return Option<ChatEntryCursor>
      */

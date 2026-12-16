@@ -25,7 +25,7 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use Override;
 
 /**
- * The journal's own pages, which no domain owns. They open with or without a signed-in user, so each names the
+ * The journal's own pages, which belong to no domain. They open with or without a signed-in user, so each names the
  * middleware that checks it.
  */
 final readonly class CoreScreenProvider implements ScreenProvider

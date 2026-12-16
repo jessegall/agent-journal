@@ -19,7 +19,7 @@ use Domain\Scripts\Language\Lexing\TokenReaders\WordReader;
 final readonly class ScriptLexer
 {
     /**
-     * The readers in the order they are asked; the last one reads what no other does.
+     * The readers in the order they are tried; the last one reads what no other does.
      *
      * @var list<TokenReader>
      */

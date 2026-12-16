@@ -46,7 +46,7 @@ final class WalkResult
     public array $children = [];
 
     /**
-     * The line the requested shell tool runs in place of the one asked for, when a state rewrote it.
+     * The line the requested shell tool runs in place of the one requested, when a state rewrote it.
      *
      * @var Option<string>
      */

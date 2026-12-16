@@ -15,7 +15,7 @@ use PhpOption\Option;
 final class QuestionReaderData extends RecordReaderData
 {
     /**
-     * The question with its status; its page adds why it is asked and its answer.
+     * The question with its status; its page adds why it was raised and its answer.
      */
     public static function fromQuestion(Question $question): RecordReaderData
     {

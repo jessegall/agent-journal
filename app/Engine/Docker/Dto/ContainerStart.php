@@ -59,7 +59,7 @@ final class ContainerStart extends JournalDto
     ) {}
 
     /**
-     * The digest of what the start asks for.
+     * The digest of what the start names.
      */
     public function digest(): string
     {
@@ -89,7 +89,7 @@ final class ContainerStart extends JournalDto
     }
 
     /**
-     * The same start, its labels carrying the digest of what it asks for, so a later look at the container shows
+     * The same start, its labels carrying the digest of what it names, so a later look at the container shows
      * whether it is still that.
      */
     public function withDigestLabel(): self
@@ -186,7 +186,7 @@ final class ContainerStart extends JournalDto
     }
 
     /**
-     * Throws when the container's mounts differ from the ones the start asks for.
+     * Throws when the container's mounts differ from the ones the start names.
      */
     public function assertMounts(Container $container, ContainerInspection $inspection): void
     {
@@ -228,7 +228,7 @@ final class ContainerStart extends JournalDto
     }
 
     /**
-     * Whether the container reports exactly the mounts the start asks for.
+     * Whether the container reports exactly the mounts the start names.
      */
     private function hasMatchingMounts(ContainerInspection $inspection): bool
     {

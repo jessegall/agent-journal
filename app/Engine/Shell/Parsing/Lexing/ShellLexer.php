@@ -19,7 +19,7 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;
 
 /**
  * Reads a shell line into its tokens. It holds the token readers; the lexing cursor it hands each line to travels
- * through the line and asks it for one token at a time.
+ * through the line and takes one token from it at a time.
  */
 final readonly class ShellLexer
 {

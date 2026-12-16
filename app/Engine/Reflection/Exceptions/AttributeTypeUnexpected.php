@@ -7,7 +7,7 @@ namespace App\Engine\Reflection\Exceptions;
 use RuntimeException;
 
 /**
- * An attribute was built as a class other than the one its selection asked for.
+ * An attribute was built as a class other than the one its selection named.
  */
 final class AttributeTypeUnexpected extends RuntimeException
 {

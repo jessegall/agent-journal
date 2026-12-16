@@ -7,7 +7,7 @@ namespace App\Engine\Reflection\Exceptions;
 use LogicException;
 
 /**
- * not() was asked something that is no yes-or-no question of a Reflector, so it has no answer to turn around.
+ * not() was given something that is no yes-or-no question of a Reflector, so it has no answer to turn around.
  */
 final class QuestionNotNegatable extends LogicException
 {

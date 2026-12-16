@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Exceptions;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * A driver run refused what was asked of it.
+ * A driver run refused what was requested of it.
  */
 final class DriverRunRefused extends DomainRefusal
 {

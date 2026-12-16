@@ -7,7 +7,7 @@ namespace App\Drivers\Exceptions;
 use LogicException;
 
 /**
- * A run asked for its session's id before the program started the session.
+ * A run read its session's id before the program started the session.
  */
 final class SessionNotStarted extends LogicException
 {

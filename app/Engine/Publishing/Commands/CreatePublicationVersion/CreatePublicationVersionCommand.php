@@ -12,7 +12,7 @@ use App\Engine\Publishing\Enums\PublicationMode;
 
 /**
  * Keeps the version of an agent's files that holds exactly the files given, the newest when nothing changed, else the
- * next one, and puts it in use when it is the delivery asked for last; the publication is made the first time.
+ * next one, and puts it in use when it is the delivery requested last; the publication is made the first time.
  */
 final readonly class CreatePublicationVersionCommand extends Command
 {

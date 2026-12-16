@@ -8,7 +8,7 @@ use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\StoreNode;
 
 /**
- * A block of a saved script, with the script's id and name, the id of the actor who owns it and its stores, as a run
+ * A block of a saved script, with the script's id and name, the id of the actor it belongs to and its stores, as a run
  * holds it.
  */
 final readonly class CachedBlock

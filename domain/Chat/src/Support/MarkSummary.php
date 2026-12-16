@@ -76,8 +76,8 @@ final readonly class MarkSummary
     }
 
     /**
-     * The words of a request of a tool: those of the domain that owns a journal tool, a driver's words for its own tool,
-     * and a plain line that names no tool for any other.
+     * The words of a request of a tool: those of the domain that provides a journal tool, a driver's words for its
+     * own tool, and a plain line that names no tool for any other.
      */
     private function toolTitle(string $toolName): string
     {

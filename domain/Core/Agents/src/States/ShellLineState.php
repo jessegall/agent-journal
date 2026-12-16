@@ -33,7 +33,7 @@ use Override;
 use PhpOption\Option;
 
 /**
- * Has each shell line an agent asks to run go through the segment wrapper, so every segment's start and stop reach
+ * Has each shell line an agent wants to run go through the segment wrapper, so every segment's start and stop reach
  * the journal, and has the agent classify the segments the journal could not, holding its tools after a few uses.
  */
 #[State(Actor::class, 'agents.shell_line')]
@@ -132,7 +132,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     }
 
     /**
-     * Asks the agent to classify each segment of the finished command the journal could not classify.
+     * Has the agent classify each segment of the finished command the journal could not classify.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>

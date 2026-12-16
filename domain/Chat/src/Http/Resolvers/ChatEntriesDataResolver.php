@@ -18,7 +18,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
 /**
- * One page of the chat the address names: the one its cursor asks for, else the one with the first message the viewer has
+ * One page of the chat the address names: the one its cursor names, else the one with the first message the viewer has
  * not read, else the newest.
  *
  * @implements PageResolver<ChatEntryListData>

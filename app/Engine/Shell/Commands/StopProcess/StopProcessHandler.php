@@ -17,7 +17,7 @@ use Generator;
 final readonly class StopProcessHandler extends CommandHandler
 {
     /**
-     * The exit code of a program that was asked to end.
+     * The exit code of a program that was stopped.
      */
     private const int STOPPED_EXIT_CODE = 143;
 

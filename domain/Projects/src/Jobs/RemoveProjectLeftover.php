@@ -57,8 +57,8 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
 
     /**
      * Whether the leftovers are gone after this run: none while an agent still works in a volume, else the volumes are
-     * deleted and the folder access is asked to go. A volume that holds something else than its owner agreed to lose is
-     * left, and shows in Unused files.
+     * deleted and the folder access is requested to go. A volume that holds something else than its owner agreed to
+     * lose is left, and shows in Unused files.
      */
     private static function cleanUp(ProjectLeftover $leftover): bool
     {
@@ -113,7 +113,7 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
     }
 
     /**
-     * Whether the server no longer gives any folder of the project; it is asked to take each away.
+     * Whether the server no longer gives any folder of the project; it is sent a request to take each away.
      */
     private static function isFolderAccessGone(ProjectLeftover $leftover): bool
     {

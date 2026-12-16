@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The key of the driver a run runs on, so the journal asks that driver's file watcher about its hook calls.
+ * The key of the driver a run runs on, so the journal queries that driver's file watcher about its hook calls.
  */
 return new class extends Migration
 {

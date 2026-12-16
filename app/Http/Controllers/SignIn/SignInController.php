@@ -23,7 +23,7 @@ final readonly class SignInController
     ) {}
 
     /**
-     * Signs the user in, or asks for the two-step code of a user who turned it on; refuses wrong credentials.
+     * Signs the user in, or requires the two-step code of a user who turned it on; refuses wrong credentials.
      */
     public function __invoke(SignInRequest $request): RedirectResponse
     {
@@ -45,7 +45,7 @@ final readonly class SignInController
     }
 
     /**
-     * Keeps the sign-in until the user gives the two-step code, and asks for it.
+     * Keeps the sign-in until the user gives the two-step code, and requires it.
      */
     private function waitForTheCode(User $user, SignInRequest $request): RedirectResponse
     {

@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The settings of the open section that differ from their default: how many, such as 2 changed, and Reset all, which
- * asks first and puts each back to its default.
+ * confirms first and puts each back to its default.
  */
 #[TypeScript]
 final class ChangedSettingsData extends JournalData

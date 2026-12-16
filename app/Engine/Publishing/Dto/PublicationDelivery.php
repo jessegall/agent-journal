@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Publishing\Enums\PublicationMode;
 
 /**
- * The delivery of an agent's files a new version is made for, by the number it was asked for under.
+ * The delivery of an agent's files a new version is made for, by the number it was requested under.
  */
 final class PublicationDelivery extends JournalDto
 {

@@ -49,7 +49,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     public UpdateBarData|null $updateBar;
 
     /**
-     * The records the search palette lists for the words a partial reload sends; read only when asked for.
+     * The records the search palette lists for the words a partial reload sends; read only when requested.
      *
      * @var list<SearchResultData>
      */
@@ -58,7 +58,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     public OptionalProp|array $searchResults;
 
     /**
-     * The menu one opening asks for, read only when a menu opens.
+     * The menu an opening requests, read only when a menu opens.
      */
     #[DataResolver(MenuReplyResolver::class)]
     public OptionalProp|MenuReplyData $menuReply;

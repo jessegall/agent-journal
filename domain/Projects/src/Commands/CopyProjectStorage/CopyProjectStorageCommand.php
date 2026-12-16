@@ -9,7 +9,7 @@ use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
 
 /**
- * Copies the project's current files into a new volume and compares both; the project switches to it only when asked.
+ * Copies the project's current files into a new volume and compares both; the project switches to it only when requested.
  */
 final readonly class CopyProjectStorageCommand extends ProjectCommand
 {

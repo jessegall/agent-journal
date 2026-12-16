@@ -11,7 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Refuses with 406 a screen that holds a section the journal command did not list among those it draws, so the command
- * asks to be updated instead of drawing half a screen; a command that lists none gets every screen, and an action passes.
+ * requests an update instead of drawing half a screen; a command that lists none gets every screen, and an action
+ * passes.
  */
 final readonly class UndrawableScreenMiddleware
 {

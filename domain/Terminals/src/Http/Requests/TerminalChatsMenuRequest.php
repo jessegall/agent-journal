@@ -16,7 +16,7 @@ final class TerminalChatsMenuRequest extends TerminalRequest
     use ParsesOptionalInput;
 
     /**
-     * The program whose conversations are asked for; all of them when none is named.
+     * The program whose conversations are requested; all of them when none is named.
      *
      * @return Option<string>
      */

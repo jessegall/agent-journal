@@ -7,7 +7,7 @@ namespace App\Engine\Reflection\Exceptions;
 use RuntimeException;
 
 /**
- * A declaration was asked for an attribute it does not carry.
+ * An attribute was requested from a declaration that does not carry it.
  */
 final class AttributeMissing extends RuntimeException
 {

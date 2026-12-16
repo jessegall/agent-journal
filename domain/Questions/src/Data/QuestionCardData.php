@@ -18,7 +18,7 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The card of a question: what it asks and why, its answer once given, and where an answer is sent.
+ * The card of a question: what it says and why, its answer once given, and where an answer is sent.
  */
 #[TypeScript]
 final class QuestionCardData extends RecordCardData

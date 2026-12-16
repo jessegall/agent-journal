@@ -110,7 +110,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     public LandingWayReader $landingWays;
 
     /**
-     * The records the page gave when it was first asked; none before.
+     * The records the page gave when it was first read; none before.
      *
      * @var ListQuery<TModel>|null
      */
@@ -914,7 +914,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The page's records, asked of the page once for all that the page sends.
+     * The page's records, read from the page once for all that the page sends.
      *
      * @return ListQuery<TModel>
      */

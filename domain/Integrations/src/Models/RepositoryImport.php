@@ -164,7 +164,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     }
 
     /**
-     * Counts the next clone attempt and keeps the digest of the token it asks for its login with.
+     * Counts the next clone attempt and keeps the digest of the token its login uses.
      */
     public function startAttempt(StartCloneAttemptData $data): void
     {

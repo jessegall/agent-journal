@@ -48,7 +48,7 @@ final class UpdateScriptRequest extends RecordRequest
     }
 
     /**
-     * The change the request asks for.
+     * The change the request names.
      */
     public function update(): UpdateScriptData
     {

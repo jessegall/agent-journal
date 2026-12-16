@@ -7,12 +7,12 @@ namespace App\Engine\Reflection\Exceptions;
 use RuntimeException;
 
 /**
- * An attribute's constructor asked for the very attribute it was building.
+ * An attribute's constructor requested the very attribute it was building.
  */
 final class AttributeBuiltRecursively extends RuntimeException
 {
     /**
-     * Refuses an attribute that asked for itself while it was being built.
+     * Refuses an attribute that requested itself while it was being built.
      */
     public static function on(string $declaration, string $attribute): self
     {

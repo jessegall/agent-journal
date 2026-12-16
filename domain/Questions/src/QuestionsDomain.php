@@ -37,7 +37,7 @@ use Domain\Questions\Scripting\QuestionCreatedTrigger;
 use Override;
 
 /**
- * The Questions domain: a choice only the user can make, asked with its context and answered once.
+ * The Questions domain: a choice only the user can make, put with its context and answered once.
  */
 final readonly class QuestionsDomain implements ActionMarkProvider, Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {

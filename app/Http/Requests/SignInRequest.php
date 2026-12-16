@@ -47,7 +47,7 @@ final class SignInRequest extends FormRequest
     }
 
     /**
-     * Whether the user asked to stay signed in.
+     * Whether the user chose to stay signed in.
      */
     public function shouldRemember(): bool
     {

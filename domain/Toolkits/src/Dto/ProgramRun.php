@@ -43,8 +43,8 @@ final class ProgramRun extends JournalDto
     }
 
     /**
-     * What the run says of the program: passed or failed when it ended by itself, interrupted when it was stopped or
-     * killed, as nobody knows then.
+     * The program's status: passed or failed when it ended by itself, interrupted when it was stopped or killed, as its
+     * outcome is unknown then.
      */
     public function status(): CheckStatus
     {

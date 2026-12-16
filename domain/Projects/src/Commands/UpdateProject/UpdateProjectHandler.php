@@ -27,7 +27,7 @@ final readonly class UpdateProjectHandler extends CommandHandler
     ) {}
 
     /**
-     * Updates the project with the given changes; a folder it moved to is asked for and checked, as when it was first
+     * Updates the project with the given changes; a folder it moved to is requested and checked, as when it was first
      * connected.
      *
      * @param  Project  $project

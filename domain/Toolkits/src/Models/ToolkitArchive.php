@@ -24,7 +24,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * A release archive a person wants programs from: checked once by a job, and saved as tools only by who asked for it.
+ * A release archive a person wants programs from: checked once by a job, and saved as tools only by who requested it.
  *
  * @property string $id
  * @property string $actor_id

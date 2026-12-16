@@ -178,7 +178,7 @@ final class ListedFolder extends JournalDto
     }
 
     /**
-     * The files of the base commit by path, or none when the side does not hold it or was not asked for it.
+     * The files of the base commit by path, or none when the side does not hold it or was not requested.
      *
      * @param  list<list<string>>  $entries
      * @return Option<array<string, ListedFile>>

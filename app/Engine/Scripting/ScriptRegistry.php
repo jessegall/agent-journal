@@ -25,7 +25,7 @@ use PhpOption\Option;
 
 /**
  * Every word, comparison, trigger, scope and type of actor of the script language the enabled domains add. The triggers
- * are read once, as every command asks for them.
+ * are read once, as every command requests them.
  */
 final class ScriptRegistry
 {

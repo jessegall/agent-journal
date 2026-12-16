@@ -32,7 +32,7 @@ final class PrepareProjectVolume extends StorageJob
     }
 
     /**
-     * Asks Docker for the volume; a retry gets the one made before.
+     * Requests the volume from Docker; a retry gets the one made before.
      */
     private function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {

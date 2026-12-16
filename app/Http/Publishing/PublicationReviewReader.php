@@ -194,7 +194,7 @@ final readonly class PublicationReviewReader
     }
 
     /**
-     * Publish to the agents, which asks first; none when no agent would get anything new.
+     * Publish to the agents, which confirms first; none when no agent would get anything new.
      *
      * @param  list<BehindAgent>  $behind
      * @return Option<PageActionData>

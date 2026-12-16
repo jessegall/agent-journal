@@ -50,7 +50,7 @@ final readonly class DeliverEventToStateStack
     }
 
     /**
-     * The names of the states that answer any event and have something to do for this one, each asked once.
+     * The names of the states that answer any event and have something to do for this one, each read once.
      *
      * @param  BusMessage  $event
      * @return list<string>

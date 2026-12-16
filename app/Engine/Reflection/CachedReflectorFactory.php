@@ -13,7 +13,7 @@ use PhpOption\Some;
 
 /**
  * The ReflectorFactory over the process's one catalogue, the same Reflectors Reflector::of() answers; to a domain it
- * answers only what TypeReflector lets it ask.
+ * answers only what TypeReflector lets it request.
  */
 final readonly class CachedReflectorFactory implements ReflectorFactory, TypeReflector
 {

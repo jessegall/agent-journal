@@ -8,7 +8,7 @@ use App\Engine\Reflection\Exceptions\AttributeBuiltRecursively;
 use App\Engine\Reflection\Exceptions\AttributeTypeUnexpected;
 
 /**
- * One attribute of a selection, seen as the class the selection asked for: its name and arguments without building
+ * One attribute of a selection, seen as the class the selection names: its name and arguments without building
  * it, and its instance.
  *
  * @template A of object

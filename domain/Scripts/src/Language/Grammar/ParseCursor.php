@@ -21,7 +21,7 @@ use PhpOption\Some;
 
 /**
  * The one object a parse travels with: the tokens of the script and how deep its IFs nest. It is handed to the parser of
- * each part, which asks it for the parts inside.
+ * each part, which reads the parts inside from it.
  *
  * @extends TokenCursor<ScriptToken>
  */

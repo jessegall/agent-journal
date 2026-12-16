@@ -7,7 +7,7 @@ namespace App\Engine\Reflection\Exceptions;
 use RuntimeException;
 
 /**
- * A reflected class was asked for a property it neither declares nor inherits.
+ * A property was requested from a reflected class that neither declares nor inherits it.
  */
 final class PropertyMissing extends RuntimeException
 {

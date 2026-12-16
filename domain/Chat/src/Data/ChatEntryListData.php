@@ -23,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatEntryListData extends JournalData implements ScrollMetadataProvider
 {
     /**
-     * The query value that asks for another page.
+     * The query value that requests another page.
      */
     public const string PAGE_NAME = 'entries';
 

@@ -7,7 +7,7 @@ namespace App\Http\TerminalMenus\Attributes;
 use Attribute;
 
 /**
- * Marks a screen that is written to a JSON file ahead of time, for a terminal that has no journal to ask yet.
+ * Marks a screen that is written to a JSON file ahead of time, for a terminal that has no journal to read from yet.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class Pregenerated

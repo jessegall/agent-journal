@@ -11,8 +11,8 @@ use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Where a reported folder stands, asked by the link script with its code: waiting for the owner, or confirmed with the key and
- * nothing else. A code that was cancelled or ran out is not found.
+ * Where a reported folder stands, requested by the link script with its code: waiting for the owner,
+ * or confirmed with the key and nothing else. A code that was cancelled or ran out is not found.
  */
 final readonly class ShowProjectLinkStatusController
 {

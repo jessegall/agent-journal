@@ -85,7 +85,7 @@ final class Draft extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new draft waiting for its drafter in the chat; refused when there is no chat to ask in.
+     * A new draft waiting for its drafter in the chat; refused when there is no chat to put its question in.
      *
      * @param  Actor  $actor
      * @param  Option<string>  $chatId
@@ -172,7 +172,7 @@ final class Draft extends RootModel
     }
 
     /**
-     * What the drafter is asked: the fields by name and label, the sentence, and to fill them with its tool.
+     * What the drafter is given: the fields by name and label, the sentence, and to fill them with its tool.
      */
     public function prompt(): string
     {
@@ -235,7 +235,7 @@ final class Draft extends RootModel
     }
 
     /**
-     * Why a draft with no chat to ask in is refused; none when it has a chat.
+     * Why a draft with no chat to put its question in is refused; none when it has a chat.
      *
      * @param  Option<string>  $chatId
      * @return Option<string>

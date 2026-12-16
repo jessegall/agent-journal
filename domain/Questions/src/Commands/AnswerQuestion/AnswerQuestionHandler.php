@@ -16,7 +16,7 @@ use Generator;
 final readonly class AnswerQuestionHandler extends CommandHandler
 {
     /**
-     * Gives the question its answer, writes it in the chat it was asked in and takes the question out of the docks.
+     * Gives the question its answer, writes it in the chat of the question and takes the question out of the docks.
      */
     public function handle(Question $question, AnswerQuestionData $data): Generator
     {

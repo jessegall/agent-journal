@@ -10,7 +10,7 @@ use App\Http\Actions\ReaderActionAddress;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The way to stop the turn an agent works on: the address it posts to, its word, and whether the stop was asked for
+ * The way to stop the turn an agent works on: the address it posts to, its word, and whether the stop was requested
  * already.
  */
 #[TypeScript]

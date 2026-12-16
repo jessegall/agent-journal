@@ -16,7 +16,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A provider login as the add account dialog follows it: its provider and name, how far it came, what it asks the
+ * A provider login as the add account dialog follows it: its provider and name, how far it came, what it needs the
  * user to do, and why it failed.
  */
 #[TypeScript]

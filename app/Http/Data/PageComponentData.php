@@ -9,7 +9,7 @@ use App\Engine\Domains\DomainFolder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A Vue component a page names for a layout to draw, such as the reader beside a list: the domain that owns it, or none
+ * A Vue component a page names for a layout to draw, such as the reader beside a list: the domain it belongs to, or none
  * for the app's own, and its path under that owner's resources/js.
  */
 #[TypeScript]

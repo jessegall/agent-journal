@@ -12,8 +12,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 interface AnyEventReceiver
 {
     /**
-     * Whether the receiver has anything to do for events of this class; asked once per event, before any actor's stack is
-     * read.
+     * Whether the receiver has anything to do for events of this class; called once per event, before any actor's
+     * stack is read.
      *
      * @param  class-string<BusMessage>  $event
      * @return bool

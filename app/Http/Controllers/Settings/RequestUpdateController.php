@@ -19,7 +19,7 @@ final readonly class RequestUpdateController
     ) {}
 
     /**
-     * Asks the host updater for an update and goes back to the page.
+     * Requests an update from the host updater and goes back to the page.
      */
     public function __invoke(): RedirectResponse
     {

@@ -27,8 +27,8 @@ final readonly class MarkTurnDone implements DisplayOnly
     ) {}
 
     /**
-     * Writes one done mark after the reply a turn ended with, in the chat its run worked in, unless the run was asked
-     * to stop; a reply sent again writes no second one.
+     * Writes one done mark after the reply a turn ended with, in the chat its run worked in, unless the run was stopped;
+     * a reply sent again writes no second one.
      */
     public function handle(TurnReplyWritten $written): void
     {

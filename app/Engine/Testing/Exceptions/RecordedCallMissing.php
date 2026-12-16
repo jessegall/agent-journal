@@ -7,7 +7,7 @@ namespace App\Engine\Testing\Exceptions;
 use LogicException;
 
 /**
- * Thrown when a test asks for the recorded response to a call the recording does not hold.
+ * Thrown when a test requests the recorded response to a call the recording does not hold.
  */
 final class RecordedCallMissing extends LogicException
 {

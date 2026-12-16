@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A Store panel, beside a script or an agent: the values kept, and Clear store, which asks first.
+ * A Store panel, beside a script or an agent: the values kept, and Clear store, which confirms first.
  */
 #[TypeScript]
 final class ScriptStorePanelData extends JournalData

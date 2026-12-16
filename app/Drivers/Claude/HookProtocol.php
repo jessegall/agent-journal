@@ -56,7 +56,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     ];
 
     /**
-     * Claude reads a tool hook's context lines, and runs a rewritten shell line in place of the one it asked for, only
+     * Claude reads a tool hook's context lines, and runs a rewritten shell line in place of the one it requested, only
      * from the hook's own output.
      *
      * @param  HookCall  $call

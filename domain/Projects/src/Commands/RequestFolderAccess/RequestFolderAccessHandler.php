@@ -25,7 +25,7 @@ final readonly class RequestFolderAccessHandler extends CommandHandler
     ) {}
 
     /**
-     * Writes the folder down, then inspects one in the shared projects folder at once and asks the server for any other.
+     * Writes the folder down, then inspects one in the shared projects folder at once and requests any other from the server.
      *
      * @param  Project  $project
      * @param  RequestFolderAccessData  $data

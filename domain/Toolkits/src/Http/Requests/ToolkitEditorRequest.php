@@ -11,7 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\Option;
 
 /**
- * What the dialog of a toolkit asks for: the mode it opened in, the toolkit it is about, and what is filled in so far.
+ * What the dialog of a toolkit takes: the mode it opened in, the toolkit it is about, and what is filled in so far.
  */
 final class ToolkitEditorRequest extends FormRequest
 {

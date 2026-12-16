@@ -17,7 +17,7 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One tool the chat's agent asked to use, as the chat's inspector lists it: the tool, what it was given in short, its
+ * One tool the chat's agent used, as the chat's inspector lists it: the tool, what it was given in short, its
  * icon, and its whole input and output as JSON text, the output none while the tool has not finished.
  */
 #[TypeScript]

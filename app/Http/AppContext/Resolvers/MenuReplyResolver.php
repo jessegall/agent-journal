@@ -17,7 +17,7 @@ use Override;
 use PhpOption\Option;
 
 /**
- * The menu one opening asks for: the mark in menuTarget, answered under the opening's id in menuOpening.
+ * The menu one opening requests: the mark in menuTarget, answered under the opening's id in menuOpening.
  *
  * @implements PageResolver<MenuReplyData>
  */

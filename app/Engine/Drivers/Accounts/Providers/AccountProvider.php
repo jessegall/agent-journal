@@ -176,7 +176,7 @@ abstract readonly class AccountProvider implements Castable
     abstract public function skipPermissionsFlag(): string;
 
     /**
-     * What the login asks the user to do, read from what it printed without its colours; none until it printed it.
+     * What the login directs the user to do, read from what it printed without its colours; none until it printed it.
      *
      * @param  string  $output
      * @return Option<LoginChallengeData>

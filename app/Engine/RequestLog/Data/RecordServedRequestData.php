@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * A request the journal served: how it was asked, what it answered and how long it took.
+ * A request the journal served: how it was made, what it answered and how long it took.
  */
 final class RecordServedRequestData extends JournalData
 {

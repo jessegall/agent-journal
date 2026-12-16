@@ -99,7 +99,7 @@ final readonly class HookCall
     }
 
     /**
-     * The call with the id the journal gave it; a shell command it asks to run carries that id as its tool call's.
+     * The call with the id the journal gave it; a shell command it requests to run carries that id as its tool call's.
      */
     public function withHookId(string $hookId): self
     {

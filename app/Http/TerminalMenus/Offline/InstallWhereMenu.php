@@ -11,7 +11,8 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * Asks where the journal runs: on this machine, reached at localhost, or on a server, reached at its own address.
+ * Lets the user choose where the journal runs: on this machine, reached at localhost, or on a server, reached at its
+ * own address.
  */
 #[Pregenerated('installer/menus/install-where.json')]
 final class InstallWhereMenu extends TerminalMenu

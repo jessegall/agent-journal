@@ -121,7 +121,7 @@ final class AgentReaderData extends RecordReaderData
 
     /**
      * Messages the agent did not take: why its start failed and Resume, or, for messages a turn may have handed over
-     * before it ended, that the conversation tells whether the agent got them.
+     * before it ended, that the conversation shows whether the agent got them.
      */
     private static function deliveryLineOf(TurnDelivery $delivery): ReaderLineData
     {

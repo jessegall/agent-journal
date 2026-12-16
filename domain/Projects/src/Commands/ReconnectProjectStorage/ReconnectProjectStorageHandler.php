@@ -23,7 +23,7 @@ final readonly class ReconnectProjectStorageHandler extends CommandHandler
     ) {}
 
     /**
-     * Takes the folder again, then inspects one in the shared projects folder at once and asks the server for any other.
+     * Takes the folder again, then inspects one in the shared projects folder at once and requests any other from the server.
      *
      * @param  ReconnectProjectStorageCommand  $command
      * @param  Project  $project

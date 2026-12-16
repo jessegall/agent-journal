@@ -9,7 +9,7 @@ use App\Engine\Domains\DomainRegistry;
 
 /**
  * Search across every listed domain: queries each domain's provider and returns their hits in the order of the domains,
- * at most the limit asked for.
+ * at most the limit given.
  */
 final readonly class Search
 {

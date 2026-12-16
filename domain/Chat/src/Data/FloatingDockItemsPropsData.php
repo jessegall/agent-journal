@@ -15,7 +15,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The docked cards a tab floats as windows, shared with every page but read only when a page asks for them.
+ * The docked cards a tab floats as windows, shared with every page but read only when a page requests them.
  */
 #[TypeScript]
 final class FloatingDockItemsPropsData extends JournalData implements ProvidesInertiaProperties

@@ -100,7 +100,7 @@ final class DriverRun extends RootModel
     use UsesProgramImage;
 
     /**
-     * The most requests, and the most finishes, read of one tool call id: two tell a reused id from a single one.
+     * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.
      */
     private const int DRIVER_CALL_LIMIT = 2;
 
@@ -243,7 +243,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Asks the run's program to stop its turn; a run that has ended has no turn to stop.
+     * Requests that the run's program stop its turn; a run that has ended has no turn to stop.
      */
     public function requestStop(): void
     {
@@ -259,7 +259,7 @@ final class DriverRun extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the run has not ended and nobody asked it to stop.
+     * Whether the run has not ended and nobody requested it to stop.
      */
     public function isActive(): bool
     {
@@ -461,7 +461,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The newest requests of the tool whose call the driver gave the id, at most two: enough to tell one from several.
+     * The newest requests of the tool whose call the driver gave the id, at most two: enough to show one from several.
      *
      * @param  string  $toolName
      * @param  string  $callId
@@ -476,7 +476,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The newest finishes of the tool whose call the driver gave the id, at most two: enough to tell one from several.
+     * The newest finishes of the tool whose call the driver gave the id, at most two: enough to show one from several.
      *
      * @param  string  $toolName
      * @param  string  $callId
@@ -537,7 +537,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The tool the request asked for, with what it answered once its one finish came.
+     * The tool the request named, with what it answered once its one finish came.
      */
     private function toolCallOf(DriverRunHookCall $request, ToolCallMatcher $matcher): DriverRunToolCall
     {
@@ -670,7 +670,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those nobody asked to stop.
+     * Limits the runs to those nobody requested to stop.
      *
      * @param  Builder<self>  $query
      */
@@ -681,7 +681,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those that have not ended and that nobody asked to stop.
+     * Limits the runs to those that have not ended and that nobody requested to stop.
      *
      * @param  Builder<self>  $query
      */
@@ -774,7 +774,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those on the image Docker knows by the digest.
+     * Limits the runs to those on the image Docker names by the digest.
      *
      * @param  Builder<self>  $query
      */

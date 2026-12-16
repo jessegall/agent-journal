@@ -21,7 +21,7 @@ final readonly class UpdateScriptController
     ) {}
 
     /**
-     * Saves the script as the request asks and goes back to the page and says it is saved.
+     * Saves the script as the request says and goes back to the page and says it is saved.
      */
     public function __invoke(UpdateScriptRequest $request): RedirectResponse
     {

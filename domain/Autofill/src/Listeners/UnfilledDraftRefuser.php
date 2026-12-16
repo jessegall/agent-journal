@@ -14,7 +14,7 @@ use Domain\Autofill\Models\Draft;
 use Domain\Core\Agents\Turns\InboxSubject;
 
 /**
- * Refuses the drafts a drafter read and left unfilled when its run ends. One asked for while it ran waits for the next run.
+ * Refuses the drafts a drafter read and left unfilled when its run ends. One requested while it ran waits for the next run.
  */
 final readonly class UnfilledDraftRefuser
 {

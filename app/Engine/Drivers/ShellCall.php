@@ -21,7 +21,7 @@ final readonly class ShellCall
     public function __construct(public string $toolCallId, public string $command, public Option $output) {}
 
     /**
-     * A command the program asks to run: it has printed nothing yet.
+     * A command the program wants to run: it has printed nothing yet.
      */
     public static function requested(string $toolCallId, string $command): self
     {

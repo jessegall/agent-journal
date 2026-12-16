@@ -10,13 +10,13 @@ use WeakMap;
 
 /**
  * Whether a TypeScript transformer's source node (a class or a property, read natively or from source without loading
- * it) carries an attribute, asked through the node's own API once per node and attribute. The answers are stored by
+ * it) carries an attribute, read through the node's own API once per node and attribute. The answers are stored by
  * node and never join the class-name catalogue.
  */
 final class SourceNodeAttributeReader
 {
     /**
-     * Each node's answers by the attribute class asked for.
+     * Each node's answers by the attribute class requested.
      *
      * @var WeakMap<PhpClassNode|PhpPropertyNode, array<string, bool>>
      */
@@ -48,7 +48,7 @@ final class SourceNodeAttributeReader
     }
 
     /**
-     * The named argument of the first attribute of this class the node carries; ask carries() first.
+     * The named argument of the first attribute of this class the node carries; call carries() first.
      *
      * @param  PhpClassNode|PhpPropertyNode  $node
      * @param  class-string  $attribute

@@ -13,7 +13,7 @@ use Override;
 use PhpOption\Option;
 
 /**
- * A question that was asked, with the chat it was asked in, for agents and users alike.
+ * A question that was created, with the chat it was created in, for agents and users alike.
  */
 final readonly class QuestionCreatedTrigger implements ScriptTrigger
 {

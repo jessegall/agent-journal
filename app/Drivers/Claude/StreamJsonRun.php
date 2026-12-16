@@ -18,7 +18,7 @@ use PhpOption\Some;
 final class StreamJsonRun extends JsonLinesRun
 {
     /**
-     * Asks the program to initialize and reads until it answers.
+     * Requests the program's initialization and reads until it answers.
      */
     public function initialize(string $sessionId): void
     {

@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What a provider's login asks the user to do: open its address, and for a device login enter its code there.
+ * What a provider's login needs the user to do: open its address, and for a device login enter its code there.
  */
 #[TypeScript]
 final class LoginChallengeData extends JournalData

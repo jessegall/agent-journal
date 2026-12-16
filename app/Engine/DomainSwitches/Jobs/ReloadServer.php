@@ -14,7 +14,7 @@ final readonly class ReloadServer implements Job
 {
     /**
      * Has the queue workers restart after their current job, and the app server reload its workers once the response
-     * of the switch is sent, so the reload never waits on the request that asked for it.
+     * of the switch is sent, so the reload never waits on the request that caused it.
      */
     public function handle(Kernel $artisan): void
     {

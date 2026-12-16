@@ -195,7 +195,7 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * Whether the origin names a run of that actor in that subject that nobody asked to stop, ended or not.
+     * Whether the origin names a run of that actor in that subject that nobody requested to stop, ended or not.
      */
     public function isUnstoppedRun(RunOrigin $origin): bool
     {
@@ -219,7 +219,7 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The run a request came from, locked, while it has not ended and nobody asked it to stop; none for any other.
+     * The run a request came from, locked, while it has not ended and nobody requested it to stop; none for any other.
      *
      * @param  RunOrigin  $origin
      * @return Option<DriverRun>

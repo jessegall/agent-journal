@@ -17,7 +17,7 @@ use PhpOption\Option;
 
 /**
  * Writes what was said in a terminal chat's program in its inbox, as the one who said it, and records the others who
- * heard it as readers so none of them starts a turn on it.
+ * were present as readers so none of them starts a turn on it.
  */
 final readonly class WriteTerminalMessage implements Job
 {

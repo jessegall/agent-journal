@@ -11,7 +11,7 @@ use Domain\Projects\Http\Requests\CreateProjectTransferRequest;
 use Illuminate\Http\Response;
 
 /**
- * Starts a transfer from the file list a linked machine sends, and answers its script with the transfer to ask about.
+ * Starts a transfer from the file list a linked machine sends, and answers its script with the transfer to query.
  */
 final readonly class CreateProjectTransferController
 {

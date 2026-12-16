@@ -466,7 +466,7 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The ways the program can be woken in this terminal: typing only where the terminal can type.
+     * The ways the program can be prompted in this terminal: typing only where the terminal can type.
      *
      * @param  AccountProvider  $provider
      * @param  bool  $canType
@@ -575,7 +575,7 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The item of the start screen that says whether the program asks permission for each tool.
+     * The item of the start screen that says whether the program requires permission for each tool.
      */
     private function skipItemOf(StartSelection $resolved, string $address): TerminalMenuItemData
     {

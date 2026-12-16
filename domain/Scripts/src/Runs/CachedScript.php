@@ -8,7 +8,7 @@ use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Nodes\BlockNode;
 
 /**
- * The newest version of a saved script, compiled, with its name and the id of the actor who owns the script.
+ * The newest version of a saved script, compiled, with its name and the id of the actor the script belongs to.
  */
 final readonly class CachedScript
 {

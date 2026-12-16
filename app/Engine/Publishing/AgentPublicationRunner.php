@@ -39,7 +39,7 @@ final readonly class AgentPublicationRunner
     }
 
     /**
-     * The number of the delivery asked for last.
+     * The number of the delivery requested last.
      */
     private static function requestNumberOf(AgentPublication $publication): int
     {

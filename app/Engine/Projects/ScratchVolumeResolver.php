@@ -19,7 +19,7 @@ final readonly class ScratchVolumeResolver
     ) {}
 
     /**
-     * The name of the actor's scratch volume, made when it is missing; asked twice, the same volume.
+     * The name of the actor's scratch volume, made when it is missing; called twice, the same volume.
      */
     public function volumeOf(string $actorId): string
     {

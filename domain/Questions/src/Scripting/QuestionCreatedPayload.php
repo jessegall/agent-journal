@@ -27,7 +27,7 @@ final class QuestionCreatedPayload extends JournalDto
     ) {}
 
     /**
-     * The values of the question and the chat it was asked in; an empty chat id for a question asked outside a chat.
+     * The values of the question and the chat it was raised in; an empty chat id for a question raised outside a chat.
      */
     public static function of(Question $question, QuestionCreated $created): self
     {

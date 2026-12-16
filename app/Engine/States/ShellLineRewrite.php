@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 /**
- * What a state yields to have the requested shell tool run another line in place of the one asked for.
+ * What a state yields to have the requested shell tool run another line in place of the one requested.
  */
 final readonly class ShellLineRewrite
 {

@@ -58,7 +58,7 @@ final class MenuListData extends JournalData implements MenuSection
 
     /**
      * A list of one item repeated for each row of the screen value, such as the conversations running in a folder that
-     * only the machine knows.
+     * only the machine has.
      */
     public static function repeated(string $key, string $valueName, ListPageItemData $item): self
     {
@@ -67,7 +67,7 @@ final class MenuListData extends JournalData implements MenuSection
 
     /**
      * Rows that only report, one item repeated for each row of the screen value, such as the folders only the machine
-     * knows.
+     * has.
      */
     public static function repeatedReport(string $key, string $valueName, ListPageItemData $item): self
     {

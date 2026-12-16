@@ -42,7 +42,7 @@ final class GithubSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * Where the token way asks for the token.
+     * Where the token way takes the token.
      */
     #[Computed]
     public string $tokenHref {

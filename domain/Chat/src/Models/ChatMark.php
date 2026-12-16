@@ -360,7 +360,7 @@ final class ChatMark extends RootModel
 
     /**
      * Refuses a mark from a writer outside the chat or of an unknown run, and, for any line but a step of the run
-     * itself, from a run somebody asked to stop.
+     * itself, from a run somebody requested to stop.
      */
     private static function assertWritable(MarkWriteConditions $conditions, MarkWrite $write): void
     {

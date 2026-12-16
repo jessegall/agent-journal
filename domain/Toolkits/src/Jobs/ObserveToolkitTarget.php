@@ -28,7 +28,7 @@ final class ObserveToolkitTarget implements BusMessage, ShouldBeUnique, ShouldQu
     ) {}
 
     /**
-     * The profile and the driver, so every start that waits for the same image asks for it once.
+     * The profile and the driver, so every start that waits for the same image requests it once.
      */
     public function uniqueId(): string
     {

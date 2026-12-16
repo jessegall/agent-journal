@@ -14,7 +14,7 @@ use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Support\MarkRegistry;
 
 /**
- * Marks a chat's agent as stopped as soon as someone asks its run to stop.
+ * Marks a chat's agent as stopped as soon as someone requests that its run stop.
  */
 final readonly class MarkStoppedRun implements DisplayOnly
 {

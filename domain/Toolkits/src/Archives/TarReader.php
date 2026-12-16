@@ -12,7 +12,7 @@ use Generator;
 use Override;
 
 /**
- * Reads a tar archive packed with gzip, one block after another, so nothing is unpacked to disk but the file asked for.
+ * Reads a tar archive packed with gzip, one block after another, so nothing is unpacked to disk but the file requested.
  */
 final readonly class TarReader implements ArchiveReader
 {

@@ -214,7 +214,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * Gives the reply to a hook call that lets the program go on: the context lines it reads, as JSON for a tool hook. A program that cannot run a rewritten shell line runs the line it asked for.
+     * Gives the reply to a hook call that lets the program go on: the context lines it reads, as JSON for a tool hook. A program that cannot run a rewritten shell line runs the line it was given.
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response

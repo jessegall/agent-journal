@@ -94,7 +94,7 @@ final class ScratchVolume extends RootModel
     // ----------[ Queries ]----------
 
     /**
-     * The actor's scratch volume, written down the first time it is asked for.
+     * The actor's scratch volume, written down the first time it is first needed.
      */
     public static function of(string $actorId): self
     {

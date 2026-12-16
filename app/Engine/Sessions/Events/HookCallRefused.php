@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Events;
 use PhpOption\Option;
 
 /**
- * The journal refused what a running program asked in a hook call, such as a command it may not run.
+ * The journal refused what a running program requested in a hook call, such as a command it may not run.
  */
 final readonly class HookCallRefused implements DriverRunEvent
 {

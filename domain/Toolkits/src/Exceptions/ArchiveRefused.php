@@ -10,7 +10,7 @@ use Illuminate\Support\Number;
 use Throwable;
 
 /**
- * Thrown when a release archive cannot be used: it is not what was asked for, or holds what it may not.
+ * Thrown when a release archive cannot be used: it is not what was expected, or holds what it may not.
  */
 final class ArchiveRefused extends DomainRefusal
 {

@@ -19,7 +19,7 @@ final readonly class ExpireEndedProcessDock implements DisplayOnly
     public function __construct(private Dispatcher $jobs) {}
 
     /**
-     * Has the command's cards closed the wait it asks for after it ended; nothing for a command with no open card, or
+     * Has the command's cards closed the wait it requests after it ended; nothing for a command with no open card, or
      * one whose cards stay, such as one that failed.
      */
     public function handle(ProcessFinished $finished): void

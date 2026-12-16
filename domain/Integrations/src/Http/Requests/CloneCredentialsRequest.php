@@ -30,7 +30,7 @@ final class CloneCredentialsRequest extends FormRequest
     }
 
     /**
-     * Whether Git asks for the login of that repository on GitHub.
+     * Whether Git requests the login of that repository on GitHub.
      */
     public function isFor(string $repository): bool
     {

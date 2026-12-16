@@ -7,7 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\JsonLine;
 
 /**
- * One JSON-RPC message the Codex app server wrote, read by the questions the run asks of it.
+ * One JSON-RPC message the Codex app server wrote, read by the questions the run puts to it.
  */
 final readonly class AppServerMessage
 {

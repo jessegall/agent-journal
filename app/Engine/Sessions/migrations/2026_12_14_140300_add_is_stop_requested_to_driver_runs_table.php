@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Keeps that a run was asked to stop, so a page opened meanwhile shows that it is stopping.
+ * Keeps that a stop was requested of a run, so a page opened meanwhile shows that it is stopping.
  */
 return new class extends Migration
 {

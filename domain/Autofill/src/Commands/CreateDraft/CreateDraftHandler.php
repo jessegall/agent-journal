@@ -40,7 +40,7 @@ final readonly class CreateDraftHandler extends CommandHandler
 
     /**
      * The chat the draft is written in: the one the command names while the actor is still in it, or a new chat of the
-     * drafter when it asks for one.
+     * drafter when it requests one.
      *
      * @param  CreateDraftCommand  $command
      * @param  Actor  $actor

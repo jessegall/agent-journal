@@ -36,7 +36,7 @@ final class AddGithubProjectPage extends AddProjectStepPageLayout
     }
 
     /**
-     * Where the token way asks for the token.
+     * Where the token way takes the token.
      */
     #[Computed]
     public string $tokenHref {

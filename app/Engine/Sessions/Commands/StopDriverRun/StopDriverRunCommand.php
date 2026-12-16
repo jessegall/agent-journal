@@ -9,7 +9,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
- * Asks a run's program to stop its turn at its next hook call.
+ * Requests that a run's program stop its turn at its next hook call.
  */
 final readonly class StopDriverRunCommand extends Command
 {

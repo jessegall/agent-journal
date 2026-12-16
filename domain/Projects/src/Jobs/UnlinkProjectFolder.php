@@ -13,7 +13,7 @@ use Illuminate\Container\Container;
 use Override;
 
 /**
- * Ends the journal's access to a folder: drops its request, asks the server to take the folder away and waits until it did.
+ * Ends the journal's access to a folder: drops its request, has the server take the folder away and waits until it did.
  * Nothing in the folder is touched.
  */
 final class UnlinkProjectFolder extends StorageJob
@@ -31,7 +31,7 @@ final class UnlinkProjectFolder extends StorageJob
     }
 
     /**
-     * Drops a request that still waits and asks the server to take away a folder it gave.
+     * Drops a request that still waits and has the server take away a folder it gave.
      */
     private function requestRemoval(Project $project, StorageOperation $operation): StorageStepResultData
     {

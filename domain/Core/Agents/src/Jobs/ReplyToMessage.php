@@ -214,7 +214,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * What the agent is asked: every message that waits for it, oldest first.
+     * What the agent is sent: every message that waits for it, oldest first.
      *
      * @param  list<string>  $waitingIds
      * @param  InboxesApi  $inboxes

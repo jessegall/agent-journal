@@ -10,7 +10,7 @@ use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 
 /**
- * Shows what a running login asks the user to do.
+ * Shows what a running login needs the user to do.
  */
 final readonly class ShowAccountLoginChallengeCommand extends Command
 {

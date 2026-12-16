@@ -99,8 +99,8 @@ final class AgentPublication extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Puts in use the version that holds exactly these files, the one there is or else the next, for the delivery asked
-     * for last; a delivery asked for before it changes nothing.
+     * Puts in use the version that holds exactly these files, the one there is or else the next, for the delivery
+     * requested last; a delivery requested before it changes nothing.
      */
     public function createVersion(PublicationDelivery $delivery, CreatePublicationVersionData $data): void
     {
@@ -146,7 +146,7 @@ final class AgentPublication extends RootModel
     }
 
     /**
-     * Asks for the next delivery of the agent's files; a delivery asked for before can no longer put its version in use.
+     * Requests the next delivery of the agent's files; a delivery requested before can no longer put its version in use.
      */
     public function requestDelivery(): void
     {
@@ -158,7 +158,7 @@ final class AgentPublication extends RootModel
     }
 
     /**
-     * Records why the delivery failed, when it is the one asked for last; the version in use stays.
+     * Records why the delivery failed, when it is the one requested last; the version in use stays.
      */
     public function updateWith(UpdateAgentPublicationData $data): void
     {

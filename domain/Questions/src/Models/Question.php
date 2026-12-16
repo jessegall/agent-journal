@@ -41,7 +41,7 @@ use Override;
 use PhpOption\Option;
 
 /**
- * A choice only the user can make, asked with its context and answered once. The root of the Questions domain.
+ * A choice only the user can make, put with its context and answered once. The root of the Questions domain.
  *
  * @property string $id
  * @property string $actor_id
@@ -269,7 +269,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     }
 
     /**
-     * Keeps the questions asked in the chat of the inbox.
+     * Keeps the questions put in the chat of the inbox.
      *
      * @param  Builder<self>  $query
      * @param  string  $inboxId

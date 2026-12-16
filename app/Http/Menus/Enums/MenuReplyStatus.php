@@ -8,7 +8,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Whether a menu that was asked for can be shown.
+ * Whether a menu that was requested can be shown.
  */
 #[TypeScript]
 enum MenuReplyStatus: string

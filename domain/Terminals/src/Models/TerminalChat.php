@@ -310,7 +310,7 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Refuses a terminal the owner did not allow, that asks with another secret, or that showed another version.
+     * Refuses a terminal the owner did not allow, that requests with another secret, or that showed another version.
      */
     private function assertAllowedFor(ContinuationProofData $proof): void
     {

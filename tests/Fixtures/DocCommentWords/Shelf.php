@@ -31,4 +31,14 @@ final class Shelf
     {
         return 0;
     }
+
+    /**
+     * The book the reader asks for.
+     */
+    public function book(): void {}
+
+    /**
+     * Keeps watch over the shelf's own books.
+     */
+    public function guard(): void {}
 }

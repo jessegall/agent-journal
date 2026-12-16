@@ -34,7 +34,7 @@ final readonly class FolderAccessGateway
     ) {}
 
     /**
-     * Asks for the folder under the grant; asking twice asks once.
+     * Requests the folder under the grant; requesting twice requests once.
      */
     public function give(string $grantId, string $folder): void
     {
@@ -42,7 +42,7 @@ final readonly class FolderAccessGateway
     }
 
     /**
-     * Asks the server to take away the folder of the grant.
+     * Requests that the server take away the folder of the grant.
      */
     public function remove(string $grantId): void
     {

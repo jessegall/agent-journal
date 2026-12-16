@@ -49,7 +49,7 @@ final readonly class FloatingDockItemsResolver implements PageResolver
     }
 
     /**
-     * The ids of the docked items the page asked for.
+     * The ids of the docked items the page requested.
      *
      * @return list<string>
      */

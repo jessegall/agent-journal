@@ -419,7 +419,7 @@ final class ToolkitBuild extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a retry asked at an older version, or of a build whose attempt published an image every check passed.
+     * Refuses a retry requested at an older version, or of a build whose attempt published an image every check passed.
      *
      * @throws ToolkitRefused
      */

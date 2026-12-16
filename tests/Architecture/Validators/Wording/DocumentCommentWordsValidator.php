@@ -48,6 +48,17 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
         'whisper',
         'whispers',
         'speaks',
+        'ask',
+        'asks',
+        'asked',
+        'owns',
+    ];
+
+    /**
+     * Phrases that make code sound alive, read across words.
+     */
+    private const array METAPHOR_PHRASES = [
+        'keeps watch',
     ];
 
     private const int MOST_SENTENCES = 2;
@@ -60,7 +71,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'doc-comment-words:1';
+        return 'doc-comment-words:2';
     }
 
     /**
@@ -166,6 +177,14 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
             $faults[] = "uses \"{$word}\"";
         }
 
+        $sentence = implode(' ', array_filter($words));
+
+        foreach (self::METAPHOR_PHRASES as $phrase) {
+            if (str_contains($sentence, $phrase)) {
+                $faults[] = "uses \"{$phrase}\"";
+            }
+        }
+
         $sentences = preg_match_all('/[.!?](\s|$)/', $description);
 
         if ($sentences > self::MOST_SENTENCES) {
@@ -201,6 +220,8 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
                             "tests/Fixtures/DocCommentWords/Shelf.php:15\tuses \"hears\"",
                             "tests/Fixtures/DocCommentWords/Shelf.php:15\tuses \"tells\"",
                             "tests/Fixtures/DocCommentWords/Shelf.php:20\t4 sentences",
+                            "tests/Fixtures/DocCommentWords/Shelf.php:38\tuses \"asks\"",
+                            "tests/Fixtures/DocCommentWords/Shelf.php:43\tuses \"keeps watch\"",
                         ],
                     ),
                 ];

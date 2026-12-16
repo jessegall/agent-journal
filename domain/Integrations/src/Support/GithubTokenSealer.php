@@ -9,7 +9,7 @@ use Domain\Integrations\Dto\SealedGithubToken;
 use SensitiveParameter;
 
 /**
- * Asks GitHub who a token belongs to and seals it for its owner; refused when GitHub does not accept the token.
+ * Queries GitHub for who a token belongs to and seals it for its owner; refused when GitHub does not accept the token.
  */
 final readonly class GithubTokenSealer
 {

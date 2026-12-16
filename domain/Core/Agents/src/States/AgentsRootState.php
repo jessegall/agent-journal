@@ -31,13 +31,13 @@ use Override;
 use PhpOption\Option;
 
 /**
- * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
+ * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once requested to.
  */
 #[State(AgentRecipient::class, 'agents.root', isRoot: true)]
 final class AgentsRootState extends ActorState implements ContextSource
 {
     /**
-     * Whether someone asked the actor's turn to stop since the turn began.
+     * Whether someone requested the actor's turn to stop since the turn began.
      */
     public bool $isStopRequested = false;
 
@@ -107,7 +107,7 @@ final class AgentsRootState extends ActorState implements ContextSource
     // ----------[ Hooks ]----------
 
     /**
-     * Starts each turn with no stop asked for, gives an agent that runs in a place of its own the journal's text, and
+     * Starts each turn with no stop requested, gives an agent that runs in a place of its own the journal's text, and
      * gives an agent back from another program what it missed in the chat.
      *
      * @param  HookCall  $call
@@ -127,8 +127,8 @@ final class AgentsRootState extends ActorState implements ContextSource
     }
 
     /**
-     * Sends the actor the work held for it, and ends the turn as the program asks to use a tool, once a stop was asked
-     * for.
+     * Sends the actor the work held for it, and ends the turn as the program requests to use a tool, once a stop
+     * was requested.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StateResponse|ReadMessageCommand>
@@ -154,7 +154,7 @@ final class AgentsRootState extends ActorState implements ContextSource
     }
 
     /**
-     * Ends the turn as a tool finishes, once a stop was asked for.
+     * Ends the turn as a tool finishes, once a stop was requested.
      *
      * @param  HookCall  $call
      * @return iterable<StateResponse>
@@ -228,7 +228,7 @@ final class AgentsRootState extends ActorState implements ContextSource
     }
 
     /**
-     * Keeps that someone asked the actor's turn to stop.
+     * Keeps that someone requested the actor's turn to stop.
      *
      * @param  DriverRunStopRequested  $event
      * @return iterable<never>
@@ -375,7 +375,7 @@ final class AgentsRootState extends ActorState implements ContextSource
     }
 
     /**
-     * The answer that ends the turn, once, when a stop was asked for; none otherwise.
+     * The answer that ends the turn, once, when a stop was requested; none otherwise.
      *
      * @return list<StateResponse>
      */

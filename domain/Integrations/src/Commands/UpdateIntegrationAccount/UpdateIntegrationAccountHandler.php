@@ -16,7 +16,7 @@ final readonly class UpdateIntegrationAccountHandler extends CommandHandler
     public function __construct(private GithubTokenSealer $sealer) {}
 
     /**
-     * Asks GitHub who the token belongs to, seals the token and connects the account with both.
+     * Queries GitHub for who the token belongs to, seals the token and connects the account with both.
      */
     public function handle(IntegrationAccount $account, UpdateIntegrationAccountData $data): IntegrationAccount
     {

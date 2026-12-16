@@ -19,7 +19,7 @@ final readonly class QuestionCardResolver implements PageResolver
     public function __construct(private QuestionRequest $request) {}
 
     /**
-     * The question's card: why it is asked, and its answer or the address that answers it.
+     * The question's card: why it is put, and its answer or the address that answers it.
      */
     #[Override]
     public function resolve(): QuestionCardData

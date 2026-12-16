@@ -10,7 +10,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
 /**
- * Downloads a release archive and checks it: its bytes, that each program asked for is in it, and that it runs on the
+ * Downloads a release archive and checks it: its bytes, that each program named is in it, and that it runs on the
  * platform. Nothing of it is run, and nothing but those programs is unpacked, for as long as the check takes.
  */
 final readonly class ArchiveInspector

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests\Concerns;
 
 /**
- * Reads whether the terminal that asks can type a waiting message into its program.
+ * Reads whether the terminal that sends the request can type a waiting message into its program.
  */
 trait ParsesTypingSupport
 {

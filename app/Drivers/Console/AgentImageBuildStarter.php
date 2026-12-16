@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\Queue\Queue;
 
 /**
- * Queues the build of every agent image, which an install or an update asks for at its end.
+ * Queues the build of every agent image, which an install or an update requests at its end.
  */
 final class AgentImageBuildStarter extends Command
 {

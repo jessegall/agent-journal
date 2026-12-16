@@ -48,7 +48,7 @@ final class CreateDraftRequest extends FormRequest
     }
 
     /**
-     * The draft the request asks for.
+     * The draft the request names.
      */
     public function draft(): CreateDraftData
     {

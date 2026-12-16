@@ -95,7 +95,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     }
 
     /**
-     * The dialog that asks where the new project is.
+     * The dialog for choosing where the new project is.
      */
     #[Override]
     protected function dialogs(): array

@@ -37,7 +37,7 @@ class CopyFilesIntoVolume extends StorageJob
     }
 
     /**
-     * Asks Docker for the volume; a retry gets the one made before.
+     * Requests the volume from Docker; a retry gets the one made before.
      */
     protected function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {

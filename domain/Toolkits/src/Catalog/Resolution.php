@@ -71,7 +71,7 @@ final class Resolution
     public function __construct(private readonly array $loaded) {}
 
     /**
-     * The entry the link names, refused when it is missing or of another type than the link asks for.
+     * The entry the link names, refused when it is missing or of another type than the link names.
      *
      * @param  array<string, string>  $path
      * @param  EntryLink  $link

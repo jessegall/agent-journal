@@ -13,7 +13,7 @@ use App\Http\TerminalMenus\Menu;
 use Override;
 
 /**
- * Asks before an unfinished install is deleted to start over in its folder.
+ * Confirms before an unfinished install is deleted to start over in its folder.
  */
 #[Pregenerated('installer/menus/install-start-over.json')]
 final class StartOverMenu extends InstallChoiceMenu

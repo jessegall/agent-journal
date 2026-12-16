@@ -43,8 +43,8 @@ final readonly class BuildTargetResolver
     ) {}
 
     /**
-     * Asks Docker for the driver's target, building the driver's own image when it is not there yet, and keeps it for
-     * the transactions that read it. Never called inside a transaction.
+     * Requests the driver's target from Docker, building the driver's own image when it is not there yet, and keeps it
+     * for the transactions that read it. Never called inside a transaction.
      */
     public function observe(string $providerKey): TargetObservation
     {

@@ -7,7 +7,7 @@ namespace App\Engine\Bus\Exceptions;
 use LogicException;
 
 /**
- * Two registered commands share a short class name, so a page action could not tell them apart.
+ * Two registered commands share a short class name, so a page action could not pick between them.
  */
 final class CommandNameTaken extends LogicException
 {

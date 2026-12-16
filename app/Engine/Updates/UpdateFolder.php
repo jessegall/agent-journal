@@ -14,7 +14,7 @@ use PhpOption\Option;
 
 /**
  * The folder the journal shares with the host updater (scripts/updater.sh): the journal writes whether it updates by
- * itself and asks for an update there, and reads the status the updater writes.
+ * itself and requests an update there, and reads the status the updater writes.
  */
 final readonly class UpdateFolder
 {
@@ -53,7 +53,7 @@ final readonly class UpdateFolder
     }
 
     /**
-     * Asks the updater to install the newest version of the branch the next time it looks.
+     * Requests that the updater install the newest version of the branch the next time it looks.
      */
     public function requestUpdate(): void
     {

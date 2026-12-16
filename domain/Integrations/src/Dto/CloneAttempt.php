@@ -9,7 +9,7 @@ use SensitiveParameter;
 
 /**
  * One attempt to clone a repository: its container's name, the commit and branch, the volume it fills and the one-time
- * token its Git asks the journal for the login with.
+ * token its Git gets the login with from the journal.
  */
 final class CloneAttempt extends JournalDto
 {

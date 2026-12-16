@@ -9,7 +9,7 @@ use Laravel\Mcp\Request;
 use Override;
 
 /**
- * A new log line: its text, and whether the work differs from what the task asked.
+ * A new log line: its text, and whether the work differs from what the task states.
  */
 final class CreateTaskLogData extends JournalData
 {

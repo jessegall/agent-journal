@@ -103,7 +103,7 @@ final class MemoryRootState extends ActorState implements ContextSource
     }
 
     /**
-     * Asks the agent to weigh its memories when its context passed a mark.
+     * Has the agent weigh its memories when its context passed a mark.
      *
      * @param  HookCall  $call
      * @return iterable<ContextLine>
@@ -115,7 +115,7 @@ final class MemoryRootState extends ActorState implements ContextSource
     }
 
     /**
-     * Counts the tool use and asks the agent to weigh its memories when its context passed a mark.
+     * Counts the tool use and has the agent weigh its memories when its context passed a mark.
      *
      * @param  HookCall  $call
      * @return iterable<ContextLine>

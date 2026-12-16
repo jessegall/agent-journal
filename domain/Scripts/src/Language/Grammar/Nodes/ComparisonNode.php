@@ -29,7 +29,7 @@ final class ComparisonNode extends ConditionNode
     ];
 
     /**
-     * The comparison that asks for one value.
+     * The comparison that checks for one value.
      */
     private const string IS = 'IS';
 

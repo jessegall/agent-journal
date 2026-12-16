@@ -7,7 +7,7 @@ namespace App\Engine\Reflection\Exceptions;
 use RuntimeException;
 
 /**
- * A reflected class was asked for a method it neither declares nor inherits.
+ * A method was requested from a reflected class that neither declares nor inherits it.
  */
 final class MethodMissing extends RuntimeException
 {

@@ -68,7 +68,7 @@ final readonly class MarkPreviewFilter
     public function __construct(private ShellLineReader $reader, private ToolLabelReader $labels) {}
 
     /**
-     * The line of a tool an agent asked for: its words when the journal or a driver knows the tool, else a plain word.
+     * The line of a tool an agent requested: its words when the journal or a driver has them for the tool, else a plain word.
      */
     public function toolLine(string $toolName): PreviewLine
     {

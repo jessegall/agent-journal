@@ -11,14 +11,14 @@ use Illuminate\Http\Response;
 
 /**
  * Gives the journal's shell in an agent's container the line to run for a command: the line the journal rewrote it
- * to when the agent asked to run it, or the command itself.
+ * to when the agent requested to run it, or the command itself.
  */
 final readonly class ShellLineController
 {
     public function __construct(private ShellSegmentCache $segments) {}
 
     /**
-     * The line to run for the command, for the run that asks.
+     * The line to run for the command, for the run that sends the request.
      */
     public function __invoke(Request $request): Response
     {

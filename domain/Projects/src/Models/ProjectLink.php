@@ -234,8 +234,8 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * Keeps the files on the machine of the link, so agents work there through a program in a terminal and the server asks
-     * for no access. Raises the event for it.
+     * Keeps the files on the machine of the link, so agents work there through a program in a terminal and the server needs
+     * no access. Raises the event for it.
      */
     public function keepFiles(Project $project): void
     {

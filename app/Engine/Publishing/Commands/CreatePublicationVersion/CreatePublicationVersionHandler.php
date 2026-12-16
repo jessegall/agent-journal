@@ -15,7 +15,7 @@ use App\Engine\Publishing\Models\AgentPublication;
 final readonly class CreatePublicationVersionHandler extends CommandHandler
 {
     /**
-     * The agent's publication, with the version that holds the files in use when it was the delivery asked for last.
+     * The agent's publication, with the version that holds the files in use when it was the delivery requested last.
      */
     public function handle(
         CreatePublicationVersionCommand $command,

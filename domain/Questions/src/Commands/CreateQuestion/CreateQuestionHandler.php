@@ -20,7 +20,7 @@ final readonly class CreateQuestionHandler extends CommandHandler
     public function __construct(private CurrentRun $run) {}
 
     /**
-     * Creates the question with the next number and shows it in the chat it was asked in.
+     * Creates the question with the next number and shows it in the chat it was put in.
      */
     public function handle(Actor $actor, CreateQuestionData $data): Generator
     {

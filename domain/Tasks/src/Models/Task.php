@@ -296,7 +296,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the tasks the actor owns.
+     * Keeps the tasks that belong to the actor.
      *
      * @param  Builder<self>  $query
      * @param  string  $actorId

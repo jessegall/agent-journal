@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 use Override;
 
 /**
- * Reads the questions asked in the chat the address names.
+ * Reads the questions put in the chat the address names.
  *
  * @implements PageResolver<list<ListPageItemData>>
  */

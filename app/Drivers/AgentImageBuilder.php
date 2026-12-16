@@ -308,7 +308,7 @@ final readonly class AgentImageBuilder implements ProviderImagePlanner
 
     /**
      * Copies one regular file into the staging folder with its mode, and refuses it when its bytes or its mode are
-     * not what was asked.
+     * not what was expected.
      *
      * @throws ImageContextRefused
      */

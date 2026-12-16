@@ -336,7 +336,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
-     * The agent container a start asks for: its image, its folders and the folder it works in, with their digest.
+     * The agent container a start names: its image, its folders and the folder it works in, with their digest.
      */
     private function wantedContainerOf(ProgramStartOptions $start, string $imageId): ContainerStart
     {

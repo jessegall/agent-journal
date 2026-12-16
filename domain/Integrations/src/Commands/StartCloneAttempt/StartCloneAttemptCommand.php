@@ -10,7 +10,7 @@ use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Models\RepositoryImport;
 
 /**
- * Writes down the next clone attempt of an import and the token it asks for its login with, before its container starts.
+ * Writes down the next clone attempt of an import and the token it uses for its login, before its container starts.
  */
 final readonly class StartCloneAttemptCommand extends RepositoryImportCommand
 {

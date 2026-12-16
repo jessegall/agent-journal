@@ -46,7 +46,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     }
 
     /**
-     * Clear store, which asks first and reads only the store again.
+     * Clear store, which confirms first and reads only the store again.
      */
     private function clearActionOf(Script $script): PageActionData
     {

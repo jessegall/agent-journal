@@ -40,7 +40,7 @@ final readonly class CurrentRun
     }
 
     /**
-     * Notes that the run's program asked to stop and the journal let it, so the words it closed with end its turn.
+     * Notes that the run's program wanted to stop and the journal let it, so the words it closed with end its turn.
      */
     public function acceptStop(): void
     {
@@ -48,7 +48,7 @@ final readonly class CurrentRun
     }
 
     /**
-     * Whether the run's program asked to stop in the current request and the journal let it.
+     * Whether the run's program wanted to stop in the current request and the journal let it.
      */
     public function isStopAccepted(): bool
     {

@@ -23,7 +23,7 @@ final class DeclarationAttributeCollection
     private array $occurrences;
 
     /**
-     * Each selection made, by how it matches and the lowercase class it asked for.
+     * Each selection made, by how it matches and the lowercase class it names.
      *
      * @var array<string, AttributeCollection<object>>
      */
@@ -182,7 +182,7 @@ final class DeclarationAttributeCollection
     }
 
     /**
-     * The attribute, handed the property it is written on when it asks for it.
+     * The attribute, handed the property it is written on when it needs it.
      */
     private function boundToProperty(object $attribute): object
     {

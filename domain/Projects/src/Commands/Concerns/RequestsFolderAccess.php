@@ -11,12 +11,13 @@ use Generator;
 
 /**
  * The steps that connect a folder to a project: written down, then inspected at once when it lies in the shared projects
- * folder, or asked of the server otherwise. A handler that uses it takes the folder access gateway and the shared folder.
+ * folder, or requested from the server otherwise. A handler that uses it takes the folder access gateway and the shared
+ * folder.
  */
 trait RequestsFolderAccess
 {
     /**
-     * Writes the folder down and inspects it or asks the server for it.
+     * Writes the folder down and inspects it or requests it from the server.
      *
      * @param  Project  $project
      * @param  string  $folder
@@ -30,7 +31,7 @@ trait RequestsFolderAccess
     }
 
     /**
-     * Inspects a folder in the shared projects folder at once and asks the server for any other.
+     * Inspects a folder in the shared projects folder at once and requests any other from the server.
      *
      * @param  Project  $project
      * @param  ProjectStorage  $storage

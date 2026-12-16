@@ -65,7 +65,7 @@ final readonly class IdleImageCleaner
     }
 
     /**
-     * Whether a container, a session, an open run or a running domain needs the bytes Docker knows by the digest.
+     * Whether a container, a session, an open run or a running domain needs the bytes Docker holds under the digest.
      */
     private function isDigestNeeded(string $digest): bool
     {

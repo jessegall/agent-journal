@@ -217,7 +217,7 @@ final readonly class InstructionComposer
     }
 
     /**
-     * The keys of the pieces any filter leaves out for the actor, each filter asked once.
+     * The keys of the pieces any filter leaves out for the actor, each filter called once.
      *
      * @return list<string>
      */

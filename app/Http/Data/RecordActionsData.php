@@ -71,7 +71,7 @@ class RecordActionsData extends JournalData
     }
 
     /**
-     * The actions with the record's delete, kept apart so whatever draws them draws it last; it asks its question first.
+     * The actions with the record's delete, kept apart so whatever draws them draws it last; it shows a question first.
      *
      * @param  class-string<Command>  $command
      * @param  string  $recordId

@@ -8,7 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 
 /**
- * Records why the delivery of an agent's files failed; a delivery that is no longer the newest asked for is left out.
+ * Records why the delivery of an agent's files failed; a delivery that is no longer the newest requested is left out.
  */
 final readonly class UpdateAgentPublicationCommand extends Command
 {

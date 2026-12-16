@@ -21,7 +21,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
 
     /**
      * Records the hook call on the driver run, with the files the run's driver says it changed, and gives it back; a
-     * shell command it lets through becomes a process only while the run works and nobody asked it to stop.
+     * shell command it lets through becomes a process only while the run works and nobody requested it to stop.
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {

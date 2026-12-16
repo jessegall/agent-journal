@@ -12,7 +12,7 @@ use App\Engine\Scripting\Enums\ScriptType;
 interface ScriptPredicate extends ScriptCondition
 {
     /**
-     * The types it can be asked of; none for every type.
+     * The types it applies to; none for every type.
      *
      * @return list<ScriptType>
      */

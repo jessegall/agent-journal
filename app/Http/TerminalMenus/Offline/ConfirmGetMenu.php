@@ -8,7 +8,7 @@ use App\Http\TerminalMenus\Attributes\Pregenerated;
 use Override;
 
 /**
- * Asks on this machine before the journal's files replace the folder's.
+ * Confirms on this machine before the journal's files replace the folder's.
  */
 #[Pregenerated('resources/terminal/transfer/confirm-get.json')]
 final class ConfirmGetMenu extends TransferConfirmMenu

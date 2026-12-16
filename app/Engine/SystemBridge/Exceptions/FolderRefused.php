@@ -7,7 +7,7 @@ namespace App\Engine\SystemBridge\Exceptions;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * The system bridge was asked for a folder outside the folders it may show.
+ * The system bridge was sent a request for a folder outside the folders it may show.
  */
 final class FolderRefused extends DomainRefusal
 {

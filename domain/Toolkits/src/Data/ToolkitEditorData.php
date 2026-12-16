@@ -49,7 +49,7 @@ final class ToolkitEditorData extends JournalData
     ) {}
 
     /**
-     * The dialog of a new toolkit, blank until it is told what it starts with.
+     * The dialog of a new toolkit, blank until it is given what it starts with.
      *
      * @param  list<ToolkitPickData>  $picks
      * @return self

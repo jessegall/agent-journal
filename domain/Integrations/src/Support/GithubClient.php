@@ -14,7 +14,7 @@ use Illuminate\Http\Client\PendingRequest;
 use SensitiveParameter;
 
 /**
- * Asks GitHub's API what a token can do: who it belongs to and which repositories it reads. It keeps nothing.
+ * Queries GitHub's API for what a token can do: who it belongs to and which repositories it reads. It keeps nothing.
  */
 final readonly class GithubClient
 {

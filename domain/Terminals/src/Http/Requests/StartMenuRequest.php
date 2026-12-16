@@ -9,7 +9,7 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
 
 /**
- * The start screen asked for again with what it showed: the program, the account, the model and the effort, each left
+ * The start screen requested again with what it showed: the program, the account, the model and the effort, each left
  * out for a first screen.
  */
 final class StartMenuRequest extends TerminalRequest
@@ -18,22 +18,22 @@ final class StartMenuRequest extends TerminalRequest
     use ParsesTypingSupport;
 
     /**
-     * The notice a terminal asks for after the journal did not register its chat.
+     * The notice a terminal requests after the journal did not register its chat.
      */
     public const string NOT_REGISTERED = 'not-registered';
 
     /**
-     * The notice a terminal asks for after its Start was refused because the choices changed.
+     * The notice a terminal requests after its Start was refused because the choices changed.
      */
     public const string CHANGED = 'changed';
 
     /**
-     * The notice a terminal asks for after its Start was refused because a choice is not offered.
+     * The notice a terminal requests after its Start was refused because a choice is not offered.
      */
     public const string REFUSED = 'refused';
 
     /**
-     * The notices a terminal may ask the screen to show.
+     * The notices a terminal may request the screen to show.
      */
     private const array NOTICES = [
         self::NOT_REGISTERED,
@@ -62,7 +62,7 @@ final class StartMenuRequest extends TerminalRequest
     }
 
     /**
-     * The notice the terminal asks the screen to show, or an empty string when it asks for none.
+     * The notice the terminal requests the screen to show, or an empty string when it requests none.
      */
     public function notice(): string
     {

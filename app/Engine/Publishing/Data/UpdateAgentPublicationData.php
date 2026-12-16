@@ -7,7 +7,7 @@ namespace App\Engine\Publishing\Data;
 use App\Engine\Data\JournalData;
 
 /**
- * Why the delivery an agent's files were asked for failed.
+ * Why the delivery an agent's files were requested for failed.
  */
 final class UpdateAgentPublicationData extends JournalData
 {

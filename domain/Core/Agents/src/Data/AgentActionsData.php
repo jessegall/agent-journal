@@ -16,7 +16,7 @@ use Domain\Core\Agents\Models\Agent;
 final class AgentActionsData extends RecordActionsData
 {
     /**
-     * Renaming the agent, putting it on another driver, then deleting it; the chat it opens is added by the domain that owns chats.
+     * Renaming the agent, putting it on another driver, then deleting it; the chat it opens is added by the domain that holds chats.
      */
     public static function fromAgent(Agent $agent): self
     {

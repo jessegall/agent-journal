@@ -15,7 +15,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The words for a tool an agent used, from whoever owns it: a journal tool by its own label or else by its name, such as
+ * The words for a tool an agent used, from its source: a journal tool by its own label or else by its name, such as
  * Created a memory, a program's tool by the program's account provider, and any other tool as Used and its name.
  */
 final readonly class ToolLabelReader

@@ -44,7 +44,7 @@ final class ChatMarkRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for a mark of a run that is unknown, or that somebody asked to stop.
+     * The refusal for a mark of a run that is unknown, or that somebody stopped.
      */
     public static function runEnded(): self
     {

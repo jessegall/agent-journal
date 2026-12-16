@@ -34,7 +34,7 @@ interface RecordCard
 
     /**
      * Whether the card shows only in a conversation that holds a mark of its record, as a question shows only where it
-     * was asked.
+     * was put.
      */
     public static function showsOnlyWhereMarked(): bool;
 

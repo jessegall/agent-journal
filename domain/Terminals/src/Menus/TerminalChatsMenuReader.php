@@ -52,7 +52,7 @@ final readonly class TerminalChatsMenuReader
     }
 
     /**
-     * The items of the conversations on the program asked for; their agents and accounts are read once.
+     * The items of the conversations on the program requested; their agents and accounts are read once.
      *
      * @param  list<TerminalChat>  $chats
      * @param  string  $timeZone
@@ -79,7 +79,7 @@ final readonly class TerminalChatsMenuReader
     }
 
     /**
-     * Whether a conversation on the selection's program shows for the program asked for; all show when none was.
+     * Whether a conversation on the selection's program shows for the program requested; all show when none was.
      *
      * @param  Option<string>  $program
      * @param  StartSelection  $selection

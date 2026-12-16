@@ -111,7 +111,7 @@ final class Menu
     }
 
     /**
-     * The last lines some work printed, shown under it when asked for, always as many as the height, with empty lines
+     * The last lines some work printed, shown under it when requested, always as many as the height, with empty lines
      * below while there are fewer; the lines are a mark the values fill in.
      */
     public static function details(string $key, string $title, string $lines, int $height): MenuDetailsData

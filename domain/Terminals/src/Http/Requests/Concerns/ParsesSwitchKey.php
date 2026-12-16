@@ -6,7 +6,7 @@ namespace Domain\Terminals\Http\Requests\Concerns;
 
 /**
  * Reads the key a terminal switches between its program and the settings with, which the launcher names with each
- * screen it asks for.
+ * screen it requests.
  */
 trait ParsesSwitchKey
 {

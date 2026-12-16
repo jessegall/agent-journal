@@ -205,7 +205,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Gives the folder's own Docker store, made the first time it is asked for, to the container as its live writer.
+     * Gives the folder's own Docker store, made the first time it is requested, to the container as its live writer.
      */
     public function grantDocker(ProjectStorage $storage, string $containerId, string $actorId): ProjectDockerStore
     {
@@ -218,7 +218,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Refuses the folder's own Docker store, made the first time it is asked for, while the folder holds a link key.
+     * Refuses the folder's own Docker store, made the first time it is requested, while the folder holds a link key.
      */
     public function refuseDocker(ProjectStorage $storage): ProjectDockerStore
     {
@@ -411,7 +411,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
     /**
      * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
-     * space; the volume it has already when it asks again.
+     * space; the volume it has already when it is requested again.
      */
     public function prepareVolume(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
     {
@@ -570,7 +570,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
     /**
      * The work that deletes the copy or volume with the contents its owner agreed to lose; refused when they are not the
-     * contents it holds now. Asked again while it goes on, the same work.
+     * contents it holds now. Run again while it goes on, the same work.
      */
     public function startDeletionOf(
         ProjectStorage $storage,
@@ -691,7 +691,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Starts ending the journal's access to a folder; asked again, it gives the work already running. The folder and its
+     * Starts ending the journal's access to a folder; run again, it gives the work already running. The folder and its
      * files stay where they are.
      */
     public function unlinkStorage(ProjectStorage $storage): StorageOperation

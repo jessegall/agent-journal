@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Docking\DockableQuestion;
 
 /**
- * Puts a question an agent asked in the chat the agent works in, where it is drawn as a card to answer.
+ * Puts a question an agent raised in the chat the agent works in, where it is drawn as a card to answer.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class DockCreatedQuestion implements DisplayOnly, Job
@@ -23,7 +23,7 @@ final readonly class DockCreatedQuestion implements DisplayOnly, Job
     public function __construct(public string $questionId, public RunOrigin $origin) {}
 
     /**
-     * Shows the question in the chat of the run it was asked in; one asked in a run of anything else gets none.
+     * Shows the question in the chat of the run it was raised in; one raised in a run of anything else gets none.
      */
     public function handle(ChatApi $chat, InboxesApi $inboxes): void
     {

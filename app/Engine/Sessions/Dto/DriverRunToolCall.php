@@ -9,8 +9,8 @@ use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use PhpOption\Option;
 
 /**
- * A tool a run asked to use: the hook call it asked with, what the tool was given, what it answered and printed once it
- * finished, and the folder the run works in.
+ * A tool a run requested to use: the hook call it came with, what the tool was given, what it answered and printed
+ * once it finished, and the folder the run works in.
  */
 final class DriverRunToolCall extends JournalDto
 {

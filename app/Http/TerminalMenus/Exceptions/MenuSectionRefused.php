@@ -8,7 +8,7 @@ use App\Http\Enums\CreationFieldType;
 use LogicException;
 
 /**
- * A screen asked for a section a terminal cannot show.
+ * A screen requested a section a terminal cannot show.
  */
 final class MenuSectionRefused extends LogicException
 {

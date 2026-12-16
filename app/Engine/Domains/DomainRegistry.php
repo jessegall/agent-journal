@@ -39,7 +39,7 @@ final class DomainRegistry
     private array|null $listed = null;
 
     /**
-     * Whether each class asked for can be used, by its name.
+     * Whether each class requested can be used, by its name.
      *
      * @var array<string, bool>
      */

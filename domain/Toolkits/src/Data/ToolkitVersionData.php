@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * The version of an entry a change was asked at.
+ * The version of an entry a change was made against.
  */
 final class ToolkitVersionData extends JournalData
 {

@@ -20,7 +20,7 @@ final class CreateProcess extends JournalDto
     ) {}
 
     /**
-     * The values of the shell command the saved request asked to run.
+     * The values of the shell command the saved request runs.
      */
     public static function of(string $requestId, ShellCall $call): self
     {

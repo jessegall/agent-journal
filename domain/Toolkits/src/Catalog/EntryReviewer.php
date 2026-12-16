@@ -94,7 +94,7 @@ final readonly class EntryReviewer
     }
 
     /**
-     * The review of an archive: the version it was asked at, and the kits, tools and profile choices that still use the
+     * The review of an archive: the version it was requested at, and the kits, tools and profile choices that still use the
      * entry.
      */
     public function archive(ToolkitEntryResource $entry, ToolkitVersionData $data): ArchiveReview
