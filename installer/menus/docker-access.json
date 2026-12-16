@@ -1,0 +1,237 @@
+{
+    "key": "docker-access",
+    "title": "Docker does not let you in yet",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Docker does not let you in yet",
+            "line": "Installing Agent Journal",
+            "isDone": false
+        },
+        {
+            "type": "notice",
+            "notice": {
+                "icon": "term",
+                "title": "Your user is not in the docker group.",
+                "text": "Add it, log out and in again, then run the install line once more."
+            },
+            "role": "warning"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "Add your user to its group with:",
+                "{state.access_command}",
+                "{state.access_address}"
+            ],
+            "look": "lead"
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "close",
+                    "onSelect": {
+                        "type": "close",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "quit",
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": [],
+    "bindings": [
+        {
+            "key": "↑",
+            "input": [
+                "up"
+            ],
+            "label": "previous",
+            "onSelect": {
+                "type": "previous",
+                "values": []
+            }
+        },
+        {
+            "key": "↓",
+            "input": [
+                "down"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "Tab",
+            "input": [
+                "tab"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "cursor left",
+            "onSelect": {
+                "type": "move_cursor_left",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "cursor right",
+            "onSelect": {
+                "type": "move_cursor_right",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "previous tab",
+            "onSelect": {
+                "type": "previous_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "next tab",
+            "onSelect": {
+                "type": "next_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
+            "key": "Space",
+            "input": [
+                "text: "
+            ],
+            "label": "select",
+            "onSelect": {
+                "type": "toggle_option",
+                "values": []
+            }
+        },
+        {
+            "key": "Backspace",
+            "input": [
+                "backspace"
+            ],
+            "label": "delete",
+            "onSelect": {
+                "type": "delete_character",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+U",
+            "input": [
+                "ctrl+u"
+            ],
+            "label": "clear",
+            "onSelect": {
+                "type": "clear_field",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+D",
+            "input": [
+                "ctrl+d"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "F12",
+            "input": [
+                "f12"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "close",
+            "onSelect": {
+                "type": "close",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        }
+    ]
+}

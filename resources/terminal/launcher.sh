@@ -270,7 +270,7 @@ chats_address() {
 }
 
 # Asks the journal to let this terminal go on with the chat; a refusal, such as a chat open in another terminal, is
-# shown until Enter.
+# shown until Esc.
 request_continuation() {
     local origin=$1 key=$2 chat=$3 folder=$4 status
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
@@ -286,7 +286,7 @@ request_continuation() {
 wait_for_owner() {
     local origin=$1 key=$2 chat=$3 folder=$4 poller answer
     make_secret > "$folder/token"
-    jq --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{code, address, project: $project}' \
+    jq --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{code, address, project: $project, started: (now | floor)}' \
         "$folder/continue.json" > "$folder/waiting.json" || return 1
     poll_reconnect "$origin" "$key" "$chat" "$folder" &
     poller=$!
@@ -323,13 +323,11 @@ poll_reconnect() {
     done
 }
 
-# Shows the journal's message of a refused request until Enter.
+# Shows the journal's message of a refused request on the failure screen until Esc.
 tell_refusal() {
     local message
     message=$(jq -r '.message // empty' "$1" 2> /dev/null) || message=
-    [ -n "$message" ] || message=$(text_of launcher.continuation_refused)
-    printf '\r\n%s' "$(text_of launcher.refusal message "$message")" > /dev/tty
-    read -r _ < /dev/tty
+    tell_failure "$(text_of launcher.refused_title)" "${message:-$(text_of launcher.continuation_refused)}"
 }
 
 # The start screen's address with what was named on the command line, so it opens with that chosen, and with the notice

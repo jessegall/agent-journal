@@ -194,6 +194,21 @@ final class InstallerMachine
     }
 
     /**
+     * Docker runs but refuses the user, who is not in its group.
+     */
+    public function refuseUser(): self
+    {
+        $marker = $this->standIns.'/docker-refuses-user';
+
+        touch($marker);
+
+        $this->docker->respondWhileFrom(self::recording('user-refused'), self::DOCKER_STARTED_CALL, $marker);
+        $this->docker->respondWhileFrom(self::recording('user-refused'), 'info', $marker);
+
+        return $this;
+    }
+
+    /**
      * Installing Docker's packages fails.
      */
     public function failDockerInstall(): self

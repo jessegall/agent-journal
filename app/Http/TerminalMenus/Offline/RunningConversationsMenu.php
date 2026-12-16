@@ -7,6 +7,7 @@ namespace App\Http\TerminalMenus\Offline;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -56,18 +57,18 @@ final class RunningConversationsMenu extends TerminalMenu
         return [
             Menu::header($this->title(), '{state.project}'),
             Menu::repeatedList('running', 'running', $this->conversationItem()),
-            Menu::text([$this->text('hint')]),
-            Menu::keys([new Choose(), new GoBack()]),
+            Menu::note([$this->text('hint')]),
+            Menu::keys([new Move(), new Choose(), new GoBack()]),
         ];
     }
 
     /**
-     * The row of one running conversation: its program, and when it started.
+     * The row of one running conversation: its program, and when it started at its right edge.
      */
     private function conversationItem(): TerminalMenuItemData
     {
         $started = __('core.terminal_menus.offline.running_conversations_menu.started', ['time' => '{row.started}']);
 
-        return TerminalMenuItemData::of('{row.key}', '{row.program}', Icon::Terminal, '')->withLine($started);
+        return TerminalMenuItemData::of('{row.key}', '{row.program}', Icon::Terminal, '')->withDetail($started);
     }
 }

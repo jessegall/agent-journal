@@ -1,0 +1,14 @@
+[
+    {
+        "arguments": ["info", "--format", "{{.ServerVersion}}"],
+        "output": "",
+        "error": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n",
+        "exit": 1
+    },
+    {
+        "arguments": ["info"],
+        "output": "Client: Docker Engine - Community\n Version:    29.10.2\n Context:    default\n Debug Mode: false\n",
+        "error": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n",
+        "exit": 1
+    }
+]

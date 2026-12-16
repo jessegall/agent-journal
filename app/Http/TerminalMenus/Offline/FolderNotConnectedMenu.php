@@ -43,7 +43,7 @@ final class FolderNotConnectedMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), '{state.folder}'),
-            Menu::text([
+            Menu::lead([
                 __('core.terminal_menus.offline.folder_not_connected_menu.open_project'),
                 __('core.terminal_menus.offline.folder_not_connected_menu.run_line'),
             ]),

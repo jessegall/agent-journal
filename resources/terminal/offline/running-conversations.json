@@ -16,11 +16,11 @@
                     "onSelect": [],
                     "key": "{row.key}",
                     "label": "{row.program}",
-                    "line": "Started {row.started}",
+                    "line": null,
                     "href": "",
                     "icon": "term",
                     "mark": null,
-                    "markLabel": null,
+                    "markLabel": "Started {row.started}",
                     "contextMenu": null,
                     "actions": []
                 }
@@ -34,11 +34,23 @@
             "lines": [
                 "Choose the conversation whose settings you want to see."
             ],
-            "look": "plain"
+            "look": "note"
         },
         {
             "type": "keys",
             "keys": [
+                {
+                    "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
+                    "label": "move",
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
+                },
                 {
                     "key": "Enter",
                     "input": [
@@ -207,6 +219,18 @@
             "label": "quit",
             "onSelect": {
                 "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "↑ ↓",
+            "input": [
+                "up",
+                "down"
+            ],
+            "label": "move",
+            "onSelect": {
+                "type": "move",
                 "values": []
             }
         },

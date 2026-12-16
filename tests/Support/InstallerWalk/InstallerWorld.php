@@ -17,6 +17,7 @@ enum InstallerWorld: string
     case DockerMissing = 'Docker missing';
     case DockerInstallFails = 'Docker fails to install';
     case DockerStopped = 'Docker stopped';
+    case DockerRefusesUser = 'Docker refuses the user';
     case FolderInUse = 'folder holding other files';
     case PortTaken = 'port taken';
     case BuildFails = 'build fails once';
@@ -35,6 +36,7 @@ enum InstallerWorld: string
             self::DockerMissing => $machine->removeDocker(),
             self::DockerInstallFails => $machine->removeDocker()->failDockerInstall(),
             self::DockerStopped => $machine->stopDocker(),
+            self::DockerRefusesUser => $machine->refuseUser(),
             self::FolderInUse => $machine->fillDefaultFolder(),
             self::PortTaken => $machine->takePortForAddress(),
             self::BuildFails => $machine->failOnce('build-failed', 'compose build web', 'compose build'),

@@ -322,15 +322,14 @@ install_dnf_docker_packages() {
     as_admin dnf install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 }
 
-# A running engine that refuses the user is opened to them by its group, which takes a new login to count.
+# A running engine that refuses the user is opened to them by its group, which takes a new login to count, so the install
+# stops after the screen.
 show_docker_access_guide() {
     local folder values
     folder=$(docker_work_folder) || return 1
-    values=$(docker_values "$folder/access.json" guide_title "$(text_of docker.access_title)" \
-        guide_text "$(text_of docker.access_text user "$(id -un)")" \
-        guide_address "https://docs.docker.com/engine/install/linux-postinstall/" \
-        guide_then "$(text_of docker.access_then)")
-    ask_screen "$1/installer/menus/install-guide.json" "$values" && docker_answers && return 0
+    values=$(docker_values "$folder/access.json" access_command "sudo usermod -aG docker $(id -un)" \
+        access_address "https://docs.docker.com/engine/install/linux-postinstall/")
+    ask_screen "$1/installer/menus/docker-access.json" "$values"
     fail "$(text_of docker.access_refused user "$(id -un)")"
 }
 

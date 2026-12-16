@@ -140,14 +140,17 @@ def option_row($item; $focus):
         [piece($item.markLabel // ""; "muted")];
         ($focus == $item.key));
 
-# The rows of a list: a check with its mark, an option with its circle, or an item with its line, the focused one bold.
+# The rows of a list: a check with its mark, an option with its circle, or an item with its line, the focused one bold
+# and, in a list that only reports, its label Muted beside its value.
 def all_list_rows($section; $focus; $longest):
     [$section.items[]
         | . as $item
         | if ($item | is_check) then check_row($item)
           elif $item.mark == "chosen" or $item.mark == "option" then option_row($item; $focus)
           else row(
-            [(if $focus == $item.key then strong($item.label; "text") else piece($item.label; "text") end)]
+            [(if $focus == $item.key then strong($item.label; "text")
+              elif $section.isChoosable == false and $item.line then piece($item.label; "muted")
+              else piece($item.label; "text") end)]
                 + (if $item.line then [piece(" " * ($longest - ($item.label | length) + 3); "text"),
                     piece($item.line; "text")] else [] end);
             (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
@@ -224,9 +227,9 @@ def button_rows($section; $focus):
        else [{text: ("  " + $section.label + "  "), role: "text", bold: false, fill: "fill"}] end) as $body
     | [row($sign + $body; []; false)];
 
-# A notice: its sign at the text column and its words two cells after it, a second line under the words in Muted;
+# A notice drawn: its sign at the text column and its words two cells after it, a second line under the words in Muted;
 # without colour the sign stands in brackets and the words four cells after it.
-def notice_rows($section):
+def notice_drawn($section):
     ({good: "good", warning: "warning", danger: "danger"}[$section.role] // "accent") as $role
     | (if ascii then ({good: "[x]", warning: "[!]", danger: "[!]"}[$role] // "[i]")
        else ({good: "✓", warning: "!", danger: "✕"}[$role] // "i") end) as $sign
@@ -234,6 +237,10 @@ def notice_rows($section):
     | ($role == "accent" or $role == "warning" or $colors == "no") as $boldSign
     | [row([(if $boldSign then strong($sign; $role) else piece($sign; $role) end), piece(" " + $section.notice.title; "text")]; []; false)]
       + [$section.notice.text // empty | select(. != "") | wrapped(column - ($indent | length))[] | row([piece($indent + .; "muted")]; []; false)];
+
+# A notice: nothing while it has no words, else drawn with its sign.
+def notice_rows($section):
+    if ($section.notice.title // "") == "" then [] else notice_drawn($section) end;
 
 def keys_row($section):
     [$section.keys[] | [strong(.key; "key"), piece(" " + .label; "verb")]]

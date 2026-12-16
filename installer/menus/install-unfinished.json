@@ -14,7 +14,7 @@
                 "{state.existing_folder}",
                 "An install here did not finish. Resume keeps its settings and data."
             ],
-            "look": "plain"
+            "look": "lead"
         },
         {
             "type": "list",
@@ -73,6 +73,18 @@
         {
             "type": "keys",
             "keys": [
+                {
+                    "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
+                    "label": "move",
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
+                },
                 {
                     "key": "Enter",
                     "input": [
@@ -241,6 +253,18 @@
             "label": "quit",
             "onSelect": {
                 "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "↑ ↓",
+            "input": [
+                "up",
+                "down"
+            ],
+            "label": "move",
+            "onSelect": {
+                "type": "move",
                 "values": []
             }
         },

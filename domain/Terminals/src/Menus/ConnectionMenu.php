@@ -98,7 +98,7 @@ final class ConnectionMenu extends StartMenuTab
     {
         return [
             Menu::report('connected', $this->connectionItems),
-            Menu::text([__('terminals.menus.connection.connect_another')]),
+            Menu::note([__('terminals.menus.connection.connect_another')]),
             Menu::list('connect', $this->choiceItems),
         ];
     }

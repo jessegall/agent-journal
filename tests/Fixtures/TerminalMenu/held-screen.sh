@@ -32,7 +32,7 @@ main() {
         sized) draw_sized ;;
         press) press_keys "$RELEASE/installer/menus/$SCREEN.json" ;;
         repeat) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/resources/terminal/offline/$SCREEN.json" |
-            jq -c '[.sections[] | select(.type == "list") | .items[] | {key, label, line}]' > "$HOME/result" ;;
+            jq -c '[.sections[] | select(.type == "list") | .items[] | {key, label, line, markLabel}]' > "$HOME/result" ;;
         browserless)
             # A server without a display: no opener answers, so the screen's values learn where to open the address.
             uname() { printf 'Linux\n'; }

@@ -15,7 +15,7 @@
                 "{state.guide_address}",
                 "{state.guide_then}"
             ],
-            "look": "plain"
+            "look": "lead"
         },
         {
             "type": "list",

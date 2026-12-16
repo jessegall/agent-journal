@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Offline\InstallReviewMenu;
 
 #[TerminalMenuTest(InstallReviewMenu::class)]
@@ -43,12 +44,13 @@ final class InstallReviewMenuTest extends EngineTestCase
         );
     }
 
-    public function test_the_keys_choose_and_go_back(): void
+    public function test_the_keys_move_choose_and_go_back(): void
     {
         $keys = $this->app->make(InstallReviewMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
             [
+                new Move()->selection(),
                 new Choose()->selection(),
                 new GoBack()->selection(),
             ],

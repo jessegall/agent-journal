@@ -6,8 +6,10 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
+use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
@@ -36,11 +38,25 @@ abstract class InstallChoiceMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
+        $choices = $this->choices();
+        $keys = count($choices) > 1 ? [new Move(), new Choose(), new GoBack()] : [new Choose(), new GoBack()];
+
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_choice_menu.line')),
-            Menu::text($this->lines()),
-            Menu::list('choices', $this->choices()),
-            Menu::keys([new Choose(), new GoBack()]),
+            Menu::lead($this->lines()),
+            ...$this->notices(),
+            Menu::list('choices', $choices),
+            Menu::keys($keys),
         ];
+    }
+
+    /**
+     * The notices under the lines; none unless the screen has its own.
+     *
+     * @return list<MenuNoticeData>
+     */
+    protected function notices(): array
+    {
+        return [];
     }
 }

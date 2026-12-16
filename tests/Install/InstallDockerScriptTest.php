@@ -156,6 +156,16 @@ final class InstallDockerScriptTest extends TestCase
         );
     }
 
+    public function test_docker_that_refuses_the_user_shows_how_to_join_its_group_and_stops_the_install(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'access', ['CHOICE' => 'close']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame(['docker-access'], file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES));
+    }
+
     public function test_go_on_with_docker_installed_shows_the_guide_once(): void
     {
         $docker = $this->world();

@@ -26,9 +26,6 @@ connection.removed	journal: removed. Sign in to the driver again to replace the 
 dev.database_created	The test database :database was created.
 dev.database_exists	The test database :database already exists.
 docker.access_refused	Docker is installed, but it does not let :user in yet: run sudo usermod -aG docker :user, log out and in again, then run the install line once more.
-docker.access_text	Docker is installed, but your user is not in its group. Add it with: sudo usermod -aG docker :user
-docker.access_then	Then log out and in again, and run the install line once more.
-docker.access_title	Docker does not let you in yet
 docker.compose_failed	Docker Compose could not be installed: :reason
 docker.compose_password	Installing Docker Compose needs your password.
 docker.compose_text	Installing Docker Compose from Docker's package repository.
@@ -124,7 +121,7 @@ launcher.not_renewed	journal: the newer journal command could not be installed; 
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
 launcher.program_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
-launcher.refusal	:message Press Enter to go back.
+launcher.refused_title	Cannot go on here
 launcher.screen_missing	this version asks for a screen the journal does not have; update the journal
 launcher.screen_unknown	the journal sends a screen this version cannot draw; update the journal command by linking the folder again
 launcher.screen_unsent	the journal did not send its screen
@@ -199,6 +196,6 @@ tools.usage_journal_tools_get	Usage: journal tools get TRANSFER [PATH...].
 tools.usage_journal_tools_preview	Usage: journal tools preview send|get.
 tools.usage_journal_tools_send	Usage: journal tools send TRANSFER [--copy] [--history] [PATH...].
 tools.usage_journal_tools_start	Usage: journal tools start send|get.
-transfer.failed	:message Press Enter to go on.
+transfer.failed_title	Files not moved
 transfer.stopping	Stopping the transfer.
 transfer.unmoved	Your files could not be moved.

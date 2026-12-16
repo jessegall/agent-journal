@@ -14,7 +14,9 @@ use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\ChooseServerMenu;
 use App\Http\TerminalMenus\Offline\ConfirmGetMenu;
 use App\Http\TerminalMenus\Offline\ConfirmSendMenu;
+use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
+use App\Http\TerminalMenus\Offline\FailureMenu;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
 use App\Http\TerminalMenus\Offline\FolderNotConnectedMenu;
 use App\Http\TerminalMenus\Offline\InstallDockerMenu;
@@ -75,6 +77,7 @@ final class TerminalFileWriter extends Command
         InstallDockerMenu::class,
         InstallPermissionMenu::class,
         InstallGuideMenu::class,
+        DockerAccessMenu::class,
         StartDockerMenu::class,
         WaitForDockerMenu::class,
         InstallFailureMenu::class,
@@ -87,6 +90,7 @@ final class TerminalFileWriter extends Command
         FolderNotConnectedMenu::class,
         OpenPageMenu::class,
         WaitingForOwnerMenu::class,
+        FailureMenu::class,
         RunningConversationsMenu::class,
         TransferComparingMenu::class,
         TransferMovingMenu::class,

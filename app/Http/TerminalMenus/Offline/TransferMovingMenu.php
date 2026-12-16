@@ -51,7 +51,7 @@ final class TransferMovingMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title()),
-            Menu::spinner('moving', $this->text('line')),
+            Menu::work('moving', $this->text('line'), '', '', '{state.started}'),
             Menu::keys([new GoBack()]),
         ];
     }

@@ -15,16 +15,16 @@
                 "{state.address}",
                 "The conversation goes on here as soon as you do."
             ],
-            "look": "plain"
+            "look": "lead"
         },
         {
             "type": "progress",
             "key": "waiting",
             "label": "Waiting for you",
-            "done": 0,
-            "total": null,
-            "showsPercent": false,
-            "started": null
+            "done": "",
+            "total": "",
+            "showsPercent": true,
+            "started": "{state.started}"
         },
         {
             "type": "keys",

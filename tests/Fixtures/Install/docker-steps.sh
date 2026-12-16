@@ -38,6 +38,7 @@ main() {
             docker_answers() { true; }
             show_docker_guide "$RELEASE" apt
             ;;
+        access) show_docker_access_guide "$RELEASE" ;;
         checksum)
             # The Mac's shasum, answering with the digest the test worked out for the download.
             shasum() { printf '%s  %s\n' "$DOWNLOAD_DIGEST" "$3"; }

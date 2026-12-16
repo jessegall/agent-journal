@@ -11,10 +11,18 @@
         {
             "type": "text",
             "lines": [
-                "{state.existing_folder}",
-                "{state.existing_notice}"
+                "{state.existing_folder}"
             ],
-            "look": "plain"
+            "look": "lead"
+        },
+        {
+            "type": "notice",
+            "notice": {
+                "icon": "term",
+                "title": "{state.existing_notice}",
+                "text": ""
+            },
+            "role": "warning"
         },
         {
             "type": "list",
@@ -58,6 +66,18 @@
         {
             "type": "keys",
             "keys": [
+                {
+                    "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
+                    "label": "move",
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
+                },
                 {
                     "key": "Enter",
                     "input": [
@@ -226,6 +246,18 @@
             "label": "quit",
             "onSelect": {
                 "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "↑ ↓",
+            "input": [
+                "up",
+                "down"
+            ],
+            "label": "move",
+            "onSelect": {
+                "type": "move",
                 "values": []
             }
         },

@@ -52,7 +52,7 @@ final class TransferComparingMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title()),
-            Menu::spinner('comparing', $this->text('reading')),
+            Menu::work('comparing', $this->text('reading'), '', '', '{state.started}'),
             Menu::keys([new GoBack()]),
         ];
     }

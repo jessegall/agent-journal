@@ -14,7 +14,7 @@
                 "{state.existing_folder}",
                 "It contains other files. The installer does not change them."
             ],
-            "look": "plain"
+            "look": "lead"
         },
         {
             "type": "list",

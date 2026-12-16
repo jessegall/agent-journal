@@ -570,7 +570,7 @@ final class MenuScreenScriptTest extends TestCase
 
         $this->assertSame(['/chats/a', '/chats/b'], array_column($items, 'key'));
         $this->assertSame(['claude', 'codex'], array_column($items, 'label'));
-        $this->assertStringContainsString('10:40', $items[1]['line']);
+        $this->assertStringContainsString('10:40', $items[1]['markLabel']);
     }
 
     public function test_open_in_browser_on_a_machine_without_a_browser_says_where_to_open_the_address(): void

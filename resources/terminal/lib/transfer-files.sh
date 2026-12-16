@@ -67,7 +67,7 @@ run_transfer() {
 run_behind_screen() {
     local screen=$1 folder=$2 worker
     shift 2
-    printf '{"running":"yes"}\n' > "$folder/step.json"
+    printf '{"running":"yes","started":%s}\n' "$(date +%s)" > "$folder/step.json"
     rm -f -- "$folder/fault" "$folder/cancelled"
     run_step_worker "$folder" "$@" &
     worker=$!
@@ -99,10 +99,9 @@ stop_step_worker() {
     wait "$1" 2> /dev/null || :
 }
 
-# Says why the files did not move, until Enter.
+# Says why the files did not move, on the failure screen until Esc.
 tell_transfer_fault() {
     local message
     message=$(tail -n 1 "$1" | sed 's/^journal: //')
-    printf '\033[2J\033[H%s' "$(text_of transfer.failed message "${message:-$(text_of transfer.unmoved)}")" > /dev/tty
-    read -r _ < /dev/tty
+    tell_failure "$(text_of transfer.failed_title)" "${message:-$(text_of transfer.unmoved)}"
 }

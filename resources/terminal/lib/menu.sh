@@ -634,3 +634,13 @@ menu_keep_typed() {
         | .sections |= map(if .type == "field" and ($given | has(.field.name)) then .field.value = $given[.field.name] else . end)' \
         "$1" > "$1.typed" && mv "$1.typed" "$1"
 }
+
+# Shows why work did not happen, on the failure screen with its title, until Esc.
+tell_failure() {
+    local values
+    values=$(mktemp) || return 0
+    jq -n --arg title "$1" --arg message "$2" --arg project "$(basename "${JOURNAL_PROJECT_ROOT:-}")" \
+        '{title: $title, message: $message, project: $project}' > "$values" &&
+        screen_run "$JOURNAL_BUNDLE/offline/failure.json" "$values" < /dev/tty > /dev/null 2> /dev/tty
+    rm -f -- "$values"
+}

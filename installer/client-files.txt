@@ -34,6 +34,7 @@ lib/transfer-files.sh	resources/terminal/lib/transfer-files.sh
 lib/unsent-text.jq	resources/terminal/lib/unsent-text.jq
 menu-state.jq	resources/terminal/menu-state.jq
 offline/choose-server.json	resources/terminal/offline/choose-server.json
+offline/failure.json	resources/terminal/offline/failure.json
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
 offline/link-waiting.json	resources/terminal/offline/link-waiting.json

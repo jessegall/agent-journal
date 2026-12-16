@@ -14,7 +14,7 @@
                 "{state.existing_work}",
                 "This work is deleted too, including anything not pushed or backed up."
             ],
-            "look": "plain"
+            "look": "lead"
         },
         {
             "type": "list",
@@ -58,6 +58,18 @@
         {
             "type": "keys",
             "keys": [
+                {
+                    "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
+                    "label": "move",
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
+                },
                 {
                     "key": "Enter",
                     "input": [
@@ -226,6 +238,18 @@
             "label": "quit",
             "onSelect": {
                 "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "↑ ↓",
+            "input": [
+                "up",
+                "down"
+            ],
+            "label": "move",
+            "onSelect": {
+                "type": "move",
                 "values": []
             }
         },
