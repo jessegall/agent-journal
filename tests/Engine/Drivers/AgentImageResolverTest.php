@@ -66,6 +66,17 @@ final class AgentImageResolverTest extends EngineTestCase
         $this->assertSame('', $this->resolve(AgentSession::query()->option())->selectionDigest);
     }
 
+    public function test_a_resumed_session_keeps_its_image_while_a_fresh_one_gets_the_new_answer(): void
+    {
+        FirstImageSource::$keepsPins = true;
+        FirstImageSource::$answer = $this->selected('selection-new');
+
+        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-old')));
+
+        $this->assertSame('selection-old', $this->resolve(AgentSession::query()->option())->selectionDigest);
+        $this->assertSame('selection-new', $this->resolve(None::create())->selectionDigest);
+    }
+
     #[Override]
     protected function extraDomains(): array
     {
@@ -80,6 +91,7 @@ final class AgentImageResolverTest extends EngineTestCase
         parent::setUp();
 
         FirstImageSource::$answer = null;
+        FirstImageSource::$keepsPins = false;
         SecondImageSource::$answer = null;
 
         $this->app->instance(DockerService::class, new SeenDocker());

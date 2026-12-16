@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Data\ProgramImageData;
@@ -36,6 +37,11 @@ use PhpOption\Some;
  */
 final readonly class SessionRunner
 {
+    /**
+     * The variable that names the checked programs of the image a turn runs on, sorted and split by spaces.
+     */
+    public const string PROGRAMS_VARIABLE = 'JOURNAL_PROGRAMS';
+
     private const int TOKEN_LENGTH = 40;
 
     public function __construct(
@@ -45,6 +51,7 @@ final readonly class SessionRunner
         private AccountProviderRegistry $providers,
         private AgentPublicationRunner $publications,
         private TurnPromptWriter $prompts,
+        private AgentImageResolver $resolver,
     ) {}
 
     /**
@@ -53,11 +60,15 @@ final readonly class SessionRunner
      */
     public function assertStartable(Actor $agent, SessionSettings $settings): void
     {
-        foreach ($this->providers->ofAgentDriver($settings->driver) as $provider) {
-            $start = $this->driverStartFor($agent, $settings)->programStart($provider->key(), []);
+        $provider = $this->providers->ofDriver($settings->driver);
+        $session = AgentSession::query()->ofActor($agent)->onDriver($settings->driver)->option();
+        $start = $this->driverStartFor($agent, $settings);
 
-            $this->launcher->assertStartable($start);
+        foreach ($this->resolver->sourceImageFor($agent, $provider, $session) as $receipt) {
+            $start = $start->withProgramImage($receipt);
         }
+
+        $this->launcher->assertStartable($start->programStart($provider->key(), []));
     }
 
     /**
@@ -91,10 +102,14 @@ final readonly class SessionRunner
         $start = $this->driverStartFor($agent, $settings);
         $session = AgentSession::query()->ofActor($agent)->onDriver($settings->driver)->option();
 
-        foreach ($this->providers->ofAgentDriver($settings->driver) as $provider) {
-            foreach ($this->launcher->programImageFor($agent, $provider, $session) as $receipt) {
-                return $start->withProgramImage($receipt);
-            }
+        $provider = $this->providers->ofDriver($settings->driver);
+
+        foreach ($this->launcher->programImageFor($agent, $provider, $session) as $receipt) {
+            $names = $receipt->programs;
+
+            sort($names);
+
+            return $start->withProgramImage($receipt)->withEnvironment([self::PROGRAMS_VARIABLE => implode(' ', $names)]);
         }
 
         return $start;

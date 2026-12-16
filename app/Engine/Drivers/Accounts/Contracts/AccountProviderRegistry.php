@@ -54,4 +54,12 @@ interface AccountProviderRegistry
      * @return Option<AccountProvider>
      */
     public function ofAgentDriver(string $driver): Option;
+
+    /**
+     * The provider the driver names as its own, an interactive driver's too.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return AccountProvider
+     */
+    public function ofDriver(string $driver): AccountProvider;
 }

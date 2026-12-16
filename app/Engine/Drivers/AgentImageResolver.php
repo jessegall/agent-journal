@@ -13,6 +13,7 @@ use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\ProgramImages;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -27,8 +28,8 @@ final readonly class AgentImageResolver
     ) {}
 
     /**
-     * The receipt of the image the start runs on. A session with no pin, or one pinned to the provider image alone, runs
-     * on the provider image; a pin no source answers for any more is refused, and so are two answers.
+     * The receipt of the image the start runs on: the one a running domain gives it, or the provider image, built when it
+     * is not yet.
      *
      * @param  Actor  $actor
      * @param  AccountProvider  $provider
@@ -39,11 +40,31 @@ final readonly class AgentImageResolver
      */
     public function resolve(Actor $actor, AccountProvider $provider, Option $session): ProgramImageData
     {
+        foreach ($this->sourceImageFor($actor, $provider, $session) as $image) {
+            return $image;
+        }
+
+        return $this->images->providerReceipt($provider);
+    }
+
+    /**
+     * The image a running domain gives the start, without building anything; none when the start runs on the provider
+     * image. A pin no source answers for any more is refused, and so are two answers.
+     *
+     * @param  Actor  $actor
+     * @param  AccountProvider  $provider
+     * @param  Option<AgentSession>  $session  the session the start resumes
+     * @return Option<ProgramImageData>
+     *
+     * @throws ProgramStartRefused
+     */
+    public function sourceImageFor(Actor $actor, AccountProvider $provider, Option $session): Option
+    {
         $pin = $session->flatMap(self::pinOf(...));
         $isProviderPin = $pin->filter(self::isProviderOnly(...))->isDefined();
 
         if ($session->isDefined() && ($pin->isEmpty() || $isProviderPin)) {
-            return $this->images->providerReceipt($provider);
+            return None::create();
         }
 
         $answers = [];
@@ -62,7 +83,7 @@ final readonly class AgentImageResolver
             throw ProgramStartRefused::imageUnavailable();
         }
 
-        return $answers[0] ?? $this->images->providerReceipt($provider);
+        return Option::fromValue($answers[0] ?? null);
     }
 
     /**

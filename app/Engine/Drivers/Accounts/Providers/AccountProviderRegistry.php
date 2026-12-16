@@ -138,4 +138,21 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
     {
         return new $class();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ofDriver(string $driver): AccountProvider
+    {
+        $class = $driver::provider();
+
+        foreach ($this->all() as $provider) {
+            if ($provider instanceof $class) {
+                return $provider;
+            }
+        }
+
+        return new $class();
+    }
 }

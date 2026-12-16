@@ -21,9 +21,18 @@ final class FirstImageSource implements AgentImageSource
      */
     public static ProgramImageData|null $answer = null;
 
+    /**
+     * Whether the source still has the image a session is pinned to, and gives it back for the pin.
+     */
+    public static bool $keepsPins = false;
+
     #[Override]
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin): Option
     {
+        if ($pin->isDefined() && self::$keepsPins) {
+            return $pin;
+        }
+
         return Option::fromValue(self::$answer);
     }
 
