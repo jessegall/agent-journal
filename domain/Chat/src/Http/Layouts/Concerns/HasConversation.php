@@ -17,6 +17,7 @@ use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
@@ -27,12 +28,14 @@ use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\MarkDialogResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -44,7 +47,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
  * A page that holds the conversation of the chat its address names: the chat's own page, or a panel of another page. The
- * page holds the entries, the newest of them and the agent's activity.
+ * page holds the entries, the newest of them, the agent's activity and the one mark whose dialog is open.
  */
 trait HasConversation
 {
@@ -99,6 +102,12 @@ trait HasConversation
     public LiveProp|array $agentActivity;
 
     /**
+     * What the one mark whose dialog opened shows the viewer, read only then.
+     */
+    #[DataResolver(MarkDialogResolver::class)]
+    public OptionalProp|MarkDialogData $markDialog;
+
+    /**
      * The cards docked above the message box, read again when a card is docked, pinned or closed, or its record changes.
      */
     #[Computed]
@@ -146,8 +155,6 @@ trait HasConversation
             ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))
             ->composerPlaceholder(__('chat.has_conversation.conversation_of.composer_placeholder'))
             ->sendLabel(__('chat.has_conversation.conversation_of.send_label'))
-            ->markWhenLabel(__('chat.has_conversation.conversation_of.mark_when_label'))
-            ->markSegmentsLabel(__('chat.has_conversation.conversation_of.mark_segments_label'))
             ->build();
     }
 }

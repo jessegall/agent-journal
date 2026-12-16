@@ -85,6 +85,7 @@ return [
     'mcp.tools.update.plan.description' => 'The id of the plan.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.title.description' => 'The new title.',
+    'mcp.tools.index.description' => 'Lists the plans a page at a time, newest first, with their number, title and status.',
 
     // ----------[ Navigation ]----------
 
@@ -148,4 +149,11 @@ return [
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open plan',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.draft' => 'Draft',
+    'filters.list.label.ended' => 'Ended',
+    'filters.list.label.started' => 'Started',
 ];

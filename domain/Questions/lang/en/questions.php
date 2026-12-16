@@ -72,6 +72,7 @@ return [
     'mcp.tools.update.question.description' => 'The id of the question.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.title.description' => 'The decision, in a short line.',
+    'mcp.tools.index.description' => 'Lists the questions a page at a time, newest first, with their number, title and status.',
 
     // ----------[ Refused ]----------
 
@@ -102,4 +103,9 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Question request',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.open' => 'Open',
 ];

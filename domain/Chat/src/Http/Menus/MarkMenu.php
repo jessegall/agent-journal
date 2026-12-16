@@ -43,7 +43,7 @@ final readonly class MarkMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        $mark = ChatMark::query()->whereKey($request->subject)->option();
+        $mark = ChatMark::query()->summaries()->whereKey($request->subject)->option();
         $isShown = fn (ChatMark $found): bool => $this->inboxes->shownInboxOf($request->actor, $found->inbox_id)->isDefined();
 
         return $mark->filter($isShown)->map($this->ofMark(...));

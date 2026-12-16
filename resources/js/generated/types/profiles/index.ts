@@ -29,6 +29,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type ProfileListFilter = '' | 'main-agent';
 export type ProfileListItemData = {
 readonly key: string,
 readonly label: string,

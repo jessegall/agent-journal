@@ -40,7 +40,7 @@ type Turn = {
 
 const props = defineProps<
     Required<Pick<ChatShowPage, "conversation" | "entries">> &
-        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity" | "dock">>
+        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity" | "dock" | "markDialog">>
 >();
 
 defineOptions({
@@ -53,7 +53,8 @@ const REPLY_TEXT_LENGTH = 140;
 // ----------[ State ]----------
 
 const replyingTo = ref<ChatReplyData | null>(null);
-const openMark = ref<ChatEntryData | null>(null);
+const selectedMarkId = ref<string | null>(null);
+const revision = ref(0);
 const pendingText = ref<string | null>(null);
 const refused = ref<SentMessage | null>(null);
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
@@ -103,10 +104,14 @@ const shownMessageIds = computed(() =>
 );
 
 const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
+const selectedMark = computed(() => shownEntries.value.find((entry) => entry.id === selectedMarkId.value) ?? null);
 
 // ----------[ Watchers ]----------
 
 watch(() => props.conversation.key, openChat);
+watch(() => props.conversation.key, forgetSelectedMark);
+watch(() => props.newestEntries, moveRevisionOn);
+watch(() => props.dock, moveRevisionOn);
 watch(generation, openAtFirstUnread);
 
 watch(
@@ -228,9 +233,19 @@ function isSameTypeMark(previous: ChatEntryData, entry: ChatEntryData): boolean 
     return (
         previous.type === "mark" &&
         entry.type === "mark" &&
+        !previous.isBoundary &&
+        !entry.isBoundary &&
         previous.text === entry.text &&
         previous.icon === entry.icon
     );
+}
+
+function forgetSelectedMark(): void {
+    selectedMarkId.value = null;
+}
+
+function moveRevisionOn(): void {
+    revision.value++;
 }
 
 function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
@@ -300,7 +315,7 @@ async function openChat(): Promise<void> {
                 <template v-for="(turn, index) in turns" :key="turn.entry.id">
                     <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
                         <ChatTurn
-                            v-model:open-mark="openMark"
+                            v-model:open-mark="selectedMarkId"
                             :turn="turn"
                             :conversation="conversation"
                             @read-again="readAgain"
@@ -348,12 +363,13 @@ async function openChat(): Promise<void> {
             </template>
         </div>
     </div>
-    <template v-if="openMark">
+    <template v-if="selectedMark">
         <ChatMarkDialog
-            :mark="openMark"
-            :when-label="conversation.markWhenLabel"
-            :segments-label="conversation.markSegmentsLabel"
-            @close="openMark = null"
+            :key="selectedMark.id"
+            :mark="selectedMark"
+            :detail="markDialog"
+            :revision="revision"
+            @close="forgetSelectedMark"
         />
     </template>
 </template>

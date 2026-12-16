@@ -24,7 +24,7 @@ use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -47,6 +47,7 @@ use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
+use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Models\Agent;
@@ -120,7 +121,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
         $preview = new MarkPreview(__('agents.mark.request'), Icon::Agents);
 
         return [
-            new ActionDefinition('agents', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('agents', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -128,6 +129,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     public function tools(): array
     {
         return [
+            IndexAgentsTool::class,
             CreateAgentTool::class,
             UpdateAgentTool::class,
             DeleteAgentTool::class,

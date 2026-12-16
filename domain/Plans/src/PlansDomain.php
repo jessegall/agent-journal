@@ -16,7 +16,7 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -38,6 +38,7 @@ use Domain\Plans\Mcp\Tools\CreatePhaseTool;
 use Domain\Plans\Mcp\Tools\CreatePlanTool;
 use Domain\Plans\Mcp\Tools\DeletePhaseTool;
 use Domain\Plans\Mcp\Tools\DeletePlanTool;
+use Domain\Plans\Mcp\Tools\IndexPlansTool;
 use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
@@ -105,7 +106,7 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
         $preview = new MarkPreview(__('plans.mark.request'), Icon::Flag);
 
         return [
-            new ActionDefinition('plans', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('plans', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -113,6 +114,7 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
     public function tools(): array
     {
         return [
+            IndexPlansTool::class,
             CreatePlanTool::class,
             UpdatePlanTool::class,
             DeletePlanTool::class,

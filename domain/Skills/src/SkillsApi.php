@@ -12,8 +12,10 @@ use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
+use Domain\Skills\Dto\SkillReading;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
+use Domain\Skills\Support\SkillReadingRecorder;
 use PhpOption\Option;
 
 /**
@@ -21,7 +23,7 @@ use PhpOption\Option;
  */
 final readonly class SkillsApi implements DomainApi
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private SkillReadingRecorder $readings) {}
 
     // ----------[ Reads ]----------
 
@@ -63,11 +65,15 @@ final readonly class SkillsApi implements DomainApi
     }
 
     /**
-     * Records the actor as a reader of the skill and gives back its resource.
+     * Records the actor as a reader of the skill, marks the read in the chat of its run, and gives back its resource.
      */
     public function read(string $skillId): SkillResource
     {
-        return $this->commands->dispatch(new ReadSkillCommand($skillId));
+        $skill = $this->commands->dispatch(new ReadSkillCommand($skillId));
+
+        $this->readings->offer(SkillReading::of($skill, $skill->body));
+
+        return $skill;
     }
 
     /**

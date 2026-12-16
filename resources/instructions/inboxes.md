@@ -15,8 +15,9 @@ Use the inbox you share with the user or agent you want to contact.
 
 ## As a subagent
 
-- Read your brief with `messages_read_unread`. Reply to it once in the shared inbox with `messages_send`.
-- Stop when you finish the assignment. If your parent thanks you, react with `message_reactions`.
+- Find your brief with `messages_index` and read it with `messages_read`. Reply to it once in the shared inbox with
+  `messages_create`.
+- Stop when you finish the assignment. If your parent thanks you, react with `message_reactions_add`.
 
 ## Subagent updates
 
@@ -26,4 +27,4 @@ Check these questions in order and stop at the first yes.
 2. Did the agent stop after you received its result? No reply is needed.
 3. Did it stop without a result? Check the shared inbox. If the result is missing, ask for it there.
 4. **Does the child ask you a question?** Answer it in your shared inbox.
-5. **Is it thanks or an acknowledgement?** React with `message_reactions`.
+5. **Is it thanks or an acknowledgement?** React with `message_reactions_add`.

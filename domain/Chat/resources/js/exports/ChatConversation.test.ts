@@ -35,8 +35,6 @@ const conversation = {
     emptyText: "No messages yet",
     composerPlaceholder: "Write a message",
     sendLabel: "Send",
-    markWhenLabel: "When",
-    markSegmentsLabel: "Each part and how long it ran",
 };
 
 function list(items: ChatEntryData[] = []): ChatEntryListData {
@@ -219,4 +217,39 @@ it("draws the card of a record and reads its place in the chat again once the ca
     await shown.vm.$emit("changed");
 
     expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["entries"], data: { entries: "around:a1" } }));
+});
+
+it("never folds a compaction into the marks around it", () => {
+    const line = { text: "Compacted", icon: "refresh" } as Partial<ChatEntryData>;
+    const entries = [
+        entry("x1", "mark", line),
+        entry("x2", "mark", { ...line, isBoundary: true }),
+        entry("x3", "mark", line),
+    ];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").marks.length);
+
+    expect(shown).toEqual([1, 1, 1]);
+});
+
+it("opens the mark chosen by its id with the dialog value of that mark, and closes it again", async () => {
+    const markDialog = { id: "x1", facts: [], component: null, content: null, action: null, isRunning: false, status: "" };
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("x1", "mark")]), markDialog },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    await page.findComponent(ChatTurn).vm.$emit("update:openMark", "x1");
+
+    const dialog = page.findComponent({ name: "ChatMarkDialog" });
+    expect(dialog.props("mark").id).toBe("x1");
+    expect(dialog.props("detail")).toEqual(markDialog);
+
+    await dialog.vm.$emit("close");
+
+    expect(page.findComponent({ name: "ChatMarkDialog" }).exists()).toBe(false);
 });

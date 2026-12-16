@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell;
 
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
@@ -32,6 +33,33 @@ final readonly class ProcessReader
         $process = Process::query()->withOutputEnd()->findOrFail($processId);
 
         return $this->withOutputEnd($process->asResource())->withLastLines($linesLimit);
+    }
+
+    /**
+     * The process of the run and its actor with the last lines it printed, as it stands now; none for a process of
+     * another run or actor, or one that is gone.
+     *
+     * @param  string  $processId
+     * @param  string  $runId
+     * @param  string  $actorId
+     * @return Option<ProcessObservation>
+     */
+    public function observation(string $processId, string $runId, string $actorId): Option
+    {
+        return Process::query()->withOutputEnd()->ofRun($runId, $actorId)->whereKey($processId)->option()
+            ->map($this->observationOf(...));
+    }
+
+    /**
+     * The command line the process runs; none for a process that is gone.
+     *
+     * @param  string  $processId
+     * @return Option<string>
+     */
+    public function commandOf(string $processId): Option
+    {
+        return Process::query()->whereKey($processId)->option()
+            ->map(static fn (Process $found): string => $found->command);
     }
 
     /**
@@ -107,6 +135,16 @@ final readonly class ProcessReader
             ->map(fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
             ->values()
             ->all();
+    }
+
+    /**
+     * The process as it stands now, with the last lines it printed.
+     */
+    private function observationOf(Process $process): ProcessObservation
+    {
+        $resource = $this->withOutputEnd($process->asResource())->withLastLines(self::LINES_LIMIT);
+
+        return new ProcessObservation($resource, $process->created_at, $process->updated_at, $process->tool_call_id);
     }
 
     /**

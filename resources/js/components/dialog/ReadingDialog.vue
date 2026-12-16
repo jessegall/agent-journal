@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
@@ -9,9 +9,9 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { translate } from "@shared/translate";
 
 /**
- * A dialog that reads the page value it shows when it opens and again when its values change: a wait while the first
- * read runs, what went wrong with Try again when a read fails, and its content once it is read. Its title and size go
- * to the dialog as they are given.
+ * A dialog that reads the page value it shows when it opens, when its values change and when its revision moves on: a
+ * wait while the first read runs, Try again when a read fails, then its content. A transient dialog keeps the address
+ * as it is and leaves nothing of what it read on the page once it closes.
  */
 
 // ----------[ Types ]----------
@@ -28,14 +28,19 @@ const props = withDefaults(
         waitingText: string;
         closeLabel: string;
         values?: Record<string, string>;
+        revision?: number;
+        transient?: boolean;
     }>(),
     {
         size: "md",
         values: () => ({}),
+        revision: 0,
+        transient: false,
     },
 );
 
 defineSlots<{
+    header?: (scope: { titleId: string }) => unknown;
     default?: (props: { isReading: boolean }) => unknown;
     actions?: () => unknown;
 }>();
@@ -54,6 +59,7 @@ const failure = ref(FAILED);
 const isReading = ref(false);
 let newestRead = 0;
 let cancelRead: (() => void) | null = null;
+let isReadPending = false;
 
 // ----------[ Computed ]----------
 
@@ -62,10 +68,12 @@ const valuesKey = computed(() => JSON.stringify(props.values));
 // ----------[ Watchers ]----------
 
 watch(valuesKey, read);
+watch(() => props.revision, readAgain);
 
 // ----------[ Lifecycle ]----------
 
 onMounted(read);
+onBeforeUnmount(forget);
 
 // ----------[ Methods ]----------
 
@@ -73,6 +81,7 @@ function read(): void {
     const requested = ++newestRead;
 
     cancelRead?.();
+    isReadPending = false;
 
     if (state.value === "failed") state.value = "waiting";
 
@@ -82,6 +91,7 @@ function read(): void {
         only: [props.only],
         data: props.values,
         preserveErrors: true,
+        preserveUrl: props.transient,
         onCancelToken: (token) => (cancelRead = token.cancel),
         onSuccess: () => isNewest(requested) && showRead(),
         onError: (errors) => isNewest(requested) && failWithErrors(errors),
@@ -96,7 +106,38 @@ function isNewest(requested: number): boolean {
 }
 
 function finishRead(requested: number): void {
-    if (isNewest(requested)) isReading.value = false;
+    if (!isNewest(requested)) return;
+
+    isReading.value = false;
+
+    if (isReadPending) read();
+}
+
+function readAgain(): void {
+    if (isReading.value) {
+        isReadPending = true;
+
+        return;
+    }
+
+    read();
+}
+
+function forget(): void {
+    newestRead++;
+    cancelRead?.();
+    cancelRead = null;
+    isReadPending = false;
+
+    if (props.transient) router.replaceProp(props.only, forgetRecordReply);
+}
+
+function forgetRecordReply(value: unknown): unknown {
+    return isRecordReply(value) ? null : value;
+}
+
+function isRecordReply(value: unknown): boolean {
+    return typeof value === "object" && value !== null && "id" in value && value.id === props.values.record;
 }
 
 function failUnlessSuperseded(requested: number): false {
@@ -122,6 +163,9 @@ function fail(): void {
 
 <template>
     <Dialog open :title="title" :size="size" @close="emit('close')">
+        <template v-if="$slots.header" #header="{ titleId }">
+            <slot name="header" :title-id="titleId" />
+        </template>
         <SwitchCase :value="state">
             <template #waiting>
                 <div class="px-5 py-4" data-reading-wait><LoadingText :text="waitingText" /></div>

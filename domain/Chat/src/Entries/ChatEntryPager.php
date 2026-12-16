@@ -17,7 +17,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Reads a chat a page at a time, its messages and marks as one row in the order they happened.
+ * Reads a chat a page at a time, its messages and marks as one row in the order they happened; a mark is read without
+ * the sealed content its dialog opens.
  */
 final readonly class ChatEntryPager
 {
@@ -123,7 +124,7 @@ final readonly class ChatEntryPager
      */
     private static function marksBefore(Inbox $inbox, Option $position, int $limit): Collection
     {
-        $marks = ChatMark::query()->inInbox($inbox->id);
+        $marks = ChatMark::query()->summaries()->inInbox($inbox->id);
 
         foreach ($position as $before) {
             return $marks->nearestBefore($before, $limit)->get();
@@ -142,7 +143,7 @@ final readonly class ChatEntryPager
      */
     private static function marksAfter(Inbox $inbox, Option $position, int $limit): Collection
     {
-        $marks = ChatMark::query()->inInbox($inbox->id);
+        $marks = ChatMark::query()->summaries()->inInbox($inbox->id);
 
         foreach ($position as $after) {
             return $marks->nearestAfter($after, $limit)->get();

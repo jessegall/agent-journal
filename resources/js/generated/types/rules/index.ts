@@ -9,6 +9,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type RuleListFilter = '' | 'active' | 'proposed';
 export type RuleListItemData = {
 readonly key: string,
 readonly label: string,

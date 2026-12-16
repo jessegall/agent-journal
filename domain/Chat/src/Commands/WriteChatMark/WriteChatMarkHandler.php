@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\WriteChatMark;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\DriverRunStore;
+use Domain\Chat\Dto\MarkWriteConditions;
+use Domain\Chat\Models\ChatMark;
+use Domain\Core\Inboxes\Models\Inbox;
+
+#[Handles(WriteChatMarkCommand::class)]
+final readonly class WriteChatMarkHandler extends CommandHandler
+{
+    public function __construct(private DriverRunStore $runs) {}
+
+    /**
+     * Writes the mark once, or gives back the one written before for the same occurrence.
+     */
+    public function handle(WriteChatMarkCommand $command, Actor $actor, Inbox $inbox): ChatMark
+    {
+        $conditions = MarkWriteConditions::from([
+            'isMember' => $inbox->hasMember($actor),
+            'isRunKnown' => $this->runs->isRunOf($command->write->origin),
+            'isRunUnstopped' => $this->runs->isUnstoppedRun($command->write->origin),
+        ]);
+
+        $written = ChatMark::query()->withOccurrence($command->write->occurrence)->option();
+
+        return ChatMark::recordOnce($actor, $inbox, $written, $conditions, $command->write);
+    }
+}

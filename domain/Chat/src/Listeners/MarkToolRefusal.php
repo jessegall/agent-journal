@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\ActionMarkRegistry;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -48,6 +48,6 @@ final readonly class MarkToolRefusal implements DisplayOnly
      */
     private static function isRequest(ActionDefinition $action): bool
     {
-        return $action->moment()->is(MarkMoment::Request);
+        return $action->step()->is(MarkStep::Request);
     }
 }

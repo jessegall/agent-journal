@@ -14,7 +14,7 @@ use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -45,6 +45,7 @@ use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\DeleteInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\DeleteMessageTool;
+use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveInboxMemberTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
@@ -126,7 +127,7 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
         $preview = new MarkPreview(__('inboxes.mark.request'), Icon::Speech);
 
         return [
-            new ActionDefinition('inboxes', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('inboxes', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -134,6 +135,7 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
     public function tools(): array
     {
         return [
+            IndexMessagesTool::class,
             CreateInboxTool::class,
             UpdateInboxTool::class,
             DeleteInboxTool::class,

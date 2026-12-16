@@ -55,6 +55,7 @@ return [
     'mcp.tools.update.rule.description' => 'The id of the rule.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.text.description' => 'The instruction, in plain words.',
+    'mcp.tools.index.description' => 'Lists the rules a page at a time, newest first, with their number, text and status.',
 
     // ----------[ Navigation ]----------
 
@@ -94,4 +95,10 @@ return [
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open rule',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.active' => 'Active',
+    'filters.list.label.proposed' => 'Proposed',
 ];

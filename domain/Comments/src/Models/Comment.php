@@ -202,7 +202,9 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     private static function assertOnRecordOfParent(Option $repliesTo, string $record): void
     {
         foreach ($repliesTo as $parent) {
-            if ($parent->record !== $record) {
+            $isOnAnotherRecord = $parent->record !== $record;
+
+            if ($isOnAnotherRecord) {
                 throw CommentRefused::replyOnSecondRecord($parent->number);
             }
         }
@@ -213,7 +215,9 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     private function assertReplyStaysOnRecord(): void
     {
-        if ($this->isDirty('record') && $this->replies_to_comment_id->isDefined()) {
+        $isReplyMoved = $this->isDirty('record') && $this->replies_to_comment_id->isDefined();
+
+        if ($isReplyMoved) {
             throw CommentRefused::replyMoved($this->number);
         }
     }
@@ -278,6 +282,28 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the comments to those that answer another comment.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function replying(Builder $query): void
+    {
+        $query->whereNotNull('replies_to_comment_id');
+    }
+
+    /**
+     * Limits the comments to those that start a thread, answering no other.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startingThreads(Builder $query): void
+    {
+        $query->whereNull('replies_to_comment_id');
+    }
 
     /**
      * Keeps the comments on a record.

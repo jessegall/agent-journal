@@ -12,13 +12,19 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Data\MarkDialogData;
+use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Listeners\DockProcessOfChat;
+use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Support\Facades\Queue;
@@ -106,5 +112,64 @@ final class DockProcessOfChatTest extends EngineTestCase
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+    }
+
+    public function test_a_command_of_a_chat_run_is_marked_with_its_program_and_opens_running_with_its_command(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn('');
+
+        $chatId = $this->workingChat();
+
+        $this->commandIn($chatId, 'call-1');
+
+        $mark = $this->processMarkIn($chatId);
+        $dialog = $this->dialogOf($mark);
+
+        $this->assertSame('make', $mark->preview);
+        $this->assertSame('make', $dialog->content->get()->command);
+        $this->assertTrue($dialog->isRunning);
+        $this->assertSame(ProcessOutcome::Running->label(), $dialog->status);
+    }
+
+    public function test_a_finished_command_settles_on_its_outcome_by_its_exit_code(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn('');
+
+        $outcomes = [
+            ProcessOutcome::Finished->label() => FinishProcessData::from(['output' => 'done']),
+            ProcessOutcome::Success->label() => FinishProcessData::from(['output' => 'done', 'exitCode' => 0]),
+            ProcessOutcome::Failed->label() => FinishProcessData::from(['output' => 'missing', 'exitCode' => 127]),
+        ];
+
+        foreach ($outcomes as $label => $data) {
+            $chatId = $this->workingChat();
+            $processId = $this->commandIn($chatId, "call-{$label}");
+
+            $this->dispatch(new FinishProcessCommand($processId, $data));
+
+            $dialog = $this->dialogOf($this->processMarkIn($chatId));
+
+            $this->assertFalse($dialog->isRunning);
+            $this->assertSame($label, $dialog->status);
+            $this->assertSame($data->output, $dialog->content->get()->output);
+        }
+    }
+
+    /**
+     * The line of the command in the chat.
+     */
+    private function processMarkIn(string $chatId): ChatMark
+    {
+        $marks = ChatMark::query()->inInbox($chatId)->firstUpTo(20)->get();
+
+        return $marks->firstOrFail(static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkRegistry::PROCESS);
+    }
+
+    /**
+     * What the mark opens for the signed-in actor.
+     */
+    private function dialogOf(ChatMark $mark): MarkDialogData
+    {
+        return $this->app->make(MarkRegistry::class)->read($mark, $this->current()->actor());
     }
 }

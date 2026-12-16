@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\DisplayDelivery;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\PreparedStartStore;
+use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -18,13 +24,17 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Where a running program's hook relay posts each hook call: the run's token names the run, the call gets an id of the
- * journal's own and is recorded as the run's actor, and the answer comes back as the reply the relay plays.
+ * journal's own and is recorded as the run's actor, and the answer comes back as the reply the relay plays. An allowed
+ * session start is kept for the request with the exact reply it was sent, so what the agent was given can be shown.
  */
 final readonly class HookController
 {
     public function __construct(
         private ProviderHooksRegistry $providers,
         private CommandBus $commands,
+        private PreparedStartStore $starts,
+        private DisplayDelivery $delivery,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -36,9 +46,21 @@ final readonly class HookController
         $run = ActAsDriverRun::runOf($request);
         $hookId = (string) Str::ulid();
         $call = $hooks->callOf($request->json()->all(), $run->working_folder)->withHookId($hookId);
-        $response = $this->responseTo($run, $call);
+        $origin = RunOrigin::of($run);
+        $isStart = $call->isOf(HookType::SessionStarted);
 
-        return new JsonResponse($hooks->replyOf($call, $response));
+        if ($isStart) {
+            $this->starts->admit($origin, $hookId);
+        }
+
+        $response = $this->responseTo($run, $call);
+        $reply = $hooks->replyOf($call, $response);
+
+        if ($isStart) {
+            $this->prepareStart($origin, $hookId, $call, $response, $reply['stdout']);
+        }
+
+        return new JsonResponse($reply);
     }
 
     /**
@@ -47,5 +69,47 @@ final readonly class HookController
     private function responseTo(DriverRun $run, HookCall $call): HookResponse
     {
         return $this->commands->dispatch(new ReceiveHookCallCommand($run->id, $call));
+    }
+
+    /**
+     * Keeps an allowed start with the exact text it was sent and says it was prepared; a refused start keeps nothing,
+     * and a failure here never changes the reply.
+     */
+    private function prepareStart(
+        RunOrigin $origin,
+        string $hookId,
+        HookCall $call,
+        HookResponse $response,
+        string $stdout,
+    ): void {
+        if ($response->decision->isRefusal()) {
+            $this->starts->forget($hookId);
+
+            return;
+        }
+
+        $this->delivery->attempt(
+            SessionReplyPrepared::class,
+            fn () => $this->announceStart($origin, $hookId, $call, $response, $stdout),
+        );
+    }
+
+    /**
+     * Keeps the start for the rest of the request while its event is sent, and lets go of it after.
+     */
+    private function announceStart(
+        RunOrigin $origin,
+        string $hookId,
+        HookCall $call,
+        HookResponse $response,
+        string $stdout,
+    ): void {
+        try {
+            $this->starts->keep($origin, $hookId, $stdout, $response->access, $call->isAfterCompaction());
+
+            $this->events->dispatch(new SessionReplyPrepared($origin, $hookId));
+        } finally {
+            $this->starts->forget($hookId);
+        }
     }
 }

@@ -29,7 +29,9 @@ use Domain\Reminders\Events\ReminderEvent;
 use Domain\Reminders\Events\ReminderUpdated;
 use Domain\Reminders\Exceptions\ReminderRefused;
 use Domain\Reminders\Resources\ReminderResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -188,5 +190,19 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         return [
             ReminderEvent::class,
         ];
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the reminders to those of the statuses.
+     *
+     * @param  Builder<self>  $query
+     * @param  ReminderStatus  ...$statuses
+     */
+    #[Scope]
+    protected function withStatuses(Builder $query, ReminderStatus ...$statuses): void
+    {
+        $query->whereIn('status', $statuses);
     }
 }

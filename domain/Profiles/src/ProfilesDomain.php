@@ -21,7 +21,7 @@ use App\Events\UserCreated;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -44,6 +44,7 @@ use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
+use Domain\Profiles\Mcp\Tools\IndexProfilesTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
@@ -106,7 +107,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, Domain, Instr
         $preview = new MarkPreview(__('profiles.mark.request'), Icon::IdCard);
 
         return [
-            new ActionDefinition('profiles', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('profiles', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -114,6 +115,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, Domain, Instr
     public function tools(): array
     {
         return [
+            IndexProfilesTool::class,
             CreateProfileTool::class,
             UpdateProfileTool::class,
             DeleteProfileTool::class,

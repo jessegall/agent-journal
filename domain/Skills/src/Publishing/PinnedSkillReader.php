@@ -6,7 +6,9 @@ namespace Domain\Skills\Publishing;
 
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\PublishedFileReader;
+use Domain\Skills\Dto\SkillReading;
 use Domain\Skills\Models\Skill;
+use Domain\Skills\Resources\SkillResource;
 
 /**
  * Reads the skills in the version of its files an agent has in use: the required ones it must read, and the body it was
@@ -35,13 +37,15 @@ final readonly class PinnedSkillReader
     }
 
     /**
-     * The body of the skill as the agent's version in use holds it; its body now when the version holds none.
+     * The skill as the agent reads it: with the body its version in use holds, or its body now when the version holds
+     * none.
      */
-    public function bodyOf(string $actorId, Skill $skill): string
+    public function readingOf(string $actorId, SkillResource $skill): SkillReading
     {
-        $published = $this->files->read($actorId, SkillFileSource::pathOf($skill));
+        $published = $this->files->read($actorId, SkillFileSource::pathForFolder($skill->folderName));
+        $body = $published->map(SkillFileSource::bodyIn(...))->getOrElse($skill->body);
 
-        return $published->map(SkillFileSource::bodyIn(...))->getOrElse($skill->body);
+        return SkillReading::of($skill, $body);
     }
 
     /**

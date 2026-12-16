@@ -11,6 +11,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type SkillListFilter = '' | 'required';
 export type SkillListItemData = {
 readonly key: string,
 readonly label: string,
@@ -21,6 +22,9 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+};
+export type SkillMarkData = {
+readonly html: string,
 };
 export type SkillReaderData = {
 readonly title: string,

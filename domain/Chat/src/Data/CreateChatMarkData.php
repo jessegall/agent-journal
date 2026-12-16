@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
+use App\Http\Pages\Dto\MarkPreview;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Enums\ChatMarkType;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -38,6 +39,14 @@ final class CreateChatMarkData extends JournalData
     public static function fromDockable(Dockable $dockable): self
     {
         return new self(ChatMarkType::Record, $dockable->record()->toText());
+    }
+
+    /**
+     * The line of an action, in the safe words and with the icon its domain declares.
+     */
+    public static function ofAction(MarkPreview $preview): self
+    {
+        return new self(ChatMarkType::Activity, $preview->title, $preview->icon);
     }
 
     /**

@@ -10,7 +10,9 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
+use App\Engine\States\ContextAccess;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ContextSource;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Scripting\AgentRecipient;
@@ -25,7 +27,7 @@ use Override;
  * few more uses, until it has read each of them in that session.
  */
 #[State(AgentRecipient::class, 'skills.root', isRoot: true)]
-final class SkillsRootState extends ActorState implements ToolUseCounter
+final class SkillsRootState extends ActorState implements ContextSource, ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_READING = 'skills.tool_uses_before_loading';
 
@@ -93,6 +95,15 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     public function countToolUse(): void
     {
         $this->toolUses++;
+    }
+
+    /**
+     * Who may read the skill lines the state gives: everyone who reads the chat.
+     */
+    #[Override]
+    public function contextAccess(): ContextAccess
+    {
+        return new ContextAccess();
     }
 
     // ----------[ Hooks ]----------

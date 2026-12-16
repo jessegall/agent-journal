@@ -8,11 +8,12 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AnyEventReceiver;
+use App\Engine\States\Contracts\ContextSource;
 use App\Engine\States\Enums\HookType;
 
 /**
- * Walks an actor's states from the top for one hook or event. Each frame's state answers first, then its behaviours in
- * order, and the walk stops after the first frame that allowed or refused.
+ * Walks an actor's states from the top for one hook or event, each frame's state first and then its behaviours, and
+ * stops after the first frame that allowed or refused; at a session start it notes who may read the lines given.
  */
 final readonly class StackWalk
 {
@@ -85,7 +86,7 @@ final readonly class StackWalk
         $isHandled = $method !== '' && $reflector->hasPublicInstanceMethod($method);
 
         if ($isHandled) {
-            $this->addYields($result, $receiver, $receiver->{$method}($input));
+            $this->callHandler($result, $receiver, $handler, $method, $input);
 
             return;
         }
@@ -95,6 +96,55 @@ final readonly class StackWalk
         if ($isEventForAnyReceiver) {
             $this->addYields($result, $receiver, $receiver->onEvent($input));
         }
+    }
+
+    /**
+     * Calls the receiver's method and takes what it yields; at a session start, the access of the lines it gave joins
+     * the result's.
+     */
+    private function callHandler(
+        WalkResult $result,
+        StateReceiver $receiver,
+        string|HookType $handler,
+        string $method,
+        object $input,
+    ): void {
+        if (! self::isSessionStart($handler)) {
+            $this->addYields($result, $receiver, $receiver->{$method}($input));
+
+            return;
+        }
+
+        $linesBefore = count($result->context);
+        $access = self::accessOf($receiver);
+
+        $this->addYields($result, $receiver, $receiver->{$method}($input));
+
+        $gaveLines = count($result->context) > $linesBefore;
+
+        if ($gaveLines) {
+            $result->access = $result->access->including($access);
+        }
+    }
+
+    /**
+     * Whether the walk answers a session start.
+     */
+    private static function isSessionStart(string|HookType $handler): bool
+    {
+        return $handler instanceof HookType && $handler->is(HookType::SessionStarted);
+    }
+
+    /**
+     * Who may read the lines the receiver is about to give; nobody for a receiver that does not say.
+     */
+    private static function accessOf(StateReceiver $receiver): ContextAccess
+    {
+        if ($receiver instanceof ContextSource) {
+            return $receiver->contextAccess();
+        }
+
+        return ContextAccess::closed();
     }
 
     /**

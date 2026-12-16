@@ -42,4 +42,28 @@ final class ChatMarkRefused extends DomainRefusal
     {
         return new self('chat_mark.not_own', __('chat.chat_mark_refused.not_own'));
     }
+
+    /**
+     * The refusal for a mark of a run that is unknown, or that somebody asked to stop.
+     */
+    public static function runEnded(): self
+    {
+        return new self('chat_mark.run_ended', __('chat.chat_mark_refused.run_ended'));
+    }
+
+    /**
+     * The refusal for a mark of an occurrence another source wrote first.
+     */
+    public static function occurrenceTaken(): self
+    {
+        return new self('chat_mark.occurrence_taken', __('chat.chat_mark_refused.occurrence_taken'));
+    }
+
+    /**
+     * The refusal for a mark whose source does not match the action it names.
+     */
+    public static function unknownSource(): self
+    {
+        return new self('chat_mark.unknown_source', __('chat.chat_mark_refused.unknown_source'));
+    }
 }

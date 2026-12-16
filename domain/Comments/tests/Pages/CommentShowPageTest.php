@@ -48,7 +48,10 @@ final class CommentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from(['title' => 'Write the test', 'brief' => 'With a fixture.']));
+        $task = $this->domain(TasksApi::class)->create(CreateTaskData::from([
+            'title' => 'Write the test',
+            'brief' => 'With a fixture.',
+        ]));
 
         $comment = $this->domain(CommentsApi::class)->create(CreateCommentData::from([
             'text' => 'This needs a test.',

@@ -7,10 +7,9 @@ namespace Domain\Skills\Mcp\Tools;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\CommandTool;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
-use Domain\Skills\Dto\SkillReading;
-use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
 use Domain\Skills\Resources\SkillResource;
+use Domain\Skills\Support\SkillReadingRecorder;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
@@ -25,6 +24,7 @@ final class ReadSkillTool extends CommandTool
     public function __construct(
         private readonly CurrentActor $current,
         private readonly PinnedSkillReader $pinnedSkills,
+        private readonly SkillReadingRecorder $readings,
     ) {}
 
     /**
@@ -39,16 +39,17 @@ final class ReadSkillTool extends CommandTool
     }
 
     /**
-     * The skill with the body of the version the agent has in use.
+     * The skill with the body of the version the agent has in use, recorded as read for the chat of its run.
      */
     #[Override]
     protected function outputOf(mixed $result): mixed
     {
         assert($result instanceof SkillResource);
 
-        $skill = Skill::query()->findOrFail($result->id);
-        $body = $this->pinnedSkills->bodyOf($this->current->actor()->getKey(), $skill);
+        $reading = $this->pinnedSkills->readingOf($this->current->actor()->getKey(), $result);
 
-        return SkillReading::of($skill, $body);
+        $this->readings->offer($reading);
+
+        return $reading;
     }
 }

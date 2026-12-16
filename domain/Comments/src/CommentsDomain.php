@@ -14,7 +14,7 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
@@ -25,6 +25,7 @@ use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
+use Domain\Comments\Mcp\Tools\IndexCommentsTool;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Models\Comment;
 use Override;
@@ -74,7 +75,7 @@ final readonly class CommentsDomain implements ActionMarkProvider, Domain, MenuE
         $preview = new MarkPreview(__('comments.mark.request'), Icon::Reply);
 
         return [
-            new ActionDefinition('comments', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('comments', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -82,6 +83,7 @@ final readonly class CommentsDomain implements ActionMarkProvider, Domain, MenuE
     public function tools(): array
     {
         return [
+            IndexCommentsTool::class,
             CreateCommentTool::class,
             UpdateCommentTool::class,
             DeleteCommentTool::class,

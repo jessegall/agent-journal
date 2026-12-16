@@ -8,7 +8,8 @@ import ChatMessage from "../list/ChatMessage.vue";
 import type { ChatEntryData, ChatShowPage } from "@generated/types/chat";
 
 /**
- * What one turn of a conversation shows: a card, marks, or a message of the viewer or of somebody else.
+ * What one turn of a conversation shows: a card, marks, a compaction as one line across the whole width, or a message of
+ * the viewer or of somebody else. Opening a mark selects it by its id.
  */
 
 // ----------[ Setup ]----------
@@ -25,7 +26,7 @@ const emit = defineEmits<{
     react: [entry: ChatEntryData, reaction: string];
 }>();
 
-const openMark = defineModel<ChatEntryData | null>("openMark", { required: true });
+const openMark = defineModel<string | null>("openMark", { required: true });
 
 // ----------[ Computed ]----------
 
@@ -33,6 +34,7 @@ const shape = computed(() => {
     const entry = props.turn.entry;
 
     if (entry.card !== null) return "card";
+    if (entry.isBoundary) return "boundary";
     if (entry.type === "mark") return props.turn.marks.length > 1 ? "marks" : "mark";
 
     return entry.isByViewer ? "ownMessage" : "message";
@@ -45,10 +47,20 @@ const shape = computed(() => {
             <RecordCard :card="turn.entry.card!" @changed="emit('readAgain', turn.entry)" />
         </template>
         <template #marks>
-            <ChatMarkGroup :marks="turn.marks" @open="openMark = $event" />
+            <ChatMarkGroup :marks="turn.marks" @open="openMark = $event.id" />
         </template>
         <template #mark>
-            <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry" />
+            <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry.id" />
+        </template>
+        <template #boundary>
+            <div
+                class="w-full border-y border-line py-2 text-center text-small text-text-3"
+                role="separator"
+                :data-context-menu="turn.entry.contextMenu ?? undefined"
+                data-chat-boundary
+            >
+                {{ turn.entry.text }}
+            </div>
         </template>
         <template #ownMessage>
             <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">

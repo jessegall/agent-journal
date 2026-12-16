@@ -34,14 +34,14 @@ final class DownloadRecordControllerTest extends EngineTestCase
         $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
             'title' => 'Release notes',
             'abstract' => 'What changed.',
-            'body' => 'Everything changed.',
+            'body' => 'Changelog',
         ]));
 
         $response = $this->get(route('records.download', ['type' => 'document', 'id' => $document->id]));
 
         $response->assertOk();
         $this->assertStringContainsString('release-notes.md', (string) $response->headers->get('Content-Disposition'));
-        $this->assertSame('Everything changed.', $response->getContent());
+        $this->assertSame('Changelog', $response->getContent());
     }
 
     public function test_a_record_that_cannot_be_a_file_or_is_gone_is_not_found(): void
@@ -50,7 +50,14 @@ final class DownloadRecordControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->get(route('records.download', ['type' => 'document', 'id' => '01JAAAAAAAAAAAAAAAAAAAAAAA']))->assertNotFound();
-        $this->get(route('records.download', ['type' => 'inbox', 'id' => '01JAAAAAAAAAAAAAAAAAAAAAAA']))->assertNotFound();
+        $this->get(route('records.download', [
+            'type' => 'document',
+            'id' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]))->assertNotFound();
+
+        $this->get(route('records.download', [
+            'type' => 'inbox',
+            'id' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]))->assertNotFound();
     }
 }

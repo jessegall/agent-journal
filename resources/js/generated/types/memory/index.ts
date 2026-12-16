@@ -32,6 +32,7 @@ pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
 };
+export type MemoryListFilter = '' | 'faded' | 'all';
 export type MemoryListItemData = {
 readonly key: string,
 readonly label: string,

@@ -53,6 +53,7 @@ export type PlanCompletedPayload = {
 readonly number: number,
 readonly title: string,
 };
+export type PlanListFilter = '' | 'started' | 'draft' | 'ended';
 export type PlanListItemData = {
 readonly key: string,
 readonly label: string,

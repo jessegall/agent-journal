@@ -74,6 +74,7 @@ return [
     'mcp.tools.update.document.description' => 'The id of the document.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.title.description' => 'The title, in one line.',
+    'mcp.tools.index.description' => 'Lists the documents a page at a time, newest first, with their number, title and status.',
 
     // ----------[ Navigation ]----------
 
@@ -121,4 +122,10 @@ return [
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open document',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.open' => 'Open',
+    'filters.list.label.settled' => 'Settled',
 ];

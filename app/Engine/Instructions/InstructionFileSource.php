@@ -38,7 +38,7 @@ final readonly class InstructionFileSource implements AgentFileSource
     #[Override]
     public function filesFor(PublicationRequest $request): Generator
     {
-        $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
+        $path = self::path();
         $pieces = $this->composer->readingOrderFor($request->actor);
 
         if ($request->isAutomatic()) {
@@ -47,6 +47,14 @@ final readonly class InstructionFileSource implements AgentFileSource
         }
 
         yield AgentFile::of($path, $this->composer->textOf($pieces), PublicationMode::Automatically);
+    }
+
+    /**
+     * Where the composed instruction file lies in the program's home folder.
+     */
+    public static function path(): PublicationPath
+    {
+        return PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
     }
 
     /**

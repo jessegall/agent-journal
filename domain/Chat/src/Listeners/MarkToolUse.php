@@ -12,7 +12,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\ActionMarkRegistry;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
@@ -78,9 +78,9 @@ final readonly class MarkToolUse implements DisplayOnly
      */
     private function isShownAtRequest(HookCalled $call): bool
     {
-        $moment = $this->actions->actionOf($call->toolName)->map(self::momentOf(...))->getOrElse(MarkMoment::Request);
+        $step = $this->actions->actionOf($call->toolName)->map(self::stepOf(...))->getOrElse(MarkStep::Request);
 
-        return $call->shell->isEmpty() && $moment->is(MarkMoment::Request);
+        return $call->shell->isEmpty() && $step->is(MarkStep::Request);
     }
 
     /**
@@ -129,9 +129,9 @@ final readonly class MarkToolUse implements DisplayOnly
     /**
      * When the action's line shows.
      */
-    private static function momentOf(ActionDefinition $action): MarkMoment
+    private static function stepOf(ActionDefinition $action): MarkStep
     {
-        return $action->moment();
+        return $action->step();
     }
 
     /**

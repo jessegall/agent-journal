@@ -15,7 +15,7 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -27,6 +27,7 @@ use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
+use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Models\Document;
 use Override;
@@ -83,7 +84,7 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
         $preview = new MarkPreview(__('documents.mark.request'), Icon::Documents);
 
         return [
-            new ActionDefinition('documents', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('documents', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -91,6 +92,7 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
     public function tools(): array
     {
         return [
+            IndexDocumentsTool::class,
             CreateDocumentTool::class,
             UpdateDocumentTool::class,
             DeleteDocumentTool::class,

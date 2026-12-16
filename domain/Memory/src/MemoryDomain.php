@@ -17,8 +17,9 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -29,8 +30,11 @@ use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Http\MemoryCard;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\Http\Pages\MemoryShowPage;
+use Domain\Memory\Jobs\MarkMemory;
+use Domain\Memory\Marks\MemoryDialog;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
+use Domain\Memory\Mcp\Tools\IndexMemoriesTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\Models\Memory;
@@ -62,6 +66,9 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
                 AgentsDomain::class,
                 ActorsDomain::class,
             ],
+            optional: [
+                ChatDomain::class,
+            ],
         );
     }
 
@@ -87,14 +94,41 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     public function actionMarks(): array
     {
         $preview = new MarkPreview(__('memory.mark.request'), Icon::Bulb);
+        $saved = new MarkPreview(__('memory.mark.saved'), Icon::Bulb);
+        $edited = new MarkPreview(__('memory.mark.edited'), Icon::Bulb);
+        $weighed = new MarkPreview(__('memory.mark.weighed'), Icon::Bulb);
 
         return [
-            new ActionDefinition('memory', MarkMoment::Request, $preview, isDefault: true),
-            new ActionDefinition('memory.saved', MarkMoment::Completed, $preview, [
-                CreateMemoryTool::class,
-                UpdateMemoryTool::class,
-                WeighMemoriesTool::class,
-            ]),
+            new ActionDefinition('memory', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition(
+                MarkMemory::SAVED,
+                MarkStep::Completed,
+                $saved,
+                [
+                    CreateMemoryTool::class,
+                ],
+                writer: MarkMemory::class,
+                dialog: MemoryDialog::class,
+            ),
+            new ActionDefinition(
+                MarkMemory::EDITED,
+                MarkStep::Completed,
+                $edited,
+                [
+                    UpdateMemoryTool::class,
+                ],
+                writer: MarkMemory::class,
+                dialog: MemoryDialog::class,
+            ),
+            new ActionDefinition(
+                MarkMemory::WEIGHED,
+                MarkStep::Completed,
+                $weighed,
+                [
+                    WeighMemoriesTool::class,
+                ],
+                writer: MarkMemory::class,
+            ),
         ];
     }
 
@@ -102,6 +136,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     public function tools(): array
     {
         return [
+            IndexMemoriesTool::class,
             CreateMemoryTool::class,
             UpdateMemoryTool::class,
             DeleteMemoryTool::class,

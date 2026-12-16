@@ -36,8 +36,6 @@ final class ChatConversationData extends JournalData
      * @param  string  $emptyText
      * @param  string  $composerPlaceholder
      * @param  string  $sendLabel
-     * @param  string  $markWhenLabel
-     * @param  string  $markSegmentsLabel
      */
     public function __construct(
         #[Ulid]
@@ -53,7 +51,5 @@ final class ChatConversationData extends JournalData
         public readonly string $emptyText,
         public readonly string $composerPlaceholder,
         public readonly string $sendLabel,
-        public readonly string $markWhenLabel,
-        public readonly string $markSegmentsLabel,
     ) {}
 }

@@ -5,6 +5,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type CommentListFilter = '' | 'threads' | 'replies';
 export type CommentListItemData = {
 readonly key: string,
 readonly label: string,

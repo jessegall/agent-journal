@@ -224,6 +224,18 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the rules to those of the statuses.
+     *
+     * @param  Builder<self>  $query
+     * @param  RuleStatus  ...$statuses
+     */
+    #[Scope]
+    protected function withStatuses(Builder $query, RuleStatus ...$statuses): void
+    {
+        $query->whereIn('status', $statuses);
+    }
+
+    /**
      * The rule's actions, the same in its list item's menu and on its reader.
      */
     #[Override]

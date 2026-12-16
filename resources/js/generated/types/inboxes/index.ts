@@ -110,6 +110,7 @@ readonly number: number,
 readonly authorId: string,
 readonly body: string,
 };
+export type MessageListFilter = '' | 'replies';
 export type MessageReactionData = {
 readonly reaction: Reaction,
 };

@@ -107,6 +107,19 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * The run the process ran in, with its actor and the record it worked for; none for a process that is gone.
+     *
+     * @param  string  $processId
+     * @return Option<RunOrigin>
+     */
+    public function originOfProcess(string $processId): Option
+    {
+        $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
+
+        return DriverRun::query()->whereKey($runId)->option()->map(RunOrigin::of(...));
+    }
+
+    /**
      * When the run started.
      */
     public function startOf(string $runId): CarbonInterface
@@ -170,7 +183,15 @@ final readonly class DriverRunStore implements ResourceStore
         $processRunId = (string) Process::query()->runIdOf($callId)->value('run_id');
         $processRun = DriverRun::query()->whereKey($processRunId)->option();
 
-        return DriverRun::query()->withHookCall($callId)->option()->orElse($processRun)->map(self::originOf(...));
+        return DriverRun::query()->withHookCall($callId)->option()->orElse($processRun)->map(RunOrigin::of(...));
+    }
+
+    /**
+     * Whether the origin names a run of that actor in that subject, stopped, ended or not.
+     */
+    public function isRunOf(RunOrigin $origin): bool
+    {
+        return DriverRun::query()->whereKey($origin->runId)->withOrigin($origin->actorId, $origin->subject)->exists();
     }
 
     /**
@@ -194,7 +215,7 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function newestOriginOf(string $actorId, string $subject): Option
     {
-        return DriverRun::query()->withOrigin($actorId, $subject)->newestFirst()->option()->map(self::originOf(...));
+        return DriverRun::query()->withOrigin($actorId, $subject)->newestFirst()->option()->map(RunOrigin::of(...));
     }
 
     /**
@@ -304,13 +325,5 @@ final readonly class DriverRunStore implements ResourceStore
     private static function runsOf(string $subject): Collection
     {
         return DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
-    }
-
-    /**
-     * Where the run works: its own id, its actor and its subject.
-     */
-    private static function originOf(DriverRun $run): RunOrigin
-    {
-        return new RunOrigin($run->id, $run->actor_id, $run->subject);
     }
 }

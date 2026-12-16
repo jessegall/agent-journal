@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\States\ContextAccess;
 use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * The journal's answer to a hook call, with its reason and the context lines the program reads with it.
+ * The journal's answer to a hook call, with its reason, the context lines the program reads with it and who may read
+ * those lines.
  */
 final readonly class HookResponse
 {
@@ -18,12 +20,14 @@ final readonly class HookResponse
      * @param  Option<string>  $reason
      * @param  string  $context
      * @param  Option<string>  $shellCommand  the line the requested shell tool runs in place of the one asked for
+     * @param  ContextAccess  $access
      */
     public function __construct(
         public HookDecision $decision,
         public Option $reason,
         public string $context,
         public Option $shellCommand,
+        public ContextAccess $access = new ContextAccess(),
     ) {}
 
     /**

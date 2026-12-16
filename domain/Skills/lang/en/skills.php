@@ -37,10 +37,6 @@ return [
     'empty_notice.text' => 'A skill tells an agent how to do one kind of work.',
     'empty_notice.title' => 'No skills yet',
 
-    // ----------[ Events ]----------
-
-    'events.read.activity_line' => 'Read the skill :name',
-
     // ----------[ From Skill ]----------
 
     'from_skill.with_meta' => 'Skill :number · folder :folder',
@@ -68,6 +64,7 @@ return [
     'mcp.tools.update.name.description' => 'The skill\'s short name.',
     'mcp.tools.update.required.description' => 'Whether every agent must read it before it uses its writing tools.',
     'mcp.tools.update.skill.description' => 'The id of the skill.',
+    'mcp.tools.index.description' => 'Lists the skills a page at a time, newest first, with their number, name and description.',
 
     // ----------[ Navigation ]----------
 
@@ -110,5 +107,12 @@ return [
 
     // ----------[ Mark ]----------
 
+    'mark.inspect' => 'Inspect',
+    'mark.read' => 'Read a skill',
     'mark.request' => 'Skill request',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.required' => 'Required',
 ];

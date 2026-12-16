@@ -85,6 +85,7 @@ return [
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.task.description' => 'The id of the task.',
     'mcp.tools.update.title.description' => 'The new title.',
+    'mcp.tools.index.description' => 'Lists the tasks a page at a time, newest first, with their number, title and status.',
 
     // ----------[ Navigation ]----------
 

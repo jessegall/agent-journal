@@ -12,9 +12,9 @@ use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
-use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Message;
@@ -37,8 +37,8 @@ final readonly class ChatEntryFactory
      * @param  array<string, list<Upload>>  $uploadsByMessage
      * @param  array<string, RecordCardData>  $cardsByRecord  the cards of the records the marks name, by their reference
      * @param  array<string, list<MessageReaction>>  $reactionsByMessage
-     * @param  array<string, list<ChatShellSegmentData>>  $segmentsByToolCall  the timed segments of the marks' shell calls
      * @param  MarkSummary  $summaries
+     * @param  MarkRegistry  $marks
      */
     public function __construct(
         private array $authorsByActorId,
@@ -50,8 +50,8 @@ final readonly class ChatEntryFactory
         private array $uploadsByMessage,
         private array $cardsByRecord,
         private array $reactionsByMessage,
-        private array $segmentsByToolCall,
         private MarkSummary $summaries,
+        private MarkRegistry $marks,
     ) {}
 
     /**
@@ -207,7 +207,7 @@ final readonly class ChatEntryFactory
         $text = $this->summaries->title($mark);
         $icon = $mark->shownIcon();
         $details = $this->summaries->publicDetails($mark);
-        $segments = $mark->tool_call_id->flatMap($this->segmentsOf(...))->getOrElse([]);
+        $isBoundary = $this->marks->isBoundary($mark);
 
         $position = ChronologicalPosition::of($mark)->toText();
 
@@ -221,19 +221,8 @@ final readonly class ChatEntryFactory
             $at,
             $icon,
             $details,
-            $segments,
+            $isBoundary,
         );
-    }
-
-    /**
-     * The timed segments of a shell call, or none when it has none.
-     *
-     * @param  string  $toolCallId
-     * @return Option<list<ChatShellSegmentData>>
-     */
-    private function segmentsOf(string $toolCallId): Option
-    {
-        return Option::fromArraysValue($this->segmentsByToolCall, $toolCallId);
     }
 
     /**

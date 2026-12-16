@@ -41,6 +41,7 @@ return [
     'mcp.tools.update.description' => 'Changes a comment; what is left out stays.',
     'mcp.tools.update.record.description' => 'The record it is written on, as type:id.',
     'mcp.tools.update.text.description' => 'The remark, in plain words.',
+    'mcp.tools.index.description' => 'Lists the comments a page at a time, newest first, with their number, the record they are on and their text.',
 
     // ----------[ Reader Extension ]----------
 
@@ -89,4 +90,10 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Comment request',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.threads' => 'Threads',
+    'filters.list.label.replies' => 'Replies',
 ];

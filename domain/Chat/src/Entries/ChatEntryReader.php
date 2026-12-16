@@ -6,16 +6,15 @@ namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\DriverRegistry;
-use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Http\RecordCards\RecordCardReader;
 use App\Models\User;
 use Domain\Chat\ChatEntryFactory;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryListData;
-use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
@@ -36,9 +35,9 @@ final readonly class ChatEntryReader
         private RecordCardReader $cards,
         private MarkSummary $summaries,
         private DriverRegistry $drivers,
-        private ShellSegmentCache $segments,
         private ChatAgentReader $chatAgents,
         private InboxesApi $inboxes,
+        private MarkRegistry $marks,
     ) {}
 
     /**
@@ -73,7 +72,6 @@ final readonly class ChatEntryReader
         $uploadsByMessage = self::uploadsByMessage($window->uploads);
         $cardsByRecord = $this->cards->cardsOf($records);
         $reactionsByMessage = self::reactionsByMessage($window->reactions);
-        $segmentsByToolCall = $this->segmentsOfMarks($marks);
 
         return new ChatEntryFactory(
             $authorsByActorId,
@@ -85,31 +83,9 @@ final readonly class ChatEntryReader
             $uploadsByMessage,
             $cardsByRecord,
             $reactionsByMessage,
-            $segmentsByToolCall,
             $this->summaries,
+            $this->marks,
         );
-    }
-
-    /**
-     * The timed segments of the shell calls the chat's marks show, by tool call.
-     *
-     * @param  Collection<int, ChatMark>  $marks
-     * @return array<string, list<ChatShellSegmentData>>
-     */
-    private function segmentsOfMarks(Collection $marks): array
-    {
-        $segments = [];
-
-        foreach ($marks as $mark) {
-            foreach ($mark->tool_call_id as $toolCallId) {
-                $times = $this->segments->segmentsOf($toolCallId);
-                $collected = ChatShellSegmentData::collect($times);
-
-                $segments[$toolCallId] = array_values($collected);
-            }
-        }
-
-        return $segments;
     }
 
     /**

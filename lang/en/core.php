@@ -428,6 +428,9 @@ return [
     'mcp.tools.update_setting.description.gives_a_setting' => 'Gives a setting a value.',
     'mcp.tools.update_setting.description.its_new_value' => 'Its new value.',
     'mcp.tools.update_setting.key.description' => 'The setting\'s key, such as agents.default_model.',
+    'mcp.index_tool.filter' => 'Which records to list; the first one when left out.',
+    'mcp.index_tool.page' => 'The page to give, from 1.',
+    'mcp.index_tool.page_size' => 'How many records a page holds, at most 100; 20 when left out.',
 
     // ----------[ Page Action ]----------
 

@@ -37,7 +37,10 @@ final class ReminderShowPageTest extends EngineTestCase
 
         $this->from("/reminders/{$reminder->id}")->post($snooze['action']['page']['href']);
 
-        $this->assertDatabaseHas('reminders', ['id' => $reminder->id, 'due_at' => '2026-12-11 11:00:00']);
+        $this->assertDatabaseHas('reminders', [
+            'id' => $reminder->id,
+            'due_at' => CarbonImmutable::parse('2026-12-11T11:00:00'),
+        ]);
     }
 
     public function test_the_due_form_changes_when_the_reminder_is_due(): void
@@ -46,11 +49,14 @@ final class ReminderShowPageTest extends EngineTestCase
         $forms = $this->get("/reminders/{$reminder->id}")->inertiaProps('reader.menu.forms');
         $due = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'reminders.due');
 
-        $this->assertSame('2026-12-11 09:00', $due['fields'][0]['value']);
+        $this->assertSame(CarbonImmutable::parse('2026-12-11T09:00:00')->format('Y-m-d H:i'), $due['fields'][0]['value']);
 
         $this->from("/reminders/{$reminder->id}")->post($due['url'], ['dueAt' => '2026-12-12 08:30']);
 
-        $this->assertDatabaseHas('reminders', ['id' => $reminder->id, 'due_at' => '2026-12-12 08:30:00']);
+        $this->assertDatabaseHas('reminders', [
+            'id' => $reminder->id,
+            'due_at' => CarbonImmutable::parse('2026-12-12T08:30:00'),
+        ]);
     }
 
     public function test_an_unknown_reminder_is_not_found(): void
@@ -76,6 +82,9 @@ final class ReminderShowPageTest extends EngineTestCase
         return array_find($items, static fn (array $item): bool => $item['label'] === $label);
     }
 
+    /**
+     * @return ReminderResource
+     */
     private function reminder(): ReminderResource
     {
         $this->actor();

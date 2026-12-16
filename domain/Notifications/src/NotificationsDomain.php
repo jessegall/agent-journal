@@ -16,7 +16,7 @@ use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
@@ -76,7 +76,7 @@ final readonly class NotificationsDomain implements ActionMarkProvider, Domain, 
         $preview = new MarkPreview(__('notifications.mark.request'), Icon::Bell);
 
         return [
-            new ActionDefinition('notifications', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('notifications', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 

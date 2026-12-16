@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Contracts;
 
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 
 /**
  * How the chat shows a kind of action: its stable key, the moment its line is written, and its safe words.
@@ -20,7 +20,7 @@ interface ActionMark
     /**
      * When the chat writes the action's line, such as at the request.
      */
-    public function moment(): MarkMoment;
+    public function step(): MarkStep;
 
     /**
      * The words and icon the action's line shows.

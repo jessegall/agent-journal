@@ -10,10 +10,12 @@ use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
-use Carbon\CarbonInterface;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
+use Domain\Chat\Dto\MarkBinding;
+use Domain\Chat\Dto\MarkWrite;
+use Domain\Chat\Dto\MarkWriteConditions;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
@@ -26,7 +28,6 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
@@ -48,6 +49,14 @@ use Spatie\LaravelData\DataCollection;
  * @property DataCollection<int, ChatMarkDetailData> $details
  * @property Option<string> $tool_call_id
  * @property Option<string> $answer_message_id
+ * @property Option<string> $owner
+ * @property Option<string> $mark_key
+ * @property int $version
+ * @property Option<string> $run_id
+ * @property Option<string> $occurrence
+ * @property Option<string> $process_id
+ * @property string $preview
+ * @property Option<string> $snapshot
  *
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
@@ -56,11 +65,11 @@ use Spatie\LaravelData\DataCollection;
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newestPerInbox(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> turnStoppedIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> summaries()
+ * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  *
  * @mixin \Eloquent
  */
@@ -68,6 +77,24 @@ use Spatie\LaravelData\DataCollection;
 final class ChatMark extends RootModel
 {
     use HasChronologicalOrder;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected $attributes = [
+        'details' => '[]',
+        'version' => 0,
+        'preview' => '',
+    ];
+
+    /**
+     * The sealed content a mark's dialog opens never leaves the model.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'snapshot',
+    ];
 
     /**
      * {@inheritDoc}
@@ -81,6 +108,13 @@ final class ChatMark extends RootModel
             'tool_call_id' => OptionCast::class,
             'answer_message_id' => OptionCast::class,
             'details' => DataCollection::class.':'.ChatMarkDetailData::class,
+            'owner' => OptionCast::class,
+            'mark_key' => OptionCast::class,
+            'version' => 'integer',
+            'run_id' => OptionCast::class,
+            'occurrence' => OptionCast::class,
+            'process_id' => OptionCast::class,
+            'snapshot' => OptionCast::class,
         ];
     }
 
@@ -187,11 +221,11 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Whether the mark stops a run that started at that time; a run that started at or after the stop is a new turn.
+     * Whether the action with the key of the domain wrote the mark.
      */
-    public function stopsRunStartedAt(CarbonInterface $runStart): bool
+    public function isOfAction(string $owner, string $key): bool
     {
-        return $this->type->is(ChatMarkType::Stopped) && $this->created_at > $runStart;
+        return $this->owner->select($owner)->isDefined() && $this->mark_key->select($key)->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -262,6 +296,33 @@ final class ChatMark extends RootModel
     }
 
     /**
+     * What the mark's sealed content is bound to; none for a mark from before marks kept their source.
+     *
+     * @return Option<MarkBinding>
+     */
+    public function binding(): Option
+    {
+        $isKeyed = $this->mark_key->isDefined()
+            && $this->owner->isDefined()
+            && $this->occurrence->isDefined()
+            && $this->run_id->isDefined();
+
+        if (! $isKeyed) {
+            return None::create();
+        }
+
+        return new Some(new MarkBinding(
+            $this->owner->get(),
+            $this->mark_key->get(),
+            $this->version,
+            $this->occurrence->get(),
+            $this->actor_id,
+            $this->run_id->get(),
+            $this->inbox_id,
+        ));
+    }
+
+    /**
      * The icon the mark shows: its own, or else its type's.
      */
     public function shownIcon(): Icon
@@ -270,6 +331,63 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses an occurrence another source wrote first, or a new mark its writer may not write.
+     *
+     * @param  Actor  $actor
+     * @param  Inbox  $inbox
+     * @param  Option<self>  $written
+     * @param  MarkWriteConditions  $conditions
+     * @param  MarkWrite  $write
+     * @return void
+     */
+    private static function assertRecordable(
+        Actor $actor,
+        Inbox $inbox,
+        Option $written,
+        MarkWriteConditions $conditions,
+        MarkWrite $write,
+    ): void {
+        foreach ($written as $found) {
+            $found->assertSameSource($actor, $inbox, $write);
+
+            return;
+        }
+
+        self::assertWritable($conditions, $write);
+    }
+
+    /**
+     * Refuses a mark from a writer outside the chat or of an unknown run, and, for any line but a step of the run
+     * itself, from a run somebody asked to stop.
+     */
+    private static function assertWritable(MarkWriteConditions $conditions, MarkWrite $write): void
+    {
+        if (! $conditions->isMember) {
+            throw ChatMarkRefused::notMember();
+        }
+
+        $isRunRefused = ! $conditions->isRunKnown || ($write->needsUnstoppedRun() && ! $conditions->isRunUnstopped);
+
+        if ($isRunRefused) {
+            throw ChatMarkRefused::runEnded();
+        }
+    }
+
+    /**
+     * Refuses a second mark for an occurrence that another source, actor or chat wrote first.
+     */
+    private function assertSameSource(Actor $actor, Inbox $inbox, MarkWrite $write): void
+    {
+        $isSameSource = $this->isOfAction($write->owner, $write->key)
+            && $this->actor_id === $actor->getKey()
+            && $this->inbox_id === $inbox->id;
+
+        if (! $isSameSource) {
+            throw ChatMarkRefused::occurrenceTaken();
+        }
+    }
 
     /**
      * Refuses any mark but a Working mark the actor wrote.
@@ -334,6 +452,54 @@ final class ChatMark extends RootModel
         };
     }
 
+    // ----------[ Queries ]----------
+
+    /**
+     * Creates the mark of one occurrence once: the mark written for that occurrence before comes back as it was, and a
+     * writer who is no member of the chat, or whose run is unknown or stopped, is refused.
+     *
+     * @param  Actor  $actor
+     * @param  Inbox  $inbox
+     * @param  Option<self>  $written  the mark written for the occurrence before; none for a new one
+     * @param  MarkWriteConditions  $conditions
+     * @param  MarkWrite  $write
+     * @return self
+     */
+    public static function recordOnce(
+        Actor $actor,
+        Inbox $inbox,
+        Option $written,
+        MarkWriteConditions $conditions,
+        MarkWrite $write,
+    ): self {
+        self::assertRecordable($actor, $inbox, $written, $conditions, $write);
+
+        foreach ($written as $found) {
+            return $found;
+        }
+
+        $mark = new self();
+
+        $mark->fillFromData($write->data, self::columnValueOf(...));
+
+        $mark->inbox_id = $inbox->id;
+        $mark->actor_id = $actor->getKey();
+        $mark->owner = new Some($write->owner);
+        $mark->mark_key = new Some($write->key);
+        $mark->version = $write->version;
+        $mark->run_id = new Some($write->origin->runId);
+        $mark->occurrence = new Some($write->occurrence);
+        $mark->process_id = $write->processId;
+        $mark->preview = $write->preview;
+        $mark->snapshot = $write->snapshot;
+
+        $mark->save();
+
+        $mark->raise(new ChatMarkCreated($mark->inbox_id, $mark->id));
+
+        return $mark;
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -349,18 +515,6 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * The newest mark of the inbox, when it says that the turn of its agent was stopped.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $inboxId
-     */
-    #[Scope]
-    protected function turnStoppedIn(Builder $query, string $inboxId): void
-    {
-        $query->newestPerInbox([$inboxId])->where('type', ChatMarkType::Stopped);
-    }
-
-    /**
      * The mark of one tool call.
      *
      * @param  Builder<self>  $query
@@ -373,17 +527,45 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Limits the query to the newest mark of each of the inboxes.
+     * The mark of one occurrence, such as one start of a session.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $inboxIds
+     * @param  string  $occurrence
      */
     #[Scope]
-    protected function newestPerInbox(Builder $query, array $inboxIds): void
+    protected function withOccurrence(Builder $query, string $occurrence): void
     {
-        $query->whereIn('inbox_id', $inboxIds)->whereNotExists(
-            static fn (Query\Builder $newer) => $newer->from('chat_marks as newer')->whereColumn('newer.inbox_id', 'chat_marks.inbox_id')->whereColumn('newer.id', '>', 'chat_marks.id'),
-        );
+        $query->where('occurrence', $occurrence);
+    }
+
+    /**
+     * The columns a chat's list shows of each mark, without the sealed content its dialog opens.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function summaries(Builder $query): void
+    {
+        $query->select([
+            'id',
+            'inbox_id',
+            'actor_id',
+            'type',
+            'subject',
+            'icon',
+            'details',
+            'tool_call_id',
+            'answer_message_id',
+            'owner',
+            'mark_key',
+            'version',
+            'run_id',
+            'occurrence',
+            'process_id',
+            'preview',
+            'created_at',
+            'updated_at',
+        ]);
     }
 
     /**

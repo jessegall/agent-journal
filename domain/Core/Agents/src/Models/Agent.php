@@ -344,6 +344,28 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the agents to those on an account of a user's own machine, which work in a terminal there.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onLocalAccounts(Builder $query): void
+    {
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->whereNotNull('actor_id'));
+    }
+
+    /**
+     * Limits the agents to those on an account the journal holds the login of.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onHeldAccounts(Builder $query): void
+    {
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->whereNull('actor_id'));
+    }
+
+    /**
      * Limits the query to the agents of the actors.
      *
      * @param  Builder<self>  $query

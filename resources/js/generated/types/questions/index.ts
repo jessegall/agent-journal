@@ -1,5 +1,5 @@
 import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ListPageItemData } from '../core';
-import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatDockData, ChatConversationData } from '../chat';
+import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatConversationData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -31,6 +31,7 @@ readonly number: number,
 readonly title: string,
 readonly inboxId: string,
 };
+export type QuestionListFilter = '' | 'open';
 export type QuestionListItemData = {
 readonly key: string,
 readonly label: string,
@@ -96,6 +97,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };

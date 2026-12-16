@@ -10,6 +10,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkTurnDone;
+use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -84,7 +85,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $this->assertSame(0, $this->doneCountIn($this->chatId));
     }
 
-    public function test_a_reply_heard_again_writes_no_second_done_mark(): void
+    public function test_a_reply_sent_again_writes_no_second_done_mark(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
         $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
@@ -124,6 +125,6 @@ final class MarkTurnDoneTest extends EngineTestCase
      */
     private function doneCountIn(string $chatId): int
     {
-        return DB::table('chat_marks')->where('inbox_id', $chatId)->where('type', 'done')->count();
+        return DB::table('chat_marks')->where('inbox_id', $chatId)->where('mark_key', MarkRegistry::DONE)->count();
     }
 }

@@ -20,6 +20,8 @@ return [
     'filters.file.label.documents' => 'Documents',
     'filters.file.label.images' => 'Images',
     'filters.file.label.other' => 'Other',
+    'filters.message_list.label.all' => 'All',
+    'filters.message_list.label.replies' => 'Replies',
 
     // ----------[ Inbox ]----------
 
@@ -98,6 +100,8 @@ return [
     'mcp.tools.update_upload.description' => 'Moves a file given in one of your inboxes to the shared folder, where every agent finds it under /uploads/shared.',
     'mcp.tools.update_upload.inbox.description' => 'The id of the inbox the file was given in.',
     'mcp.tools.update_upload.upload.description' => 'The id of the file.',
+    'mcp.tools.index_messages.description' => 'Lists the messages of an inbox a page at a time: those you have not read first, in the order they came, then the newest.',
+    'mcp.tools.index_messages.inbox' => 'The id of the inbox.',
 
     // ----------[ Message Refused ]----------
 

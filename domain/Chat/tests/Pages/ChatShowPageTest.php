@@ -11,9 +11,6 @@ use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
-use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
-use App\Engine\Shell\Data\RecordShellSegmentSignalData;
-use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
@@ -40,6 +37,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
@@ -324,7 +322,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertSame(0, $page['liveProps']['agentActivity']['throttle']);
     }
 
-    public function test_the_activity_shows_safe_words_in_its_own_chat_and_nothing_in_another_chat_of_the_agent(): void
+    public function test_the_activity_shows_safe_words_in_the_chat_of_the_run_and_nothing_in_another_chat_of_the_agent(): void
     {
         $secret = 'sk-secret-5521-never-shown';
         $actor = $this->actor();
@@ -491,39 +489,22 @@ final class ChatShowPageTest extends EngineTestCase
         $labels = $this->domain(ToolLabelReader::class);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.items.0.text', __('memory.mark.request'))
+            ->where('entries.items.0.text', __('memory.mark.saved'))
             ->where('entries.items.1.text', __('core.action_marks.journal'))
             ->where('entries.items.2.text', $labels->labelOf('Bash'))
             ->where('entries.items.3.text', __('chat.mark_summary.unknown_tool')));
     }
 
-    public function test_a_shell_calls_mark_shows_each_segment_with_how_long_it_ran(): void
+    public function test_a_shell_calls_mark_leaves_its_segments_to_its_dialog_and_out_of_the_list(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
 
         $segments = [
             WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm ci']),
-            WrappedSegmentData::from(['id' => '01JSEGMENTBBBBBBBBBBBBBBBB', 'text' => 'npm test']),
         ];
 
-        $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), 'toolu_9', 'npm test', 'npm test', $segments));
-
-        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 10.0,
-        ])));
-
-        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Stopped,
-            'at' => 12.5,
-            'exitCode' => 0,
-        ])));
-
-        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTBBBBBBBBBBBBBBBB', RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 12.5,
-        ])));
+        $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), 'toolu_9', 'npm ci', 'npm ci', $segments));
 
         $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
             'type' => ChatMarkType::Using,
@@ -531,10 +512,32 @@ final class ChatShowPageTest extends EngineTestCase
         ]), new Some('toolu_9')));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.items.0.segments.0.milliseconds', 2500)
-            ->where('entries.items.0.segments.0.isRunning', false)
-            ->where('entries.items.0.segments.1.isRunning', true)
-            ->where('entries.items.0.segments.1.milliseconds', null));
+            ->has('entries.items.0')
+            ->missing('entries.items.0.segments')
+            ->missing('entries.items.0.snapshot')
+            ->missing('markDialog'));
+    }
+
+    public function test_a_mark_opens_only_when_its_dialog_reads_it_and_a_mark_of_another_chat_is_not_found(): void
+    {
+        $actor = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $other = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
+        $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+
+        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data, None::create()));
+        $foreign = $this->dispatch(new CreateChatMarkCommand($other->id, $data, None::create()));
+
+        $this->get("/chats/{$chat->id}?record={$mark->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('markDialog')
+            ->reloadOnly('markDialog', fn (AssertableInertia $reload) => $reload
+                ->where('markDialog.id', $mark->id)
+                ->where('markDialog.component', null)));
+
+        $this->assertThrows(fn () => $this->get("/chats/{$chat->id}?record={$foreign->id}")->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly('markDialog', fn (AssertableInertia $reload) => $reload),
+        ), ModelNotFoundException::class);
     }
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void

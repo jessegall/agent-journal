@@ -127,13 +127,15 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Gives each of the actor's memories its weight from the data and raises one event for them all.
+     * Gives each of the actor's memories its weight from the data, raises one event for them all, and gives back the ids
+     * of the memories it weighed, an unchanged weight included.
      *
      * @param  Actor  $actor
      * @param  list<self>  $memories
      * @param  WeighMemoriesData  $data
+     * @return list<string>
      */
-    public static function weigh(Actor $actor, array $memories, WeighMemoriesData $data): void
+    public static function weigh(Actor $actor, array $memories, WeighMemoriesData $data): array
     {
         $memoryIds = [];
 
@@ -146,6 +148,8 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         $actorId = $actor->getKey();
 
         new self()->raise(new MemoriesWeighed($actorId, $memoryIds));
+
+        return $memoryIds;
     }
 
     /**
@@ -329,6 +333,17 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function active(Builder $query): void
     {
         $query->where('status', MemoryStatus::Active->value);
+    }
+
+    /**
+     * Limits the memories to those that faded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function faded(Builder $query): void
+    {
+        $query->where('status', MemoryStatus::Faded->value);
     }
 
     /**

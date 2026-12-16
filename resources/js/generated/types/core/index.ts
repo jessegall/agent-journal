@@ -877,6 +877,7 @@ export type MachineCapacityData = {
 readonly cores: number,
 readonly memoryBytes: number,
 };
+export type MarkMoment = 'request' | 'completed' | 'record' | 'manual' | 'process' | 'lifecycle';
 export type MarkdownBlock = {
 readonly html: string | null,
 readonly code: string | null,

@@ -7,7 +7,7 @@ namespace App\Http\Pages\Exceptions;
 use LogicException;
 
 /**
- * Refuses a journal whose tools do not each have exactly one action that says how the chat shows them.
+ * Refuses a journal whose tools do not each have exactly one action that says how a request for them is shown.
  */
 final class ActionMarkConflict extends LogicException
 {
@@ -17,6 +17,14 @@ final class ActionMarkConflict extends LogicException
     public static function twoActions(string $tool, string $first, string $second): self
     {
         return new self("{$tool} is claimed by both {$first} and {$second}: give it one action.");
+    }
+
+    /**
+     * Refuses an action key two domains declare.
+     */
+    public static function sameKey(string $key, string $first, string $second): self
+    {
+        return new self("The action key {$key} is declared by both {$first} and {$second}: give each its own key.");
     }
 
     /**

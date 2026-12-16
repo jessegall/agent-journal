@@ -18,7 +18,7 @@ use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -144,7 +144,7 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
         $preview = new MarkPreview(__('scripts.mark.request'), Icon::Command);
 
         return [
-            new ActionDefinition('scripts', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('scripts', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 

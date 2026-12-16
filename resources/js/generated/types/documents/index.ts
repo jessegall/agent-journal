@@ -21,6 +21,7 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
 };
+export type DocumentListFilter = '' | 'open' | 'settled';
 export type DocumentListItemData = {
 readonly key: string,
 readonly label: string,

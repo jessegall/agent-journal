@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Marks;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Pages\Enums\MarkStep;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Dto\MarkContent;
+use Domain\Chat\Dto\MarkSource;
+use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Exceptions\ChatMarkRefused;
+use Domain\Chat\Listeners\MarkSessionStart;
+use Domain\Chat\Listeners\MarkTurnDone;
+use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Support\Facades\DB;
+use Override;
+use PhpOption\None;
+
+#[Tests(MarkRegistry::class)]
+final class MarkRegistryTest extends EngineTestCase
+{
+    use SeedsToolCalls;
+
+    private Actor $user;
+
+    private string $chatId;
+
+    private RunOrigin $origin;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->user = $this->actor();
+        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->user])->id;
+
+        $runId = $this->startChatRun($this->user, $this->chatId);
+
+        $this->origin = new RunOrigin($runId, $this->user->getKey(), InboxSubject::of($this->chatId));
+    }
+
+    public function test_one_occurrence_written_twice_stands_once_with_its_first_time_and_content(): void
+    {
+        $first = $this->writeStart('First reply');
+        $again = $this->writeStart('First reply');
+
+        $this->assertSame($first->id, $again->id);
+        $this->assertSame(1, ChatMark::query()->inInbox($this->chatId)->count());
+    }
+
+    public function test_a_source_that_does_not_match_its_action_is_refused(): void
+    {
+        $source = new MarkSource($this->origin, MarkTurnDone::class, MarkRegistry::START, MarkStep::Lifecycle, 'hook-1');
+
+        $this->assertThrows(
+            fn () => $this->app->make(MarkRegistry::class)->commandOf($source, MarkRegistry::START, new MarkContent()),
+            ChatMarkRefused::class,
+        );
+    }
+
+    public function test_damaged_content_opens_as_the_summary_alone_and_never_as_empty(): void
+    {
+        $mark = $this->writeStart('A reply');
+
+        DB::table('chat_marks')->where('id', $mark->id)->update(['snapshot' => 'damaged']);
+
+        $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($mark->id), $this->user);
+
+        $this->assertTrue($dialog->content->isEmpty());
+        $this->assertSame(__('chat.mark_dialog.unavailable'), $dialog->facts[0]->value);
+    }
+
+    public function test_a_mark_from_before_marks_kept_their_source_opens_with_its_public_facts(): void
+    {
+        $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+        $written = $this->dispatch(new CreateChatMarkCommand($this->chatId, $data, None::create()));
+
+        $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($written->id), $this->user);
+
+        $this->assertTrue($dialog->content->isEmpty());
+        $this->assertSame([], $dialog->facts);
+    }
+
+    /**
+     * Writes the start of the run's hook call hook-1 with the reply, through the registry; gives the mark.
+     */
+    private function writeStart(string $reply): ChatMark
+    {
+        $source = new MarkSource($this->origin, MarkSessionStart::class, MarkRegistry::START, MarkStep::Lifecycle, 'hook-1');
+
+        $payload = [
+            'hook' => $reply,
+            'file' => null,
+            'subjects' => [],
+            'actorOnly' => false,
+            'unavailable' => false,
+        ];
+
+        $command = $this->app->make(MarkRegistry::class)->commandOf($source, MarkRegistry::START, new MarkContent('', $payload))->get();
+        $written = $this->app->make(CommandBus::class)->dispatch($command);
+
+        return ChatMark::query()->findOrFail($written->id);
+    }
+}

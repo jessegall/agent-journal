@@ -20,13 +20,15 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
+use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
@@ -35,8 +37,11 @@ use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Instructions\ReplacedSkillPreviewExtension;
 use Domain\Skills\Instructions\SkillsInstructionSource;
+use Domain\Skills\Jobs\MarkSkillRead;
+use Domain\Skills\Marks\SkillDialog;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
+use Domain\Skills\Mcp\Tools\IndexSkillsTool;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Models\Skill;
@@ -69,6 +74,9 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
                 ActorsDomain::class,
                 AgentsDomain::class,
             ],
+            optional: [
+                ChatDomain::class,
+            ],
         );
     }
 
@@ -84,6 +92,7 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
         return [
             CreateSkillCommand::class,
             ReadSkillCommand::class,
+            RecordSkillReadingCommand::class,
             UpdateSkillCommand::class,
             DeleteSkillCommand::class,
         ];
@@ -93,10 +102,20 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     public function actionMarks(): array
     {
         $preview = new MarkPreview(__('skills.mark.request'), Icon::Book);
+        $read = new MarkPreview(__('skills.mark.read'), Icon::Book);
 
         return [
-            new ActionDefinition('skills', MarkMoment::Request, $preview, isDefault: true),
-            new ActionDefinition('skills.read', MarkMoment::Completed, $preview, [ReadSkillTool::class]),
+            new ActionDefinition('skills', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition(
+                MarkSkillRead::KEY,
+                MarkStep::Completed,
+                $read,
+                [
+                    ReadSkillTool::class,
+                ],
+                writer: MarkSkillRead::class,
+                dialog: SkillDialog::class,
+            ),
         ];
     }
 
@@ -104,6 +123,7 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     public function tools(): array
     {
         return [
+            IndexSkillsTool::class,
             CreateSkillTool::class,
             ReadSkillTool::class,
             UpdateSkillTool::class,

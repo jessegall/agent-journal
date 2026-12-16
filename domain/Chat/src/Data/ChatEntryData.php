@@ -54,7 +54,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  list<ChatAttachmentData>  $attachments  the files given with a message; none for a mark
      * @param  Option<RecordCardData>  $card  the card of the record the entry gives a place; none for any other entry
      * @param  list<ChatReactionData>  $reactions  the reactions under a message; none for any other entry
-     * @param  list<ChatShellSegmentData>  $segments  the timed segments of a shell call's mark; none for any other entry
+     * @param  bool  $isBoundary  whether the entry is a compaction, which stands across the conversation outside any group
      * @param  string  $position  its place in the chat, a text that sorts as the entries do
      * @param  ChatEntryType  $type
      * @param  string  $actorId
@@ -90,8 +90,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly Option $card,
         #[DataCollectionOf(ChatReactionData::class)]
         public readonly array $reactions = [],
-        #[DataCollectionOf(ChatShellSegmentData::class)]
-        public readonly array $segments = [],
+        public readonly bool $isBoundary = false,
         #[DataCollectionOf(TextBlockData::class)]
         public readonly array $textBlocks = [],
     ) {}
@@ -141,13 +140,13 @@ final class ChatEntryData extends JournalData implements Contextual
             $attachments,
             None::create(),
             $reactions,
-            [],
+            false,
             $textBlocks,
         );
     }
 
     /**
-     * The chat entry of a mark: its line, icon and details, and the timed segments of a shell call's mark.
+     * The chat entry of a mark: its line, icon and public details, and whether it is a compaction.
      *
      * @param  string  $id
      * @param  string  $position
@@ -158,7 +157,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  string  $at
      * @param  Icon  $icon
      * @param  list<ChatMarkDetailData>  $details
-     * @param  list<ChatShellSegmentData>  $segments
+     * @param  bool  $isBoundary
      * @return self
      */
     public static function ofMark(
@@ -171,7 +170,7 @@ final class ChatEntryData extends JournalData implements Contextual
         string $at,
         Icon $icon,
         array $details,
-        array $segments,
+        bool $isBoundary,
     ): self {
         $html = e($text);
         $shownIcon = new Some($icon);
@@ -199,7 +198,7 @@ final class ChatEntryData extends JournalData implements Contextual
             [],
             None::create(),
             [],
-            $segments,
+            $isBoundary,
         );
     }
 

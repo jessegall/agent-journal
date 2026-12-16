@@ -15,6 +15,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -69,8 +70,6 @@ readonly messageControls: MenuItemData[],
 readonly emptyText: string,
 readonly composerPlaceholder: string,
 readonly sendLabel: string,
-readonly markWhenLabel: string,
-readonly markSegmentsLabel: string,
 };
 export type ChatDockData = {
 readonly items: DockItemData[],
@@ -97,7 +96,7 @@ readonly delivery: MessageDeliveryData,
 readonly attachments: ChatAttachmentData[],
 readonly card: RecordCardData | null,
 readonly reactions: ChatReactionData[],
-readonly segments: ChatShellSegmentData[],
+readonly isBoundary: boolean,
 readonly textBlocks: TextBlockData[],
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
@@ -129,6 +128,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -184,6 +184,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -197,6 +198,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -222,6 +224,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -246,6 +249,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -276,6 +280,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 };
@@ -419,6 +424,20 @@ export type HiddenProfileData = {
 readonly key: string,
 readonly profile: CreateProfileData,
 };
+export type MarkDialogData = {
+readonly id: string,
+readonly facts: ChatMarkDetailData[],
+readonly component: PageComponentData | null,
+readonly content: any,
+readonly action: PageActionData | null,
+readonly isRunning: boolean,
+readonly status: string,
+};
+export type MarkWriteCheck = {
+readonly isMember: boolean,
+readonly isRunKnown: boolean,
+readonly isRunUnstopped: boolean,
+};
 export type MarkWriter = {
 readonly isMember: boolean,
 readonly runSubject: string | null,
@@ -469,6 +488,16 @@ readonly program: string,
 readonly model: string,
 readonly effort: string,
 };
+export type ProcessMarkData = {
+readonly command: string,
+readonly output: string,
+readonly emptyText: string,
+readonly elapsedMs: number,
+readonly exitCode: number | null,
+readonly isRunning: boolean,
+readonly segments: ChatShellSegmentData[],
+};
+export type ProcessOutcome = 'running' | 'stopped' | 'finished' | 'success' | 'failed';
 export type QuoteMessageMenuActionData = {
 readonly messageId: string,
 type: string,
@@ -478,12 +507,13 @@ readonly messageId: string,
 readonly reaction: string,
 type: string,
 };
-export type RefuseChatMarkData = {
-readonly reason: string,
-};
 export type ReplyToMessageMenuActionData = {
 readonly messageId: string,
 type: string,
+};
+export type SessionMarkData = {
+readonly hook: string,
+readonly file: string | null,
 };
 export type SetExpandedMenuActionData = {
 readonly subject: string,

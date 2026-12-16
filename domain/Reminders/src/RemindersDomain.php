@@ -14,7 +14,7 @@ use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
@@ -23,6 +23,7 @@ use Domain\Reminders\Http\Pages\ReminderShowPage;
 use Domain\Reminders\Http\Pages\RemindersIndexPage;
 use Domain\Reminders\Mcp\Tools\CreateReminderTool;
 use Domain\Reminders\Mcp\Tools\DeleteReminderTool;
+use Domain\Reminders\Mcp\Tools\IndexRemindersTool;
 use Domain\Reminders\Mcp\Tools\UpdateReminderTool;
 use Domain\Reminders\Models\Reminder;
 use Override;
@@ -72,7 +73,7 @@ final readonly class RemindersDomain implements ActionMarkProvider, Domain, Scre
         $preview = new MarkPreview(__('reminders.mark.request'), Icon::Reminder);
 
         return [
-            new ActionDefinition('reminders', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('reminders', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -80,6 +81,7 @@ final readonly class RemindersDomain implements ActionMarkProvider, Domain, Scre
     public function tools(): array
     {
         return [
+            IndexRemindersTool::class,
             CreateReminderTool::class,
             UpdateReminderTool::class,
             DeleteReminderTool::class,

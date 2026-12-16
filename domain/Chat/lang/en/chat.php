@@ -82,6 +82,9 @@ return [
     'chat_mark_refused.other_chat' => 'You can only mark the chat you are working in.',
     'chat_mark_refused.system_type' => 'Only the journal writes this kind of mark. Use Working for your own.',
     'chat_mark_refused.not_own' => 'You can only delete a Working mark you wrote yourself.',
+    'chat_mark_refused.occurrence_taken' => 'This mark was already written by something else.',
+    'chat_mark_refused.run_ended' => 'This run has stopped, so it writes no new marks.',
+    'chat_mark_refused.unknown_source' => 'This mark does not match the action it names.',
 
     // ----------[ Dock Item Refused ]----------
 
@@ -126,7 +129,14 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.dialog.mark.close' => 'Close',
+    'frontend.dialog.mark.reading' => 'Loading',
+    'frontend.dialog.mark.unavailable' => 'This part could not be shown. Refresh the page to try again.',
     'frontend.display.activity_panel.one_line_each' => 'One line each',
+    'frontend.exports.process_mark.exit' => 'Exit :code',
+    'frontend.exports.session_mark.empty' => 'Nothing was given.',
+    'frontend.exports.session_mark.file' => 'Instruction file',
+    'frontend.exports.session_mark.hook' => 'Start reply',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
     'frontend.display.file_edit_panel.5_lines_a_change' => 'Up to 5 lines per change',
@@ -157,8 +167,6 @@ return [
 
     'has_conversation.conversation_of.composer_placeholder' => 'Write a message',
     'has_conversation.conversation_of.empty_text' => 'No messages yet. Write the first one below.',
-    'has_conversation.conversation_of.mark_segments_label' => 'Step times',
-    'has_conversation.conversation_of.mark_when_label' => 'When',
     'has_conversation.conversation_of.send_label' => 'Send',
 
     // ----------[ Layout Of ]----------
@@ -172,14 +180,31 @@ return [
 
     // ----------[ Listeners ]----------
 
-    'listeners.mark_tool_use.detail_label' => 'About',
     'listeners.mark_tool_use.result_label' => 'Result',
 
     // ----------[ Mark ]----------
 
     'mark.refusal_label' => 'Refused',
     'mark.text' => 'This :type was deleted.',
+    'mark.compact' => 'Compacted',
+    'mark.done' => 'Done',
+    'mark.process' => 'Ran a command',
     'mark.request' => 'Chat request',
+    'mark.start' => 'Started',
+    'mark.stopped' => 'Stopped',
+
+    // ----------[ Mark Dialog ]----------
+
+    'mark_dialog.unavailable' => 'This content is not available to you.',
+    'mark_dialog.unavailable_label' => 'Details',
+
+    // ----------[ Process Outcome ]----------
+
+    'process_outcome.failed' => 'Failed',
+    'process_outcome.finished' => 'Finished',
+    'process_outcome.running' => 'Running',
+    'process_outcome.stopped' => 'Stopped',
+    'process_outcome.success' => 'Success',
 
     // ----------[ Mark Menu ]----------
 
@@ -293,6 +318,7 @@ return [
 
     // ----------[ Mark Summary ]----------
 
+    'mark_summary.preview_label' => 'About',
     'mark_summary.request_refused' => 'Request refused',
     'mark_summary.unknown_tool' => 'Tool request',
 ];

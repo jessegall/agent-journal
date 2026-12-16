@@ -9,6 +9,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type ReminderListFilter = '' | 'waiting' | 'done';
 export type ReminderListItemData = {
 readonly dueAt: string,
 readonly state: string,

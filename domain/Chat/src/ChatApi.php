@@ -17,7 +17,10 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Docking\Contracts\Dockable;
+use Domain\Chat\Dto\MarkContent;
+use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\ProfileAccountResolver;
 use Domain\Chat\Support\RecordChatReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -29,7 +32,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * What other domains do with Chat: dock their own records in a chat.
+ * What other domains do with Chat: dock their own records in a chat, and mark what their actions did in the chat of
+ * the run that did it.
  */
 final readonly class ChatApi implements DomainApi
 {
@@ -37,7 +41,19 @@ final readonly class ChatApi implements DomainApi
         private CommandBus $commands,
         private RecordChatReader $recordChats,
         private ProfileAccountResolver $accounts,
+        private MarkRegistry $marks,
     ) {}
+
+    /**
+     * Writes the mark of one occurrence of the domain's action, once, in the chat the source's run works in, with its
+     * safe words and the private content its dialog opens; a run of anything but a chat gets none.
+     */
+    public function mark(MarkSource $source, string $key, MarkContent $content): void
+    {
+        foreach ($this->marks->commandOf($source, $key, $content) as $command) {
+            $this->commands->dispatch($command);
+        }
+    }
 
     /**
      * Docks the dockable's record in the chat; nothing happens when it was docked there before or there is no room.

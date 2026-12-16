@@ -38,6 +38,7 @@ use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\PreparedStartStore;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
@@ -251,7 +252,8 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Binds the registry of enabled domains, the script registry read from them and the hook log their runs write to.
+     * Binds the registry of enabled domains, the script registry read from them, the hook log their runs write to and
+     * the session starts a request prepared.
      */
     private function registerDomains(): void
     {
@@ -262,6 +264,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
 
         $this->app->bind(HookLog::class, DriverRunHookLog::class);
+        $this->app->scoped(PreparedStartStore::class);
     }
 
     /**

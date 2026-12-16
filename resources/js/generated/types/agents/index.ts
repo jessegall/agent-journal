@@ -113,6 +113,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type AgentListFilter = '' | 'journal' | 'terminal';
 export type AgentListItemData = {
 readonly key: string,
 readonly label: string,

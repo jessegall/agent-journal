@@ -394,6 +394,17 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the profiles to the main agent's.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forMainAgent(Builder $query): void
+    {
+        $query->where('is_main_agent', true);
+    }
+
+    /**
      * Keeps the profiles a user can choose, leaving out those the journal uses itself.
      *
      * @param  Builder<self>  $query

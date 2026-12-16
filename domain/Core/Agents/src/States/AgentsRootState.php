@@ -12,13 +12,16 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\ContextAccess;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ContextSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -31,7 +34,7 @@ use PhpOption\Option;
  * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
  */
 #[State(AgentRecipient::class, 'agents.root', isRoot: true)]
-final class AgentsRootState extends ActorState
+final class AgentsRootState extends ActorState implements ContextSource
 {
     /**
      * Whether someone asked the actor's turn to stop since the turn began.
@@ -71,6 +74,21 @@ final class AgentsRootState extends ActorState
         private readonly AgentRunnerResolver $runners,
         private readonly PublishedTextReader $publishedText,
     ) {}
+
+    /**
+     * Who may read the notices the state holds for the agent: the members of each chat they came from, and the agent
+     * alone once one of them came from no chat.
+     */
+    #[Override]
+    public function contextAccess(): ContextAccess
+    {
+        $noticesOutsideChats = array_diff_key($this->heldNotices, $this->heldInboxIds);
+        $isPrivate = $noticesOutsideChats !== [];
+        $inboxIds = array_values(array_unique($this->heldInboxIds));
+        $subjects = array_map(InboxSubject::of(...), $inboxIds);
+
+        return new ContextAccess($subjects, $isPrivate);
+    }
 
     // ----------[ Lifecycle ]----------
 

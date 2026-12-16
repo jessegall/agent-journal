@@ -29,8 +29,6 @@ final class ChatConversationDataBuilding extends ValueBuilding
         'emptyText',
         'composerPlaceholder',
         'sendLabel',
-        'markWhenLabel',
-        'markSegmentsLabel',
     ];
 
     /**
@@ -130,28 +128,6 @@ final class ChatConversationDataBuilding extends ValueBuilding
     public function sendLabel(string $sendLabel): self
     {
         return $this->with('sendLabel', $sendLabel);
-    }
-
-    /**
-     * The builder with the mark when label set.
-     *
-     * @param  string  $markWhenLabel
-     * @return self
-     */
-    public function markWhenLabel(string $markWhenLabel): self
-    {
-        return $this->with('markWhenLabel', $markWhenLabel);
-    }
-
-    /**
-     * The builder with the mark segments label set.
-     *
-     * @param  string  $markSegmentsLabel
-     * @return self
-     */
-    public function markSegmentsLabel(string $markSegmentsLabel): self
-    {
-        return $this->with('markSegmentsLabel', $markSegmentsLabel);
     }
 
     /**

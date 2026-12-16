@@ -15,7 +15,7 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\DialogDraftProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
 use Domain\Autofill\Listeners\UnfilledDraftRefuser;
@@ -76,7 +76,7 @@ final readonly class AutofillDomain implements ActionMarkProvider, DialogDraftPr
         $preview = new MarkPreview(__('autofill.mark.request'), Icon::Records);
 
         return [
-            new ActionDefinition('autofill', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('autofill', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 

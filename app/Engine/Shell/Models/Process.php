@@ -47,6 +47,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
@@ -301,6 +302,19 @@ final class Process extends RootModel
     protected function ofActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Limits the processes to those of the run, started by its actor.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function ofRun(Builder $query, string $runId, string $actorId): void
+    {
+        $query->where('run_id', $runId)->where('actor_id', $actorId);
     }
 
     /**

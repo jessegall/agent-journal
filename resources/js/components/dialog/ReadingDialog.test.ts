@@ -14,9 +14,13 @@ type ReloadOptions = {
 };
 
 const reload = vi.fn<(options: ReloadOptions) => void>();
+const replaceProp = vi.fn<(name: string, change: (value: unknown) => unknown) => void>();
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { reload: (options: ReloadOptions) => reload(options) },
+    router: {
+        reload: (options: ReloadOptions) => reload(options),
+        replaceProp: (name: string, change: (value: unknown) => unknown) => replaceProp(name, change),
+    },
 }));
 
 const { default: ReadingDialog } = await import("./ReadingDialog.vue");
@@ -152,5 +156,36 @@ describe("ReadingDialog", () => {
         await nextTick();
         expect(document.body.querySelector("[data-reading-now]")?.getAttribute("data-reading-now")).toBe("false");
         view.unmount();
+    });
+
+    it("reads once more after the running read when its revision moves on meanwhile", async () => {
+        reload.mockClear();
+
+        const view = mount(ReadingDialog, { attachTo: document.body, props: { ...props, revision: 0 }, slots });
+
+        await view.setProps({ revision: 1 });
+        await view.setProps({ revision: 2 });
+
+        expect(reload).toHaveBeenCalledTimes(1);
+
+        lastRead().onSuccess();
+        lastRead().onFinish();
+
+        expect(reload).toHaveBeenCalledTimes(2);
+        view.unmount();
+    });
+
+    it("leaves the value it read behind when it is not transient, and forgets only its own when it is", () => {
+        replaceProp.mockClear();
+
+        mount(ReadingDialog, { attachTo: document.body, props, slots }).unmount();
+
+        expect(replaceProp).not.toHaveBeenCalled();
+
+        mount(ReadingDialog, { attachTo: document.body, props: { ...props, transient: true }, slots }).unmount();
+
+        const change = replaceProp.mock.calls.at(-1)?.[1];
+        expect(change?.({ id: props.values.record })).toBeNull();
+        expect(change?.({ id: "01JZZZZZZZZZZZZZZZZZZZZZZZ" })).toEqual({ id: "01JZZZZZZZZZZZZZZZZZZZZZZZ" });
     });
 });

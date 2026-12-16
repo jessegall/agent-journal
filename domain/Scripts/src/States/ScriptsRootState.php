@@ -19,9 +19,11 @@ use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\ContextAccess;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\CommandRequestReceiver;
+use App\Engine\States\Contracts\ContextSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
@@ -53,7 +55,7 @@ use Throwable;
  * events.
  */
 #[State(Contracts\Actor::class, 'scripts.root', isRoot: true)]
-final class ScriptsRootState extends ActorState implements AnyEventReceiver, CommandRequestReceiver
+final class ScriptsRootState extends ActorState implements AnyEventReceiver, CommandRequestReceiver, ContextSource
 {
     /**
      * The texts a script sent at a stop this turn, each sent once.
@@ -78,6 +80,15 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     public function receivesEvent(string $event): bool
     {
         return $this->isWaitedFor($event);
+    }
+
+    /**
+     * Who may read the lines the scripts give: nobody, as nothing proves where their words came from.
+     */
+    #[Override]
+    public function contextAccess(): ContextAccess
+    {
+        return ContextAccess::closed();
     }
 
     // ----------[ Hooks ]----------

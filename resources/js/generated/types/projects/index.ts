@@ -339,6 +339,7 @@ readonly folder: string | null,
 readonly remote: string | null,
 };
 export type ProjectLinkStatus = 'waiting' | 'reported' | 'linked';
+export type ProjectListFilter = '' | 'ready';
 export type ProjectListItemData = {
 readonly key: string,
 readonly label: string,

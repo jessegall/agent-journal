@@ -63,7 +63,15 @@ final readonly class SkillFileSource implements AgentFileSource
      */
     public static function pathOf(Skill $skill): PublicationPath
     {
-        return PublicationPath::of(PublicationRoot::ProgramHome, self::FOLDER."/{$skill->folder_name}/".self::FILE_NAME);
+        return self::pathForFolder($skill->folder_name);
+    }
+
+    /**
+     * Where the SKILL.md of a skill in the folder lies in the program's home folder.
+     */
+    public static function pathForFolder(string $folder): PublicationPath
+    {
+        return PublicationPath::of(PublicationRoot::ProgramHome, self::FOLDER."/{$folder}/".self::FILE_NAME);
     }
 
     /**

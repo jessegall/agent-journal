@@ -113,6 +113,7 @@ return [
     'mcp.tools.update.agent.description' => 'The id of the agent.',
     'mcp.tools.update.description' => 'Changes an agent\'s name.',
     'mcp.tools.update.name.description' => 'The agent\'s new name.',
+    'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their number, name and model.',
 
     // ----------[ Model ]----------
 
@@ -210,4 +211,10 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Agent request',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.journal' => 'Journal',
+    'filters.list.label.terminal' => 'Terminal',
 ];

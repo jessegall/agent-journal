@@ -10,7 +10,7 @@ use App\Enums\Icon;
 use App\Http\Pages\Contracts\ActionMark;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Pages\Exceptions\ActionMarkConflict;
 use App\Mcp\ToolIndex;
 use App\Mcp\Tools\StartProcessTool;
@@ -28,6 +28,20 @@ final class ActionMarkRegistry
      */
     private array $actions = [];
 
+    /**
+     * Every action by its key.
+     *
+     * @var array<string, ActionDefinition>
+     */
+    private array $definitions = [];
+
+    /**
+     * The class of the domain that declares each action, by the action's key.
+     *
+     * @var array<string, string>
+     */
+    private array $owners = [];
+
     public function __construct(private ToolIndex $index, DomainRegistry $domains)
     {
         $named = [];
@@ -40,6 +54,8 @@ final class ActionMarkRegistry
             foreach ($definitions as $definition) {
                 $named = $definition->claimedIn($named);
                 $defaults = self::withDefault($defaults, $owner, $definition);
+
+                $this->keep($owner, $definition);
             }
         }
 
@@ -66,7 +82,7 @@ final class ActionMarkRegistry
     }
 
     /**
-     * The action of the tool an agent calls by the name, such as tasks_create; none for a name the journal does not know.
+     * The action of the tool an agent calls by the name, such as search; none for a name the journal does not know.
      *
      * @param  string  $name
      * @return Option<ActionDefinition>
@@ -77,6 +93,28 @@ final class ActionMarkRegistry
     }
 
     /**
+     * The action with the key, such as memory.saved; none for a key no enabled domain declares.
+     *
+     * @param  string  $key
+     * @return Option<ActionDefinition>
+     */
+    public function definitionWithKey(string $key): Option
+    {
+        return Option::fromArraysValue($this->definitions, $key);
+    }
+
+    /**
+     * The class of the domain that declares the action with the key; none for a key no enabled domain declares.
+     *
+     * @param  string  $key
+     * @return Option<string>
+     */
+    public function ownerOfKey(string $key): Option
+    {
+        return Option::fromArraysValue($this->owners, $key);
+    }
+
+    /**
      * The action of every tool class, for a check that each has exactly one.
      *
      * @return array<string, ActionDefinition>
@@ -84,6 +122,23 @@ final class ActionMarkRegistry
     public function actions(): array
     {
         return $this->actions;
+    }
+
+    /**
+     * Keeps the action under its key with the domain that declares it; a key two actions share is refused.
+     */
+    private function keep(string $owner, ActionDefinition $definition): void
+    {
+        $key = $definition->key();
+        $previous = $this->owners[$key] ?? null;
+
+        if ($previous !== null) {
+            throw ActionMarkConflict::sameKey($key, $previous, $owner);
+        }
+
+        $this->definitions[$key] = $definition;
+
+        $this->owners[$key] = $owner;
     }
 
     /**
@@ -100,10 +155,10 @@ final class ActionMarkRegistry
             return $defaults;
         }
 
-        $prior = $defaults[$owner] ?? null;
+        $previous = $defaults[$owner] ?? null;
 
-        if ($prior !== null) {
-            throw ActionMarkConflict::twoActions($owner, $prior->key(), $definition->key());
+        if ($previous !== null) {
+            throw ActionMarkConflict::twoActions($owner, $previous->key(), $definition->key());
         }
 
         return [
@@ -142,7 +197,7 @@ final class ActionMarkRegistry
 
         return [
             ToolIndex::ENGINE => [
-                new ActionDefinition('process', MarkMoment::Process, $preview, [StartProcessTool::class]),
+                new ActionDefinition('process', MarkStep::Process, $preview, [StartProcessTool::class]),
             ],
         ];
     }
@@ -154,7 +209,7 @@ final class ActionMarkRegistry
     {
         $preview = new MarkPreview(__('core.action_marks.journal'), Icon::Journal);
 
-        return new ActionDefinition('journal', MarkMoment::Request, $preview, isDefault: true);
+        return new ActionDefinition('journal', MarkStep::Request, $preview, isDefault: true);
     }
 
     /**

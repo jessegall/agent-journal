@@ -38,14 +38,6 @@ return [
     'empty_notice.text' => 'A memory is something an agent must not forget, however long its conversation gets.',
     'empty_notice.title' => 'No memories yet',
 
-    // ----------[ Events ]----------
-
-    'events.created.activity_line' => 'Saved memory :number',
-    'events.created.memory_label' => 'Memory',
-    'events.memories_weighed.activity_line' => 'Updated the weight of :count memories',
-    'events.updated.activity_line' => 'Updated memory :number',
-    'events.updated.memory_label' => 'Memory',
-
     // ----------[ From Memory ]----------
 
     'from_memory.with_meta' => 'Memory :number',
@@ -71,6 +63,7 @@ return [
     'mcp.tools.weigh_memories.memories.description' => 'The memories to weigh, each with its new weight.',
     'mcp.tools.weigh_memories.number.description' => 'The number of the memory.',
     'mcp.tools.weigh_memories.weight.description' => 'The new weight, from 0 to 9.',
+    'mcp.tools.index.description' => 'Lists your memories a page at a time, heaviest first, with their number, text, weight and status; only the active ones unless the filter asks for others.',
 
     // ----------[ Navigation ]----------
 
@@ -127,5 +120,17 @@ return [
 
     // ----------[ Mark ]----------
 
+    'mark.count' => '{1} 1 memory|[2,*] :count memories',
+    'mark.edited' => 'Edited memory',
+    'mark.number' => 'Memory :number',
     'mark.request' => 'Memory request',
+    'mark.saved' => 'Saved memory',
+    'mark.text' => 'Memory',
+    'mark.weighed' => 'Weighed memories',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.active' => 'Active',
+    'filters.list.label.faded' => 'Faded',
+    'filters.list.label.all' => 'All',
 ];

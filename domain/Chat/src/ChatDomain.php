@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use App\Engine\Actors\Contracts\ActorActivity;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
@@ -17,6 +16,7 @@ use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ShellSegmentStarted;
@@ -30,7 +30,7 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
@@ -44,6 +44,7 @@ use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
@@ -72,16 +73,19 @@ use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
-use Domain\Chat\Listeners\MarkJournalAction;
+use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
+use Domain\Chat\Marks\ProcessDialog;
+use Domain\Chat\Marks\SessionDialog;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\Scripting\ChatScriptPage;
+use Domain\Chat\Support\MarkRegistry;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
@@ -141,6 +145,7 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
             DockRecordCommand::class,
             UndockItemsCommand::class,
             CreateMarkReplyCommand::class,
+            WriteChatMarkCommand::class,
         ];
     }
 
@@ -148,10 +153,42 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
     public function actionMarks(): array
     {
         $preview = new MarkPreview(__('chat.mark.request'), Icon::Speech);
+        $start = new MarkPreview(__('chat.mark.start'), Icon::Done);
+        $compact = new MarkPreview(__('chat.mark.compact'), Icon::Restart);
+        $done = new MarkPreview(__('chat.mark.done'), Icon::Done);
+        $stopped = new MarkPreview(__('chat.mark.stopped'), Icon::Stop);
+        $process = new MarkPreview(__('chat.mark.process'), Icon::Terminal);
 
         return [
-            new ActionDefinition('chat', MarkMoment::Request, $preview, isDefault: true),
-            new ActionDefinition('chat.working', MarkMoment::Manual, $preview, [CreateChatMarkTool::class]),
+            new ActionDefinition('chat', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('chat.working', MarkStep::Manual, $preview, [CreateChatMarkTool::class]),
+            new ActionDefinition(
+                MarkRegistry::START,
+                MarkStep::Lifecycle,
+                $start,
+                writer: MarkSessionStart::class,
+                dialog: SessionDialog::class,
+            ),
+            new ActionDefinition(
+                MarkRegistry::COMPACT,
+                MarkStep::Lifecycle,
+                $compact,
+                writer: MarkSessionStart::class,
+            ),
+            new ActionDefinition(MarkRegistry::DONE, MarkStep::Lifecycle, $done, writer: MarkTurnDone::class),
+            new ActionDefinition(
+                MarkRegistry::STOPPED,
+                MarkStep::Lifecycle,
+                $stopped,
+                writer: MarkStoppedRun::class,
+            ),
+            new ActionDefinition(
+                MarkRegistry::PROCESS,
+                MarkStep::Process,
+                $process,
+                writer: DockProcessOfChat::class,
+                dialog: ProcessDialog::class,
+            ),
         ];
     }
 
@@ -183,8 +220,8 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
             AgentWaitEvent::class => [
                 FlagAgentWait::class,
             ],
-            ActorActivity::class => [
-                MarkJournalAction::class,
+            SessionReplyPrepared::class => [
+                MarkSessionStart::class,
             ],
             ToolRefused::class => [
                 MarkToolRefusal::class,

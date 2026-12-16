@@ -36,8 +36,8 @@ final readonly class MarkSummary
     }
 
     /**
-     * The details the mark's dialog shows: what a tool answered in its own few words, and a refusal as a plain line;
-     * a tool's input and any other detail are left out.
+     * The details the mark's line and dialog show: the safe words its action wrote beside it, what a tool answered in its
+     * own few words, and a refusal as a plain line; a tool's input and any other detail are left out.
      *
      * @param  ChatMark  $mark
      * @return list<ChatMarkDetailData>
@@ -46,15 +46,25 @@ final readonly class MarkSummary
     {
         $details = [];
 
+        if ($mark->preview !== '') {
+            $details[] = ChatMarkDetailData::from([
+                'label' => __('chat.mark_summary.preview_label'),
+                'value' => $this->previews->subject($mark->preview),
+            ]);
+        }
+
         foreach ($mark->shownDetails() as $detail) {
-            if ($detail->label === __('chat.listeners.mark_tool_use.result_label')) {
+            $isResult = $detail->label === __('chat.listeners.mark_tool_use.result_label');
+            $isRefusal = $detail->label === __('chat.mark.refusal_label');
+
+            if ($isResult) {
                 $details[] = ChatMarkDetailData::from([
                     'label' => $detail->label,
                     'value' => $this->previews->title($detail->value),
                 ]);
             }
 
-            if ($detail->label === __('chat.mark.refusal_label')) {
+            if ($isRefusal) {
                 $details[] = ChatMarkDetailData::from([
                     'label' => $detail->label,
                     'value' => __('chat.mark_summary.request_refused'),

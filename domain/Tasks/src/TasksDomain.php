@@ -18,7 +18,7 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -34,6 +34,7 @@ use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
+use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Scripting\StatusEnum;
@@ -100,7 +101,7 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
         $preview = new MarkPreview(__('tasks.mark.request'), Icon::Todos);
 
         return [
-            new ActionDefinition('tasks', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('tasks', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -108,6 +109,7 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
     public function tools(): array
     {
         return [
+            IndexTasksTool::class,
             CreateTaskTool::class,
             UpdateTaskTool::class,
             DeleteTaskTool::class,

@@ -1,6 +1,6 @@
 import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, UpdateBarData, PageComponentData, ChangedSettingsData, SettingSearchSectionData } from '../core';
 import { AddAccountDialogData } from '../agents';
-import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatDockData, ChatConversationData, ChatStartData } from '../chat';
+import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
 readonly id: string,
 readonly name: string,
@@ -48,6 +48,7 @@ type: string,
 export type BlockNode = {
 readonly scope: string | null,
 readonly trigger: string,
+readonly valuesName: string,
 readonly children: ScriptNode[],
 readonly line: number,
 };
@@ -125,6 +126,7 @@ type: string,
 };
 export type HandlerNode = {
 readonly triggerName: string,
+readonly valuesName: string,
 readonly trigger: undefined | null,
 readonly statements: ScriptNode[],
 readonly position: SourcePositionData,
@@ -241,6 +243,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+markDialog?: MarkDialogData,
 dock?: ChatDockData,
 conversation?: ChatConversationData,
 reader?: RecordReaderData,

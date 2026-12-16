@@ -14,7 +14,7 @@ use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -25,6 +25,7 @@ use Domain\Rules\Http\Pages\RuleShowPage;
 use Domain\Rules\Http\Pages\RulesIndexPage;
 use Domain\Rules\Mcp\Tools\CreateRuleTool;
 use Domain\Rules\Mcp\Tools\DeleteRuleTool;
+use Domain\Rules\Mcp\Tools\IndexRulesTool;
 use Domain\Rules\Mcp\Tools\UpdateRuleTool;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\States\RulesRootState;
@@ -80,7 +81,7 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
         $preview = new MarkPreview(__('rules.mark.request'), Icon::Lines);
 
         return [
-            new ActionDefinition('rules', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('rules', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -88,6 +89,7 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
     public function tools(): array
     {
         return [
+            IndexRulesTool::class,
             CreateRuleTool::class,
             UpdateRuleTool::class,
             DeleteRuleTool::class,

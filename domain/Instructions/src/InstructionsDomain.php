@@ -19,7 +19,7 @@ use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -88,7 +88,7 @@ final readonly class InstructionsDomain implements ActionMarkProvider, Domain, I
         $preview = new MarkPreview(__('instructions.mark.request'), Icon::Journal);
 
         return [
-            new ActionDefinition('instructions', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('instructions', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 

@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Listeners;
+
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\ListenerTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\MarkDialogData;
+use Domain\Chat\Listeners\MarkSessionStart;
+use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\MarkRegistry;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\MemoryApi;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\ScriptsApi;
+use PhpOption\None;
+
+#[ListenerTest(MarkSessionStart::class)]
+final class MarkSessionStartTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
+
+    public function test_an_allowed_session_start_is_marked_once_and_opens_the_exact_reply_it_was_sent(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chatId = $this->chatOf($user, $agent);
+
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), "inbox:{$chatId}", DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $reply = $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk()->json('stdout');
+
+        $marks = $this->marksIn($chatId);
+
+        $this->assertCount(1, $marks);
+        $this->assertTrue($marks[0]->isOfAction(ChatDomain::class, MarkRegistry::START));
+        $this->assertSame($reply, $this->dialogOf($marks[0], $user)->content->get()->hook);
+    }
+
+    public function test_a_start_after_a_compaction_draws_the_compaction_line_and_then_the_start(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chatId = $this->chatOf($user, $agent);
+
+        $payload = [
+            ...$this->recorded('session start'),
+            'source' => 'compact',
+        ];
+
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), "inbox:{$chatId}", DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk();
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $payload)->assertOk();
+
+        $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($chatId));
+
+        $this->assertSame([MarkRegistry::START, MarkRegistry::COMPACT, MarkRegistry::START], $keys);
+        $this->assertTrue($this->dialogOf($this->marksIn($chatId)[0], $user)->content->isDefined());
+    }
+
+    public function test_a_fellow_member_sees_only_the_summary_of_a_start_that_holds_the_agent_s_memories(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chatId = $this->chatOf($user, $agent);
+
+        $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
+            'text' => 'Canary',
+            'weight' => 9,
+        ])));
+
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), "inbox:{$chatId}", DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $reply = $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk()->json('stdout');
+        $dialog = $this->dialogOf($this->marksIn($chatId)[0], $user);
+
+        $this->assertStringContainsString('Canary', $reply);
+        $this->assertTrue($dialog->content->isEmpty());
+        $this->assertStringNotContainsString('Canary', (string) json_encode($dialog->toArray()));
+    }
+
+    public function test_a_refused_session_start_marks_nothing(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chatId = $this->chatOf($user, $agent);
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.SessionStarted AS hook\n  DENY \"Not now.\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'No start', 'source' => $source]));
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), "inbox:{$chatId}", DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk();
+
+        $this->assertSame([], $this->marksIn($chatId));
+    }
+
+    /**
+     * A chat of the user and the agent; gives its id.
+     */
+    private function chatOf(Actor $user, Actor $agent): string
+    {
+        $members = [
+            $user,
+            $agent,
+        ];
+
+        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
+    }
+
+    /**
+     * The marks of the chat, the first first.
+     *
+     * @param  string  $chatId
+     * @return list<ChatMark>
+     */
+    private function marksIn(string $chatId): array
+    {
+        return ChatMark::query()->inInbox($chatId)->firstUpTo(20)->get()->values()->all();
+    }
+
+    /**
+     * What the mark opens for the viewer.
+     */
+    private function dialogOf(ChatMark $mark, Actor $viewer): MarkDialogData
+    {
+        return $this->app->make(MarkRegistry::class)->read($mark, $viewer);
+    }
+
+    /**
+     * @param  string  $hookType
+     * @param  string  $provider
+     * @return array<string, mixed>
+     */
+    private function recorded(string $hookType, string $provider = 'claude'): array
+    {
+        $path = base_path("tests/Recordings/Hooks/{$provider}-hooks.json");
+        $recording = json_decode((string) file_get_contents($path), true);
+
+        return $recording['payloads'][$hookType];
+    }
+}

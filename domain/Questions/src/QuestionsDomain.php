@@ -14,7 +14,7 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -30,6 +30,7 @@ use Domain\Questions\Http\QuestionCard;
 use Domain\Questions\Mcp\Tools\AnswerQuestionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Questions\Mcp\Tools\DeleteQuestionTool;
+use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Scripting\QuestionCreatedTrigger;
@@ -89,8 +90,8 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Reco
         $preview = new MarkPreview(__('questions.mark.request'), Icon::Question);
 
         return [
-            new ActionDefinition('questions', MarkMoment::Request, $preview, isDefault: true),
-            new ActionDefinition('questions.question', MarkMoment::Record, $preview, [CreateQuestionTool::class]),
+            new ActionDefinition('questions', MarkStep::Request, $preview, isDefault: true),
+            new ActionDefinition('questions.question', MarkStep::Record, $preview, [CreateQuestionTool::class]),
         ];
     }
 
@@ -98,6 +99,7 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Reco
     public function tools(): array
     {
         return [
+            IndexQuestionsTool::class,
             CreateQuestionTool::class,
             UpdateQuestionTool::class,
             AnswerQuestionTool::class,

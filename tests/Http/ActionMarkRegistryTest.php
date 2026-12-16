@@ -7,7 +7,7 @@ namespace Tests\Http;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\ActionMarkRegistry;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\ToolIndex;
 use App\Mcp\Tools\StartProcessTool;
 
@@ -26,7 +26,7 @@ final class ActionMarkRegistryTest extends EngineTestCase
     {
         $action = $this->app->make(ActionMarkRegistry::class)->actionOf('mcp__journal__tasks_create')->get();
 
-        $this->assertSame(MarkMoment::Request, $action->moment());
+        $this->assertSame(MarkStep::Request, $action->step());
         $this->assertSame(__('tasks.mark.request'), $action->preview()->title);
     }
 
@@ -34,14 +34,14 @@ final class ActionMarkRegistryTest extends EngineTestCase
     {
         $action = $this->app->make(ActionMarkRegistry::class)->actionOf('mcp__journal__questions_create')->get();
 
-        $this->assertSame(MarkMoment::Record, $action->moment());
+        $this->assertSame(MarkStep::Record, $action->step());
     }
 
     public function test_starting_a_process_shows_its_process_and_an_unknown_tool_has_no_action(): void
     {
         $registry = $this->app->make(ActionMarkRegistry::class);
 
-        $this->assertSame(MarkMoment::Process, $registry->actions()[StartProcessTool::class]->moment());
+        $this->assertSame(MarkStep::Process, $registry->actions()[StartProcessTool::class]->step());
         $this->assertTrue($registry->actionOf('mcp__journal__no_such_tool')->isEmpty());
         $this->assertTrue($registry->actionOf('Read')->isEmpty());
     }

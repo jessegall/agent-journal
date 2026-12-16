@@ -29,7 +29,7 @@ use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
@@ -101,6 +101,7 @@ use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
+use Domain\Projects\Mcp\Tools\IndexProjectsTool;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
@@ -190,7 +191,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
         $preview = new MarkPreview(__('projects.mark.request'), Icon::Project);
 
         return [
-            new ActionDefinition('projects', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('projects', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 
@@ -198,6 +199,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function tools(): array
     {
         return [
+            IndexProjectsTool::class,
             CreateProjectTool::class,
             UpdateProjectTool::class,
             DeleteProjectTool::class,

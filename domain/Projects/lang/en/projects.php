@@ -108,6 +108,8 @@ return [
     'filters.unused_files.label.lost' => 'Unsaved work',
     'filters.unused_files.label.remakeable' => 'Can be recreated',
     'filters.unused_files.label.unrecognised' => 'Unknown',
+    'filters.list.label.all' => 'All',
+    'filters.list.label.ready' => 'Ready',
 
     // ----------[ Volume Fault ]----------
 
@@ -348,6 +350,7 @@ return [
     'mcp.tools.update.folder.description' => 'The full path of its folder on the host.',
     'mcp.tools.update.name.description' => 'The project\'s name.',
     'mcp.tools.update.project.description' => 'The id of the project.',
+    'mcp.tools.index.description' => 'Lists the projects a page at a time, newest first, with their number and name.',
 
     // ----------[ Project Backup Report ]----------
 

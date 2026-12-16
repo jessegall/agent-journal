@@ -18,7 +18,7 @@ use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkMoment;
+use App\Http\Pages\Enums\MarkStep;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -109,7 +109,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
         $preview = new MarkPreview(__('integrations.mark.request'), Icon::Connections);
 
         return [
-            new ActionDefinition('integrations', MarkMoment::Request, $preview, isDefault: true),
+            new ActionDefinition('integrations', MarkStep::Request, $preview, isDefault: true),
         ];
     }
 

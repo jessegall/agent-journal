@@ -108,6 +108,7 @@ return [
     'mcp.tools.update.description' => 'Changes a profile; what is left out stays.',
     'mcp.tools.update.name.description' => 'What the profile is for, in a few words.',
     'mcp.tools.update.profile.description' => 'The id of the profile.',
+    'mcp.tools.index.description' => 'Lists the profiles a page at a time, newest first, with their number, name and brief.',
 
     // ----------[ Navigation ]----------
 
@@ -190,4 +191,9 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Profile request',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.main_agent' => 'Main agent',
 ];

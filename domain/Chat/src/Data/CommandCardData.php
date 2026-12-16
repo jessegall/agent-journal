@@ -15,6 +15,7 @@ use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordCardData;
 use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
+use Domain\Chat\Enums\ProcessOutcome;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -121,7 +122,7 @@ final class CommandCardData extends RecordCardData
     /**
      * The line that stands in for the output while there is none: for a command waited for, that it shows once ended.
      */
-    private static function emptyTextOf(ProcessResource $process): string
+    public static function emptyTextOf(ProcessResource $process): string
     {
         $isWaitedFor = $process->status->is(ProcessStatus::Running) && $process->name->isEmpty();
 
@@ -150,14 +151,10 @@ final class CommandCardData extends RecordCardData
     }
 
     /**
-     * The tone of the command's state: busy while it runs, good when it ended well, a warning otherwise.
+     * The tone of the command's state, by the one rule of what became of a command.
      */
     private static function toneOf(ProcessResource $process): StateTone
     {
-        return match (true) {
-            $process->status->is(ProcessStatus::Running) => StateTone::Busy,
-            $process->exitCode->getOrElse(1) === 0 => StateTone::Good,
-            default => StateTone::Warn,
-        };
+        return ProcessOutcome::of($process)->tone();
     }
 }

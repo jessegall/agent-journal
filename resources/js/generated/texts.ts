@@ -1,5 +1,8 @@
 /** Written by php tools/refactor frontend-texts from the language files; change a text there. */
 export const texts = {
+    "chat.frontend.dialog.mark.close": "Close",
+    "chat.frontend.dialog.mark.reading": "Loading",
+    "chat.frontend.dialog.mark.unavailable": "This part could not be shown. Refresh the page to try again.",
     "chat.frontend.display.activity_panel.one_line_each": "One line each",
     "chat.frontend.display.activity_panel.show": "Show",
     "chat.frontend.display.activity_panel.with_input_and_output": "With input and output",
@@ -16,6 +19,10 @@ export const texts = {
     "chat.frontend.dock.dock_back": "Dock back",
     "chat.frontend.dock.resize": "Resize",
     "chat.frontend.dock.undock": "Undock",
+    "chat.frontend.exports.process_mark.exit": "Exit :code",
+    "chat.frontend.exports.session_mark.empty": "Nothing was given.",
+    "chat.frontend.exports.session_mark.file": "Instruction file",
+    "chat.frontend.exports.session_mark.hook": "Start reply",
     "chat.frontend.form.composer.add_a_message_to": "Add a message to send your files",
     "chat.frontend.form.composer.attach_files": "Attach files",
     "chat.frontend.form.composer.cancel_the_reply": "Cancel reply",
@@ -142,7 +149,7 @@ export const texts = {
     "scripts.frontend.reader.compilation_panel.what_runs_is_what": "The saved version is the one that runs.",
     "scripts.frontend.reader.compilation_panel.your_text_is_kept": "Select a problem to jump to its line.",
     "scripts.frontend.reader.ctrl_space_completes": "Ctrl Space completes",
-    "scripts.frontend.reader.empty.a_script_reacts_to": "A script reacts to what an agent does. It starts with ON and the moment, such as ON StopRequested, and ends with END.",
+    "scripts.frontend.reader.empty.a_script_reacts_to": "A script reacts to what an agent does. It starts with ON and the moment, such as ON StopRequested AS hook, and ends with END.",
     "scripts.frontend.reader.empty.no_script_yet": "No script yet",
     "scripts.frontend.reader.empty.start_from_an_example": "Start from an example",
     "scripts.frontend.reader.flow_panel.flow_of_the_script": "Flow",

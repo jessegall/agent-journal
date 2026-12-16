@@ -293,6 +293,18 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the documents to those of the statuses.
+     *
+     * @param  Builder<self>  $query
+     * @param  DocumentStatus  ...$statuses
+     */
+    #[Scope]
+    protected function withStatuses(Builder $query, DocumentStatus ...$statuses): void
+    {
+        $query->whereIn('status', $statuses);
+    }
+
+    /**
      * Counts each document's revisions into revisions_count.
      *
      * @param  Builder<self>  $query

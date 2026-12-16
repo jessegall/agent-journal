@@ -366,6 +366,39 @@ final class Message extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the messages to those that answer another message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function replying(Builder $query): void
+    {
+        $query->whereNotNull('replies_to_message_id');
+    }
+
+    /**
+     * Orders the messages the actor has not read yet before the others, the oldest of them first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unreadFirstFor(Builder $query, Actor $actor): void
+    {
+        $actorId = $actor->getKey();
+
+        $readings = $query->getQuery()->newQuery()->from('message_readers')
+            ->whereColumn('message_readers.message_id', 'unread.id')
+            ->where('message_readers.actor_id', $actorId);
+
+        $unreadTimes = $query->getQuery()->newQuery()->from('messages as unread')->select('unread.created_at')
+            ->whereColumn('unread.id', 'messages.id')
+            ->where('unread.actor_id', '!=', $actorId)
+            ->whereNotExists($readings);
+
+        $query->orderBy($unreadTimes);
+    }
+
+    /**
      * Keeps the messages written after the time.
      *
      * @param  Builder<self>  $query

@@ -50,6 +50,7 @@ return [
     'mcp.tools.update.reminder.description' => 'The id of the reminder.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.title.description' => 'What to do, in one line.',
+    'mcp.tools.index.description' => 'Lists the reminders a page at a time, newest first, with their number, title, due time and status.',
 
     // ----------[ Navigation ]----------
 
@@ -84,4 +85,10 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Reminder request',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.waiting' => 'Waiting',
+    'filters.list.label.done' => 'Done',
 ];
