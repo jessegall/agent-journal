@@ -82,6 +82,10 @@ return [
     'reader.needs_nothing' => 'Nothing',
     'reader.step_tools' => 'Tools from this step',
 
+    // ----------[ Running Work ]----------
+
+    'running_work' => 'Builds the image of :profile',
+
     // ----------[ Landing Line ]----------
 
     'landing_line' => 'Command-line programs to give the agents of a profile.',

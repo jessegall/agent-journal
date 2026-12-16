@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolDefinitionData;
@@ -63,12 +64,14 @@ use PhpOption\Some;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forChoice(int $choiceVersion, string $targetDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> forProfile(string $profileId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inWork()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withProof(string $proofDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
  */
@@ -76,6 +79,16 @@ use PhpOption\Some;
 final class ToolkitBuild extends RootModel
 {
     use ToolkitBuildRelationApi;
+
+    /**
+     * How often a build is queued again by itself after its worker stopped halfway.
+     */
+    private const int OWN_RECOVERIES_LIMIT = 1;
+
+    /**
+     * How long a build may wait in the queue before its job counts as lost; longer than one build takes.
+     */
+    private const int QUEUE_MINUTES = 35;
 
     /**
      * @var array<string, int|string>
@@ -161,6 +174,34 @@ final class ToolkitBuild extends RootModel
         $this->changeStatus(BuildStatus::Queued);
 
         return true;
+    }
+
+    /**
+     * Picks up the build when nobody works on it any more, and gives whether it waits for a worker now. An attempt its
+     * worker left halfway is interrupted; the first time the build is queued again by itself, after that only a retry
+     * queues it.
+     */
+    public function resume(): bool
+    {
+        $abandoned = $this->active_attempt
+            ->flatMap(fn (int $number): Option => $this->firstAttemptsNumbered($number))
+            ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->isAbandoned());
+
+        foreach ($abandoned as $attempt) {
+            $attempt->interrupt();
+
+            $this->active_attempt = None::create();
+            $mayTryAgain = $this->recoveries < self::OWN_RECOVERIES_LIMIT;
+
+            if ($mayTryAgain) {
+                $this->recoveries++;
+                $this->queued_at = new Some(now()->toIso8601String());
+            }
+
+            $this->changeStatus($mayTryAgain ? BuildStatus::Queued : BuildStatus::Interrupted);
+        }
+
+        return $this->status->is(BuildStatus::Queued);
     }
 
     /**
@@ -574,6 +615,43 @@ final class ToolkitBuild extends RootModel
             BuildStatus::Building,
             BuildStatus::Checking,
         ]);
+    }
+
+    /**
+     * Limits the builds to those a worker installs or checks now.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inWork(Builder $query): void
+    {
+        $query->whereIn('status', [
+            BuildStatus::Building,
+            BuildStatus::Checking,
+        ]);
+    }
+
+    /**
+     * Limits the builds to those nobody works on at the time: queued so long that their job is lost, or in work with a
+     * worker whose time ran out; the oldest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function withoutWorkerAt(Builder $query, CarbonInterface $time): void
+    {
+        $latestQueueTime = $time->copy()->subMinutes(self::QUEUE_MINUTES);
+
+        $query->whereHas('attempts', static function (Builder $attempts) use ($time): void {
+            $attempts->whereNull('ended_at')->where('lease_until', '<=', $time);
+        });
+
+        $query->orWhere(static function (Builder $waiting) use ($latestQueueTime): void {
+            $waiting->where('status', BuildStatus::Queued)->where('queued_at', '<=', $latestQueueTime);
+        });
+
+        $query->orderBy('queued_at')->orderBy('id');
     }
 
     /**

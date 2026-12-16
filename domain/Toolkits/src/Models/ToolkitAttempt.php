@@ -139,6 +139,18 @@ final class ToolkitAttempt extends ChildModel
     }
 
     /**
+     * Ends the attempt without a result, as its worker stopped; the checks it made stay.
+     */
+    public function interrupt(): void
+    {
+        $this->status = BuildStatus::Interrupted;
+        $this->ended_at = new Some(now()->toIso8601String());
+        $this->lease_until = None::create();
+
+        $this->save();
+    }
+
+    /**
      * Saves how the attempt ended and when, and gives up its lease.
      */
     public function finish(AttemptOutcomeData $outcome): void
@@ -166,6 +178,15 @@ final class ToolkitAttempt extends ChildModel
         $isHolder = hash_equals($this->lease_hash->getOrElse(''), $observation->secretHash());
 
         return $isOpen && $isLeased && $isSameRelease && $isHolder;
+    }
+
+    /**
+     * Whether the time its worker had is up while it never reported an end.
+     */
+    public function isAbandoned(): bool
+    {
+        return $this->ended_at->isEmpty()
+            && $this->lease_until->filter(static fn (string $until): bool => now()->gte($until))->isDefined();
     }
 
     /**

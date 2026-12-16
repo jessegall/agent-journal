@@ -53,6 +53,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByProfile()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> usingAnyKey(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> usingKey(string $key)
  *
  * @mixin \Eloquent

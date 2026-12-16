@@ -58,6 +58,7 @@ use PhpOption\Some;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> available()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> enabledFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)

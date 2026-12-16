@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
@@ -23,12 +24,14 @@ use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogCommand;
 use Domain\Toolkits\Commands\ReconcileToolkitSelection\ReconcileToolkitSelectionCommand;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
+use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Jobs\RefreshToolkitCatalog;
+use Domain\Toolkits\Jobs\ResumeToolkitBuilds;
 use Domain\Toolkits\Listeners\ReconcileProfileToolkits;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
@@ -36,7 +39,7 @@ use Override;
 /**
  * Toolkits: the command-line programs each profile chooses for its agents, from a catalogue of kits and tools.
  */
-final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider, ScreenProvider
+final readonly class ToolkitsDomain implements Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -78,6 +81,7 @@ final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider, Scr
             ImportToolkitCatalogCommand::class,
             SaveToolkitSelectionCommand::class,
             ReconcileToolkitSelectionCommand::class,
+            ResumeToolkitBuildCommand::class,
             RetryToolkitBuildCommand::class,
             RecordToolkitAttemptCommand::class,
         ];
@@ -91,6 +95,18 @@ final readonly class ToolkitsDomain implements Domain, ScheduledJobProvider, Scr
                 'job' => RefreshToolkitCatalog::class,
                 'minutes' => 1,
             ]),
+            ScheduledJob::from([
+                'job' => ResumeToolkitBuilds::class,
+                'minutes' => 1,
+            ]),
+        ];
+    }
+
+    #[Override]
+    public function runningWorkSources(): array
+    {
+        return [
+            RunningToolkitWork::class,
         ];
     }
 
