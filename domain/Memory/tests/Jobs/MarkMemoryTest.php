@@ -18,9 +18,9 @@ use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
-use Domain\Memory\Exceptions\MemoryRefused;
 use Domain\Memory\Jobs\MarkMemory;
 use Domain\Memory\Resources\MemoryResource;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 use Override;
 
@@ -67,8 +67,7 @@ final class MarkMemoryTest extends EngineTestCase
 
         $this->assertCount(1, $this->marksOf(MarkMemory::SAVED));
         $this->assertSame(__('memory.mark.number', ['number' => $memory->number]), $mark->preview);
-        $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($mark, $this->agent)[1]);
-        $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($mark, $this->user)[1]);
+        $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($mark)[1]);
     }
 
     public function test_the_text_of_a_memory_never_stands_in_the_mark_s_line_or_its_details(): void
@@ -93,8 +92,8 @@ final class MarkMemoryTest extends EngineTestCase
 
         $this->asActor($this->agent, fn () => $this->dispatch(new UpdateMemoryCommand($memory->id, $data)));
 
-        $this->assertSame(self::SAMPLE_EDIT, $this->factsOf($this->marksOf(MarkMemory::EDITED)[0], $this->agent)[1]);
-        $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($this->marksOf(MarkMemory::SAVED)[0], $this->agent)[1]);
+        $this->assertSame(self::SAMPLE_EDIT, $this->factsOf($this->marksOf(MarkMemory::EDITED)[0])[1]);
+        $this->assertSame(self::SAMPLE_TEXT, $this->factsOf($this->marksOf(MarkMemory::SAVED)[0])[1]);
     }
 
     public function test_weighing_three_memories_one_of_them_unchanged_is_marked_once_with_a_count_of_three(): void
@@ -129,20 +128,10 @@ final class MarkMemoryTest extends EngineTestCase
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
         $agentMemory = $this->saveMemory('Mine');
-        $data = CreateMemoryData::from(['text' => 'Theirs', 'weight' => 5]);
-        $foreign = $this->asActor($this->user, fn (): MemoryResource => $this->dispatch(new CreateMemoryCommand($data)));
+        $data = WeighMemoriesData::from(['weights' => [$agentMemory->number => 10]]);
+        $command = new WeighMemoriesCommand([$agentMemory->id], $data);
 
-        $weights = [
-            $agentMemory->number => 2,
-            $foreign->number => 2,
-        ];
-
-        $command = new WeighMemoriesCommand([
-            $agentMemory->id,
-            $foreign->id,
-        ], WeighMemoriesData::from(['weights' => $weights]));
-
-        $this->assertThrows(fn () => $this->asActor($this->agent, fn () => $this->dispatch($command)), MemoryRefused::class);
+        $this->assertThrows(fn () => $this->asActor($this->agent, fn () => $this->dispatch($command)), ValidationException::class);
         $this->assertCount(0, $this->marksOf(MarkMemory::WEIGHED));
     }
 
@@ -180,15 +169,14 @@ final class MarkMemoryTest extends EngineTestCase
     }
 
     /**
-     * The values of the facts the mark opens with for the viewer.
+     * The values of the facts the mark opens with.
      *
      * @param  ChatMark  $mark
-     * @param  Actor  $viewer
      * @return list<string>
      */
-    private function factsOf(ChatMark $mark, Actor $viewer): array
+    private function factsOf(ChatMark $mark): array
     {
-        $dialog = $this->app->make(MarkRegistry::class)->read($mark, $viewer);
+        $dialog = $this->app->make(MarkRegistry::class)->read($mark);
 
         return array_column($dialog->toArray()['facts'], 'value');
     }

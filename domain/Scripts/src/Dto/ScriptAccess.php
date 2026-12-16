@@ -15,11 +15,9 @@ final class ScriptAccess extends JournalDto
 {
     /**
      * @param  Option<string>  $seenSource  the saved text the writer started from; none for a change nobody typed
-     * @param  bool  $isEditAllowed  whether the writer may change the script; always for a script of everybody
      */
     public function __construct(
         public readonly Option $seenSource,
-        public readonly bool $isEditAllowed,
     ) {}
 
     /**

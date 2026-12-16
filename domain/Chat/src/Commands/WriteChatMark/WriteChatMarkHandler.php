@@ -25,7 +25,6 @@ final readonly class WriteChatMarkHandler extends CommandHandler
         $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
 
         $conditions = MarkWriteContext::from([
-            'isMember' => $this->inboxes->isMember($command->inboxId, $actor),
             'isRunKnown' => $this->runs->isRunOf($command->write->origin),
             'isRunUnstopped' => $this->runs->isUnstoppedRun($command->write->origin),
         ]);

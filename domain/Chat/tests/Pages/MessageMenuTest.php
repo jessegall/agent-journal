@@ -39,17 +39,17 @@ final class MessageMenuTest extends EngineTestCase
         $this->assertSame('chat.copy', $groups[1]['items'][0]['action']['type']);
     }
 
-    public function test_a_message_in_a_hidden_or_foreign_chat_is_unavailable(): void
+    public function test_a_message_in_a_hidden_or_foreign_chat_gives_its_menu_and_one_that_is_gone_none(): void
     {
         $member = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
         $message = $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
 
-        $this->assertTrue($this->open($message->id, $this->newActor())->isEmpty());
+        $this->assertTrue($this->open($message->id, $this->newActor())->isDefined());
 
         $this->dispatch(new UpdateInboxMemberCommand($chat->id, UpdateInboxMemberData::from(['isHidden' => true])));
 
-        $this->assertTrue($this->open($message->id, $member)->isEmpty());
+        $this->assertTrue($this->open($message->id, $member)->isDefined());
         $this->assertTrue($this->open('01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
     }
 

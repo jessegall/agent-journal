@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\ImportToolkitArchive;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Catalog\EntryReviewer;
@@ -20,9 +19,9 @@ final readonly class ImportToolkitArchiveHandler extends CommandHandler
     /**
      * Saves the install step of the archive first, then a tool for each of its programs.
      */
-    public function handle(Actor $actor, ToolkitArchive $archive): ToolkitArchive
+    public function handle(ToolkitArchive $archive): ToolkitArchive
     {
-        $archive->finish($actor);
+        $archive->finish();
 
         foreach ($this->drafter->entriesOf($archive) as $entry) {
             ToolkitEntry::create($this->reviewer->checked($entry));

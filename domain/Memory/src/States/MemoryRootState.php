@@ -9,9 +9,7 @@ use App\Engine\Settings\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\ContextAccess;
 use App\Engine\States\ContextLine;
-use App\Engine\States\Contracts\ContextSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Scripting\AgentRecipient;
@@ -20,14 +18,13 @@ use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
 use Domain\Memory\Models\Memory;
 use Generator;
-use Override;
 
 /**
  * The root state of every agent: it shows the agent its heaviest memories when a session starts, and holds the agent
  * once at a stop when it worked a long time without making or weighing a memory.
  */
 #[State(AgentRecipient::class, 'memory.root', isRoot: true)]
-final class MemoryRootState extends ActorState implements ContextSource
+final class MemoryRootState extends ActorState
 {
     public const string SESSION_START_MEMORY_LIMIT = 'memory.injected_limit';
 
@@ -63,15 +60,6 @@ final class MemoryRootState extends ActorState implements ContextSource
     public array $weighedIds = [];
 
     public function __construct(private readonly Settings $settings) {}
-
-    /**
-     * Who may read the memory lines the state gives: the agent alone.
-     */
-    #[Override]
-    public function contextAccess(): ContextAccess
-    {
-        return new ContextAccess(isActorOnly: true);
-    }
 
     // ----------[ Hooks ]----------
 

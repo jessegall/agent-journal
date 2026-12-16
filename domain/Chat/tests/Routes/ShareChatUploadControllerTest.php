@@ -31,6 +31,6 @@ final class ShareChatUploadControllerTest extends EngineTestCase
             $upload->id,
         ]))->assertRedirect(route('files.index'));
 
-        $this->assertTrue($this->domain(InboxesApi::class)->uploadOf($viewer, $chat->id, $upload->id)->isShared());
+        $this->assertTrue($this->domain(InboxesApi::class)->uploadOf($chat->id, $upload->id)->isShared());
     }
 }

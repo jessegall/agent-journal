@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use App\Engine\Scripting\ScriptBindingRegistry;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -19,7 +17,7 @@ use Domain\Scripts\Models\Script;
 use Override;
 
 /**
- * The scripts that belong to the profile, and whether the viewer may make one.
+ * The scripts that belong to the profile, and the form that makes one.
  *
  * @implements PageResolver<ProfileScriptsPanelData>
  */
@@ -29,8 +27,6 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
     public function __construct(
         private ProfileRequest $request,
         private ProfilesApi $profiles,
-        private CurrentActor $current,
-        private ScriptBindingRegistry $bindings,
     ) {}
 
     /**
@@ -48,7 +44,6 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
             'title' => __('scripts.profile_scripts.panel.title'),
             'emptyLine' => __('scripts.profile_scripts.panel.empty_line'),
             'items' => $scripts,
-            'canCreate' => $this->bindings->canEdit($this->current->actor(), $record),
             'createHref' => route('scripts.create'),
             'binding' => "{$record->type}:{$record->id}",
             'nameLabel' => __('scripts.profile_scripts.panel.name_label'),

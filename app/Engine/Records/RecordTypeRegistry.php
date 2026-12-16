@@ -62,6 +62,19 @@ final readonly class RecordTypeRegistry
     }
 
     /**
+     * The record the reference names; none for a type no domain offers or a record that is gone.
+     *
+     * @param  RecordReference  $reference
+     * @return Option<RootModel>
+     */
+    public function findRecord(RecordReference $reference): Option
+    {
+        return $this->findClassOf($reference->type)->flatMap(
+            static fn (string $class): Option => $class::query()->whereKey($reference->id)->option(),
+        );
+    }
+
+    /**
      * The class of the records that fill the contract; none when no domain offers one.
      *
      * @param  class-string  $contract

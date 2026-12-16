@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Scripting;
 
-use App\Engine\Actors\ActorResolver;
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptPage;
 use Domain\Chat\Dto\ChatPageInput;
 use Domain\Core\Inboxes\InboxesApi;
@@ -14,14 +12,11 @@ use Override;
 use PhpOption\Option;
 
 /**
- * A chat, which a script opens with REDIRECT Chat for a user who is in it.
+ * A chat, which a script opens with REDIRECT Chat.
  */
 final readonly class ChatScriptPage implements ScriptPage
 {
-    public function __construct(
-        private InboxesApi $inboxes,
-        private ActorResolver $actors,
-    ) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * {@inheritDoc}
@@ -49,10 +44,6 @@ final readonly class ChatScriptPage implements ScriptPage
     #[Override]
     public function addressFor(object $values, string $actorId): Option
     {
-        $inboxId = $values->inboxId;
-        $actor = $this->actors->findActor($actorId);
-        $shown = $actor->flatMap(fn (Actor $found): Option => $this->inboxes->shownInboxOf($found, $inboxId));
-
-        return $shown->map(static fn (Inbox $inbox): string => route('chats.show', $inbox->id));
+        return $this->inboxes->find($values->inboxId)->map(static fn (Inbox $inbox): string => route('chats.show', $inbox->id));
     }
 }

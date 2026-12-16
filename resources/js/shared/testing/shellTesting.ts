@@ -99,7 +99,7 @@ export const shell: ShellData = {
         moreActionsFor: "More actions for :subject",
         loading: "Reading the actions…",
         empty: "No actions here",
-        unavailable: "This record is gone or you cannot see it.",
+        unavailable: "This item is no longer available.",
         failed: "The actions could not be read.",
         back: "Back",
     },

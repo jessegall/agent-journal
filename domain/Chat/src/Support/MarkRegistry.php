@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\ActionMarkRegistry;
 use App\Http\Pages\Enums\MarkStep;
@@ -79,16 +78,16 @@ final readonly class MarkRegistry
     }
 
     /**
-     * What the mark opens for the viewer: its public facts, and the content of its action's dialog when the action is
+     * What the mark opens: its public facts, and the content of its action's dialog when the action is
      * installed in the same version and the content opens; the summary alone when it does not. A mark from before marks
      * kept their source opens with its public facts.
      */
-    public function read(ChatMark $mark, Actor $viewer): MarkDialogData
+    public function read(ChatMark $mark): MarkDialogData
     {
         $public = $this->summary->publicDetails($mark);
 
         $dialog = $mark->binding()->map(
-            fn (MarkBinding $binding): MarkDialogData => $this->dialogOf($mark, $binding, $viewer),
+            fn (MarkBinding $binding): MarkDialogData => $this->dialogOf($mark, $binding),
         );
 
         return $dialog->getOrCall(static fn (): MarkDialogData => MarkDialogData::facts($mark, []))
@@ -208,10 +207,10 @@ final readonly class MarkRegistry
     }
 
     /**
-     * What the dialog of the mark's action reads for the viewer; the summary alone when the action is gone or changed,
+     * What the dialog of the mark's action reads; the summary alone when the action is gone or changed,
      * its dialog does not read this version, or the content does not open.
      */
-    private function dialogOf(ChatMark $mark, MarkBinding $binding, Actor $viewer): MarkDialogData
+    private function dialogOf(ChatMark $mark, MarkBinding $binding): MarkDialogData
     {
         $definition = $this->actions->definitionWithKey($binding->key)->filter(
             fn (ActionDefinition $found): bool => $this->isInstalledFor($found, $binding),
@@ -233,7 +232,7 @@ final readonly class MarkRegistry
                 && $payload->isDefined();
 
             if ($isReadable) {
-                return $reader->read($mark, $viewer, $payload->get());
+                return $reader->read($mark, $payload->get());
             }
         }
 

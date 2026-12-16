@@ -20,7 +20,7 @@ use PhpOption\Option;
 
 /**
  * The menu of one file given in a chat: its actions, the same as on its preview, and copying its name; none for a file
- * in a chat the viewer is not shown.
+ * that is gone.
  */
 final readonly class FileMenu implements ContextMenu, LazyMenu
 {
@@ -43,7 +43,7 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return $this->inboxes->shownUploadOf($request->actor, $request->subject)->map(self::menuOf(...));
+        return $this->inboxes->findUpload($request->subject)->map(self::menuOf(...));
     }
 
     /**

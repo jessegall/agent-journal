@@ -172,10 +172,10 @@ final class RecordSkillReadingTest extends EngineTestCase
     }
 
     /**
-     * What the mark opens for the user.
+     * What the mark opens.
      */
     private function dialogOf(ChatMark $mark): MarkDialogData
     {
-        return $this->app->make(MarkRegistry::class)->read($mark, $this->user);
+        return $this->app->make(MarkRegistry::class)->read($mark);
     }
 }

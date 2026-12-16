@@ -8,7 +8,6 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -37,12 +36,15 @@ final class IndexMessagesToolTest extends EngineTestCase
             ->assertSee('"total":0');
     }
 
-    public function test_an_inbox_you_are_not_a_member_of_is_refused(): void
+    public function test_the_messages_of_an_inbox_you_are_not_a_member_of_are_listed(): void
     {
-        $viewer = $this->actor();
-        $inbox = $this->inboxWith($this->newActor());
+        $this->actor();
 
-        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])
-            ->assertHasErrors([InboxRefused::notMember($inbox->id, $viewer->getKey())->getMessage()]);
+        $writer = $this->newActor();
+        $inbox = $this->inboxWith($writer);
+
+        $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'Open'])));
+
+        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])->assertSee('"body":"Open"');
     }
 }

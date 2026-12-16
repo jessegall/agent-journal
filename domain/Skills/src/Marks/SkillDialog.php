@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Marks;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
@@ -41,7 +40,7 @@ final readonly class SkillDialog implements MarkDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function read(ChatMark $mark, Actor $viewer, array $payload): MarkDialogData
+    public function read(ChatMark $mark, array $payload): MarkDialogData
     {
         $id = $payload['id'] ?? null;
         $number = $payload['number'] ?? null;

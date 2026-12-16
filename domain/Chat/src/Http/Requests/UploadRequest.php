@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Requests\RecordRequest;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
@@ -12,18 +11,17 @@ use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The request of a page about one file given in the viewer's chats.
+ * The request of a page about one file given in a chat.
  */
 final class UploadRequest extends RecordRequest
 {
     /**
-     * The file the address names, read through a chat the viewer is shown; not found for any other.
+     * The file the address names, read through its chat; not found for a file that is gone.
      */
     #[Override]
     public function record(): Upload
     {
-        $viewer = $this->container->make(CurrentActor::class)->actor();
-        $upload = $this->makeApi(InboxesApi::class)->shownUploadOf($viewer, $this->recordId());
+        $upload = $this->makeApi(InboxesApi::class)->findUpload($this->recordId());
 
         return $upload->getOrThrow(new NotFoundHttpException());
     }

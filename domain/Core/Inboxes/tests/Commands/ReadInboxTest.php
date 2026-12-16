@@ -12,7 +12,6 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Events\MessageRead;
-use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[CommandTest(ReadInboxCommand::class)]
@@ -95,16 +94,15 @@ final class ReadInboxTest extends EngineTestCase
         $this->assertSame([$third->id, $first->id, $second->id], $lastOpened->modelKeys());
     }
 
-    public function test_an_inbox_the_actor_is_no_member_of_is_refused(): void
+    public function test_an_inbox_the_actor_is_no_member_of_is_read_without_a_tab(): void
     {
         $this->actor();
 
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), []);
         $stranger = $this->newActor();
 
-        $this->assertThrows(
-            fn () => $this->asActor($stranger, fn () => $this->dispatch(new ReadInboxCommand($inbox->id, []))),
-            InboxRefused::class,
-        );
+        $this->asActor($stranger, fn () => $this->dispatch(new ReadInboxCommand($inbox->id, [])));
+
+        $this->assertDatabaseCount('inbox_members', 0);
     }
 }

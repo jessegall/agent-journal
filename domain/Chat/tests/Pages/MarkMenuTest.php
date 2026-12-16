@@ -76,17 +76,17 @@ final class MarkMenuTest extends EngineTestCase
         $this->assertSame($shown, $this->copiedText($mark->id, $actor));
     }
 
-    public function test_a_mark_in_a_hidden_or_foreign_chat_is_unavailable(): void
+    public function test_a_mark_in_a_hidden_or_foreign_chat_gives_its_menu(): void
     {
         $member = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working]), None::create()));
 
-        $this->assertTrue($this->open($mark->id, $this->newActor())->isEmpty());
+        $this->assertTrue($this->open($mark->id, $this->newActor())->isDefined());
 
         $this->dispatch(new UpdateInboxMemberCommand($chat->id, UpdateInboxMemberData::from(['isHidden' => true])));
 
-        $this->assertTrue($this->open($mark->id, $member)->isEmpty());
+        $this->assertTrue($this->open($mark->id, $member)->isDefined());
     }
 
     /**

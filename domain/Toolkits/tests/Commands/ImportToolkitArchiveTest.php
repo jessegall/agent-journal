@@ -75,7 +75,7 @@ final class ImportToolkitArchiveTest extends EngineTestCase
         $this->assertSame(['duckdb-files@1'], $steps->values()->all());
     }
 
-    public function test_an_archive_is_saved_once_and_only_by_who_had_it_checked(): void
+    public function test_an_archive_is_saved_once(): void
     {
         $archive = $this->checkedArchive($this->servedArchive($this->zipOf(['duckdb' => $this->program('linux/arm64')])));
 

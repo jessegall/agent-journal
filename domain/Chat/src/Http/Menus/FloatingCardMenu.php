@@ -20,7 +20,7 @@ use PhpOption\Option;
 
 /**
  * The menu of a floating window's title: Move and Resize, then Open source chat, Dock back and Close card; none for a
- * card of a chat the viewer is not in, or whose record the viewer cannot see.
+ * card or a record that is gone.
  */
 final readonly class FloatingCardMenu implements ContextMenu, LazyMenu
 {

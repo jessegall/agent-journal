@@ -14,19 +14,17 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkSummary;
-use Domain\Core\Inboxes\InboxesApi;
 use Override;
 use PhpOption\Option;
 
 /**
- * The menu of one mark of a chat: Copy mark text, with the line the mark shows; none for a mark in a chat the viewer is
- * not shown.
+ * The menu of one mark of a chat: Copy mark text, with the line the mark shows; none for a mark that is gone.
  */
 final readonly class MarkMenu implements ContextMenu, LazyMenu
 {
     public const string KEY = 'chat.mark';
 
-    public function __construct(private InboxesApi $inboxes, private MarkSummary $summaries) {}
+    public function __construct(private MarkSummary $summaries) {}
 
     /**
      * {@inheritDoc}
@@ -43,10 +41,7 @@ final readonly class MarkMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        $mark = ChatMark::query()->summaries()->whereKey($request->subject)->option();
-        $isShown = fn (ChatMark $found): bool => $this->inboxes->shownInboxOf($request->actor, $found->inbox_id)->isDefined();
-
-        return $mark->filter($isShown)->map($this->ofMark(...));
+        return ChatMark::query()->summaries()->whereKey($request->subject)->option()->map($this->ofMark(...));
     }
 
     /**

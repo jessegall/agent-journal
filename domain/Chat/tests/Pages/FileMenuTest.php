@@ -67,17 +67,17 @@ final class FileMenuTest extends EngineTestCase
         $this->assertSame([], $downloads);
     }
 
-    public function test_a_file_in_a_hidden_or_foreign_chat_is_unavailable(): void
+    public function test_a_file_in_a_hidden_or_foreign_chat_gives_its_menu(): void
     {
         $member = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
         $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
 
-        $this->assertTrue($this->open($upload->id, $this->newActor())->isEmpty());
+        $this->assertTrue($this->open($upload->id, $this->newActor())->isDefined());
 
         $this->dispatch(new UpdateInboxMemberCommand($chat->id, UpdateInboxMemberData::from(['isHidden' => true])));
 
-        $this->assertTrue($this->open($upload->id, $member)->isEmpty());
+        $this->assertTrue($this->open($upload->id, $member)->isDefined());
     }
 
     /**

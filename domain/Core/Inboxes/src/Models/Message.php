@@ -22,7 +22,6 @@ use Domain\Core\Inboxes\Events\MessageReactionRemoved;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\Events\MessageUpdated;
-use Domain\Core\Inboxes\Exceptions\MessageRefused;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageRelationApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -99,7 +98,7 @@ final class Message extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new message by a member of the inbox, replying to a message of it or not, with uploads of the inbox attached.
+     * A new message in the inbox, replying to a message of it or not, with uploads of the inbox attached.
      *
      * @param  Inbox  $inbox
      * @param  Actor  $actor
@@ -115,8 +114,6 @@ final class Message extends ChildModel
         array $uploads,
         CreateMessageData $data,
     ): self {
-        $inbox->assertMember($actor);
-
         $message = new self();
 
         $message->fillFromData($data);
@@ -140,11 +137,10 @@ final class Message extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the message body; only its writer may.
+     * Changes the message body.
      */
-    public function updateWith(Actor $actor, UpdateMessageData $data): void
+    public function updateWith(UpdateMessageData $data): void
     {
-        $this->assertWriter($actor);
         $this->fillFromData($data);
         $this->save();
         $this->raise(new MessageUpdated($this->inbox_id, $this->id));
@@ -354,18 +350,6 @@ final class Message extends ChildModel
         return $this->hasMany(Upload::class);
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Fails unless the actor wrote the message.
-     */
-    private function assertWriter(Actor $actor): void
-    {
-        if ($this->isDifferentActor($actor)) {
-            throw MessageRefused::notWriter($this->id, $actor->getKey());
-        }
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -539,14 +523,6 @@ final class Message extends ChildModel
 
         $query->where('actor_id', '!=', $actorId)
             ->whereDoesntHave('readers', static fn (Builder $readers) => $readers->where('actor_id', $actorId));
-    }
-
-    /**
-     * Whether the actor is not the one who wrote it.
-     */
-    private function isDifferentActor(Actor $actor): bool
-    {
-        return $this->actor_id !== $actor->getKey();
     }
 
     /**

@@ -34,11 +34,6 @@ final class WalkResult
     public array $context = [];
 
     /**
-     * Who may read the context lines, joined from the receivers that gave them at a session start.
-     */
-    public ContextAccess $access;
-
-    /**
      * The states each frame yielded, by the frame's place from the top.
      *
      * @var array<int, list<ActorState>>
@@ -71,7 +66,6 @@ final class WalkResult
         $this->reason = None::create();
         $this->frameReason = None::create();
         $this->shellCommand = None::create();
-        $this->access = new ContextAccess();
     }
 
     /**
@@ -107,13 +101,13 @@ final class WalkResult
     }
 
     /**
-     * The answer the walk gave, with its decision, reason and context, and who may read that context.
+     * The answer the walk gave, with its decision, reason and context.
      */
     public function response(): HookResponse
     {
         $context = implode("\n", $this->context);
 
-        return new HookResponse($this->decision, $this->reason, $context, $this->shellCommand, $this->access);
+        return new HookResponse($this->decision, $this->reason, $context, $this->shellCommand);
     }
 
     /**

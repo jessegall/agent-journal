@@ -53,19 +53,19 @@ final class RecordMenuTest extends EngineTestCase
         $this->assertTrue($this->open("inbox:{$inbox->id}", $actor)->isDefined());
     }
 
-    public function test_what_the_actor_cannot_see_is_unavailable(): void
+    public function test_an_inbox_of_others_gives_its_menu_and_a_record_that_is_gone_none(): void
     {
         $member = $this->actor();
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Notes']), [$member]);
         $stranger = $this->newActor();
 
-        $this->assertTrue($this->open("inbox:{$inbox->id}", $stranger)->isEmpty());
+        $this->assertTrue($this->open("inbox:{$inbox->id}", $stranger)->isDefined());
         $this->assertTrue($this->open('no-reference', $member)->isEmpty());
         $this->assertTrue($this->open('planet:01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
         $this->assertTrue($this->open('inbox:01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
     }
 
-    public function test_a_profile_the_journal_uses_itself_gives_no_menu(): void
+    public function test_a_profile_the_journal_uses_itself_gives_its_menu_too(): void
     {
         $actor = $this->actor();
 
@@ -73,7 +73,7 @@ final class RecordMenuTest extends EngineTestCase
         $hidden = $profiles->createHidden('editor', $this->profileData('Editor'));
         $offered = $profiles->create($this->profileData('Worker'));
 
-        $this->assertTrue($this->open("profile:{$hidden->id}", $actor)->isEmpty());
+        $this->assertTrue($this->open("profile:{$hidden->id}", $actor)->isDefined());
         $this->assertTrue($this->open("profile:{$offered->id}", $actor)->isDefined());
     }
 

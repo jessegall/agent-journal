@@ -19,16 +19,7 @@ final class TestedSource extends JournalDto
     public function __construct(
         private readonly string|Optional $typed,
         private readonly string $saved,
-        private readonly ScriptAccess $access,
     ) {}
-
-    /**
-     * What the test run needs to know about its writer.
-     */
-    public function access(): ScriptAccess
-    {
-        return $this->access;
-    }
 
     /**
      * The text the test runs.

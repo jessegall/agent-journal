@@ -10,7 +10,6 @@ use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Sessions\Dto\PreparedStart;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
-use App\Engine\States\ContextAccess;
 use PhpOption\Option;
 
 /**
@@ -57,7 +56,6 @@ final class PreparedStartRegistry
         RunOrigin $origin,
         string $hookId,
         string $hook,
-        ContextAccess $access,
         bool $isAfterCompaction,
     ): void {
         $isFileRead = array_key_exists($hookId, $this->files);
@@ -69,7 +67,6 @@ final class PreparedStartRegistry
             $hook,
             $file,
             $isFileRead,
-            $access,
             $isAfterCompaction,
         );
     }

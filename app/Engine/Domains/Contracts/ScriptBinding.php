@@ -24,9 +24,4 @@ interface ScriptBinding
      * @return list<RecordReference>
      */
     public function recordsOf(Actor $actor): array;
-
-    /**
-     * Whether the actor may change the scripts of the record.
-     */
-    public function canEdit(Actor $actor, RecordReference $record): bool;
 }

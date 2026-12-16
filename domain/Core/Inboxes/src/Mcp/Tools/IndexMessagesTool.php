@@ -6,7 +6,6 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Engine\Actors\CurrentActor;
 use App\Mcp\IndexTool;
-use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Http\Filters\MessageListFilter;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -43,8 +42,7 @@ final class IndexMessagesTool extends IndexTool
     {
         $actor = $this->current->actor();
         $inboxId = $request->string('inbox')->toString();
-        $refusal = InboxRefused::notMember($inboxId, $actor->getKey());
-        $inbox = Inbox::query()->withMember($actor)->whereKey($inboxId)->option()->getOrThrow($refusal);
+        $inbox = Inbox::query()->findOrFail($inboxId);
 
         return $inbox->messages()->unreadFirstFor($actor)->newestFirst()->getQuery();
     }

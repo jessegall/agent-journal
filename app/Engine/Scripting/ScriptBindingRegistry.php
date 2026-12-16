@@ -39,13 +39,13 @@ final readonly class ScriptBindingRegistry
     }
 
     /**
-     * Whether the actor may change a script of the record; nobody may when no enabled domain registers its kind.
+     * Whether an enabled domain registers the kind of the record.
      */
-    public function canEdit(Actor $actor, RecordReference $record): bool
+    public function isRegistered(RecordReference $record): bool
     {
-        $binding = array_find($this->bindings(), static fn (ScriptBinding $found): bool => $found->recordType() === $record->type);
+        $type = $record->type;
 
-        return $binding !== null && $binding->canEdit($actor, $record);
+        return array_any($this->bindings(), static fn (ScriptBinding $found): bool => $found->recordType() === $type);
     }
 
     /**
@@ -55,7 +55,10 @@ final readonly class ScriptBindingRegistry
      */
     private function bindings(): array
     {
-        $classes = $this->domains->classesOf(ScriptBindingProvider::class, static fn (ScriptBindingProvider $domain): array => $domain->scriptBindings());
+        $classes = $this->domains->classesOf(
+            ScriptBindingProvider::class,
+            static fn (ScriptBindingProvider $domain): array => $domain->scriptBindings(),
+        );
 
         return array_map(fn (string $class): ScriptBinding => $this->container->make($class), $classes);
     }

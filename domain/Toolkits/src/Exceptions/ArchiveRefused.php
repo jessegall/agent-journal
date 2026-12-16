@@ -94,7 +94,7 @@ final class ArchiveRefused extends DomainRefusal
     }
 
     /**
-     * Refuses to save an archive that was not checked for this user, or that is saved already.
+     * Refuses to save an archive that was not checked, or that is saved already.
      */
     public static function notChecked(): self
     {

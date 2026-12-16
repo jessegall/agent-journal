@@ -18,12 +18,4 @@ final class MemoryRefused extends DomainRefusal
     {
         return new self('memory.ended', __('memory.refused.ended', ['number' => $number, 'status' => $status]));
     }
-
-    /**
-     * The refusal for weighing a memory that belongs to another actor.
-     */
-    public static function notOwned(int $number): self
-    {
-        return new self('memory.not_owned', __('memory.refused.not_owned', ['number' => $number]));
-    }
 }

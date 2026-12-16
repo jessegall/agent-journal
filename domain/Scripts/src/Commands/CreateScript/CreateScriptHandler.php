@@ -8,17 +8,17 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
+use App\Engine\Scripting\ScriptBindingRegistry;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Dto\ScriptBindingPresence;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Models\Script;
-use Domain\Scripts\Support\ScriptAccessResolver;
 use Generator;
-use PhpOption\None;
 
 #[Handles(CreateScriptCommand::class)]
 final readonly class CreateScriptHandler extends CommandHandler
 {
-    public function __construct(private ScriptAccessResolver $access) {}
+    public function __construct(private ScriptBindingRegistry $bindings) {}
 
     /**
      * Creates the script, and has every process load the scripts again.
@@ -31,8 +31,9 @@ final readonly class CreateScriptHandler extends CommandHandler
     public function handle(CreateScriptCommand $command, Actor $actor, CreateScriptData $data): Generator
     {
         $binding = $command->binding->map(RecordReference::fromText(...));
-        $access = $this->access->accessOf($actor, $binding, None::create());
-        $script = Script::create($actor, $binding, $access, $data);
+        $isRegistered = $binding->map($this->bindings->isRegistered(...))->getOrElse(true);
+        $presence = ScriptBindingPresence::from(['isRegistered' => $isRegistered]);
+        $script = Script::create($actor, $binding, $presence, $data);
 
         yield new RaiseCompiledScriptsVersion();
 

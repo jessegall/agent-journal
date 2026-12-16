@@ -95,7 +95,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     private function noticeOf(InboxesApi $inboxes, MessageTextWriter $writer, Actor $actor): InboxMessageNotice
     {
         $messages = $inboxes->messagesOf($this->inboxId, [$this->messageId]);
-        $messageText = $writer->textsOf($messages, $actor);
+        $messageText = $writer->textsOf($messages);
 
         return InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId, $messageText);
     }
@@ -229,6 +229,6 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     {
         $messages = $inboxes->messagesOf($this->inboxId, $waitingIds);
 
-        return $writer->textsOf($messages, $actor);
+        return $writer->textsOf($messages);
     }
 }

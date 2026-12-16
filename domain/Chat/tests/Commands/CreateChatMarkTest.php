@@ -10,7 +10,6 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
-use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -48,7 +47,7 @@ final class CreateChatMarkTest extends EngineTestCase
         $this->assertSame(ChatMarkType::Working, $mark->type);
     }
 
-    public function test_a_working_mark_in_a_chat_the_writer_is_not_in_is_refused(): void
+    public function test_a_working_mark_in_a_chat_the_writer_is_not_in_is_written_too(): void
     {
         $chat = $this->chat();
 
@@ -56,7 +55,9 @@ final class CreateChatMarkTest extends EngineTestCase
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Looking around']);
         $command = new CreateChatMarkCommand($chat->id, $data, None::create());
 
-        $this->assertThrows(fn () => $this->asActor($stranger, fn () => $this->dispatch($command)), ChatMarkRefused::class);
+        $mark = $this->asActor($stranger, fn () => $this->dispatch($command));
+
+        $this->assertSame(ChatMarkType::Working, $mark->type);
     }
 
     private function chat(): InboxResource

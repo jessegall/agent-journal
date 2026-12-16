@@ -66,8 +66,6 @@ final class ScriptTestRun extends ChildModel
      */
     public static function create(Script $script, Actor $actor, array $results, TestedSource $source): self
     {
-        $script->assertEditable($source->access());
-
         $run = new self();
 
         $run->script_id = $script->id;

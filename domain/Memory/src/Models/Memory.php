@@ -141,7 +141,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         $memoryIds = [];
 
         foreach ($memories as $memory) {
-            if ($memory->weighWith($actor, $data)) {
+            if ($memory->weighWith($data)) {
                 $memoryIds[] = $memory->id;
             }
         }
@@ -216,18 +216,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         return MemoryListItemData::from($this);
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a memory that belongs to another actor.
-     */
-    private function assertOwnedBy(Actor $actor): void
-    {
-        if ($this->isDifferentActor($actor)) {
-            throw MemoryRefused::notOwned($this->number);
-        }
-    }
-
     // ----------[ Internals ]----------
 
     /**
@@ -259,10 +247,8 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * Gives the memory the weight the data names for it, when it names one; gives whether it did.
      */
-    private function weighWith(Actor $actor, WeighMemoriesData $data): bool
+    private function weighWith(WeighMemoriesData $data): bool
     {
-        $this->assertOwnedBy($actor);
-
         $weight = $data->weightOf($this->number);
 
         if ($weight === null) {
@@ -370,14 +356,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function withNumbers(Builder $query, array $numbers): void
     {
         $query->whereIn('number', $numbers);
-    }
-
-    /**
-     * Whether the actor is not the one who wrote it.
-     */
-    private function isDifferentActor(Actor $actor): bool
-    {
-        return $this->actor_id !== $actor->getKey();
     }
 
     /**

@@ -310,9 +310,9 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.not_editable' => 'Only its owner can change this script.',
     'refused.changed_since' => 'Someone else changed this script. Both versions are shown side by side: choose what to keep and save again.',
     'refused.shared_store_type' => 'The store :store holds a different type in :script. Start it with a value of that type.',
+    'refused.unknown_binding' => 'This script belongs to something the journal does not know. Choose another record.',
 
     // ----------[ Store Panel ]----------
 

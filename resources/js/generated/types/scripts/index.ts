@@ -212,7 +212,6 @@ export type ProfileScriptsPanelData = {
 readonly title: string,
 readonly emptyLine: string,
 readonly items: ListPageItemData[],
-readonly canCreate: boolean,
 readonly createHref: string,
 readonly binding: string,
 readonly nameLabel: string,
@@ -233,13 +232,15 @@ type: string,
 };
 export type ScriptAccess = {
 readonly seenSource: string | null,
-readonly isEditAllowed: boolean,
 };
 export type ScriptActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type ScriptBindingPresence = {
+readonly isRegistered: boolean,
 };
 export type ScriptChatPage = {
 chatId: string,

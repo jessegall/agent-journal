@@ -116,26 +116,6 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The inboxes among these ids the actor is a member of, by their id.
-     *
-     * @param  Actor  $member
-     * @param  list<string>  $inboxIds
-     * @return array<string, Inbox>
-     */
-    public function memberInboxesById(Actor $member, array $inboxIds): array
-    {
-        return Inbox::query()->withMember($member)->findMany($inboxIds)->keyBy('id')->all();
-    }
-
-    /**
-     * Whether the actor is a member of the inbox.
-     */
-    public function isMember(string $inboxId, Actor $actor): bool
-    {
-        return Inbox::query()->withMember($actor)->whereKey($inboxId)->exists();
-    }
-
-    /**
      * The inboxes the actor is a member of.
      *
      * @param  Actor  $actor
@@ -430,55 +410,37 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The inbox when the viewer is shown it; none for one the viewer is not in, has hidden, or that is gone.
+     * One upload by its id, read through its inbox; none for an upload that is gone.
      *
-     * @param  Actor  $viewer
-     * @param  string  $inboxId
-     * @return Option<Inbox>
-     */
-    public function shownInboxOf(Actor $viewer, string $inboxId): Option
-    {
-        return Inbox::query()->shownTo($viewer)->whereKey($inboxId)->option();
-    }
-
-    /**
-     * One upload by its id, read through an inbox the viewer is shown; none for an upload elsewhere or gone.
-     *
-     * @param  Actor  $viewer
      * @param  string  $uploadId
      * @return Option<Upload>
      */
-    public function shownUploadOf(Actor $viewer, string $uploadId): Option
+    public function findUpload(string $uploadId): Option
     {
-        $inbox = Inbox::query()->shownTo($viewer)->holdingUpload($uploadId)->option();
+        $inbox = Inbox::query()->holdingUpload($uploadId)->option();
 
-        return $inbox->map(static fn (Inbox $shown): Upload => $shown->getUpload($uploadId));
+        return $inbox->map(static fn (Inbox $found): Upload => $found->getUpload($uploadId));
     }
 
     /**
-     * One message by its id, read through an inbox the viewer is shown; none for a message elsewhere or gone.
+     * One message by its id, read through its inbox; none for a message that is gone.
      *
-     * @param  Actor  $viewer
      * @param  string  $messageId
      * @return Option<Message>
      */
-    public function shownMessageOf(Actor $viewer, string $messageId): Option
+    public function findMessage(string $messageId): Option
     {
-        $inbox = Inbox::query()->shownTo($viewer)->holdingMessage($messageId)->option();
+        $inbox = Inbox::query()->holdingMessage($messageId)->option();
 
-        return $inbox->map(static fn (Inbox $shown): Message => $shown->getMessage($messageId));
+        return $inbox->map(static fn (Inbox $found): Message => $found->getMessage($messageId));
     }
 
     /**
-     * One upload of the inbox, read through its inbox by one of its members.
+     * One upload of the inbox, read through its inbox.
      */
-    public function uploadOf(Actor $viewer, string $inboxId, string $uploadId): Upload
+    public function uploadOf(string $inboxId, string $uploadId): Upload
     {
-        $inbox = $this->findOrFail($inboxId);
-
-        $inbox->assertMember($viewer);
-
-        return $inbox->getUpload($uploadId);
+        return $this->findOrFail($inboxId)->getUpload($uploadId);
     }
 
     /**

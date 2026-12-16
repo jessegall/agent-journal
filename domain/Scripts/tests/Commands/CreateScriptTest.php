@@ -161,7 +161,7 @@ final class CreateScriptTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_a_script_of_a_profile_somebody_else_created_is_refused(): void
+    public function test_a_script_of_a_profile_somebody_else_created_is_made_too(): void
     {
         $this->actor();
 
@@ -169,11 +169,11 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $data = CreateScriptData::from(['name' => 'Taken', 'source' => self::STOP_SOURCE]);
-        $command = new CreateScriptCommand(new Some($binding->toText()), $data);
+        $data = CreateScriptData::from(['name' => 'Shared', 'source' => self::STOP_SOURCE]);
 
-        $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
-        $this->assertDatabaseCount('scripts', 0);
+        $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $data));
+
+        $this->assertDatabaseHas('scripts', ['name' => 'Shared', 'binding_id' => $binding->id]);
     }
 
     public function test_a_script_of_a_record_no_domain_registers_is_refused(): void

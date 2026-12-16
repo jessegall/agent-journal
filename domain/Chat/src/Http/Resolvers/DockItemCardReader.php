@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordCardData;
 use App\Http\RecordCards\RecordCardReader;
@@ -24,11 +23,10 @@ final readonly class DockItemCardReader
         private RecordCardReader $cards,
         private RecordPanelRegistry $panels,
         private InboxesApi $inboxes,
-        private CurrentActor $current,
     ) {}
 
     /**
-     * The items in a chat the viewer is a member of whose record shows a card, in their order, each with its card, its
+     * The items in a chat that is there whose record shows a card, in their order, each with its card, its
      * chat and its actions.
      *
      * @param  array<int, DockItem>  $items
@@ -37,12 +35,12 @@ final readonly class DockItemCardReader
     public function itemsOf(array $items): array
     {
         $inboxIds = array_values(array_unique(array_map(self::inboxIdOf(...), $items)));
-        $chats = $this->inboxes->memberInboxesById($this->current->actor(), $inboxIds);
-        $memberItems = self::itemsIn($items, $chats);
-        $references = array_map(self::referenceOf(...), $memberItems);
+        $chats = $this->inboxes->findMany($inboxIds);
+        $chatItems = self::itemsIn($items, $chats);
+        $references = array_map(self::referenceOf(...), $chatItems);
         $cards = $this->cards->cardsOf($references);
 
-        return $this->shownItemsOf($memberItems, $chats, $cards);
+        return $this->shownItemsOf($chatItems, $chats, $cards);
     }
 
     /**

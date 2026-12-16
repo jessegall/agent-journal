@@ -13,7 +13,6 @@ use App\Engine\Data\JournalDto;
 final class MarkWriteContext extends JournalDto
 {
     public function __construct(
-        public readonly bool $isMember,
         public readonly bool $isRunKnown,
         public readonly bool $isRunUnstopped,
     ) {}

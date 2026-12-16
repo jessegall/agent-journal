@@ -6,6 +6,7 @@ namespace App\Http\Menus;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
@@ -22,7 +23,7 @@ final readonly class RecordMenu implements ContextMenu, LazyMenu
 {
     public const string KEY = 'record';
 
-    public function __construct(private VisibleRecordReader $records) {}
+    public function __construct(private RecordTypeRegistry $records) {}
 
     /**
      * {@inheritDoc}
@@ -39,7 +40,7 @@ final readonly class RecordMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        $record = RecordReference::findInText($request->subject)->flatMap(fn (RecordReference $reference): Option => $this->records->find($reference, $request->actor));
+        $record = RecordReference::findInText($request->subject)->flatMap($this->records->findRecord(...));
 
         return $record->map(self::ofRecord(...));
     }

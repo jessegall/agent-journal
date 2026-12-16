@@ -30,10 +30,4 @@ final readonly class ProfileScriptBinding implements ScriptBinding
 
         return array_map(RecordReference::of(...), $profiles);
     }
-
-    #[Override]
-    public function canEdit(Actor $actor, RecordReference $record): bool
-    {
-        return Profile::query()->whereKey($record->id)->ofActor($actor)->exists();
-    }
 }

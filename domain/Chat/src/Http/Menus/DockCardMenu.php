@@ -20,8 +20,8 @@ use Override;
 use PhpOption\Option;
 
 /**
- * The menu of a docked card: its own controls first, then the menu of its record; none for a card of a chat the viewer
- * is not in, or whose record the viewer cannot see.
+ * The menu of a docked card: its own controls first, then the menu of its record; none for a card or a record that is
+ * gone.
  */
 final readonly class DockCardMenu implements ContextMenu, LazyMenu
 {

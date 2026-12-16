@@ -31,11 +31,11 @@ final class ChatRequest extends RecordRequest
     private const string BEFORE_FIELD = 'before';
 
     /**
-     * The inbox the viewer is a member of, read once for the request.
+     * The inbox the address names, read once for the request.
      *
      * @var Option<Inbox>|null
      */
-    private Option|null $memberInbox = null;
+    private Option|null $inbox = null;
 
     /**
      * The first message of the chat the viewer has not read, read once for the request.
@@ -45,12 +45,12 @@ final class ChatRequest extends RecordRequest
     private Option|null $firstUnreadMessage = null;
 
     /**
-     * The inbox the chat is; not found when it does not exist or the viewer is not its member.
+     * The inbox the chat is; not found when it does not exist.
      */
     #[Override]
     public function record(): Inbox
     {
-        return $this->memberInbox()->getOrThrow(new NotFoundHttpException());
+        return $this->inbox()->getOrThrow(new NotFoundHttpException());
     }
 
     /**
@@ -155,7 +155,7 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
-     * Refuses anyone who is not a member of the chat as not found, before any read of the page or action on it.
+     * Refuses a chat that does not exist as not found, before any read of the page or action on it.
      */
     #[Override]
     protected function prepareForValidation(): void
@@ -164,15 +164,13 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
-     * The inbox the address names, when the viewer is its member.
+     * The inbox the address names; none when it does not exist.
      *
      * @return Option<Inbox>
      */
-    private function memberInbox(): Option
+    private function inbox(): Option
     {
-        $viewer = $this->container->make(CurrentActor::class)->actor();
-
-        return $this->memberInbox ??= $this->makeApi(InboxesApi::class)->memberInboxOf($viewer, $this->recordId());
+        return $this->inbox ??= $this->makeApi(InboxesApi::class)->find($this->recordId());
     }
 
     /**

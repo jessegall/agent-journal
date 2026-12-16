@@ -37,18 +37,18 @@ final class ScriptRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a script of a record whose kind no enabled domain registers.
+     */
+    public static function unknownBinding(): self
+    {
+        return new self('script.unknown_binding', __('scripts.refused.unknown_binding'), 'binding');
+    }
+
+    /**
      * The refusal for a save over a version saved after the writer started.
      */
     public static function changedSince(): self
     {
         return new self('script.changed_since', __('scripts.refused.changed_since'), 'source');
-    }
-
-    /**
-     * The refusal for a change to a script of a record by somebody who may not change it.
-     */
-    public static function notEditable(): self
-    {
-        return new self('script.not_editable', __('scripts.refused.not_editable'), 'source');
     }
 }

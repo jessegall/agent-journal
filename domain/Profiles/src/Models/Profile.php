@@ -17,7 +17,6 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Menus\Contracts\RestrictedRecord;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -41,7 +40,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -92,7 +90,7 @@ use Spatie\LaravelData\DataCollection;
  * @mixin \Eloquent
  */
 #[Table('profiles')]
-final class Profile extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord, RestrictedRecord
+final class Profile extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -407,18 +405,6 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         return [
             ProfileEvent::class,
         ];
-    }
-
-    /**
-     * The profiles a user can choose; nobody sees one the journal uses itself.
-     *
-     * @param  Actor  $actor
-     * @return Builder<covariant Model>
-     */
-    #[Override]
-    public static function visibleTo(Actor $actor): Builder
-    {
-        return self::query()->offered();
     }
 
     // ----------[ Scopes ]----------

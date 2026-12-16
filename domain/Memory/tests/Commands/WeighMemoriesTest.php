@@ -11,7 +11,6 @@ use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Events\MemoriesWeighed;
-use Domain\Memory\Exceptions\MemoryRefused;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Validation\ValidationException;
@@ -51,15 +50,16 @@ final class WeighMemoriesTest extends EngineTestCase
         $this->assertDatabaseHas('memories', ['id' => $memory->id, 'weight' => 5]);
     }
 
-    public function test_a_memory_of_another_actor_is_refused(): void
+    public function test_a_memory_of_another_actor_is_weighed_too(): void
     {
         $owner = $this->actor();
         $memory = $this->memory($owner, 5);
         $command = new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 1]]));
 
         $this->actor();
+        $this->dispatch($command);
 
-        $this->assertThrows(fn () => $this->dispatch($command), MemoryRefused::class);
+        $this->assertDatabaseHas('memories', ['id' => $memory->id, 'weight' => 1]);
     }
 
     private function memory(Actor $actor, int $weight): MemoryResource

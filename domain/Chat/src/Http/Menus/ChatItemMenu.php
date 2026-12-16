@@ -10,14 +10,13 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Str;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * The menu of one item a chat shows, marked by its chat and its own key; none for an item of a chat the viewer is not
- * shown.
+ * The menu of one item a chat shows, marked by its chat and its own key; none for an item or a chat that is gone.
  *
  * @template TItem of object
  */
@@ -51,12 +50,15 @@ abstract readonly class ChatItemMenu implements ContextMenu, LazyMenu
     {
         $inboxId = Str::before($request->subject, ':');
         $itemKey = Str::after($request->subject, ':');
-        $chatSubject = $this->inboxes->shownInboxOf($request->actor, $inboxId)->map(
-            static fn (Inbox $shown): string => InboxSubject::of($shown->id),
-        );
 
-        return $chatSubject->flatMap(fn (string $shownSubject): Option => $this->itemOf($shownSubject, $itemKey))
-            ->map(fn (object $item): MenuData => $this->menuOf($request->subject, $item));
+        foreach ($this->inboxes->find($inboxId) as $inbox) {
+            $chatSubject = InboxSubject::of($inbox->id);
+
+            return $this->itemOf($chatSubject, $itemKey)
+                ->map(fn (object $item): MenuData => $this->menuOf($request->subject, $item));
+        }
+
+        return None::create();
     }
 
     /**

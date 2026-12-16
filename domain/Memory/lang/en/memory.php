@@ -62,7 +62,6 @@ return [
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Memory :number is finished and cannot be changed to :status.',
-    'refused.not_owned' => 'Memory :number belongs to someone else.',
 
     // ----------[ Resource ]----------
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Messages;
 
-use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
@@ -25,15 +24,14 @@ final readonly class MessageTextWriter
      * The messages as the reader reads them, one after another.
      *
      * @param  iterable<Message>  $messages
-     * @param  Actor  $reader
      * @return string
      */
-    public function textsOf(iterable $messages, Actor $reader): string
+    public function textsOf(iterable $messages): string
     {
         $texts = [];
 
         foreach ($messages as $message) {
-            $texts[] = $this->textOf($message, $reader);
+            $texts[] = $this->textOf($message);
         }
 
         return implode("\n\n", $texts);
@@ -43,14 +41,14 @@ final readonly class MessageTextWriter
      * A message as the reader reads it, after the line naming the record its chat is about and the message it answers
      * as Markdown quote lines.
      */
-    public function textOf(Message $message, Actor $reader): string
+    public function textOf(Message $message): string
     {
         $replied = $this->inboxes->repliedMessageOf($message->inbox_id, $message->id);
         $quote = $replied->map(self::quoteOf(...))->getOrElse('');
         $uploads = $this->inboxes->uploadsOfMessage($message->inbox_id, $message->id);
         $files = $uploads->map($this->attachmentOf(...))->all();
         $inbox = $this->inboxes->findOrFail($message->inbox_id);
-        $subject = $this->records->lineOf($inbox, $reader);
+        $subject = $this->records->lineOf($inbox);
 
         $texts = array_filter([
             $subject,

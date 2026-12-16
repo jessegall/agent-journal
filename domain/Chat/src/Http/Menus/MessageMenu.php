@@ -22,8 +22,8 @@ use Override;
 use PhpOption\Option;
 
 /**
- * The menu of one chat message: Reply, Quote and React, then Copy message with its exact text; none for a message in a
- * chat the viewer is not shown.
+ * The menu of one chat message: Reply, Quote and React, then Copy message with its exact text; none for a message that
+ * is gone.
  */
 final readonly class MessageMenu implements ContextMenu, LazyMenu
 {
@@ -50,7 +50,7 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return $this->inboxes->shownMessageOf($request->actor, $request->subject)->map(self::ofMessage(...));
+        return $this->inboxes->findMessage($request->subject)->map(self::ofMessage(...));
     }
 
     /**

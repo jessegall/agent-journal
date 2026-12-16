@@ -129,7 +129,7 @@ final class UpdateScriptTest extends EngineTestCase
         ]));
     }
 
-    public function test_a_change_by_somebody_but_the_creator_of_its_record_is_refused(): void
+    public function test_somebody_but_the_creator_of_its_record_changes_it_too(): void
     {
         $this->actor();
 
@@ -143,9 +143,11 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $changedData = UpdateScriptData::from(['name' => 'Taken']);
+        $changedData = UpdateScriptData::from(['name' => 'Renamed']);
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changedData)), ScriptRefused::class);
+        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changedData));
+
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'name' => 'Renamed']);
     }
 
     public function test_a_rename_reads_no_competing_script(): void

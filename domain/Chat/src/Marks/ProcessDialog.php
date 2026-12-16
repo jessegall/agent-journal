@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Marks;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -42,7 +41,7 @@ final readonly class ProcessDialog implements MarkDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function read(ChatMark $mark, Actor $viewer, array $payload): MarkDialogData
+    public function read(ChatMark $mark, array $payload): MarkDialogData
     {
         $processId = $mark->process_id->filter(static fn (string $id): bool => $id === ($payload['id'] ?? null));
         $runId = $mark->run_id->getOrElse('');

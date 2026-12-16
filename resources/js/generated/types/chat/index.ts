@@ -171,9 +171,6 @@ readonly type: ChatMarkType,
 readonly subject: string,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
-export type ChatMembership = {
-readonly isMember: boolean,
-};
 export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
@@ -474,12 +471,10 @@ readonly isRunning: boolean,
 readonly status: string,
 };
 export type MarkWriteContext = {
-readonly isMember: boolean,
 readonly isRunKnown: boolean,
 readonly isRunUnstopped: boolean,
 };
 export type MarkWriter = {
-readonly isMember: boolean,
 readonly runSubject: string | null,
 };
 export type MessageDelivery = 'waiting' | 'delivered' | 'read' | 'replied';

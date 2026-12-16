@@ -90,7 +90,7 @@ final readonly class HookController
 
         $this->delivery->attempt(
             SessionReplyPrepared::class,
-            fn () => $this->announceStart($origin, $hookId, $call, $response, $stdout),
+            fn () => $this->announceStart($origin, $hookId, $call, $stdout),
         );
     }
 
@@ -101,11 +101,10 @@ final readonly class HookController
         RunOrigin $origin,
         string $hookId,
         HookCall $call,
-        HookResponse $response,
         string $stdout,
     ): void {
         try {
-            $this->starts->keep($origin, $hookId, $stdout, $response->access, $call->isAfterCompaction());
+            $this->starts->keep($origin, $hookId, $stdout, $call->isAfterCompaction());
 
             $this->events->dispatch(new SessionReplyPrepared($origin, $hookId));
         } finally {

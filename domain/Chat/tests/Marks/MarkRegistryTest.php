@@ -80,7 +80,7 @@ final class MarkRegistryTest extends EngineTestCase
 
         DB::table('chat_marks')->where('id', $mark->id)->update(['snapshot' => 'damaged']);
 
-        $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($mark->id), $this->user);
+        $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($mark->id));
 
         $this->assertTrue($dialog->content->isEmpty());
         $this->assertSame(__('chat.mark_dialog.unavailable'), $dialog->facts[0]->value);
@@ -91,7 +91,7 @@ final class MarkRegistryTest extends EngineTestCase
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
         $written = $this->dispatch(new CreateChatMarkCommand($this->chatId, $data, None::create()));
 
-        $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($written->id), $this->user);
+        $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($written->id));
 
         $this->assertTrue($dialog->content->isEmpty());
         $this->assertSame([], $dialog->facts);
@@ -107,8 +107,6 @@ final class MarkRegistryTest extends EngineTestCase
         $payload = [
             'hook' => $reply,
             'file' => null,
-            'subjects' => [],
-            'actorOnly' => false,
             'unavailable' => false,
         ];
 

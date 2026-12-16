@@ -45,23 +45,21 @@ function create(): void {
         <template v-for="item in scripts.items" :key="item.key">
             <ListPageItem :item="item" />
         </template>
-        <template v-if="scripts.canCreate">
-            <form
-                class="flex flex-col gap-3 border-t border-line px-4 py-3"
-                data-profile-script-create
-                @submit.prevent="create"
-            >
-                <Field v-model="form.name" :label="scripts.nameLabel" :error="form.errors.name" />
-                <Field
-                    v-model="form.source"
-                    :label="scripts.sourceLabel"
-                    :error="form.errors.source"
-                    multiline
-                    code
-                    :rows="6"
-                />
-                <PrimaryButton type="submit" :pending="form.processing">{{ scripts.createLabel }}</PrimaryButton>
-            </form>
-        </template>
+        <form
+            class="flex flex-col gap-3 border-t border-line px-4 py-3"
+            data-profile-script-create
+            @submit.prevent="create"
+        >
+            <Field v-model="form.name" :label="scripts.nameLabel" :error="form.errors.name" />
+            <Field
+                v-model="form.source"
+                :label="scripts.sourceLabel"
+                :error="form.errors.source"
+                multiline
+                code
+                :rows="6"
+            />
+            <PrimaryButton type="submit" :pending="form.processing">{{ scripts.createLabel }}</PrimaryButton>
+        </form>
     </section>
 </template>

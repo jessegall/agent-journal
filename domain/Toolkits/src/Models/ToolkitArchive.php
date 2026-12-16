@@ -24,7 +24,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * A release archive a user wants programs from: checked once by a job, and saved as tools only by who requested it.
+ * A release archive a user wants programs from: checked once by a job, and saved as tools once.
  *
  * @property string $id
  * @property string $actor_id
@@ -126,15 +126,13 @@ final class ToolkitArchive extends RootModel
     }
 
     /**
-     * Records that the programs are tools now, for the actor who had the archive checked.
-     *
-     * @param  Actor  $actor
+     * Records that the programs are tools now.
      *
      * @throws ArchiveRefused
      */
-    public function finish(Actor $actor): void
+    public function finish(): void
     {
-        $this->assertReadyFor($actor);
+        $this->assertReady();
 
         $this->changeStatus(ArchiveStatus::Saved);
     }
@@ -189,17 +187,13 @@ final class ToolkitArchive extends RootModel
     }
 
     /**
-     * Refuses to save an archive that was not checked, was saved already, or that another actor had checked.
-     *
-     * @param  Actor  $actor
+     * Refuses to save an archive that was not checked or was saved already.
      *
      * @throws ArchiveRefused
      */
-    private function assertReadyFor(Actor $actor): void
+    private function assertReady(): void
     {
-        $isReady = $this->status->is(ArchiveStatus::Checked) && $this->actor_id === $actor->getKey();
-
-        if (! $isReady) {
+        if ($this->status->isNot(ArchiveStatus::Checked)) {
             throw ArchiveRefused::notChecked();
         }
     }

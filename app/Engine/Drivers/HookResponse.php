@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\States\ContextAccess;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -20,14 +19,12 @@ final readonly class HookResponse
      * @param  Option<string>  $reason
      * @param  string  $context
      * @param  Option<string>  $shellCommand  the line the requested shell tool runs in place of the one asked for
-     * @param  ContextAccess  $access
      */
     public function __construct(
         public HookDecision $decision,
         public Option $reason,
         public string $context,
         public Option $shellCommand,
-        public ContextAccess $access = new ContextAccess(),
     ) {}
 
     /**

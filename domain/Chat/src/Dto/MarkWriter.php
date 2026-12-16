@@ -14,11 +14,9 @@ use PhpOption\Option;
 final class MarkWriter extends JournalDto
 {
     /**
-     * @param  bool  $isMember
      * @param  Option<string>  $runSubject  the subject of the writer's run; none outside a run
      */
     public function __construct(
-        public readonly bool $isMember,
         public readonly Option $runSubject,
     ) {}
 }

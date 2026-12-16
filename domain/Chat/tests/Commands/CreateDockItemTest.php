@@ -118,14 +118,14 @@ final class CreateDockItemTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatch(new CreateDockItemCommand($inboxId, $data)), ValidationException::class);
     }
 
-    public function test_somebody_outside_the_chat_is_refused(): void
+    public function test_somebody_outside_the_chat_docks_a_card_too(): void
     {
         $inboxId = $this->dockChat();
         $data = CreateDockItemData::from(['record' => $this->taskRecord()]);
 
         $outsider = $this->newActor();
-        $docking = fn () => $this->asActor($outsider, fn () => $this->dispatch(new CreateDockItemCommand($inboxId, $data)));
+        $docked = $this->asActor($outsider, fn () => $this->dispatch(new CreateDockItemCommand($inboxId, $data)));
 
-        $this->assertThrows($docking, DockItemRefused::class);
+        $this->assertSame($data->record, $this->storedDockItem($docked->id)->record);
     }
 }

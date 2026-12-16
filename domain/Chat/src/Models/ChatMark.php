@@ -181,11 +181,11 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Deletes the Working mark the actor wrote; any other mark is refused.
+     * Deletes the Working mark; any other mark is refused.
      */
-    public function deleteBy(Actor $actor): void
+    public function deleteWorkingMark(): void
     {
-        $this->assertWorkingMarkOf($actor);
+        $this->assertWorkingMark();
 
         $this->delete();
     }
@@ -360,15 +360,11 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Refuses a mark from a writer outside the chat or of an unknown run, and, for any line but a step of the run
-     * itself, from a run somebody requested to stop.
+     * Refuses a mark of an unknown run, and, for any line but a step of the run itself, from a run somebody requested to
+     * stop.
      */
     private static function assertWritable(MarkWriteContext $conditions, MarkWrite $write): void
     {
-        if (! $conditions->isMember) {
-            throw ChatMarkRefused::notMember();
-        }
-
         $isRunRefused = ! $conditions->isRunKnown || ($write->needsUnstoppedRun() && ! $conditions->isRunUnstopped);
 
         if ($isRunRefused) {
@@ -391,29 +387,22 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Refuses any mark but a Working mark the actor wrote.
+     * Refuses any mark but a Working mark.
      */
-    private function assertWorkingMarkOf(Actor $actor): void
+    private function assertWorkingMark(): void
     {
-        $isCallersWorkingMark = $this->type->is(ChatMarkType::Working) && $this->actor_id === $actor->getKey();
-
-        if (! $isCallersWorkingMark) {
+        if ($this->type->isNot(ChatMarkType::Working)) {
             throw ChatMarkRefused::notWrittenByCaller();
         }
     }
 
     /**
-     * Refuses a Working mark from a writer outside its chat, or from a run that works in another chat; the marks the
-     * journal writes itself pass.
+     * Refuses a Working mark from a run that works in another chat; the marks the journal writes itself pass.
      */
     private function assertWrittenBy(MarkWriter $writer, Inbox $inbox): void
     {
         if ($this->type->isNot(ChatMarkType::Working)) {
             return;
-        }
-
-        if (! $writer->isMember) {
-            throw ChatMarkRefused::notMember();
         }
 
         $chatSubject = InboxSubject::of($inbox->id);
@@ -457,7 +446,7 @@ final class ChatMark extends RootModel
 
     /**
      * Creates the mark of one occurrence once: the mark written for that occurrence before comes back as it was, and a
-     * writer who is no member of the chat, or whose run is unknown or stopped, is refused.
+     * writer whose run is unknown or stopped is refused.
      *
      * @param  Actor  $actor
      * @param  Inbox  $inbox

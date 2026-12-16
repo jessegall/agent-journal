@@ -166,10 +166,10 @@ final class DockProcessOfChatTest extends EngineTestCase
     }
 
     /**
-     * What the mark opens for the signed-in actor.
+     * What the mark opens.
      */
     private function dialogOf(ChatMark $mark): MarkDialogData
     {
-        return $this->app->make(MarkRegistry::class)->read($mark, $this->current()->actor());
+        return $this->app->make(MarkRegistry::class)->read($mark);
     }
 }

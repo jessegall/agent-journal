@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Records;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\RecordReference;
-use App\Http\Menus\VisibleRecordReader;
+use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,8 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class DownloadRecordController
 {
     public function __construct(
-        private VisibleRecordReader $records,
-        private CurrentActor $actors,
+        private RecordTypeRegistry $records,
         private ResponseFactory $responses,
     ) {}
 
@@ -34,7 +32,7 @@ final readonly class DownloadRecordController
     {
         $reference = new RecordReference($type, $id);
 
-        $record = $this->records->find($reference, $this->actors->actor())
+        $record = $this->records->findRecord($reference)
             ->flatMap(self::downloadableOf(...))
             ->getOrThrow(new NotFoundHttpException());
 

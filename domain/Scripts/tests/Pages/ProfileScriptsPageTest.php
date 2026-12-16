@@ -33,11 +33,10 @@ final class ProfileScriptsPageTest extends EngineTestCase
             ->where('panel.openKey', 'scripts')
             ->has('scripts.items', 1)
             ->where('scripts.items.0.label', 'For the profile')
-            ->where('scripts.canCreate', true)
             ->etc());
     }
 
-    public function test_another_user_sees_no_way_to_make_one(): void
+    public function test_another_user_makes_one_too(): void
     {
         $this->actor();
 
@@ -45,8 +44,14 @@ final class ProfileScriptsPageTest extends EngineTestCase
 
         $this->actor();
 
+        $this->post(route('scripts.create'), [
+            'name' => 'By another user',
+            'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+            'binding' => $this->bindingOf($profile->id),
+        ])->assertRedirect();
+
         $this->get(route('profiles.scripts', $profile->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('scripts.canCreate', false)
+            ->where('scripts.items.0.label', 'By another user')
             ->etc());
     }
 

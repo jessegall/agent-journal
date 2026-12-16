@@ -11,7 +11,6 @@ use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Menus\Contracts\RestrictedRecord;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -37,7 +36,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
@@ -83,7 +81,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
-final class Inbox extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, RestrictedRecord
+final class Inbox extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use InboxRelationApi;
     use MatchesWords;
@@ -223,7 +221,8 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Records the actor as a reader of the messages others wrote that it was shown, and that it opened the inbox now.
+     * Records the actor as a reader of the messages others wrote that it was shown, and, for a member, that it opened the
+     * inbox now.
      *
      * @param  Actor  $actor
      * @param  Collection<int, Message>  $shown
@@ -234,16 +233,16 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
 
         $this->readMessages($actor, $others);
 
-        $this->firstMembershipsOf($actor)->get()->open();
+        foreach ($this->firstMembershipsOf($actor) as $member) {
+            $member->open();
+        }
     }
 
     /**
-     * Records the actor as a reader of the message; only a member opens one.
+     * Records the actor as a reader of the message.
      */
     public function readMessage(Actor $actor, Message $message): void
     {
-        $this->assertMember($actor);
-
         $message->read($actor);
     }
 
@@ -255,8 +254,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function readMessages(Actor $actor, Collection $messages): void
     {
-        $this->assertMember($actor);
-
         foreach ($messages as $message) {
             $message->read($actor);
         }
@@ -575,18 +572,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         return [
             InboxEvent::class,
         ];
-    }
-
-    /**
-     * The inboxes the actor is a member of, also those the member hid.
-     *
-     * @param  Actor  $actor
-     * @return Builder<covariant Model>
-     */
-    #[Override]
-    public static function visibleTo(Actor $actor): Builder
-    {
-        return self::query()->withMember($actor);
     }
 
     // ----------[ Scopes ]----------

@@ -108,12 +108,10 @@ final class Upload extends ChildModel implements PreviewableFile
     // ----------[ Constructors ]----------
 
     /**
-     * A file a member stores in the inbox before writing the message it belongs to.
+     * A file an actor stores in the inbox before writing the message it belongs to.
      */
     public static function create(Inbox $inbox, Actor $actor, CreateUploadData $data): self
     {
-        $inbox->assertMember($actor);
-
         $file = $data->file;
         $upload = new self();
 
@@ -151,9 +149,8 @@ final class Upload extends ChildModel implements PreviewableFile
     /**
      * Moves the file to the shared folder, where every agent finds it.
      */
-    public function share(Inbox $inbox, Actor $actor): void
+    public function share(): void
     {
-        $inbox->assertMember($actor);
         $this->assertNotShared();
 
         $sharedPath = self::SHARED_FOLDER.'/'.Str::ulid().'/'.basename($this->stored_path);
@@ -168,12 +165,10 @@ final class Upload extends ChildModel implements PreviewableFile
     }
 
     /**
-     * Deletes the file and its stored copy on behalf of a member of its inbox.
+     * Deletes the file and its stored copy.
      */
-    public function deleteBy(Inbox $inbox, Actor $actor): void
+    public function deleteWithFile(): void
     {
-        $inbox->assertMember($actor);
-
         Storage::disk(self::DISK)->delete($this->stored_path);
 
         $this->delete();

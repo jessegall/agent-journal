@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Marks;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\MarkDialog;
@@ -32,7 +31,7 @@ final readonly class MemoryDialog implements MarkDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function read(ChatMark $mark, Actor $viewer, array $payload): MarkDialogData
+    public function read(ChatMark $mark, array $payload): MarkDialogData
     {
         $text = $payload['text'] ?? null;
         $isReadable = is_int($payload['number'] ?? null) && is_string($text);

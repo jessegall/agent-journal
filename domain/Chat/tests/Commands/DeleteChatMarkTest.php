@@ -43,14 +43,15 @@ final class DeleteChatMarkTest extends EngineTestCase
         $this->assertDatabaseCount('chat_marks', 1);
     }
 
-    public function test_the_working_mark_of_somebody_else_is_not_deleted(): void
+    public function test_the_working_mark_of_somebody_else_is_deleted_too(): void
     {
         $chat = $this->chat();
         $mark = $this->mark($chat->id, ChatMarkType::Working);
         $command = new DeleteChatMarkCommand($mark->id);
 
-        $this->assertThrows(fn () => $this->asActor($this->newActor(), fn () => $this->dispatch($command)), ChatMarkRefused::class);
-        $this->assertDatabaseCount('chat_marks', 1);
+        $this->asActor($this->newActor(), fn () => $this->dispatch($command));
+
+        $this->assertDatabaseCount('chat_marks', 0);
     }
 
     private function mark(string $chatId, ChatMarkType $type): ChatMarkResource

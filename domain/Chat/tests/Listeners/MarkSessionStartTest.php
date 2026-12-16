@@ -45,7 +45,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->assertCount(1, $marks);
         $this->assertTrue($marks[0]->isOfAction(ChatDomain::class, MarkRegistry::START));
-        $this->assertSame($reply, $this->dialogOf($marks[0], $user)->content->get()->hook);
+        $this->assertSame($reply, $this->dialogOf($marks[0])->content->get()->hook);
     }
 
     public function test_a_start_after_a_compaction_draws_the_compaction_line_and_then_the_start(): void
@@ -67,10 +67,10 @@ final class MarkSessionStartTest extends EngineTestCase
         $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($chatId));
 
         $this->assertSame([MarkRegistry::START, MarkRegistry::COMPACT, MarkRegistry::START], $keys);
-        $this->assertTrue($this->dialogOf($this->marksIn($chatId)[0], $user)->content->isDefined());
+        $this->assertTrue($this->dialogOf($this->marksIn($chatId)[0])->content->isDefined());
     }
 
-    public function test_a_fellow_member_sees_only_the_summary_of_a_start_that_holds_the_agent_s_memories(): void
+    public function test_a_fellow_member_reads_a_start_that_holds_the_agent_s_memories(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -84,11 +84,10 @@ final class MarkSessionStartTest extends EngineTestCase
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), "inbox:{$chatId}", DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $reply = $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk()->json('stdout');
-        $dialog = $this->dialogOf($this->marksIn($chatId)[0], $user);
+        $dialog = $this->dialogOf($this->marksIn($chatId)[0]);
 
         $this->assertStringContainsString('Canary', $reply);
-        $this->assertTrue($dialog->content->isEmpty());
-        $this->assertStringNotContainsString('Canary', (string) json_encode($dialog->toArray()));
+        $this->assertSame($reply, $dialog->content->get()->hook);
     }
 
     public function test_a_refused_session_start_marks_nothing(): void
@@ -131,11 +130,11 @@ final class MarkSessionStartTest extends EngineTestCase
     }
 
     /**
-     * What the mark opens for the viewer.
+     * What the mark opens.
      */
-    private function dialogOf(ChatMark $mark, Actor $viewer): MarkDialogData
+    private function dialogOf(ChatMark $mark): MarkDialogData
     {
-        return $this->app->make(MarkRegistry::class)->read($mark, $viewer);
+        return $this->app->make(MarkRegistry::class)->read($mark);
     }
 
     /**

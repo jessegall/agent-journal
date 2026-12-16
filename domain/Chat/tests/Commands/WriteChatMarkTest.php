@@ -12,7 +12,6 @@ use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
-use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
@@ -41,14 +40,16 @@ final class WriteChatMarkTest extends EngineTestCase
         $this->assertSame(1, ChatMark::query()->inInbox($chatId)->count());
     }
 
-    public function test_a_run_of_an_actor_outside_the_chat_is_refused(): void
+    public function test_a_run_of_an_actor_outside_the_chat_writes_its_mark_too(): void
     {
         $user = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->newActor()])->id;
         $runId = $this->startChatRun($user, $chatId);
         $origin = new RunOrigin($runId, $user->getKey(), InboxSubject::of($chatId));
 
-        $this->assertThrows(fn () => $this->writeStopped($origin), ChatMarkRefused::class);
+        $this->writeStopped($origin);
+
+        $this->assertSame(1, ChatMark::query()->inInbox($chatId)->count());
     }
 
     /**

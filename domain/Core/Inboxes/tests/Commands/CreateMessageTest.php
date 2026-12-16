@@ -9,7 +9,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
-use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use PhpOption\None;
 
@@ -33,17 +32,13 @@ final class CreateMessageTest extends EngineTestCase
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->number === 2);
     }
 
-    public function test_an_actor_outside_the_inbox_is_refused(): void
+    public function test_an_actor_outside_the_inbox_writes_too(): void
     {
-        $this->actor();
-
+        $writer = $this->actor();
         $inbox = $this->inboxWith();
 
-        $this->assertThrows(
-            fn () => $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Hi']), None::create())),
-            InboxRefused::class,
-        );
+        $message = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Hi']), None::create()));
 
-        $this->assertDatabaseCount('messages', 0);
+        $this->assertSame($writer->getKey(), $message->actorId);
     }
 }

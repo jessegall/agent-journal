@@ -12,14 +12,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class ChatMarkRefused extends DomainRefusal
 {
     /**
-     * The refusal for a mark in a chat the writer is no member of.
-     */
-    public static function notMember(): self
-    {
-        return new self('chat_mark.not_member', __('chat.chat_mark_refused.not_member'));
-    }
-
-    /**
      * The refusal for an agent marking another chat than the one it works in.
      */
     public static function wrongChat(): self
@@ -36,7 +28,7 @@ final class ChatMarkRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for deleting a mark of the journal or of somebody else.
+     * The refusal for deleting a mark of the journal, which is no Working mark.
      */
     public static function notWrittenByCaller(): self
     {

@@ -8,16 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Scripts\Data\UpdateScriptData;
+use Domain\Scripts\Dto\ScriptAccess;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Models\Script;
-use Domain\Scripts\Support\ScriptAccessResolver;
 use Generator;
 
 #[Handles(UpdateScriptCommand::class)]
 final readonly class UpdateScriptHandler extends CommandHandler
 {
-    public function __construct(private ScriptAccessResolver $access) {}
-
     /**
      * Updates the script, and has every process load the scripts again.
      *
@@ -29,7 +27,7 @@ final readonly class UpdateScriptHandler extends CommandHandler
      */
     public function handle(UpdateScriptCommand $command, Script $script, Actor $actor, UpdateScriptData $data): Generator
     {
-        $access = $this->access->accessOf($actor, $script->binding(), $command->baseSource);
+        $access = ScriptAccess::from(['seenSource' => $command->baseSource]);
 
         $script->updateWith($actor, $access, $data);
 

@@ -241,7 +241,7 @@ final class MessagesState extends ActorState
     {
         $reader = $this->actors->actorOf($this->actorId);
 
-        return implode("\n\n", [$opening, $this->writer->textsOf($messages, $reader)]);
+        return implode("\n\n", [$opening, $this->writer->textsOf($messages)]);
     }
 
     /**

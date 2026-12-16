@@ -16,7 +16,7 @@ decides which command an item runs.
 
 - Write one class that implements `App\Http\Menus\Contracts\ContextMenu` with a `KEY` constant, such as
   `Domain\Chat\Http\Menus\MessageMenu` with `chat.message`. A menu read when it opens also implements `LazyMenu`:
-  `open(MenuRequest)` returns the menu, or none when the actor cannot see its subject. Never throw for that.
+  `open(MenuRequest)` returns the menu, or none when its subject is gone. Never throw for that.
 - Name the class in the domain class's `contextMenus()` (`ContextMenuProvider`).
 - The data the page sends carries the menu's mark, `<key>/<subject>`, by implementing `App\Engine\Data\Contextual`. The
   shared parts read that mark: a list row and a reader do it themselves.

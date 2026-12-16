@@ -27,8 +27,7 @@ final readonly class CreateChatMarkHandler extends CommandHandler
         CreateChatMarkData $data,
     ): ChatMark {
         $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
-        $isMember = $this->inboxes->isMember($command->inboxId, $actor);
-        $writer = MarkWriter::from(['isMember' => $isMember, 'runSubject' => $this->run->subject()]);
+        $writer = MarkWriter::from(['runSubject' => $this->run->subject()]);
 
         return ChatMark::create($actor, $inbox, $command->toolCallId, $writer, $data);
     }

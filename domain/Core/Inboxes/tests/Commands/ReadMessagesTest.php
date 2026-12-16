@@ -9,7 +9,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[CommandTest(ReadMessagesCommand::class)]
@@ -31,15 +30,18 @@ final class ReadMessagesTest extends EngineTestCase
         $this->assertSame([$second->id], $inboxes->unreadMessageIdsOf($inbox->id, $reader));
     }
 
-    public function test_someone_outside_the_inbox_reads_nothing(): void
+    public function test_someone_outside_the_inbox_reads_its_messages_too(): void
     {
         $writer = $this->newActor();
-        $stranger = $this->actor();
+
+        $this->actor();
+
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer]);
+        $message = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Open'])));
 
-        $this->expectException(InboxRefused::class);
+        $this->dispatch(new ReadMessagesCommand($inbox->id, [$message->id]));
 
-        $this->asActor($stranger, fn () => $this->dispatch(new ReadMessagesCommand($inbox->id, [])));
+        $this->assertDatabaseCount('message_readers', 1);
     }
 }

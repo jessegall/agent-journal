@@ -10,7 +10,6 @@ use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageUpdated;
-use Domain\Core\Inboxes\Exceptions\MessageRefused;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
@@ -33,7 +32,7 @@ final class UpdateMessageTest extends EngineTestCase
         $this->assertRaised(MessageUpdated::class);
     }
 
-    public function test_another_actor_is_refused(): void
+    public function test_another_actor_changes_the_body_too(): void
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
@@ -41,7 +40,8 @@ final class UpdateMessageTest extends EngineTestCase
         $command = new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::from(['body' => 'Theirs']));
 
         $this->actor();
+        $this->dispatch($command);
 
-        $this->assertThrows(fn () => $this->dispatch($command), MessageRefused::class);
+        $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Theirs']);
     }
 }

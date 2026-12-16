@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Readers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\RecordReference;
+use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
-use App\Http\Menus\VisibleRecordReader;
 use App\Http\Pages\Contracts\AddressedRecord;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;
@@ -19,7 +18,7 @@ use PhpOption\Some;
  */
 final readonly class RecordAddressReader
 {
-    public function __construct(private VisibleRecordReader $records, private CurrentActor $actors) {}
+    public function __construct(private RecordTypeRegistry $records) {}
 
     /**
      * The action that opens the record the reference points to; none for a record that is gone or has no page.
@@ -29,7 +28,7 @@ final readonly class RecordAddressReader
      */
     public function openActionOf(RecordReference $record): Option
     {
-        return $this->records->find($record, $this->actors->actor())
+        return $this->records->findRecord($record)
             ->flatMap(self::addressedOf(...))
             ->map(self::openActionOfRecord(...));
     }

@@ -22,6 +22,7 @@ use Domain\Scripts\Data\ScriptReaderData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Dto\ScriptAccess;
+use Domain\Scripts\Dto\ScriptBindingPresence;
 use Domain\Scripts\Dto\ScriptVocabulary;
 use Domain\Scripts\Dto\TestedSource;
 use Domain\Scripts\Events\ScriptCompiled;
@@ -111,21 +112,25 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the script and its first revision, with the actor as its owner; refused when the actor may not change a
-     * script of its record, or when it gives a shared store another type than one of the saved scripts does.
+     * Creates the script and its first revision, with the actor as its owner; refused for a record of a kind no enabled
+     * domain registers, or when it gives a shared store another type than one of the saved scripts does.
      *
      * @param  Actor  $actor
      * @param  Option<RecordReference>  $binding  the record the script belongs to; none for a script of everybody
-     * @param  ScriptAccess  $access
+     * @param  ScriptBindingPresence  $presence
      * @param  CreateScriptData  $data
      * @return self
      */
-    public static function create(Actor $actor, Option $binding, ScriptAccess $access, CreateScriptData $data): self
-    {
+    public static function create(
+        Actor $actor,
+        Option $binding,
+        ScriptBindingPresence $presence,
+        CreateScriptData $data,
+    ): self {
+        self::assertBindingRegistered($presence);
+
         $compiled = CompiledScriptData::ofSource($data->source);
         $script = new self();
-
-        $script->assertEditable($access);
 
         $script->fillFromData($data);
 
@@ -162,7 +167,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public function updateWith(Actor $actor, ScriptAccess $access, UpdateScriptData $data): void
     {
-        $this->assertEditable($access);
         $this->assertNotChangedSince($access);
 
         $this->fillFromData($data, $this->formatted(...));
@@ -229,16 +233,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $this->raise(new ScriptCompiled($this->id));
 
         return $wasRunning && $this->missing !== [];
-    }
-
-    /**
-     * Deletes the script when its writer may change it.
-     */
-    public function deleteBy(ScriptAccess $access): void
-    {
-        $this->assertEditable($access);
-
-        $this->delete();
     }
 
     // ----------[ Getters ]----------
@@ -396,12 +390,12 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Refuses a change by an actor who may not change the script.
+     * Refuses a script of a record whose kind no enabled domain registers.
      */
-    public function assertEditable(ScriptAccess $access): void
+    private static function assertBindingRegistered(ScriptBindingPresence $presence): void
     {
-        if (! $access->isEditAllowed) {
-            throw ScriptRefused::notEditable();
+        if (! $presence->isRegistered) {
+            throw ScriptRefused::unknownBinding();
         }
     }
 

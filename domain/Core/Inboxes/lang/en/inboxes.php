@@ -103,10 +103,6 @@ return [
     'mcp.tools.index_messages.description' => 'Lists the messages of an inbox a page at a time: those you have not read first, in the order they came, then the newest.',
     'mcp.tools.index_messages.inbox' => 'The id of the inbox.',
 
-    // ----------[ Message Refused ]----------
-
-    'message_refused.not_writer' => ':actor_id cannot change message :message_id because they did not write it.',
-
     // ----------[ Message Resource ]----------
 
     'message_resource.action_notice' => 'Message :number sent.',
