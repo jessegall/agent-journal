@@ -7,9 +7,11 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
+use App\Engine\Bus\Contracts\SerializesCommands;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\TransactionLock;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Generator;
 use Illuminate\Contracts\Bus;
@@ -133,10 +135,14 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * Passes the command through the middleware to its handler.
+     * Passes the command through the middleware to its handler, after taking its lock when it runs one at a time.
      */
     private function sendThroughMiddleware(Command $command): mixed
     {
+        if ($command instanceof SerializesCommands) {
+            TransactionLock::named($this->database, $command::lockName())->acquire();
+        }
+
         $handler = $this->handlers->handlerOf($command::class);
         $call = new CommandCall($command, $handler);
 

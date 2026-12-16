@@ -7,11 +7,14 @@ namespace Tests\Engine;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Testing\Attributes\EngineTest;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Tests\Engine\Fixtures\BoxResource;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\Fixtures\FailAfterStockingCommand;
 use Tests\Engine\Fixtures\NestCommand;
+use Tests\Engine\Fixtures\StockBoxAloneCommand;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherHandler;
@@ -30,6 +33,23 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertInstanceOf(BoxResource::class, $collection);
         $this->assertDatabaseHas('engine_boxes', ['id' => $collection->id, 'label' => 'Fiction']);
         $this->assertRaised(BoxStocked::class);
+    }
+
+    public function test_a_command_that_runs_alone_takes_its_lock_before_its_handler_writes(): void
+    {
+        $queries = [];
+
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        $this->dispatch(new StockBoxAloneCommand('Fiction'));
+
+        $lockAt = array_key_first(array_filter($queries, self::takesLock(...)));
+        $insertAt = array_key_first(array_filter($queries, self::insertsBox(...)));
+
+        $this->assertNotNull($lockAt);
+        $this->assertLessThan($insertAt, $lockAt);
     }
 
     public function test_a_failing_handler_rolls_back_and_sends_nothing(): void
@@ -88,5 +108,21 @@ final class CommandBusTest extends TestDomainTestCase
 
         $this->assertDatabaseCount('engine_boxes', 0);
         $this->assertNotRaised(BoxStocked::class);
+    }
+
+    /**
+     * Whether the query takes a transaction lock.
+     */
+    private static function takesLock(string $sql): bool
+    {
+        return str_contains($sql, 'pg_advisory_xact_lock');
+    }
+
+    /**
+     * Whether the query writes a box.
+     */
+    private static function insertsBox(string $sql): bool
+    {
+        return str_starts_with($sql, 'insert into "engine_boxes"');
     }
 }

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\CommandInput;
+use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Bus\Exceptions\CommandValueMissing;
+use App\Engine\Bus\Exceptions\InternalCommandRefused;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
@@ -25,16 +27,22 @@ final readonly class CommandBuilder
     private const string IDS = 'Ids';
 
     /**
-     * The command with every constructor value; refused when one it needs was not sent.
+     * The command with every constructor value; refused when one it needs was not sent, or when only the journal itself
+     * may build it.
      *
      * @param  class-string<Command>  $command
      * @param  CommandInput  $input
      * @return Command
      *
      * @throws CommandValueMissing
+     * @throws InternalCommandRefused
      */
     public function build(string $command, CommandInput $input): Command
     {
+        if (is_a($command, InternalCommand::class, true)) {
+            throw InternalCommandRefused::forCommand($command);
+        }
+
         $parameters = Reflector::of($command)->constructor()->map(self::parametersOf(...))->getOrElse([]);
         $values = [];
 

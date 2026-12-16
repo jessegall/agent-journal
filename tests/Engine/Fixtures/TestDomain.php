@@ -61,6 +61,7 @@ final readonly class TestDomain implements Domain
             StockBoxesTogetherCommand::class,
             StockThenFailTogetherCommand::class,
             NestCommand::class,
+            StockBoxAloneCommand::class,
         ];
     }
 
