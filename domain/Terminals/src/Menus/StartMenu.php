@@ -71,7 +71,7 @@ final class StartMenu extends TerminalMenu
     {
         return [
             Menu::header($this->settings->journalName, $this->settings->projectName),
-            ...Menu::notices($this->settings->notices),
+            ...$this->settings->notices,
             Menu::list('settings', $this->settings->choiceItems),
             Menu::field($this->nameField()),
             Menu::button('start', __('terminals.menus.start.start')),

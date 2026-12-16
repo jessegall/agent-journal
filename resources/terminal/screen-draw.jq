@@ -111,7 +111,7 @@ def gap: row([]; []; false);
 def header_rows($section):
     (if $section.isDone then [piece((if ascii then "[x]" else "✓" end); "good"), piece(" "; "text")] else [] end) as $sign
     | [row($sign + [strong($section.title; "title")]; []; false) + {centred: true}]
-    + (if $section.line then [$section.line | clean | wrapped | .[] | row([piece(.; "subtitle")]; []; false) + {centred: true}] else [] end);
+    + (if ($section.line // "") != "" then [$section.line | clean | wrapped | .[] | row([piece(.; "subtitle")]; []; false) + {centred: true}] else [] end);
 
 # A check's row: its sign, its label two cells after it and its word on the right, coloured by how it stands.
 def check_row($item):

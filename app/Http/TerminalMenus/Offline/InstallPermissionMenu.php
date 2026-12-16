@@ -54,7 +54,7 @@ final class InstallPermissionMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_permission_menu.line')),
-            Menu::text(['{state.permission_step}', __('core.terminal_menus.offline.install_permission_menu.password')]),
+            Menu::lead(['{state.permission_step}', __('core.terminal_menus.offline.install_permission_menu.password')]),
             Menu::list('permission', [
                 $this->item('back')->onSelect(new GoBack()),
                 $this->item('continue')->onSelect(new GoOn()),

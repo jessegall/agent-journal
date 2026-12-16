@@ -272,17 +272,6 @@ final class Menu
     }
 
     /**
-     * Each notice, in the colour of a notice that informs.
-     *
-     * @param  list<PageNoticeData>  $notices
-     * @return list<MenuNoticeData>
-     */
-    public static function notices(array $notices): array
-    {
-        return array_map(self::informingNotice(...), $notices);
-    }
-
-    /**
      * A button.
      */
     public static function button(string $key, string $label): MenuButtonData
@@ -309,13 +298,5 @@ final class Menu
         $hints = array_map(static fn (MenuAction $action): MenuKeyData => $action->hint(), $actions);
 
         return MenuKeysData::of($hints);
-    }
-
-    /**
-     * A notice in the colour of one that informs.
-     */
-    private static function informingNotice(PageNoticeData $notice): MenuNoticeData
-    {
-        return MenuNoticeData::of($notice, MenuRole::Accent);
     }
 }

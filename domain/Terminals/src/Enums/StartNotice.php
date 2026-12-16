@@ -7,6 +7,9 @@ namespace Domain\Terminals\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
+use App\Http\TerminalMenus\Enums\MenuRole;
+use App\Http\TerminalMenus\Menu;
+use App\Http\TerminalMenus\Sections\MenuNoticeData;
 
 /**
  * A notice the start screen shows on top, named by the terminal that asks for the screen again.
@@ -20,9 +23,10 @@ enum StartNotice: string
     case Refused = 'refused';
 
     /**
-     * The notice as the screen shows it, with its title and its text.
+     * The notice as the screen shows it, with its title, its text and its colour: Danger for a start that failed, Warning
+     * for choices that changed.
      */
-    public function notice(): PageNoticeData
+    public function notice(): MenuNoticeData
     {
         $title = match ($this) {
             self::NotRegistered => __('terminals.menus.start.not_registered.title'),
@@ -36,6 +40,11 @@ enum StartNotice: string
             self::Refused => __('terminals.menus.start.refused.text'),
         };
 
-        return PageNoticeData::of(Icon::Terminal, $title, $text);
+        $role = match ($this) {
+            self::NotRegistered, self::Refused => MenuRole::Danger,
+            self::Changed => MenuRole::Warning,
+        };
+
+        return Menu::notice(PageNoticeData::of(Icon::Terminal, $title, $text), $role);
     }
 }

@@ -21,6 +21,9 @@ use App\Http\TerminalMenus\Actions\PostChoice;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\Start;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Enums\MenuRole;
+use App\Http\TerminalMenus\Menu;
+use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
@@ -345,7 +348,7 @@ final readonly class StartMenuReader
      *
      * @param  StartSelection  $selection
      * @param  StartSelection  $resolved
-     * @return list<PageNoticeData>
+     * @return list<MenuNoticeData>
      */
     private function noticesOf(StartSelection $selection, StartSelection $resolved): array
     {
@@ -363,7 +366,7 @@ final readonly class StartMenuReader
                 $title = self::goneTitleOf($item);
                 $text = __('terminals.menus.start.gone.choose_again');
 
-                $notices[] = PageNoticeData::of(Icon::Terminal, $title, $text);
+                $notices[] = Menu::notice(PageNoticeData::of(Icon::Terminal, $title, $text), MenuRole::Warning);
             }
         }
 

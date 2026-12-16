@@ -5,7 +5,7 @@
         {
             "type": "header",
             "title": "Your password is needed",
-            "line": "Installing Docker",
+            "line": "Installing Agent Journal",
             "isDone": false
         },
         {
@@ -14,7 +14,7 @@
                 "{state.permission_step}",
                 "The installer does not store it."
             ],
-            "look": "plain"
+            "look": "lead"
         },
         {
             "type": "list",

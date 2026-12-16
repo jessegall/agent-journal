@@ -5,13 +5,13 @@
         {
             "type": "header",
             "title": "Moving your files",
-            "line": "This can take a minute.",
+            "line": null,
             "isDone": false
         },
         {
             "type": "progress",
             "key": "moving",
-            "label": "Moving your files",
+            "label": "This can take a minute.",
             "done": 0,
             "total": null,
             "showsPercent": false,

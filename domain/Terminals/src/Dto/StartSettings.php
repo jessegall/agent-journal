@@ -6,8 +6,8 @@ namespace Domain\Terminals\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Http\Data\ListPageItemData;
-use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -21,7 +21,7 @@ final class StartSettings extends JournalDto
      * @param  string  $projectName
      * @param  list<ListPageItemData>  $choiceItems
      * @param  list<MenuAction>  $keys
-     * @param  list<PageNoticeData>  $notices
+     * @param  list<MenuNoticeData>  $notices
      * @param  array<string, string>  $values
      * @param  array<string, string>  $refreshValues
      */
@@ -31,7 +31,7 @@ final class StartSettings extends JournalDto
         #[DataCollectionOf(ListPageItemData::class)]
         public readonly array $choiceItems,
         public readonly array $keys,
-        #[DataCollectionOf(PageNoticeData::class)]
+        #[DataCollectionOf(MenuNoticeData::class)]
         public readonly array $notices,
         public readonly array $values,
         public readonly array $refreshValues,
@@ -40,7 +40,7 @@ final class StartSettings extends JournalDto
     /**
      * The settings with one more notice, which the screen keeps while it is read again under the name it was asked by.
      */
-    public function withNotice(string $name, PageNoticeData $notice): self
+    public function withNotice(string $name, MenuNoticeData $notice): self
     {
         return clone ($this, [
             'notices' => [

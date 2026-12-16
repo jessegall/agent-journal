@@ -7,10 +7,11 @@ namespace Domain\Terminals\Tests\Menus;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
-use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Enums\MenuRole;
 use Domain\Terminals\Dto\StartSettings;
+use Domain\Terminals\Enums\StartNotice;
 use Domain\Terminals\Menus\StartMenu;
 
 #[TerminalMenuTest(StartMenu::class)]
@@ -38,9 +39,9 @@ final class StartMenuTest extends EngineTestCase
         $this->assertSame('/terminal/menus/v1/start?program=claude', $screen->refreshAddress->get());
     }
 
-    public function test_a_notice_stands_under_the_header(): void
+    public function test_a_notice_stands_under_the_header_in_its_role(): void
     {
-        $notice = PageNoticeData::of(Icon::Terminal, 'Title', 'Text');
+        $notice = StartNotice::NotRegistered->notice();
         $settings = $this->settings()->withNotice('not-registered', $notice);
 
         $screen = new StartMenu($settings)->toMenuResponse();
@@ -54,6 +55,7 @@ final class StartMenuTest extends EngineTestCase
             'keys',
         ], array_column($screen->sections, 'type'));
 
+        $this->assertSame(MenuRole::Danger, $screen->sections[1]->role);
         $this->assertSame('/terminal/menus/v1/start?program=claude&notice=not-registered', $screen->refreshAddress->get());
     }
 

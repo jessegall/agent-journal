@@ -50,8 +50,8 @@ final class TransferMovingMenu extends TerminalMenu
     protected function sections(): array
     {
         return [
-            $this->header(),
-            Menu::spinner('moving', $this->title()),
+            Menu::header($this->title()),
+            Menu::spinner('moving', $this->text('line')),
             Menu::keys([new GoBack()]),
         ];
     }

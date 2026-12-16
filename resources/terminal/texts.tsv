@@ -66,7 +66,7 @@ docker.starting_linux	Docker is starting.
 docker.starting_mac	Docker is starting. If Docker asks you to accept its terms, accept them in its window.
 docker.starting_wsl	Docker Desktop is starting on Windows. Turn on this Linux under Settings, Resources, WSL integration.
 docker.unstarted	Docker did not start: read why with systemctl status docker.
-docker.wait_doing	Waiting for Docker to answer
+docker.wait_doing	Waiting for Docker
 docker.wait_title	Waiting for Docker
 docker.wsl_unreached	Docker Desktop is on Windows but does not reach this Linux yet. Start it, then switch this Linux on under Settings, Resources, WSL integration.
 existing.agent_files	Files that agents made
