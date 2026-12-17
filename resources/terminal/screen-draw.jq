@@ -401,16 +401,12 @@ def typed_into($state):
         ($state.typed[.name] // "") as $value
         | if .part then ($value | sub(":[0-9]*$"; "")) else $value end);
 
-# A boxed note: its lines muted and wrapped inside a rounded muted frame, the first one after the sign of information,
-# each field mark as the field holds it now; nothing when it has no lines.
+# A boxed note: its lines muted and wrapped inside a rounded muted frame, each field mark as the field holds it now;
+# nothing when it has no lines.
 def boxed_rows($section; $state):
-    (if ascii then "i " else "ℹ " end) as $sign
-    | [$section.lines[] | typed_into($state) | clean | select(. != "")] as $lines
+    [$section.lines[] | typed_into($state) | clean | select(. != "")] as $lines
     | if $lines == [] then []
-      else [$lines | to_entries[] | (if .key == 0 then $sign else "  " end) as $lead
-            | .value | wrapped(column - 6) | to_entries[]
-            | row([piece((if .key == 0 then $lead else "  " end) + .value; "muted")]; []; false)]
-        | framed(.; "muted"; " ") end;
+      else [$lines[] | wrapped(column - 4)[] | row([piece(.; "muted")]; []; false)] | framed(.; "muted"; " ") end;
 
 def text_rows($section; $state):
     ($section.look // "plain") as $look
