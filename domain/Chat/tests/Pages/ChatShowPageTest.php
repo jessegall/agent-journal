@@ -691,6 +691,21 @@ final class ChatShowPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', null));
     }
 
+    public function test_a_chat_whose_driver_keeps_its_model_says_where_to_change_it_in_place_of_the_choices(): void
+    {
+        $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
+        $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class);
+        $note = TerminalDriver::settingsNote()->get();
+
+        $this->get("/chats/{$terminalChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('agentBar.agent.settings', 0)
+            ->where('agentBar.agent.settingsNote', $note));
+
+        $this->get("/chats/{$headlessChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('agentBar.agent.settings', 2)
+            ->where('agentBar.agent.settingsNote', null));
+    }
+
     /**
      * A chat of the signed-in actor with an agent on the driver, and the agent's actor.
      *

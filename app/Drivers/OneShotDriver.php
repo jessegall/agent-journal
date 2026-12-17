@@ -78,4 +78,13 @@ abstract readonly class OneShotDriver implements Driver
     {
         return None::create();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function settingsNote(): Option
+    {
+        return None::create();
+    }
 }

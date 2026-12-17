@@ -127,4 +127,13 @@ final readonly class StreamJsonDriver implements Driver
     {
         return None::create();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function settingsNote(): Option
+    {
+        return None::create();
+    }
 }

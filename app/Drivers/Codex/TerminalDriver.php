@@ -68,6 +68,12 @@ final readonly class TerminalDriver implements TerminalProgram
     }
 
     #[Override]
+    public static function settingsNote(): Option
+    {
+        return Some::create(__('core.drivers.terminal_settings_note'));
+    }
+
+    #[Override]
     public static function deliveryMethods(): array
     {
         return [

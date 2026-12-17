@@ -56,4 +56,12 @@ interface Driver
      * @return Option<string>
      */
     public static function offlineNotice(): Option;
+
+    /**
+     * The note an agent of the driver shows in place of its model and effort choices; none for a driver whose next turn
+     * takes the chosen ones.
+     *
+     * @return Option<string>
+     */
+    public static function settingsNote(): Option;
 }

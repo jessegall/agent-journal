@@ -232,6 +232,7 @@ return [
     'drivers.codex.app_server_message.agent_message' => 'agentMessage',
     'drivers.docker_program_launcher.start_turn.command' => 'EXEC:/usr/local/bin/journal-provider :inside,setsid',
     'drivers.terminal_offline_notice' => 'This chat\'s terminal is offline. Run journal in the project\'s folder to reconnect.',
+    'drivers.terminal_settings_note' => 'Change the model or effort in your terminal with /model or /effort.',
 
     // ----------[ Engine ]----------
 

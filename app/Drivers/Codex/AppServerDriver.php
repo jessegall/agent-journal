@@ -104,6 +104,15 @@ final readonly class AppServerDriver implements Driver
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function settingsNote(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The app server's arguments with the start's effort and instructions.
      *
      * @param  DriverStartOptions  $start

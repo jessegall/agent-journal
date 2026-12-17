@@ -89,7 +89,9 @@ final class AgentReaderData extends RecordReaderData
      */
     public static function settingsOf(Agent $agent): array
     {
-        if ($agent->isNative()) {
+        $hasNote = $agent->driver::settingsNote()->isDefined();
+
+        if ($agent->isNative() || $hasNote) {
             return [];
         }
 

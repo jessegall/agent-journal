@@ -57,6 +57,9 @@ const isOpen = ref(false);
                     </template>
                 </div>
             </template>
+            <template v-if="agent.settingsNote">
+                <p class="px-3 py-2.5 text-small text-text-3" data-agent-settings-note>{{ agent.settingsNote }}</p>
+            </template>
         </div>
     </Popover>
 </template>

@@ -47,6 +47,7 @@ readonly line: string,
 readonly href: string,
 readonly settings: ReaderSettingData[],
 readonly contextMenu: string,
+readonly settingsNote: string | null,
 };
 export type ChatAttachmentData = {
 contextMenu: string | null,

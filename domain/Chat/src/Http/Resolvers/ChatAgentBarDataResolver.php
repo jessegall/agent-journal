@@ -188,6 +188,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             'href' => $href,
             'settings' => $settings,
             'contextMenu' => RecordMenu::markOf($agent),
+            'settingsNote' => $agent->driver::settingsNote(),
         ]);
     }
 }
