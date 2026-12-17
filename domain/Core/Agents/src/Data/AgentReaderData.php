@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
@@ -77,25 +79,26 @@ final class AgentReaderData extends RecordReaderData
     public static function settingsOf(Agent $agent): array
     {
         return [
-            self::settingOf(__('agents.reader_model'), $agent, 'model'),
-            self::settingOf(__('agents.reader_effort'), $agent, 'effort'),
+            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model),
+            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort),
         ];
     }
 
     /**
-     * One setting of the agent with a choice for each value its driver offers, the current one marked.
+     * One setting of the agent with a choice for each value its driver offers beside the current one, which is marked.
      */
     private static function settingOf(
         string $title,
-        Agent $agent,
+        string $agentId,
         string $setting,
+        DriverModel|DriverEffort $current,
     ): ReaderSettingData {
         $choices = [];
 
-        foreach ($agent->model::cases() as $value) {
+        foreach ($current::cases() as $value) {
             $key = $value->key();
-            $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agent->id, [$setting => $key]);
-            $isCurrent = $key === $agent->model->key();
+            $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agentId, [$setting => $key]);
+            $isCurrent = $key === $current->key();
 
             $choices[] = ReaderChoiceData::from(['label' => $key, 'action' => $action, 'isCurrent' => $isCurrent]);
         }
