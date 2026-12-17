@@ -147,7 +147,7 @@ is_behind_display() {
 wake_program() {
     case "$1" in
         typing) leave_line_for_display "$3" ;;
-        channel) leave_line_for_channel "$2" "$3" ;;
+        channel) wake_by_channel "$2" "$3" ;;
         *) wake_by_own_way "$2" "$3" ;;
     esac
 }
@@ -156,12 +156,6 @@ wake_program() {
 leave_line_for_display() {
     cp "$1" "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
     mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
-}
-
-# The channel passes the line on to Claude; it is written whole before the channel can see it.
-leave_line_for_channel() {
-    cp "$2" "$1/channel-line.next"
-    mv "$1/channel-line.next" "$1/channel-line"
 }
 
 longer_delay() {

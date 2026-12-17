@@ -4,6 +4,10 @@ takes_channel() {
     return 1
 }
 
+wake_by_channel() {
+    return 1
+}
+
 # Codex takes a queued line as a turn of its own once it is idle and its prompt is empty.
 wake_by_own_way() {
     local thread
