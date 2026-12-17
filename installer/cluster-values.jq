@@ -1,6 +1,6 @@
 # The chart's values of a cluster install: the release, its name, its images under the registry named, the domain its
 # Ingress serves or the node port people reach it on, the cluster's DNS and the private ranges agents may never reach,
-# and the most the agents may use when a maximum is given.
+# the most the agents may use when a maximum is given, and the AppArmor profile of every pod when one is given.
 {
   commit: $commit,
   name: $name,
@@ -25,3 +25,4 @@
     }
   }
 } end)
++ (if $apparmor == "" then {} else {appArmor: $apparmor} end)

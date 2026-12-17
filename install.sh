@@ -152,7 +152,7 @@ write_cluster_values() {
     jq -n --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
         --arg address "$address" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
         --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
-        -f "$JOURNAL_COMMANDS/installer/cluster-values.jq" > "$folder/values.json"
+        --arg apparmor "${JOURNAL_APPARMOR:-}" -f "$JOURNAL_COMMANDS/installer/cluster-values.jq" > "$folder/values.json"
     echo "$folder/values.json"
 }
 

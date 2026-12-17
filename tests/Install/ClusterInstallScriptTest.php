@@ -22,6 +22,18 @@ final class ClusterInstallScriptTest extends EngineTestCase
      */
     private const string NODE_ADDRESS = 'http://198.51.100.20:30700';
 
+    /**
+     * A helm 3 that installs nothing and keeps the values file it is given in the home folder, for the test to read.
+     */
+    private const string VALUES_KEEPING_HELM = <<<'SH'
+        #!/bin/sh
+        if [ "$1" = version ]; then echo v3.19.0; exit 0; fi
+        while [ $# -gt 0 ]; do
+            if [ "$1" = --values ]; then cp "$2" "$HOME/chart-values.json"; fi
+            shift
+        done
+        SH;
+
     private RecordedDocker|null $docker = null;
 
     private ReleaseRepository|null $repository = null;
@@ -65,6 +77,21 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString('http://localhost:30700/setup', $run->output);
         $this->assertStringNotContainsString(self::NODE_ADDRESS, $run->output);
+    }
+
+    public function test_an_apparmor_profile_given_reaches_the_chart_for_every_pod(): void
+    {
+        $docker = $this->clusterOnThisMachine();
+
+        $docker->addProgram('helm', self::VALUES_KEEPING_HELM);
+
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker, ['JOURNAL_APPARMOR' => 'Unconfined']);
+        $values = json_decode((string) file_get_contents($docker->home.'/chart-values.json'), true);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame('Unconfined', $values['appArmor'] ?? null);
     }
 
     public function test_a_cluster_that_does_not_answer_stops_before_anything_is_built(): void
