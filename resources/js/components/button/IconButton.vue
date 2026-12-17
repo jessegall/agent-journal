@@ -26,6 +26,7 @@ const props = withDefaults(
         busy?: boolean;
         strong?: boolean;
         href?: string;
+        iconSize?: number;
     }>(),
     {
         size: "md",
@@ -37,6 +38,7 @@ const props = withDefaults(
         tooltip: undefined,
         busy: false,
         strong: false,
+        iconSize: undefined,
     },
 );
 
@@ -48,7 +50,9 @@ defineOptions({
 
 const hasTooltip = computed(() => !props.busy && (props.tooltip ?? props.icon !== "close"));
 
-const iconSize = computed(() => {
+const shownIconSize = computed(() => {
+    if (props.iconSize !== undefined) return props.iconSize;
+
     if (props.size === "lg") return 24;
 
     return props.size === "xs" || props.dense ? "sm" : "md";
@@ -93,7 +97,7 @@ const PlainSlot = (
                 ]"
             >
                 <template #default="{ isBusy }">
-                    <Icon :name="icon" :size="iconSize" :class="{ invisible: isBusy }" />
+                    <Icon :name="icon" :size="shownIconSize" :class="{ invisible: isBusy }" />
                     <slot name="badge" />
                 </template>
             </BaseButton>

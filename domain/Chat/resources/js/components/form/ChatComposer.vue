@@ -43,6 +43,7 @@ const files = defineModel<File[]>("files", { default: () => [] });
 const REPLYING_TO_LABEL = translate("chat.frontend.form.composer.replying_to");
 const CANCEL_REPLY_LABEL = translate("chat.frontend.form.composer.cancel_the_reply");
 const ATTACH_LABEL = translate("chat.frontend.form.composer.attach_files");
+const ATTACH_ICON_SIZE = 18;
 const STOP_HINT = translate("chat.frontend.form.composer.press_escape_again_to");
 const STOP_READY_AFTER_MS = 500;
 const STOP_HINT_MS = 3000;
@@ -207,7 +208,14 @@ defineExpose({
         </template>
         <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5" :class="{ 'gap-y-2': isExpanded }">
             <span class="col-start-1 flex" :class="{ 'row-start-2': isExpanded }">
-                <IconButton icon="attach" size="lg" :label="ATTACH_LABEL" data-chat-attach @click.stop="pickFiles" />
+                <IconButton
+                    icon="attach"
+                    size="lg"
+                    :icon-size="ATTACH_ICON_SIZE"
+                    :label="ATTACH_LABEL"
+                    data-chat-attach
+                    @click.stop="pickFiles"
+                />
             </span>
             <Input ref="picker" file multiple class="hidden" data-chat-file-picker @files="addPicked" />
             <Textarea
