@@ -6,6 +6,7 @@ import TerminalCommand from "@components/display/TerminalCommand.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
+import TextDivider from "@components/layout/TextDivider.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Input from "@components/form/Input.vue";
@@ -30,6 +31,8 @@ const props = defineProps<Required<ChatNewPage>>();
 
 const FIRST_ACCOUNT = props.form.accounts[0];
 const NO_PROJECT_ICON = "dash" as const;
+const CONNECT_ICON = "plus" as const;
+const LOCAL_ICON = "laptop" as const;
 const PROJECT_FOLDER = "project-folder";
 const SEPARATE_COPY = "separate-copy";
 
@@ -77,11 +80,17 @@ const connectWays = computed(() =>
             value: choice.option.value,
             label: choice.option.label,
             href: choice.option.href ?? undefined,
+            icon: choice.option.icon ?? CONNECT_ICON,
         })),
 );
 
 const localWays = computed(() =>
-    props.form.localStarts.map((start) => ({ value: start.option.value, label: start.option.label, start })),
+    props.form.localStarts.map((start) => ({
+        value: start.option.value,
+        label: start.option.label,
+        icon: start.option.icon ?? LOCAL_ICON,
+        start,
+    })),
 );
 const chosenName = computed(() => props.form.chatNames.find((name) => name.project === values.project));
 const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
@@ -243,12 +252,22 @@ function start(): void {
                         </template>
                     </NewChatProjects>
                     <template v-if="isPickingProject">
-                        <div class="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2" data-new-chat-ways>
+                        <TextDivider :text="form.otherWaysLabel" class="mt-3.5 mb-1" />
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" data-new-chat-ways>
                             <template v-for="way in connectWays" :key="way.value">
-                                <SecondaryButton :href="way.href" data-new-chat-way>{{ way.label }}</SecondaryButton>
+                                <SecondaryButton :href="way.href" size="large" is-wide data-new-chat-way>
+                                    <Icon :name="way.icon" :size="14" />
+                                    {{ way.label }}
+                                </SecondaryButton>
                             </template>
                             <template v-for="way in localWays" :key="way.value">
-                                <SecondaryButton data-new-chat-local @click="connectLocalProject(way.start)">
+                                <SecondaryButton
+                                    size="large"
+                                    is-wide
+                                    data-new-chat-local
+                                    @click="connectLocalProject(way.start)"
+                                >
+                                    <Icon :name="way.icon" :size="14" />
                                     {{ way.label }}
                                 </SecondaryButton>
                             </template>

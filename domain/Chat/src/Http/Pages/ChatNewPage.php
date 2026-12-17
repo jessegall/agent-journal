@@ -227,6 +227,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
             ->url($url)
             ->chatNames($this->chatNamesOf($projects))
+            ->otherWaysLabel(__('chat.pages.new.form_of.other_ways_label'))
             ->build();
     }
 

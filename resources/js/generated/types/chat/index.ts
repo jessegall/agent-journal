@@ -538,6 +538,7 @@ readonly startedChatHref: string | null,
 readonly startCommandLine: string,
 readonly url: string,
 readonly chatNames: NewChatNameData[],
+readonly otherWaysLabel: string,
 };
 export type NewChatNameData = {
 readonly project: string,

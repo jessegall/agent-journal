@@ -262,6 +262,7 @@ return [
     'pages.new.form_of.no_account_text' => 'Add an account first to run an agent.',
     'pages.new.form_of.no_profile_label' => 'No profile',
     'pages.new.form_of.no_project_label' => 'No project',
+    'pages.new.form_of.other_ways_label' => 'or',
     'pages.new.form_of.no_project_line' => 'Start without project files',
     'pages.new.form_of.profile_label' => 'Profile',
     'pages.new.form_of.project_folder' => 'Project folder',

@@ -14,6 +14,12 @@ withDefaults(defineProps<FramedButtonProps & { colors: string }>(), {
     href: undefined,
     size: "normal",
 });
+
+const SIZE_CLASSES = {
+    small: "h-6 px-[9px] text-small",
+    normal: "h-7 px-[11px] text-field",
+    large: "h-9 px-3 text-field",
+} as const;
 </script>
 
 <template>
@@ -24,7 +30,7 @@ withDefaults(defineProps<FramedButtonProps & { colors: string }>(), {
         :disabled="disabled"
         :download="download"
         class="relative inline-flex items-center rounded-button border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45"
-        :class="[colors, size === 'small' ? 'h-6 px-[9px] text-small' : 'h-7 px-[11px] text-field']"
+        :class="[colors, SIZE_CLASSES[size], { 'w-full justify-center': isWide }]"
     >
         <template #default="{ isBusy }">
             <span class="inline-flex items-center gap-1.5" :class="{ invisible: isBusy }"><slot /></span>
