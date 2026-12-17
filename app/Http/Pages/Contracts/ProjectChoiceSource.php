@@ -23,11 +23,6 @@ interface ProjectChoiceSource
     public function choicesFor(Actor $actor): array;
 
     /**
-     * The option that opens the way to connect a project, offered while there is none to choose.
-     */
-    public function connectOption(): ProjectChoiceData;
-
-    /**
      * The item that starts a chat for a folder on the user's machine that is no project yet, with the command of the
      * project the session made for it.
      */

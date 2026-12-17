@@ -56,23 +56,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * {@inheritDoc}
      */
     #[Override]
-    public function connectOption(): ProjectChoiceData
-    {
-        $option = CreationOptionData::from([
-            'value' => 'connect',
-            'label' => __('projects.choices.connect_label'),
-            'note' => __('projects.choices.connect_line'),
-            'href' => route('projects.add'),
-            'icon' => Icon::Add,
-        ]);
-
-        return ProjectChoiceData::withWorkspaces($option, true, true);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function localStart(Session $session): LocalProjectStartData
     {
         $option = CreationOptionData::from([

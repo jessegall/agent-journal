@@ -157,6 +157,7 @@ return [
 
     // ----------[ Setups ]----------
 
+    'setups.github_option.new_chat_label' => 'Connect Git repository',
     'setups.github_option.option.line' => 'Clone a repository into a new project.',
     'setups.github_option.option.title' => 'Connect a GitHub repository',
 

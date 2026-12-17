@@ -14,6 +14,7 @@ use App\Http\Pages\PageObject;
 use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
+use App\Http\Support\SetupOptionReader;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Profiles\Models\Profile;
@@ -40,6 +41,9 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(ProjectChoiceReader::class)]
     public ProjectChoiceReader $projectChoices;
+
+    #[Hidden, FromContainer(SetupOptionReader::class)]
+    public SetupOptionReader $setupOptions;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -96,7 +100,7 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The projects to choose from, then the way to connect another one.
+     * The projects to choose from.
      *
      * @return list<ProjectChoiceData>
      */
@@ -106,7 +110,6 @@ final class ChatNewPage extends PageObject implements Screen
 
         return [
             ...$this->projectChoices->choicesFor($actor),
-            ...$this->projectChoices->connectOptions(),
         ];
     }
 
@@ -171,6 +174,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->addAccountHref($addAccountHref)
             ->startLabel(__('chat.pages.new.form_of.start_label'))
             ->localStarts($this->projectChoices->localStarts($this->request->session()))
+            ->connectActions($this->setupOptions->newChatActions())
             ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
             ->url($url)
             ->build();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Domains\DomainObjectResolver;
+use App\Http\Data\PageActionData;
 use App\Http\Pages\Setups\Contracts\SetupOption;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Pages\Setups\Data\SetupOptionData;
@@ -34,6 +35,24 @@ final readonly class SetupOptionReader
     public function dialogOptions(): array
     {
         return array_map(self::dialogOptionOf(...), $this->setupOptions());
+    }
+
+    /**
+     * The buttons New chat shows to connect a project, from each way that New chat does not offer already.
+     *
+     * @return list<PageActionData>
+     */
+    public function newChatActions(): array
+    {
+        $actions = [];
+
+        foreach ($this->setupOptions() as $option) {
+            foreach ($option->newChatAction() as $action) {
+                $actions[] = $action;
+            }
+        }
+
+        return $actions;
     }
 
     /**

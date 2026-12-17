@@ -46,27 +46,6 @@ final readonly class ProjectChoiceReader
     }
 
     /**
-     * The options that connect a project, one from each domain that offers projects.
-     *
-     * @return list<ProjectChoiceData>
-     */
-    public function connectOptions(): array
-    {
-        $options = [];
-
-        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
-            /**
-             * @var ProjectChoiceSource $source
-             */
-            $source = $this->container->make($domain->projectChoiceSource());
-
-            $options[] = $source->connectOption();
-        }
-
-        return $options;
-    }
-
-    /**
      * The items that start a chat for a folder on the user's machine, one from each domain that offers projects.
      *
      * @param  Session  $session

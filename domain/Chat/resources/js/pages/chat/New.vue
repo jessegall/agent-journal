@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
-import CopyableText from "@components/display/CopyableText.vue";
+import { translate } from "@shared/translate";
+import TerminalCommand from "@components/display/TerminalCommand.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
@@ -10,6 +11,7 @@ import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
 import NewChatAgent from "./partials/NewChatAgent.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { ChatNewPage } from "@generated/types/chat";
 import type { CreationOptionData } from "@generated/types/core";
 
@@ -199,14 +201,22 @@ function start(): void {
                         class="py-2.5"
                         data-new-chat-row="project"
                     >
-                        <Select
-                            v-model="values.project"
-                            :options="projectOptions"
-                            :placeholder="form.noProjectLabel"
-                            :disabled="values.processing"
-                            :aria-labelledby="titleId"
-                            data-new-chat-project
-                        />
+                        <div class="flex items-center gap-2">
+                            <Select
+                                v-model="values.project"
+                                :options="projectOptions"
+                                :placeholder="form.noProjectLabel"
+                                :disabled="values.processing"
+                                :aria-labelledby="titleId"
+                                class="min-w-0 flex-1"
+                                data-new-chat-project
+                            />
+                            <template v-for="action in form.connectActions" :key="action.label">
+                                <SecondaryButton :href="action.href ?? undefined" data-new-chat-connect>
+                                    {{ action.label }}
+                                </SecondaryButton>
+                            </template>
+                        </div>
                     </SettingItem>
                     <SettingItem
                         v-if="values.project && !startsElsewhere"
@@ -245,7 +255,11 @@ function start(): void {
                     <div class="mt-4 flex flex-col gap-2" data-new-chat-start-command>
                         <p class="m-0 text-small text-text-2">{{ startCommandLine }}</p>
                         <template v-if="startCommand">
-                            <CopyableText :text="startCommand" />
+                            <TerminalCommand
+                                :command="startCommand"
+                                :copy-label="translate('core.frontend.display.copyable_text.copy')"
+                                :copied-label="translate('core.frontend.display.copyable_text.copied')"
+                            />
                         </template>
                     </div>
                 </template>

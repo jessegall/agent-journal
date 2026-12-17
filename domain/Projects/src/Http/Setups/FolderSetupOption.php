@@ -7,6 +7,8 @@ namespace Domain\Projects\Http\Setups;
 use App\Enums\Icon;
 use App\Http\Support\RoutedSetupOption;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Connecting a project whose folder is on this machine.
@@ -16,6 +18,15 @@ final readonly class FolderSetupOption extends RoutedSetupOption
     public function __construct()
     {
         parent::__construct(Icon::Project);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function newChatAction(): Option
+    {
+        return None::create();
     }
 
     /**

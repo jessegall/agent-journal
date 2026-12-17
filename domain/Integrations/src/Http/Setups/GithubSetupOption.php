@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Setups;
 
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use App\Http\Support\RoutedSetupOption;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Connecting a project by cloning its GitHub repository.
@@ -16,6 +19,17 @@ final readonly class GithubSetupOption extends RoutedSetupOption
     public function __construct()
     {
         parent::__construct(Icon::Github);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function newChatAction(): Option
+    {
+        $label = __('integrations.setups.github_option.new_chat_label');
+
+        return Some::create(PageActionData::visit($label, route($this->dialogRoute())));
     }
 
     /**

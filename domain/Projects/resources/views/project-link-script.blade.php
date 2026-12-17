@@ -207,16 +207,10 @@ on_path() {
     esac
 }
 
-# Where the shell would not run this command for journal, the line says how to start a chat here instead.
+# Where the shell finds no journal command at all, the line says how to start a chat here instead.
 say_how_to_start() {
-    local found
-    found=$(command -v journal 2> /dev/null) || found=
-    [ "$found" = "$1/journal" ] && return 0
-    if [ -n "$found" ]; then
-        printf 'Another journal comes first on your PATH (%s); start a chat here with: %s/journal\n' "$found" "$1"
-    else
-        printf '%s is not on your PATH; add it, or start a chat here with: %s/journal\n' "$1" "$1"
-    fi
+    command -v journal > /dev/null 2>&1 && return 0
+    printf '%s is not on your PATH; add it, or start a chat here with: %s/journal\n' "$1" "$1"
 }
 
 # A client of the journal's own version is used as it is; an older one is refreshed from the release, and stays until

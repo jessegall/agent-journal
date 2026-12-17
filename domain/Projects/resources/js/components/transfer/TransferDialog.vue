@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
-import OneTimeCommand from "@components/display/OneTimeCommand.vue";
+import TerminalCommand from "@components/display/TerminalCommand.vue";
 import type { ProjectTransfersData } from "@generated/types/projects";
 import { translate } from "@shared/translate";
 import TransferFileList from "./TransferFileList.vue";
@@ -45,7 +45,7 @@ const transfer = computed(() =>
         <template v-if="transfer">
             <div class="space-y-4 px-5 py-4" data-transfer>
                 <p class="text-body text-text-3" v-text="transfer.line" />
-                <OneTimeCommand :command="transfer.command" :copy-label="COPY" :copied-label="COPIED" />
+                <TerminalCommand :command="transfer.command" :copy-label="COPY" :copied-label="COPIED" />
                 <TransferFileList :choices="transfer.choices" :unsupported="transfer.unsupported" />
             </div>
         </template>

@@ -516,6 +516,7 @@ readonly addAccountLabel: string,
 readonly addAccountHref: string,
 readonly startLabel: string,
 readonly localStarts: LocalProjectStartData[],
+readonly connectActions: PageActionData[],
 readonly startCommandLine: string,
 readonly url: string,
 };

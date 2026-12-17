@@ -337,9 +337,9 @@ start_address() {
         --arg skip "${5:-}" --arg name "${6:-}" --arg git "${7:-}" -f "$JOURNAL_BUNDLE/screen-address.jq"
 }
 
-# The name a new chat has unless one is typed: this folder's name and the time.
+# The name a new chat has unless one is typed: this folder's name, which is also its project's name.
 default_name() {
-    printf '%s %s\n' "$(basename "$PWD")" "$(date '+%d %b %H:%M')"
+    basename "$PWD"
 }
 
 # yes when this folder lies in a git repository, which offers a separate copy of it.

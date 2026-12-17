@@ -49,13 +49,4 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
         $this->assertTrue($choice->isFolderOffered);
         $this->assertTrue($choice->isCopyOffered);
     }
-
-    public function test_the_connect_option_opens_the_add_project_dialog(): void
-    {
-        $option = new StoredProjectChoiceSource()->connectOption();
-
-        $this->assertSame(route('projects.add'), $option->option->href);
-        $this->assertSame(__('projects.choices.connect_label'), $option->option->label);
-        $this->assertSame(__('projects.choices.connect_line'), $option->option->note);
-    }
 }

@@ -329,6 +329,7 @@ readonly detail: string | null,
 readonly refusal: string | null,
 readonly driverCallId: string | null,
 readonly decision: HookDecision,
+readonly turnId: string,
 };
 export type CreateFirstUser = {
 readonly firstName: string,
@@ -542,6 +543,7 @@ readonly toolName: string | null,
 readonly toolType: ToolType,
 readonly detail: string | null,
 readonly refusal: string | null,
+readonly turnId: string | null,
 };
 export type DriverRunResource = {
 readonly id: string,

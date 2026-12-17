@@ -186,12 +186,12 @@ final class LauncherScriptTest extends EngineTestCase
 
     // ----------[ Name and copy ]----------
 
-    public function test_the_name_the_screen_gave_is_kept_and_an_empty_one_gets_the_folder_and_the_time(): void
+    public function test_the_name_the_screen_gave_is_kept_and_an_empty_one_gets_the_folder_name(): void
     {
         $home = $this->runNameAndCopy();
 
         $this->assertSame(self::SAMPLE_CHAT_NAME, trim((string) file_get_contents("{$home}/named")));
-        $this->assertStringStartsWith('project ', trim((string) file_get_contents("{$home}/unnamed")));
+        $this->assertSame('project', trim((string) file_get_contents("{$home}/unnamed")));
     }
 
     public function test_a_separate_copy_is_a_worktree_in_the_journal_folder_of_the_user_named_as_the_project(): void

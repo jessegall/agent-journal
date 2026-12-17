@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { clockTime } from "@shared/format";
-import OneTimeCommand from "@components/display/OneTimeCommand.vue";
+import TerminalCommand from "@components/display/TerminalCommand.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 
 /**
@@ -35,7 +35,7 @@ onMounted(() => {
 <template>
     <div class="flex flex-col gap-2" data-setup-command>
         <span class="text-small text-text-2">{{ line }}</span>
-        <OneTimeCommand :command="command" :copy-label="copyLabel" :copied-label="copiedLabel" />
+        <TerminalCommand :command="command" :copy-label="copyLabel" :copied-label="copiedLabel" />
         <div class="flex items-center justify-between text-small text-text-3">
             <span class="flex items-center gap-1.5" data-setup-waiting>
                 <Spinner />

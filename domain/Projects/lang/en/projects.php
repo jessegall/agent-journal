@@ -374,8 +374,6 @@ return [
     // ----------[ Choices ]----------
 
     'choices.busy_line' => ':source · Another agent is working here',
-    'choices.connect_label' => 'Connect a project',
-    'choices.connect_line' => 'From Git or a folder on your machine',
     'choices.local_start_command_line' => 'Run this in your project\'s folder. It links the folder and starts the chat there:',
     'choices.local_start_label' => 'Start chat for local project',
     'choices.local_start_line' => 'Run one command in your project\'s folder',

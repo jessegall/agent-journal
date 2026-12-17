@@ -9,6 +9,7 @@ use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\LocalProjectStartData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ProjectChoiceData;
 use Domain\Chat\Data\Builders\NewChatFormDataBuilder;
 use PhpOption\Option;
@@ -51,6 +52,7 @@ final class NewChatFormData extends JournalData
      * @param  string  $addAccountHref
      * @param  string  $startLabel
      * @param  list<LocalProjectStartData>  $localStarts  the items that start a chat for a folder on the user's machine
+     * @param  list<PageActionData>  $connectActions  the buttons that connect a project another way, such as from Git
      * @param  string  $startCommandLine  what to do with the command that starts a chat in a project on the user's machine
      * @param  string  $url
      */
@@ -87,6 +89,8 @@ final class NewChatFormData extends JournalData
         public readonly string $startLabel,
         #[DataCollectionOf(LocalProjectStartData::class)]
         public readonly array $localStarts,
+        #[DataCollectionOf(PageActionData::class)]
+        public readonly array $connectActions,
         public readonly string $startCommandLine,
         public readonly string $url,
     ) {}

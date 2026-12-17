@@ -22,6 +22,7 @@ return [
     'frontend.display.agent_state.waiting_on_you' => 'Waiting on you',
     'frontend.display.copyable_text.copied' => 'Copied',
     'frontend.display.copyable_text.copy' => 'Copy',
+    'frontend.display.terminal_command.title' => 'Terminal',
     'frontend.echo.the_channel_sign_in' => 'Live updates could not connect (error :status).',
     'frontend.feedback.step_bars.step_of' => 'Step :step of :count',
     'frontend.form.chip_input.add' => 'Add',

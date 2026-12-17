@@ -124,28 +124,18 @@ final class ChatNewPageTest extends EngineTestCase
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->where('form.projects', []));
     }
 
-    public function test_without_a_project_to_choose_the_field_offers_to_connect_one(): void
-    {
-        $this->actor();
-
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projectLabel', __('chat.pages.new.form_of.project_label'))
-            ->has('form.projects', 1)
-            ->where('form.projects.0.option.label', __('projects.choices.connect_label'))
-            ->where('form.projects.0.option.href', route('projects.add')));
-    }
-
-    public function test_the_connect_item_stands_after_the_projects_that_can_be_chosen(): void
+    public function test_the_projects_list_only_projects_and_git_is_connected_from_a_button_of_its_own(): void
     {
         $this->actor();
 
         $ready = $this->readyProject();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('form.projects', 2)
+            ->has('form.projects', 1)
             ->where('form.projects.0.option.value', $ready->id)
-            ->where('form.projects.0.startCommand', null)
-            ->where('form.projects.1.option.href', route('projects.add')));
+            ->where('form.connectActions.0.label', __('integrations.setups.github_option.new_chat_label'))
+            ->where('form.connectActions.0.href', route('projects.add.github'))
+            ->has('form.connectActions', 1));
     }
 
     public function test_a_local_project_can_be_chosen_and_gives_the_command_that_starts_its_chat(): void
@@ -159,8 +149,7 @@ final class ChatNewPageTest extends EngineTestCase
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.projects.0.option.value', $project->id)
             ->where('form.projects.0.option.isUnavailable', false)
-            ->where('form.projects.0.startCommand', "cd '/Users/someone/it'\\''s mine' && journal")
-            ->where('form.projects.1.option.href', route('projects.add')));
+            ->where('form.projects.0.startCommand', "cd '/Users/someone/it'\\''s mine' && journal"));
     }
 
     public function test_the_item_for_a_local_project_gives_its_command_once_its_project_is_made(): void

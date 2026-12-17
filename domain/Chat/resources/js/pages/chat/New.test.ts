@@ -55,6 +55,7 @@ const form = {
     startLabel: "Start chat",
     startCommandLine: "Run this in a terminal to start the chat there:",
     localStarts: [],
+    connectActions: [],
     folderLabel: "Workspace",
     folderOptions: [
         {

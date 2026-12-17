@@ -132,6 +132,14 @@ readonly id: string,
 readonly messageId: string,
 readonly actorId: string,
 };
+export type MessageReceiptResource = {
+readonly id: string,
+readonly messageId: string,
+readonly actorId: string,
+readonly lastTurnId: string | null,
+readonly answerId: string | null,
+readonly answeredAt: string | null,
+};
 export type MessageResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -150,6 +158,16 @@ readonly reactions: undefined[],
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type ReadMessageInput = {
 readonly messageId: string,
+};
+export type TurnPresentation = {
+readonly origin: undefined,
+readonly turnId: string,
+};
+export type TurnReply = {
+readonly origin: undefined,
+readonly turnId: string,
+readonly closingHookId: string | null,
+readonly answersOnly: boolean,
 };
 export type UpdateInboxData = {
 readonly label: string,
