@@ -7,6 +7,7 @@ import { syntaxHighlighting } from "@codemirror/language";
 import { basicSetup } from "codemirror";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import CaptionBar from "@components/layout/CaptionBar.vue";
+import RecordActions from "@components/reader/RecordActions.vue";
 import Select from "@components/form/Select.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import { compile, format, update } from "@generated/routes/scripts";
@@ -362,7 +363,7 @@ function writeExample(): void {
 
 <template>
     <RecordReader :reader="reader" fills>
-        <template #actions>
+        <template #headerActions>
             <span
                 class="inline-flex items-center gap-1.5 text-small"
                 :class="status.look"
@@ -372,9 +373,6 @@ function writeExample(): void {
                 <span class="size-1.75 rounded-full bg-current" aria-hidden="true" />
                 {{ status.text }}
             </span>
-            <SecondaryButton :pending="isFormatting" data-script-format @click="formatText">
-                {{ translate("scripts.frontend.reader.format") }}
-            </SecondaryButton>
             <PrimaryButton
                 :pending="isSaving"
                 :disabled="problemCount === 0 && (!isChanged || isEmpty)"
@@ -419,6 +417,11 @@ function writeExample(): void {
                         size="small"
                         data-script-colours
                     />
+                    <RecordActions :reader="reader" has-page-primary>
+                        <SecondaryButton size="small" :pending="isFormatting" data-script-format @click="formatText">
+                            {{ translate("scripts.frontend.reader.format") }}
+                        </SecondaryButton>
+                    </RecordActions>
                 </CaptionBar>
                 <div
                     class="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-bg"
