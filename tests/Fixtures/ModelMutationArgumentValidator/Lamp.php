@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ModelMutationArgumentValidator;
 
 use Illuminate\Database\Eloquent\Model;
+use PhpOption\Option;
 
 final class Lamp extends Model
 {
@@ -31,5 +32,14 @@ final class Lamp extends Model
     public function roomName(string $roomId): string
     {
         return $roomId;
+    }
+
+    /**
+     * @param  Option<string>  $hook
+     */
+    public function hang(Option $hook): void
+    {
+        $this->hook_id = $hook->get();
+        $this->save();
     }
 }

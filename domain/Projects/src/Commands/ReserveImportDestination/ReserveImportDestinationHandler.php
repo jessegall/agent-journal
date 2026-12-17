@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\ReserveVolumeData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Generator;
@@ -34,12 +35,12 @@ final readonly class ReserveImportDestinationHandler extends CommandHandler
      */
     public function handle(ReserveImportDestinationCommand $command, Project $project): Generator
     {
-        $installationId = $this->installation->value();
+        $installation = Installation::of($this->installation);
         $space = $this->disk->space();
 
         $data = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
 
-        $fill = $project->reserveImportDestination($installationId, $space, $data);
+        $fill = $project->reserveImportDestination($installation, $space, $data);
         $preparing = $project->firstVolumePreparationOf($fill->storage_id)->get();
 
         yield from $preparing->type->jobFor($command->projectId, $preparing->id);

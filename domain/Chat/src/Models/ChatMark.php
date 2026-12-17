@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Enums\Icon;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -25,6 +26,7 @@ use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -125,7 +127,7 @@ final class ChatMark extends RootModel
      *
      * @param  Actor  $actor
      * @param  Inbox  $inbox
-     * @param  Option<string>  $toolCallId
+     * @param  Option<DriverRunHookCall>  $toolCall
      * @param  MarkWriter  $writer
      * @param  CreateChatMarkData  $data
      * @return self
@@ -133,7 +135,7 @@ final class ChatMark extends RootModel
     public static function create(
         Actor $actor,
         Inbox $inbox,
-        Option $toolCallId,
+        Option $toolCall,
         MarkWriter $writer,
         CreateChatMarkData $data,
     ): self {
@@ -145,7 +147,7 @@ final class ChatMark extends RootModel
 
         $mark->inbox_id = $inbox->id;
         $mark->actor_id = $actor->getKey();
-        $mark->tool_call_id = $toolCallId;
+        $mark->tool_call_id = $toolCall->map(self::hookCallIdOf(...))->getOrElse(null);
 
         $mark->save();
 
@@ -171,9 +173,9 @@ final class ChatMark extends RootModel
     /**
      * Records the message that holds the answer to the question the mark stands for.
      */
-    public function recordReply(string $messageId): void
+    public function recordReply(MessageResource $message): void
     {
-        $this->answer_message_id = $messageId;
+        $this->answer_message_id = $message->id;
 
         $this->save();
 
@@ -428,6 +430,14 @@ final class ChatMark extends RootModel
         $details[$data->label] = $data->value;
 
         $this->details = ChatMarkDetailData::collect(ChatMarkDetailData::listOf($details), DataCollection::class);
+    }
+
+    /**
+     * The id of the hook call a mark shows.
+     */
+    private static function hookCallIdOf(DriverRunHookCall $call): string
+    {
+        return $call->id;
     }
 
     /**

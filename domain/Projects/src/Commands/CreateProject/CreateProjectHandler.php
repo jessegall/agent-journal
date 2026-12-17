@@ -12,6 +12,7 @@ use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Commands\Concerns\RequestsFolderAccess;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\ReserveVolumeData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\FolderAccessGateway;
@@ -49,7 +50,12 @@ final readonly class CreateProjectHandler extends CommandHandler
 
         if ($data->startsRepository) {
             $volume = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
-            $operation = $project->startRepository($this->installation->value(), $this->disk->space(), $volume);
+
+            $operation = $project->startRepository(
+                Installation::of($this->installation),
+                $this->disk->space(),
+                $volume,
+            );
 
             yield from $operation->type->jobFor($project->id, $operation->id);
         }

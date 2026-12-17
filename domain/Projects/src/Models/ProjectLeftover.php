@@ -181,7 +181,10 @@ final class ProjectLeftover extends RootModel
     protected function containingWords(Builder $query, string $words): void
     {
         $query->where(
-            static fn (Builder $matching) => $matching->whereLike('project_name', '%'.$words.'%')->orWhere('project_id', $words),
+            static fn (Builder $matching) => $matching->whereLike(
+                'project_name',
+                '%'.$words.'%',
+            )->orWhere('project_id', $words),
         );
     }
 }

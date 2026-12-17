@@ -38,6 +38,7 @@ use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Support\PlanProgressReader;
 use Domain\Tasks\Dto\TaskSummary;
 use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Models\Task;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -176,11 +177,11 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     /**
      * Takes a task out of the plan, from whichever phase holds it.
      */
-    public function removeTask(string $taskId): void
+    public function removeTask(Task $task): void
     {
-        $this->assertHolds($taskId);
-        $this->phaseTasksOf($taskId)->delete();
-        $this->raise(new PlanTaskRemoved($this->id, $taskId));
+        $this->assertHolds($task->id);
+        $this->phaseTasksOf($task->id)->delete();
+        $this->raise(new PlanTaskRemoved($this->id, $task->id));
     }
 
     // ----------[ Predicates ]----------

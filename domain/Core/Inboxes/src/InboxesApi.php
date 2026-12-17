@@ -610,7 +610,7 @@ final readonly class InboxesApi implements DomainApi
         CreateMessageData $data,
     ): MessageResource {
         $none = None::create();
-        $command = new CreateTurnReplyCommand($inboxId, $origin, $data, $repliesToMessageId, $none, $none, false);
+        $command = new CreateTurnReplyCommand($inboxId, $origin->runId, $data, $repliesToMessageId, $none, $none, false);
 
         return $this->commands->dispatch($command)->get();
     }
@@ -639,7 +639,7 @@ final readonly class InboxesApi implements DomainApi
 
         $command = new CreateTurnReplyCommand(
             $inboxId,
-            $origin,
+            $origin->runId,
             $data,
             None::create(),
             $turn,

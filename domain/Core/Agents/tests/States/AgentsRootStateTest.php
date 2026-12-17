@@ -28,11 +28,6 @@ final class AgentsRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The run the agent finished its turn in.
-     */
-    private const string RUN = '01J0000000000000000000RUN0';
-
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
     {
         $actorId = $this->agentActor()->getKey();
@@ -97,7 +92,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $inboxes->createReply($inbox->id, new Some($question->id), $answer));
 
-        $origin = new RunOrigin(self::RUN, $agent->getKey(), "inbox:{$inbox->id}");
+        $origin = RunOrigin::of($this->workInRun($agent, $inbox->id));
         $command = strtoupper($inbox->id);
         $words = CreateMessageData::from(['body' => "![reply:inbox={$command},message={$question->number}] Yes"]);
 

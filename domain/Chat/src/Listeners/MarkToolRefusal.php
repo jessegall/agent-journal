@@ -14,7 +14,6 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Support\ActionMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
 
 /**
  * Writes Request refused in the chat of the run for a refused tool whose request shows no line of its own, such as
@@ -39,7 +38,7 @@ final readonly class MarkToolRefusal implements DisplayOnly
         foreach ($chat->filter(static fn (): bool => $isSuppressed) as $inboxId) {
             $data = CreateChatMarkData::refusalOf($refused->toolName);
 
-            $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data, None::create()));
+            $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data));
         }
     }
 

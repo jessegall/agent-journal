@@ -8,8 +8,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
-use Domain\Chat\Data\DockItemVersionData;
-use Domain\Chat\Enums\DockItemCloser;
+use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Models\DockItem;
 
 /**
@@ -23,7 +22,6 @@ final readonly class UndockItemCommand extends ChatCommand implements Authentica
         public string $inboxId,
         #[Target(DockItem::class)]
         public string $dockItemId,
-        public DockItemCloser $closer,
-        public DockItemVersionData $data,
+        public UndockItemData $data,
     ) {}
 }

@@ -14,7 +14,6 @@ use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use PhpOption\None;
 
 #[ToolTest(DeleteChatMarkTool::class)]
 final class DeleteChatMarkToolTest extends EngineTestCase
@@ -23,7 +22,7 @@ final class DeleteChatMarkToolTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working]), None::create()));
+        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working])));
 
         JournalServer::tool(DeleteChatMarkTool::class, ['mark' => $mark->id])->assertHasNoErrors();
 

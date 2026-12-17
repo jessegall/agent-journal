@@ -19,6 +19,7 @@ use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Data\DockerStoreFolderData;
+use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
@@ -110,7 +111,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
             $this->daemons->stop($this->storeFolderOf($store));
         }
 
-        $this->commands->dispatch(new ReleaseProjectDockerCommand($containerId));
+        $this->commands->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from(['container' => $containerId])));
     }
 
     /**

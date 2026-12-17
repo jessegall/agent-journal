@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Settings\Contracts\InstallationId;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
@@ -33,10 +34,10 @@ final readonly class CopyProjectStorageHandler extends CommandHandler
      */
     public function handle(CopyProjectStorageCommand $command, Project $project): Generator
     {
-        $installationId = $this->installation->value();
+        $installation = Installation::of($this->installation);
         $space = $this->disk->space();
 
-        $operation = $project->startCopyOfSource($installationId, $space, $this->neededBytes);
+        $operation = $project->startCopyOfSource($installation, $space, $this->neededBytes);
 
         yield new CopyFilesIntoVolume($command->projectId, $operation->id);
 

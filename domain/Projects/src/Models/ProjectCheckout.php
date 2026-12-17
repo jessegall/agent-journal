@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Enums\FolderMode;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Dto\CheckoutPlacement;
@@ -25,7 +26,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What one actor works in for a project: the project's own folder or a separate copy, the commit it started from and its
@@ -138,7 +138,7 @@ final class ProjectCheckout extends RootModel
         $checkout->project_id = $project->id;
         $checkout->actor_id = $child->getKey();
         $checkout->role = $placement->role;
-        $checkout->shared_from_id = Some::create($owner->id);
+        $checkout->shared_from_id = $owner->id;
         $checkout->occurrence = $placement->occurrence;
         $checkout->assignment_inbox_id = $placement->assignmentInboxId;
         $checkout->mode = $owner->mode;
@@ -206,9 +206,9 @@ final class ProjectCheckout extends RootModel
     /**
      * Links the checkout to the inbox of the journal subagent's assignment it was made for.
      */
-    public function linkAssignment(string $inboxId): void
+    public function linkAssignment(Inbox $inbox): void
     {
-        $this->assignment_inbox_id = Some::create($inboxId);
+        $this->assignment_inbox_id = $inbox->id;
 
         $this->save();
     }

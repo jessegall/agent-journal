@@ -26,7 +26,7 @@ final readonly class CreateMarkReplyHandler extends CommandHandler
 
         $message = $this->inboxes->createMessage($mark->inbox_id, CreateMessageData::from(['body' => $command->data->body]));
 
-        $mark->recordReply($message->id);
+        $mark->recordReply($message);
 
         return $mark;
     }

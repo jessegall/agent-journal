@@ -11,7 +11,7 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
@@ -89,7 +89,11 @@ final class CreateDockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
+            'version' => 1,
+            'closer' => DockItemCloser::User,
+        ])));
+
         $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::from(['record' => $item->record])));
 
         $shown = $this->storedDockItem($item->id);

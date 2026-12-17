@@ -14,7 +14,6 @@ use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
-use Domain\Plans\Tests\Support\ForgetsTaskChanges;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -25,8 +24,6 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(PlanShowPage::class)]
 final class PlanShowPageTest extends EngineTestCase
 {
-    use ForgetsTaskChanges;
-
     public function test_the_plan_shows_with_its_phases_and_their_tasks(): void
     {
         $plan = $this->plan();
@@ -101,8 +98,6 @@ final class PlanShowPageTest extends EngineTestCase
         $tasks->update($finished->id, UpdateTaskData::from(['status' => TaskStatus::Completed]));
 
         $tasks->delete($deleted->id);
-
-        $this->keepPositionOfDeletedTask($plan->id, $phase->id, $deleted->id);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('phases.phases.0.done', 1)

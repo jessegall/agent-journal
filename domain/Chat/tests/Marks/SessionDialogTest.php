@@ -15,7 +15,6 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;
-use PhpOption\None;
 
 #[Tests(SessionDialog::class)]
 final class SessionDialogTest extends EngineTestCase
@@ -41,7 +40,7 @@ final class SessionDialogTest extends EngineTestCase
         $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$agent])->id;
 
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Starting']);
-        $command = new CreateChatMarkCommand($chatId, $data, None::create());
+        $command = new CreateChatMarkCommand($chatId, $data);
 
         $written = $this->asActor($agent, fn () => $this->dispatch($command));
 

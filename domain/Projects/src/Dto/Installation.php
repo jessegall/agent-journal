@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Dto;
+
+use App\Engine\Data\JournalDto;
+use App\Engine\Docker\Dto\VolumeReservation;
+use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Settings\Contracts\InstallationId;
+
+/**
+ * This journal's installation, whose name every Docker volume of a project carries.
+ */
+final class Installation extends JournalDto
+{
+    public function __construct(public readonly string $id) {}
+
+    /**
+     * The installation the journal's settings name.
+     */
+    public static function of(InstallationId $installationId): self
+    {
+        return new self($installationId->value());
+    }
+
+    /**
+     * The volume of this installation for a generation of a storage, used for the purpose.
+     */
+    public function reservationOf(string $storageId, string $generation, VolumePurpose $purpose): VolumeReservation
+    {
+        return VolumeReservation::of($this->id, $storageId, $generation, $purpose);
+    }
+}

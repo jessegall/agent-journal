@@ -9,6 +9,7 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
@@ -41,7 +42,7 @@ class CopyFilesIntoVolume extends StorageJob
      */
     protected function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
-        $reservation = $project->getStorage($operation->storage_id)->reservation(self::installationId());
+        $reservation = $project->getStorage($operation->storage_id)->reservation(self::installation());
 
         $reservation->assertMade(self::docker()->ensureVolume($reservation));
 
@@ -91,7 +92,7 @@ class CopyFilesIntoVolume extends StorageJob
      */
     protected static function volumeOf(Project $project, StorageOperation $operation): string
     {
-        return $project->getStorage($operation->storage_id)->volumeName(self::installationId());
+        return $project->getStorage($operation->storage_id)->volumeName(self::installation());
     }
 
     /**
@@ -129,10 +130,10 @@ class CopyFilesIntoVolume extends StorageJob
     }
 
     /**
-     * The id of this installation.
+     * This installation.
      */
-    protected static function installationId(): string
+    protected static function installation(): Installation
     {
-        return Container::getInstance()->make(InstallationId::class)->value();
+        return Installation::of(Container::getInstance()->make(InstallationId::class));
     }
 }

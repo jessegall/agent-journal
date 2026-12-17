@@ -20,7 +20,6 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use PhpOption\None;
 use PhpOption\Some;
 
 #[Tests(ChatEntriesDataResolver::class)]
@@ -189,7 +188,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     {
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working]);
 
-        $this->dispatch(new CreateChatMarkCommand($chatId, $data, None::create()));
+        $this->dispatch(new CreateChatMarkCommand($chatId, $data));
     }
 
     /**

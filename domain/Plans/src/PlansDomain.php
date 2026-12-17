@@ -33,7 +33,6 @@ use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
-use Domain\Plans\Listeners\RemoveTaskFromPlan;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
 use Domain\Plans\Mcp\Tools\CreatePlanTool;
@@ -44,7 +43,6 @@ use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
-use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\TasksDomain;
 use Override;
 
@@ -127,11 +125,7 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
     #[Override]
     public function listeners(): array
     {
-        return [
-            TaskDeleted::class => [
-                RemoveTaskFromPlan::class,
-            ],
-        ];
+        return [];
     }
 
     #[Override]

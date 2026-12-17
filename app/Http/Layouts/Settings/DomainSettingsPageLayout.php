@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
-use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DomainSwitchData;
@@ -49,7 +48,7 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
             'title' => $domain->title(),
             'line' => $domain->description(),
             'settings' => $this->settings->ofDomain($domain),
-            'settingsLabel' => Some::create(__('core.pages.settings.domain.settings_label')),
+            'settingsLabel' => __('core.pages.settings.domain.settings_label'),
         ]);
     }
 

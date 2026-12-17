@@ -13,7 +13,6 @@ use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use PhpOption\None;
 
 #[CommandTest(CreateChatMarkCommand::class)]
 final class CreateChatMarkTest extends EngineTestCase
@@ -29,7 +28,7 @@ final class CreateChatMarkTest extends EngineTestCase
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
             'type' => ChatMarkType::Using,
             'subject' => ' Bash ',
-        ]), None::create()));
+        ])));
 
         $this->assertSame([ChatMarkType::Using, 'Bash'], [$mark->type, $mark->subject]);
         $this->assertRaised(ChatMarkCreated::class);
@@ -42,7 +41,7 @@ final class CreateChatMarkTest extends EngineTestCase
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
             'type' => ChatMarkType::Working,
             'subject' => 'Reading the tests',
-        ]), None::create()));
+        ])));
 
         $this->assertSame(ChatMarkType::Working, $mark->type);
     }
@@ -53,7 +52,7 @@ final class CreateChatMarkTest extends EngineTestCase
 
         $stranger = $this->newActor();
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Looking around']);
-        $command = new CreateChatMarkCommand($chat->id, $data, None::create());
+        $command = new CreateChatMarkCommand($chat->id, $data);
 
         $mark = $this->asActor($stranger, fn () => $this->dispatch($command));
 

@@ -47,7 +47,7 @@ final class PrepareProjectVolumeTest extends EngineTestCase
         $project = $this->preparing();
         $storage = $project->allVolumeStorages()->sole();
 
-        $this->docker->ensureVolume($storage->reservation($this->installationId()));
+        $this->docker->ensureVolume($storage->reservation($this->installation()));
 
         $this->stopAtStep($project->allOperations()->sole(), 1);
 
@@ -62,7 +62,7 @@ final class PrepareProjectVolumeTest extends EngineTestCase
         $project = $this->preparing();
         $storage = $project->allVolumeStorages()->sole();
 
-        $this->docker->ensureVolume($storage->reservation($this->installationId()));
+        $this->docker->ensureVolume($storage->reservation($this->installation()));
 
         $this->stopAtStep($project->allOperations()->sole(), 2);
 

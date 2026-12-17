@@ -22,7 +22,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One hook call a run's program made, numbered in the order the run received them.
@@ -127,7 +126,7 @@ final class DriverRunHookCall extends ChildModel
      */
     public function refuse(string $reason): void
     {
-        $this->refusal = Some::create($reason);
+        $this->refusal = $reason;
 
         $this->save();
     }

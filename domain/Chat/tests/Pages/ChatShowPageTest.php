@@ -73,7 +73,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Fix it']));
         $this->travel(1)->seconds();
-        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working]), None::create()));
+        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Working])));
         $this->travel(1)->seconds();
         $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => 'Done']));
 
@@ -126,7 +126,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
-        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Activity]), None::create()));
+        $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from(['type' => ChatMarkType::Activity])));
 
         $working = $this->get("/chats/{$chat->id}");
 
@@ -575,7 +575,7 @@ final class ChatShowPageTest extends EngineTestCase
         ] as $tool) {
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => $tool]);
 
-            $this->dispatch(new CreateChatMarkCommand($chat->id, $data, None::create()));
+            $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
         }
 
         $labels = $this->domain(ToolLabelReader::class);
@@ -596,12 +596,16 @@ final class ChatShowPageTest extends EngineTestCase
             WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm ci']),
         ];
 
-        $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), 'toolu_9', 'npm ci', 'npm ci', $segments));
+        $workChat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Work']), [$actor]);
+        $runId = $this->startChatRun($actor, $workChat->id);
+        $hookId = $this->useTool($runId, 'Bash', ToolType::Other);
+
+        $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), $hookId, 'npm ci', 'npm ci', $segments));
 
         $this->dispatch(new CreateChatMarkCommand($chat->id, CreateChatMarkData::from([
             'type' => ChatMarkType::Using,
             'subject' => 'Bash',
-        ]), new Some('toolu_9')));
+        ]), new Some($runId), new Some($hookId)));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('entries.items.0')
@@ -618,8 +622,8 @@ final class ChatShowPageTest extends EngineTestCase
         $other = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$actor]);
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data, None::create()));
-        $foreign = $this->dispatch(new CreateChatMarkCommand($other->id, $data, None::create()));
+        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
+        $foreign = $this->dispatch(new CreateChatMarkCommand($other->id, $data));
 
         $this->get("/chats/{$chat->id}?record={$mark->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('markDialog')

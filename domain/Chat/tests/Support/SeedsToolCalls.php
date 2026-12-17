@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Support;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -46,13 +47,19 @@ trait SeedsToolCalls
     }
 
     /**
-     * Records that the run's program requested a tool, and gives the hook call's id.
+     * Records that the run's program requested a tool, answered with the decision, and gives the hook call's id.
      */
-    protected function useTool(string $runId, string $toolName, ToolType $type, string|null $detail = null): string
-    {
+    protected function useTool(
+        string $runId,
+        string $toolName,
+        ToolType $type,
+        string|null $detail = null,
+        HookDecision $decision = HookDecision::Neutral,
+    ): string {
         $call = new HookCall('PreToolUse', $toolName, None::create(), [], $type, Option::fromValue($detail));
+        $response = new HookResponse($decision, None::create(), '', None::create());
 
-        return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->id;
+        return $this->dispatch(new RecordHookCallCommand($runId, $call, $response))->id;
     }
 
     /**

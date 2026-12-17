@@ -12,6 +12,7 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
@@ -57,7 +58,7 @@ final class PrepareProjectCheckout extends StorageJob
         if ($checkout->mode->is(FolderMode::Worktree)) {
             $storage = $project->getStorage($checkout->storage_id);
 
-            self::docker()->ensureVolume($storage->reservation(self::installationId()));
+            self::docker()->ensureVolume($storage->reservation(self::installation()));
 
             $source = self::folderSources()->gitFolderOf($project->getStorage($checkout->source_id));
             $base = self::gitRunner()->read($source)->commit;
@@ -66,7 +67,7 @@ final class PrepareProjectCheckout extends StorageJob
         }
 
         if ($checkout->mode->is(FolderMode::SeparateCopy)) {
-            $reservation = $project->getStorage($checkout->storage_id)->reservation(self::installationId());
+            $reservation = $project->getStorage($checkout->storage_id)->reservation(self::installation());
             $volume = self::docker()->ensureVolume($reservation);
             $source = self::folderSources()->gitFolderOf($project->getStorage($checkout->source_id));
 
@@ -141,10 +142,10 @@ final class PrepareProjectCheckout extends StorageJob
     }
 
     /**
-     * The id of this installation.
+     * This installation.
      */
-    private static function installationId(): string
+    private static function installation(): Installation
     {
-        return Container::getInstance()->make(InstallationId::class)->value();
+        return Installation::of(Container::getInstance()->make(InstallationId::class));
     }
 }

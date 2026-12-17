@@ -17,6 +17,7 @@ use Domain\Projects\Data\NameProjectVolumeData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Dto\CreateProjectStorage;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectStorageUnlinked;
@@ -119,10 +120,10 @@ final class ProjectStorage extends ChildModel
     /**
      * Names the volume this storage will hold its files in, for this storage alone.
      */
-    public function nameVolume(Project $project, string $installationId, NameProjectVolumeData $data): void
+    public function nameVolume(Project $project, Installation $installation, NameProjectVolumeData $data): void
     {
         $this->purpose = $data->purpose;
-        $this->location = $this->reservation($installationId)->name();
+        $this->location = $this->reservation($installation)->name();
 
         $this->save();
 
@@ -219,9 +220,9 @@ final class ProjectStorage extends ChildModel
     /**
      * The name of the storage's volume in the agents' Docker.
      */
-    public function volumeName(string $installationId): string
+    public function volumeName(Installation $installation): string
     {
-        return $this->reservation($installationId)->name();
+        return $this->reservation($installation)->name();
     }
 
     /**
@@ -385,9 +386,9 @@ final class ProjectStorage extends ChildModel
     /**
      * The reservation of the volume this storage holds files in.
      */
-    public function reservation(string $installationId): VolumeReservation
+    public function reservation(Installation $installation): VolumeReservation
     {
-        return VolumeReservation::of($installationId, $this->id, $this->generation, $this->purpose);
+        return $installation->reservationOf($this->id, $this->generation, $this->purpose);
     }
 
     /**

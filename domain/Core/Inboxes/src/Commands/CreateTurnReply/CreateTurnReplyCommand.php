@@ -9,11 +9,14 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Models\Inbox;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Writes the reply an agent's turn ended with in the inbox the turn worked in, as the journal itself does after the
@@ -25,7 +28,7 @@ final readonly class CreateTurnReplyCommand extends MessageCommand implements Au
 
     /**
      * @param  string  $inboxId
-     * @param  RunOrigin  $origin  the run whose turn ended with the reply
+     * @param  string  $runId  the run whose turn ended with the reply
      * @param  CreateMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a reply that answers none
      * @param  Option<string>  $turnId  the turn the reply ends; none for a reply of no known turn
@@ -35,7 +38,8 @@ final readonly class CreateTurnReplyCommand extends MessageCommand implements Au
     public function __construct(
         #[Target(Inbox::class)]
         public string $inboxId,
-        public RunOrigin $origin,
+        #[Target(DriverRun::class)]
+        public string $runId,
         public CreateMessageData $data,
         public Option $repliesToMessageId,
         public Option $turnId,
@@ -44,10 +48,16 @@ final readonly class CreateTurnReplyCommand extends MessageCommand implements Au
     ) {}
 
     /**
-     * The turn of the reply with the given id.
+     * The turn the reply ends, in the run; none for a reply of no known turn.
+     *
+     * @return Option<TurnReply>
      */
-    public function turnReplyOf(string $turnId): TurnReply
+    public function turnReplyIn(DriverRun $run): Option
     {
-        return new TurnReply($this->origin, $turnId, $this->closingHookId, $this->answersOnly);
+        foreach ($this->turnId as $turnId) {
+            return new Some(new TurnReply(RunOrigin::of($run), $turnId, $this->closingHookId, $this->answersOnly));
+        }
+
+        return None::create();
     }
 }

@@ -12,6 +12,7 @@ use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -42,8 +43,8 @@ final class RestoreBackupIntoVolume extends StorageJob
     private function restoreBackup(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $backup = $project->firstBackupsRestoredBy($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
-        $installationId = self::container(InstallationId::class)->value();
-        $reservation = $project->getStorage($operation->storage_id)->reservation($installationId);
+        $installation = Installation::of(self::container(InstallationId::class));
+        $reservation = $project->getStorage($operation->storage_id)->reservation($installation);
         $volume = self::container(DockerService::class)->ensureVolume($reservation);
         $key = self::keyOf($project, $backup);
 

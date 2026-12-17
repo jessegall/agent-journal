@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -29,9 +30,11 @@ final class CreateTurnReplyTest extends EngineTestCase
     use SeedsInbox;
 
     /**
-     * The run the agent was shown the messages in.
+     * The agent's run in each inbox, by the inbox's id.
+     *
+     * @var array<string, DriverRun>
      */
-    private const string RUN = '01J0000000000000000000RUN0';
+    private array $runs = [];
 
     /**
      * The turn the agent was shown the messages in.
@@ -196,7 +199,7 @@ final class CreateTurnReplyTest extends EngineTestCase
     {
         $command = new CreateTurnReplyCommand(
             $inbox->id,
-            $this->originOf($inbox, $agent),
+            $this->runOf($inbox, $agent)->id,
             CreateMessageData::from(['body' => 'Done']),
             None::create(),
             new Some(self::TURN),
@@ -226,7 +229,7 @@ final class CreateTurnReplyTest extends EngineTestCase
     {
         $command = new CreateTurnReplyCommand(
             $inbox->id,
-            $this->originOf($inbox, $agent),
+            $this->runOf($inbox, $agent)->id,
             CreateMessageData::from(['body' => $words]),
             None::create(),
             new Some(self::TURN),
@@ -250,6 +253,14 @@ final class CreateTurnReplyTest extends EngineTestCase
      */
     private function originOf(InboxResource $inbox, Actor $agent): RunOrigin
     {
-        return new RunOrigin(self::RUN, $agent->getKey(), 'inbox:'.$inbox->id);
+        return RunOrigin::of($this->runOf($inbox, $agent));
+    }
+
+    /**
+     * The agent's one run in the inbox, started the first time it is asked for.
+     */
+    private function runOf(InboxResource $inbox, Actor $agent): DriverRun
+    {
+        return $this->runs[$inbox->id] ??= $this->workInRun($agent, $inbox->id);
     }
 }

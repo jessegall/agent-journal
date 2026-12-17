@@ -88,7 +88,9 @@ final readonly class MarkToolUse implements DisplayOnly
 
         $data = CreateChatMarkData::requestOf($call->toolName, $icon);
 
-        $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($call->hookId)));
+        $this->commands->dispatch(
+            new CreateChatMarkCommand($inboxId, $data, new Some($call->runId), new Some($call->hookId)),
+        );
     }
 
     /**
@@ -98,7 +100,9 @@ final readonly class MarkToolUse implements DisplayOnly
     {
         $data = CreateChatMarkData::refusalOf($call->toolName);
 
-        $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($call->hookId)));
+        $this->commands->dispatch(
+            new CreateChatMarkCommand($inboxId, $data, new Some($call->runId), new Some($call->hookId)),
+        );
     }
 
     /**

@@ -122,7 +122,7 @@ final class ProjectLink extends ChildModel
         $this->status = ProjectLinkStatus::Waiting;
         $this->starts_chat = false;
         $this->code_expires_at = $this->newExpiry();
-        $this->code_digest = Some::create(self::digestOf($this->codeValue()));
+        $this->code_digest = self::digestOf($this->codeValue());
 
         $this->save();
 
@@ -150,10 +150,10 @@ final class ProjectLink extends ChildModel
         $this->assertAcceptsCode($data->code);
 
         $this->status = ProjectLinkStatus::Linked;
-        $this->folder = Some::create($data->folder);
-        $this->machine = Some::create($data->machine);
+        $this->folder = $data->folder;
+        $this->machine = $data->machine;
         $this->remote = $data->remote;
-        $this->key_issued_at = Some::create(now()->startOfSecond()->toIso8601String());
+        $this->key_issued_at = now()->startOfSecond()->toIso8601String();
         $this->key_digest = $this->key()->map(self::digestOf(...));
 
         $this->save();

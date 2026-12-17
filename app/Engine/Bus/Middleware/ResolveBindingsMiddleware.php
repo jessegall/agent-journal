@@ -19,6 +19,7 @@ use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use Closure;
 use Override;
+use PhpOption\Option;
 
 /**
  * The bus's first middleware, which turns a command into the arguments of its handler. It loads and locks every root
@@ -70,6 +71,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     {
         $values = [];
         $children = [];
+        $targets = [];
         $root = null;
 
         foreach ($this->publicPropertiesOf($command) as $property) {
@@ -82,6 +84,8 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
                 $values[$target->parameterName()] = $resolved;
 
+                $targets[$property->name()] = $resolved;
+
                 $root ??= $resolved instanceof RootModel ? $resolved : null;
             }
 
@@ -89,17 +93,27 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         }
 
         foreach ($children as $child) {
-            $values[$child->parameterName()] = $child->childIn($command, self::rootFor($command, $child, $root));
+            $under = $targets[$child->under] ?? $root;
+
+            $values[$child->parameterName()] = $child->childIn($command, self::rootFor($command, $child, $under));
         }
 
         return $values;
     }
 
     /**
-     * The root target a child is found under; refused when the command targets none.
+     * The root target a child is found under, or an Option of it; refused when the command targets none.
+     *
+     * @param  Command  $command
+     * @param  Child  $child
+     * @param  RootModel|Option<RootModel>|null  $root
+     * @return RootModel|Option<RootModel>
      */
-    private static function rootFor(Command $command, Child $child, RootModel|null $root = null): RootModel
-    {
+    private static function rootFor(
+        Command $command,
+        Child $child,
+        RootModel|Option|null $root = null,
+    ): RootModel|Option {
         if ($root === null) {
             throw TargetUnresolved::childWithoutRoot($command::class, $child->property->name());
         }

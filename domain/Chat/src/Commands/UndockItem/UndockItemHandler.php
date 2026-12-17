@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\UndockItem;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -21,11 +21,11 @@ final readonly class UndockItemHandler extends CommandHandler
     public function handle(
         UndockItemCommand $command,
         DockItem $dockItem,
-        DockItemVersionData $data,
+        UndockItemData $data,
     ): DockItem {
         $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
 
-        $dockItem->close($inbox, $command->closer, $data);
+        $dockItem->close($inbox, $data);
 
         return $dockItem;
     }

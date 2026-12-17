@@ -6,6 +6,7 @@ namespace Domain\Projects\Commands\ReleaseProjectDocker;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 
@@ -15,10 +16,10 @@ final readonly class ReleaseProjectDockerHandler extends CommandHandler
     /**
      * Releases every store the container held; their data stays.
      */
-    public function handle(ReleaseProjectDockerCommand $command): void
+    public function handle(ReleaseProjectDockerData $data): void
     {
-        foreach (FolderDocker::queryUnder(Project::query())->heldBy($command->containerId)->get() as $store) {
-            $store->release($command->containerId);
+        foreach (FolderDocker::queryUnder(Project::query())->heldBy($data->container)->get() as $store) {
+            $store->release($data);
         }
     }
 }

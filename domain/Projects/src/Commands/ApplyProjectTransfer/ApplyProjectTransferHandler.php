@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\ApplyProjectTransferData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
 use Generator;
@@ -39,10 +40,10 @@ final readonly class ApplyProjectTransferHandler extends CommandHandler
         ApplyProjectTransferData $data,
     ): Generator {
         $transfer = $project->getTransfer($command->transferId);
-        $installationId = $this->installation->value();
+        $installation = Installation::of($this->installation);
         $space = $this->disk->space();
 
-        foreach ($project->startTransfer($transfer, $installationId, $space, $this->neededBytes, $data) as $started) {
+        foreach ($project->startTransfer($transfer, $installation, $space, $this->neededBytes, $data) as $started) {
             yield from $started->direction->jobFor($project, $started);
         }
 

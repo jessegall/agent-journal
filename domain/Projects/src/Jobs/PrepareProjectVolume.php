@@ -9,6 +9,7 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Container\Container;
@@ -38,7 +39,7 @@ class PrepareProjectVolume extends StorageJob
     {
         $storage = $project->getStorage($operation->storage_id);
 
-        self::docker()->ensureVolume($storage->reservation(self::installationId()));
+        self::docker()->ensureVolume($storage->reservation(self::installation()));
 
         return StorageStepResultData::nothing();
     }
@@ -48,7 +49,7 @@ class PrepareProjectVolume extends StorageJob
      */
     protected function verifyVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
-        $reservation = $project->getStorage($operation->storage_id)->reservation(self::installationId());
+        $reservation = $project->getStorage($operation->storage_id)->reservation(self::installation());
 
         $volume = self::docker()
             ->inspectVolume($reservation->name())
@@ -68,10 +69,10 @@ class PrepareProjectVolume extends StorageJob
     }
 
     /**
-     * The id of this installation.
+     * This installation.
      */
-    protected static function installationId(): string
+    protected static function installation(): Installation
     {
-        return Container::getInstance()->make(InstallationId::class)->value();
+        return Installation::of(Container::getInstance()->make(InstallationId::class));
     }
 }

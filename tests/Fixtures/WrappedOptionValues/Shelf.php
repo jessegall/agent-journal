@@ -22,7 +22,7 @@ final class Shelf extends RootModel
 
         $shelf->room = $room;
         $shelf->kind = new Some($data->kind);
-        $shelf->label = new Some($data->label);
+        $shelf->label = Some::create($data->label);
         $shelf->closed_at = None::create();
         $shelf->note = Option::fromValue($data->note);
         $shelf->save();

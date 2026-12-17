@@ -30,7 +30,7 @@ use Tools\Refactoring\PHP\Tools\Models\OptionValueWriter;
 
 /**
  * A value wrapped in an Option by hand where it is given to an Option: a model's OptionCast column set to
- * new Some(...), None::create() or Option::fromValue(...), or such a value in the array a Data is made from. The cast
+ * new Some(...), Some::create(...), None::create() or Option::fromValue(...), or such a value in the array a Data is made from. The cast
  * wraps a plain value itself, null as None. Each fault is "line<TAB>key is given a wrapped value".
  *
  * @extends CodeValidator<string>
@@ -46,7 +46,7 @@ final readonly class WrappedOptionValueValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'wrapped-option-value:1';
+        return 'wrapped-option-value:2';
     }
 
     /**
@@ -75,7 +75,7 @@ final readonly class WrappedOptionValueValidator extends CodeValidator
     public function message(): string
     {
         return 'An Option column or Data property takes the plain value and wraps it itself, null as None: give the value, '
-            .'not new Some(...), None::create() or Option::fromValue(...). Fix them all with php tools/refactor '
+            .'not new Some(...), Some::create(...), None::create() or Option::fromValue(...). Fix them all with php tools/refactor '
             .'option-values --apply';
     }
 
@@ -185,7 +185,8 @@ final readonly class WrappedOptionValueValidator extends CodeValidator
     }
 
     /**
-     * Whether the expression wraps a value in an Option: new Some(x), None::create() or Option::fromValue(x).
+     * Whether the expression wraps a value in an Option: new Some(x), Some::create(x), None::create() or
+     * Option::fromValue(x).
      */
     private static function isWrap(Expr $value): bool
     {
@@ -199,7 +200,9 @@ final readonly class WrappedOptionValueValidator extends CodeValidator
 
         $call = $value->class->getLast().'::'.$value->name->toString();
 
-        return $call === 'None::create' || ($call === 'Option::fromValue' && count($value->args) === 1);
+        $wrapsOne = in_array($call, ['Option::fromValue', 'Some::create'], true) && count($value->args) === 1;
+
+        return $call === 'None::create' || $wrapsOne;
     }
 
     /**

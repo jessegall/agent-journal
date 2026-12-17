@@ -8,7 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
@@ -41,8 +41,8 @@ final class UndockItemTool extends CommandTool
         $inboxId = $this->currentInbox->id()->getOrThrow(DockItemRefused::noChat());
         $record = $this->types->referenceOf($request->string('record')->toString());
         $item = DockItem::query()->openIn($inboxId)->ofRecordIn($inboxId, $record)->option()->getOrThrow(DockItemRefused::notDocked());
-        $data = DockItemVersionData::from($item);
+        $data = UndockItemData::from(['version' => $item->version, 'closer' => DockItemCloser::Agent]);
 
-        return new UndockItemCommand($inboxId, $item->id, DockItemCloser::Agent, $data);
+        return new UndockItemCommand($inboxId, $item->id, $data);
     }
 }

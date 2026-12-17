@@ -30,6 +30,7 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\DispatchAgentData;
 use Domain\Projects\Data\DispatchedAgentData;
 use Domain\Projects\Dto\CheckoutPlacement;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
@@ -165,10 +166,10 @@ final readonly class DispatchAgentHandler extends CommandHandler
     {
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::Worktree]);
         $space = $this->disk->space();
-        $installationId = $this->installation->value();
-        $copy = $project->startCheckoutFor($child, $data, $installationId, $space, $this->neededBytes);
+        $installation = Installation::of($this->installation);
+        $copy = $project->startCheckoutFor($child, $data, $installation, $space, $this->neededBytes);
 
-        $copy->linkAssignment($inboxId);
+        $copy->linkAssignment($this->inboxes->findOrFail($inboxId));
 
         return $copy;
     }

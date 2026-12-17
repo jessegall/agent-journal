@@ -10,9 +10,13 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
 use Attribute;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
- * Marks a command's property as the id of a child, which the bus finds and locks under the command's root target.
+ * Marks a command's property as the id of a child, which the bus finds and locks under the command's root target, or
+ * under the target of the property it names. An Option of an id gives an Option of the child, none when either is none.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final class Child implements PropertyAttribute
@@ -21,14 +25,44 @@ final class Child implements PropertyAttribute
 
     /**
      * @param  class-string<ChildModel>  $class
+     * @param  string  $under  the command's property whose target the child lives under; empty for the root target
      */
-    public function __construct(public readonly string $class) {}
+    public function __construct(public readonly string $class, public readonly string $under = '') {}
 
     /**
-     * The child the property's id names under the root, loaded and locked.
+     * The child the property's id names under the root, loaded and locked; an Option of it for an Option of an id or
+     * of the root.
+     *
+     * @param  Command  $command
+     * @param  DomainModel|Option<DomainModel>  $root
+     * @return ChildModel|Option<ChildModel>
      */
-    public function childIn(Command $command, DomainModel $root): ChildModel
+    public function childIn(Command $command, DomainModel|Option $root): ChildModel|Option
     {
-        return $this->class::findLockedUnder($root, $this->valueIn($command));
+        $value = $this->valueIn($command);
+
+        if ($value instanceof Option || $root instanceof Option) {
+            return $this->optionalChildIn(Option::ensure($root), Option::ensure($value));
+        }
+
+        return $this->class::findLockedUnder($root, $value);
+    }
+
+    /**
+     * The child the id names under the root, when both are given.
+     *
+     * @param  Option<DomainModel>  $roots
+     * @param  Option<string>  $ids
+     * @return Option<ChildModel>
+     */
+    private function optionalChildIn(Option $roots, Option $ids): Option
+    {
+        foreach ($roots as $root) {
+            foreach ($ids as $id) {
+                return new Some($this->class::findLockedUnder($root, $id));
+            }
+        }
+
+        return None::create();
     }
 }

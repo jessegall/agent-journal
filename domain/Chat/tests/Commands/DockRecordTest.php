@@ -15,7 +15,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Docking\Concerns\DocksAtOnce;
 use Domain\Chat\Docking\Contracts\Dockable;
@@ -48,7 +48,11 @@ final class DockRecordTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
+            'version' => 1,
+            'closer' => DockItemCloser::User,
+        ])));
+
         $this->offer($inboxId, $item->record);
 
         $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());
@@ -129,11 +133,11 @@ final class DockRecordTest extends EngineTestCase
         Queue::fake();
 
         $processId = $this->commandIn($this->dockChat(), 'call-4');
-        $requestId = Process::query()->findOrFail($processId)->tool_call_id;
+        $process = Process::query()->findOrFail($processId);
         $inboxId = $this->dockChat();
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
 
-        $this->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($requestId)));
+        $this->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($process->run_id), new Some($process->tool_call_id)));
 
         $this->nameProcessServer($processId);
 

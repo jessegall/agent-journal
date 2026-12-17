@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
+use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
@@ -120,9 +121,9 @@ final class FolderDocker extends ChildModel
     /**
      * Lets the container go when it holds the store; the store keeps its data.
      */
-    public function release(string $containerId): void
+    public function release(ReleaseProjectDockerData $data): void
     {
-        if ($this->writer_id->getOrElse('') !== $containerId) {
+        if ($this->writer_id->getOrElse('') !== $data->container) {
             return;
         }
 

@@ -15,7 +15,6 @@ use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
-use PhpOption\None;
 
 #[CommandTest(UpdateChatMarkCommand::class)]
 final class UpdateChatMarkTest extends EngineTestCase
@@ -33,7 +32,7 @@ final class UpdateChatMarkTest extends EngineTestCase
             ],
         ]);
 
-        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data, None::create()));
+        $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
         $this->recordEvents();
 

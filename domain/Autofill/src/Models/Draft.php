@@ -18,6 +18,7 @@ use Domain\Autofill\Events\DraftCreated;
 use Domain\Autofill\Events\DraftUpdated;
 use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Resources\DraftResource;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -88,20 +89,20 @@ final class Draft extends RootModel
      * A new draft waiting for its drafter in the chat; refused when there is no chat to put its question in.
      *
      * @param  Actor  $actor
-     * @param  Option<string>  $chatId
+     * @param  Option<Inbox>  $chat
      * @param  CreateDraftData  $data
      * @return self
      */
-    public static function create(Actor $actor, Option $chatId, CreateDraftData $data): self
+    public static function create(Actor $actor, Option $chat, CreateDraftData $data): self
     {
         $draft = new self();
 
         $draft->fillFromData($data);
 
         $draft->actor_id = $actor->getKey();
-        $draft->inbox_id = $chatId;
-        $draft->status = $chatId->isDefined() ? DialogDraftStatus::Waiting : DialogDraftStatus::Refused;
-        $draft->refusal = self::refusalWithout($chatId);
+        $draft->inbox_id = $chat->map(self::inboxIdOf(...))->getOrElse(null);
+        $draft->status = $chat->isDefined() ? DialogDraftStatus::Waiting : DialogDraftStatus::Refused;
+        $draft->refusal = self::refusalWithout($chat);
 
         $draft->save();
 
@@ -235,14 +236,22 @@ final class Draft extends RootModel
     }
 
     /**
+     * The id of the drafter's chat.
+     */
+    private static function inboxIdOf(Inbox $inbox): string
+    {
+        return $inbox->id;
+    }
+
+    /**
      * Why a draft with no chat to put its question in is refused; none when it has a chat.
      *
-     * @param  Option<string>  $chatId
+     * @param  Option<Inbox>  $chat
      * @return Option<string>
      */
-    private static function refusalWithout(Option $chatId): Option
+    private static function refusalWithout(Option $chat): Option
     {
-        if ($chatId->isDefined()) {
+        if ($chat->isDefined()) {
             return None::create();
         }
 

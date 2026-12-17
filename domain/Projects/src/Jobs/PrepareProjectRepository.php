@@ -37,7 +37,7 @@ final class PrepareProjectRepository extends PrepareProjectVolume
     private function initialiseRepository(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $storage = $project->getStorage($operation->storage_id);
-        $reservation = $storage->reservation(self::installationId());
+        $reservation = $storage->reservation(self::installation());
         $volume = $reservation->name();
         $applier = Container::getInstance()->make(TransferApplier::class);
 

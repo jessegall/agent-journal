@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
+use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 
@@ -28,7 +29,7 @@ final class ReleaseProjectDockerTest extends EngineTestCase
         $checkout = $this->checkoutOf($agent);
 
         $this->dispatch($this->grantOf($checkout, 'container-1', $agent));
-        $this->dispatch(new ReleaseProjectDockerCommand('container-1'));
+        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from(['container' => 'container-1'])));
 
         $store = $this->dockerStores()->firstOrFail();
 
@@ -42,7 +43,7 @@ final class ReleaseProjectDockerTest extends EngineTestCase
         $checkout = $this->checkoutOf($agent);
 
         $this->dispatch($this->grantOf($checkout, 'container-1', $agent));
-        $this->dispatch(new ReleaseProjectDockerCommand('container-2'));
+        $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from(['container' => 'container-2'])));
 
         $this->assertSame('container-1', $this->dockerStores()->firstOrFail()->writer_id->get());
     }

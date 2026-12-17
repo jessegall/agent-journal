@@ -16,7 +16,6 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
-use Domain\Plans\Tests\Support\ForgetsTaskChanges;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -27,8 +26,6 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(PlansIndexPage::class)]
 final class PlansIndexPageTest extends EngineTestCase
 {
-    use ForgetsTaskChanges;
-
     public function test_the_plans_show_newest_number_first(): void
     {
         $this->plan();
@@ -110,7 +107,7 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('results.items.0.line', '1 of 2 tasks done'));
     }
 
-    public function test_a_plan_counts_its_tasks_as_they_are_now_also_after_plans_was_off(): void
+    public function test_a_plan_counts_its_tasks_as_they_are_now(): void
     {
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
@@ -125,8 +122,6 @@ final class PlansIndexPageTest extends EngineTestCase
         $tasks->update($finished->id, UpdateTaskData::from(['status' => TaskStatus::Completed, 'outcome' => 'Fixed.']));
 
         $tasks->delete($deleted->id);
-
-        $this->keepPositionOfDeletedTask($plan->id, $phase->id, $deleted->id);
 
         $line = __('plans.progress_line.of_tasks_done', ['finished_task_count' => 1, 'task_count' => 2]);
 

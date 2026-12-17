@@ -132,11 +132,11 @@ final readonly class UnusedVolumeFinder
      */
     private function scratchVolumesByName(): array
     {
-        $installationId = $this->installation->value();
+        $installation = $this->installation->value();
         $volumes = [];
 
         foreach (ScratchVolume::query()->get() as $scratch) {
-            $volumes[$scratch->reservation($installationId)->name()] = $scratch;
+            $volumes[$scratch->reservation($installation)->name()] = $scratch;
         }
 
         return $volumes;

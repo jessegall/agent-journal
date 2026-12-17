@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Dto\CardedRecordTypes;
@@ -207,8 +207,7 @@ final class DockItem extends RootModel
      */
     public function close(
         Inbox $inbox,
-        DockItemCloser $closer,
-        DockItemVersionData $data,
+        UndockItemData $data,
     ): void {
         $this->assertIn($inbox);
 
@@ -218,7 +217,7 @@ final class DockItem extends RootModel
             return;
         }
 
-        $this->assertClosableBy($closer);
+        $this->assertClosableBy($data->closer);
 
         $this->closed_at = now()->toIso8601String();
         $this->version++;

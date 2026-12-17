@@ -16,6 +16,7 @@ use Domain\Projects\Data\LeftoverBackupData;
 use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Data\WrittenBackupData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
@@ -70,12 +71,12 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
      */
     private function restoreOf(Project $project): StorageOperation
     {
-        $installationId = $this->installation->value();
+        $installation = Installation::of($this->installation);
         $space = $this->disk->space();
 
         $data = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
 
-        return $project->startRestoreAsFiles($installationId, $space, $data);
+        return $project->startRestoreAsFiles($installation, $space, $data);
     }
 
     /**

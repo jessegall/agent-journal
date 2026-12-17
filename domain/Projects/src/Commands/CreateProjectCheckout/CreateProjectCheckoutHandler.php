@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Jobs\DockNewCheckout;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
@@ -39,7 +40,7 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         $checkout = $project->startCheckoutFor(
             $actor,
             $data,
-            $this->installation->value(),
+            Installation::of($this->installation),
             $this->disk->space(),
             $this->neededBytes,
         );

@@ -17,6 +17,7 @@ use App\Enums\Icon;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -27,6 +28,8 @@ use PhpOption\Some;
 #[ListenerTest(MarkToolUse::class)]
 final class MarkToolUseTest extends EngineTestCase
 {
+    use SeedsToolCalls;
+
     private string $chatId;
 
     /**
@@ -86,9 +89,9 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_task_request_draws_one_line_with_the_task_icon_and_none_of_its_input(): void
     {
-        $this->request('mcp__journal__tasks_create', self::REQUEST_ID, HookDecision::Neutral);
+        $hookId = $this->requestIn('mcp__journal__tasks_create', HookDecision::Neutral);
 
-        $mark = ChatMark::query()->ofToolCall(self::REQUEST_ID)->firstOrFail();
+        $mark = ChatMark::query()->ofToolCall($hookId)->firstOrFail();
 
         $this->assertSame([
             ChatMarkType::Using,
@@ -103,24 +106,28 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_the_same_request_made_twice_draws_two_lines(): void
     {
-        $this->request('mcp__journal__tasks_create', self::REQUEST_ID, HookDecision::Neutral);
-        $this->request('mcp__journal__tasks_create', self::SECOND_REQUEST_ID, HookDecision::Neutral);
+        $runId = $this->startChatRun($this->actor(), $this->chatId);
+
+        $this->enterChatRun($runId);
+
+        $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Other);
+        $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Other);
 
         $this->assertSame(2, ChatMark::query()->inInbox($this->chatId)->count());
     }
 
     public function test_asking_a_question_draws_no_request_line(): void
     {
-        $this->request('mcp__journal__questions_create', self::REQUEST_ID, HookDecision::Neutral);
+        $this->requestIn('mcp__journal__questions_create', HookDecision::Neutral);
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
     }
 
     public function test_a_refused_request_draws_one_line_that_reads_request_refused(): void
     {
-        $this->request('mcp__journal__tasks_create', self::REQUEST_ID, HookDecision::Deny);
+        $hookId = $this->requestIn('mcp__journal__tasks_create', HookDecision::Deny);
 
-        $mark = ChatMark::query()->ofToolCall(self::REQUEST_ID)->firstOrFail();
+        $mark = ChatMark::query()->ofToolCall($hookId)->firstOrFail();
 
         $this->assertSame(ChatMarkType::Refused, $mark->type);
         $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
@@ -169,13 +176,15 @@ final class MarkToolUseTest extends EngineTestCase
     }
 
     /**
-     * Listens to a request of the tool with the decision the journal gave it, under the id the journal gave the request.
+     * Records a request of the tool in a run of the chat, answered with the decision, and gives the hook call's id.
      */
-    private function request(string $toolName, string $hookId, HookDecision $decision): void
+    private function requestIn(string $toolName, HookDecision $decision): string
     {
-        $actorId = $this->actor()->getKey();
+        $runId = $this->startChatRun($this->actor(), $this->chatId);
 
-        $this->hookCalled(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', $toolName, None::create(), None::create(), None::create(), None::create(), None::create(), hookId: $hookId, decision: $decision, wasStopped: false, isAfterCompaction: false));
+        $this->enterChatRun($runId);
+
+        return $this->useTool($runId, $toolName, ToolType::Other, decision: $decision);
     }
 
     /**

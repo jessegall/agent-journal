@@ -7,6 +7,7 @@ namespace Domain\Plans\Commands\RemovePlanTask;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Plans\Models\Plan;
+use Domain\Tasks\Models\Task;
 
 #[Handles(RemovePlanTaskCommand::class)]
 final readonly class RemovePlanTaskHandler extends CommandHandler
@@ -14,9 +15,9 @@ final readonly class RemovePlanTaskHandler extends CommandHandler
     /**
      * Removes the task from the plan.
      */
-    public function handle(RemovePlanTaskCommand $command, Plan $plan): Plan
+    public function handle(Plan $plan, Task $task): Plan
     {
-        $plan->removeTask($command->taskId);
+        $plan->removeTask($task);
 
         return $plan;
     }

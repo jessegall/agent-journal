@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\ReserveVolumeData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Generator;
@@ -30,12 +31,12 @@ final readonly class RestoreProjectBackupHandler extends CommandHandler
     public function handle(RestoreProjectBackupCommand $command, Project $project): Generator
     {
         $backup = $project->getBackup($command->backupId);
-        $installationId = $this->installation->value();
+        $installation = Installation::of($this->installation);
         $space = $this->disk->space();
 
         $data = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
 
-        $operation = $project->startRestoreOf($backup, $installationId, $space, $data);
+        $operation = $project->startRestoreOf($backup, $installation, $space, $data);
 
         $backup->restoreWith($project, $operation);
 

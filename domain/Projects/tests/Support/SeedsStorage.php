@@ -22,6 +22,7 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Dto\CreateProjectStorage;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -205,7 +206,15 @@ trait SeedsStorage
      */
     private function installationId(): string
     {
-        return $this->app->make(InstallationId::class)->value();
+        return $this->installation()->id;
+    }
+
+    /**
+     * This installation.
+     */
+    private function installation(): Installation
+    {
+        return Installation::of($this->app->make(InstallationId::class));
     }
 
     /**

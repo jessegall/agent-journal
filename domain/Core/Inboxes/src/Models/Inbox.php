@@ -9,6 +9,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -167,7 +168,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * none writes nothing, and a turn that wrote its reply already gives that one back.
      *
      * @param  Actor  $actor
-     * @param  RunOrigin  $origin
+     * @param  DriverRun  $run
      * @param  Option<Message>  $repliesTo
      * @param  Option<TurnReply>  $turn  none for a reply of no known turn, which answers only the given message
      * @param  CreateMessageData  $data
@@ -175,7 +176,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function addTurnReply(
         Actor $actor,
-        RunOrigin $origin,
+        DriverRun $run,
         Option $repliesTo,
         Option $turn,
         CreateMessageData $data,
@@ -192,7 +193,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
 
         $message = $this->addMessage($actor, $repliesTo, $turn, $data);
 
-        $this->raise(new TurnReplyWritten($this->id, $origin, $message->id, None::create(), []));
+        $this->raise(new TurnReplyWritten($this->id, RunOrigin::of($run), $message->id, None::create(), []));
 
         return Some::create($message);
     }

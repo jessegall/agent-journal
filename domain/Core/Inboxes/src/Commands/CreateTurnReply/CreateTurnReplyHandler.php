@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Commands\CreateTurnReply;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\TaggedReplyWords;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -32,8 +33,13 @@ final readonly class CreateTurnReplyHandler extends CommandHandler
      * @param  CreateMessageData  $data
      * @return Option<Message>
      */
-    public function handle(CreateTurnReplyCommand $command, Inbox $inbox, Actor $actor, CreateMessageData $data): Option
-    {
+    public function handle(
+        CreateTurnReplyCommand $command,
+        Inbox $inbox,
+        DriverRun $run,
+        Actor $actor,
+        CreateMessageData $data,
+    ): Option {
         $parts = $this->taggedReply->partsOf($data->body);
         $lead = $parts->lead;
         $answers = [];
@@ -53,10 +59,10 @@ final readonly class CreateTurnReplyHandler extends CommandHandler
         }
 
         $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
-        $turn = $command->turnId->map($command->turnReplyOf(...));
+        $turn = $command->turnReplyIn($run);
         $leadData = CreateMessageData::from(['body' => $lead]);
 
-        return $inbox->addTurnReply($actor, $command->origin, $repliesTo, $turn, $leadData);
+        return $inbox->addTurnReply($actor, $run, $repliesTo, $turn, $leadData);
     }
 
     /**

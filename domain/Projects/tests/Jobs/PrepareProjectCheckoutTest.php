@@ -169,7 +169,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $storage = $project->getStorage($checkout->storage_id);
 
-        $docker->ensureVolume($storage->reservation($this->installationId()));
+        $docker->ensureVolume($storage->reservation($this->installation()));
 
         $this->stopAtStep($project->getOperation($checkout->operation_id), 1);
 

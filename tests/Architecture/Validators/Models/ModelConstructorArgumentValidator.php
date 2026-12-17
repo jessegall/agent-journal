@@ -22,12 +22,13 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DomainDependencyReader;
+use Tests\Architecture\Support\IdParameterReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A model's create or create... takes the records it depends on and one Data or Dto, last, never an id of a record it
- * may name nor a loose value; its own id may stand first. Each fault is "path:line<TAB>Class::method takes what".
+ * A model's create or create... takes the records it depends on and one Data or Dto, last, never an id of a record, by
+ * name or by what it does with it, nor a loose value; its own id may stand first. Each fault is "path:line<TAB>Class::method takes what".
  *
  * @phpstan-type Fact array{
  *     type: string,
@@ -39,23 +40,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelConstructorArgumentValidator extends CodeValidator
 {
-    /**
-     * The tiers whose models a model of each tier may take: the engine names no domain, a core domain only core ones.
-     */
-    private const array TIERS_REACHING = [
-        'engine' => [
-            'engine',
-            'core',
-            'domain',
-        ],
-        'core' => [
-            'core',
-            'domain',
-        ],
-        'domain' => [
-            'domain',
-        ],
-    ];
 
     // ----------[ Rule ]----------
 
@@ -65,7 +49,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-constructor-arguments:8';
+        return 'model-constructor-arguments:9';
     }
 
     /**
@@ -84,13 +68,11 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
                 continue;
             }
 
-            $facts[] = self::fact('model', $class->name?->toString() ?? '', self::tierOf($name));
-
             foreach ($class->getMethods() as $method) {
                 if (self::isStaticConstructor($method)) {
                     $facts = [
                         ...$facts,
-                        ...self::factsOf($class, $method, $relative, self::tierOf($name)),
+                        ...self::factsOf($class, $method, $relative),
                     ];
                 }
             }
@@ -106,38 +88,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
     #[Override]
     public function validate(array $facts): array
     {
-        $all = array_merge([], ...array_values($facts));
-
-        $records = [
-            'engine' => [
-                'Actor',
-            ],
-            'core' => [
-                'Actor',
-            ],
-            'domain' => [
-                'Actor',
-            ],
-        ];
-
-        foreach ($all as $fact) {
-            if ($fact['type'] === 'model') {
-                foreach (self::TIERS_REACHING[$fact['text']] as $tier) {
-                    $records[$tier][] = $fact['name'];
-                }
-            }
-        }
-
-        $faults = [];
-
-        foreach ($all as $fact) {
-            $isModelId = str_starts_with($fact['type'], 'id:')
-                && self::endsWithAny(ucfirst($fact['name']), $records[substr($fact['type'], 3)]);
-
-            if ($isModelId || $fact['type'] === 'order') {
-                $faults[] = $fact['text'];
-            }
-        }
+        $faults = array_column(array_merge([], ...array_values($facts)), 'text');
 
         sort($faults);
 
@@ -170,12 +121,12 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
      * @param  Class_  $class
      * @param  ClassMethod  $method
      * @param  string  $relative
-     * @param  string  $tier
      * @return list<Fact>
      */
-    private static function factsOf(Class_ $class, ClassMethod $method, string $relative, string $tier): array
+    private static function factsOf(Class_ $class, ClassMethod $method, string $relative): array
     {
         $prefix = ($class->name?->toString() ?? '').'::'.$method->name->toString();
+        $ids = IdParameterReader::idsOf($method);
         $facts = [];
         $hasData = false;
 
@@ -188,10 +139,8 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
                 continue;
             }
 
-            if (str_ends_with($name, 'Id') && in_array($type, ['string', 'Option'], true)) {
-                $named = substr($name, 0, -2);
-
-                $facts[] = self::fact("id:{$tier}", $named, "{$location}\t{$prefix} takes the id {$name}");
+            if (isset($ids[$name])) {
+                $facts[] = self::fact('id', $name, "{$location}\t{$prefix} takes {$ids[$name]}");
             } elseif (self::isLooseValue($parameter)) {
                 $facts[] = self::fact('order', $name, "{$location}\t{$prefix} takes the loose value {$name}");
             }
@@ -240,41 +189,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
     }
 
     /**
-     * The tier of a class: the engine, a core domain or another domain.
-     */
-    private static function tierOf(string $class): string
-    {
-        if (str_starts_with($class, 'App\\')) {
-            return 'engine';
-        }
-
-        if (str_starts_with($class, 'Domain\\Core\\')) {
-            return 'core';
-        }
-
-        return 'domain';
-    }
-
-    /**
-     * Whether the name ends with one of the record names.
-     *
-     * @param  string  $name
-     * @param  list<string>  $records
-     * @return bool
-     */
-    private static function endsWithAny(string $name, array $records): bool
-    {
-        foreach ($records as $record) {
-            if ($record !== '' && str_ends_with($name, $record)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @param  string  $type  model, order, or id: with the tier of the constructor's class
+     * @param  string  $type  id or order
      * @param  string  $name
      * @param  string  $text
      * @return Fact
@@ -324,15 +239,19 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a static constructor taking ids, or its Data before a model, is found; models, an Option of one and '
-                            .'the Data last are kept, and so is a method that is no constructor',
+                        'a static constructor taking ids, by name, as an Option it writes into an id column or as a value it '
+                            .'compares with one, or its Data before a model, is found; models, an Option of one mapped to its id '
+                            .'and the Data last are kept, and so is a method that is no constructor',
                         [
                             'tests/Fixtures/ModelConstructorArgumentValidator',
                         ],
                         [
                             "tests/Fixtures/ModelConstructorArgumentValidator/Lamp.php:12\tLamp::create takes ownerId after its Data",
                             "tests/Fixtures/ModelConstructorArgumentValidator/Lamp.php:12\tLamp::create takes roomId after its Data",
+                            "tests/Fixtures/ModelConstructorArgumentValidator/Lamp.php:12\tLamp::create takes the id ownerId",
                             "tests/Fixtures/ModelConstructorArgumentValidator/Lamp.php:12\tLamp::create takes the id roomId",
+                            "tests/Fixtures/ModelConstructorArgumentValidator/Shade.php:16\tShade::create takes hook as hook_id",
+                            "tests/Fixtures/ModelConstructorArgumentValidator/Shade.php:16\tShade::create takes maker as owner_id",
                         ],
                     ),
                 ];

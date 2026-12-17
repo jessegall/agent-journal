@@ -16,7 +16,6 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use PhpOption\None;
 
 #[CommandTest(DeleteChatMarkCommand::class)]
 final class DeleteChatMarkTest extends EngineTestCase
@@ -58,7 +57,7 @@ final class DeleteChatMarkTest extends EngineTestCase
     {
         $data = CreateChatMarkData::from(['type' => $type, 'subject' => 'Reading']);
 
-        return $this->dispatch(new CreateChatMarkCommand($chatId, $data, None::create()));
+        return $this->dispatch(new CreateChatMarkCommand($chatId, $data));
     }
 
     private function chat(): InboxResource

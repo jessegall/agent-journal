@@ -61,7 +61,6 @@ use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The named, numbered profile of one actor: the root of the Agents domain.
@@ -184,9 +183,9 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     {
         $this->assertLinkable($parent);
 
-        $this->parent_id = Some::create($parent->id);
-        $this->subagent_type = Some::create($link->type);
-        $this->origin_subject = Some::create($link->originSubject);
+        $this->parent_id = $parent->id;
+        $this->subagent_type = $link->type;
+        $this->origin_subject = $link->originSubject;
         $this->native_key = $link->nativeKey;
 
         $this->save();

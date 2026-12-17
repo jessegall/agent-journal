@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
@@ -31,7 +31,10 @@ final class UndockItemTest extends EngineTestCase
             ],
         ])));
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 2])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
+            'version' => 2,
+            'closer' => DockItemCloser::User,
+        ])));
 
         $closed = $this->storedDockItem($item->id);
 
@@ -51,8 +54,15 @@ final class UndockItemTest extends EngineTestCase
             ],
         ])));
 
-        $closingPinned = fn () => $this->dispatch(new UndockItemCommand($inboxId, $pinned->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 2])));
-        $closingWaiting = fn () => $this->dispatch(new UndockItemCommand($inboxId, $waiting->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 1])));
+        $closingPinned = fn () => $this->dispatch(new UndockItemCommand($inboxId, $pinned->id, UndockItemData::from([
+            'version' => 2,
+            'closer' => DockItemCloser::Agent,
+        ])));
+
+        $closingWaiting = fn () => $this->dispatch(new UndockItemCommand($inboxId, $waiting->id, UndockItemData::from([
+            'version' => 1,
+            'closer' => DockItemCloser::Agent,
+        ])));
 
         $this->assertThrows($closingPinned, DockItemRefused::class);
         $this->assertThrows($closingWaiting, DockItemRefused::class);
@@ -70,7 +80,10 @@ final class UndockItemTest extends EngineTestCase
             ],
         ])));
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
+            'version' => 1,
+            'closer' => DockItemCloser::User,
+        ])));
 
         $shown = $this->storedDockItem($item->id);
 

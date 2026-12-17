@@ -55,6 +55,7 @@ use Domain\Projects\Dto\DiskReservation;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Dto\ImportDestination;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkChoice;
@@ -434,8 +435,11 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
      * space; the volume it has already when it is requested again.
      */
-    public function prepareVolume(string $installationId, DiskSpace $space, ReserveVolumeData $data): StorageOperation
-    {
+    public function prepareVolume(
+        Installation $installation,
+        DiskSpace $space,
+        ReserveVolumeData $data,
+    ): StorageOperation {
         $preparing = $this->findPreparingOperation();
 
         if ($preparing->isDefined()) {
@@ -443,7 +447,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         }
 
         $operation = $this->startVolumeWork(
-            $installationId,
+            $installation,
             $space,
             $data->neededBytes,
             StorageOperationType::PrepareVolume,
@@ -461,10 +465,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * Makes a volume for the project's files with an empty Git repository in it; the project's files are there from then
      * on.
      */
-    public function startRepository(string $installationId, DiskSpace $space, ReserveVolumeData $data): StorageOperation
-    {
+    public function startRepository(
+        Installation $installation,
+        DiskSpace $space,
+        ReserveVolumeData $data,
+    ): StorageOperation {
         $operation = $this->startVolumeWork(
-            $installationId,
+            $installation,
             $space,
             $data->neededBytes,
             StorageOperationType::PrepareRepository,
@@ -493,12 +500,12 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * filling it; an earlier try's volume, whatever it holds, is left as it is.
      */
     public function reserveImportDestination(
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         ReserveVolumeData $data,
     ): StorageOperation {
         $preparing = $this->startVolumeWork(
-            $installationId,
+            $installation,
             $space,
             $data->neededBytes,
             StorageOperationType::PrepareVolume,
@@ -545,7 +552,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      *
      * @param  Actor  $actor
      * @param  CreateProjectCheckoutData  $data
-     * @param  string  $installationId
+     * @param  Installation  $installation
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
      * @return ProjectCheckout
@@ -553,7 +560,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function startCheckoutFor(
         Actor $actor,
         CreateProjectCheckoutData $data,
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         int $neededBytes,
     ): ProjectCheckout {
@@ -566,13 +573,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $operation = match ($data->mode) {
             FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source),
             FolderMode::SeparateCopy => $this->volumeCheckoutFor(
-                $installationId,
+                $installation,
                 $space,
                 $neededBytes,
                 VolumePurpose::SeparateCopy,
             ),
             FolderMode::Worktree => $this->volumeCheckoutFor(
-                $installationId,
+                $installation,
                 $space,
                 $neededBytes,
                 VolumePurpose::Worktree,
@@ -598,7 +605,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function startRestoreOf(
         ProjectBackup $backup,
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         ReserveVolumeData $data,
     ): StorageOperation {
@@ -609,7 +616,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         }
 
         $operation = $this->startVolumeWork(
-            $installationId,
+            $installation,
             $space,
             $data->neededBytes,
             StorageOperationType::Restore,
@@ -652,12 +659,12 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * needs on a disk with that space.
      */
     public function startRestoreAsFiles(
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         ReserveVolumeData $data,
     ): StorageOperation {
         $operation = $this->startVolumeWork(
-            $installationId,
+            $installation,
             $space,
             $data->neededBytes,
             StorageOperationType::Restore,
@@ -673,16 +680,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * The work that copies the project's current files into a new volume, keeping the room it needs on a disk with that
      * space; refused while an agent writes in them.
      *
-     * @param  string  $installationId
+     * @param  Installation  $installation
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
      * @return StorageOperation
      */
-    public function startCopyOfSource(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
+    public function startCopyOfSource(Installation $installation, DiskSpace $space, int $neededBytes): StorageOperation
     {
         StorageLock::assertNoneHeldNear($this->checkoutSource());
 
-        return $this->startCopyWork($installationId, $space, $neededBytes, StorageOperationType::Copy);
+        return $this->startCopyWork($installation, $space, $neededBytes, StorageOperationType::Copy);
     }
 
     /**
@@ -690,7 +697,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * uses once they arrived, or packed for the machine to get; the same files chosen again change nothing.
      *
      * @param  ProjectTransfer  $transfer
-     * @param  string  $installationId
+     * @param  Installation  $installation
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
      * @param  ApplyProjectTransferData  $data
@@ -698,7 +705,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function startTransfer(
         ProjectTransfer $transfer,
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         int $neededBytes,
         ApplyProjectTransferData $data,
@@ -707,7 +714,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             return None::create();
         }
 
-        $operation = $this->transferWorkFor($transfer, $installationId, $space, $neededBytes);
+        $operation = $this->transferWorkFor($transfer, $installation, $space, $neededBytes);
 
         $transfer->apply($this, $operation, $data);
 
@@ -1307,13 +1314,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * The checkout of a separate copy or a worktree of the source, in a new volume of that purpose.
      */
     private function volumeCheckoutFor(
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         int $neededBytes,
         VolumePurpose $purpose,
     ): StorageOperation {
         return $this->startVolumeWork(
-            $installationId,
+            $installation,
             $space,
             $neededBytes,
             StorageOperationType::PrepareCheckout,
@@ -1325,7 +1332,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * A new volume storage of the project and the work that fills it, keeping the room it needs on a disk with that space.
      */
     private function startVolumeWork(
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         int $neededBytes,
         StorageOperationType $type,
@@ -1335,7 +1342,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Volume, ''));
 
-        $storage->nameVolume($this, $installationId, NameProjectVolumeData::from(['purpose' => $purpose]));
+        $storage->nameVolume($this, $installation, NameProjectVolumeData::from(['purpose' => $purpose]));
 
         return $this->createOperation($storage, CreateStorageOperation::of($type, $neededBytes));
     }
@@ -1354,14 +1361,14 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * The storage work that sends a transfer's files into a copy of the current files; none for files a machine gets.
      *
      * @param  ProjectTransfer  $transfer
-     * @param  string  $installationId
+     * @param  Installation  $installation
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
      * @return Option<StorageOperation>
      */
     private function transferWorkFor(
         ProjectTransfer $transfer,
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         int $neededBytes,
     ): Option {
@@ -1372,23 +1379,23 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         if ($this->firstReadySource()->isEmpty()) {
             $type = StorageOperationType::FirstTransfer;
 
-            return new Some($this->startVolumeWork($installationId, $space, $neededBytes, $type, VolumePurpose::Move));
+            return new Some($this->startVolumeWork($installation, $space, $neededBytes, $type, VolumePurpose::Move));
         }
 
-        return new Some($this->startCopyWork($installationId, $space, $neededBytes, StorageOperationType::Transfer));
+        return new Some($this->startCopyWork($installation, $space, $neededBytes, StorageOperationType::Transfer));
     }
 
     /**
      * Starts work that copies the project's current files into a new volume.
      */
     private function startCopyWork(
-        string $installationId,
+        Installation $installation,
         DiskSpace $space,
         int $neededBytes,
         StorageOperationType $type,
     ): StorageOperation {
         $source = $this->checkoutSource();
-        $operation = $this->startVolumeWork($installationId, $space, $neededBytes, $type, VolumePurpose::Move);
+        $operation = $this->startVolumeWork($installation, $space, $neededBytes, $type, VolumePurpose::Move);
 
         $operation->copyFrom($this, $source);
 

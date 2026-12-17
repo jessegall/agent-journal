@@ -18,7 +18,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * What one member did with a message: when it first read it, the turn it was last shown in, and when it was answered.
@@ -93,8 +92,8 @@ final class MessageReceipt extends ChildModel
             return;
         }
 
-        $this->last_run_id = Some::create($presentation->origin->runId);
-        $this->last_turn_id = Some::create($presentation->turnId);
+        $this->last_run_id = $presentation->origin->runId;
+        $this->last_turn_id = $presentation->turnId;
 
         $this->save();
     }
@@ -108,8 +107,8 @@ final class MessageReceipt extends ChildModel
             return;
         }
 
-        $this->answer_id = Some::create($reply->id);
-        $this->answered_at = Some::create(Date::now()->toIso8601String());
+        $this->answer_id = $reply->id;
+        $this->answered_at = Date::now()->toIso8601String();
 
         $this->save();
     }
@@ -123,7 +122,7 @@ final class MessageReceipt extends ChildModel
             return;
         }
 
-        $this->answered_at = Some::create(Date::now()->toIso8601String());
+        $this->answered_at = Date::now()->toIso8601String();
 
         $this->save();
     }
