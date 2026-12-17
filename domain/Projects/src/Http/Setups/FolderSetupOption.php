@@ -24,6 +24,15 @@ final readonly class FolderSetupOption extends RoutedSetupOption
      * {@inheritDoc}
      */
     #[Override]
+    public function isOffered(): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function newChatChoice(): Option
     {
         return None::create();

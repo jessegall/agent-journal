@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "key": "github",
+  "name": "GitHub",
+  "host": "api.github.com",
+  "signIn": {
+    "format": "bearer_get",
+    "identity": "/user",
+    "subject": "id",
+    "login": "login",
+    "cli": true
+  },
+  "tools": [],
+  "pages": {
+    "connect": "github_project",
+    "lists": []
+  }
+}

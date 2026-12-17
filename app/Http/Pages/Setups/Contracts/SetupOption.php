@@ -14,6 +14,11 @@ use PhpOption\Option;
 interface SetupOption
 {
     /**
+     * Whether the way can be offered now, such as when the service it connects to is available.
+     */
+    public function isOffered(): bool;
+
+    /**
      * The card, with the address it goes to.
      */
     public function option(): SetupOptionData;

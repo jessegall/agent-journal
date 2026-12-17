@@ -176,4 +176,23 @@ return [
     // ----------[ Mark ]----------
 
     'mark.request' => 'Integration request',
+
+    // ----------[ Manifest ]----------
+
+    'manifest.left_out' => 'The service file :file was left out: :field, :problem.',
+    'manifest.problems.folder_unreadable' => 'the folder cannot be read',
+    'manifest.problems.not_regular_file' => 'it is not a regular file',
+    'manifest.problems.file_name' => 'the file is not named after its key',
+    'manifest.problems.too_large' => 'the file is larger than 64 KB',
+    'manifest.problems.too_many' => 'the folder holds more than 32 files',
+    'manifest.problems.syntax' => 'the JSON cannot be read or nests too deep',
+    'manifest.problems.escaped_name' => 'a name is written with an escape',
+    'manifest.problems.repeated_name' => 'a name stands twice',
+    'manifest.problems.unknown_name' => 'the name is not known',
+    'manifest.problems.missing_name' => 'the field is missing',
+    'manifest.problems.wrong_type' => 'the value has the wrong type',
+    'manifest.problems.invalid_value' => 'the value is not allowed',
+    'manifest.problems.github_sign_in' => 'GitHub must sign in the way the GitHub setup does',
+    'manifest.problems.not_offered_yet' => 'the journal does not offer this yet',
+    'manifest.problems.unreadable' => 'the file cannot be read',
 ];

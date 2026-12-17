@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations;
+
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\ManifestDiagnosticData;
+use Domain\Integrations\Dto\ManifestReading;
+use Domain\Integrations\Support\IntegrationManifestReader;
+use Illuminate\Container\Attributes\Singleton;
+use PhpOption\Option;
+
+/**
+ * The services the release's service files offer, read once per worker, and why any file was left out.
+ */
+#[Singleton]
+final readonly class IntegrationRegistry
+{
+    /**
+     * The folder of the service files the release ships.
+     */
+    public const string FOLDER = __DIR__.'/../resources/manifests';
+
+    public function __construct(
+        private IntegrationManifestReader $reader,
+        private string $folder = self::FOLDER,
+    ) {}
+
+    /**
+     * Every service offered, sorted by key.
+     *
+     * @return list<IntegrationManifestData>
+     */
+    public function all(): array
+    {
+        return array_values($this->reading()->services);
+    }
+
+    /**
+     * The service with the key; none when no checked file offers it.
+     *
+     * @return Option<IntegrationManifestData>
+     */
+    public function find(string $key): Option
+    {
+        return Option::fromArraysValue($this->reading()->services, $key);
+    }
+
+    /**
+     * Why each file left out was left out; none when every file was offered.
+     *
+     * @return list<ManifestDiagnosticData>
+     */
+    public function diagnostics(): array
+    {
+        return $this->reading()->diagnostics;
+    }
+
+    /**
+     * Whether a checked file offers the journal's GitHub project flow.
+     */
+    public function offersGithubProjects(): bool
+    {
+        return $this->find(IntegrationManifestData::GITHUB)->filter(self::offersProjects(...))->isDefined();
+    }
+
+    /**
+     * The reading of the folder, made once.
+     */
+    private function reading(): ManifestReading
+    {
+        return once(fn (): ManifestReading => $this->reader->readFolder($this->folder));
+    }
+
+    /**
+     * Whether the service brings the journal's GitHub project flow.
+     */
+    private static function offersProjects(IntegrationManifestData $service): bool
+    {
+        return $service->offersProjects();
+    }
+}

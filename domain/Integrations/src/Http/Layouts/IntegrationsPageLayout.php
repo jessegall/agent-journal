@@ -13,12 +13,16 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Integrations\Data\ManifestDiagnosticData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every integration account of every service, newest number first: the list every integrations page shows.
@@ -27,6 +31,9 @@ use PhpOption\Some;
  */
 abstract class IntegrationsPageLayout extends ListPageLayout
 {
+    #[Hidden, FromContainer(IntegrationRegistry::class)]
+    public IntegrationRegistry $services;
+
     /**
      * {@inheritDoc}
      */
@@ -64,8 +71,13 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $firstProvider = IntegrationProvider::cases()[0];
-        $primary = PageActionData::visit(__('integrations.actions.label'), $firstProvider->connectHref());
+        $offered = $this->offeredProviders();
+
+        if ($offered === []) {
+            return PageActionSetData::none();
+        }
+
+        $primary = PageActionData::visit(__('integrations.actions.label'), $offered[0]->connectHref());
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -76,7 +88,18 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        return array_map(self::wayOf(...), IntegrationProvider::cases());
+        return array_map(self::wayOf(...), $this->offeredProviders());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function note(): Option
+    {
+        $lines = array_map(self::lineOf(...), $this->services->diagnostics());
+
+        return Option::fromValue(implode(' ', $lines))->filterNot(self::isEmpty(...));
     }
 
     /**
@@ -113,6 +136,48 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('integrations.index');
+    }
+
+    /**
+     * The services a checked service file offers, in the order of the provider cases.
+     *
+     * @return list<IntegrationProvider>
+     */
+    private function offeredProviders(): array
+    {
+        $offered = [];
+
+        foreach (IntegrationProvider::cases() as $provider) {
+            if ($this->isOffered($provider)) {
+                $offered[] = $provider;
+            }
+        }
+
+        return $offered;
+    }
+
+    /**
+     * Whether a checked service file offers the provider.
+     */
+    private function isOffered(IntegrationProvider $provider): bool
+    {
+        return $this->services->find($provider->value)->isDefined();
+    }
+
+    /**
+     * The diagnostic as a person reads it.
+     */
+    private static function lineOf(ManifestDiagnosticData $diagnostic): string
+    {
+        return $diagnostic->line();
+    }
+
+    /**
+     * Whether the text is empty.
+     */
+    private static function isEmpty(string $text): bool
+    {
+        return $text === '';
     }
 
     /**

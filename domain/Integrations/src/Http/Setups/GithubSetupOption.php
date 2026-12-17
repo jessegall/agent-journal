@@ -12,6 +12,7 @@ use App\Http\Data\ProjectChoiceData;
 use App\Http\Support\RoutedSetupOption;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 use PhpOption\Option;
@@ -22,9 +23,20 @@ use PhpOption\Some;
  */
 final readonly class GithubSetupOption extends RoutedSetupOption
 {
-    public function __construct(private CurrentActor $current)
-    {
+    public function __construct(
+        private CurrentActor $current,
+        private IntegrationRegistry $services,
+    ) {
         parent::__construct(Icon::Github);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isOffered(): bool
+    {
+        return $this->services->offersGithubProjects();
     }
 
     /**

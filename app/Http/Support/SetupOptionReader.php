@@ -62,7 +62,9 @@ final readonly class SetupOptionReader
      */
     private function setupOptions(): array
     {
-        return $this->objects->objectsOf(SetupOptionProvider::class, self::optionsOf(...));
+        $options = $this->objects->objectsOf(SetupOptionProvider::class, self::optionsOf(...));
+
+        return array_values(array_filter($options, self::isOffered(...)));
     }
 
     /**
@@ -74,6 +76,14 @@ final readonly class SetupOptionReader
     private static function optionsOf(SetupOptionProvider $domain): array
     {
         return $domain->setupOptions();
+    }
+
+    /**
+     * Whether the way is offered now.
+     */
+    private static function isOffered(SetupOption $option): bool
+    {
+        return $option->isOffered();
     }
 
     /**
