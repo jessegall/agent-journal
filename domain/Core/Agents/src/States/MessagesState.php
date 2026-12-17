@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
@@ -13,10 +14,13 @@ use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Message;
 use Generator;
 use PhpOption\Option;
 
@@ -33,6 +37,7 @@ final class MessagesState extends ActorState
         private readonly DriverRunStore $runs,
         private readonly InboxesApi $inboxes,
         private readonly ReplyTriggerResolver $triggers,
+        private readonly ActorNameReader $names,
     ) {}
 
     // ----------[ Events ]----------
@@ -116,7 +121,50 @@ final class MessagesState extends ActorState
         }
     }
 
+    /**
+     * Starts a turn on a reaction to one of the agent's messages, given by someone whose message would wake the agent.
+     *
+     * @param  MessageReactionAdded  $event
+     * @return Generator<mixed, ReplyToNotice>
+     */
+    public function onMessageReactionAdded(MessageReactionAdded $event): Generator
+    {
+        foreach ($this->reactedMessageOf($event) as $message) {
+            $name = $this->names->nameOf($event->actorId);
+
+            $values = [
+                'name' => $name,
+                'reaction' => $event->reaction->value,
+                'number' => $message->number,
+            ];
+
+            yield new ReplyToNotice($this->actorId, $event->inboxId, __('agents.states.messages.reacted', $values));
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The agent's own message the reaction is on, when someone who wakes the agent gave it; none for any other.
+     *
+     * @param  MessageReactionAdded  $event
+     * @return Option<Message>
+     */
+    private function reactedMessageOf(MessageReactionAdded $event): Option
+    {
+        $isWaking = $this->triggers->isTriggeredBy($event->actorId, $event->inboxId, $this->actorId);
+        $message = $this->inboxes->findMessage($event->messageId)->filter($this->wrote(...));
+
+        return $message->filter(static fn (): bool => $isWaking);
+    }
+
+    /**
+     * Whether the agent wrote the message.
+     */
+    private function wrote(Message $message): bool
+    {
+        return $message->actor_id === $this->actorId;
+    }
 
     /**
      * Whether the agent answers the message: a user wrote it in an inbox the agent is a member of, or the agent's parent

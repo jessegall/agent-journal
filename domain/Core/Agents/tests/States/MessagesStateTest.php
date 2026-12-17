@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\States\Models\ActorFrame;
@@ -19,13 +20,16 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Facades\File;
@@ -76,7 +80,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->queue = Queue::getFacadeRoot();
 
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([ReplyToMessage::class, ReplyToNotice::class]);
 
         $user = $this->actor();
 
@@ -96,6 +100,31 @@ final class MessagesStateTest extends EngineTestCase
         $this->write($this->inboxId);
 
         Queue::assertPushed(ReplyToMessage::class, 1);
+    }
+
+    public function test_a_users_reaction_to_the_agents_message_starts_a_turn_on_the_reaction_and_no_other_does(): void
+    {
+        $agentMessageId = $this->asActor($this->agent, fn (): string => $this->write($this->inboxId));
+        $userMessageId = $this->write($this->inboxId);
+        $number = $this->inboxes()->messageOf($this->inboxId, $agentMessageId)->number;
+
+        $this->asActor($this->agent, fn (): MessageResource => $this->inboxes()->addReaction($this->inboxId, $agentMessageId, Reaction::Eyes));
+
+        $this->inboxes()->addReaction($this->inboxId, $userMessageId, Reaction::Heart);
+
+        Queue::assertNotPushed(ReplyToNotice::class);
+
+        $this->inboxes()->addReaction($this->inboxId, $agentMessageId, Reaction::ThumbsUp);
+
+        $values = [
+            'name' => $this->domain(ActorNameReader::class)->nameOf($this->actor()->getKey()),
+            'reaction' => Reaction::ThumbsUp->value,
+            'number' => $number,
+        ];
+
+        $notice = __('agents.states.messages.reacted', $values);
+
+        Queue::assertPushed(ReplyToNotice::class, fn (ReplyToNotice $job): bool => $job->notice === $notice && $job->inboxId === $this->inboxId);
     }
 
     public function test_an_agent_in_the_inbox_replies_a_message(): void
