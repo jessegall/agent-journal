@@ -15,7 +15,10 @@ const AWAY_MILLISECONDS = 30_000;
  * jumping a long one, unless the reader scrolled up: scrolling up away from the bottom stops following, and scrolling back down, or leaving the list
  * with the pointer for thirty seconds, starts it again.
  */
-export function useFollowBottom(list: Ref<HTMLElement | null>, content: () => unknown): { isFollowing: Ref<boolean> } {
+export function useFollowBottom(
+    list: Ref<HTMLElement | null>,
+    content: () => unknown,
+): { isFollowing: Ref<boolean>; followAgain: () => Promise<void> } {
     const isFollowing = ref(true);
     let awayTimer: number | undefined;
     let lastScrollTop = 0;
@@ -60,6 +63,16 @@ export function useFollowBottom(list: Ref<HTMLElement | null>, content: () => un
         list.value.scrollTo({ top: list.value.scrollHeight, behavior: scrollBehaviourTo(list.value) });
     }
 
+    async function followAgain(): Promise<void> {
+        isFollowing.value = true;
+
+        await nextTick();
+
+        if (list.value === null) return;
+
+        list.value.scrollTo({ top: list.value.scrollHeight, behavior: scrollBehaviourTo(list.value) });
+    }
+
     async function showBottom(): Promise<void> {
         await nextTick();
 
@@ -86,5 +99,5 @@ export function useFollowBottom(list: Ref<HTMLElement | null>, content: () => un
         list.value?.removeEventListener("scroll", noteScroll);
     });
 
-    return { isFollowing };
+    return { isFollowing, followAgain };
 }

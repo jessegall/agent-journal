@@ -89,6 +89,7 @@ const form = useForm({
 
 const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
 const { show: showAsRead } = useReadReceipts(() => props.conversation.key);
+const { followAgain } = useFollowBottom(messageLog, newestEntryIdOf);
 
 // ----------[ Computed ]----------
 
@@ -129,8 +130,6 @@ const shownMessageIds = computed(() =>
     shownEntries.value.filter((entry) => entry.type === "message").map((entry) => entry.id),
 );
 
-const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
-
 const pendingTimeLine = computed(() => {
     if (pendingText.value === null) return null;
 
@@ -160,10 +159,13 @@ watch(newestOwnMessageId, forgetPendingText);
 
 // ----------[ Lifecycle ]----------
 
-useFollowBottom(messageLog, () => newestEntryId.value);
 onMounted(openChat);
 
 // ----------[ Methods ]----------
+
+function newestEntryIdOf(): string | undefined {
+    return shownEntries.value.at(-1)?.id;
+}
 
 function writeMessage(): void {
     const sent: SentMessage = { body: form.body, files: form.files, replyTo: replyingTo.value };
@@ -172,6 +174,7 @@ function writeMessage(): void {
     form.body = "";
     form.files = [];
     replyingTo.value = null;
+    void followAgain();
 }
 
 function sendAgain(): void {

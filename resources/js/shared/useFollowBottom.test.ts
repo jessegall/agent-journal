@@ -6,11 +6,12 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 
 const messages = ref(["first"]);
 let following: ReturnType<typeof useFollowBottom>["isFollowing"];
+let followAgain: ReturnType<typeof useFollowBottom>["followAgain"];
 
 const List = defineComponent({
     setup() {
         const list = shallowRef<HTMLElement | null>(null);
-        following = useFollowBottom(list, () => messages.value.length).isFollowing;
+        ({ isFollowing: following, followAgain } = useFollowBottom(list, () => messages.value.length));
 
         return () => h("div", { ref: list, "data-list": "" }, messages.value.join(" "));
     },
@@ -59,6 +60,19 @@ describe("useFollowBottom", () => {
         await nextTick();
 
         expect(element.scrollTo).toHaveBeenCalled();
+    });
+
+    it("follows again and shows the bottom when asked, as after sending, also while scrolled up", async () => {
+        const view = await mountList();
+        const element = view.find("[data-list]").element as HTMLElement;
+        element.scrollTo = vi.fn();
+
+        scrollList(element, 800);
+        scrollList(element, 300);
+        await followAgain();
+
+        expect(following.value).toBe(true);
+        expect(element.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 1000 }));
     });
 
     it("stops following when the reader scrolls up, and follows again at the bottom", async () => {
