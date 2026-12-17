@@ -1,6 +1,6 @@
 #!/bin/sh
 # Starts the program PROGRAM (claude by default) through the launcher's run_program with a mock of it that writes each
-# argument it got on a line of the file args, given the flags a person typed after journal and the start screen's
+# argument it got on a line of the file args and its context reader in the file reader, given the flags a person typed after journal and the start screen's
 # SKIP_FLAG.
 set -u
 
@@ -10,7 +10,7 @@ start_with_flags() {
     cp -R "$RELEASE/resources/terminal/." "$bundle/"
     local program=${PROGRAM:-claude}
     cp -R "$RELEASE/resources/terminal-programs/$program/." "$bundle/"
-    printf '#!/bin/sh\nfor argument in "$@"; do printf "%%s\\n" "$argument"; done > "$HOME/args"\n' > "$HOME/tools/$program"
+    printf '#!/bin/sh\nfor argument in "$@"; do printf "%%s\\n" "$argument"; done > "$HOME/args"\nprintf "%%s\\n" "$JOURNAL_CONTEXT_USAGE_READER" > "$HOME/reader"\n' > "$HOME/tools/$program"
     chmod +x "$HOME/tools/$program"
     printf 'http://127.0.0.1:1\n' > "$HOME/server/origin"
     PATH="$HOME/tools:$PATH"

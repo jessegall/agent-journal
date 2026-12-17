@@ -1,6 +1,27 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
 
+# The project's tools as Codex skills: each command file a skill folder that Codex runs only when asked by name.
+write_project_tool_skills() {
+    local target=$1 command name folder
+    for command in "$JOURNAL_BUNDLE"/commands/*.md; do
+        name=${command##*/}
+        name=${name%.md}
+        folder="$target/$name"
+        mkdir -p "$folder/agents" || return 1
+        {
+            printf '%s\n' '---' "name: $name"
+            sed -e '1d' -e '/^argument-hint:/d' -e '/^Arguments: \$ARGUMENTS$/d' "$command"
+        } > "$folder/SKILL.md" || return 1
+        printf '%s\n' 'policy:' '  allow_implicit_invocation: false' > "$folder/agents/openai.yaml" || return 1
+    done
+}
+
+# The reader of how full the program's context is, which the hook relay runs.
+context_usage_reader() {
+    printf '%s\n' "$JOURNAL_BUNDLE/codex-context-usage.jq"
+}
+
 prepare_program() {
     local config=$1 origin=$2 mcp_url authentication
     copy_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1

@@ -2,6 +2,11 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
 
+# The reader of how full the program's context is, which the hook relay runs.
+context_usage_reader() {
+    printf '%s\n' "$JOURNAL_BUNDLE/claude-context-usage.jq"
+}
+
 prepare_program() {
     local config=$1 origin=$2
     copy_project_skills "$JOURNAL_PROJECT_ROOT/.claude/skills" "$config/skills" || return 1

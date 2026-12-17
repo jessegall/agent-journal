@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
@@ -90,6 +91,24 @@ final class LauncherScriptTest extends EngineTestCase
         ];
     }
 
+    public function test_codex_gets_each_project_tool_as_a_skill_it_runs_only_when_asked(): void
+    {
+        $home = $this->startIn('codex');
+        $config = "{$home}/project/.journal/server/chats/chatone";
+
+        $this->assertFileExists("{$config}/skills/journal-send/SKILL.md");
+        $this->assertFileExists("{$config}/skills/journal-send/agents/openai.yaml");
+    }
+
+    public function test_claude_gets_each_project_tool_as_a_command_and_no_skill_of_it(): void
+    {
+        $home = $this->startIn('claude');
+        $config = "{$home}/project/.journal/server/chats/chatone";
+
+        $this->assertFileExists("{$config}/commands/journal-send.md");
+        $this->assertDirectoryDoesNotExist("{$config}/skills/journal-send");
+    }
+
     #[DataProvider('codexSkillFolders')]
     public function test_codex_gets_the_projects_skills_in_its_chat_folder(string $skill): void
     {
@@ -149,6 +168,33 @@ final class LauncherScriptTest extends EngineTestCase
                 '--dangerously-bypass-approvals-and-sandbox',
             ],
         ];
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function programNames(): array
+    {
+        return [
+            'claude' => [
+                'claude',
+            ],
+            'codex' => [
+                'codex',
+            ],
+        ];
+    }
+
+    #[DataProvider('programNames')]
+    public function test_the_program_gets_the_context_reader_its_own_launch_file_names(string $program): void
+    {
+        $this->argumentsOf($program, '');
+
+        $reader = trim((string) file_get_contents("{$this->docker->home}/reader"));
+
+        $sharedFiles = $this->app->make(AccountProviderRegistry::class)->of($program)->sharedTerminalFiles();
+
+        $this->assertArrayHasKey(basename($reader), $sharedFiles);
     }
 
     #[DataProvider('programs')]
