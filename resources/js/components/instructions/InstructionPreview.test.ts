@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import InstructionPreview from "@components/instructions/InstructionPreview.vue";
 
 const preview = {
-    agents: [{ value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, href: null }],
+    agents: [{ value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, href: null , icon: null}],
     agentId: "01JA",
     access: "Shown with the access of Ada.",
     pieces: [

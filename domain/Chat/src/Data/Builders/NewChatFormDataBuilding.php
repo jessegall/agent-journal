@@ -29,12 +29,13 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'defaultProfile',
         'projectLabel',
         'noProjectLabel',
+        'noProjectLine',
         'projects',
         'defaultProject',
         'folderLabel',
         'folderOptions',
-        'busyProjects',
         'busyFolderNote',
+        'copyUnavailableNote',
         'agentLabel',
         'accounts',
         'modelLabel',
@@ -146,6 +147,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the no project line set.
+     *
+     * @param  string  $noProjectLine
+     * @return self
+     */
+    public function noProjectLine(string $noProjectLine): self
+    {
+        return $this->with('noProjectLine', $noProjectLine);
+    }
+
+    /**
      * The builder with the projects set.
      *
      * @param  array<mixed>  $projects
@@ -190,17 +202,6 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the busy projects set.
-     *
-     * @param  list<string>  $busyProjects
-     * @return self
-     */
-    public function busyProjects(array $busyProjects): self
-    {
-        return $this->with('busyProjects', $busyProjects);
-    }
-
-    /**
      * The builder with the busy folder note set.
      *
      * @param  string  $busyFolderNote
@@ -209,6 +210,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function busyFolderNote(string $busyFolderNote): self
     {
         return $this->with('busyFolderNote', $busyFolderNote);
+    }
+
+    /**
+     * The builder with the copy unavailable note set.
+     *
+     * @param  string  $copyUnavailableNote
+     * @return self
+     */
+    public function copyUnavailableNote(string $copyUnavailableNote): self
+    {
+        return $this->with('copyUnavailableNote', $copyUnavailableNote);
     }
 
     /**

@@ -39,6 +39,7 @@ const form = {
     defaultProfile: "p1",
     projectLabel: "Project",
     noProjectLabel: "No project",
+    noProjectLine: "Start without project files",
     projects: [],
     defaultProject: null,
     agentLabel: "Agent",
@@ -49,12 +50,37 @@ const form = {
     addAccountLabel: "Add an account",
     addAccountHref: "/accounts",
     startLabel: "Start chat",
-    folderLabel: "Folder",
-    folderOptions: [],
-    busyProjects: [],
-    busyFolderNote: "Another agent is using this folder, so this agent gets its own copy.",
+    folderLabel: "Workspace",
+    folderOptions: [
+        { value: "project-folder", label: "Project folder", note: "Work directly in the project's files", icon: "folder" },
+        { value: "separate-copy", label: "Separate copy", note: "Work in a copy on its own branch", icon: "copy" },
+    ],
+    busyFolderNote: "Another agent is working here",
+    copyUnavailableNote: "Only for a project with Git",
     url: "/chats",
 } as unknown as NewChatFormData;
+
+const GIT_LINE = "Git · jessegall/workflows";
+
+function projectChoice(value: string, isFolderOffered: boolean, isCopyOffered: boolean) {
+    return {
+        option: { value, label: value, note: GIT_LINE, icon: "branch", isUnavailable: false, href: null },
+        isFolderOffered,
+        isCopyOffered,
+    };
+}
+
+function optionsOf(view: VueWrapper, selector: string): unknown {
+    return (view.getComponent(selector) as unknown as { props: (name: string) => unknown }).props("options");
+}
+
+function workspaceOptions(view: VueWrapper): { value: string; disabled: boolean; note: string }[] {
+    return optionsOf(view, "[data-new-chat-folder]") as {
+        value: string;
+        disabled: boolean;
+        note: string;
+    }[];
+}
 
 function page(changes: Partial<NewChatFormData> = {}) {
     const props = { title: "New chat", form: { ...form, ...changes } };
@@ -117,4 +143,41 @@ it("shows a refusal under the form, and nothing after a good try", async () => {
     await view.vm.$nextTick();
 
     expect(view.find("[data-new-chat-refusal]").exists()).toBe(false);
+});
+
+it("offers No project first with its line, then the projects with their source", () => {
+    const projects = [projectChoice("workflows", true, true)] as unknown as NewChatFormData["projects"];
+    const options = optionsOf(page({ projects }), "[data-new-chat-project]") as {
+        value: string;
+        note: string;
+        icon: string;
+    }[];
+
+    expect(options.map((option) => option.value)).toEqual(["", "workflows"]);
+    expect(options[0].note).toBe(form.noProjectLine);
+    expect(options[1]).toMatchObject({ note: GIT_LINE, icon: "branch" });
+});
+
+it("turns the project folder off with its reason and starts in a separate copy where another agent works", async () => {
+    const projects = [projectChoice("busy", false, true)] as unknown as NewChatFormData["projects"];
+    const view = page({ projects, defaultProject: "busy" });
+    const options = workspaceOptions(view);
+
+    expect(options[0]).toMatchObject({ disabled: true, note: form.busyFolderNote });
+    expect(options[1].disabled).toBe(false);
+
+    await view.get("form").trigger("submit");
+
+    expect(posts[0]).toMatchObject({ project: "busy", folder: "separate-copy" });
+});
+
+it("turns the separate copy off with its reason for a project without Git", async () => {
+    const projects = [projectChoice("plain", true, false)] as unknown as NewChatFormData["projects"];
+    const view = page({ projects, defaultProject: "plain" });
+
+    expect(workspaceOptions(view)[1]).toMatchObject({ disabled: true, note: form.copyUnavailableNote });
+
+    await view.get("form").trigger("submit");
+
+    expect(posts[0]).toMatchObject({ folder: "project-folder" });
 });

@@ -5,28 +5,41 @@ declare(strict_types=1);
 namespace Domain\Projects\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
+use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectLink;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
 use Override;
+use PhpOption\Option;
 
 /**
- * Every project, to choose from by its name.
+ * Every project, to choose from by its name, with where its files are and the workspaces it offers.
  */
 final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 {
+    /**
+     * The host whose repositories are written without it, as owner/repository.
+     */
+    private const string FAMILIAR_HOST = 'github.com';
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function choicesFor(Actor $actor): array
     {
-        $choices = [];
+        $projects = Project::query()->withReadySource()->get()->all();
 
-        foreach (Project::query()->withReadySource()->get() as $project) {
-            $choices[] = CreationOptionData::from(['value' => $project->id, 'label' => $project->name]);
-        }
+        usort($projects, self::gitFirst(...));
+
+        $choices = array_map(fn (Project $project): ProjectChoiceData => $this->choiceOf($project, $actor), $projects);
+
+        usort($choices, self::usableFirst(...));
 
         return $choices;
     }
@@ -37,16 +50,12 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     #[Override]
     public function unusableFor(Actor $actor): array
     {
-        $note = __('projects.choices.local_note');
         $unusable = [];
 
         foreach (Project::query()->linkedWithoutReadySource()->get() as $project) {
-            $unusable[] = CreationOptionData::from([
-                'value' => $project->id,
-                'label' => $project->name,
-                'note' => $note,
-                'isUnavailable' => true,
-            ]);
+            $option = self::optionOf($project, __('projects.choices.local_note'), true, Icon::Laptop);
+
+            $unusable[] = ProjectChoiceData::from(['option' => $option]);
         }
 
         return $unusable;
@@ -56,33 +65,17 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * {@inheritDoc}
      */
     #[Override]
-    public function connectOption(): CreationOptionData
+    public function connectOption(): ProjectChoiceData
     {
-        return CreationOptionData::from([
+        $option = CreationOptionData::from([
             'value' => 'connect',
             'label' => __('projects.choices.connect_label'),
+            'note' => __('projects.choices.connect_line'),
             'href' => route('projects.add'),
+            'icon' => Icon::Add,
         ]);
-    }
 
-    /**
-     * The projects another agent writes in now, by the same folders a checkout checks: the project's ready copy, a folder
-     * around or inside it, or the same folder by another path.
-     *
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function busyFor(Actor $actor): array
-    {
-        $busy = [];
-
-        foreach (Project::query()->withReadySource()->get() as $project) {
-            if ($this->isWrittenInByOthers($project, $actor)) {
-                $busy[] = $project->id;
-            }
-        }
-
-        return $busy;
+        return ProjectChoiceData::from(['option' => $option]);
     }
 
     /**
@@ -92,6 +85,208 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     public function offers(Actor $actor, string $projectId): bool
     {
         return Project::query()->withReadySource()->whereKey($projectId)->exists();
+    }
+
+    /**
+     * The project as a choice: its source icon and line, and the workspaces it offers the actor.
+     */
+    private function choiceOf(Project $project, Actor $actor): ProjectChoiceData
+    {
+        $link = $project->findLink();
+        $remote = self::remoteOf($project);
+        $isFolderOffered = ! $this->isWrittenInByOthers($project, $actor);
+        $isCopyOffered = self::isCopyOffered($link, $remote);
+        $isUnavailable = ! $isFolderOffered && ! $isCopyOffered;
+        $sourceLine = self::lineOf($project, $link, $remote);
+        $line = self::shownLineOf($sourceLine, $isUnavailable);
+        $icon = self::iconOf($project, $link, $remote);
+
+        $option = self::optionOf($project, $line, $isUnavailable, $icon);
+
+        return ProjectChoiceData::from([
+            'option' => $option,
+            'isFolderOffered' => $isFolderOffered,
+            'isCopyOffered' => $isCopyOffered,
+        ]);
+    }
+
+    /**
+     * Where the project's files are, in one line: its Git repository, its folder on the user's machine, its folder on
+     * the server, or the journal itself.
+     *
+     * @param  Project  $project
+     * @param  Option<ProjectLink>  $link
+     * @param  Option<string>  $remote
+     * @return string
+     */
+    private static function lineOf(Project $project, Option $link, Option $remote): string
+    {
+        foreach ($remote as $address) {
+            return __('projects.choices.source.git', ['repository' => self::repositoryOf($address)]);
+        }
+
+        foreach ($link->flatMap(self::folderOf(...)) as $folder) {
+            return __('projects.choices.source.machine', ['folder' => self::homeShortened($folder)]);
+        }
+
+        foreach ($project->firstReadySource()->filter(self::isServerFolder(...)) as $storage) {
+            return __('projects.choices.source.server', ['folder' => $storage->location]);
+        }
+
+        return __('projects.choices.source.journal');
+    }
+
+    /**
+     * The icon of where the project's files are.
+     *
+     * @param  Project  $project
+     * @param  Option<ProjectLink>  $link
+     * @param  Option<string>  $remote
+     * @return Icon
+     */
+    private static function iconOf(Project $project, Option $link, Option $remote): Icon
+    {
+        if ($remote->isDefined()) {
+            return Icon::Branch;
+        }
+
+        if ($link->flatMap(self::folderOf(...))->isDefined()) {
+            return Icon::Laptop;
+        }
+
+        if ($project->firstReadySource()->filter(self::isServerFolder(...))->isDefined()) {
+            return Icon::Project;
+        }
+
+        return Icon::Journal;
+    }
+
+    /**
+     * Whether a separate copy can be made: refused only for a folder on the user's machine that reported no repository,
+     * as the journal knows Git of no other source before it copies one.
+     *
+     * @param  Option<ProjectLink>  $link
+     * @param  Option<string>  $remote
+     * @return bool
+     */
+    private static function isCopyOffered(Option $link, Option $remote): bool
+    {
+        $isLinkedFolder = $link->flatMap(self::folderOf(...))->isDefined();
+
+        return $remote->isDefined() || ! $isLinkedFolder;
+    }
+
+    /**
+     * The address of the Git repository the project's linked folder reported; none without one.
+     *
+     * @return Option<string>
+     */
+    private static function remoteOf(Project $project): Option
+    {
+        return $project->findLink()->flatMap(self::linkRemoteOf(...));
+    }
+
+    /**
+     * The address of the Git repository the link reported; none when its folder is no repository.
+     *
+     * @return Option<string>
+     */
+    private static function linkRemoteOf(ProjectLink $link): Option
+    {
+        return $link->remote;
+    }
+
+    /**
+     * The folder the link reported on the user's machine; none while it waits.
+     *
+     * @return Option<string>
+     */
+    private static function folderOf(ProjectLink $link): Option
+    {
+        return $link->folder;
+    }
+
+    /**
+     * Whether the storage is a folder on the server rather than a volume.
+     */
+    private static function isServerFolder(ProjectStorage $storage): bool
+    {
+        return $storage->type->is(StorageType::Folder);
+    }
+
+    /**
+     * The repository as a person writes it: owner/repository on the familiar host, the host and the path elsewhere.
+     */
+    private static function repositoryOf(string $remote): string
+    {
+        $withoutScheme = (string) preg_replace('#^[a-z+]+://#i', '', $remote);
+        $withoutUser = (string) preg_replace('#^[^@/]+@#', '', $withoutScheme);
+        $withSlash = (string) preg_replace('#^([^/:]+):(?!\d)#', '$1/', $withoutUser);
+        $address = (string) preg_replace('#(\.git)?/*$#', '', $withSlash);
+        $familiarPrefix = self::FAMILIAR_HOST.'/';
+
+        if (str_starts_with($address, $familiarPrefix)) {
+            return substr($address, strlen($familiarPrefix));
+        }
+
+        return $address;
+    }
+
+    /**
+     * The folder with a home folder on macOS or Linux written as ~.
+     */
+    private static function homeShortened(string $folder): string
+    {
+        return (string) preg_replace('#^/(Users|home)/[^/]+#', '~', $folder);
+    }
+
+    /**
+     * Orders projects with Git before the others, each group by name.
+     */
+    private static function gitFirst(Project $first, Project $second): int
+    {
+        $firstHasGit = self::remoteOf($first)->isDefined();
+        $secondHasGit = self::remoteOf($second)->isDefined();
+
+        return [! $firstHasGit, $first->name] <=> [! $secondHasGit, $second->name];
+    }
+
+    /**
+     * The line under the project: where its files are, and why it cannot be chosen now when it cannot.
+     */
+    private static function shownLineOf(string $sourceLine, bool $isUnavailable): string
+    {
+        if ($isUnavailable) {
+            return __('projects.choices.busy_line', ['source' => $sourceLine]);
+        }
+
+        return $sourceLine;
+    }
+
+    /**
+     * The project as an option with its line and icon, which can be chosen or not.
+     */
+    private static function optionOf(
+        Project $project,
+        string $line,
+        bool $isUnavailable,
+        Icon $icon,
+    ): CreationOptionData {
+        return CreationOptionData::from([
+            'value' => $project->id,
+            'label' => $project->name,
+            'note' => $line,
+            'isUnavailable' => $isUnavailable,
+            'icon' => $icon,
+        ]);
+    }
+
+    /**
+     * Orders a choice that cannot be used now after every one that can, keeping the order within each.
+     */
+    private static function usableFirst(ProjectChoiceData $first, ProjectChoiceData $second): int
+    {
+        return $first->option->isUnavailable <=> $second->option->isUnavailable;
     }
 
     /**

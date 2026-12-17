@@ -383,8 +383,14 @@ return [
 
     // ----------[ Choices ]----------
 
+    'choices.busy_line' => ':source · Another agent is working here',
     'choices.connect_label' => 'Connect a project',
-    'choices.local_note' => 'Start it from its folder with the journal command.',
+    'choices.connect_line' => 'From Git or a folder on your machine',
+    'choices.local_note' => 'On your machine · Start it from its folder',
+    'choices.source.git' => 'Git · :repository',
+    'choices.source.journal' => 'In the journal',
+    'choices.source.machine' => 'On your machine · :folder',
+    'choices.source.server' => 'On this server · :folder',
 
     // ----------[ Controllers ]----------
 

@@ -7,7 +7,9 @@ namespace Domain\Chat\Http\Pages;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\PageObject;
 use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Screens\Attributes\Route;
@@ -71,7 +73,7 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The folders an agent on a project may work in: the project folder itself or a separate copy.
+     * The workspaces an agent on a project may work in, each with its line: the project folder itself or a separate copy.
      *
      * @return list<CreationOptionData>
      */
@@ -81,10 +83,14 @@ final class ChatNewPage extends PageObject implements Screen
             CreationOptionData::from([
                 'value' => FolderMode::ProjectFolder->value,
                 'label' => __('chat.pages.new.form_of.project_folder'),
+                'note' => __('chat.pages.new.form_of.project_folder_line'),
+                'icon' => Icon::Project,
             ]),
             CreationOptionData::from([
                 'value' => FolderMode::SeparateCopy->value,
                 'label' => __('chat.pages.new.form_of.separate_copy'),
+                'note' => __('chat.pages.new.form_of.separate_copy_line'),
+                'icon' => Icon::Copy,
             ]),
         ];
     }
@@ -92,7 +98,7 @@ final class ChatNewPage extends PageObject implements Screen
     /**
      * The projects to choose from, those that cannot be chosen after them, and the way to connect one while none can be chosen.
      *
-     * @return list<CreationOptionData>
+     * @return list<ProjectChoiceData>
      */
     private function projectOptions(): array
     {
@@ -110,15 +116,23 @@ final class ChatNewPage extends PageObject implements Screen
     /**
      * The project the page was opened for, when the viewer may choose it.
      *
-     * @param  list<CreationOptionData>  $projects
+     * @param  list<ProjectChoiceData>  $projects
      * @return Option<string>
      */
     private function defaultProjectOf(array $projects): Option
     {
         $requestedProject = $this->request->requestedProject();
-        $choices = array_column($projects, 'value');
+        $choices = array_map(self::valueOf(...), $projects);
 
         return $requestedProject->filter(static fn (string $id): bool => in_array($id, $choices, true));
+    }
+
+    /**
+     * The value the project choice sends.
+     */
+    private static function valueOf(ProjectChoiceData $choice): string
+    {
+        return $choice->option->value;
     }
 
     /**
@@ -144,12 +158,13 @@ final class ChatNewPage extends PageObject implements Screen
             ->defaultProfile($defaultProfile)
             ->projectLabel(__('chat.pages.new.form_of.project_label'))
             ->noProjectLabel(__('chat.pages.new.form_of.no_project_label'))
+            ->noProjectLine(__('chat.pages.new.form_of.no_project_line'))
             ->projects($projects)
             ->defaultProject($this->defaultProjectOf($projects))
             ->folderLabel(__('chat.pages.new.form_of.folder_label'))
             ->folderOptions(self::folderOptions())
-            ->busyProjects($this->projectChoices->busyFor($this->current->actor()))
             ->busyFolderNote(__('chat.pages.new.form_of.busy_folder_note'))
+            ->copyUnavailableNote(__('chat.pages.new.form_of.copy_unavailable_note'))
             ->agentLabel(__('chat.pages.new.form_of.agent_label'))
             ->accounts(array_values($accounts))
             ->modelLabel(__('chat.pages.new.form_of.model_label'))

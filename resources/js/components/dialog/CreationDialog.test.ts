@@ -205,13 +205,13 @@ describe("CreationDialog", () => {
     it("offers the options of what the parent field has chosen, and gives way when they change", async () => {
         const blank = { placeholder: "", chosen: [], hint: "", columns: [], entries: [], addLabel: "" };
         const programs = [
-            { value: "claude", label: "Claude", parentValue: null, note: null, isUnavailable: false, href: null },
-            { value: "codex", label: "Codex", parentValue: null, note: null, isUnavailable: false, href: null },
+            { value: "claude", label: "Claude", parentValue: null, note: null, isUnavailable: false, href: null , icon: null},
+            { value: "codex", label: "Codex", parentValue: null, note: null, isUnavailable: false, href: null , icon: null},
         ];
         const models = [
-            { value: "sonnet", label: "sonnet", parentValue: "claude", note: null, isUnavailable: false, href: null },
-            { value: "luna", label: "luna", parentValue: "codex", note: null, isUnavailable: false, href: null },
-            { value: "sol", label: "sol", parentValue: "codex", note: null, isUnavailable: false, href: null },
+            { value: "sonnet", label: "sonnet", parentValue: "claude", note: null, isUnavailable: false, href: null , icon: null},
+            { value: "luna", label: "luna", parentValue: "codex", note: null, isUnavailable: false, href: null , icon: null},
+            { value: "sol", label: "sol", parentValue: "codex", note: null, isUnavailable: false, href: null , icon: null},
         ];
         const fields: CreationFormData["fields"] = [
             {

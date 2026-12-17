@@ -20,7 +20,7 @@ const value = defineModel<Value | null>({ default: null });
 <template>
     <SettingItem v-slot="{ titleId }" compact width="short" :title="title" class="py-1.5">
         <div class="flex justify-end">
-            <Select v-model="value" class="w-32" :options="options" :aria-labelledby="titleId" />
+            <Select v-model="value" class="w-32" :options="options" :aria-labelledby="titleId" narrow />
         </div>
     </SettingItem>
 </template>

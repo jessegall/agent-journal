@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\ProjectChoiceData;
 use Domain\Chat\Data\Builders\NewChatFormDataBuilder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -33,12 +34,13 @@ final class NewChatFormData extends JournalData
      * @param  Option<string>  $defaultProfile  the profile chosen at first; none without the shipped default
      * @param  string  $projectLabel
      * @param  string  $noProjectLabel
-     * @param  list<CreationOptionData>  $projects
+     * @param  string  $noProjectLine  the line under No project, the first choice
+     * @param  list<ProjectChoiceData>  $projects
      * @param  Option<string>  $defaultProject  the project chosen at first; none unless the page was opened for one
      * @param  string  $folderLabel
      * @param  list<CreationOptionData>  $folderOptions
-     * @param  list<string>  $busyProjects  the projects whose own folder an agent writes in now
-     * @param  string  $busyFolderNote
+     * @param  string  $busyFolderNote  why the project folder is off while another agent works in it
+     * @param  string  $copyUnavailableNote  why a separate copy is off for a project without Git
      * @param  string  $agentLabel
      * @param  list<NewChatAccountData>  $accounts
      * @param  string  $modelLabel
@@ -61,15 +63,16 @@ final class NewChatFormData extends JournalData
         public readonly Option $defaultProfile,
         public readonly string $projectLabel,
         public readonly string $noProjectLabel,
-        #[DataCollectionOf(CreationOptionData::class)]
+        public readonly string $noProjectLine,
+        #[DataCollectionOf(ProjectChoiceData::class)]
         public readonly array $projects,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $defaultProject,
         public readonly string $folderLabel,
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $folderOptions,
-        public readonly array $busyProjects,
         public readonly string $busyFolderNote,
+        public readonly string $copyUnavailableNote,
         public readonly string $agentLabel,
         #[DataCollectionOf(NewChatAccountData::class)]
         public readonly array $accounts,

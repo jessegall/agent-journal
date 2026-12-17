@@ -18,6 +18,10 @@ function select(options: readonly { value: string; label: string }[]) {
     return mount(Select<string>, { attachTo: document.body, props: { options, modelValue: null } });
 }
 
+function highlighted(view: ReturnType<typeof select>): string[] {
+    return view.findAll('[role="option"][aria-selected="true"]').map((option) => option.text());
+}
+
 function shownLabels(view: ReturnType<typeof select>): string[] {
     return view.findAll('[role="option"]').map((option) => option.text());
 }
@@ -119,5 +123,47 @@ describe("Select", () => {
         await flushPromises();
 
         expect(view.get("button").attributes("aria-expanded")).toBe("false");
+    });
+
+    it("keeps one highlighted row, moved alike by the pointer and the keys, and wraps at the ends", async () => {
+        const view = select(colors);
+        const button = view.get("button");
+
+        await button.trigger("click");
+        await flushPromises();
+        await view.findAll('[role="option"]')[2].trigger("mouseenter");
+
+        expect(highlighted(view)).toEqual(["Blue"]);
+
+        await button.trigger("keydown", { key: "ArrowDown" });
+
+        expect(highlighted(view)).toEqual(["Red"]);
+
+        await button.trigger("keydown", { key: "End" });
+
+        expect(highlighted(view)).toEqual(["Blue"]);
+    });
+
+    it("draws an option's icon and line, finds it by its line and marks the chosen one", async () => {
+        const projects = [
+            { value: "", label: "No project", note: "Start without", icon: "dash" as const },
+            ...fruits.map((fruit) => ({ ...fruit, note: `${fruit.value} source`, icon: "branch" as const })),
+        ];
+        const view = mount(Select<string>, { attachTo: document.body, props: { options: projects, modelValue: "fig" } });
+
+        expect(view.get("[data-select-field]").text()).toContain("fig source");
+
+        await view.get("button").trigger("click");
+        await flushPromises();
+        await view.get('[role="combobox"]').setValue("kiwi source");
+
+        expect(view.findAll('[role="option"]')).toHaveLength(1);
+        expect(view.get("[data-select-option-note]").text()).toBe("kiwi source");
+
+        await view.get('[role="combobox"]').setValue("");
+
+        const chosen = view.findAll('[role="option"]').find((option) => option.text().startsWith("Fig"));
+
+        expect(chosen?.find(".font-medium").exists()).toBe(true);
     });
 });

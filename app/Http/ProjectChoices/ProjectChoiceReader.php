@@ -6,7 +6,7 @@ namespace App\Http\ProjectChoices;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
-use App\Http\Data\CreationOptionData;
+use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use Illuminate\Contracts\Container\Container;
@@ -22,7 +22,7 @@ final readonly class ProjectChoiceReader
      * The projects the actor can choose, from every domain that offers them.
      *
      * @param  Actor  $actor
-     * @return list<CreationOptionData>
+     * @return list<ProjectChoiceData>
      */
     public function choicesFor(Actor $actor): array
     {
@@ -47,7 +47,7 @@ final readonly class ProjectChoiceReader
      * The projects the actor sees but cannot choose, from every domain that offers projects.
      *
      * @param  Actor  $actor
-     * @return list<CreationOptionData>
+     * @return list<ProjectChoiceData>
      */
     public function unusableFor(Actor $actor): array
     {
@@ -71,7 +71,7 @@ final readonly class ProjectChoiceReader
     /**
      * The options that connect a project, one from each domain that offers projects.
      *
-     * @return list<CreationOptionData>
+     * @return list<ProjectChoiceData>
      */
     public function connectOptions(): array
     {
@@ -87,31 +87,6 @@ final readonly class ProjectChoiceReader
         }
 
         return $options;
-    }
-
-    /**
-     * The ids of the projects whose own folder an agent writes in now, from every domain that offers projects.
-     *
-     * @param  Actor  $actor
-     * @return list<string>
-     */
-    public function busyFor(Actor $actor): array
-    {
-        $busy = [];
-
-        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
-            /**
-             * @var ProjectChoiceSource $source
-             */
-            $source = $this->container->make($domain->projectChoiceSource());
-
-            $busy = [
-                ...$busy,
-                ...$source->busyFor($actor),
-            ];
-        }
-
-        return $busy;
     }
 
     /**

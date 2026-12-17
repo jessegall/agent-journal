@@ -68,17 +68,21 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.accounts', []));
     }
 
-    public function test_the_form_offers_the_project_folder_or_a_separate_copy(): void
+    public function test_the_form_offers_the_project_folder_or_a_separate_copy_each_with_its_line(): void
     {
         $this->actor();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.folderLabel', __('chat.pages.new.form_of.folder_label'))
             ->where('form.folderOptions.0.value', FolderMode::ProjectFolder->value)
-            ->where('form.folderOptions.1.value', FolderMode::SeparateCopy->value));
+            ->where('form.folderOptions.0.note', __('chat.pages.new.form_of.project_folder_line'))
+            ->where('form.folderOptions.1.value', FolderMode::SeparateCopy->value)
+            ->where('form.folderOptions.1.note', __('chat.pages.new.form_of.separate_copy_line'))
+            ->where('form.noProjectLine', __('chat.pages.new.form_of.no_project_line'))
+            ->where('form.copyUnavailableNote', __('chat.pages.new.form_of.copy_unavailable_note')));
     }
 
-    public function test_a_project_whose_folder_another_agent_writes_in_is_marked_busy(): void
+    public function test_a_project_whose_folder_another_agent_writes_in_offers_no_project_folder(): void
     {
         $this->actor();
 
@@ -92,9 +96,9 @@ final class ChatNewPageTest extends EngineTestCase
         $this->dispatch(new CreateStorageLockCommand($busy->id, $storageId, $this->newActor()->getKey(), $data));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.busyProjects', [$busy->id])
             ->where('form.busyFolderNote', __('chat.pages.new.form_of.busy_folder_note'))
-            ->where('form.projects', fn (Collection $projects): bool => $projects->pluck('value')->contains($free->id)));
+            ->where('form.projects', fn (Collection $projects): bool => $this->isFolderOffered($projects, $busy->id) === false
+                && $this->isFolderOffered($projects, $free->id)));
     }
 
     public function test_a_page_opened_for_a_project_starts_in_it(): void
@@ -130,8 +134,8 @@ final class ChatNewPageTest extends EngineTestCase
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.projectLabel', __('chat.pages.new.form_of.project_label'))
             ->has('form.projects', 1)
-            ->where('form.projects.0.label', __('projects.choices.connect_label'))
-            ->where('form.projects.0.href', route('projects.add')));
+            ->where('form.projects.0.option.label', __('projects.choices.connect_label'))
+            ->where('form.projects.0.option.href', route('projects.add')));
     }
 
     public function test_a_project_that_can_be_chosen_leaves_out_the_connect_item(): void
@@ -142,9 +146,9 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('form.projects', 1)
-            ->where('form.projects.0.value', $ready->id)
-            ->where('form.projects.0.isUnavailable', false)
-            ->where('form.projects.0.href', null));
+            ->where('form.projects.0.option.value', $ready->id)
+            ->where('form.projects.0.option.isUnavailable', false)
+            ->where('form.projects.0.option.href', null));
     }
 
     public function test_a_local_project_is_listed_but_cannot_be_chosen(): void
@@ -158,9 +162,23 @@ final class ChatNewPageTest extends EngineTestCase
         $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projects.0.value', $project->id)
-            ->where('form.projects.0.isUnavailable', true)
-            ->where('form.projects.0.note', __('projects.choices.local_note'))
-            ->where('form.projects.1.href', route('projects.add')));
+            ->where('form.projects.0.option.value', $project->id)
+            ->where('form.projects.0.option.isUnavailable', true)
+            ->where('form.projects.0.option.note', __('projects.choices.local_note'))
+            ->where('form.projects.1.option.href', route('projects.add')));
+    }
+
+    /**
+     * Whether the project of the id offers its own folder, as the form sends it.
+     *
+     * @param  Collection<int, array{option: array{value: string}, isFolderOffered: bool}>  $projects
+     * @param  string  $projectId
+     * @return bool
+     */
+    private function isFolderOffered(Collection $projects, string $projectId): bool
+    {
+        $choice = $projects->firstWhere('option.value', $projectId);
+
+        return $choice['isFolderOffered'] ?? false;
     }
 }

@@ -1,32 +1,51 @@
 <script setup lang="ts" generic="Value extends string | number">
 import BaseButton from "@components/button/BaseButton.vue";
 import { computed, ref, useId, useTemplateRef } from "vue";
-import Icon from "@components/icon/Icon.vue";
+import Icon, { type IconName } from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
 import SearchField from "@components/form/SearchField.vue";
+import SelectOption from "@components/form/SelectOption.vue";
 import { optionIdIn } from "@components/list/optionIds";
 import { translate } from "@shared/translate";
 
 /**
- * A choice of one value: a button opening a Popover with a list that scrolls in its panel, with a search field once it
- * holds more than SEARCH_FROM options. Keys open, move and choose; Escape, Tab or a scroll outside the panel close it.
+ * A choice of one value: a field opening a panel as wide as itself with a list that scrolls, and a search field once it
+ * holds more than SEARCH_FROM options, which finds names and lines. An option may carry an icon and a line, shown in a
+ * taller row; the closed field shows the chosen option's icon, name and line. One row is highlighted at a time, moved
+ * alike by the pointer and the keys: the arrows wrap, Home and End jump, Enter chooses, and Escape closes.
  */
+
+// ----------[ Types ]----------
+
+export type SelectChoice<Choice extends string | number> = {
+    value: Choice;
+    label: string;
+    disabled?: boolean;
+    note?: string | null;
+    href?: string | null;
+    icon?: IconName | null;
+};
 
 // ----------[ Setup ]----------
 
 const props = withDefaults(
     defineProps<{
-        options: readonly { value: Value; label: string; disabled?: boolean; note?: string | null; href?: string | null }[];
+        options: readonly SelectChoice<Value>[];
         placeholder?: string;
         invalid?: boolean;
+        disabled?: boolean;
         searchLabel?: string;
+        narrow?: boolean;
+        hidesLine?: boolean;
     }>(),
     {
         placeholder: translate("core.frontend.form.select.choose_one"),
         invalid: false,
+        disabled: false,
         searchLabel: "Search",
+        narrow: false,
+        hidesLine: false,
     },
 );
 
@@ -46,12 +65,18 @@ const popover = useTemplateRef<InstanceType<typeof Popover>>("popover");
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 const search = useTemplateRef<InstanceType<typeof SearchField>>("search");
 const activeId = ref<string | null>(null);
+const isKeyed = ref(false);
 const words = ref("");
 
 // ----------[ Computed ]----------
 
 const selected = computed(() => props.options.find((option) => option.value === value.value));
+const isNothingChosen = computed(() => selected.value === undefined || selected.value.value === "");
 const isSearchable = computed(() => props.options.length > SEARCH_FROM);
+const hasLines = computed(() => props.options.some((option) => Boolean(option.note)));
+const chosen = computed(() => (isNothingChosen.value ? undefined : selected.value));
+const closedIcon = computed(() => chosen.value?.icon ?? null);
+const closedLine = computed(closedLineOf);
 
 const shown = computed(() => {
     const query = words.value.trim().toLowerCase();
@@ -60,10 +85,22 @@ const shown = computed(() => {
         return props.options;
     }
 
-    return props.options.filter((option) => option.label.toLowerCase().includes(query));
+    return props.options.filter((option) => searchedText(option).includes(query));
 });
 
 // ----------[ Methods ]----------
+
+function closedLineOf(): string | null {
+    if (props.hidesLine) {
+        return null;
+    }
+
+    return chosen.value?.note ?? null;
+}
+
+function searchedText(option: SelectChoice<Value>): string {
+    return `${option.label} ${option.note ?? ""}`.toLowerCase();
+}
 
 function optionId(option: { value: Value }): string {
     return optionIdIn(LIST_ID, props.options, option.value);
@@ -76,6 +113,7 @@ function toggleFromButton(): void {
         return;
     }
 
+    isKeyed.value = false;
     isOpen.value = true;
 }
 
@@ -91,12 +129,35 @@ function forgetSearch(): void {
     words.value = "";
 }
 
-function choose(picked: Value): void {
-    value.value = picked;
+function choose(option: SelectChoice<Value>): void {
+    if (option.disabled) {
+        return;
+    }
+
+    if (!option.href) {
+        value.value = option.value;
+    }
+
     popover.value?.close();
 }
 
+function point(option: SelectChoice<Value>): void {
+    if (option.disabled) {
+        return;
+    }
+
+    isKeyed.value = false;
+    activeId.value = optionId(option);
+}
+
+function moveByKeys(step: 1 | -1): void {
+    isKeyed.value = true;
+    list.value?.moveActive(step);
+}
+
 function passOrOpen(event: KeyboardEvent): void {
+    isKeyed.value = true;
+
     if (isOpen.value) {
         list.value?.controlKeys(event);
 
@@ -108,13 +169,14 @@ function passOrOpen(event: KeyboardEvent): void {
 </script>
 
 <template>
-    <div class="relative inline-flex min-w-0 flex-col">
+    <div class="relative flex min-w-0 flex-col">
         <Popover
             ref="popover"
             v-model:open="isOpen"
             :label="translate('core.frontend.form.select.choices')"
-            align="right"
-            fits-trigger
+            :align="narrow ? 'right' : 'left'"
+            :fits-trigger="narrow"
+            :matches-trigger="!narrow"
             keeps-focus
             keeps-mounted
             closes-on-scroll
@@ -125,12 +187,18 @@ function passOrOpen(event: KeyboardEvent): void {
             <template #trigger="{ open, panelId }">
                 <BaseButton
                     v-bind="$attrs"
+                    :disabled="disabled"
                     aria-haspopup="listbox"
                     :aria-expanded="open"
                     :aria-controls="panelId"
                     :aria-activedescendant="open ? (activeId ?? undefined) : undefined"
                     :aria-invalid="invalid || undefined"
-                    class="input inline-flex h-7.5 items-center justify-between gap-2 text-left"
+                    class="flex h-8 w-full min-w-0 items-center gap-2 rounded-field border bg-bg px-2.5 text-left text-field text-text outline-none transition-colors duration-(--duration-hover) hover:border-border-3 hover:bg-hover focus-visible:border-focus focus-visible:shadow-[inset_0_0_0_1px_var(--focus)] disabled:cursor-default disabled:opacity-45 disabled:hover:border-border-2 disabled:hover:bg-bg max-sm:h-11"
+                    :class="[
+                        invalid ? 'border-danger hover:border-danger' : 'border-border-2',
+                        { 'border-border-3 bg-hover': open && !invalid },
+                    ]"
+                    data-select-field
                     @click="toggleFromButton"
                     @keydown.down.prevent="passOrOpen"
                     @keydown.up.prevent="passOrOpen"
@@ -139,13 +207,23 @@ function passOrOpen(event: KeyboardEvent): void {
                     @keydown.enter.prevent="passOrOpen"
                     @keydown.space.prevent="passOrOpen"
                 >
-                    <span class="truncate" :class="{ 'text-text-4': selected === undefined }">
+                    <template v-if="closedIcon">
+                        <Icon :name="closedIcon" :size="14" class="text-text-3" />
+                    </template>
+                    <span
+                        class="shrink truncate"
+                        :class="isNothingChosen ? 'text-text-4' : 'text-text'"
+                        :title="selected?.label ?? placeholder"
+                    >
                         {{ selected?.label ?? placeholder }}
                     </span>
-                    <Icon name="caret" :size="14" class="shrink-0 text-text-3" />
+                    <span class="min-w-0 flex-1 truncate text-badge text-text-3" :title="closedLine ?? undefined">
+                        {{ closedLine }}
+                    </span>
+                    <Icon name="caret" :size="14" class="text-text-3" />
                 </BaseButton>
             </template>
-            <div class="flex max-h-80 max-w-110 flex-col whitespace-nowrap">
+            <div class="flex max-h-90 flex-col">
                 <template v-if="isSearchable">
                     <SearchField
                         ref="search"
@@ -154,7 +232,7 @@ function passOrOpen(event: KeyboardEvent): void {
                         :placeholder="searchLabel"
                         :controls="LIST_ID"
                         :active-descendant="activeId ?? undefined"
-                        @move="(step: 1 | -1) => list?.moveActive(step)"
+                        @move="moveByKeys"
                         @run="list?.chooseActive()"
                     />
                 </template>
@@ -163,32 +241,32 @@ function passOrOpen(event: KeyboardEvent): void {
                     ref="list"
                     v-model:active-id="activeId"
                     :label="translate('core.frontend.form.select.choices')"
-                    class="min-h-0 flex-1"
+                    class="flex min-h-0 flex-1 flex-col gap-px"
                     data-select-options
                 >
                     <template v-for="option in shown" :key="option.value">
-                        <MenuItem
-                            option
+                        <SelectOption
                             :id="optionId(option)"
-                            :checked="option.value === value"
+                            :label="option.label"
+                            :line="option.note"
+                            :icon="option.icon"
+                            :tall="hasLines"
+                            :quiet="option.value === '' || Boolean(option.href)"
+                            :chosen="option.value === value"
+                            :active="optionId(option) === activeId"
+                            :keyed="isKeyed"
                             :disabled="option.disabled"
-                            :href="option.href ?? undefined"
-                            @click="option.href ? popover?.close() : choose(option.value)"
-                        >
-                            {{ option.label }}
-                            <template v-if="option.note">
-                                <span class="block text-small text-text-3" data-select-option-note>
-                                    {{ option.note }}
-                                </span>
-                            </template>
-                        </MenuItem>
+                            :href="option.href"
+                            @point="point(option)"
+                            @choose="choose(option)"
+                        />
+                    </template>
+                    <template v-if="shown.length === 0">
+                        <p class="m-0 px-2.5 py-3.5 text-field text-text-3" data-select-no-match>
+                            {{ translate("core.frontend.form.select.nothing_matches") }}
+                        </p>
                     </template>
                 </ListBox>
-                <template v-if="shown.length === 0">
-                    <p class="px-3 py-2 text-small text-text-3" data-select-no-match>
-                        {{ translate("core.frontend.form.select.nothing_matches") }}
-                    </p>
-                </template>
             </div>
         </Popover>
     </div>

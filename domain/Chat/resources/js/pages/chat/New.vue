@@ -10,10 +10,11 @@ import Icon from "@components/icon/Icon.vue";
 import NewChatAgent from "./partials/NewChatAgent.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { ChatNewPage } from "@generated/types/chat";
+import type { CreationOptionData } from "@generated/types/core";
 
 /**
- * The page that starts a new chat, as the design draws it: its name, the profile and project it starts from, and the
- * agent card with the account, model and effort, then Start chat.
+ * The page that starts a new chat, as the design draws it: its name, the profile and project it starts from, the
+ * workspace on that project, and the agent card with the account, model and effort, then Start chat.
  */
 
 // ----------[ Setup ]----------
@@ -21,6 +22,9 @@ import type { ChatNewPage } from "@generated/types/chat";
 const props = defineProps<Required<ChatNewPage>>();
 
 const FIRST_ACCOUNT = props.form.accounts[0];
+const NO_PROJECT_ICON = "dash" as const;
+const PROJECT_FOLDER = "project-folder";
+const SEPARATE_COPY = "separate-copy";
 
 // ----------[ State ]----------
 
@@ -28,7 +32,7 @@ const values = useForm({
     label: "",
     profile: props.form.defaultProfile ?? "",
     project: props.form.defaultProject ?? "",
-    folder: "project-folder",
+    folder: PROJECT_FOLDER,
     account: FIRST_ACCOUNT?.id ?? "",
     model: FIRST_ACCOUNT?.models[0] ?? "",
     effort: FIRST_ACCOUNT?.efforts[0] ?? "",
@@ -41,22 +45,25 @@ const profileOptions = computed(() => [
     ...props.form.profiles.map((choice) => ({ value: choice.value, label: choice.label })),
 ]);
 
-const projectOptions = computed(() =>
-    props.form.projects.map((choice) => ({
-        value: choice.value,
-        label: choice.label,
-        disabled: choice.isUnavailable,
-        note: choice.note,
-        href: choice.href,
+const projectOptions = computed(() => [
+    { value: "", label: props.form.noProjectLabel, note: props.form.noProjectLine, icon: NO_PROJECT_ICON },
+    ...props.form.projects.map((choice) => ({
+        value: choice.option.value,
+        label: choice.option.label,
+        disabled: choice.option.isUnavailable,
+        note: choice.option.note,
+        href: choice.option.href,
+        icon: choice.option.icon,
     })),
-);
+]);
 
+const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
+const workspaceOptions = computed(() => props.form.folderOptions.map(workspaceOptionOf));
 const refusal = computed(() => Object.values(values.errors)[0]);
-const isBusyFolder = computed(() => props.form.busyProjects.includes(values.project));
 
 // ----------[ Watchers ]----------
 
-watch(isBusyFolder, chooseCopyForBusyFolder);
+watch(chosenProject, chooseOfferedWorkspace, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
@@ -64,8 +71,34 @@ chooseProfile(values.profile);
 
 // ----------[ Methods ]----------
 
-function chooseCopyForBusyFolder(isBusy: boolean): void {
-    if (isBusy) values.folder = "separate-copy";
+function isWorkspaceOff(option: CreationOptionData): boolean {
+    if (option.value === PROJECT_FOLDER) return chosenProject.value?.isFolderOffered === false;
+
+    return option.value === SEPARATE_COPY && chosenProject.value?.isCopyOffered === false;
+}
+
+function workspaceOptionOf(option: CreationOptionData) {
+    return {
+        value: option.value,
+        label: option.label,
+        icon: option.icon,
+        disabled: isWorkspaceOff(option),
+        note: isWorkspaceOff(option) ? offReasonOf(option) : option.note,
+    };
+}
+
+function offReasonOf(option: CreationOptionData): string {
+    return option.value === PROJECT_FOLDER ? props.form.busyFolderNote : props.form.copyUnavailableNote;
+}
+
+function chooseOfferedWorkspace(): void {
+    if (chosenProject.value?.isFolderOffered === false) {
+        values.folder = SEPARATE_COPY;
+
+        return;
+    }
+
+    if (chosenProject.value?.isCopyOffered === false) values.folder = PROJECT_FOLDER;
 }
 
 function chooseProfile(value: string | null): void {
@@ -162,14 +195,12 @@ function start(): void {
                     >
                         <Select
                             v-model="values.folder"
-                            :options="form.folderOptions"
+                            :options="workspaceOptions"
                             :disabled="values.processing"
                             :aria-labelledby="titleId"
+                            hides-line
                             data-new-chat-folder
                         />
-                        <FieldNote v-if="isBusyFolder" tone="hint" data-new-chat-busy-folder>
-                            {{ form.busyFolderNote }}
-                        </FieldNote>
                     </SettingItem>
                     <NewChatAgent
                         v-model:account="values.account"

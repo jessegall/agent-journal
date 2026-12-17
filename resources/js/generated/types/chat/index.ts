@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, FilePreviewData, CreationOptionData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData } from '../core';
 import { CreateProfileData } from '../profiles';
 export type ChatActivityData = {
 readonly key: string,
@@ -500,12 +500,13 @@ readonly profiles: NewChatProfileData[],
 readonly defaultProfile: string | null,
 readonly projectLabel: string,
 readonly noProjectLabel: string,
-readonly projects: CreationOptionData[],
+readonly noProjectLine: string,
+readonly projects: ProjectChoiceData[],
 readonly defaultProject: string | null,
 readonly folderLabel: string,
 readonly folderOptions: CreationOptionData[],
-readonly busyProjects: string[],
 readonly busyFolderNote: string,
+readonly copyUnavailableNote: string,
 readonly agentLabel: string,
 readonly accounts: NewChatAccountData[],
 readonly modelLabel: string,

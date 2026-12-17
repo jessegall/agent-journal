@@ -27,6 +27,7 @@ const props = withDefaults(
         keepsFocus?: boolean;
         keepsMounted?: boolean;
         fitsTrigger?: boolean;
+        matchesTrigger?: boolean;
         closesOnScroll?: boolean;
         closesOnTab?: boolean;
         closesOnFocusLeave?: boolean;
@@ -41,6 +42,7 @@ const props = withDefaults(
         keepsFocus: false,
         keepsMounted: false,
         fitsTrigger: false,
+        matchesTrigger: false,
         closesOnScroll: false,
         closesOnTab: false,
         closesOnFocusLeave: false,
@@ -67,6 +69,7 @@ const panel = useTemplateRef<HTMLElement>("panel");
 const trigger = useTemplateRef<HTMLElement>("trigger");
 const panelStyle = ref<Record<string, string>>({});
 const minWidth = ref(0);
+const matchedWidth = ref(0);
 
 // ----------[ Composables ]----------
 
@@ -139,6 +142,7 @@ function dismiss(): void {
 
 async function showPanel(): Promise<void> {
     minWidth.value = props.fitsTrigger ? triggerBox().width : 0;
+    matchedWidth.value = props.matchesTrigger ? triggerBox().width : 0;
     await nextTick();
     const element = panel.value;
 
@@ -177,6 +181,12 @@ function positionPanel(element: HTMLElement): void {
             maxHeight: `${window.innerHeight - 2 * WINDOW_EDGE}px`,
         };
     }
+}
+
+function panelWidth(): string | undefined {
+    const fixed = props.width ?? matchedWidth.value;
+
+    return fixed ? `${fixed}px` : undefined;
 }
 
 function isInside(target: Node | null): boolean {
@@ -275,7 +285,7 @@ defineExpose({
             :class="raised ? 'z-(--z-dialog-menu)' : 'z-(--z-menu)'"
             :style="{
                 ...panelStyle,
-                width: width ? `${width}px` : undefined,
+                width: panelWidth(),
                 minWidth: minWidth ? `${minWidth}px` : undefined,
             }"
             data-popover-panel
