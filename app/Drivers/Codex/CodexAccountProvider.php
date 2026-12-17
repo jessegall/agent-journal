@@ -213,7 +213,6 @@ final readonly class CodexAccountProvider extends AccountProvider
     {
         return [
             AccountSignInData::byLogin(__('core.drivers.codex.account.sign_ins.title.sign_in_with'), __('core.drivers.codex.account.sign_ins.line.enter_a_short')),
-            AccountSignInData::bySecret(__('core.drivers.codex.account.sign_ins.title.api_key'), __('core.drivers.codex.account.sign_ins.line.paste_an_openai'), 'API', __('core.drivers.codex.account.sign_ins.secret_label'), [], None::create()),
         ];
     }
 

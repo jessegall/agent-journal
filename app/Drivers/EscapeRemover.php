@@ -10,15 +10,22 @@ namespace App\Drivers;
 final class EscapeRemover
 {
     /**
+     * The escapes that move the cursor right along its line, which show as a gap between words.
+     */
+    private const string GAPS = '/\x1b\[[0-9]*[CG]/';
+
+    /**
      * The escapes.
      */
     private const string ESCAPES = '/\x1b\[[0-9;?]*[A-Za-z]/';
 
     /**
-     * The same text without its escape codes.
+     * The same text without its escape codes, each move along the line a space.
      */
     public static function plainTextOf(string $output): string
     {
-        return (string) preg_replace(self::ESCAPES, '', $output);
+        $spaced = (string) preg_replace(self::GAPS, ' ', $output);
+
+        return (string) preg_replace(self::ESCAPES, '', $spaced);
     }
 }

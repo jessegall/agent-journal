@@ -242,7 +242,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     {
         $reply = self::LOGIN_CODE_FILE;
         $input = '/tmp/journal-sign-in-input';
-        $feed = "until [ -s {$reply} ]; do sleep 1; done; cat {$reply}; printf '\\r'; sleep 60";
+        $feed = "until [ -s {$reply} ]; do sleep 1; done; cat {$reply}; sleep 1; printf '\\r'; sleep 60";
 
         $login = "script -qfec 'stty cols 1000; claude setup-token' /dev/null < {$input}";
 

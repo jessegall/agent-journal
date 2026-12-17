@@ -117,7 +117,7 @@ final class RunAccountLoginTest extends EngineTestCase
     {
         $this->accountsRoot();
 
-        $docker = $this->dockerPlaying('claude-login-code-refused.txt');
+        $docker = $this->dockerPlaying('claude-setup-token-code-refused.txt');
 
         $docker->isStillRunning = true;
 
