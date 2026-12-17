@@ -370,18 +370,21 @@ git_given() {
     printf 'yes'
 }
 
-# on when a flag that skips the program's permission questions was typed, in the spelling of either program.
+# on when a flag that skips the program's permission questions was typed, in the spelling of any program.
 skip_given() {
     local argument
     for argument in "$@"; do
-        case "$argument" in
-            --) return ;;
-            --dangerously-skip-permissions | --dangerously-bypass-approvals-and-sandbox)
-                printf 'on'
-                return
-                ;;
-        esac
+        [ "$argument" = -- ] && return
+        if is_skip_flag "$argument"; then
+            printf 'on'
+            return
+        fi
     done
+}
+
+# Whether the argument is a program's flag that skips its permission questions, as the bundle's list names them.
+is_skip_flag() {
+    grep -qxF -e "$1" "$JOURNAL_BUNDLE/skip-flags"
 }
 
 # The start screen again with everything chosen before, saying that the journal did not register the chat.
@@ -687,7 +690,6 @@ run_program() {
                 remaining=$((remaining - 1))
                 ;;
             --model=*|--effort=*) ;;
-            --dangerously-skip-permissions|--dangerously-bypass-approvals-and-sandbox) ;;
             --continue|-c) ;;
             resume)
                 if [ "$first" = yes ] && [ "$remaining" -gt 0 ] && [ "$1" = --last ]; then
@@ -706,7 +708,7 @@ run_program() {
                     remaining=$((remaining - 1))
                 done
                 ;;
-            *) set -- "$@" "$argument" ;;
+            *) is_skip_flag "$argument" || set -- "$@" "$argument" ;;
         esac
     done
 
