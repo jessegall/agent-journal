@@ -46,6 +46,10 @@ main() {
             show_details "$HOME/progress"
             show_details "$HOME/progress"
             shown_details "$HOME/progress" && printf 'open\n'
+            # The settings do not exist yet when the details open, as at the start of an install.
+            printf 'step one says hello\n' > "$HOME/progress.log"
+            sleep 2
+            jq -r '.details[].text' "$HOME/progress.more"
             action_toggle_details '' "$HOME/progress" || :
             sleep 2
             shown_details "$HOME/progress" || printf 'hidden\n'

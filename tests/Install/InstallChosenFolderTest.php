@@ -429,14 +429,14 @@ final class InstallChosenFolderTest extends EngineTestCase
         ]);
     }
 
-    public function test_the_progress_details_open_at_first_and_one_press_hides_them(): void
+    public function test_the_progress_details_open_at_first_show_lines_without_a_press_and_one_press_hides_them(): void
     {
         $docker = $this->recordedDocker();
 
         $run = $this->runChosen($docker, 'details', "{$docker->home}/absent", []);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertSame("open\nhidden\n", $run->output);
+        $this->assertSame("open\nstep one says hello\nhidden\n", $run->output);
     }
 
     public function test_an_address_on_another_host_shows_the_location_screen_again_with_its_error(): void
