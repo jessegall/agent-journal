@@ -5,6 +5,7 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useReadReceipts } from "../composables/useReadReceipts";
 import ChatAgentBar from "../components/display/ChatAgentBar.vue";
+import ChatAgentMenu from "../components/display/ChatAgentMenu.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
 import ChatComposer from "../components/form/ChatComposer.vue";
 import ChatRefusedMessage from "../components/form/ChatRefusedMessage.vue";
@@ -20,7 +21,8 @@ import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/type
 /**
  * The conversation of one chat: its messages and marks in order, a quiet line of time after a pause and the marks between
  * two messages as one line, following the newest, with the box to write in it and the agent's line under that. It fills
- * the page or the panel that holds it, and knows nothing of either. A message that was not sent comes back into the box
+ * the page or the panel that holds it, and knows nothing of either; the agent's menu stands at its top when the page
+ * hands it one. A message that was not sent comes back into the box
  * only while the box is as it was left; otherwise it waits beside it.
  */
 
@@ -45,7 +47,9 @@ type Turn = {
 
 const props = defineProps<
     Required<Pick<ChatShowPage, "conversation" | "entries">> &
-        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentActivity" | "dock" | "markDialog">>
+        Partial<
+            Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentMenu" | "agentActivity" | "dock" | "markDialog">
+        >
 >();
 
 defineOptions({
@@ -301,6 +305,11 @@ async function openChat(): Promise<void> {
         class="@container relative flex h-full min-h-0 flex-1 flex-col gap-2 px-[clamp(12px,4%,24px)]"
         data-chat-conversation
     >
+        <template v-if="agentMenu">
+            <div class="flex flex-none justify-end pt-2" data-chat-agent-head>
+                <ChatAgentMenu :menu="agentMenu" />
+            </div>
+        </template>
         <div
             ref="messageLog"
             class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"

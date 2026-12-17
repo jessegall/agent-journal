@@ -18,6 +18,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatAgentActivityData = {
@@ -136,6 +137,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatLayoutData = {
@@ -147,7 +149,6 @@ readonly listLabel: string,
 readonly listHref: string,
 readonly panel: PagePanelData,
 readonly openPanel: ChatPanelData | null,
-readonly agentMenu: ChatAgentMenuData | null,
 readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
@@ -194,6 +195,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatPanelData = {
@@ -208,6 +210,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatReactionData = {
@@ -224,6 +227,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatRecordsPanelPageLayout = {
@@ -235,6 +239,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatReplyData = {
@@ -256,6 +261,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatStartData = {
@@ -285,6 +291,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatTabData = {
@@ -316,6 +323,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatTerminalPrompt = '$' | '#' | '>';

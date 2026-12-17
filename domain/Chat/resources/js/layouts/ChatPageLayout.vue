@@ -3,7 +3,7 @@ import NoticeBar from "@components/feedback/NoticeBar.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ChatTabs from "../components/layout/ChatTabs.vue";
-import type { ChatLayoutData } from "@generated/types/chat";
+import type { ChatAgentMenuData, ChatLayoutData } from "@generated/types/chat";
 
 /**
  * The chat page's frame as the design draws it: a 38 px bar with a strip of the viewer's chats, each with its agent's
@@ -15,6 +15,7 @@ import type { ChatLayoutData } from "@generated/types/chat";
 
 const props = defineProps<{
     layout: ChatLayoutData;
+    agentMenu?: ChatAgentMenuData | null;
 }>();
 
 // ----------[ Methods ]----------
@@ -65,7 +66,7 @@ function moveTab(key: string, before: string | null): void {
             data-chat-bar
         >
             <div class="flex h-full w-full min-w-0 items-stretch" data-chat-tabs>
-                <ChatTabs :layout="layout" @close-tab="closeTab" @move-tab="moveTab" />
+                <ChatTabs :layout="layout" :agent-menu="agentMenu" @close-tab="closeTab" @move-tab="moveTab" />
             </div>
         </div>
         <template v-if="layout.offlineNotice">

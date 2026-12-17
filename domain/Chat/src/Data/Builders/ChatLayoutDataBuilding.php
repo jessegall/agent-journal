@@ -8,7 +8,6 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Http\Screens\Data\PagePanelData;
-use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use PhpOption\Option;
@@ -31,7 +30,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'listHref',
         'panel',
         'openPanel',
-        'agentMenu',
         'inputLabel',
         'outputLabel',
         'noOutputText',
@@ -126,17 +124,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function openPanel(Option $openPanel): self
     {
         return $this->with('openPanel', $openPanel);
-    }
-
-    /**
-     * The builder with the agent menu set.
-     *
-     * @param  Option<ChatAgentMenuData>  $agentMenu
-     * @return self
-     */
-    public function agentMenu(Option $agentMenu): self
-    {
-        return $this->with('agentMenu', $agentMenu);
     }
 
     /**

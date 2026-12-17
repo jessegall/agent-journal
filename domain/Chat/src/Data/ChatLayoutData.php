@@ -34,7 +34,6 @@ final class ChatLayoutData extends JournalData
      * @param  string  $listHref
      * @param  PagePanelData  $panel
      * @param  Option<ChatPanelData>  $openPanel
-     * @param  Option<ChatAgentMenuData>  $agentMenu  the menu of the chat's agent; none for a chat without one
      * @param  string  $inputLabel
      * @param  string  $outputLabel
      * @param  string  $noOutputText
@@ -54,8 +53,6 @@ final class ChatLayoutData extends JournalData
         public readonly PagePanelData $panel,
         #[WithCastAndTransformer(OptionCast::class, ChatPanelData::class)]
         public readonly Option $openPanel,
-        #[WithCastAndTransformer(OptionCast::class, ChatAgentMenuData::class)]
-        public readonly Option $agentMenu,
         public readonly string $inputLabel,
         public readonly string $outputLabel,
         public readonly string $noOutputText,

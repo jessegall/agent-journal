@@ -3,7 +3,7 @@ import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
-import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import type { ChatAgentMenuData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
 const submit = vi.fn();
 const visit = vi.fn();
@@ -337,4 +337,18 @@ it("names an author only where another than the last one speaks, and ends a run 
 
     expect(turns.map((turn) => turn.showsName)).toEqual([false, false, false, false, true, true, false]);
     expect(turns[6]).toMatchObject({ continuesRun: false });
+});
+
+it("draws the agent's menu at its top only when the page hands it one", () => {
+    const agentMenu = {
+        label: "Agent",
+        panelsLabel: "Beside the chat",
+        agent: { name: "Ada" },
+        panels: [],
+    } as unknown as ChatAgentMenuData;
+    const handed = shallowMount(ChatConversation, { props: { conversation, entries: list(), agentMenu } });
+    const plain = shallowMount(ChatConversation, { props: { conversation, entries: list() } });
+
+    expect(handed.find("[data-chat-agent-head]").exists()).toBe(true);
+    expect(plain.find("[data-chat-agent-head]").exists()).toBe(false);
 });

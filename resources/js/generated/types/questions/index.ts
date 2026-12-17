@@ -1,5 +1,5 @@
 import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ListPageItemData } from '../core';
-import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatConversationData } from '../chat';
+import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -102,6 +102,7 @@ newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type QuestionsIndexPage = {

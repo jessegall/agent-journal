@@ -696,13 +696,13 @@ final class ChatShowPageTest extends EngineTestCase
         $activityHref = route('chats.activity', ['inbox' => $chat]);
 
         $this->get(route('chats.show', $chat))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.agentMenu.agent.name', 'Ada')
-            ->where('layout.agentMenu.label', __('chat.agent_bar.menu_label'))
-            ->where('layout.agentMenu.panelsLabel', __('chat.agent_bar.panels_label'))
-            ->has('layout.agentMenu.panels', $this->panelTabCount())
-            ->where('layout.agentMenu.panels.0.key', ChatActivityPage::key())
-            ->where('layout.agentMenu.panels.0.href', $activityHref)
-            ->where('layout.agentMenu.panels.1.key', ChatTerminalPage::key())
+            ->where('agentMenu.agent.name', 'Ada')
+            ->where('agentMenu.label', __('chat.agent_bar.menu_label'))
+            ->where('agentMenu.panelsLabel', __('chat.agent_bar.panels_label'))
+            ->has('agentMenu.panels', $this->panelTabCount())
+            ->where('agentMenu.panels.0.key', ChatActivityPage::key())
+            ->where('agentMenu.panels.0.href', $activityHref)
+            ->where('agentMenu.panels.1.key', ChatTerminalPage::key())
             ->has('layout.panel.tabs', 0)
             ->missing('layout.panel.heading'));
 
@@ -718,7 +718,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
 
         $this->get(route('chats.show', $chat->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.agentMenu', null)
+            ->where('agentMenu', null)
             ->has('layout.panel.tabs', $this->panelTabCount()));
     }
 
