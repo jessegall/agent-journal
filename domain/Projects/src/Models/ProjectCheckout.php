@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Enums\FolderMode;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Dto\CheckoutPlacement;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
@@ -46,12 +47,14 @@ use PhpOption\Some;
  * @property CheckoutRole $role
  * @property Option<string> $shared_from_id
  * @property Option<string> $occurrence
+ * @property Option<string> $assignment_inbox_id
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notShared()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Projects\Enums\ProjectCheckoutStatus $status)
@@ -85,6 +88,7 @@ final class ProjectCheckout extends RootModel
             'role' => CheckoutRole::class,
             'shared_from_id' => OptionCast::class,
             'occurrence' => OptionCast::class,
+            'assignment_inbox_id' => OptionCast::class,
         ];
     }
 
@@ -123,19 +127,20 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * The native child's share of its host's checkout for one run of the child: the same storage, source and commit,
-     * ready at once, as the host already prepared it.
+     * A subagent's share of another actor's checkout: the same storage, source and commit, ready at once, as the owner
+     * already prepared it.
      */
-    public static function createShare(Actor $child, ProjectCheckout $owner, string $occurrence): self
+    public static function createShare(Actor $child, ProjectCheckout $owner, CheckoutPlacement $placement): self
     {
         $project = $owner->project;
         $checkout = new self();
 
         $checkout->project_id = $project->id;
         $checkout->actor_id = $child->getKey();
-        $checkout->role = CheckoutRole::Native;
+        $checkout->role = $placement->role;
         $checkout->shared_from_id = Some::create($owner->id);
-        $checkout->occurrence = Some::create($occurrence);
+        $checkout->occurrence = $placement->occurrence;
+        $checkout->assignment_inbox_id = $placement->assignmentInboxId;
         $checkout->mode = $owner->mode;
         $checkout->status = $owner->status;
         $checkout->storage_id = $owner->storage_id;
@@ -206,6 +211,14 @@ final class ProjectCheckout extends RootModel
     public function isActive(): bool
     {
         return $this->status->isNot(ProjectCheckoutStatus::Ended);
+    }
+
+    /**
+     * Whether the actor only reads the checkout, as a journal subagent that does not change files.
+     */
+    public function isReadOnly(): bool
+    {
+        return $this->role->is(CheckoutRole::Reader);
     }
 
     /**
@@ -323,5 +336,17 @@ final class ProjectCheckout extends RootModel
     protected function notShared(Builder $query): void
     {
         $query->whereNull('shared_from_id');
+    }
+
+    /**
+     * Limits the query to the checkout of a journal subagent's assignment.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function ofAssignment(Builder $query, string $inboxId): void
+    {
+        $query->where('assignment_inbox_id', $inboxId);
     }
 }

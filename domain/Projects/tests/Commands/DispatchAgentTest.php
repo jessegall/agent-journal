@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Commands;
+
+use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\CommandTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Projects\Commands\DispatchAgent\DispatchAgentCommand;
+use Domain\Projects\Data\DispatchAgentData;
+use Domain\Projects\Data\DispatchedAgentData;
+use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Tests\Support\SeedsNativeHosts;
+
+#[CommandTest(DispatchAgentCommand::class)]
+final class DispatchAgentTest extends EngineTestCase
+{
+    use SeedsNativeHosts;
+    use SeedsProfiles;
+
+    public function test_the_receipt_names_the_child_its_parent_the_inbox_and_the_shared_checkout(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $profile = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low', 'access' => ['tools' => ['read']]]);
+        $data = DispatchAgentData::from(['name' => 'Ada', 'work' => 'Review the routes.']);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+
+        $receipt = $this->asActor($hostActor, function () use ($runId, $profile, $data): DispatchedAgentData {
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+
+            return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
+        });
+
+        $child = $this->domain(AgentsApi::class)->subagents('task:7', 1)->items()[0];
+
+        $this->assertSame([$child->number, $host->number], [$receipt->agent, $receipt->parent]);
+        $this->assertSame([DispatchMode::Direct, true, ProjectCheckoutStatus::Ready], [$receipt->workspaceMode, $receipt->readOnly, $receipt->status]);
+        $this->assertSame([$checkout->project_id, $checkout->branch], [$receipt->projectId, $receipt->branchAtStart]);
+    }
+}

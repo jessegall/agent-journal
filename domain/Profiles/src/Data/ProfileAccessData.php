@@ -103,6 +103,18 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
+     * Whether its agents may change files: every tool is allowed, or the writing tools or the shell are.
+     */
+    public function writesFiles(): bool
+    {
+        if ($this->tools === []) {
+            return true;
+        }
+
+        return array_any($this->tools, self::isWritingTool(...));
+    }
+
+    /**
      * Why starting a subagent is refused: a journal one needs its switch and the dispatch tool, a native one also its own
      * switch and the subagent tools; none when the profile allows it.
      *
@@ -203,5 +215,13 @@ final class ProfileAccessData extends JournalData
     private function isOutsideFolders(string $file): bool
     {
         return ! array_any($this->folders, static fn (string $folder): bool => str_starts_with($file, "{$folder}/"));
+    }
+
+    /**
+     * Whether the tool changes files.
+     */
+    private static function isWritingTool(ToolType $tool): bool
+    {
+        return $tool->isOneOf(ToolType::Write, ToolType::Shell);
     }
 }

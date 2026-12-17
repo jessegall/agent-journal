@@ -38,6 +38,7 @@ use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
@@ -55,6 +56,7 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
+use Domain\Projects\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
@@ -115,6 +117,7 @@ use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
+use Domain\Projects\Mcp\Tools\DispatchAgentTool;
 use Domain\Projects\Mcp\Tools\IndexProjectsTool;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
@@ -158,6 +161,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
             ],
             optional: [
                 ChatDomain::class,
+                ProfilesDomain::class,
             ],
         );
     }
@@ -172,6 +176,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function commands(): array
     {
         return [
+            DispatchAgentCommand::class,
             EndNativeCheckoutCommand::class,
             RecordRunCheckoutCommand::class,
             ShareNativeCheckoutCommand::class,
@@ -228,6 +233,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function tools(): array
     {
         return [
+            DispatchAgentTool::class,
             IndexProjectsTool::class,
             CreateProjectTool::class,
             UpdateProjectTool::class,

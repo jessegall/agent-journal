@@ -7,6 +7,7 @@ namespace Domain\Projects\Commands\ShareNativeCheckout;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Projects\Dto\CheckoutPlacement;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectRunCheckout;
 use PhpOption\None;
@@ -37,7 +38,8 @@ final readonly class ShareNativeCheckoutHandler extends CommandHandler
             $owner = $mounted->checkout()->lockForUpdate()->firstOrFail();
 
             if ($owner->isActive()) {
-                $share = ProjectCheckout::createShare($childActor, $owner, $command->occurrence);
+                $placement = CheckoutPlacement::native($command->occurrence);
+                $share = ProjectCheckout::createShare($childActor, $owner, $placement);
 
                 return new Some($share);
             }

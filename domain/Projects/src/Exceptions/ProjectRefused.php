@@ -201,6 +201,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a dispatch of a subagent, with the reason and what to do.
+     */
+    public static function dispatch(string $reason): self
+    {
+        return new self('project.dispatch.'.$reason, __('projects.dispatch.'.$reason));
+    }
+
+    /**
      * The refusal of an agent's start while its folder went missing or changed, so it never works in an empty folder.
      */
     public static function folderChanged(): self

@@ -40,6 +40,22 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a journal subagent the agent's profile does not allow, with the reason and what to do.
+     */
+    public static function dispatch(string $reason): self
+    {
+        return new self('profile.dispatch', $reason);
+    }
+
+    /**
+     * Refuses a profile that is not offered: hidden, deleted or never there.
+     */
+    public static function unavailable(): self
+    {
+        return new self('profile.unavailable', __('profiles.refused.unavailable'), 'profile');
+    }
+
+    /**
      * Refuses native subagents on a profile that does not allow journal subagents.
      */
     public static function journalRequired(): self

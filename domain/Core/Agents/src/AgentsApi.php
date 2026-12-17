@@ -27,6 +27,7 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
@@ -241,6 +242,30 @@ final readonly class AgentsApi implements DomainApi
             ->inSubject($subject)
             ->newestNumberFirst()
             ->paginate($size, pageName: self::CHILDREN_PAGE, page: $lastPage);
+    }
+
+    /**
+     * The receipt the parent got for the same request before, refused when its key now names other work; none for a
+     * new request.
+     *
+     * @param  string  $parentActorId
+     * @param  AssignmentData  $request
+     * @return Option<AgentAssignmentResource>
+     */
+    public function previousAssignment(string $parentActorId, AssignmentData $request): Option
+    {
+        $parent = Agent::query()->ofActorId($parentActorId)->option();
+        $receipt = $request->receipt;
+        $earlier = $parent->flatMap(static fn (Agent $agent): Option => AgentAssignment::query()
+            ->ofParent($agent)
+            ->forRequest($receipt->requestDigest)
+            ->option());
+
+        foreach ($earlier as $assignment) {
+            return Some::create($assignment->recall($receipt)->asResource());
+        }
+
+        return None::create();
     }
 
     /**

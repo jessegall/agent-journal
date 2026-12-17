@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Enums;
+
+use App\Engine\Domains\Concerns\ComparesSelf;
+
+/**
+ * Where a journal subagent works: in its parent's checkout, or in a worktree of its own.
+ */
+enum DispatchMode: string
+{
+    use ComparesSelf;
+
+    case Direct = 'direct';
+    case Worktree = 'worktree';
+}

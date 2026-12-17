@@ -85,7 +85,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             $this->recordVolumeLoss($checkout, $storage, $loss->get());
 
             throw ProjectRefused::folderChanged();
-        } elseif ($checkout->isInProjectFolder()) {
+        } elseif ($checkout->isInProjectFolder() && ! $checkout->isReadOnly()) {
             $this->lockProjectFolder($actor, $checkout);
         }
 
@@ -102,7 +102,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         $mount = Mount::from([
             'source' => $this->folderSources->sourceOf($storage),
             'target' => self::FOLDER,
-            'isReadOnly' => false,
+            'isReadOnly' => $checkout->isReadOnly(),
         ]);
 
         $mounts = [

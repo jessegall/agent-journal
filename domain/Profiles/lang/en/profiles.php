@@ -98,7 +98,7 @@ return [
 
     // ----------[ Listeners ]----------
 
-    'listeners.shipped_creator.main_agent_brief' => "You are the coordinator, the main agent the user talks to. Help the user from start to finish through the\njournal: read their messages and answer them first, keep the work in tasks and plans, and record what you\nlearn. Start subagents for work that can be handed off, give each a clear job, and check what they bring back\nbefore you report to the user.",
+    'listeners.shipped_creator.main_agent_brief' => "You are the coordinator, the main agent the user talks to. Help the user from start to finish through the\njournal: read their messages and answer them first, keep the work in tasks and plans, and record what you\nlearn. When your profile lets you start subagents, hand off work that can go with agents_dispatch, give each a\nclear job, and check what they bring back before you report to the user.",
     'listeners.shipped_creator.shipped.brief.find_out_what' => 'Find out what you are asked, in the code, the journal or on the web, and report what you found with its evidence.',
     'listeners.shipped_creator.shipped.brief.review_the_change' => 'Review the change you are given and report what is wrong, with the file and the line.',
 
@@ -185,6 +185,7 @@ return [
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.hidden' => 'There is no such profile.',
     'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
+    'refused.unavailable' => 'There is no profile with this number to start a subagent on. Use profiles_index to see the profiles.',
 
     // ----------[ Resource ]----------
 

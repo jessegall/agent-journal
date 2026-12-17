@@ -14,6 +14,7 @@ use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Database\Eloquent\Collection;
@@ -103,6 +104,18 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
+     * Refuses a journal subagent the agent's profile does not let it start; an agent without a profile has no limits.
+     */
+    public function requireJournalDispatch(string $actorId): void
+    {
+        $refusal = Profile::query()->ofAgent($actorId)->option()->flatMap(self::dispatchRefusalOf(...));
+
+        foreach ($refusal as $reason) {
+            throw ProfileRefused::dispatch($reason);
+        }
+    }
+
+    /**
      * The offered profile, locked until the caller's transaction ends; none for a hidden or missing one.
      *
      * @param  string  $id
@@ -173,5 +186,16 @@ final readonly class ProfilesApi implements DomainApi
     public function addHiddenAgent(string $key, string $actorId): void
     {
         $this->commands->dispatch(new AddHiddenProfileAgentCommand($key, $actorId));
+    }
+
+    /**
+     * Why the profile refuses its agents a journal subagent; none when it allows one.
+     *
+     * @param  Profile  $profile
+     * @return Option<string>
+     */
+    private static function dispatchRefusalOf(Profile $profile): Option
+    {
+        return $profile->access->dispatchRefusal(false);
     }
 }

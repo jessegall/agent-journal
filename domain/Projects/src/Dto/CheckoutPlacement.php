@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Dto;
+
+use App\Engine\Data\JournalDto;
+use Domain\Projects\Enums\CheckoutRole;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * How a subagent holds a share of another actor's checkout: its role, the run of a native child, and the inbox of a
+ * journal subagent's assignment.
+ */
+final class CheckoutPlacement extends JournalDto
+{
+    /**
+     * @param  CheckoutRole  $role
+     * @param  Option<string>  $occurrence
+     * @param  Option<string>  $assignmentInboxId
+     */
+    private function __construct(
+        public readonly CheckoutRole $role,
+        public readonly Option $occurrence,
+        public readonly Option $assignmentInboxId,
+    ) {}
+
+    /**
+     * A native child's share for one of its runs.
+     */
+    public static function native(string $occurrence): self
+    {
+        return new self(CheckoutRole::Native, Some::create($occurrence), None::create());
+    }
+
+    /**
+     * A journal subagent's share that only reads, for its assignment.
+     */
+    public static function reader(string $assignmentInboxId): self
+    {
+        return new self(CheckoutRole::Reader, None::create(), Some::create($assignmentInboxId));
+    }
+}

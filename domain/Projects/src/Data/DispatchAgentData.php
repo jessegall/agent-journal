@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Data;
+
+use App\Engine\Data\Attributes\Trimmed;
+use App\Engine\Data\JournalData;
+use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Laravel\Mcp\Request;
+use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Validation\Filled;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\LaravelData\Optional;
+
+/**
+ * What a parent gives agents_dispatch: the subagent's name, its work, where it works and a key that finds the same
+ * dispatch again.
+ */
+final class DispatchAgentData extends JournalData
+{
+    /**
+     * The arguments the tool takes; any other is refused, so a caller never names a parent, project or folder.
+     */
+    private const array ARGUMENTS = [
+        'profile',
+        'name',
+        'work',
+        'workspaceMode',
+        'requestKey',
+    ];
+
+    public function __construct(
+        #[Trimmed]
+        #[Filled, Max(120)]
+        public readonly string $name,
+        #[Filled, Max(20000), Regex('/\S/u')]
+        public readonly string $work,
+        public readonly DispatchMode|Optional $workspaceMode = new Optional(),
+        #[Trimmed]
+        #[Filled, Max(120)]
+        public readonly string|Optional $requestKey = new Optional(),
+    ) {}
+
+    /**
+     * The value built from the tool's arguments; refused when they hold an argument the tool does not take.
+     */
+    #[Override]
+    public static function fromTool(Request $request): static
+    {
+        $values = $request->all();
+        $unknown = array_diff(array_keys($values), self::ARGUMENTS);
+
+        if ($unknown !== []) {
+            throw ProjectRefused::dispatch('arguments');
+        }
+
+        return self::validateAndCreate($values);
+    }
+
+    /**
+     * Where the subagent works: the mode the parent chose, or its parent's checkout for one that only reads and a
+     * worktree for one that changes files; a writer in its parent's checkout is refused.
+     */
+    public function modeFor(bool $writes): DispatchMode
+    {
+        if ($this->workspaceMode instanceof DispatchMode) {
+            self::assertModeFits($this->workspaceMode, $writes);
+
+            return $this->workspaceMode;
+        }
+
+        if ($writes) {
+            return DispatchMode::Worktree;
+        }
+
+        return DispatchMode::Direct;
+    }
+
+    /**
+     * The mode as the request's digest holds it.
+     */
+    public function modeKey(): string
+    {
+        if ($this->workspaceMode instanceof DispatchMode) {
+            return $this->workspaceMode->value;
+        }
+
+        return 'auto';
+    }
+
+    /**
+     * The key the parent gave, so a retry finds its first receipt; none when it gave none.
+     *
+     * @return Option<string>
+     */
+    public function key(): Option
+    {
+        if (is_string($this->requestKey)) {
+            return Some::create($this->requestKey);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Refuses a writer in its parent's own checkout.
+     */
+    private static function assertModeFits(DispatchMode $mode, bool $writes): void
+    {
+        if ($writes && $mode->is(DispatchMode::Direct)) {
+            throw ProjectRefused::dispatch('writer_needs_tree');
+        }
+    }
+}

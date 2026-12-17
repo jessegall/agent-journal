@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Mcp;
+
+use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\ToolTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Projects\Enums\CheckoutRole;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Mcp\Tools\DispatchAgentTool;
+use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Laravel\Mcp\Server\Testing\TestResponse;
+use PhpOption\None;
+
+#[ToolTest(DispatchAgentTool::class)]
+final class DispatchAgentToolTest extends EngineTestCase
+{
+    use SeedsNativeHosts;
+    use SeedsProfiles;
+
+    private const string WORK = "Review the checkout changes.\n\nRead `src/` and say what breaks.";
+
+    public function test_one_call_starts_a_named_reader_with_the_work_as_its_first_message(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => '  Ada  ', 'work' => self::WORK])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('agents', ['name' => 'Ada', 'parent_id' => $host->id, 'subagent_type' => SubagentType::Journal->value]);
+        $this->assertDatabaseHas('messages', ['body' => self::WORK]);
+        $this->assertDatabaseHas('project_checkouts', ['role' => CheckoutRole::Reader->value, 'shared_from_id' => $checkout->id]);
+        $this->assertDatabaseCount('agent_assignments', 1);
+    }
+
+    public function test_a_repeated_call_gives_back_the_first_child(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $arguments = ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK, 'requestKey' => 'review'];
+
+        $first = $this->dispatchAs($host, $runId, $arguments);
+        $again = $this->dispatchAs($host, $runId, $arguments);
+
+        $first->assertHasNoErrors();
+        $again->assertHasNoErrors();
+        $this->assertDatabaseCount('agent_assignments', 1);
+        $this->assertDatabaseCount('agents', 2);
+    }
+
+    public function test_a_profile_that_changes_files_is_refused_and_nothing_is_made(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        $this->dispatchAs($host, $runId, ['profile' => $writer, 'name' => 'Ada', 'work' => self::WORK])
+            ->assertHasErrors([ProjectRefused::dispatch('worktree_unavailable')->getMessage()]);
+
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('messages', 0);
+    }
+
+    public function test_an_argument_the_tool_does_not_take_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK, 'project' => '7'])
+            ->assertHasErrors([ProjectRefused::dispatch('arguments')->getMessage()]);
+
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_a_caller_whose_profile_does_not_allow_subagents_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $own = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low']);
+
+        $this->dispatch(new AddProfileAgentCommand($own->id, $host->actorId));
+
+        $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK])
+            ->assertHasErrors([__('profiles.access.dispatch_off')]);
+
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_a_run_without_a_project_folder_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->runOf($host->actorId, 'claude', None::create());
+
+        $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK])
+            ->assertHasErrors([ProjectRefused::dispatch('no_checkout')->getMessage()]);
+
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_the_longest_name_fits_and_one_more_character_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $profile = $this->readerProfile();
+
+        $this->dispatchAs($host, $runId, ['profile' => $profile, 'name' => str_repeat('a', 120), 'work' => self::WORK])->assertHasNoErrors();
+        $this->dispatchAs($host, $runId, ['profile' => $profile, 'name' => str_repeat('a', 121), 'work' => self::WORK])->assertHasErrors();
+
+        $this->assertDatabaseCount('agents', 2);
+    }
+
+    /**
+     * The id of a profile on the host's driver whose agents only read.
+     */
+    private function readerProfile(): string
+    {
+        $values = [
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+            'access' => [
+                'tools' => [
+                    'read',
+                ],
+            ],
+        ];
+
+        return $this->profile($values)->id;
+    }
+
+    /**
+     * Calls agents_dispatch as the host, from inside its run.
+     *
+     * @param  AgentResource  $host
+     * @param  string  $runId
+     * @param  array<string, string>  $arguments
+     * @return TestResponse
+     */
+    private function dispatchAs(AgentResource $host, string $runId, array $arguments): TestResponse
+    {
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+
+        return $this->asActor($hostActor, function () use ($runId, $arguments): TestResponse {
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+
+            return JournalServer::tool(DispatchAgentTool::class, $arguments);
+        });
+    }
+}
