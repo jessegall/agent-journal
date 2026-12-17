@@ -51,7 +51,7 @@ function exitLine(code: number): string {
 <template>
     <div class="flex flex-col" data-process-mark>
         <TerminalScreen :content="content.output">
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-1 py-2">
                 <pre
                     class="px-4 wrap-anywhere whitespace-pre-wrap text-term-out"
                     data-process-command

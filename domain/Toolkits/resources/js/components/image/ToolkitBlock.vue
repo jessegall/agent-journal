@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Spinner from "@components/feedback/Spinner.vue";
 import ToolkitBlockMenu from "./ToolkitBlockMenu.vue";
-import CommandNames from "./CommandNames.vue";
+import ToolkitBlockDetails from "./ToolkitBlockDetails.vue";
 import { toolkitDrag } from "../../composables/toolkitDrag";
 import { translate } from "@shared/translate";
 import type { StateTone } from "@/generated/types/core";
@@ -30,15 +28,6 @@ const emit = defineEmits<{
     remove: [];
     renew: [version: number];
 }>();
-
-const MARKS: Record<StateTone, string> = {
-    good: "text-tone-good",
-    warn: "text-tone-warn",
-    danger: "text-danger",
-    busy: "text-tone-work",
-    quiet: "text-text-3",
-    waiting: "text-text-3",
-};
 
 // ----------[ Computed ]----------
 
@@ -94,30 +83,7 @@ function moveByKey(event: KeyboardEvent): void {
             :data-toolkit-grip="block.key"
             @keydown="moveByKey"
         />
-        <div class="min-w-0 flex-1 pt-0.5">
-            <p class="flex items-baseline gap-2 text-body">
-                <component
-                    :is="block.href ? Link : 'span'"
-                    :href="block.href || undefined"
-                    class="font-medium text-text"
-                    draggable="false"
-                >
-                    {{ block.name }}
-                </component>
-                <template v-if="mark">
-                    <span class="inline-flex items-center gap-1.5 text-small" :class="MARKS[mark.tone]" data-block-mark>
-                        <template v-if="block.isBusy && !isAdded"><Spinner class="size-2.5!" /></template>
-                        {{ mark.label }}
-                    </span>
-                </template>
-            </p>
-            <CommandNames :commands="block.commands" />
-            <template v-if="block.note">
-                <p class="mt-1 text-small" :class="block.isClashing ? 'text-danger' : 'text-text-3'" data-block-note>
-                    {{ block.note }}
-                </p>
-            </template>
-        </div>
+        <ToolkitBlockDetails :block="block" :mark="mark" :is-added="isAdded" />
         <template v-if="block.newerVersion">
             <SecondaryButton size="small" data-toolkit-renew @click="emit('renew', block.newerVersion)">
                 {{ translate("toolkits.frontend.image.renew") }}

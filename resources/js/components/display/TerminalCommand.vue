@@ -23,7 +23,7 @@ defineProps<{
             <CopyButton :text="command" :copy-label="copyLabel" :copied-label="copiedLabel" data-command-copy />
         </template>
         <TerminalScreen :content="command">
-            <code class="block px-3 break-all whitespace-pre-wrap" data-command-text v-text="command" />
+            <code class="block px-3 py-2 break-all whitespace-pre-wrap" data-command-text v-text="command" />
         </TerminalScreen>
     </TerminalWindow>
 </template>

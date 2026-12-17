@@ -45,7 +45,7 @@ usePoll(POLL_INTERVAL, { only: ["updateLog"] }, { background: "pause" });
     >
         <div class="h-[60vh]" data-update-log>
             <TerminalScreen :content="updateLog">
-                <pre class="m-0 px-3 whitespace-pre-wrap text-term-out" v-text="updateLog"></pre>
+                <pre class="m-0 px-3 py-2 whitespace-pre-wrap text-term-out" v-text="updateLog"></pre>
             </TerminalScreen>
         </div>
     </ReadingDialog>

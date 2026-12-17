@@ -4,11 +4,10 @@ import { ref } from "vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Popover from "@components/menu/Popover.vue";
-import MenuGroup from "@components/menu/MenuGroup.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
+import ChatAgentPanels from "./ChatAgentPanels.vue";
 import type { ChildScreenTabData } from "@/generated/types/core";
 import type { ChatAgentMenuData } from "@generated/types/chat";
 
@@ -54,22 +53,7 @@ function openPanel(panel: ChildScreenTabData): void {
         <div class="flex flex-col" data-agent-menu>
             <ChatAgentMenuHead :agent="menu.agent" />
             <template v-if="menu.panels.length > 0">
-                <div class="border-b border-line p-1" data-agent-panels>
-                    <MenuGroup :label="menu.panelsLabel">
-                        <template v-for="panel in menu.panels" :key="panel.key">
-                            <MenuItem
-                                radio
-                                :checked="panel.key === openKey"
-                                tabindex="0"
-                                :data-agent-panel="panel.key"
-                                @click="openPanel(panel)"
-                            >
-                                <template #leading><Icon :name="panel.icon" :size="14" /></template>
-                                {{ panel.label }}
-                            </MenuItem>
-                        </template>
-                    </MenuGroup>
-                </div>
+                <ChatAgentPanels :menu="menu" :open-key="openKey" @open-panel="openPanel" />
             </template>
             <template v-if="menu.agent.settings.length > 0">
                 <div class="flex flex-col px-3 py-1" data-agent-settings>

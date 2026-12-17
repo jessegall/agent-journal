@@ -28,12 +28,12 @@ useFollowBottom(screen, () => props.content);
 <template>
     <div
         ref="screen"
-        class="h-full min-h-0 overflow-y-auto bg-term py-2 font-mono text-[12px] leading-[1.65] text-term-text"
+        class="h-full min-h-0 overflow-y-auto bg-term font-mono text-[12px] leading-[1.65] text-term-text"
         data-terminal-screen
     >
         <slot />
         <template v-if="hasPrompt">
-            <p class="flex items-center gap-2 px-3" data-terminal-prompt>
+            <p class="flex items-center gap-2 px-3 pb-2" data-terminal-prompt>
                 <span class="text-term-dim select-none">$</span>
                 <span class="terminal-cursor h-[1.1em] w-[0.55em] bg-term-text" aria-hidden="true" />
             </p>

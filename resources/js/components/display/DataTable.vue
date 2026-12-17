@@ -28,7 +28,8 @@ defineSlots<{
     cell(props: { column: DataTableColumn; item: Item }): unknown;
 }>();
 
-const OPENABLE_ITEM_CLASS = "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+const OPENABLE_ITEM_CLASS =
+    "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 // ----------[ Methods ]----------
 

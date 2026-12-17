@@ -54,7 +54,7 @@ function turn(line: ChatTerminalLineData): void {
     <PanelViewMenu :options="[option]" />
     <div class="absolute inset-0" data-chat-terminal>
         <TerminalScreen :content="items?.length" has-prompt>
-            <ol>
+            <ol class="pt-2">
                 <template v-for="line in items" :key="line.key">
                     <ChatTerminalLine :line="line" :is-open="isOpen(line)" @turn="turn(line)" />
                 </template>

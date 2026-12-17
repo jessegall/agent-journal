@@ -3,6 +3,7 @@ import { Link } from "@inertiajs/vue3";
 import RecordCardIcon from "@components/display/RecordCardIcon.vue";
 import RecordCardValue from "@components/display/RecordCardValue.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import RecordCardTitle from "@components/display/RecordCardTitle.vue";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData } from "@/generated/types/core";
@@ -48,9 +49,7 @@ const cardTarget = useMenuTarget(() => ({
                 <ItemMenuButton :mark="cardTarget.mark" :subject="card.label" />
             </template>
         </p>
-        <p class="text-body font-medium text-text">
-            <Link :href="card.href" class="hover:underline" data-record-card-title>{{ card.title }}</Link>
-        </p>
+        <RecordCardTitle :href="card.href" :title="card.title" />
         <template v-if="card.body">
             <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
         </template>

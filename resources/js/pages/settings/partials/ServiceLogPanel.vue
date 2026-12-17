@@ -3,7 +3,7 @@ import { usePoll } from "@inertiajs/vue3";
 import IconButton from "@components/button/IconButton.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
-import { clockTime } from "@shared/format";
+import ServiceLogLines from "@/pages/settings/partials/ServiceLogLines.vue";
 import { useCopy } from "@shared/useCopy";
 import type { LogLineData, ServiceLogData, ServicesData } from "@/generated/types/core";
 import { computed } from "vue";
@@ -45,10 +45,6 @@ function lineText(line: LogLineData): string {
     return line.text;
 }
 
-function timeOf(line: LogLineData): string {
-    return line.time === null ? "" : clockTime(line.time);
-}
-
 function copyLog(): void {
     void copy(text.value);
 }
@@ -66,15 +62,10 @@ function copyLog(): void {
         <div class="min-h-0 flex-1">
             <TerminalScreen :content="serviceLog.lines">
                 <template v-if="serviceLog.lines.length > 0">
-                    <template v-for="(line, index) in serviceLog.lines" :key="index">
-                        <div class="flex w-max gap-2.5 px-3.5">
-                            <span class="w-16 flex-none text-term-dim tabular-nums">{{ timeOf(line) }}</span>
-                            <span class="whitespace-pre text-term-out" v-text="line.text"></span>
-                        </div>
-                    </template>
+                    <ServiceLogLines :service-log="serviceLog" />
                 </template>
                 <template v-else>
-                    <p class="px-3.5 text-term-dim">{{ services.labels.emptyLog }}</p>
+                    <p class="px-3.5 py-2 text-term-dim">{{ services.labels.emptyLog }}</p>
                 </template>
             </TerminalScreen>
         </div>

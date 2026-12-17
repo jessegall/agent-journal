@@ -51,7 +51,7 @@ const { choose } = useHostedActions();
         <template v-if="isOpen">
             <div class="mt-3.5 flex max-h-80 flex-col overflow-hidden rounded-field">
                 <TerminalScreen :content="repair.output">
-                    <pre class="px-3 whitespace-pre-wrap" data-image-output v-text="repair.output" />
+                    <pre class="px-3 py-2 whitespace-pre-wrap" data-image-output v-text="repair.output" />
                 </TerminalScreen>
             </div>
         </template>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import { computed, ref, useId, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import RecordCardIcon from "@components/display/RecordCardIcon.vue";
 import RecordCardValue from "@components/display/RecordCardValue.vue";
 import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
+import RecordCardTitle from "@components/display/RecordCardTitle.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData, StateTone } from "@/generated/types/core";
 
@@ -112,9 +112,7 @@ function wash(): void {
         </div>
         <FoldRegion :id="bodyId" :is-open="isOpen">
             <div class="flex flex-col gap-2 px-3 pb-3">
-                <p class="text-body font-medium text-text">
-                    <Link :href="card.href" class="hover:underline" data-record-card-title>{{ card.title }}</Link>
-                </p>
+                <RecordCardTitle :href="card.href" :title="card.title" />
                 <template v-if="card.body">
                     <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
                 </template>
