@@ -88,6 +88,12 @@ final readonly class TerminalDriver implements TerminalProgram
     }
 
     #[Override]
+    public static function endsProcessesWithContainer(): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public static function deliveryMethods(): array
     {
         return [

@@ -157,4 +157,13 @@ final readonly class StreamJsonDriver implements Driver
     {
         return Some::create($account->provider->agentDriver());
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function endsProcessesWithContainer(): bool
+    {
+        return true;
+    }
 }

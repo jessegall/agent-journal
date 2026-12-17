@@ -134,6 +134,15 @@ final readonly class AppServerDriver implements Driver
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function endsProcessesWithContainer(): bool
+    {
+        return true;
+    }
+
+    /**
      * The app server's arguments with the start's effort and instructions.
      *
      * @param  DriverStartOptions  $start

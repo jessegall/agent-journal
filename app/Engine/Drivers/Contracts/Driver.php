@@ -83,4 +83,9 @@ interface Driver
      * @return Option<class-string<Driver>>
      */
     public static function driverOn(Account $account): Option;
+
+    /**
+     * Whether the background processes of the driver's agent run in its container and end when that container stops.
+     */
+    public static function endsProcessesWithContainer(): bool;
 }
