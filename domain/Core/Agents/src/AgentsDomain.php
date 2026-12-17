@@ -64,8 +64,10 @@ use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\PublishedTextState;
+use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\StopTurnState;
+use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -225,6 +227,8 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
         return [
             AgentsRootState::class,
             MessagesState::class,
+            TurnMessagesState::class,
+            ReplyToMessageState::class,
             PublishedTextState::class,
             HeldNoticesState::class,
             StopTurnState::class,

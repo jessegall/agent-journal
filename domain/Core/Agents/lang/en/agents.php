@@ -184,8 +184,8 @@ return [
 
     // ----------[ States ]----------
 
-    'states.messages_root.at_a_stop' => 'A new message came in. Work on it before you stop. The user gets what you just wrote, so do not repeat it.',
-    'states.messages_root.while_working' => 'A new message came in while you work. Take it into account from here on and cover it in your reply.',
+    'states.turn_messages.at_a_stop' => 'A new message came in. Work on it before you stop. The user gets what you just wrote, so do not repeat it.',
+    'states.turn_messages.while_working' => 'A new message came in while you work. Take it into account from here on and cover it in your reply.',
     'states.held_notices.wake' => 'A message is waiting for you in the journal. Read your messages with the journal\'s tool and answer them.',
     'states.stop_turn.stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
     'states.shell_line.on_tool_finished.text' => 'The journal could not classify the command `:text`. Classify it with :tool (the command as shown here and every action it takes) within your next :limit tool uses.',
