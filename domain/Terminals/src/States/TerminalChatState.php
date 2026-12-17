@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
+use App\Engine\Actors\ActorProgramReader;
+use App\Engine\Actors\ActorResolver;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -25,19 +28,15 @@ use Override;
 final class TerminalChatState extends ActorState
 {
     /**
-     * The start of a prompt that is the journal speaking, or the program's own feedback, never the user.
+     * The start of a prompt that is the journal speaking, never the user.
      */
-    private const array NOT_TYPED_STARTS = [
-        '[journal]',
-        '<task-notification>',
-    ];
+    private const string JOURNAL_START = '[journal]';
 
-    /**
-     * What a prompt holds when the program put its own reminder in it.
-     */
-    private const string REMINDER_MARK = '<system-reminder>';
-
-    public function __construct(private readonly StateBuilder $states) {}
+    public function __construct(
+        private readonly StateBuilder $states,
+        private readonly ActorProgramReader $programs,
+        private readonly ActorResolver $actors,
+    ) {}
 
     // ----------[ Lifecycle ]----------
 
@@ -77,25 +76,30 @@ final class TerminalChatState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Whether the prompt is empty, a journal notice, the program's feedback or the line the journal typed to prompt the
-     * program, so the user did not write it.
+     * Whether the prompt is empty, a journal notice, the program's own feedback or the line the journal typed to prompt
+     * the program, so the user did not write it.
      */
     private function isNotTyped(string $prompt): bool
     {
-        $isEmpty = $prompt === '';
-        $isReminder = str_contains($prompt, self::REMINDER_MARK);
-        $isNotice = $isEmpty || $isReminder;
-
-        if ($isNotice) {
-            return true;
-        }
-
         $typedLine = __('agents.states.held_notices.wake');
+        $isJournalLine = str_starts_with($prompt, self::JOURNAL_START) || str_contains($prompt, $typedLine);
 
-        if (str_contains($prompt, $typedLine)) {
+        if ($prompt === '' || $isJournalLine) {
             return true;
         }
 
-        return array_any(self::NOT_TYPED_STARTS, static fn (string $start): bool => str_starts_with($prompt, $start));
+        foreach ($this->programs->providerOf($this->actors->actorOf($this->actorId)) as $provider) {
+            return self::isFeedbackOf($provider, $prompt);
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the provider's hook protocol reads the prompt as its program's own feedback.
+     */
+    private static function isFeedbackOf(AccountProvider $provider, string $prompt): bool
+    {
+        return $provider->hookProtocol()::isProgramFeedback($prompt);
     }
 }

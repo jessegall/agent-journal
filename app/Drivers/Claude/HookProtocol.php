@@ -18,6 +18,16 @@ use Override;
 final readonly class HookProtocol extends JsonHookProtocol
 {
     /**
+     * What a prompt holds when Claude put its own reminder in it.
+     */
+    private const string REMINDER_MARK = '<system-reminder>';
+
+    /**
+     * The start of a prompt that reports one of Claude's background tasks.
+     */
+    private const string TASK_NOTIFICATION_START = '<task-notification>';
+
+    /**
      * Claude's tools by what they do; Bash may read or write.
      */
     protected const array TOOL_TYPES = [
@@ -62,6 +72,15 @@ final readonly class HookProtocol extends JsonHookProtocol
     public static function runsRewrittenShellLines(): bool
     {
         return true;
+    }
+
+    /**
+     * Claude puts its reminders into a prompt and reports a finished background task as a prompt of its own.
+     */
+    #[Override]
+    public static function isProgramFeedback(string $prompt): bool
+    {
+        return str_contains($prompt, self::REMINDER_MARK) || str_starts_with($prompt, self::TASK_NOTIFICATION_START);
     }
 
     /**

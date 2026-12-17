@@ -55,4 +55,10 @@ interface ProviderHookProtocol
      * Whether the program runs the shell line a hook answer rewrites in place of the one it requested.
      */
     public static function runsRewrittenShellLines(): bool;
+
+    /**
+     * Whether a submitted prompt is the program's own feedback, such as a reminder or a notice it put in, never what the
+     * user typed.
+     */
+    public static function isProgramFeedback(string $prompt): bool;
 }

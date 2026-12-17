@@ -217,6 +217,15 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function isProgramFeedback(string $prompt): bool
+    {
+        return false;
+    }
+
+    /**
      * Gives the stdout, stderr and exit code that answer a hook call.
      */
     #[Override]

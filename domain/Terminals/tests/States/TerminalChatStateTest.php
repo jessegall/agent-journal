@@ -32,6 +32,16 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private const string SAMPLE_TYPED = 'Please rename the folder.';
 
+    /**
+     * The sample prompt with a reminder Claude put in.
+     */
+    private const string SAMPLE_REMINDER = 'Go on <system-reminder>Remember.</system-reminder>';
+
+    /**
+     * The sample prompt that reports one of Claude's background tasks.
+     */
+    private const string SAMPLE_TASK_NOTIFICATION = '<task-notification>done</task-notification>';
+
     public function test_a_typed_prompt_becomes_the_users_message_and_the_agent_has_read_it(): void
     {
         $chat = $this->chat();
@@ -55,16 +65,29 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->assertCount(0, $this->messagesOf($chat));
     }
 
-    public function test_notices_and_the_programs_hook_feedback_are_not_written(): void
+    public function test_notices_and_claudes_own_feedback_are_not_written(): void
     {
-        $chat = $this->chat();
+        $run = $this->startedClaudeChat();
+        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
 
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '[journal] A message is waiting.']);
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '<task-notification>done</task-notification>']);
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => 'Go on <system-reminder>Remember.</system-reminder>']);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TASK_NOTIFICATION]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_REMINDER]);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '  ']);
 
         $this->assertCount(0, $this->messagesOf($chat));
+    }
+
+    public function test_a_codex_prompt_that_quotes_claudes_markers_is_written_as_typed(): void
+    {
+        $chat = $this->chat();
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_REMINDER]);
+
+        $messages = $this->messagesOf($chat);
+
+        $this->assertCount(1, $messages);
+        $this->assertSame(self::SAMPLE_REMINDER, $messages[0]->body);
     }
 
     public function test_a_typed_prompt_is_no_reply_of_a_turn(): void

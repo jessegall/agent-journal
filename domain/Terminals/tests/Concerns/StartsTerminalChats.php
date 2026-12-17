@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Concerns;
 
-use App\Drivers\Codex\CodexAccountProvider;
-use App\Drivers\Codex\TerminalDriver;
+use App\Drivers\Claude;
+use App\Drivers\Codex;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -27,6 +29,34 @@ trait StartsTerminalChats
      */
     private function startedChat(string $token = 'a-terminal-token', string $startCode = 'a1b2c3'): DriverRunResource
     {
+        return $this->startedChatOn(new Codex\CodexAccountProvider(), Codex\TerminalDriver::class, 'gpt-6-luna', $token, $startCode);
+    }
+
+    /**
+     * The run of a new terminal chat whose agent Grace runs Claude.
+     */
+    private function startedClaudeChat(): DriverRunResource
+    {
+        return $this->startedChatOn(new Claude\ClaudeAccountProvider(), Claude\TerminalDriver::class, 'haiku', 'a-terminal-token', 'a1b2c3');
+    }
+
+    /**
+     * The run of a new terminal chat whose agent runs the provider's program on its terminal driver.
+     *
+     * @param  AccountProvider  $provider
+     * @param  class-string<Driver>  $driver
+     * @param  string  $model
+     * @param  string  $token
+     * @param  string  $startCode
+     * @return DriverRunResource
+     */
+    private function startedChatOn(
+        AccountProvider $provider,
+        string $driver,
+        string $model,
+        string $token,
+        string $startCode,
+    ): DriverRunResource {
         $this->actor();
 
         $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
@@ -34,12 +64,7 @@ trait StartsTerminalChats
             'folder' => '/projects/journal',
         ]));
 
-        $data = CreateAgentData::from([
-            'name' => 'Grace',
-            'driver' => TerminalDriver::class,
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
+        $data = CreateAgentData::from(['name' => 'Grace', 'driver' => $driver, 'model' => $model, 'effort' => 'low']);
 
         $chat = CreateTerminalChatData::from(['startCode' => $startCode]);
         $tokenHash = DriverRun::hashOf($token);
@@ -49,7 +74,7 @@ trait StartsTerminalChats
             $project->id,
             $data,
             $tokenHash,
-            new CodexAccountProvider(),
+            $provider,
             $localAccountId,
             $chat,
             None::create(),
