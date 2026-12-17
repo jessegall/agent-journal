@@ -24,6 +24,12 @@ final class IntegrationAccountReaderData extends RecordReaderData
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.connected_as'), $integrationAccount->login)
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.run_this_line'), $integrationAccount->connect_command);
 
+        $isWithdrawn = $integrationAccount->approvedService()->isEmpty();
+
+        if ($isWithdrawn) {
+            $reader = $reader->withFact(__('integrations.account.unavailable'));
+        }
+
         $lines = $integrationAccount->importLines();
 
         if ($lines === []) {

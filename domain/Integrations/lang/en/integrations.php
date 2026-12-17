@@ -14,6 +14,7 @@ return [
     'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this command to connect',
     'account.from_integration_account.with_meta' => 'Integration :number',
     'account.recipient' => 'For',
+    'account.unavailable' => 'This service is not offered right now, so the journal does not use this account. You can still disconnect it.',
 
     // ----------[ Account List Item ]----------
 
@@ -73,7 +74,7 @@ return [
     'form.clone_form.label' => 'Repository',
     'form.clone_form.submit' => 'Clone',
     'form.disconnect' => 'Disconnect',
-    'form.disconnect.with_confirm' => 'Disconnect :label? The saved token will be deleted.',
+    'form.disconnect.with_confirm' => 'Disconnect :label :number for :recipient? The saved token will be deleted.',
 
     // ----------[ Github Repository ]----------
 
@@ -198,4 +199,8 @@ return [
     'manifest.problems.github_sign_in' => 'GitHub must sign in the way the GitHub setup does',
     'manifest.problems.not_offered_yet' => 'the journal does not offer this yet',
     'manifest.problems.unreadable' => 'the file cannot be read',
+
+    // ----------[ Running Work ]----------
+
+    'running_work' => 'Clones :repository',
 ];

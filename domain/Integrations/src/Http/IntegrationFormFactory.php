@@ -7,9 +7,7 @@ namespace Domain\Integrations\Http;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
-use App\Http\Data\PageActionData;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
-use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 
 /**
@@ -25,18 +23,5 @@ final readonly class IntegrationFormFactory
         $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
 
         return CreationFormData::of('integrations.clone', __('integrations.form.clone'), [CreationFieldData::text('repository', __('integrations.form.clone_form.label'), 'owner/name')], __('integrations.form.clone_form.submit'), $url);
-    }
-
-    /**
-     * The action that disconnects the account and erases the journal's copy of its token, once it is confirmed.
-     */
-    public static function disconnect(IntegrationAccountResource $account): PageActionData
-    {
-        $values = ['notice' => $account->disconnectedNotice()];
-        $href = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, $values);
-
-        return PageActionData::post(__('integrations.form.disconnect'), $href)
-            ->withConfirm(__('integrations.form.disconnect.with_confirm', ['label' => $account->serviceName]))
-            ->asDangerous();
     }
 }

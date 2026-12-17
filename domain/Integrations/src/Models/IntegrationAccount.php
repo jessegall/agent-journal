@@ -6,6 +6,7 @@ namespace Domain\Integrations\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\NumberedRecord;
@@ -41,6 +42,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
@@ -105,6 +107,11 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     private const int CODE_MINUTES = 10;
 
     /**
+     * The unique key that keeps one account per actor and service.
+     */
+    private const string ONE_PER_SERVICE = 'integration_accounts_actor_id_provider_unique';
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -139,8 +146,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public static function create(Actor $actor, IntegrationManifestData $service): self
     {
-        self::assertNoneFor($actor, $service);
-
         $account = new self();
 
         $account->id = $account->newUniqueId();
@@ -151,7 +156,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
         $account->code_digest = new Some(self::digestOf($account->codeValue()));
 
-        $account->save();
+        $account->assertSavedAsTheOnlyOne($service);
 
         $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
 
@@ -292,6 +297,16 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * The name of who the account is for: the actor whose access it gives.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function recipientName(): Attribute
+    {
+        return Attribute::get($this->nameOfRecipient(...));
+    }
+
+    /**
      * The curl line that runs the connect script of the account's code.
      *
      * @return Attribute<Option<string>, never>
@@ -356,12 +371,19 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * Refuses a second account of the actor with the service.
+     * Saves the new account, refused when the actor already has one of the service; the database's unique key decides,
+     * so two requests at once still make one account.
      */
-    private static function assertNoneFor(Actor $actor, IntegrationManifestData $service): void
+    private function assertSavedAsTheOnlyOne(IntegrationManifestData $service): void
     {
-        if (self::query()->ofActor($actor->getKey())->ofProvider($service->key)->exists()) {
-            throw IntegrationAccountRefused::alreadyExists($service->name);
+        try {
+            $this->getConnection()->transaction(fn (): bool => $this->save());
+        } catch (UniqueConstraintViolationException $taken) {
+            if (str_contains($taken->getMessage(), self::ONE_PER_SERVICE)) {
+                throw IntegrationAccountRefused::alreadyExists($service->name, $taken);
+            }
+
+            throw $taken;
         }
     }
 
@@ -389,6 +411,14 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     private static function offersProjects(IntegrationManifestData $service): bool
     {
         return $service->offersProjects();
+    }
+
+    /**
+     * The name of the actor the account is for.
+     */
+    private function nameOfRecipient(): string
+    {
+        return Container::getInstance()->make(ActorNameReader::class)->nameOf($this->actor_id);
     }
 
     /**

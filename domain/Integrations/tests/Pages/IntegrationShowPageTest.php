@@ -28,7 +28,7 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->missing('reader.state')
             ->where('reader.fields.0.value', fn (string $line) => str_contains($line, $code))
-            ->where('reader.menu.groups.1.items.0.label', __('integrations.form.disconnect')));
+            ->where('reader.menu.groups.2.items.0.label', __('integrations.form.disconnect')));
     }
 
     public function test_a_connected_account_shows_its_login_and_its_imports(): void

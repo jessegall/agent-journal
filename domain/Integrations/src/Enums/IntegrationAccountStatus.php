@@ -39,12 +39,4 @@ enum IntegrationAccountStatus: string
             self::Connected => StateTone::Good,
         };
     }
-
-    /**
-     * Whether an account in this status can clone its repositories.
-     */
-    public function canClone(): bool
-    {
-        return $this === self::Connected;
-    }
 }

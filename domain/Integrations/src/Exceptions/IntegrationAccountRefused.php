@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Throwable;
 
 /**
  * Thrown when a change to an integration account is refused.
@@ -14,11 +15,11 @@ final class IntegrationAccountRefused extends DomainRefusal
     /**
      * The refusal for an actor that already holds an account with the service.
      */
-    public static function alreadyExists(string $provider): self
+    public static function alreadyExists(string $provider, Throwable $cause): self
     {
         $message = __('integrations.account_refused.already_exists', ['provider' => $provider]);
 
-        return new self('integration.already_exists', $message);
+        return new self('integration.already_exists', $message, previous: $cause);
     }
 
     /**

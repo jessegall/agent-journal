@@ -32,7 +32,7 @@ defineOptions({
 const form = useForm({
     token: "",
     next: props.repositoriesHref,
-});
+}).dontRemember("token");
 
 // ----------[ Lifecycle ]----------
 
@@ -45,7 +45,7 @@ provideSetupSubmission(() => ({
 // ----------[ Methods ]----------
 
 function connect(): void {
-    form.post(props.connectHref, { preserveScroll: true });
+    form.post(props.connectHref, { preserveScroll: true, onFinish: () => form.reset("token") });
 }
 </script>
 
@@ -58,6 +58,7 @@ function connect(): void {
                 :hint="token.tokenHint"
                 :error="form.errors.token"
                 code
+                secret
                 data-github-token
             />
         </SetupStepBody>
