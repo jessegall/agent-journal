@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, reactive } from "vue";
+import { defineComponent, h, nextTick, reactive } from "vue";
 import { shell } from "@shared/testing/shellTesting";
 
 type ReloadOptions = { data: { menuTarget: string; menuOpening: string; menuPage?: string }; onFinish: () => void };
@@ -200,6 +200,20 @@ describe("ContextMenu", () => {
         await answer(reloads[2], replyTo(reloads[2]!, "Fresh"));
 
         expect(document.body.textContent).toContain("Fresh…");
+    });
+
+    it("opens on five shimmering rows while it reads its items, then shows the items in their place", async () => {
+        drawShell();
+        rightClick("first");
+        await nextTick();
+
+        expect(document.querySelectorAll("[data-menu-loading-row]")).toHaveLength(5);
+        expect(document.querySelector("[data-menu-loading]")?.getAttribute("aria-label")).toBe(shell.menu.loading);
+
+        await answer(reloads[0], replyTo(reloads[0]!));
+
+        expect(document.querySelector("[data-menu-loading]")).toBeNull();
+        expect(document.body.textContent).toContain("Delete…");
     });
 
     it("shows a failed read with Retry, which reads again", async () => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MenuLoadingRows from "@components/menu/MenuLoadingRows.vue";
 import { usePage } from "@inertiajs/vue3";
 import { computed, shallowRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
@@ -58,7 +59,6 @@ const shownCase = computed(() => {
 });
 
 const statusText = computed(() => {
-    if (shownCase.value === "loading") return texts.value?.loading;
     if (shownCase.value === "unavailable") return texts.value?.unavailable;
 
     return texts.value?.empty;
@@ -98,6 +98,9 @@ function shownMenuOf(menu: MenuData | null): MenuData | null {
         <template #choices>
             <GhostButton data-menu-back @click="drilled = null">{{ texts?.back }}</GhostButton>
             <MenuDataGroups :menu="choices!" drills-down @choose="emit('choose', $event)" />
+        </template>
+        <template #loading>
+            <MenuLoadingRows :label="texts?.loading ?? ''" />
         </template>
         <template #failed>
             <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-failed>{{ texts?.failed }}</p>
