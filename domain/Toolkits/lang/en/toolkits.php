@@ -13,6 +13,11 @@ return [
     'image.save' => 'Save :number · :toolkits',
     'image.step' => 'Step :step of :count',
     'image.keeping' => '{0} |{1} 1 running agent keeps what it started with.|[2,*] :count running agents keep what they started with.',
+    'image.open_profile' => 'Open profile',
+    'image.delete' => 'Delete',
+    'image.delete_confirm' => 'Delete this image? New agents on :name start with the base image. Running agents keep what they started with.',
+    'image.deleted' => 'The image of :name is deleted.',
+    'image.menu' => 'More for :name',
 
     // ----------[ Frontend ]----------
 
@@ -91,6 +96,9 @@ return [
     'frontend.archive.cancel' => 'Cancel',
     'frontend.archive.verification' => 'Check archive',
     'frontend.archive.save' => 'Save',
+    'frontend.image.create' => 'Create',
+    'frontend.image.create_needs' => 'Choose a profile and at least one toolkit.',
+    'frontend.image.every_profile' => 'Every profile has an image. Make a new profile to add another.',
 
     // ----------[ Blocks ]----------
 
@@ -137,6 +145,11 @@ return [
     'images.empty_notice.text' => 'Choose a profile beside the list to give its agents toolkits.',
     'images.not_installed' => ':name couldn\'t be installed',
     'images.bare_profiles.title' => 'Profiles without an image',
+    'images.new_image' => 'New image',
+    'images.way_line' => 'Choose a profile and the toolkits its agents start with.',
+    'images.new.profile_label' => 'Profile',
+    'images.new.profile_placeholder' => 'Choose a profile',
+    'images.new.new_profile' => 'New profile',
 
     // ----------[ Phone Tabs ]----------
 

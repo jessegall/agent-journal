@@ -1,4 +1,4 @@
-import { PageActionData, ReaderStateData, Icon, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, StagedFile, CreationFormData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
+import { PageActionData, ReaderStateData, PageActionSetData, Icon, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageLinkData, StagedFile, CreationFormData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 export type AddableToolkitsData = {
 readonly title: string,
 readonly newToolkit: PageActionData,
@@ -207,6 +207,7 @@ readonly saves: ImageSaveData[],
 readonly version: number,
 readonly saveHref: string,
 readonly arrangeHref: string,
+readonly actions: PageActionSetData,
 };
 export type ImageDraftData = {
 readonly chosen: string[],
@@ -295,6 +296,33 @@ readonly name: string,
 readonly href: string,
 readonly version: number,
 readonly image: ProfileImage,
+};
+export type NewImageData = {
+readonly title: string,
+readonly profileLabel: string,
+readonly profilePlaceholder: string,
+readonly profiles: PageLinkData[],
+readonly newProfile: PageLinkData,
+readonly baseLine: string,
+readonly baseCommands: string[],
+};
+export type NewImagePage = {
+newImage?: NewImageData,
+addable?: AddableToolkitsData,
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
+archive?: ToolkitArchiveFormData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ProbeStatus = 'passed' | 'failed' | 'interrupted' | 'not_run';
 export type ProfileImage = {

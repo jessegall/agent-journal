@@ -2,6 +2,7 @@
 import { router, useForm, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ReaderColumns from "@components/layout/ReaderColumns.vue";
+import HeaderActions from "@components/reader/HeaderActions.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import AddToolkitDialog from "../dialog/AddToolkitDialog.vue";
 import ImageChangeBar from "./ImageChangeBar.vue";
@@ -123,7 +124,9 @@ function restore(kept: ImageSaveData): void {
 
 <template>
     <article class="flex h-full min-h-0 flex-col" data-image-reader>
-        <RecordHeader icon="layers" :title="image.name" :facts="[]" is-bar />
+        <RecordHeader icon="layers" :title="image.name" :facts="[]" is-bar>
+            <template #actions><HeaderActions :actions="image.actions" /></template>
+        </RecordHeader>
         <ReaderColumns class="flex-1" :side-width="320" is-side-hidden-when-narrow>
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <div class="max-w-152 px-6 pt-4 pb-6">

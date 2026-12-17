@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\ReaderStateData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -33,6 +34,7 @@ final class ImageData extends JournalData
      * @param  int  $version  the version a Save is made from
      * @param  string  $saveHref
      * @param  string  $arrangeHref
+     * @param  PageActionSetData  $actions  the menu in the header's corner
      */
     public function __construct(
         #[Ulid]
@@ -52,5 +54,6 @@ final class ImageData extends JournalData
         public readonly int $version,
         public readonly string $saveHref,
         public readonly string $arrangeHref,
+        public readonly PageActionSetData $actions,
     ) {}
 }

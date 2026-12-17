@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Layouts;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageLinkData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Toolkits\Data\ToolkitArchiveFormData;
@@ -51,20 +50,6 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final public function title(): string
     {
         return __('toolkits.title');
-    }
-
-    #[Override]
-    final protected function actions(): PageActionSetData
-    {
-        return PageActionSetData::withOptions(ToolkitEditorData::action(ToolkitEditorData::CREATE), [
-            ToolkitArchiveFormData::action(),
-        ]);
-    }
-
-    #[Override]
-    final protected function wayLine(): string
-    {
-        return __('toolkits.landing.way_line');
     }
 
     #[Override]

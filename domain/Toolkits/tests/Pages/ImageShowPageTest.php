@@ -193,6 +193,22 @@ final class ImageShowPageTest extends EngineTestCase
                 ->where('draft.blocks.0.commands.0.isClashing', true)));
     }
 
+    public function test_delete_saves_the_image_with_no_toolkits_and_its_menu_opens_the_profile(): void
+    {
+        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+
+        $actions = $this->get(route('toolkits.images.show', $this->profile->id))->inertiaProps('image.actions.menu.actions');
+
+        $this->assertSame(route('profiles.show', $this->profile->id), $actions[0]['href']);
+        $this->assertTrue($actions[1]['isDangerous']);
+
+        $this->post($actions[1]['href'])->assertRedirect();
+
+        $this->openImage(fn (AssertableInertia $page) => $page
+            ->where('image.blocks', [])
+            ->has('image.actions.menu.actions', 1));
+    }
+
     public function test_a_hidden_profile_has_no_image_page(): void
     {
         $hidden = $this->domain(ProfilesApi::class)->createHidden('toolkits.try', CreateProfileData::from([

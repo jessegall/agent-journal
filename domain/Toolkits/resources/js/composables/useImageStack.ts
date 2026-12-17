@@ -91,6 +91,11 @@ export function useImageStack() {
             openId.value = null;
         },
 
+        /** Hands the toolkits of the open image to another profile's image, to be saved there once that opens. */
+        moveTo(profileId: string): void {
+            stacks.set(profileId, new Stack([], blocks.value));
+        },
+
         /** Puts the toolkit on an image once that opens. */
         addOnOpen: (profileId: string, block: ImageBlockData) => waiting.set(profileId, block),
 

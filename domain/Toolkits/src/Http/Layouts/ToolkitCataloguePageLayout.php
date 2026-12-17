@@ -6,7 +6,10 @@ namespace Domain\Toolkits\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use Domain\Toolkits\Data\ToolkitArchiveFormData;
+use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Support\EntryUsageReader;
@@ -71,6 +74,20 @@ abstract class ToolkitCataloguePageLayout extends ToolkitsPageLayout
     protected function listHref(): string
     {
         return route('toolkits.catalogue');
+    }
+
+    #[Override]
+    protected function actions(): PageActionSetData
+    {
+        return PageActionSetData::withOptions(ToolkitEditorData::action(ToolkitEditorData::CREATE), [
+            ToolkitArchiveFormData::action(),
+        ]);
+    }
+
+    #[Override]
+    protected function wayLine(): string
+    {
+        return __('toolkits.landing.way_line');
     }
 
     #[Override]

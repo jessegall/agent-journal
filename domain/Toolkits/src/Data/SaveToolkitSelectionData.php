@@ -32,8 +32,8 @@ final class SaveToolkitSelectionData extends JournalData
         #[Min(0)]
         public readonly int $version,
         public readonly SelectionMode $mode,
-        #[Present, Max(1000)]
-        public readonly array $chosen,
+        #[Max(1000)]
+        public readonly array $chosen = [],
         #[Present]
         public readonly string|Optional $preview = new Optional(),
         #[Min(0)]

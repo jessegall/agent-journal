@@ -6,11 +6,15 @@ namespace Domain\Toolkits\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Toolkits\Data\ImageListItemData;
+use Domain\Toolkits\Data\ToolkitArchiveFormData;
+use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Dto\NamedImage;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitSelectionEvent;
@@ -122,6 +126,24 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     protected function listHref(): string
     {
         return route('toolkits.index');
+    }
+
+    #[Override]
+    protected function actions(): PageActionSetData
+    {
+        $newImage = PageActionData::visit(__('toolkits.images.new_image'), route('toolkits.images.create'))
+            ->withIcon(Icon::Layers);
+
+        return PageActionSetData::withOptions($newImage, [
+            ToolkitEditorData::action(ToolkitEditorData::CREATE),
+            ToolkitArchiveFormData::action(),
+        ]);
+    }
+
+    #[Override]
+    protected function wayLine(): string
+    {
+        return __('toolkits.images.way_line');
     }
 
     #[Override]
