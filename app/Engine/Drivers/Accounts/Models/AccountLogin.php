@@ -169,7 +169,7 @@ final class AccountLogin extends RootModel
         $isWaitingForCode = $this->status->is(AccountLoginStatus::Waiting) && $this->provider->takesLoginCode();
 
         if (! $isWaitingForCode) {
-            throw AccountRefused::loginTakesNoCode($this->id);
+            throw AccountRefused::loginTakesNoCode();
         }
     }
 
@@ -179,7 +179,7 @@ final class AccountLogin extends RootModel
     private function assertLive(): void
     {
         if (! $this->status->isLive()) {
-            throw AccountRefused::loginEnded($this->id);
+            throw AccountRefused::loginEnded();
         }
     }
 

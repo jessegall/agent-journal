@@ -36,17 +36,17 @@ final class AccountRefused extends DomainRefusal
     /**
      * Refuses a code for a login that waits for none.
      */
-    public static function loginTakesNoCode(string $loginId): self
+    public static function loginTakesNoCode(): self
     {
-        return new self('account.login_takes_no_code', __('core.engine.drivers.accounts.refused.login_takes_no_code', ['login_id' => $loginId]), 'code');
+        return new self('account.login_takes_no_code', __('core.engine.drivers.accounts.refused.login_takes_no_code'), 'code');
     }
 
     /**
      * Refuses a change to a login that already ended.
      */
-    public static function loginEnded(string $loginId): self
+    public static function loginEnded(): self
     {
-        return new self('account.login_ended', __('core.engine.drivers.accounts.refused.login_ended', ['login_id' => $loginId]), 'code');
+        return new self('account.login_ended', __('core.engine.drivers.accounts.refused.login_ended'), 'code');
     }
 
     /**

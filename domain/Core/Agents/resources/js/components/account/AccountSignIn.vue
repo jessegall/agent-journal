@@ -65,7 +65,7 @@ const nextStep = computed(() => {
     if (shownStep.value === "connected") return "finish";
     if (shownStep.value === "choose") return "continue";
     if (signIn.value?.isLogin !== true) return "connect";
-    if (login.value?.status === "failed") return "tryAgain";
+    if (login.value?.status === "failed" || login.value?.status === "cancelled") return "tryAgain";
 
     return login.value?.status === "waiting" && login.value.challengeCode === null ? "sendCode" : "none";
 });
