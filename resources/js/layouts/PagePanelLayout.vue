@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from "vue";
-import IconButton from "@components/button/IconButton.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import { notePanelOpen, wasPanelClosed } from "@shared/panelOpenState";
 import { providePanelViewOptions } from "@shared/panelViewOptions";
@@ -122,24 +122,20 @@ function visit(href: string | undefined): void {
                             {{ panel.heading }}
                         </h2>
                     </template>
-                    <template v-if="VIEW_OPTIONS.length > 0">
+                    <template v-if="VIEW_OPTIONS.length > 0 || panel.closeHref">
                         <ViewMenu
                             icon="dots-vertical"
                             :label="panel.label"
                             :options="VIEW_OPTIONS"
                             data-panel-menu
                             @choose="(index, choice) => VIEW_OPTIONS[index]?.choose(choice)"
-                        />
-                    </template>
-                    <template v-if="panel.closeHref">
-                        <IconButton
-                            icon="close"
-                            size="sm"
-                            :label="panel.closeLabel"
-                            tooltip
-                            data-panel-close
-                            @click="visit(panel.closeHref)"
-                        />
+                        >
+                            <template v-if="panel.closeHref">
+                                <MenuItem data-panel-close @click="visit(panel.closeHref)">
+                                    {{ panel.closeLabel }}
+                                </MenuItem>
+                            </template>
+                        </ViewMenu>
                     </template>
                 </header>
                 <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto">

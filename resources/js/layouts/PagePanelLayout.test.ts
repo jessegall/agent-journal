@@ -89,7 +89,7 @@ describe("PagePanelLayout", () => {
         expect(page.style.flex).toContain("50%");
     });
 
-    it("holds the view options in its menu and Close as a button of its own, which closes the panel", async () => {
+    it("holds the view options and Close panel in one menu at the end of its head, and closes from it", async () => {
         const choose = vi.fn();
         const option = { label: "Lines", choices: [{ key: "open", label: "Open" }], chosen: "open", choose };
         const tab = defineComponent({
@@ -104,21 +104,21 @@ describe("PagePanelLayout", () => {
 
         await nextTick();
 
+        const header = view.get("[data-page-panel] header").element;
+
         expect(view.findAll("[data-page-panel] header [data-panel-menu]")).toHaveLength(1);
-        expect(view.get("[data-page-panel] header [data-panel-close]").attributes("aria-label")).toBe(
-            "Close the panel",
-        );
+        expect(header.lastElementChild?.hasAttribute("data-panel-menu")).toBe(true);
 
         await view.get("[data-panel-menu] button").trigger("click");
 
         const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]')];
 
-        expect(items.map((item) => item.textContent?.trim())).toEqual(["Open"]);
+        expect(items.map((item) => item.textContent?.trim())).toEqual(["Open", "Close the panel"]);
 
         items[0].click();
         expect(choose).toHaveBeenCalledWith("open");
 
-        await view.get("[data-panel-close]").trigger("click");
+        items[1].click();
         expect(visit).toHaveBeenCalledWith("/pages/1", expect.objectContaining({ preserveState: true }));
 
         view.unmount();
@@ -130,7 +130,7 @@ describe("PagePanelLayout", () => {
 
         expect(view.get("[data-page-panel-heading]").text()).toBe("First");
         expect(view.find("[data-page-panel-tabs]").exists()).toBe(false);
-        expect(view.find("[data-panel-close]").exists()).toBe(true);
+        expect(view.find("[data-panel-menu]").exists()).toBe(true);
     });
 
     it("marks its header with Close panel when it can close, and offers no menu where there is nothing in it", () => {
