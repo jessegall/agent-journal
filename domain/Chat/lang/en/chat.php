@@ -177,7 +177,6 @@ return [
     // ----------[ Layout Of ]----------
 
     'layout_of.input_label' => 'Input',
-    'layout_of.list_label' => 'All chats',
     'layout_of.new_chat_label' => 'New chat',
     'layout_of.no_output_text' => 'No output yet.',
     'layout_of.output_label' => 'Output',

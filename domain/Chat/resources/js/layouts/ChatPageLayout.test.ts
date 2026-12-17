@@ -37,7 +37,6 @@ const layout: ChatLayoutData = {
     ],
     currentKey: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     tabsLabel: "Open chats",
-    listLabel: "All chats",
     listHref: "/chats",
     panel: {
         key: "chat",
@@ -79,11 +78,13 @@ describe("ChatPageLayout", () => {
         post.mockClear();
     });
 
-    it("draws the chat alone, its tab band offering no panel", () => {
+    it("draws the chat alone, its tab band offering no panel and only New chat at its end", () => {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
 
         expect(page.text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);
+        expect(page.find("[data-new-chat]").exists()).toBe(true);
+        expect(page.find("[data-all-chats]").exists()).toBe(false);
     });
 
     function tabsOf(keys: string[], currentKey: string): ChatLayoutData {

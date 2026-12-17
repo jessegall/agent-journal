@@ -30,7 +30,6 @@ final class ChatLayoutData extends JournalData
      * @param  list<ChatTabData>  $tabs
      * @param  string  $currentKey
      * @param  string  $tabsLabel
-     * @param  string  $listLabel
      * @param  string  $listHref
      * @param  PagePanelData  $panel
      * @param  ChatToolbarData  $toolbar
@@ -49,7 +48,6 @@ final class ChatLayoutData extends JournalData
         #[Ulid]
         public readonly string $currentKey,
         public readonly string $tabsLabel,
-        public readonly string $listLabel,
         public readonly string $listHref,
         public readonly PagePanelData $panel,
         public readonly ChatToolbarData $toolbar,

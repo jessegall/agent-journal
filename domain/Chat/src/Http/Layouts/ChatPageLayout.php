@@ -144,7 +144,6 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->tabs($tabs)
             ->currentKey($inbox->id)
             ->tabsLabel(__('chat.layout_of.tabs_label'))
-            ->listLabel(__('chat.layout_of.list_label'))
             ->listHref($listHref)
             ->panel($this->panelOf($inbox->id, $panels))
             ->toolbar($this->toolbarOf($inbox))

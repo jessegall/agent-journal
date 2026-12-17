@@ -73,6 +73,5 @@ function stateOf(tab: ChatTabData): AgentState | undefined {
     </Tabs>
     <span class="flex flex-none items-center gap-0.5 px-1.5" data-chat-bar-actions>
         <IconButton icon="plus" :label="layout.newChatLabel" size="sm" :href="layout.newChatHref" data-new-chat />
-        <IconButton icon="list" :label="layout.listLabel" size="sm" :href="layout.listHref" data-all-chats />
     </span>
 </template>

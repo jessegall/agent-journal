@@ -1246,6 +1246,7 @@ readonly joins: Join[],
 export type ObservedHookCall = {
 readonly call: undefined,
 readonly response: undefined,
+readonly isSensitive: boolean,
 };
 export type OpenSearchMenuActionData = {
 type: string,

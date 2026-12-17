@@ -27,7 +27,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'tabs',
         'currentKey',
         'tabsLabel',
-        'listLabel',
         'listHref',
         'panel',
         'toolbar',
@@ -82,17 +81,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function tabsLabel(string $tabsLabel): self
     {
         return $this->with('tabsLabel', $tabsLabel);
-    }
-
-    /**
-     * The builder with the list label set.
-     *
-     * @param  string  $listLabel
-     * @return self
-     */
-    public function listLabel(string $listLabel): self
-    {
-        return $this->with('listLabel', $listLabel);
     }
 
     /**
