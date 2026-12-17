@@ -443,11 +443,15 @@ def screen_rows($screen; $focus; $state):
     | ([$screen.sections[] | select(.type == "keys") | keys_row(.)] | first) as $keysInside
     | ($state + {label_cells: $labelCells, keys_inside: $keysInside, list_label_cells: list_label_cells($screen)})
         as $fieldState
-    | [$screen.sections[] | select(.type != "keys") | {field: (.type == "field"), rows: narrowed(section_rows(.; $focus; $fieldState))}
+    | [$screen.sections[] | select(.type != "keys")
+        | {field: (.type == "field"), header: (.type == "header"), rows: narrowed(section_rows(.; $focus; $fieldState))}
         | select(.rows | length > 0)] as $groups
-    # Fields follow each other without an empty row: the line under a field is the separation.
+    # Fields follow each other without an empty row, the line under a field being the separation, and the header stands
+    # two empty rows above what follows it.
     | ([$groups[0].rows] + [range(1; $groups | length) as $at
-        | (if $groups[$at].field and $groups[$at - 1].field then [] else [gap] end) + $groups[$at].rows] | add // [])
+        | (if $groups[$at].field and $groups[$at - 1].field then []
+           elif $groups[$at - 1].header then [gap, gap]
+           else [gap] end) + $groups[$at].rows] | add // [])
     + (if any($screen.sections[]; .type == "confirm") then []
        else ([$screen.sections[] | select(.type == "keys") | [gap, gap, keys_row(.)]] | add // []) end);
 
