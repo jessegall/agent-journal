@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Enums\FolderMode;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutCreated;
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What one actor works in for a project: the project's own folder or a separate copy, the commit it started from and its
@@ -40,12 +43,17 @@ use PhpOption\Option;
  * @property string $branch
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property CheckoutRole $role
+ * @property Option<string> $shared_from_id
+ * @property Option<string> $occurrence
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notShared()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Projects\Enums\ProjectCheckoutStatus $status)
  *
  * @mixin \Eloquent
@@ -62,6 +70,7 @@ final class ProjectCheckout extends RootModel
         'start_commit' => '',
         'branch' => '',
         'status' => ProjectCheckoutStatus::Preparing->value,
+        'role' => 'ordinary',
     ];
 
     /**
@@ -73,6 +82,9 @@ final class ProjectCheckout extends RootModel
         return [
             'mode' => FolderMode::class,
             'status' => ProjectCheckoutStatus::class,
+            'role' => CheckoutRole::class,
+            'shared_from_id' => OptionCast::class,
+            'occurrence' => OptionCast::class,
         ];
     }
 
@@ -100,6 +112,38 @@ final class ProjectCheckout extends RootModel
         $checkout->source_id = $source->id;
         $checkout->operation_id = $operation->id;
         $checkout->generation = $storage->generation;
+
+        $checkout->save();
+
+        $checkout->raise(
+            new ProjectCheckoutCreated($project->id, $project->number, $checkout->id, $checkout->actor_id),
+        );
+
+        return $checkout;
+    }
+
+    /**
+     * The native child's share of its host's checkout for one run of the child: the same storage, source and commit,
+     * ready at once, as the host already prepared it.
+     */
+    public static function createShare(Actor $child, ProjectCheckout $owner, string $occurrence): self
+    {
+        $project = $owner->project;
+        $checkout = new self();
+
+        $checkout->project_id = $project->id;
+        $checkout->actor_id = $child->getKey();
+        $checkout->role = CheckoutRole::Native;
+        $checkout->shared_from_id = Some::create($owner->id);
+        $checkout->occurrence = Some::create($occurrence);
+        $checkout->mode = $owner->mode;
+        $checkout->status = $owner->status;
+        $checkout->storage_id = $owner->storage_id;
+        $checkout->source_id = $owner->source_id;
+        $checkout->operation_id = $owner->operation_id;
+        $checkout->generation = $owner->generation;
+        $checkout->start_commit = $owner->start_commit;
+        $checkout->branch = $owner->branch;
 
         $checkout->save();
 
@@ -175,6 +219,16 @@ final class ProjectCheckout extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The digest of what a run of the checkout mounts: the storage at its generation and the source it was made from.
+     */
+    public function mountDigest(): string
+    {
+        $mounted = implode('|', [$this->storage_id, $this->generation, $this->source_id, $this->mode->value]);
+
+        return hash('sha256', $mounted);
+    }
+
+    /**
      * Why the work that prepared the checkout failed, as it ended; none while it gave no reason.
      *
      * @return Option<string>
@@ -245,5 +299,29 @@ final class ProjectCheckout extends RootModel
     protected function withStatus(Builder $query, ProjectCheckoutStatus $status): void
     {
         $query->where('status', $status);
+    }
+
+    /**
+     * Limits the query to the native child's share for one of its runs.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     * @param  string  $occurrence
+     */
+    #[Scope]
+    protected function sharedForOccurrence(Builder $query, string $actorId, string $occurrence): void
+    {
+        $query->where('actor_id', $actorId)->where('occurrence', $occurrence);
+    }
+
+    /**
+     * Limits the query to the checkouts an operation prepares itself, leaving out the shares of them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notShared(Builder $query): void
+    {
+        $query->whereNull('shared_from_id');
     }
 }

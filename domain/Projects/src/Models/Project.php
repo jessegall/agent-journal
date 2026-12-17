@@ -1750,14 +1750,14 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The checkouts the operation prepares.
+     * The checkouts the operation prepares, leaving out the shares of them that native children hold.
      *
      * @param  string  $operationId
      * @return HasMany<ProjectCheckout, $this>
      */
     public function checkoutsOfOperation(string $operationId): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->where('operation_id', $operationId);
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->where('operation_id', $operationId)->notShared();
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use PhpOption\None;
 
 #[ListenerTest(ObserveNativeSubagent::class)]
 final class ObserveNativeSubagentTest extends EngineTestCase
@@ -18,7 +19,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     public function test_a_recorded_start_links_a_child_to_the_host_of_the_run(): void
     {
         $host = $this->host();
-        $runId = $this->runOf($host, 'claude');
+        $runId = $this->runOf($host->actorId, 'claude', None::create());
 
         $this->play($runId, 'claude', 'subagent start');
 

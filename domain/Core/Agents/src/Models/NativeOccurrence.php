@@ -13,6 +13,7 @@ use Domain\Core\Agents\Resources\NativeOccurrenceResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
@@ -26,6 +27,16 @@ use Override;
  * @property string $occurrence
  * @property int $sequence
  * @property NativeStatus $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofChild(Agent $child, string $occurrence)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningIn(string $runId)
+ *
+ * @mixin \Eloquent
  */
 #[Table('native_occurrences')]
 final class NativeOccurrence extends RootModel

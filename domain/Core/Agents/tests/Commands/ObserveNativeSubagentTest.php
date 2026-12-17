@@ -37,7 +37,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     public function test_a_reported_start_makes_one_native_child_of_the_host_and_its_stop_finishes_it(string $program): void
     {
         $host = $this->host();
-        $runId = $this->runOf($host, $program);
+        $runId = $this->runOf($host->actorId, $program, None::create());
 
         $this->play($runId, $program, 'subagent launch');
         $this->play($runId, $program, 'subagent start');
@@ -52,7 +52,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     public function test_a_repeated_start_keeps_one_child(string $program): void
     {
         $host = $this->host();
-        $runId = $this->runOf($host, $program);
+        $runId = $this->runOf($host->actorId, $program, None::create());
 
         $this->play($runId, $program, 'subagent start');
         $this->play($runId, $program, 'subagent start');
@@ -65,7 +65,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     public function test_two_children_at_once_each_end_by_their_own_stop(string $program): void
     {
         $host = $this->host();
-        $runId = $this->runOf($host, $program);
+        $runId = $this->runOf($host->actorId, $program, None::create());
 
         $this->play($runId, $program, 'subagent start', 'reviewer-one');
         $this->play($runId, $program, 'subagent start', 'reviewer-two');
@@ -78,7 +78,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
 
     public function test_a_stop_without_a_start_makes_no_child(): void
     {
-        $runId = $this->runOf($this->host(), 'claude');
+        $runId = $this->runOf($this->host()->actorId, 'claude', None::create());
 
         $this->play($runId, 'claude', 'subagent stop');
 
@@ -88,7 +88,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
 
     public function test_a_run_that_ends_first_leaves_its_running_child_interrupted_and_a_finished_one_alone(): void
     {
-        $runId = $this->runOf($this->host(), 'codex');
+        $runId = $this->runOf($this->host()->actorId, 'codex', None::create());
 
         $this->play($runId, 'codex', 'subagent start', 'finished');
         $this->play($runId, 'codex', 'subagent stop', 'finished');
@@ -103,7 +103,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     public function test_a_new_start_in_the_same_session_brings_the_finished_child_back(): void
     {
         $host = $this->host();
-        $runId = $this->runOf($host, 'claude');
+        $runId = $this->runOf($host->actorId, 'claude', None::create());
 
         $this->play($runId, 'claude', 'subagent start');
         $this->play($runId, 'claude', 'subagent stop');

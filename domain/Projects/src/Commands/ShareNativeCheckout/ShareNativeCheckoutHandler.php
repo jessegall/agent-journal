@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\ShareNativeCheckout;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectRunCheckout;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+#[Handles(ShareNativeCheckoutCommand::class)]
+final readonly class ShareNativeCheckoutHandler extends CommandHandler
+{
+    /**
+     * The child's share of the checkout its host's run mounted; none for a run without a checkout, a checkout that
+     * ended, or a run of the child it already has a share for.
+     *
+     * @param  ShareNativeCheckoutCommand  $command
+     * @param  Actor  $childActor
+     * @return Option<ProjectCheckout>
+     */
+    public function handle(ShareNativeCheckoutCommand $command, Actor $childActor): Option
+    {
+        $shared = ProjectCheckout::query()->sharedForOccurrence($command->childActorId, $command->occurrence)->exists();
+        $runCheckout = ProjectRunCheckout::query()->ofRun($command->runId)->option();
+
+        if ($shared) {
+            return None::create();
+        }
+
+        foreach ($runCheckout as $mounted) {
+            $owner = $mounted->checkout()->lockForUpdate()->firstOrFail();
+
+            if ($owner->isActive()) {
+                $share = ProjectCheckout::createShare($childActor, $owner, $command->occurrence);
+
+                return new Some($share);
+            }
+        }
+
+        return None::create();
+    }
+}

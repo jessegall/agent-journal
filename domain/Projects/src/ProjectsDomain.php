@@ -36,6 +36,7 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
@@ -54,9 +55,11 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
+use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
+use Domain\Projects\Commands\RecordRunCheckout\RecordRunCheckoutCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
@@ -65,6 +68,7 @@ use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
+use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
@@ -103,7 +107,10 @@ use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Jobs\StopIdleProjectDocker;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
+use Domain\Projects\Listeners\EndNativeCheckout;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
+use Domain\Projects\Listeners\RecordRunCheckout;
+use Domain\Projects\Listeners\ShareNativeCheckout;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
@@ -165,6 +172,9 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function commands(): array
     {
         return [
+            EndNativeCheckoutCommand::class,
+            RecordRunCheckoutCommand::class,
+            ShareNativeCheckoutCommand::class,
             RefuseProjectDockerCommand::class,
             ChangeProjectDockerCommand::class,
             GrantProjectDockerCommand::class,
@@ -237,6 +247,11 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
             ],
             DriverRunStarted::class => [
                 LockFolderOfTerminal::class,
+                RecordRunCheckout::class,
+            ],
+            NativeOccurrenceChanged::class => [
+                ShareNativeCheckout::class,
+                EndNativeCheckout::class,
             ],
             DriverRunEnded::class => [
                 DeleteStorageLockOfIdleActor::class,

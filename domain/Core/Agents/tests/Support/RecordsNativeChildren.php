@@ -14,6 +14,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Resources\AgentResource;
 use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Seeds a host agent with a run of Claude Code or Codex, and plays the hook calls those programs were recorded making
@@ -32,13 +33,18 @@ trait RecordsNativeChildren
     }
 
     /**
-     * The id of a terminal run of the host's program, Claude Code or Codex.
+     * The id of a terminal run of the host's program, Claude Code or Codex, in the folder when one is given.
+     *
+     * @param  string  $hostActorId
+     * @param  string  $program
+     * @param  Option<string>  $folder
+     * @return string
      */
-    private function runOf(AgentResource $host, string $program): string
+    private function runOf(string $hostActorId, string $program, Option $folder): string
     {
         $driver = $program === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
         $token = DriverRun::hashOf('token-'.$program);
-        $command = new CreateDriverRunCommand($host->actorId, 'task:7', $token, $driver, None::create(), DriverRunType::Terminal);
+        $command = new CreateDriverRunCommand($hostActorId, 'task:7', $token, $driver, $folder, DriverRunType::Terminal);
 
         return $this->dispatch($command)->id;
     }

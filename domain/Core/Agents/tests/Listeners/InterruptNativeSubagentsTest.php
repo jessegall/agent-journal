@@ -10,6 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Listeners\InterruptNativeSubagents;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use PhpOption\None;
 
 #[ListenerTest(InterruptNativeSubagents::class)]
 final class InterruptNativeSubagentsTest extends EngineTestCase
@@ -18,7 +19,7 @@ final class InterruptNativeSubagentsTest extends EngineTestCase
 
     public function test_a_child_still_running_when_its_run_ends_is_interrupted(): void
     {
-        $runId = $this->runOf($this->host(), 'codex');
+        $runId = $this->runOf($this->host()->actorId, 'codex', None::create());
 
         $this->play($runId, 'codex', 'subagent start');
 
