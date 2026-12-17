@@ -104,7 +104,7 @@ final class TerminalChatState extends ActorState
             return true;
         }
 
-        $typedLine = __('agents.states.root.wake');
+        $typedLine = __('agents.states.held_notices.wake');
 
         if (str_contains($prompt, $typedLine)) {
             return true;

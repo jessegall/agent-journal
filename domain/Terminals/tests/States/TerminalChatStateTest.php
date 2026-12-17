@@ -55,7 +55,7 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => __('agents.states.root.wake')]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => __('agents.states.held_notices.wake')]);
 
         $this->assertCount(0, $this->messagesOf($chat));
     }

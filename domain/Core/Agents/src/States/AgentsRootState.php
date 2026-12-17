@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\ActorResolver;
-use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Publishing\PublishedTextReader;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -15,70 +13,33 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
-use App\Engine\States\StateResponse;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Scripting\AgentRecipient;
-use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
-use Domain\Core\Inboxes\Events\InboxDeleted;
-use Domain\Core\Inboxes\Events\InboxMemberRemoved;
-use Domain\Core\Inboxes\Events\MessageDeleted;
-use Domain\Core\Inboxes\Events\MessageRead;
 use Generator;
 use Override;
 use PhpOption\Option;
 
 /**
- * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once requested to.
+ * The state every agent starts with: it gives an agent back from another program what it missed, and pushes a small
+ * state for each piece of its work.
  */
 #[State(AgentRecipient::class, 'agents.root', isRoot: true)]
 final class AgentsRootState extends ActorState
 {
-    /**
-     * Whether someone requested the actor's turn to stop since the turn began.
-     */
-    public bool $isStopRequested = false;
-
-    /**
-     * The work that waits for an agent in a place of its own, by what it is about, sent at the next hook.
-     *
-     * @var array<string, string>
-     */
-    public array $heldNotices = [];
-
-    /**
-     * The inbox of each held notice that is about a message, by what it is about, so the agent reads the message once
-     * its notice is sent.
-     *
-     * @var array<string, string>
-     */
-    public array $heldInboxIds = [];
-
-    /**
-     * Whether the line for the work held now went out, so it goes out once.
-     */
-    public bool $isHeldWorkAnnounced = false;
-
-    /**
-     * The digest of the journal's text last sent to an agent that runs in a place of its own.
-     */
-    public string $sentTextDigest = '';
-
     public function __construct(
         private readonly StateBuilder $states,
         private readonly CurrentInbox $inbox,
         private readonly TakeoverTextWriter $takeover,
         private readonly ActorResolver $actors,
-        private readonly AgentRunnerResolver $runners,
-        private readonly PublishedTextReader $publishedText,
     ) {}
 
     // ----------[ Lifecycle ]----------
 
     /**
-     * Puts the state that follows the agent's shell lines on the stack, beside this root, for as long as it lives.
+     * Pushes the states every agent keeps beside its root.
      *
      * @return Generator<mixed, ActorState>
      */
@@ -87,146 +48,58 @@ final class AgentsRootState extends ActorState
     {
         yield $this->states->build(ShellLineState::class, [], $this->actorId);
         yield $this->states->build(MessagesState::class, [], $this->actorId);
+        yield $this->states->build(PublishedTextState::class, [], $this->actorId);
     }
 
     // ----------[ Hooks ]----------
 
     /**
-     * Starts each turn with no stop requested, gives an agent that runs in a place of its own the journal's text, and
-     * gives an agent back from another program what it missed in the chat.
+     * Gives an agent back from another program what was written in the chat while it was away.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
-        $this->isStopRequested = false;
-
-        yield from $this->publishedTextLines();
-        yield from $this->heldNoticeLines();
-
         foreach ($this->inbox->id()->flatMap($this->missedIn(...)) as $text) {
             yield new ContextLine($text);
         }
     }
 
-    /**
-     * Sends the actor the work held for it, and ends the turn as the program requests to use a tool, once a stop
-     * was requested.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|StateResponse|ReadMessageCommand>
-     */
-    #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): Generator
-    {
-        yield from $this->newerTextLines();
-        yield from $this->heldNoticeLines();
-        yield from $this->stopReplies();
-    }
-
-    /**
-     * Sends the actor the work held for it with the prompt that starts its turn, such as the line that woke it.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
-     */
-    #[Hook(HookType::PromptSubmitted)]
-    public function onPromptSubmitted(HookCall $call): Generator
-    {
-        yield from $this->heldNoticeLines();
-    }
-
-    /**
-     * Ends the turn as a tool finishes, once a stop was requested.
-     *
-     * @param  HookCall  $call
-     * @return iterable<StateResponse>
-     */
-    #[Hook(HookType::ToolFinished)]
-    public function onToolFinished(HookCall $call): iterable
-    {
-        return $this->stopReplies();
-    }
-
-    /**
-     * One line that starts a turn of the program in a terminal while work is held for it, once for the work held now.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine>
-     */
-    #[Hook(HookType::WakeRequested)]
-    public function onWakeRequested(HookCall $call): Generator
-    {
-        $isWakeDue = $this->heldNotices !== [] && ! $this->isHeldWorkAnnounced;
-
-        if (! $isWakeDue) {
-            return;
-        }
-
-        $this->isHeldWorkAnnounced = true;
-
-        yield new ContextLine(__('agents.states.root.wake'));
-    }
-
     // ----------[ Events ]----------
 
     /**
-     * Keeps work that waits for the actor, once for what it is about.
+     * Pushes the held notices state with a notice held for the agent.
      *
      * @param  AgentNoticeHeld  $event
-     * @return iterable<never>
+     * @return Generator<mixed, ActorState>
      */
-    public function onAgentNoticeHeld(AgentNoticeHeld $event): iterable
+    public function onAgentNoticeHeld(AgentNoticeHeld $event): Generator
     {
-        $isForActor = $event->actorId === $this->actorId;
+        if ($event->actorId === $this->actorId) {
+            $values = [
+                'heldNotices' => [
+                    $event->source => $event->text,
+                ],
+                'heldInboxIds' => self::heldInboxIdsOf($event),
+            ];
 
-        if ($isForActor) {
-            $this->heldNotices[$event->source] = $event->text;
-
-            foreach ($event->inboxId as $inboxId) {
-                $this->heldInboxIds[$event->source] = $inboxId;
-            }
-
-            $this->isHeldWorkAnnounced = false;
+            yield $this->states->build(HeldNoticesState::class, $values, $this->actorId);
         }
-
-        return [];
     }
 
     /**
-     * Lets go of the held notice of a message the actor has read, such as a prompt it typed that became a message.
-     *
-     * @param  MessageRead  $event
-     * @return iterable<never>
-     */
-    public function onMessageRead(MessageRead $event): iterable
-    {
-        $isActorsRead = $event->readerId === $this->actorId;
-
-        if ($isActorsRead) {
-            unset($this->heldNotices["message:{$event->messageId}"], $this->heldInboxIds["message:{$event->messageId}"]);
-        }
-
-        return [];
-    }
-
-    /**
-     * Keeps that someone requested the actor's turn to stop.
+     * Pushes a stop of the agent's turn when the user asked to stop it.
      *
      * @param  DriverRunStopRequested  $event
-     * @return iterable<never>
+     * @return Generator<mixed, ActorState>
      */
-    public function onDriverRunStopRequested(DriverRunStopRequested $event): iterable
+    public function onDriverRunStopRequested(DriverRunStopRequested $event): Generator
     {
-        $isSameRun = $event->actorId === $this->actorId;
-
-        if ($isSameRun) {
-            $this->isStopRequested = true;
+        if ($event->actorId === $this->actorId) {
+            yield $this->states->build(StopTurnState::class, ['runId' => $event->runId], $this->actorId);
         }
-
-        return [];
     }
 
     /**
@@ -253,148 +126,22 @@ final class AgentsRootState extends ActorState
         yield $waiting;
     }
 
-    /**
-     * Lets go of the held notice of a message that was deleted.
-     *
-     * @param  MessageDeleted  $event
-     * @return iterable<never>
-     */
-    public function onMessageDeleted(MessageDeleted $event): iterable
-    {
-        unset($this->heldNotices["message:{$event->messageId}"], $this->heldInboxIds["message:{$event->messageId}"]);
-
-        return [];
-    }
-
-    /**
-     * Lets go of the held notices of an inbox that was deleted.
-     *
-     * @param  InboxDeleted  $event
-     * @return iterable<never>
-     */
-    public function onInboxDeleted(InboxDeleted $event): iterable
-    {
-        $this->forgetHeldOf($event->inboxId);
-
-        return [];
-    }
-
-    /**
-     * Lets go of the held notices of an inbox the actor left.
-     *
-     * @param  InboxMemberRemoved  $event
-     * @return iterable<never>
-     */
-    public function onInboxMemberRemoved(InboxMemberRemoved $event): iterable
-    {
-        if ($event->memberId === $this->actorId) {
-            $this->forgetHeldOf($event->inboxId);
-        }
-
-        return [];
-    }
-
     // ----------[ Internals ]----------
 
     /**
-     * Lets go of every held notice about the inbox.
-     */
-    private function forgetHeldOf(string $inboxId): void
-    {
-        foreach (array_keys($this->heldInboxIds, $inboxId, true) as $source) {
-            unset($this->heldNotices[$source], $this->heldInboxIds[$source]);
-        }
-    }
-
-    /**
-     * The work held for the actor as context lines, sent once, and the agent as the reader of each message among it.
+     * The inbox of the held notice by its source, when the notice is about a message.
      *
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return array<string, string>
      */
-    private function heldNoticeLines(): Generator
+    private static function heldInboxIdsOf(AgentNoticeHeld $event): array
     {
-        $notices = $this->heldNotices;
-        $inboxIds = $this->heldInboxIds;
+        $inboxIds = [];
 
-        $this->heldNotices = [];
-        $this->heldInboxIds = [];
-        $this->isHeldWorkAnnounced = false;
-
-        foreach ($notices as $source => $text) {
-            yield new ContextLine($text);
-
-            if (isset($inboxIds[$source])) {
-                yield new ReadMessageCommand($inboxIds[$source], substr($source, strlen('message:')));
-            }
-        }
-    }
-
-    /**
-     * The journal's text of the version in use, for an agent that runs in a place of its own; none for one in a
-     * container, which reads it from its files.
-     *
-     * @return list<ContextLine>
-     */
-    private function publishedTextLines(): array
-    {
-        $isElsewhere = $this->runners->claimingRunnerOf($this->actorId)->isDefined();
-
-        if (! $isElsewhere) {
-            return [];
+        foreach ($event->inboxId as $inboxId) {
+            $inboxIds[$event->source] = $inboxId;
         }
 
-        $text = $this->publishedText->textOf($this->actorId);
-
-        $this->sentTextDigest = $text->map(self::digestOf(...))->getOrElse('');
-
-        return $text->map(self::contextLinesOf(...))->getOrElse([]);
-    }
-
-    /**
-     * The journal's text of a newer version published to an agent that runs in a place of its own, sent once; none for
-     * an agent in a container or one whose version did not change.
-     *
-     * @return list<ContextLine>
-     */
-    private function newerTextLines(): array
-    {
-        $isElsewhere = $this->runners->claimingRunnerOf($this->actorId)->isDefined();
-
-        if (! $isElsewhere) {
-            return [];
-        }
-
-        $pinned = $this->publishedText->pinnedTextOf($this->actorId);
-        $newer = $pinned->filter(fn (string $text): bool => self::digestOf($text) !== $this->sentTextDigest);
-
-        foreach ($newer as $text) {
-            $this->sentTextDigest = self::digestOf($text);
-
-            return self::contextLinesOf($text);
-        }
-
-        return [];
-    }
-
-    /**
-     * The digest of a text.
-     */
-    private static function digestOf(string $text): string
-    {
-        return hash('sha256', $text);
-    }
-
-    /**
-     * The text as the one context line of a list.
-     *
-     * @param  string  $text
-     * @return list<ContextLine>
-     */
-    private static function contextLinesOf(string $text): array
-    {
-        return [
-            new ContextLine($text),
-        ];
+        return $inboxIds;
     }
 
     /**
@@ -408,23 +155,5 @@ final class AgentsRootState extends ActorState
         $actor = $this->actors->actorOf($this->actorId);
 
         return $this->takeover->textFor($actor, $inboxId);
-    }
-
-    /**
-     * The answer that ends the turn, once, when a stop was requested; none otherwise.
-     *
-     * @return list<StateResponse>
-     */
-    private function stopReplies(): array
-    {
-        if (! $this->isStopRequested) {
-            return [];
-        }
-
-        $this->isStopRequested = false;
-
-        return [
-            StateResponse::stop(__('agents.states.root.stopped')),
-        ];
     }
 }

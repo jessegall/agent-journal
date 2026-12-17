@@ -105,7 +105,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
-        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => __('agents.states.root.wake')], ToolType::Other, None::create());
+        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => __('agents.states.held_notices.wake')], ToolType::Other, None::create());
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
 
         $this->assertStringContainsString($message->body, $context);
@@ -140,7 +140,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
-        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => __('agents.states.root.wake')], ToolType::Other, None::create());
+        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => __('agents.states.held_notices.wake')], ToolType::Other, None::create());
 
         $context = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context);
         $again = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context);

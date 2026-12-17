@@ -39,7 +39,7 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
-            ->assertContent(__('agents.states.root.wake'));
+            ->assertContent(__('agents.states.held_notices.wake'));
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
     }

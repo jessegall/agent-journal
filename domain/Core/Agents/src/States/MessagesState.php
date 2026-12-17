@@ -19,9 +19,8 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
-use Domain\Core\Inboxes\Events\InboxDeleted;
-use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageRead;
@@ -37,6 +36,8 @@ use PhpOption\Option;
 #[State(Actor::class, 'agents.messages')]
 final class MessagesState extends ActorState
 {
+    use ForgetsLeftInboxes;
+
     /**
      * The inbox of each message written during the turn that the agent has not read yet, by the message's id.
      *
@@ -138,34 +139,6 @@ final class MessagesState extends ActorState
     public function onMessageDeleted(MessageDeleted $event): iterable
     {
         unset($this->inboxIdsByMessage[$event->messageId]);
-
-        return [];
-    }
-
-    /**
-     * Lets go of the messages of an inbox that was deleted.
-     *
-     * @param  InboxDeleted  $event
-     * @return iterable<never>
-     */
-    public function onInboxDeleted(InboxDeleted $event): iterable
-    {
-        $this->forgetInbox($event->inboxId);
-
-        return [];
-    }
-
-    /**
-     * Lets go of the messages of an inbox the agent left.
-     *
-     * @param  InboxMemberRemoved  $event
-     * @return iterable<never>
-     */
-    public function onInboxMemberRemoved(InboxMemberRemoved $event): iterable
-    {
-        if ($event->memberId === $this->actorId) {
-            $this->forgetInbox($event->inboxId);
-        }
 
         return [];
     }

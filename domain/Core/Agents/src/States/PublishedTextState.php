@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\States;
+
+use App\Engine\Drivers\AgentRunnerResolver;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Publishing\PublishedTextReader;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\State;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Scripting\AgentRecipient;
+
+/**
+ * Gives an agent that runs in a place of its own the journal's text at the start of each turn, and a newer pinned text
+ * at its next tool.
+ */
+#[State(AgentRecipient::class, 'agents.published_text', besideParent: true, uniqueBy: [])]
+final class PublishedTextState extends ActorState
+{
+    /**
+     * The digest of the text the agent was last given; empty before the first.
+     */
+    public string $sentTextDigest = '';
+
+    public function __construct(
+        private readonly AgentRunnerResolver $runners,
+        private readonly PublishedTextReader $publishedText,
+    ) {}
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Gives the agent the journal's text when its turn starts.
+     *
+     * @param  HookCall  $call
+     * @return list<ContextLine>
+     */
+    #[Hook(HookType::SessionStarted)]
+    public function onSessionStarted(HookCall $call): array
+    {
+        if ($this->runsInItsOwnPlace()) {
+            $text = $this->publishedText->textOf($this->actorId);
+
+            $this->sentTextDigest = $text->map(self::digestOf(...))->getOrElse('');
+
+            return $text->map(self::contextLinesOf(...))->getOrElse([]);
+        }
+
+        return [];
+    }
+
+    /**
+     * Gives the agent a pinned text newer than the one it was given.
+     *
+     * @param  HookCall  $call
+     * @return list<ContextLine>
+     */
+    #[Hook(HookType::ToolRequested)]
+    public function onToolRequested(HookCall $call): array
+    {
+        if ($this->runsInItsOwnPlace()) {
+            $pinned = $this->publishedText->pinnedTextOf($this->actorId);
+
+            foreach ($pinned->filter($this->isNewer(...)) as $text) {
+                $this->sentTextDigest = self::digestOf($text);
+
+                return self::contextLinesOf($text);
+            }
+        }
+
+        return [];
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether a runner outside the journal claims the agent, such as a terminal on the user's machine.
+     */
+    private function runsInItsOwnPlace(): bool
+    {
+        return $this->runners->claimingRunnerOf($this->actorId)->isDefined();
+    }
+
+    /**
+     * Whether the text differs from the one the agent was last given.
+     */
+    private function isNewer(string $text): bool
+    {
+        return self::digestOf($text) !== $this->sentTextDigest;
+    }
+
+    /**
+     * The digest of a text.
+     */
+    private static function digestOf(string $text): string
+    {
+        return hash('sha256', $text);
+    }
+
+    /**
+     * The text as the lines the agent is given.
+     *
+     * @return list<ContextLine>
+     */
+    private static function contextLinesOf(string $text): array
+    {
+        return [
+            new ContextLine($text),
+        ];
+    }
+}
