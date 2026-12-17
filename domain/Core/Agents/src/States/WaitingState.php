@@ -14,7 +14,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentWaitEnded;
-use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Generator;
 use Override;
 use PhpOption\Option;
@@ -148,7 +148,7 @@ final class WaitingState extends ActorState
      * Records that the command ended, and starts a new turn in the same inbox when the agent's turn is over.
      *
      * @param  ShellSegmentStopped  $event
-     * @return Generator<mixed, ReplyToFinishedWait>
+     * @return Generator<mixed, ReplyToNotice>
      */
     public function onShellSegmentStopped(ShellSegmentStopped $event): Generator
     {
@@ -168,7 +168,7 @@ final class WaitingState extends ActorState
         $this->isDone = true;
 
         foreach (Option::fromValue($this->inboxId) as $inboxId) {
-            yield new ReplyToFinishedWait($this->actorId, $inboxId, $this->notice());
+            yield new ReplyToNotice($this->actorId, $inboxId, $this->notice());
         }
     }
 

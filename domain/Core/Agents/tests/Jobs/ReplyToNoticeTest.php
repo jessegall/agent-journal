@@ -12,13 +12,13 @@ use App\Engine\Testing\RecordedProgram;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 
-#[Tests(ReplyToFinishedWait::class)]
-final class ReplyToFinishedWaitTest extends EngineTestCase
+#[Tests(ReplyToNotice::class)]
+final class ReplyToNoticeTest extends EngineTestCase
 {
     use ResolvesMessages;
 
@@ -46,7 +46,7 @@ final class ReplyToFinishedWaitTest extends EngineTestCase
 
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
 
-        $this->app->call([new ReplyToFinishedWait($agent->getKey(), $inbox->id, self::NOTICE), 'handle']);
+        $this->app->call([new ReplyToNotice($agent->getKey(), $inbox->id, self::NOTICE), 'handle']);
 
         $messages = $this->messagesIn($inbox->id);
 

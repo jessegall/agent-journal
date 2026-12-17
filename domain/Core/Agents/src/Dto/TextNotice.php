@@ -12,9 +12,9 @@ use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * A command an agent waited on that ended, with the notice that says how, for the inbox it worked in.
+ * A notice for an agent in one of its inboxes, such as a command it waited on that ended or a reaction to its message.
  */
-final class FinishedWaitNotice extends JournalDto implements AgentNotice
+final class TextNotice extends JournalDto implements AgentNotice
 {
     private function __construct(
         #[Ulid]
@@ -25,7 +25,7 @@ final class FinishedWaitNotice extends JournalDto implements AgentNotice
     ) {}
 
     /**
-     * The ended wait of the agent in the inbox.
+     * The notice for the agent in the inbox.
      */
     public static function of(string $agentActorId, string $inboxId, string $notice): self
     {
@@ -47,7 +47,7 @@ final class FinishedWaitNotice extends JournalDto implements AgentNotice
     #[Override]
     public function source(): string
     {
-        return 'wait:'.hash('sha256', $this->notice);
+        return 'notice:'.hash('sha256', $this->notice);
     }
 
     /**

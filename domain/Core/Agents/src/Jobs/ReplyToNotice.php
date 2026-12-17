@@ -8,17 +8,17 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
-use Domain\Core\Agents\Dto\FinishedWaitNotice;
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
 
 /**
- * Starts a new turn for an agent whose awaited command ended, in the inbox it worked in when it began to wait.
+ * Starts a new turn for an agent on a notice, in the inbox the notice is about.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
-final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
+final readonly class ReplyToNotice implements BusMessage, ShouldQueue
 {
     public function __construct(public string $actorId, public string $inboxId, public string $notice) {}
 
@@ -29,7 +29,7 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
     public function handle(InboxTurnRunner $runner, TurnQueue $turns, AgentRunnerResolver $runners): void
     {
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
-            $claimingRunner->deliver(FinishedWaitNotice::of($this->actorId, $this->inboxId, $this->notice));
+            $claimingRunner->deliver(TextNotice::of($this->actorId, $this->inboxId, $this->notice));
 
             return;
         }

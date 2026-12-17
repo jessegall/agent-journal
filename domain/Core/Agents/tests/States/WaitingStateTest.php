@@ -21,7 +21,7 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitEnded;
-use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
@@ -92,7 +92,7 @@ final class WaitingStateTest extends EngineTestCase
 
         $this->stopCommand();
 
-        Queue::assertPushed(ReplyToFinishedWait::class, fn (ReplyToFinishedWait $job): bool => $job->actorId === $actorId
+        Queue::assertPushed(ReplyToNotice::class, fn (ReplyToNotice $job): bool => $job->actorId === $actorId
             && $job->inboxId === self::INBOX_ID
             && $job->notice === self::NOTICE);
     }
