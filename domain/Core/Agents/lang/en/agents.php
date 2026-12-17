@@ -65,6 +65,8 @@ return [
     'actions.go_offline' => 'Go offline',
     'actions.go_offline_question' => 'Take :name offline? What it runs now stops.',
     'actions.gone_offline' => 'Agent offline.',
+    'actions.force_delete' => 'Force',
+    'actions.delete_busy_question' => 'Delete :name anyway? :reason',
 
     // ----------[ Addressed Record ]----------
 
@@ -172,6 +174,7 @@ return [
     'refused.delivery_backward' => 'These messages were handed to the agent already.',
     'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
+    'refused.busy' => ':name is busy. :reason Delete it with force to end its work.',
 
     // ----------[ Resource ]----------
 

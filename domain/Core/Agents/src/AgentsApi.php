@@ -21,6 +21,7 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\AssignmentData;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -287,10 +288,12 @@ final readonly class AgentsApi implements DomainApi
     }
 
     /**
-     * Deletes the agent.
+     * Deletes the agent; one a run keeps busy is refused.
      */
     public function delete(string $agentId): void
     {
-        $this->commands->dispatch(new DeleteAgentCommand($agentId));
+        $data = DeleteAgentData::from([]);
+
+        $this->commands->dispatch(new DeleteAgentCommand($agentId, $data));
     }
 }

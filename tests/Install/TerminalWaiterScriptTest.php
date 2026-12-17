@@ -58,4 +58,36 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertSame("from-the-process\n", $output['body'] ?? '');
         $this->assertSame(0, json_decode((string) $signals->pluck('body')->last(), true)['exitCode']);
     }
+
+    public function test_a_chat_the_journal_ended_is_marked_disconnected_for_the_command_and_the_display(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/display");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+            'WAKE_STATUS' => '401',
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $waiter = base_path('resources/terminal/wait-for-work.sh');
+        $program = 'sh "$0" codex "$1" & sleep '.self::PROGRAM_SECONDS;
+
+        $environment = [
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+            'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
+        ];
+
+        $result = Process::env($environment)->timeout(30)->run(['sh', '-c', $program, $waiter, "{$folder}/chat"]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFileExists("{$folder}/chat/disconnected");
+        $this->assertFileExists("{$folder}/display/disconnected");
+    }
 }

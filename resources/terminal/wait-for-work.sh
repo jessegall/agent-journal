@@ -23,7 +23,7 @@ main() {
         case "$status" in
             200) wake_program "$(chosen_way "$program" "$answer.headers" "$folder")" "$folder" "$answer"; delay=2 ;;
             204) delay=2 ;;
-            401|403|404) exit 0 ;;
+            401|403|404) mark_disconnected "$folder"; exit 0 ;;
             *) delay=$(longer_delay "$delay") ;;
         esac
         sleep "$delay"
@@ -54,6 +54,13 @@ take_lock() {
 
 release_lock() {
     rm -rf "$1/wake.lock" "$1/wake.answer" "$1/wake.answer.headers" "$1/processes.json"
+}
+
+# The journal refused the chat's token while the program runs, so it ended the chat's run: the journal command shows
+# the disconnected screen once the program stops, and the display around the program stops it at once.
+mark_disconnected() {
+    : > "$1/disconnected"
+    [ -z "${JOURNAL_DISPLAY_FOLDER:-}" ] || : > "$JOURNAL_DISPLAY_FOLDER/disconnected"
 }
 
 program_lives() {

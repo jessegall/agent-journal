@@ -12,6 +12,7 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
 use PhpOption\None;
@@ -135,5 +136,14 @@ final readonly class StreamJsonDriver implements Driver
     public static function settingsNote(): Option
     {
         return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function busyNotice(DriverRun $run): Option
+    {
+        return Option::fromValue(__('core.drivers.busy_working'))->filter($run->isTurnOpen(...));
     }
 }

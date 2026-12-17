@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
@@ -14,6 +15,9 @@ use App\Engine\Presence\PresenceReader;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Publishing\AgentFileInstaller;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -74,6 +78,35 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'))
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null));
+    }
+
+    public function test_a_busy_agent_offers_force_with_the_reason_it_is_busy(): void
+    {
+        $this->actor();
+
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => TerminalDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $token = DriverRun::hashOf('terminal-token');
+        $run = new CreateDriverRunCommand($participant->getKey(), 'inbox:chat', $token, TerminalDriver::class, None::create(), DriverRunType::Terminal);
+
+        $this->dispatch($run);
+
+        $question = __('agents.actions.delete_busy_question', [
+            'name' => 'Ada',
+            'reason' => __('core.drivers.busy_terminal_open'),
+        ]);
+
+        $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['label'] === __('agents.actions.force_delete'))
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] === $question));
     }
 
     public function test_each_saved_session_of_the_agent_offers_start_fresh(): void

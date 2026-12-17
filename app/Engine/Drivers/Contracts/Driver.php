@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use PhpOption\Option;
 
@@ -64,4 +65,12 @@ interface Driver
      * @return Option<string>
      */
     public static function settingsNote(): Option;
+
+    /**
+     * Why the run keeps its agent busy, such as a terminal that is still open or a turn that works; none when it does not.
+     *
+     * @param  DriverRun  $run
+     * @return Option<string>
+     */
+    public static function busyNotice(DriverRun $run): Option;
 }

@@ -23,6 +23,7 @@ use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -36,6 +37,7 @@ use Domain\Core\Agents\Data\AgentActionsData;
 use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
@@ -58,6 +60,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -235,6 +238,16 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     /**
+     * Removes the agent, refusing it while a run keeps it busy unless the delete is forced; its actor stays.
+     */
+    public function deleteWith(DeleteAgentData $data): void
+    {
+        $this->assertIdleUnlessForced($data);
+
+        $this->delete();
+    }
+
+    /**
      * Removes the agent; its actor stays.
      */
     #[Override]
@@ -274,6 +287,24 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Why the agent is busy, as the driver of its first open run that keeps it busy says; none while it is idle.
+     *
+     * @return Option<string>
+     */
+    public function busyNotice(): Option
+    {
+        foreach ($this->allOpenRuns() as $run) {
+            $notice = $run->busyNotice();
+
+            if ($notice->isDefined()) {
+                return $notice;
+            }
+        }
+
+        return None::create();
+    }
 
     /**
      * The name people see: a subagent's name with its number, as subagents of one type share a name.
@@ -375,6 +406,16 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     // ----------[ Relations ]----------
 
     /**
+     * The runs of the agent's actor that have not ended.
+     *
+     * @return HasMany<DriverRun, $this>
+     */
+    public function openRuns(): HasMany
+    {
+        return $this->hasMany(DriverRun::class, 'actor_id', 'actor_id')->notEnded();
+    }
+
+    /**
      * The files the journal gives the agent, with the version it has in use.
      *
      * @return HasOne<AgentPublication, $this>
@@ -416,6 +457,20 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a delete that is not forced while a run keeps the agent busy.
+     */
+    private function assertIdleUnlessForced(DeleteAgentData $data): void
+    {
+        if ($data->force) {
+            return;
+        }
+
+        foreach ($this->busyNotice() as $reason) {
+            throw AgentRefused::busy($this->name, $reason);
+        }
+    }
 
     /**
      * Refuses a parent the agent cannot have: itself, or a second one.

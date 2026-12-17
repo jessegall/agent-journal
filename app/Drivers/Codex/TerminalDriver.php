@@ -14,6 +14,7 @@ use App\Engine\Drivers\Contracts\TerminalProgram;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Sessions\Models\DriverRun;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -71,6 +72,12 @@ final readonly class TerminalDriver implements TerminalProgram
     public static function settingsNote(): Option
     {
         return Some::create(__('core.drivers.terminal_settings_note'));
+    }
+
+    #[Override]
+    public static function busyNotice(DriverRun $run): Option
+    {
+        return Option::fromValue(__('core.drivers.busy_terminal_open'))->filter($run->isActive(...));
     }
 
     #[Override]

@@ -100,6 +100,26 @@ wait_for_journal() {
     rm -f -- "$values"
 }
 
+# The journal ended the chat while the program ran, such as when its agent was deleted: the disconnected screen offers to
+# reconnect, which starts the journal command again, or to go on with the program without the journal.
+offer_reconnect() {
+    local values status=0 RECONNECT_PROGRAM=$1
+    menu_has_terminal || return 0
+    values=$(mktemp) || return 0
+    offline_names > "$values"
+    menu_held screen_act "$JOURNAL_BUNDLE/offline/disconnected.json" "$values" || status=$?
+    rm -f -- "$values"
+    [ "$status" -eq 0 ] || return 0
+    exec sh "$JOURNAL_BUNDLE/launcher.sh"
+}
+
+# Without the journal on the disconnected screen: the program starts again in the project on its own.
+action_work_without_journal() {
+    cd "$JOURNAL_PROJECT_ROOT" || return 1
+    menu_release
+    exec "$RECONNECT_PROGRAM"
+}
+
 # The offline screen until the journal answers; ends with 1 when it is left.
 offer_retry() {
     until journal_answers "$1"; do
@@ -697,6 +717,10 @@ run_program() {
     status=$?
     forget_run "$config"
     end_chat_run
+    if [ -e "$config/disconnected" ]; then
+        rm -f -- "$config/disconnected"
+        offer_reconnect "$program"
+    fi
     exit "$status"
 }
 

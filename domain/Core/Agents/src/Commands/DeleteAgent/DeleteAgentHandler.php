@@ -6,7 +6,9 @@ namespace Domain\Core\Agents\Commands\DeleteAgent;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Generator;
 
@@ -14,16 +16,22 @@ use Generator;
 final readonly class DeleteAgentHandler extends CommandHandler
 {
     /**
-     * Deletes the agent; its actor stays and gets the roots of an actor that is no longer an agent.
+     * Deletes the agent and ends the runs it still had open; its actor stays and gets the roots of an actor that is no
+     * longer an agent.
      *
-     * @return Generator<int, PushRootStatesCommand>
+     * @return Generator<int, PushRootStatesCommand|EndDriverRunCommand>
      */
-    public function handle(Agent $agent): Generator
+    public function handle(Agent $agent, DeleteAgentData $data): Generator
     {
         $actorId = $agent->actor_id;
+        $openRunIds = $agent->openRunIds();
 
-        $agent->delete();
+        $agent->deleteWith($data);
 
         yield new PushRootStatesCommand($actorId);
+
+        foreach ($openRunIds as $runId) {
+            yield new EndDriverRunCommand($runId);
+        }
     }
 }

@@ -11,6 +11,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Jobs\InspectInstallationStorage;
@@ -122,7 +123,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->inspection();
         $this->assertDatabaseCount('unused_volumes', 0);
 
-        $this->dispatch(new DeleteAgentCommand($agent->id));
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::from([])));
 
         $this->inspection();
 

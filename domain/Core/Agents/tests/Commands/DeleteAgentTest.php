@@ -5,14 +5,22 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use PhpOption\None;
 
 #[CommandTest(DeleteAgentCommand::class)]
 final class DeleteAgentTest extends EngineTestCase
@@ -31,7 +39,7 @@ final class DeleteAgentTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new DeleteAgentCommand($agent->id));
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::from([])));
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
         $this->assertTrue($this->domain(ActorsApi::class)->find($participant->getKey())->isDefined());
@@ -42,8 +50,53 @@ final class DeleteAgentTest extends EngineTestCase
     public function test_an_unknown_agent_is_not_found(): void
     {
         $this->assertThrows(
-            fn () => $this->dispatch(new DeleteAgentCommand('01JABCDEFGHJKMNPQRSTVWXYZ0')),
+            fn () => $this->dispatch(new DeleteAgentCommand('01JABCDEFGHJKMNPQRSTVWXYZ0', DeleteAgentData::from([]))),
             ModelNotFoundException::class,
         );
+    }
+
+    public function test_an_agent_with_an_open_terminal_is_refused_without_force(): void
+    {
+        $agent = $this->agentInOpenTerminal();
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::from([]))),
+            AgentRefused::class,
+        );
+
+        $this->assertDatabaseHas('agents', ['id' => $agent->id]);
+    }
+
+    public function test_a_forced_delete_ends_the_runs_the_agent_had_open(): void
+    {
+        $agent = $this->agentInOpenTerminal();
+
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::from(['force' => true])));
+
+        $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
+        $this->assertDatabaseMissing('driver_runs', ['actor_id' => $agent->actorId, 'is_ended' => false]);
+    }
+
+    /**
+     * An agent on a terminal driver whose terminal run has not ended.
+     */
+    private function agentInOpenTerminal(): AgentResource
+    {
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => TerminalDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $token = DriverRun::hashOf('terminal-token');
+        $run = new CreateDriverRunCommand($participant->getKey(), 'inbox:chat', $token, TerminalDriver::class, None::create(), DriverRunType::Terminal);
+
+        $this->dispatch($run);
+
+        return $agent;
     }
 }

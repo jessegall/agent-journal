@@ -330,6 +330,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $steps = '. "$1/functions.sh"; STARTS_CHAT=$2; menu_hold() { : > "$TMPDIR/journal-held.$$"; }; hold_for_chat; '
             .'is_screen_held && echo held; release_held_screen 2> /dev/null; is_screen_held || echo released';
+
         $starting = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, 'yes']);
         $plain = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, '']);
 

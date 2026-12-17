@@ -234,6 +234,8 @@ return [
     'drivers.docker_program_launcher.start_turn.command' => 'EXEC:/usr/local/bin/journal-provider :inside,setsid',
     'drivers.terminal_offline_notice' => 'This chat\'s terminal is offline. Run journal in the project\'s folder to reconnect.',
     'drivers.terminal_settings_note' => 'Change the model or effort in your terminal with /model or /effort.',
+    'drivers.busy_terminal_open' => 'Its terminal is still open: close it first.',
+    'drivers.busy_working' => 'It is working right now: wait until it finishes.',
 
     // ----------[ Engine ]----------
 
@@ -852,6 +854,11 @@ return [
     'terminal_menus.offline.waiting_for_owner_menu.goes_on' => 'The conversation goes on here as soon as you do.',
     'terminal_menus.offline.waiting_for_owner_menu.title' => 'Allow this terminal',
     'terminal_menus.offline.waiting_for_owner_menu.waiting' => 'Waiting for you',
+    'terminal_menus.actions.work_without_journal' => 'Without the journal',
+    'terminal_menus.offline.disconnected_menu.title' => 'Disconnected from {state.journal}',
+    'terminal_menus.offline.disconnected_menu.ended' => 'The journal ended this chat, for example because its agent was deleted.',
+    'terminal_menus.offline.disconnected_menu.reconnect' => 'Reconnect',
+    'terminal_menus.offline.disconnected_menu.without_journal' => 'Go on without the journal',
 
     // ----------[ Terminal Texts ]----------
 

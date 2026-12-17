@@ -9,6 +9,7 @@ use App\Engine\Presence\PresenceReader;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Closure;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Http\AgentAccountForm;
 use Domain\Core\Agents\Http\AgentFormFactory;
@@ -37,8 +38,39 @@ final class AgentActionsData extends RecordActionsData
             ->withForm(AgentFormFactory::RENAME, $rename)
             ->withForm(__('agents.account_form.label'), AgentAccountForm::of($agent));
 
-        return self::withGoOffline($agent, $actions)
-            ->withDelete(DeleteAgentCommand::class, $agent->id, __('agents.actions.delete_question'), __('agents.actions.deleted'));
+        return self::withGoOffline($agent, $actions)->withDeleteAction(self::deleteOf($agent));
+    }
+
+    /**
+     * The delete of the agent: asked once while it is idle, and while a run keeps it busy a Force that says why and ends
+     * that run.
+     */
+    private static function deleteOf(Agent $agent): PageActionData
+    {
+        $delete = PageActionData::deleteThrough(
+            DeleteAgentCommand::class,
+            $agent->id,
+            __('agents.actions.delete_question'),
+            __('agents.actions.deleted'),
+        );
+
+        return $agent->busyNotice()->map(self::forceDeleteOf($agent))->getOrElse($delete);
+    }
+
+    /**
+     * The Force that deletes the busy agent anyway, asking first with the reason it is busy.
+     *
+     * @return Closure(string): PageActionData
+     */
+    private static function forceDeleteOf(Agent $agent): Closure
+    {
+        $address = ReaderActionAddress::of(DeleteAgentCommand::class, $agent->id, [
+            'notice' => __('agents.actions.deleted'),
+            'force' => 1,
+        ]);
+
+        return static fn (string $reason): PageActionData => PageActionData::post(__('agents.actions.force_delete'), $address)
+            ->withConfirm(__('agents.actions.delete_busy_question', ['name' => $agent->name, 'reason' => $reason]));
     }
 
     /**

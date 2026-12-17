@@ -12,6 +12,14 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class AgentRefused extends DomainRefusal
 {
     /**
+     * Refuses deleting an agent a run keeps busy without force.
+     */
+    public static function busy(string $name, string $reason): self
+    {
+        return new self('agent.busy', __('agents.refused.busy', ['name' => $name, 'reason' => $reason]));
+    }
+
+    /**
      * Refuses an actor that is an agent already.
      */
     public static function actorAlreadyUsed(string $actorId): self

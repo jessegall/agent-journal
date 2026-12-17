@@ -149,7 +149,14 @@ read_keys() {
         fi
         type_waiting_line "$folder"
         open_requested_settings "$folder"
+        stop_disconnected_program "$folder" "$program_pid"
     done
+}
+
+# Stops the program once the waiter found the journal ended its chat, so the journal command can show why.
+stop_disconnected_program() {
+    [ -e "$1/disconnected" ] || return 0
+    kill -TERM "$2" 2>/dev/null
 }
 
 # Keeps what was typed and not sent yet, and when the last key came.

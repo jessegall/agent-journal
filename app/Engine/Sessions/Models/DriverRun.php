@@ -351,6 +351,16 @@ final class DriverRun extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Why the run keeps its agent busy, as its driver says; none when it does not.
+     *
+     * @return Option<string>
+     */
+    public function busyNotice(): Option
+    {
+        return $this->driver::busyNotice($this);
+    }
+
+    /**
      * The tools of the types the run used, such as the commands it ran, the newest first, at most the limit, each with
      * the hook call made when it finished.
      *

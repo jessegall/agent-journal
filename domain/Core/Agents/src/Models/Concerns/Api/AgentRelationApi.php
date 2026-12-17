@@ -12,6 +12,7 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait AgentRelationApi
 {
+    use AgentOpenRunsApi;
     use AgentPublicationApi;
     use AgentNewestChildrenApi;
     use AgentChildrenApi;
