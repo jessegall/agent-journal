@@ -27,18 +27,20 @@ final readonly class AbandonedTurnCleaner
     ) {}
 
     /**
-     * Ends each open turn of an agent whose lock no worker holds.
+     * Ends each open turn of an agent whose lock no worker holds, and stops its container when its driver works in one.
      */
     public function __invoke(): void
     {
         $started = now()->subSeconds(self::SECONDS_OLD);
 
-        foreach (DriverRun::query()->openTurnsStartedBefore($started)->get() as $run) {
+        foreach (DriverRun::query()->openTurnsStartedBefore($started)->lazy() as $run) {
             if ($this->lock->isTaken($run->actor_id)) {
                 continue;
             }
 
-            $this->launcher->stopAgentContainer($run->actor_id);
+            if ($run->driver::worksInAgentContainer()) {
+                $this->launcher->stopAgentContainer($run->actor_id);
+            }
 
             $this->commands->dispatch(new EndDriverRunCommand($run->id));
         }
