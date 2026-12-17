@@ -5,6 +5,8 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 /**
  * A terminal's screen, dark in both colour schemes: what its slot holds in the terminal's type, kept at the newest line
  * as more arrives, with a waiting prompt below it when asked for.
+ *
+ * @look bg-term
  */
 
 // ----------[ Setup ]----------

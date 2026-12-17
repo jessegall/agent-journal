@@ -161,6 +161,7 @@ use Tests\Architecture\Validators\Frontend\ButtonElementValidator;
 use Tests\Architecture\Validators\Frontend\ComponentSectionValidator;
 use Tests\Architecture\Validators\Frontend\ConditionChainValidator;
 use Tests\Architecture\Validators\Frontend\ConstantNameValidator;
+use Tests\Architecture\Validators\Frontend\CopiedFunctionValidator;
 use Tests\Architecture\Validators\Frontend\DerivedPropertyValidator;
 use Tests\Architecture\Validators\Frontend\FrontendDeliveryValidator;
 use Tests\Architecture\Validators\Frontend\FrontendFolderValidator;
@@ -170,6 +171,7 @@ use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
 use Tests\Architecture\Validators\Frontend\FrontendInventedValueValidator;
 use Tests\Architecture\Validators\Frontend\HandWrittenScreenValidator;
 use Tests\Architecture\Validators\Frontend\InlineValueValidator;
+use Tests\Architecture\Validators\Frontend\LibraryLookValidator;
 use Tests\Architecture\Validators\Frontend\LibraryReuseValidator;
 use Tests\Architecture\Validators\Frontend\MenuKeyActionValidator;
 use Tests\Architecture\Validators\Frontend\NullComparisonValidator;
@@ -465,6 +467,8 @@ final class CodeValidatorRegistry
         SharedMarkupValidator::class,
         PreservedTextValidator::class,
         ButtonElementValidator::class,
+        LibraryLookValidator::class,
+        CopiedFunctionValidator::class,
         ComponentSectionValidator::class,
         InlineValueValidator::class,
         DerivedPropertyValidator::class,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import CommandOutput from "../components/display/CommandOutput.vue";
 import ChatShellSegments from "../components/list/ChatShellSegments.vue";
@@ -49,14 +50,16 @@ function exitLine(code: number): string {
 
 <template>
     <div class="flex flex-col" data-process-mark>
-        <div class="flex flex-col gap-1 bg-term pt-2">
-            <pre
-                class="px-4 font-mono text-badge wrap-anywhere whitespace-pre-wrap text-term-out"
-                data-process-command
-                v-text="content.command"
-            />
-            <CommandOutput dialog :text="content.output" :empty-text="content.emptyText" />
-        </div>
+        <TerminalScreen :content="content.output">
+            <div class="flex flex-col gap-1">
+                <pre
+                    class="px-4 wrap-anywhere whitespace-pre-wrap text-term-out"
+                    data-process-command
+                    v-text="content.command"
+                />
+                <CommandOutput dialog :text="content.output" :empty-text="content.emptyText" />
+            </div>
+        </TerminalScreen>
         <template v-if="content.segments.length > 0">
             <div class="px-4 py-2"><ChatShellSegments :segments="content.segments" /></div>
         </template>

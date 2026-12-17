@@ -2,11 +2,11 @@
 import { usePoll } from "@inertiajs/vue3";
 import IconButton from "@components/button/IconButton.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
+import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { clockTime } from "@shared/format";
 import { useCopy } from "@shared/useCopy";
-import { useFollowBottom } from "@shared/useFollowBottom";
 import type { LogLineData, ServiceLogData, ServicesData } from "@/generated/types/core";
-import { computed, useTemplateRef } from "vue";
+import { computed } from "vue";
 
 /**
  * The log of the open container in the panel beside the services: its name with the button to copy it, a note when
@@ -27,10 +27,6 @@ defineOptions({
 
 const POLL_INTERVAL = 10000;
 
-// ----------[ State ]----------
-
-const body = useTemplateRef<HTMLDivElement>("body");
-
 // ----------[ Composables ]----------
 
 const { copy } = useCopy();
@@ -41,7 +37,6 @@ const text = computed(() => props.serviceLog.lines.map(lineText).join("\n"));
 
 // ----------[ Lifecycle ]----------
 
-useFollowBottom(body, () => props.serviceLog.lines);
 usePoll(POLL_INTERVAL, { only: ["serviceLog"] }, { background: "pause" });
 
 // ----------[ Methods ]----------
@@ -68,18 +63,20 @@ function copyLog(): void {
         <template v-if="serviceLog.cutNote">
             <NoteBox role="status">{{ serviceLog.cutNote }}</NoteBox>
         </template>
-        <div ref="body" class="min-h-0 flex-1 overflow-auto bg-term py-2 font-mono text-badge leading-[1.55]">
-            <template v-if="serviceLog.lines.length > 0">
-                <template v-for="(line, index) in serviceLog.lines" :key="index">
-                    <div class="flex w-max gap-2.5 px-3.5">
-                        <span class="w-16 flex-none text-term-dim tabular-nums">{{ timeOf(line) }}</span>
-                        <span class="whitespace-pre text-term-out" v-text="line.text"></span>
-                    </div>
+        <div class="min-h-0 flex-1">
+            <TerminalScreen :content="serviceLog.lines">
+                <template v-if="serviceLog.lines.length > 0">
+                    <template v-for="(line, index) in serviceLog.lines" :key="index">
+                        <div class="flex w-max gap-2.5 px-3.5">
+                            <span class="w-16 flex-none text-term-dim tabular-nums">{{ timeOf(line) }}</span>
+                            <span class="whitespace-pre text-term-out" v-text="line.text"></span>
+                        </div>
+                    </template>
                 </template>
-            </template>
-            <template v-else>
-                <p class="px-3.5 text-term-dim">{{ services.labels.emptyLog }}</p>
-            </template>
+                <template v-else>
+                    <p class="px-3.5 text-term-dim">{{ services.labels.emptyLog }}</p>
+                </template>
+            </TerminalScreen>
         </div>
     </section>
 </template>

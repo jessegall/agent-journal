@@ -4,6 +4,8 @@ import Icon from "@components/icon/Icon.vue";
 /**
  * A small dark terminal window: a header with the terminal mark, its title and the actions in its slot, and the body
  * below it.
+ *
+ * @look bg-term
  */
 
 // ----------[ Setup ]----------

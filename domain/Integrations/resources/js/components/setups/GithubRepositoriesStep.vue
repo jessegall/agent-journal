@@ -7,6 +7,7 @@ import SetupStepBody from "@components/layout/SetupStepBody.vue";
 import RepositoryList from "./RepositoryList.vue";
 import type { GithubRepositoriesSetupPage, GithubSetupPage, RepositoryPickerData } from "@generated/types/integrations";
 import { usePageError } from "@shared/usePageError";
+import { useSearchReload } from "@shared/useSearchReload";
 
 /**
  * The repository picker, in the setup and in the add project dialog: the repositories the account reads, searched by
@@ -33,25 +34,13 @@ defineOptions({
 // ----------[ State ]----------
 
 const query = ref("");
-let cancelSearch: (() => void) | null = null;
 
 // ----------[ Composables ]----------
 
 const importError = usePageError("repository");
+const { search } = useSearchReload("listing");
 
 // ----------[ Methods ]----------
-
-function search(words: string): void {
-    cancelSearch?.();
-
-    router.reload({
-        only: ["listing"],
-        data: { words },
-        preserveUrl: true,
-        preserveErrors: true,
-        onCancelToken: (token) => (cancelSearch = token.cancel),
-    });
-}
 
 function retry(): void {
     search(query.value);

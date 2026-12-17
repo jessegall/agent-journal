@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -48,11 +49,11 @@ const { choose } = useHostedActions();
             </template>
         </div>
         <template v-if="isOpen">
-            <pre
-                class="mt-3.5 max-h-80 overflow-auto rounded-field bg-term px-3 py-2.5 font-mono text-badge whitespace-pre-wrap text-term-text"
-                data-image-output
-                v-text="repair.output"
-            />
+            <div class="mt-3.5 flex max-h-80 flex-col overflow-hidden rounded-field">
+                <TerminalScreen :content="repair.output">
+                    <pre class="px-3 whitespace-pre-wrap" data-image-output v-text="repair.output" />
+                </TerminalScreen>
+            </div>
         </template>
     </div>
 </template>

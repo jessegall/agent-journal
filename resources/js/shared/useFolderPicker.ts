@@ -1,5 +1,6 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
+import { useSearchReload } from "@shared/useSearchReload";
 import type { FolderListingData, FolderMatchesData } from "@generated/types/core";
 
 /**
@@ -14,7 +15,7 @@ export function useFolderPicker() {
     const loadingPaths = ref<string[]>([]);
     const failure = ref<string | null>(null);
     const searchedWords = ref("");
-    let cancelSearch: (() => void) | null = null;
+    const matchesRead = useSearchReload("folderMatches");
 
     const matches = computed(() => matchedFolders());
 
@@ -33,7 +34,7 @@ export function useFolderPicker() {
      * Opens the picker at the folder given, or at the machine's home folder when none is given.
      */
     function open(path = ""): void {
-        cancelSearch?.();
+        matchesRead.cancel();
         searchedWords.value = "";
         failure.value = null;
         children.value = {};
@@ -79,17 +80,10 @@ export function useFolderPicker() {
      * Searches the machine's folders for the words.
      */
     function search(words: string): void {
-        cancelSearch?.();
         searchedWords.value = words.trim();
-        if (searchedWords.value === "") return;
 
-        router.reload({
-            only: ["folderMatches"],
-            data: { words: searchedWords.value },
-            preserveErrors: true,
-            preserveUrl: true,
-            onCancelToken: (token) => (cancelSearch = token.cancel),
-        });
+        if (searchedWords.value === "") matchesRead.cancel();
+        else matchesRead.search(searchedWords.value);
     }
 
     /**
