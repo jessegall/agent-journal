@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -15,8 +16,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Gives the waiter beside a program in a terminal the line that starts a turn of the program, or no content while no
- * work waits for its agent.
+ * Gives the waiter beside a program in a terminal the line that starts a turn of the program, an interrupt when the
+ * user stopped its turn, or no content while no work waits for its agent.
  */
 final readonly class WakeTerminalProgramController
 {
@@ -24,6 +25,11 @@ final readonly class WakeTerminalProgramController
      * The header that names how the program is reached, as its owner chose in the terminal settings.
      */
     public const string DELIVERY_METHOD_HEADER = 'Journal-Wake-Way';
+
+    /**
+     * The way that tells the waiter to interrupt the program's turn with Escape, in place of a line.
+     */
+    public const string INTERRUPT_WAY = 'interrupt';
 
     public function __construct(private CommandBus $commands, private SettingsMenuReader $settings) {}
 
@@ -35,6 +41,12 @@ final readonly class WakeTerminalProgramController
         $run = ActAsDriverRun::runOf($request);
         $call = HookCall::ofHookType(HookType::WakeRequested);
         $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
+
+        if ($reply->decision->is(HookDecision::Stop)) {
+            $headers = [self::DELIVERY_METHOD_HEADER => self::INTERRUPT_WAY];
+
+            return new Response(status: Response::HTTP_OK, headers: $headers);
+        }
 
         if ($reply->context === '') {
             return new Response(status: Response::HTTP_NO_CONTENT);

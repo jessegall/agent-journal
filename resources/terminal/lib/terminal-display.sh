@@ -147,6 +147,7 @@ read_keys() {
             keep_unsent_text "$folder"
             pass_to_program "$folder" "$typed"
         fi
+        press_requested_escape "$folder"
         type_waiting_line "$folder"
         open_requested_settings "$folder"
         stop_disconnected_program "$folder" "$program_pid"
@@ -172,6 +173,13 @@ open_requested_settings() {
     [ -e "$1/open-settings" ] || return 0
     rm -f "$1/open-settings"
     show_settings "$1"
+}
+
+# Presses Escape in the program once the waiter asks for it, as the user stopped its turn from the chat.
+press_requested_escape() {
+    [ -e "$1/interrupt" ] || return 0
+    rm -f "$1/interrupt"
+    printf '\033' >&3
 }
 
 # Types the line the waiter left once nobody typed for a moment: the unsent text goes, the line is sent with Enter

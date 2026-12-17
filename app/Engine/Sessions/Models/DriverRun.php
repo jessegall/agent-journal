@@ -215,7 +215,7 @@ final class DriverRun extends RootModel
 
     /**
      * Records one hook call of the run, after the ones it has, and raises the event for it; a terminal's program that
-     * ends its session ends the run, as nothing else does.
+     * ends its session ends the run, as nothing else does, and its next prompt lets go of a stop of the turn before.
      */
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
@@ -227,8 +227,10 @@ final class DriverRun extends RootModel
         $nativeSubagentKey = $sighting->map($this->nativeSubagentKeyOf(...));
         $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call, $response, $turnId, $nativeSubagentKey));
         $isTurnEnd = $call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
+        $isNewTerminalTurn = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::PromptSubmitted);
 
         $this->current_turn_id = Some::create($turnId)->filterNot(static fn (): bool => $isTurnEnd);
+        $this->is_stop_requested = $this->is_stop_requested && ! $isNewTerminalTurn;
 
         $this->save();
 
@@ -306,17 +308,25 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Requests that the run's program stop its turn; a run that has ended has no turn to stop.
+     * Requests that the run's program stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
+     * program and its chat: its turn ends here, and its next prompt starts the next one.
      */
     public function requestStop(): void
     {
         $this->assertOpen();
 
+        $endedTurnId = $this->current_turn_id->filter(fn (): bool => $this->type->is(DriverRunType::Terminal));
+
         $this->is_stop_requested = true;
+        $this->current_turn_id = $this->current_turn_id->filter(static fn (): bool => $endedTurnId->isEmpty());
 
         $this->save();
 
         $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
+
+        foreach ($endedTurnId as $turnId) {
+            $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
+        }
     }
 
     /**
@@ -341,12 +351,17 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether a turn of the program runs now: its newest prompt or stop is a prompt or a stop the journal refused, so a
+     * Whether a turn of the program runs now: nobody stopped it, and its newest prompt or stop is a prompt or a stop the
+     * journal refused, so a
      * call after an ended turn, such as a subagent that finishes late, opens none; a run with neither yet, as one that
      * joined a turn already running, is in a turn while its newest hook call belongs to one.
      */
     public function isTurnOpen(): bool
     {
+        if ($this->is_stop_requested) {
+            return false;
+        }
+
         foreach ($this->firstNewestTurnBound() as $bound) {
             return self::opensTurn($bound);
         }
@@ -855,8 +870,8 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to terminal runs in a turn: their newest prompt or stop is a prompt or a stop it refused; a run
-     * with neither yet is in a turn while its newest hook call belongs to one. isTurnOpen reads the same.
+     * Limits the runs to terminal runs in a turn: nobody stopped it, and their newest prompt or stop is a prompt or a stop
+     * it refused; a run with neither yet is in a turn while its newest hook call belongs to one. isTurnOpen reads the same.
      *
      * @param  Builder<self>  $run
      */
@@ -880,7 +895,7 @@ final class DriverRun extends RootModel
 
         $isInTurn = "coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true";
 
-        $run->where('type', DriverRunType::Terminal)->whereRaw($isInTurn, $events);
+        $run->where('type', DriverRunType::Terminal)->where('is_stop_requested', false)->whereRaw($isInTurn, $events);
     }
 
     /**

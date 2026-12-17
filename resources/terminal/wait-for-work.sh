@@ -135,6 +135,7 @@ chosen_way() {
     case "$way" in
         typing) is_behind_display && printf 'typing\n' || printf 'own\n' ;;
         channel) takes_channel "$2" && printf 'channel\n' || printf 'own\n' ;;
+        interrupt) is_behind_display && printf 'interrupt\n' || printf 'none\n' ;;
         *) printf 'own\n' ;;
     esac
 }
@@ -148,6 +149,8 @@ wake_program() {
     case "$1" in
         typing) leave_line_for_display "$3" ;;
         channel) wake_by_channel "$2" "$3" ;;
+        interrupt) leave_interrupt_for_display ;;
+        none) ;;
         *) wake_by_own_way "$2" "$3" ;;
     esac
 }
@@ -156,6 +159,11 @@ wake_program() {
 leave_line_for_display() {
     cp "$1" "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
     mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
+}
+
+# The display presses Escape in the program, which stops its turn as a person's Escape would.
+leave_interrupt_for_display() {
+    : > "$JOURNAL_DISPLAY_FOLDER/interrupt"
 }
 
 longer_delay() {

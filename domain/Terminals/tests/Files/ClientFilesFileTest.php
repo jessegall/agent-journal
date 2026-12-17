@@ -348,6 +348,20 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertSame(self::WAKE_LINE, $result->errorOutput());
     }
 
+    public function test_an_interrupt_asks_the_display_to_press_escape_and_wakes_nothing_without_one(): void
+    {
+        $behind = $this->runWaiter('codex', 'interrupt', isBehindDisplay: true);
+
+        $this->assertSame(0, $behind->exitCode(), $behind->errorOutput());
+        $this->assertFileExists("{$this->waiterFolder}/display/interrupt");
+        $this->assertFileDoesNotExist("{$this->waiterFolder}/codex.log");
+
+        $alone = $this->runWaiter('codex', 'interrupt');
+
+        $this->assertSame(0, $alone->exitCode(), $alone->errorOutput());
+        $this->assertFileDoesNotExist("{$this->waiterFolder}/codex.log");
+    }
+
     public function test_the_waiter_queues_the_line_for_codex_when_that_way_is_chosen(): void
     {
         $result = $this->runWaiter('codex', 'queue');
@@ -460,9 +474,9 @@ final class ClientFilesFileTest extends EngineTestCase
 
     /**
      * Runs the waiter beside the program against a mock journal that names the way once, with a codex that writes what
-     * it was asked into codex.log of the waiter's folder.
+     * it was asked into codex.log of the waiter's folder, and with a display folder beside it when it runs behind one.
      */
-    private function runWaiter(string $program, string $deliveryMethod, bool $isChannelOpen = false): ProcessResult
+    private function runWaiter(string $program, string $deliveryMethod, bool $isChannelOpen = false, bool $isBehindDisplay = false): ProcessResult
     {
         $folder = $this->waiterFolder = sys_get_temp_dir().'/waiter-'.Str::random(8);
 
@@ -489,6 +503,12 @@ final class ClientFilesFileTest extends EngineTestCase
             'JOURNAL_TOKEN' => 'a-token',
             'PATH' => "{$folder}/bin:/usr/bin:/bin",
         ];
+
+        if ($isBehindDisplay) {
+            File::ensureDirectoryExists("{$folder}/display");
+
+            $environment['JOURNAL_DISPLAY_FOLDER'] = "{$folder}/display";
+        }
 
         try {
             return Process::timeout(20)->env($environment)->run([

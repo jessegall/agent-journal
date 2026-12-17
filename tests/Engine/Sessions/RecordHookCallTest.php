@@ -11,6 +11,8 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\NativeSubagentReported;
@@ -79,6 +81,29 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->assertFalse(DriverRun::query()->findOrFail($runId)->isTurnOpen());
         $this->assertFalse(DriverRun::query()->whereKey($runId)->inTurn()->exists());
+    }
+
+    public function test_a_stopped_terminal_turn_ends_at_once_and_the_next_prompt_starts_one_in_the_same_run(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+        $prompt = $this->record($runId, 'UserPromptSubmit');
+
+        $this->recordEvents();
+
+        $this->dispatch(new StopDriverRunCommand($runId));
+
+        $stopped = DriverRun::query()->findOrFail($runId);
+
+        $this->assertFalse($stopped->isTurnOpen());
+        $this->assertTrue($this->domain(DriverRunStore::class)->hasActiveRunIn($stopped->actor_id, $stopped->subject));
+        $this->assertRaised(TurnEnded::class, static fn (TurnEnded $event): bool => $event->turnId === $prompt->turnId->get());
+
+        $this->record($runId, 'UserPromptSubmit');
+
+        $next = DriverRun::query()->findOrFail($runId);
+
+        $this->assertTrue($next->isTurnOpen());
+        $this->assertFalse($next->is_stop_requested);
     }
 
     public function test_a_recorded_native_child_is_reported_in_order_under_one_key_at_its_start_and_stop(): void

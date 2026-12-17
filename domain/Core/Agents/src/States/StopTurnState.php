@@ -56,6 +56,18 @@ final class StopTurnState extends ActorState
     }
 
     /**
+     * Interrupts the turn of a program in a terminal at the waiter's next question, as a person pressing Escape would.
+     *
+     * @param  HookCall  $call
+     * @return list<StateResponse>
+     */
+    #[Hook(HookType::WakeRequested)]
+    public function onWakeRequested(HookCall $call): array
+    {
+        return $this->stop();
+    }
+
+    /**
      * Stops the turn before the tool runs.
      *
      * @param  HookCall  $call

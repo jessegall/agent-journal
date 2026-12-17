@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
@@ -52,6 +54,19 @@ final class StopTurnStateTest extends EngineTestCase
         $reply = $this->toolRequestOf($actorId);
 
         $this->assertSame(HookDecision::Neutral, $reply->decision);
+    }
+
+    public function test_a_stopped_turn_of_a_terminal_is_interrupted_at_the_waiters_next_question_once(): void
+    {
+        $actorId = $this->agentActor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), driver: TerminalDriver::class, workingFolder: None::create(), type: DriverRunType::Terminal));
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $interrupt = $this->wakeOf($actorId);
+        $next = $this->wakeOf($actorId);
+
+        $this->assertSame([HookDecision::Stop, HookDecision::Neutral], [$interrupt->decision, $next->decision]);
     }
 
     /**

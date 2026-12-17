@@ -7,6 +7,8 @@ namespace Domain\Terminals\Tests\Routes;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -54,6 +56,20 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
             ->assertHeader(WakeTerminalProgramController::DELIVERY_METHOD_HEADER, DeliveryMethod::Queue->value);
+    }
+
+    public function test_a_stopped_turn_tells_the_waiter_to_interrupt_the_program_once(): void
+    {
+        $actorId = $this->agentActor()->getKey();
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), driver: TerminalDriver::class, workingFolder: None::create(), type: DriverRunType::Terminal));
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $this->withToken(self::TOKEN)->post(route('terminals.wake'))
+            ->assertOk()
+            ->assertHeader(WakeTerminalProgramController::DELIVERY_METHOD_HEADER, WakeTerminalProgramController::INTERRUPT_WAY);
+
+        $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
     }
 
     public function test_a_waiter_without_a_live_run_is_refused(): void
