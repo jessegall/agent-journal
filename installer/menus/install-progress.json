@@ -9,13 +9,26 @@
             "isDone": false
         },
         {
-            "type": "progress",
+            "type": "steps",
             "key": "steps",
-            "label": "Steps",
-            "done": "{state.steps_done}",
-            "total": "{state.steps_total}",
-            "showsPercent": false,
-            "started": null
+            "steps": [
+                {
+                    "label": "Preparing",
+                    "state": "{state.step_preparing}"
+                },
+                {
+                    "label": "Building",
+                    "state": "{state.step_downloading}"
+                },
+                {
+                    "label": "Installing",
+                    "state": "{state.step_installing}"
+                },
+                {
+                    "label": "Finishing",
+                    "state": "{state.step_database}"
+                }
+            ]
         },
         {
             "type": "progress",

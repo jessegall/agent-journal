@@ -387,6 +387,20 @@ def progress_rows($section):
           (if $value == "" then [] elif $value == "100%" then [piece($value; "text")] else [piece($value; "muted")] end); false)]
       + [$lines[1:][] | row([piece(" " * length_of($mark) + .; "text")]; []; false)];
 
+# The steps in one centred row, four cells apart, going on in a row under it when the column is too narrow: a filled dot
+# and the name for a step done, the spinner and the name for the one running, an empty circle and the name muted for one
+# waiting, and a cross for one that stopped; without colour [x], > and [ ].
+def steps_rows($section):
+    {Done: ["●", "[x]", "good", "text"], Running: [spinner_frame, ">", "accent", "text"],
+        Stopped: ["✕", "[!]", "danger", "text"]} as $marks
+    | [$section.steps[] | ($marks[.state] // ["○", "[ ]", "disabled", "muted"]) as [$sign, $plain, $signRole, $labelRole]
+        | [(if ascii then strong($plain; $signRole) else piece($sign; $signRole) end), piece(" "; "text"),
+            piece(.label; $labelRole)]] as $steps
+    | reduce $steps[] as $step ([];
+        if length > 0 and length_of(.[-1]) + 4 + length_of($step) <= column then .[-1] += [piece("    "; "text")] + $step
+        else . + [$step] end)
+    | [.[] | row(.; []; false) + {centred: true}];
+
 # The journal's mark: an open book in the accent colour, centred; without colour in plain characters.
 def mark_rows:
     (if ascii then ["+----+----+", "|    |    |", "+----+----+"] else ["╭────┬────╮", "│    │    │", "╰────┴────╯"] end)
@@ -447,6 +461,7 @@ def section_rows($section; $focus; $state):
     elif $section.type == "field" then field_rows($section; $state)
     elif $section.type == "tabs" then tab_rows($section; $state)
     elif $section.type == "progress" then progress_rows($section)
+    elif $section.type == "steps" then steps_rows($section)
     else [] end;
 
 # The rows of the screen: one empty row between sections, two before the keys, which stand apart and centred.

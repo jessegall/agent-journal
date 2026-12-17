@@ -49,7 +49,12 @@ final class InstallProgressMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_progress_menu.line')),
-            Menu::progress('steps', __('core.terminal_menus.offline.install_progress_menu.steps'), '{state.steps_done}', '{state.steps_total}'),
+            Menu::steps('steps', [
+                Menu::step(__('core.terminal_texts.install.step_preparing'), '{state.step_preparing}'),
+                Menu::step(__('core.terminal_texts.install.step_downloading'), '{state.step_downloading}'),
+                Menu::step(__('core.terminal_texts.install.step_installing'), '{state.step_installing}'),
+                Menu::step(__('core.terminal_texts.install.step_database'), '{state.step_database}'),
+            ]),
             Menu::work('current', '{state.current_step}', '{state.current_done}', '{state.current_total}', '{state.current_started}'),
             Menu::details('details', __('core.terminal_menus.offline.install_progress_menu.details_title'), '{state.details}', self::DETAILS_HEIGHT),
             Menu::keys([new ToggleLog(), new Quit()]),

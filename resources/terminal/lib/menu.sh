@@ -312,12 +312,13 @@ tell_finished() {
     jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"
 }
 
-# Whether a spinner on the screen turns: a step whose end is not known, one with a known end not reached yet, or a
-# check that is running.
+# Whether a spinner on the screen turns: a step whose end is not known, one with a known end not reached yet, a check
+# that is running, or a step of a row of steps that runs.
 spinner_turns() {
     printf '%s\n' "$1" | jq -r 'any(.screen.sections[];
         (.type == "progress" and (.total == null or ((.done | tonumber? // 0) < (.total | tonumber? // 0))))
-        or (.type == "list" and any(.items[]?; .mark == "running")))'
+        or (.type == "list" and any(.items[]?; .mark == "running"))
+        or (.type == "steps" and any(.steps[]?; .state == "Running")))'
 }
 
 screen_loop() {

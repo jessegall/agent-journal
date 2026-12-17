@@ -768,7 +768,6 @@ return [
     'terminal_menus.offline.install_permission_menu.title' => 'Your password is needed',
     'terminal_menus.offline.install_progress_menu.details_title' => 'Details',
     'terminal_menus.offline.install_progress_menu.line' => 'This can take a few minutes.',
-    'terminal_menus.offline.install_progress_menu.steps' => 'Steps',
     'terminal_menus.offline.install_progress_menu.title' => 'Installing Agent Journal',
     'terminal_menus.offline.link_confirm_menu.after' => 'Agents of the journal then work in this folder, and the journal starts here.',
     'terminal_menus.offline.link_confirm_menu.question' => 'Link this folder to the journal?',
@@ -1103,4 +1102,7 @@ return [
 
     'action_marks.journal' => 'Journal request',
     'action_marks.process' => 'Process',
+
+    // ----------[ Dialog Page ]----------
+
 ];

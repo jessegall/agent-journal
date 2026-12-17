@@ -229,6 +229,32 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertSame('false', $turns('done'));
     }
 
+    public function test_a_row_of_steps_keeps_its_spinner_turning_while_one_of_them_runs(): void
+    {
+        $turns = fn (string $state): string => $this->spinnerTurns([
+            'screen' => [
+                'sections' => [
+                    [
+                        'type' => 'steps',
+                        'steps' => [
+                            [
+                                'label' => 'Preparing',
+                                'state' => 'Done',
+                            ],
+                            [
+                                'label' => 'Building',
+                                'state' => $state,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertSame('true', $turns('Running'));
+        $this->assertSame('false', $turns('Waiting'));
+    }
+
     public function test_in_16_colours_on_a_light_background_the_text_is_black_and_on_dark_white(): void
     {
         $light = $this->drawnInColours('light');
@@ -464,14 +490,16 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertContains("1. {$retry}", $lines);
     }
 
-    public function test_the_progress_screen_draws_the_steps_and_the_step_in_hand_with_their_bars(): void
+    public function test_the_progress_screen_draws_the_steps_in_a_row_and_the_step_in_hand_with_its_bar(): void
     {
         $docker = $this->world();
 
         $values = [
-            'steps_done' => 1.43,
-            'steps_total' => 4,
-            'current_step' => 'Downloading',
+            'step_preparing' => 'Done',
+            'step_downloading' => 'Running',
+            'step_installing' => 'Waiting',
+            'step_database' => 'Waiting',
+            'current_step' => 'Building',
             'current_done' => 43,
             'current_total' => 100,
             'current_started' => 1000,
@@ -491,9 +519,10 @@ final class MenuScreenScriptTest extends EngineTestCase
             'VALUES' => json_encode($values, JSON_THROW_ON_ERROR),
         ]);
 
-        $drawn = (string) file_get_contents("{$docker->home}/result");
+        $drawn = self::withoutColours((string) file_get_contents("{$docker->home}/result"));
 
-        $this->assertStringContainsString('[#########...............]', $drawn);
+        $this->assertMatchesRegularExpression('/\[x\]\s+Preparing\s+>\s+Building\s+\[ \]\s+Installing\s+\[ \]\s+Finishing/', $drawn);
+        $this->assertStringNotContainsString('~', $drawn);
         $this->assertStringContainsString('[##########..............]', $drawn);
         $this->assertStringContainsString('43%', $drawn);
         $this->assertStringContainsString('DETAILS', $drawn);
@@ -505,9 +534,11 @@ final class MenuScreenScriptTest extends EngineTestCase
         $docker = $this->world();
 
         $values = [
-            'steps_done' => 2,
-            'steps_total' => 4,
-            'current_step' => 'Downloading',
+            'step_preparing' => 'Done',
+            'step_downloading' => 'Done',
+            'step_installing' => 'Running',
+            'step_database' => 'Waiting',
+            'current_step' => 'Installing',
             'current_done' => 1,
             'current_total' => 2,
             'current_started' => 1000,
@@ -521,8 +552,9 @@ final class MenuScreenScriptTest extends EngineTestCase
             'VALUES' => json_encode($values, JSON_THROW_ON_ERROR),
         ]);
 
-        $drawn = (string) file_get_contents("{$docker->home}/result");
+        $drawn = self::withoutColours((string) file_get_contents("{$docker->home}/result"));
 
+        $this->assertMatchesRegularExpression("/\u{25CF}\\s+Preparing\\s+\u{25CF}\\s+Building\\s+\\S\\s+Installing\\s+\u{25CB}\\s+Finishing/u", $drawn);
         $this->assertStringContainsString("\u{2588}\u{2591}", $drawn);
         $this->assertStringNotContainsString('[#', $drawn);
     }
@@ -968,5 +1000,13 @@ final class MenuScreenScriptTest extends EngineTestCase
         ]);
 
         return (string) file_get_contents("{$docker->home}/result");
+    }
+
+    /**
+     * The drawn screen without its colour and style codes.
+     */
+    private static function withoutColours(string $drawn): string
+    {
+        return (string) preg_replace('/\e\[[0-9;]*m/', '', $drawn);
     }
 }

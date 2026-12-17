@@ -273,7 +273,7 @@ install_until_done() {
 install_with_progress() {
     local release=$1 folder=$2 progress worker status=0 DETAILS_FOLDER=$2
     progress=$(install_progress_file)
-    write_findings "$progress" "$(jq -n --argjson now "$(date +%s)" '{step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", steps_done: 0, steps_total: 4, current_step: "Preparing", current_done: 0, current_total: null, current_started: $now}')"
+    write_findings "$progress" "$(jq -n --argjson now "$(date +%s)" '{step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", current_step: "Preparing", current_done: 0, current_total: null, current_started: $now}')"
     show_details "$progress"
     rm -f -- "${INSTALL_FAILURE:-}"
     start_install_worker "$progress"
@@ -515,22 +515,19 @@ mark_install_step() {
         (to_entries | map(select(.value == "Running") | .key)) as $running
         | if $step == "stopped" then reduce $running[] as $key (.; .[$key] = "Stopped") + {finished: "yes"}
           else reduce $running[] as $key (.; .[$key] = "Done")
-            | if $step == "finished" then . + {finished: "yes", steps_done: .steps_total}
+            | if $step == "finished" then . + {finished: "yes"}
               else .["step_" + $step] = "Running"
-                | (["preparing", "downloading", "installing", "database"] | index($step) // 0) as $index
-                | . + {current_step: $label, current_done: 0, current_total: null, current_started: $now,
-                    steps_index: $index, steps_done: $index}
+                | . + {current_step: $label, current_done: 0, current_total: null, current_started: $now}
               end
           end' "$1")
     write_findings "$1" "$found"
 }
 
-# How far the step in hand is: done of its total, which its bar shows as a percent and the Steps bar adds to the steps
-# done, short of a whole step, so the steps count moves on only when the next step begins.
+# How far the step in hand is: done of its total, which its bar shows as a percent.
 mark_install_amount() {
     local found
     found=$(jq -c --argjson done "$2" --argjson total "$3" \
-        '. + {current_done: $done, current_total: $total, steps_done: ((.steps_index // 0) + (if $total > 0 then ([$done / $total, 0.99] | min) else 0 end))}' "$1")
+        '. + {current_done: $done, current_total: $total}' "$1")
     write_findings "$1" "$found"
 }
 

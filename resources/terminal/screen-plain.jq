@@ -21,6 +21,7 @@ def choices:
   elif .type == "notice" then sign(.role) + " " + (.notice.title | clean), (.notice.text // "" | select(. != "") | "    " + clean)
   elif .type == "progress" and .total != null and .total != "" then "\(.label // "" | clean) \(.done) of \(.total)"
   elif .type == "progress" then (.label // "" | clean)
+  elif .type == "steps" then [.steps[] | ({Done: "[x]", Running: ">", Stopped: "[!]"}[.state] // "[ ]") + " " + (.label | clean)] | join("    ")
   elif .type == "list" and .isChoosable == false then .items[] | mark_sign + " " + ([.label, .line] | map(select(. != null and . != "") | clean) | join(": "))
   else empty end),
 (choices | to_entries[] | "\(.key + 1). \(.value.label | clean)")

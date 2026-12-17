@@ -225,6 +225,7 @@ final readonly class InstallerScreen
             ],
             'field' => [$section['field']['label'] ?? null],
             'progress' => [$section['label'] ?? null],
+            'steps' => array_column($section['steps'] ?? [], 'label'),
             'keys' => self::keyTextsOf($section['keys'] ?? []),
             default => [],
         };

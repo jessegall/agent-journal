@@ -27,6 +27,8 @@ use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Data\MenuMarkData;
 use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\MenuProgressData;
+use App\Http\TerminalMenus\Data\MenuStepData;
+use App\Http\TerminalMenus\Data\MenuStepsData;
 use App\Http\TerminalMenus\Data\MenuTabsData;
 use App\Http\TerminalMenus\Data\MenuTextData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -286,6 +288,26 @@ final class Menu
     public static function spinner(string $key, string $label): MenuProgressData
     {
         return MenuProgressData::spinner($key, $label);
+    }
+
+    /**
+     * Steps in one centred row, each marked by how it stands, such as the steps of an install.
+     *
+     * @param  string  $key
+     * @param  list<MenuStepData>  $steps
+     * @return MenuStepsData
+     */
+    public static function steps(string $key, array $steps): MenuStepsData
+    {
+        return MenuStepsData::from(['key' => $key, 'steps' => $steps]);
+    }
+
+    /**
+     * One step of a row of steps, with the mark of the value that holds how it stands.
+     */
+    public static function step(string $label, string $state): MenuStepData
+    {
+        return MenuStepData::from(['label' => $label, 'state' => $state]);
     }
 
     /**
