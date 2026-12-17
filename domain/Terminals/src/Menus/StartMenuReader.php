@@ -484,7 +484,17 @@ final readonly class StartMenuReader
             return $provider->deliveryMethods();
         }
 
-        return array_values(array_filter($provider->deliveryMethods(), DeliveryMethod::Typing->isNot(...)));
+        $methods = array_filter($provider->deliveryMethods(), self::worksWithoutTyping(...));
+
+        return array_values($methods);
+    }
+
+    /**
+     * Whether the way works in a terminal that cannot type into the program.
+     */
+    private static function worksWithoutTyping(DeliveryMethod $method): bool
+    {
+        return ! $method->needsTyping();
     }
 
     /**

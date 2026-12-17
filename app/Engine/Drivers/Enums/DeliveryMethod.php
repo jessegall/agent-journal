@@ -30,4 +30,12 @@ enum DeliveryMethod: string
             self::Queue => __('core.engine.drivers.delivery_method.label.queue'),
         };
     }
+
+    /**
+     * Whether the way works only in a terminal that can type into the program.
+     */
+    public function needsTyping(): bool
+    {
+        return $this->is(self::Typing);
+    }
 }
