@@ -6,6 +6,7 @@ import { nextTick, reactive } from "vue";
 import type { ChatAgentMenuData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
 const submit = vi.fn();
+const transformed: (() => unknown)[] = [];
 const visit = vi.fn();
 const post = vi.fn();
 const optimistic = vi.fn((change: () => unknown) => ({ post, change }));
@@ -22,6 +23,11 @@ vi.mock("@inertiajs/vue3", () => ({
             errors: {},
             processing: false,
             submit,
+            transform(change: () => unknown) {
+                transformed.push(change);
+
+                return this;
+            },
             post: (url: string, options: unknown) => post(url, data, options),
             optimistic: (change: () => unknown) => {
                 optimistic(change);
@@ -98,23 +104,36 @@ it("empties the composer as the message leaves", async () => {
     expect(page.findComponent(ChatComposer).props("modelValue")).toBe("");
 });
 
-it("puts a refused message back into the box it left empty", async () => {
+it("keeps a refused message in its place with why, and sends it again on Try again", async () => {
     submit.mockClear();
+    transformed.length = 0;
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list() },
+        global,
     });
     const composer = page.findComponent(ChatComposer);
 
     await composer.vm.$emit("update:modelValue", "Hello");
     await composer.vm.$emit("send");
-    submit.mock.calls[0][1].onError();
+    await composer.vm.$emit("update:modelValue", "Meanwhile");
+    submit.mock.calls[0][1].onError({ body: "Too long" });
     await nextTick();
 
-    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Hello");
+    const refusedMessage = page.findComponent(ChatRefusedMessage);
+
+    expect(page.find("[data-turn-refused]").exists()).toBe(true);
+    expect([refusedMessage.props("text"), refusedMessage.props("reason")]).toEqual(["Hello", "Too long"]);
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Meanwhile");
+
+    await refusedMessage.vm.$emit("sendAgain");
+
+    expect(submit).toHaveBeenCalledTimes(2);
+    expect(transformed[1]?.()).toMatchObject({ body: "Hello" });
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Meanwhile");
     expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
 });
 
-it("keeps a refused message beside what was typed since, and puts it back after it", async () => {
+it("puts a refused message back after what was typed since", async () => {
     submit.mockClear();
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list() },
@@ -125,11 +144,8 @@ it("keeps a refused message beside what was typed since, and puts it back after 
     await composer.vm.$emit("update:modelValue", "Hello");
     await composer.vm.$emit("send");
     await composer.vm.$emit("update:modelValue", "Meanwhile");
-    submit.mock.calls[0][1].onError();
+    submit.mock.calls[0][1].onError({});
     await nextTick();
-
-    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Meanwhile");
-    expect(page.findComponent(ChatRefusedMessage).props("text")).toBe("Hello");
 
     await page.findComponent(ChatRefusedMessage).vm.$emit("putBack");
 

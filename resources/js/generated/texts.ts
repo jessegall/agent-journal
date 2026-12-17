@@ -31,6 +31,7 @@ export const texts = {
     "chat.frontend.form.refused_message.discard": "Discard",
     "chat.frontend.form.refused_message.not_sent": "Not sent",
     "chat.frontend.form.refused_message.put_back": "Edit",
+    "chat.frontend.form.refused_message.try_again": "Try again",
     "chat.frontend.list.activity_item.refused": "Refused",
     "chat.frontend.list.mark_group.steps": ":count steps",
     "chat.frontend.list.shell_segments.exit": ":time · exit :exit_code",

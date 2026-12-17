@@ -11,7 +11,6 @@ import ChatComposer from "../components/form/ChatComposer.vue";
 import ChatRefusedMessage from "../components/form/ChatRefusedMessage.vue";
 import ChatMarkDialog from "../components/dialog/ChatMarkDialog.vue";
 import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
-import FieldNote from "@components/form/FieldNote.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
@@ -32,6 +31,17 @@ type SentMessage = {
     body: string;
     files: File[];
     replyTo: ChatReplyData | null;
+};
+
+type MessageValues = {
+    body: string;
+    files: File[];
+    repliesToMessageId: string | null;
+};
+
+type RefusedMessage = {
+    sent: SentMessage;
+    reason: string | null;
 };
 
 type Turn = {
@@ -65,7 +75,7 @@ const replyingTo = ref<ChatReplyData | null>(null);
 const selectedMarkId = ref<string | null>(null);
 const revision = ref(0);
 const pendingText = ref<string | null>(null);
-const refused = ref<SentMessage | null>(null);
+const refused = ref<RefusedMessage | null>(null);
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
@@ -157,57 +167,57 @@ onMounted(openChat);
 
 function writeMessage(): void {
     const sent: SentMessage = { body: form.body, files: form.files, replyTo: replyingTo.value };
+
+    sendMessage(sent);
+    form.body = "";
+    form.files = [];
+    replyingTo.value = null;
+}
+
+function sendAgain(): void {
+    const message = refused.value;
+
+    if (message === null) return;
+
+    refused.value = null;
+    sendMessage(message.sent);
+}
+
+function sendMessage(sent: SentMessage): void {
     let isSettled = false;
-    form.repliesToMessageId = sent.replyTo?.id ?? null;
     pendingText.value = sent.body;
-    form.submit(writeChatMessage(props.conversation.key), {
+    form.transform(() => valuesOf(sent)).submit(writeChatMessage(props.conversation.key), {
         preserveScroll: true,
         onSuccess: () => {
             isSettled = true;
         },
-        onError: () => {
+        onError: (errors: Record<string, string>) => {
             isSettled = true;
-            pendingText.value = null;
-            keepRefused(sent);
+            refuse(sent, Object.values(errors)[0] ?? null);
         },
         onFinish: () => {
-            if (!isSettled) {
-                pendingText.value = null;
-                refused.value = sent;
-            }
+            if (!isSettled) refuse(sent, null);
         },
     });
-    form.body = "";
-    form.files = [];
-    replyingTo.value = null;
+}
+
+function valuesOf(sent: SentMessage): MessageValues {
+    return { body: sent.body, files: sent.files, repliesToMessageId: sent.replyTo?.id ?? null };
+}
+
+function refuse(sent: SentMessage, reason: string | null): void {
+    pendingText.value = null;
+    refused.value = { sent, reason };
 }
 
 function forgetPendingText(): void {
     pendingText.value = null;
 }
 
-function keepRefused(sent: SentMessage): void {
-    if (isUnchangedSince(sent)) {
-        form.body = sent.body;
-        form.files = sent.files;
-        replyingTo.value = sent.replyTo;
-
-        return;
-    }
-
-    refused.value = sent;
-}
-
-function isUnchangedSince(sent: SentMessage): boolean {
-    const isSameBody = form.body === "" || form.body === sent.body;
-
-    return isSameBody && form.files.length === 0 && replyingTo.value === null;
-}
-
 function putBackRefused(): void {
-    const message = refused.value;
+    const message = refused.value?.sent;
 
-    if (message === null) return;
+    if (message === undefined) return;
 
     form.body = form.body === "" ? message.body : `${form.body}\n\n${message.body}`;
     form.files = [...form.files, ...message.files];
@@ -374,17 +384,22 @@ async function openChat(): Promise<void> {
                         <ChatPendingMessage :text="pendingText" />
                     </div>
                 </template>
+                <template v-if="refused">
+                    <div class="mb-6 flex flex-col" data-turn-refused>
+                        <ChatRefusedMessage
+                            :text="refused.sent.body"
+                            :reason="refused.reason"
+                            @send-again="sendAgain"
+                            @put-back="putBackRefused"
+                            @discard="refused = null"
+                        />
+                    </div>
+                </template>
             </InfiniteScroll>
         </div>
         <div class="flex flex-col gap-1.5 pb-3.5" data-chat-footer>
             <template v-if="dock">
                 <ChatDock :dock="dock" @emptied="composer?.focus()" />
-            </template>
-            <template v-if="form.errors.body">
-                <FieldNote tone="error" data-chat-send-refused>{{ form.errors.body }}</FieldNote>
-            </template>
-            <template v-if="refused">
-                <ChatRefusedMessage :text="refused.body" @put-back="putBackRefused" @discard="refused = null" />
             </template>
             <template v-if="agentBar || agentMenu">
                 <div class="flex h-7 min-w-0 items-center gap-3 px-1" data-chat-agent-line>
