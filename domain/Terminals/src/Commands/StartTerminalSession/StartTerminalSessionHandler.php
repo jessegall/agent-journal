@@ -12,6 +12,7 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -51,7 +52,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      *
      * @param  StartTerminalSessionCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
+     * @return Generator<int, AddAgentToChosenProfile|CreateLinkCommand|PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
      */
     public function handle(StartTerminalSessionCommand $command, Actor $actor): Generator
     {
@@ -77,7 +78,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  Option<Account>  $local
      * @param  Option<Account>  $chosen
-     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRunResource>
+     * @return Generator<int, AddAgentToChosenProfile|CreateLinkCommand|PublishAgentFilesCommand, mixed, DriverRunResource>
      */
     private function startChat(
         StartTerminalSessionCommand $command,
@@ -121,6 +122,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $runReference = new RecordReference(self::RUN_TYPE, $run->id);
 
         TerminalChat::create($actor, $project, $agent, $inboxReference, $runReference, $command->chat);
+
+        yield new CreateLinkCommand($inboxReference->toText(), $project->toText());
 
         yield new AddAgentToChosenProfile($conversation->agentActorId, $command->chat->tabChoices);
         yield new PublishAgentFilesCommand([$conversation->agentActorId]);

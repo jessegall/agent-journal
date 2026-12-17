@@ -968,7 +968,7 @@ readonly copyLabel: string,
 readonly copiedLabel: string,
 readonly cancelLabel: string,
 readonly cancelHref: string,
-readonly startedActorId: string | null,
+readonly project: string | null,
 };
 export type LockedFile = {
 readonly url: string,
@@ -2072,6 +2072,7 @@ readonly started: undefined | null,
 readonly finished: undefined | null,
 readonly target: string | null,
 readonly beat: undefined | null,
+readonly requested: undefined | null,
 };
 export type UpdateStep = 'build' | 'install' | 'restart';
 export type UsageData = {

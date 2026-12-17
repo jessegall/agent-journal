@@ -135,11 +135,16 @@ abstract readonly class AccountProvider implements Castable
     abstract public function models(): array;
 
     /**
-     * How hard an agent on the provider may think, the default first.
+     * How hard an agent on the provider may think, from the least to the most.
      *
      * @return list<DriverEffort>
      */
     abstract public function efforts(): array;
+
+    /**
+     * The effort an agent on the provider starts on when none is chosen.
+     */
+    abstract public function defaultEffort(): DriverEffort;
 
     /**
      * The provider's cheapest model, for a short job such as drafting a form.
@@ -248,7 +253,7 @@ abstract readonly class AccountProvider implements Castable
     }
 
     /**
-     * The names of the provider's efforts, the default first.
+     * The names of the provider's efforts, from the least to the most.
      *
      * @return list<string>
      */

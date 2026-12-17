@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\LocalProjectStartData;
@@ -12,6 +13,7 @@ use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
 use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
@@ -68,7 +70,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $project = SetupProjectData::fromSession($session)->flatMap(self::projectOf(...));
         $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndStartCommand());
         $expiresAt = $command->flatMap(static fn (): Option => $project->get()->linkCodeExpiry());
-        $startedActorId = $project->flatMap(static fn (Project $waiting): Option => $waiting->firstWorkingActorId());
+        $projectReference = $project->map(self::referenceOf(...));
 
         return LocalProjectStartData::builder()
             ->option($option)
@@ -84,8 +86,19 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             ->copiedLabel(__('projects.pages.setups.local.copied_label'))
             ->cancelLabel(__('projects.choices.local_start.cancel_label'))
             ->cancelHref(route('setup.connect.local.destroy'))
-            ->startedActorId($startedActorId)
+            ->project($projectReference)
             ->build();
+    }
+
+    /**
+     * A project changes the choices: made, linked, or an agent that started or ended in it.
+     */
+    #[Override]
+    public function invalidatedBy(): array
+    {
+        return [
+            ProjectEvent::class,
+        ];
     }
 
     /**
@@ -347,5 +360,13 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             ->heldNear($source->location, $source->identity)
             ->heldByOthersThan($actor->getKey())
             ->exists();
+    }
+
+    /**
+     * The project as a record reference, written type:id.
+     */
+    private static function referenceOf(Project $project): string
+    {
+        return RecordReference::of($project)->toText();
     }
 }

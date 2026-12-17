@@ -39,17 +39,66 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         );
     }
 
+    public function test_two_agents_given_the_same_messages_each_keep_their_own_delivery(): void
+    {
+        $firstId = $this->actor()->getKey();
+        $secondId = $this->newActor()->getKey();
+
+        $this->dispatch(new RecordTurnDeliveryCommand($firstId, 'inbox-1', $this->observed(TurnDeliveryStatus::Sending)));
+        $this->dispatch(new RecordTurnDeliveryCommand($secondId, 'inbox-1', $this->observed(TurnDeliveryStatus::Waiting)));
+
+        $this->assertSame(2, TurnDelivery::query()->count());
+    }
+
+    public function test_a_taken_batch_keeps_a_waiting_delivery_to_the_messages_it_did_not_take(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $waiting = $this->observedOf(['message-1', 'message-2'], TurnDeliveryStatus::Waiting);
+        $taken = $this->observedOf(['message-2', 'message-3'], TurnDeliveryStatus::Accepted);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, 'inbox-1', $waiting));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, 'inbox-1', $taken));
+
+        $left = TurnDelivery::query()->forCause($waiting->causeKey)->sole();
+
+        $this->assertSame([['message-1'], TurnDeliveryStatus::Waiting, 2], [$left->message_ids, $left->status, $left->version]);
+    }
+
+    public function test_a_batch_that_took_every_waiting_message_ends_the_wait(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $waiting = $this->observedOf(['message-1'], TurnDeliveryStatus::Waiting);
+        $taken = $this->observedOf(['message-1', 'message-2'], TurnDeliveryStatus::Accepted);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, 'inbox-1', $waiting));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, 'inbox-1', $taken));
+
+        $this->assertSame(1, TurnDelivery::query()->count());
+        $this->assertTrue(TurnDelivery::query()->forCause($waiting->causeKey)->option()->isEmpty());
+    }
+
     /**
      * What a turn observed of the delivery of two messages.
      */
     private function observed(TurnDeliveryStatus $status): DeliveryObservation
     {
+        return $this->observedOf(['message-1', 'message-2'], $status);
+    }
+
+    /**
+     * What a turn observed of the delivery of the messages, keyed by the newest of them.
+     *
+     * @param  list<string>  $messageIds
+     * @param  TurnDeliveryStatus  $status
+     * @return DeliveryObservation
+     */
+    private function observedOf(array $messageIds, TurnDeliveryStatus $status): DeliveryObservation
+    {
+        $newestId = array_last($messageIds);
+
         return DeliveryObservation::from([
-            'causeKey' => 'inbox:inbox-1:message-2',
-            'messageIds' => [
-                'message-1',
-                'message-2',
-            ],
+            'causeKey' => "inbox:inbox-1:{$newestId}",
+            'messageIds' => $messageIds,
             'status' => $status,
         ]);
     }

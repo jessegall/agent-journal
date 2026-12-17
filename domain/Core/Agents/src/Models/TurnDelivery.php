@@ -36,6 +36,7 @@ use PhpOption\Option;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingAny(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forCause(string $causeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -43,7 +44,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> uncertain()
+ * @method static \App\Engine\Domains\ModelQuery<static> sending()
  * @method static \App\Engine\Domains\ModelQuery<static> unsettled()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  *
@@ -119,14 +120,25 @@ final class TurnDelivery extends RootModel
     }
 
     /**
-     * Counts the delivery as taken by a later turn that handed all its messages over.
+     * Keeps a waiting delivery to the messages a later turn did not take: it goes once that turn took them all, and holds
+     * only the rest when it took some. A delivery that is not waiting keeps what it holds.
      */
-    public function settleWith(DeliveryObservation $observation): void
+    public function retainWaiting(DeliveryObservation $taken): void
     {
-        $isCovered = array_diff($this->message_ids, $observation->messageIds) === [];
+        if ($this->status->isNot(TurnDeliveryStatus::Waiting)) {
+            return;
+        }
 
-        if ($isCovered && $this->status->is(TurnDeliveryStatus::Waiting)) {
-            $this->status = TurnDeliveryStatus::Accepted;
+        $left = array_values(array_diff($this->message_ids, $taken->messageIds));
+
+        if ($left === []) {
+            $this->delete();
+
+            return;
+        }
+
+        if ($left !== $this->message_ids) {
+            $this->message_ids = $left;
             $this->version++;
 
             $this->save();
@@ -278,8 +290,22 @@ final class TurnDelivery extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function uncertain(Builder $query): void
+    protected function sending(Builder $query): void
     {
         $query->where('status', TurnDeliveryStatus::Sending);
+    }
+
+    /**
+     * Limits the deliveries to those that hold any of the messages.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $messageIds
+     */
+    #[Scope]
+    protected function containingAny(Builder $query, array $messageIds): void
+    {
+        $ids = json_encode($messageIds, JSON_THROW_ON_ERROR);
+
+        $query->whereRaw('message_ids ??| array(select jsonb_array_elements_text(?::jsonb))', [$ids]);
     }
 }

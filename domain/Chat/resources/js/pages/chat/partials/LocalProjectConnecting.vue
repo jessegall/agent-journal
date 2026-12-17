@@ -5,7 +5,7 @@ import type { LocalProjectStartData } from "@generated/types/core";
 
 /**
  * New chat while it connects a project on the user's machine: the command to run in its folder, how long it works, and
- * Cancel, which withdraws it.
+ * Cancel, which withdraws it; once the folder is linked, only the title until the chat opens.
  */
 
 // ----------[ Setup ]----------
@@ -33,11 +33,11 @@ const emit = defineEmits<{
                 :expires-label="start.expiresLabel"
                 :expires-at="start.expiresAt"
             />
+            <div class="flex">
+                <GhostButton :pending="isCancelling" data-new-chat-cancel @click="emit('cancel')">
+                    {{ start.cancelLabel }}
+                </GhostButton>
+            </div>
         </template>
-        <div class="flex">
-            <GhostButton :pending="isCancelling" data-new-chat-cancel @click="emit('cancel')">
-                {{ start.cancelLabel }}
-            </GhostButton>
-        </div>
     </div>
 </template>

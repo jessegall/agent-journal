@@ -14,13 +14,13 @@ use Domain\Core\Agents\Models\TurnDelivery;
 final readonly class RecordTurnDeliveryHandler extends CommandHandler
 {
     /**
-     * Records the observation on the batch's delivery, locked first; a batch taken also settles the earlier waiting
-     * deliveries whose messages it held.
+     * Records the observation on the agent's delivery of the batch, locked first; a batch taken also keeps the earlier
+     * waiting deliveries that held its messages to the ones it did not take.
      */
     public function handle(RecordTurnDeliveryCommand $command, Actor $actor): TurnDelivery
     {
         $observation = $command->observation;
-        $previous = TurnDelivery::query()->forCause($observation->causeKey)->lockForUpdate()->option();
+        $previous = TurnDelivery::query()->ofActor($actor)->forCause($observation->causeKey)->lockForUpdate()->option();
         $delivery = TurnDelivery::record($previous, $actor, $command->inboxId, $observation);
 
         if ($observation->status->is(TurnDeliveryStatus::Accepted)) {
@@ -28,11 +28,12 @@ final readonly class RecordTurnDeliveryHandler extends CommandHandler
                 ->ofActor($actor)
                 ->inInbox($command->inboxId)
                 ->waiting()
+                ->containingAny($observation->messageIds)
                 ->lockForUpdate()
                 ->get();
 
             foreach ($waitingDeliveries as $waiting) {
-                $waiting->settleWith($observation);
+                $waiting->retainWaiting($observation);
             }
         }
 

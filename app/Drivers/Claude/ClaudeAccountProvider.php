@@ -178,6 +178,15 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function defaultEffort(): DriverEffort
+    {
+        return Effort::Medium;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function cheapestModel(): DriverModel
     {
         return Model::Haiku;

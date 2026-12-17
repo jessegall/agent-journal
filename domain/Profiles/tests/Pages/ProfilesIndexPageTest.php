@@ -72,7 +72,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
             ->has('frame.forms.0.fields.1.options', count($providers))
             ->where('frame.forms.0.fields.2.parentName', 'program')
             ->where('frame.forms.0.fields.2.options', $models)
-            ->where('frame.forms.0.fields.3.value', $providers[0]->effortKeys()[0])
+            ->where('frame.forms.0.fields.3.value', $providers[0]->defaultEffort()->key())
             ->where('frame.forms.0.fields.4.type', 'markdown')
             ->where('frame.forms.0.fields.4.options', fn (Collection $options): bool => $options->contains('value', 'agent.name')));
     }

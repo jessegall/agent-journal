@@ -68,6 +68,27 @@ final readonly class ProjectChoiceReader
     }
 
     /**
+     * The event groups that change the choices of any domain that offers projects.
+     *
+     * @return list<class-string>
+     */
+    public function invalidatedBy(): array
+    {
+        $groups = [];
+
+        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
+            /**
+             * @var ProjectChoiceSource $source
+             */
+            $source = $this->container->make($domain->projectChoiceSource());
+
+            array_push($groups, ...$source->invalidatedBy());
+        }
+
+        return array_values(array_unique($groups));
+    }
+
+    /**
      * Whether any domain that offers projects lets the actor choose the project.
      */
     public function offers(Actor $actor, string $projectId): bool

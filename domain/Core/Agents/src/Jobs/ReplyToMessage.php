@@ -143,7 +143,8 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         $uncertain = TurnDelivery::query()
             ->ofActorId($this->actorId)
             ->inInbox($this->inboxId)
-            ->uncertain()
+            ->sending()
+            ->containingAny($waitingIds)
             ->pluck('message_ids')
             ->flatten()
             ->all();

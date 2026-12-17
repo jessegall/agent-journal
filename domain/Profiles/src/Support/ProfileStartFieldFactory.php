@@ -43,7 +43,7 @@ final readonly class ProfileStartFieldFactory
         $providers = self::offered();
         $first = $providers[0];
 
-        return new self($providers, $first, $first->modelKeys()[0], $first->effortKeys()[0]);
+        return new self($providers, $first, $first->modelKeys()[0], $first->defaultEffort()->key());
     }
 
     /**

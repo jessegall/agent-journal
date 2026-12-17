@@ -11,9 +11,12 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\ProjectsDomain;
@@ -26,6 +29,11 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
 {
+    /**
+     * The chat a terminal started in the connected project.
+     */
+    private const string STARTED_CHAT_ID = '01JSTARTEDCHAT000000000000';
+
     use SeedsLinks;
     use SeedsStorage;
 
@@ -166,6 +174,21 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.localStarts.0.expiresAt', fn (string $time): bool => $time !== '')
             ->where('form.localStarts.0.cancelHref', route('setup.connect.local.destroy'))
             ->where('form.startedChatHref', null));
+    }
+
+    public function test_the_chat_started_in_the_project_a_local_start_connects_is_the_one_to_open(): void
+    {
+        $this->actor();
+
+        $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
+
+        $project = $this->get('/chats/new')->inertiaProps('form.localStarts.0.project');
+        $chat = RecordReference::to(Inbox::class, self::STARTED_CHAT_ID);
+
+        $this->dispatch(new CreateLinkCommand($chat->toText(), $project));
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.startedChatHref', route('chats.show', ['inbox' => self::STARTED_CHAT_ID])));
     }
 
     /**

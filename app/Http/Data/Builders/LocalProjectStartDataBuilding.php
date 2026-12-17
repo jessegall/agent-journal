@@ -34,7 +34,7 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
         'copiedLabel',
         'cancelLabel',
         'cancelHref',
-        'startedActorId',
+        'project',
     ];
 
     /**
@@ -181,14 +181,14 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the started actor id set.
+     * The builder with the project set.
      *
-     * @param  Option<string>  $startedActorId
+     * @param  Option<string>  $project
      * @return self
      */
-    public function startedActorId(Option $startedActorId): self
+    public function project(Option $project): self
     {
-        return $this->with('startedActorId', $startedActorId);
+        return $this->with('project', $project);
     }
 
     /**

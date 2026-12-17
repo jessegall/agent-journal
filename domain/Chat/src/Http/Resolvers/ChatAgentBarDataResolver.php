@@ -15,7 +15,6 @@ use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Chat\Support\AgentWaitCache;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
@@ -37,7 +36,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private ChatRequest $request,
         private DriverRunStore $runs,
         private DriverRegistry $drivers,
-        private AgentWaitCache $waits,
         private PresenceReader $presence,
         private ActorResolver $actors,
         private ChatAgentReader $chatAgents,
@@ -128,7 +126,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function waitingForOf(Agent $agent, bool $hasUnread): Option
     {
-        foreach ($this->waits->waitOf($agent->actor_id) as $title) {
+        foreach ($this->agents->waitOf($agent->actor_id) as $title) {
             return new Some($title);
         }
 

@@ -10,7 +10,6 @@ const forms: { errors: Record<string, string> }[] = [];
 const visits: { url: string; data: Record<string, unknown> }[] = [];
 const deletes: string[] = [];
 const opened: string[] = [];
-const poll = { start: vi.fn(), stop: vi.fn() };
 
 vi.mock("@inertiajs/vue3", () => ({
     router: {
@@ -18,7 +17,6 @@ vi.mock("@inertiajs/vue3", () => ({
         delete: (url: string) => deletes.push(url),
         visit: (url: string) => opened.push(url),
     },
-    usePoll: () => poll,
     useForm: (data: Record<string, unknown>) => {
         const form = reactive({
             ...data,
@@ -54,7 +52,7 @@ const form = {
     projects: [],
     defaultProject: null,
     agentLabel: "Agent",
-    accounts: [{ id: "a1", label: "Work", models: ["opus", "sonnet"], efforts: ["high", "low"] }],
+    accounts: [{ id: "a1", label: "Work", models: ["opus", "sonnet"], efforts: ["low", "high"], defaultEffort: "high" }],
     modelLabel: "Model",
     effortLabel: "Effort",
     noAccountText: "Add an account first.",
@@ -112,7 +110,6 @@ beforeEach(() => {
     visits.splice(0);
     deletes.splice(0);
     opened.splice(0);
-    poll.start.mockClear();
     forms.splice(0);
 });
 
@@ -237,7 +234,7 @@ function localStart(command: string | null) {
         copiedLabel: "Copied",
         cancelLabel: "Cancel",
         cancelHref: "/setup/local",
-        startedActorId: null,
+        project: null,
     };
 }
 
@@ -257,18 +254,29 @@ it("offers Start for a local project, hides the name, profile and agent, and mak
     expect(visits[0]).toMatchObject({ url: "/setup/local", data: { startsChat: true } });
 });
 
-it("shows only the command and Cancel while it connects, reads again, and opens the chat once it started", async () => {
+it("shows only the command while it connects, keeps waiting once the command was used, and opens the started chat", async () => {
     const view = page({ localStarts: [localStart("curl x | sh")] } as unknown as Partial<NewChatFormData>);
 
     expect(view.get("form").attributes("style")).toContain("display: none");
     expect(view.find("local-project-connecting-stub").exists()).toBe(true);
-    expect(poll.start).toHaveBeenCalled();
+
+    await view.setProps({ form: { ...form, localStarts: [localStart(null)] } });
+
+    expect(view.find("local-project-connecting-stub").exists()).toBe(true);
+
+    await view.setProps({ form: { ...form, localStarts: [localStart(null)], startedChatHref: "/chats/1" } });
+
+    expect(opened).toEqual(["/chats/1"]);
+});
+
+it("withdraws the project on Cancel and opens no chat after it", async () => {
+    const view = page({ localStarts: [localStart("curl x | sh")] } as unknown as Partial<NewChatFormData>);
 
     (view.getComponent({ name: "LocalProjectConnecting" }) as VueWrapper).vm.$emit("cancel");
 
     expect(deletes).toEqual(["/setup/local"]);
 
-    await view.setProps({ form: { ...form, localStarts: [localStart("curl x | sh")], startedChatHref: "/chats/1" } });
+    await view.setProps({ form: { ...form, localStarts: [localStart(null)], startedChatHref: "/chats/1" } });
 
-    expect(opened).toEqual(["/chats/1"]);
+    expect(opened).toEqual([]);
 });

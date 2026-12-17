@@ -29,6 +29,13 @@ interface ProjectChoiceSource
     public function localStart(Session $session): LocalProjectStartData;
 
     /**
+     * The event groups that change the choices, such as a project linked or an agent that started in one.
+     *
+     * @return list<class-string>
+     */
+    public function invalidatedBy(): array;
+
+    /**
      * Whether the actor can choose the project, checked for the one project alone.
      */
     public function offers(Actor $actor, string $projectId): bool;

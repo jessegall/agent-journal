@@ -71,7 +71,7 @@ final class CreateProfileTest extends EngineTestCase
 
         $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::from($values)));
 
-        $this->assertSame(Codex\Effort::cases()[0]->value, $profile->effort);
+        $this->assertSame(Codex\Effort::Medium->value, $profile->effort);
     }
 
     public function test_a_model_and_an_effort_of_a_different_program_are_refused(): void

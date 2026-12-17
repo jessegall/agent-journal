@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Drivers\Contracts\AgentNotice;
+use App\Engine\States\KnownFrameReader;
 use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -24,17 +26,43 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Database\Eloquent\Collection;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The reads and writes of the Agents domain.
  */
 final readonly class AgentsApi implements DomainApi
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(
+        private CommandBus $commands,
+        private KnownFrameReader $frames,
+        private ActorResolver $actors,
+    ) {}
 
     // ----------[ Reads ]----------
+
+    /**
+     * What the actor's newest wait waits for, from the waits on its stack; none while it waits for nothing.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function waitOf(string $actorId): Option
+    {
+        $actor = $this->actors->actorOf($actorId);
+
+        foreach ($this->frames->statesOf($actor) as $state) {
+            if ($state instanceof WaitingState) {
+                return new Some($state->title);
+            }
+        }
+
+        return None::create();
+    }
 
     /**
      * Finds the agent with the id, if there is one.

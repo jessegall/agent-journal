@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Records\Events\LinkEvent;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
@@ -19,18 +21,15 @@ use App\Http\Screens\Contracts\Screen;
 use App\Http\Support\SetupOptionReader;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Http\Requests\NewChatRequest;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Chat\Support\RecordChatReader;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
+use Inertia\LiveProp;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Lazy;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -50,11 +49,8 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(SetupOptionReader::class)]
     public SetupOptionReader $setupOptions;
 
-    #[Hidden, FromContainer(ActorsApi::class)]
-    public ActorsApi $actors;
-
-    #[Hidden, FromContainer(InboxesApi::class)]
-    public InboxesApi $inboxes;
+    #[Hidden, FromContainer(RecordChatReader::class)]
+    public RecordChatReader $recordChats;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -71,11 +67,15 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * What the new chat form shows and offers.
+     * What the new chat form shows and offers, read again as the projects to choose from change, such as when a local
+     * project was linked and its chat started.
      */
     #[Computed]
-    public ClosureLazy|NewChatFormData $form {
-        get => Lazy::closure($this->formOf(...));
+    public LiveProp|NewChatFormData $form {
+        get => DataResolver::liveReadOf($this->formOf(...), [
+            ...$this->projectChoices->invalidatedBy(),
+            LinkEvent::class,
+        ]);
     }
 
     /**
@@ -148,30 +148,30 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The address of the chat an agent started in the folder a local start linked; none before it started.
+     * The address of the chat started in the project a local start connects; none before it started.
      *
      * @param  list<LocalProjectStartData>  $localStarts
      * @return Option<string>
      */
     private function startedChatHrefOf(array $localStarts): Option
     {
-        $startedActorId = Option::fromValue(array_last($localStarts))
-            ->flatMap(static fn (LocalProjectStartData $start): Option => $start->startedActorId);
+        $project = Option::fromValue(array_last($localStarts))
+            ->flatMap(static fn (LocalProjectStartData $start): Option => $start->project);
 
-        return $startedActorId->flatMap($this->actors->find(...))->flatMap($this->newestChatHrefOf(...));
+        return $project->map(RecordReference::fromText(...))->flatMap($this->newestChatHrefOf(...));
     }
 
     /**
-     * The address of the agent's newest chat; none when it is in no chat yet.
+     * The address of the newest chat about the record; none while no chat is about it.
      *
-     * @param  Actor  $agent
+     * @param  RecordReference  $record
      * @return Option<string>
      */
-    private function newestChatHrefOf(Actor $agent): Option
+    private function newestChatHrefOf(RecordReference $record): Option
     {
-        $inbox = Option::fromValue($this->inboxes->forActor($agent)->first());
+        $inboxId = Option::fromValue(array_last($this->recordChats->chatIdsOf($record)));
 
-        return $inbox->map(static fn (Inbox $chat): string => route('chats.show', ['inbox' => $chat->id]));
+        return $inboxId->map(static fn (string $id): string => route('chats.show', ['inbox' => $id]));
     }
 
     /**

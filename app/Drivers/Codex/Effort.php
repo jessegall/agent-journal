@@ -18,8 +18,8 @@ enum Effort: string implements DriverEffort
     use ComparesSelf;
     use KeyedByValue;
 
-    case Medium = 'medium';
     case Low = 'low';
+    case Medium = 'medium';
     case High = 'high';
     case ExtraHigh = 'xhigh';
     case Max = 'max';

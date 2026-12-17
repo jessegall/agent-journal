@@ -14,6 +14,7 @@ use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(ResumeTurnDeliveryCommand::class)]
@@ -34,7 +35,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2');
     }
 
-    public function test_a_wait_whose_messages_a_later_turn_took_is_settled_and_offers_no_resume(): void
+    public function test_a_wait_whose_messages_a_later_turn_took_ends_and_offers_no_resume(): void
     {
         $delivery = $this->waitingDelivery();
 
@@ -50,11 +51,11 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
 
         $this->dispatch(new RecordTurnDeliveryCommand($delivery->actor_id, 'inbox-1', $observation));
 
-        $this->assertSame(TurnDeliveryStatus::Accepted, TurnDelivery::query()->findOrFail($delivery->id)->status);
+        $this->assertTrue(TurnDelivery::query()->whereKey($delivery->id)->option()->isEmpty());
 
         $this->assertThrows(
             fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::from(['version' => 2]))),
-            AgentRefused::class,
+            ModelNotFoundException::class,
         );
     }
 

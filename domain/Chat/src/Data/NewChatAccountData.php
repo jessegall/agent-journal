@@ -23,6 +23,7 @@ final class NewChatAccountData extends JournalData
      * @param  DriverMarkData  $mark
      * @param  list<string>  $models
      * @param  list<string>  $efforts
+     * @param  string  $defaultEffort  the effort a new chat starts on
      */
     public function __construct(
         #[Ulid]
@@ -31,6 +32,7 @@ final class NewChatAccountData extends JournalData
         public readonly DriverMarkData $mark,
         public readonly array $models,
         public readonly array $efforts,
+        public readonly string $defaultEffort,
     ) {}
 
     /**
@@ -42,7 +44,8 @@ final class NewChatAccountData extends JournalData
         $mark = $provider->mark();
         $models = $provider->modelKeys();
         $efforts = $provider->effortKeys();
+        $defaultEffort = $provider->defaultEffort()->key();
 
-        return new self($account->id, $account->label, $mark, $models, $efforts);
+        return new self($account->id, $account->label, $mark, $models, $efforts, $defaultEffort);
     }
 }

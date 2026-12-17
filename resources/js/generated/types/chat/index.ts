@@ -489,6 +489,7 @@ readonly label: string,
 readonly mark: DriverMarkData,
 readonly models: string[],
 readonly efforts: string[],
+readonly defaultEffort: string,
 };
 export type NewChatFormData = {
 readonly title: string,

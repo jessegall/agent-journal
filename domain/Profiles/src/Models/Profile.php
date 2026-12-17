@@ -388,12 +388,12 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Gives a new profile without an effort the first of its program.
+     * Gives a new profile without an effort its program's default.
      */
     private function setMissingEffort(): void
     {
         if (! $this->hasAttribute('effort')) {
-            $this->effort = $this->program->effortKeys()[0];
+            $this->effort = $this->program->defaultEffort()->key();
         }
     }
 

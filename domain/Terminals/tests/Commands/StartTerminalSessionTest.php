@@ -10,6 +10,7 @@ use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -27,6 +28,7 @@ use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
@@ -84,6 +86,15 @@ final class StartTerminalSessionTest extends EngineTestCase
         $this->assertSame(InboxSubject::of($chat->inbox_id), $run->subject);
 
         $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'working_folder' => '/projects/journal']);
+        $source = RecordReference::to(Inbox::class, $chat->inbox_id);
+        $target = RecordReference::to(Project::class, $chat->project_id);
+
+        $this->assertDatabaseHas('record_links', [
+            'source_type' => $source->type,
+            'source_id' => $source->id,
+            'target_type' => $target->type,
+            'target_id' => $target->id,
+        ]);
 
         $this->assertSame([
             __('agents.model.agent.default_local_name', ['number' => $created->number]),

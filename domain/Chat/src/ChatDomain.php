@@ -70,7 +70,6 @@ use Domain\Chat\Instructions\ChatInstructionSource;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
-use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Listeners\MarkProcessOfChat;
@@ -220,7 +219,6 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
                 LogAgentShellSegment::class,
             ],
             AgentWaitEvent::class => [
-                FlagAgentWait::class,
             ],
             SessionReplyPrepared::class => [
                 MarkSessionCompaction::class,

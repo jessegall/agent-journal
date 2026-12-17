@@ -36,7 +36,7 @@ final class LocalProjectStartData extends JournalData
      * @param  string  $copiedLabel
      * @param  string  $cancelLabel
      * @param  string  $cancelHref  where Cancel sends, to withdraw the project and its command
-     * @param  Option<string>  $startedActorId  the agent that started working in the linked folder; none before
+     * @param  Option<string>  $project  the project the command connects, as a record reference; none before Start
      */
     public function __construct(
         public readonly CreationOptionData $option,
@@ -55,6 +55,6 @@ final class LocalProjectStartData extends JournalData
         public readonly string $cancelLabel,
         public readonly string $cancelHref,
         #[WithCastAndTransformer(OptionCast::class)]
-        public readonly Option $startedActorId,
+        public readonly Option $project,
     ) {}
 }

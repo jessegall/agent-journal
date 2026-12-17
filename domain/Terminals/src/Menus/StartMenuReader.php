@@ -193,7 +193,7 @@ final readonly class StartMenuReader
             'program' => $provider->key(),
             'account' => self::offeredOrFirst($selection->account, $accounts),
             'model' => self::offeredOrFirst($selection->model, $models),
-            'effort' => self::offeredOrFirst($selection->effort, $efforts),
+            'effort' => in_array($selection->effort, $efforts, true) ? $selection->effort : $provider->defaultEffort()->key(),
             'wake' => $this->deliveryMethodOf($project, $provider, $selection),
             'tabChoices' => $selection->tabChoices,
             'canType' => $selection->canType,

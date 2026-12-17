@@ -16,6 +16,7 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitEnded;
@@ -106,12 +107,16 @@ final class WaitingStateTest extends EngineTestCase
     public function test_a_new_turn_ends_the_wait(): void
     {
         $actorId = $this->waitingActor();
+        $agents = $this->domain(AgentsApi::class);
+
+        $this->assertSame(self::TITLE, $agents->waitOf($actorId)->get());
 
         $this->recordEvents();
 
         $this->hookOf($actorId, 'SessionStart');
 
         $this->assertRaised(AgentWaitEnded::class);
+        $this->assertTrue($agents->waitOf($actorId)->isEmpty());
     }
 
     /**

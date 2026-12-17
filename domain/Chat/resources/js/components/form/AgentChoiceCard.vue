@@ -38,7 +38,7 @@ const efforts = computed(() => (account.value?.efforts ?? []).map((value) => ({ 
 function chooseAccount(choice: NewChatAccountData): void {
     accountId.value = choice.id;
     model.value = choice.models[0] ?? "";
-    effort.value = choice.efforts[0] ?? "";
+    effort.value = choice.defaultEffort;
 }
 </script>
 

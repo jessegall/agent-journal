@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useForm, usePoll } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import { translate } from "@shared/translate";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
@@ -13,7 +13,7 @@ import NewChatAgent from "./partials/NewChatAgent.vue";
 import LocalProjectConnecting from "./partials/LocalProjectConnecting.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { ChatNewPage } from "@generated/types/chat";
-import type { CreationOptionData } from "@generated/types/core";
+import type { CreationOptionData, LocalProjectStartData } from "@generated/types/core";
 
 /**
  * The page that starts a new chat, as the design draws it: its name, the profile and project it starts from, the
@@ -28,7 +28,6 @@ const FIRST_ACCOUNT = props.form.accounts[0];
 const NO_PROJECT_ICON = "dash" as const;
 const PROJECT_FOLDER = "project-folder";
 const SEPARATE_COPY = "separate-copy";
-const POLL_INTERVAL = 2000;
 
 // ----------[ State ]----------
 
@@ -39,10 +38,11 @@ const values = useForm({
     folder: PROJECT_FOLDER,
     account: FIRST_ACCOUNT?.id ?? "",
     model: FIRST_ACCOUNT?.models[0] ?? "",
-    effort: FIRST_ACCOUNT?.efforts[0] ?? "",
+    effort: FIRST_ACCOUNT?.defaultEffort ?? "",
 });
 
 const isCancelling = ref(false);
+const isAwaitingChat = ref(isConnectingOnOpen());
 
 // ----------[ Computed ]----------
 
@@ -71,7 +71,8 @@ const projectOptions = computed(() => [
 
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
 const chosenLocalStart = computed(() => props.form.localStarts.find((start) => start.option.value === values.project));
-const connecting = computed(() => props.form.localStarts.find((start) => start.command && start.expiresAt));
+const connecting = computed(() => props.form.localStarts.find(isConnecting));
+const shownStart = computed(() => connecting.value ?? (isAwaitingChat.value ? props.form.localStarts[0] : undefined));
 const startCommand = computed(() => chosenProject.value?.startCommand ?? null);
 const startsElsewhere = computed(() => Boolean(startCommand.value) || chosenLocalStart.value !== undefined);
 const workspaceOptions = computed(() => props.form.folderOptions.map(workspaceOptionOf));
@@ -80,13 +81,7 @@ const refusal = computed(() => Object.values(values.errors)[0]);
 // ----------[ Watchers ]----------
 
 watch(chosenProject, chooseOfferedWorkspace, { immediate: true });
-watch(() => props.form.startedChatHref, openStartedChat);
-
-// ----------[ Composables ]----------
-
-const connectingPoll = usePoll(POLL_INTERVAL, { only: ["form"] }, { autoStart: false, background: "pause" });
-
-watch(connecting, followConnecting, { immediate: true });
+watch(() => props.form.startedChatHref, openStartedChat, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
@@ -144,7 +139,7 @@ function createLocalProject(): void {
     router.post(
         chosenLocalStart.value.createHref,
         { next, startsChat: true },
-        { only: ["form"], preserveState: true, preserveScroll: true },
+        { only: ["form"], preserveState: true, preserveScroll: true, onSuccess: () => (isAwaitingChat.value = true) },
     );
 }
 
@@ -152,6 +147,7 @@ function cancelConnecting(): void {
     if (connecting.value === undefined) return;
 
     isCancelling.value = true;
+    isAwaitingChat.value = false;
     values.project = "";
 
     router.delete(connecting.value.cancelHref, {
@@ -162,16 +158,16 @@ function cancelConnecting(): void {
     });
 }
 
-function followConnecting(start: unknown): void {
-    if (start) {
-        connectingPoll.start();
-    } else {
-        connectingPoll.stop();
-    }
+function isConnectingOnOpen(): boolean {
+    return props.form.localStarts.some(isConnecting);
+}
+
+function isConnecting(start: LocalProjectStartData): boolean {
+    return Boolean(start.command && start.expiresAt);
 }
 
 function openStartedChat(href: string | null): void {
-    if (href && connecting.value) router.visit(href);
+    if (href && isAwaitingChat.value) router.visit(href);
 }
 
 function start(): void {
@@ -195,10 +191,10 @@ function start(): void {
             data-new-chat-form
         >
             <h1 id="new-chat-title" class="m-0 text-title font-medium text-text">{{ form.title }}</h1>
-            <template v-if="connecting">
-                <LocalProjectConnecting :start="connecting" :is-cancelling="isCancelling" @cancel="cancelConnecting" />
+            <template v-if="shownStart">
+                <LocalProjectConnecting :start="shownStart" :is-cancelling="isCancelling" @cancel="cancelConnecting" />
             </template>
-            <form v-show="!connecting" class="flex flex-col" @submit.prevent="start">
+            <form v-show="!shownStart" class="flex flex-col" @submit.prevent="start">
                 <div class="divide-y divide-border">
                     <Field
                         v-show="!chosenLocalStart"
