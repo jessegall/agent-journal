@@ -15,4 +15,12 @@ final class MountReportInvalid extends RuntimeException
     {
         return new self("A mount reported by Docker is missing {$name}.");
     }
+
+    /**
+     * Fails for a target Docker reports twice, or configured twice, so its mount cannot be told apart.
+     */
+    public static function ambiguousTarget(string $target): self
+    {
+        return new self("Docker reports more than one mount at {$target}.");
+    }
 }

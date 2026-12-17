@@ -545,7 +545,18 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $operation = match ($data->mode) {
             FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source, $heldLocks),
-            FolderMode::SeparateCopy => $this->copyCheckoutFor($installationId, $space, $neededBytes),
+            FolderMode::SeparateCopy => $this->volumeCheckoutFor(
+                $installationId,
+                $space,
+                $neededBytes,
+                VolumePurpose::SeparateCopy,
+            ),
+            FolderMode::Worktree => $this->volumeCheckoutFor(
+                $installationId,
+                $space,
+                $neededBytes,
+                VolumePurpose::Worktree,
+            ),
         };
 
         return ProjectCheckout::create($this, $actor, $source, $operation, $data);
@@ -1269,16 +1280,20 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The checkout of a separate copy of the source, in a new volume.
+     * The checkout of a separate copy or a worktree of the source, in a new volume of that purpose.
      */
-    private function copyCheckoutFor(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
-    {
+    private function volumeCheckoutFor(
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+        VolumePurpose $purpose,
+    ): StorageOperation {
         return $this->startVolumeWork(
             $installationId,
             $space,
             $neededBytes,
             StorageOperationType::PrepareCheckout,
-            VolumePurpose::SeparateCopy,
+            $purpose,
         );
     }
 
@@ -1879,9 +1894,11 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     #[Scope]
     protected function holdingFolder(Builder $query, string $machine, string $folder, string $exceptId): void
     {
-        $query->whereKeyNot($exceptId)->whereNull('joined_project_id')->whereHas('link', static function (Builder $link) use ($machine, $folder): void {
-            $link->where('machine', $machine)->where('folder', $folder);
-        })->oldest();
+        $query->whereKeyNot($exceptId)
+            ->whereNull('joined_project_id')
+            ->whereHas('link', static function (Builder $link) use ($machine, $folder): void {
+                $link->where('machine', $machine)->where('folder', $folder);
+            })->oldest();
     }
 
     /**
@@ -1903,9 +1920,11 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     #[Scope]
     protected function linkedWithoutReadySource(Builder $query): void
     {
-        $query->whereNull('joined_project_id')->whereDoesntHave('readySources')->whereHas('link', static function (Builder $link): void {
-            $link->where('status', ProjectLinkStatus::Linked);
-        });
+        $query->whereNull('joined_project_id')
+            ->whereDoesntHave('readySources')
+            ->whereHas('link', static function (Builder $link): void {
+                $link->where('status', ProjectLinkStatus::Linked);
+            });
     }
 
     /**

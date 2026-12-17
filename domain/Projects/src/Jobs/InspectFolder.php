@@ -52,7 +52,12 @@ final class InspectFolder implements BusMessage, ShouldQueue
     private static function inspectionOf(ProjectStorage $storage, FolderInspection $found): StorageInspectionData
     {
         if (! $found->isFinished) {
-            return StorageInspectionData::of($storage, ProjectStorageStatus::NotChecked, None::create(), __('projects.folder_check.slow'));
+            return StorageInspectionData::of(
+                $storage,
+                ProjectStorageStatus::NotChecked,
+                None::create(),
+                __('projects.folder_check.slow'),
+            );
         }
 
         $status = $found->faults === [] ? ProjectStorageStatus::Ready : ProjectStorageStatus::Refused;

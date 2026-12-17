@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Docker\Data\MountConfigData;
 use App\Engine\Docker\DockerClient;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Exceptions\MountReportInvalid;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Http;
@@ -18,6 +21,41 @@ final class ContainerInspectionTest extends EngineTestCase
      * What the real Docker sent for a container that runs only its image's entrypoint, with a fake id.
      */
     private const string RESPONSE = '{"Id":"01jc","State":{"Status":"created","Running":false,"Paused":false,"Restarting":false,"OOMKilled":false,"Dead":false,"Pid":0,"ExitCode":0,"Error":"","StartedAt":"0001-01-01T00:00:00Z","FinishedAt":"0001-01-01T00:00:00Z"},"Config":{"Image":"alpine:3.20","Cmd":null,"WorkingDir":"/","Labels":{}},"Mounts":[]}';
+
+    /**
+     * A container with one folder of a volume mounted, as Docker 29 reports it: the folder only in its host configuration.
+     */
+    private const string VOLUME_FOLDER_RESPONSE = '{"Id":"01jd","State":{"Status":"created","Running":false,"ExitCode":0,"StartedAt":"0001-01-01T00:00:00Z"},"Config":{"Image":"alpine:3.20","Cmd":["true"],"WorkingDir":"/","Labels":{}},"Mounts":[{"Type":"volume","Name":"journal-project-1","Source":"/var/lib/docker/volumes/journal-project-1/_data","Destination":"/projects/common/.git","Driver":"local","Mode":"z","RW":true,"Propagation":""}],"HostConfig":{"Mounts":[{"Type":"volume","Source":"journal-project-1","Target":"/projects/common/.git","VolumeOptions":{"NoCopy":true,"Subpath":".git"}}]}}';
+
+    public function test_a_volume_folder_is_reported_with_the_folder_its_host_configuration_names(): void
+    {
+        Http::fake(['docker/containers/01jd/json' => Http::response(self::VOLUME_FOLDER_RESPONSE)]);
+
+        $inspection = $this->app->make(DockerClient::class)->inspectContainer('01jd');
+        $reported = $inspection->reportedMounts()[0];
+
+        $this->assertTrue(Mount::volumeFolder('journal-project-1', '.git', '/projects/common/.git', false)->isReportedAs($reported));
+        $this->assertFalse(Mount::writable('journal-project-1', '/projects/common/.git')->isReportedAs($reported));
+    }
+
+    public function test_a_volume_folder_is_configured_as_docker_keeps_it(): void
+    {
+        $configured = MountConfigData::fromMount(Mount::volumeFolder('journal-project-1', '.git', '/projects/common/.git', false));
+        $recorded = json_decode(self::VOLUME_FOLDER_RESPONSE, true)['HostConfig']['Mounts'][0];
+
+        $this->assertEquals($recorded['VolumeOptions'], $configured->toArray()['VolumeOptions']);
+    }
+
+    public function test_a_target_configured_twice_is_refused(): void
+    {
+        $response = json_decode(self::VOLUME_FOLDER_RESPONSE, true);
+
+        $response['HostConfig']['Mounts'][] = $response['HostConfig']['Mounts'][0];
+
+        $this->expectException(MountReportInvalid::class);
+
+        ContainerInspection::from($response)->reportedMounts();
+    }
 
     public function test_a_container_without_a_command_is_read_with_an_empty_command(): void
     {

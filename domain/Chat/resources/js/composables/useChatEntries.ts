@@ -11,19 +11,24 @@ interface ChatEntryProps {
 /**
  * The entries of one chat as they stand now. Inertia grows the pages as the reader scrolls, and can not keep a growing
  * list live; so the newest entries come beside them, read again by every event, and both are joined here by their place.
- * The generation goes up when a page replaced the others, so the scrolling starts again from that page.
+ * The generation goes up when a page replaced the others, so the scrolling starts again from that page. The arrived
+ * ids are the entries others added below while the chat was open, which are shown arriving.
  */
 export function useChatEntries(props: ChatEntryProps): {
     entries: ShallowRef<ChatEntryData[]>;
     generation: Ref<number>;
+    arrivedIds: ShallowRef<ReadonlySet<string>>;
 } {
     const entries = shallowRef<ChatEntryData[]>([]);
     const generation = ref(0);
+    const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
+    let isOpen = false;
     let chatKey: string | null = null;
     let isAtEnd = false;
     let readItems: ReadonlySet<ChatEntryData> = new Set();
 
     function startWith(list: ChatEntryListData): void {
+        arrivedIds.value = new Set();
         entries.value = [...list.items];
         isAtEnd = list.isAtEnd;
     }
@@ -56,6 +61,7 @@ export function useChatEntries(props: ChatEntryProps): {
         const joined = isAtEnd ? joinEntries(entries.value, list) : changedOnly(list);
 
         if (joined !== null) {
+            arrivedIds.value = new Set([...arrivedIds.value, ...arrivalsIn(joined)]);
             entries.value = joined;
 
             return;
@@ -71,6 +77,17 @@ export function useChatEntries(props: ChatEntryProps): {
         return entries.value.map((entry) => newest.get(entry.id) ?? entry);
     }
 
+    // What others added below the newest entry shown; your own message replaces the one shown while it was sent.
+    function arrivalsIn(joined: ChatEntryData[]): string[] {
+        const newestShown = entries.value.at(-1);
+
+        if (!isOpen || newestShown === undefined) return [];
+
+        const below = joined.slice(joined.findIndex((entry) => entry.id === newestShown.id) + 1);
+
+        return below.filter((entry) => !entry.isByViewer).map((entry) => entry.id);
+    }
+
     watch(() => props.entries, takePage, { immediate: true });
     watch(
         () => props.newestEntries,
@@ -80,5 +97,7 @@ export function useChatEntries(props: ChatEntryProps): {
         { immediate: true },
     );
 
-    return { entries, generation };
+    isOpen = true;
+
+    return { entries, generation, arrivedIds };
 }

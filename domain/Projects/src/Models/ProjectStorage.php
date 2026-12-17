@@ -376,6 +376,7 @@ final class ProjectStorage extends ChildModel
 
         return match ($this->purpose) {
             VolumePurpose::SeparateCopy => $this->copyLabel(),
+            VolumePurpose::Worktree => __('projects.storage.label.worktree'),
             VolumePurpose::Restore => __('projects.storage.label.restored', ['time' => $this->age()]),
             VolumePurpose::Move => __('projects.storage.label.moved', ['time' => $this->age()]),
             VolumePurpose::Previous => __('projects.storage.label.earlier', ['time' => $this->age()]),

@@ -78,7 +78,11 @@ final readonly class StorageInspector
     private function inspectVolume(ProjectStorage $storage): StorageInspectionData
     {
         $volumes = $this->docker->volumes($this->installation->value());
-        $found = array_find($volumes, static fn (VolumeInspection $volume): bool => $volume->name === $storage->location);
+
+        $found = array_find(
+            $volumes,
+            static fn (VolumeInspection $volume): bool => $volume->name === $storage->location,
+        );
 
         if ($found === null) {
             return StorageInspectionData::of($storage, ProjectStorageStatus::Missing, None::create());

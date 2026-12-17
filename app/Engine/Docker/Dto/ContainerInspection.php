@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Docker\Exceptions\MountReportInvalid;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Records\Attributes\ExternalId;
 use Carbon\CarbonImmutable;
@@ -21,6 +22,8 @@ final class ContainerInspection extends JournalDto
      * @param  ReportedConfig  $config
      * @param  list<array<string, mixed>>  $mounts  each mount as Docker reports it
      * @param  string  $imageDigest  the id of the image the container runs, whatever tag it was started by
+     * @param  array{Mounts?: list<array<string, mixed>>}  $hostConfig  the host configuration Docker keeps, which holds
+     *                                                                  each mount's options
      */
     public function __construct(
         #[MapInputName('Id')]
@@ -34,7 +37,36 @@ final class ContainerInspection extends JournalDto
         public readonly array $mounts = [],
         #[MapInputName('Image')]
         public readonly string $imageDigest = '',
+        #[MapInputName('HostConfig')]
+        public readonly array $hostConfig = [],
     ) {}
+
+    /**
+     * Each mount as Docker reports it, with the folder inside its volume the container was configured to see; refused
+     * for a target reported or configured twice.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function reportedMounts(): array
+    {
+        $configured = collect($this->hostConfig['Mounts'] ?? [])->groupBy('Target');
+        $found = [];
+
+        foreach ($this->mounts as $mount) {
+            $target = (string) ($mount['Destination'] ?? throw MountReportInvalid::field('Destination'));
+            $entries = $configured->get($target, collect());
+
+            if (isset($found[$target]) || $entries->count() > 1) {
+                throw MountReportInvalid::ambiguousTarget($target);
+            }
+
+            $mount['Subpath'] = $entries->first()['VolumeOptions']['Subpath'] ?? '';
+
+            $found[$target] = $mount;
+        }
+
+        return array_values($found);
+    }
 
     /**
      * Whether the container is running.

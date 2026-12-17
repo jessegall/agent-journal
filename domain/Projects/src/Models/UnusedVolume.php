@@ -193,7 +193,9 @@ final class UnusedVolume extends RootModel implements ListedRecord
     #[Scope]
     protected function notDeleted(Builder $query): void
     {
-        $query->where(static fn (Builder $kept): Builder => $kept->whereNull('scratch_volume_id')->orHas('scratchVolume'));
+        $query->where(
+            static fn (Builder $kept): Builder => $kept->whereNull('scratch_volume_id')->orHas('scratchVolume'),
+        );
     }
 
     /**

@@ -58,6 +58,7 @@ final class ProjectCheckoutCardData extends RecordCardData
         return match ($mode) {
             FolderMode::ProjectFolder => __('projects.checkout_card.mode.project_folder'),
             FolderMode::SeparateCopy => __('projects.checkout_card.mode.separate_copy'),
+            FolderMode::Worktree => __('projects.checkout_card.mode.worktree'),
         };
     }
 

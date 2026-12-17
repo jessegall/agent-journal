@@ -49,7 +49,10 @@ final class PrepareProjectVolume extends StorageJob
     private function verifyVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $reservation = $project->getStorage($operation->storage_id)->reservation(self::installationId());
-        $volume = self::docker()->inspectVolume($reservation->name())->getOrThrow(VolumeRefused::gone($reservation->name()));
+
+        $volume = self::docker()
+            ->inspectVolume($reservation->name())
+            ->getOrThrow(VolumeRefused::gone($reservation->name()));
 
         $reservation->assertMade($volume);
 

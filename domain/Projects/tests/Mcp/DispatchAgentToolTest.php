@@ -13,6 +13,7 @@ use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
@@ -94,7 +95,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 2);
     }
 
-    public function test_a_subagent_that_changes_files_gets_a_separate_copy_on_its_own_branch(): void
+    public function test_a_subagent_that_changes_files_gets_a_worktree_on_its_own_branch(): void
     {
         [$host, $checkout] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
@@ -108,7 +109,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->assertDatabaseHas('project_checkouts', [
             'project_id' => $checkout->project_id,
-            'mode' => FolderMode::SeparateCopy->value,
+            'mode' => FolderMode::Worktree->value,
             'role' => CheckoutRole::Ordinary->value,
             'status' => ProjectCheckoutStatus::Preparing->value,
         ]);
@@ -152,7 +153,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 
-        $agents->delete($agents->subagents('task:7', 1)->items()[0]->id);
+        $agents->delete($agents->subagents(InboxSubject::of('7'), 1)->items()[0]->id);
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([ProjectRefused::dispatch('assignment_gone')->getMessage()]);
         $this->dispatchAs($host, $runId, [...$arguments, 'requestKey' => 'review-again'])->assertHasNoErrors();

@@ -42,7 +42,7 @@ final readonly class ProjectCheckoutMenuExtension implements MenuExtension
     {
         $record = RecordReference::findInText($request->subject)->filter($this->isCheckout(...));
 
-        foreach ($record->flatMap(self::failedCheckoutOf(...)) as $checkout) {
+        foreach ($record->flatMap(self::failedCheckoutOf(...))->filter(self::isOfChosenMode(...)) as $checkout) {
             $href = route('projects.checkouts.switch', $checkout->id);
             $action = PageActionData::post(self::switchLabelOf($checkout->mode->opposite()), $href);
 
@@ -72,13 +72,21 @@ final readonly class ProjectCheckoutMenuExtension implements MenuExtension
     }
 
     /**
+     * Whether the checkout's mode is one a person or an agent chose, which a switch may change.
+     */
+    private static function isOfChosenMode(ProjectCheckout $checkout): bool
+    {
+        return $checkout->mode->isChosen();
+    }
+
+    /**
      * What the action says for the choice it gives.
      */
     private static function switchLabelOf(FolderMode $mode): string
     {
         return match ($mode) {
             FolderMode::ProjectFolder => __('projects.checkout_menu.use_project_folder'),
-            FolderMode::SeparateCopy => __('projects.checkout_menu.use_separate_copy'),
+            FolderMode::SeparateCopy, FolderMode::Worktree => __('projects.checkout_menu.use_separate_copy'),
         };
     }
 }

@@ -14,6 +14,8 @@ enum VolumePurpose: string
     use ComparesSelf;
     case Repository = 'repository';
     case SeparateCopy = 'separate-copy';
+
+    case Worktree = 'worktree';
     case Scratch = 'scratch';
     case PrivateView = 'private-view';
     case DiskProbe = 'disk-probe';

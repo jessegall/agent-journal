@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { shallowMount } from "@vue/test-utils";
+import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
@@ -36,6 +36,8 @@ const { default: ChatComposer } = await import("../components/form/ChatComposer.
 const { default: ChatRefusedMessage } = await import("../components/form/ChatRefusedMessage.vue");
 const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
 const { default: RecordCard } = await import("@components/display/RecordCard.vue");
+
+enableAutoUnmount(afterEach);
 
 const conversation = {
     key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
@@ -248,7 +250,15 @@ it("never folds a compaction into the marks around it", () => {
 });
 
 it("opens the mark chosen by its id with the dialog value of that mark, and closes it again", async () => {
-    const markDialog = { id: "x1", facts: [], component: null, content: null, action: null, isRunning: false, status: "" };
+    const markDialog = {
+        id: "x1",
+        facts: [],
+        component: null,
+        content: null,
+        action: null,
+        isRunning: false,
+        status: "",
+    };
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list([entry("x1", "mark")]), markDialog },
         global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },

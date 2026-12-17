@@ -52,7 +52,7 @@ final class CreateChatRequest extends FormRequest
             ],
             'folder' => [
                 'nullable',
-                Rule::enum(FolderMode::class),
+                Rule::enum(FolderMode::class)->only(FolderMode::chosen()),
             ],
             'project' => [
                 'nullable',

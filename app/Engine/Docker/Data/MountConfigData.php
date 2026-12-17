@@ -27,6 +27,8 @@ final class MountConfigData extends JournalData
         public readonly bool $isReadOnly,
         #[MapOutputName('BindOptions')]
         public readonly BindOptionData|Optional $bindOptions,
+        #[MapOutputName('VolumeOptions')]
+        public readonly VolumeOptionData|Optional $volumeOptions,
     ) {}
 
     /**
@@ -36,8 +38,16 @@ final class MountConfigData extends JournalData
     {
         $source = self::sourceOf($mount);
         $bindOptions = self::bindOptionsOf($mount);
+        $volumeOptions = self::volumeOptionsOf($mount);
 
-        return new self($mount->type, $source, $mount->target, $mount->isReadOnly, $bindOptions);
+        return new self(
+            $mount->type,
+            $source,
+            $mount->target,
+            $mount->isReadOnly,
+            $bindOptions,
+            $volumeOptions,
+        );
     }
 
     /**
@@ -49,6 +59,22 @@ final class MountConfigData extends JournalData
             MountType::Tmpfs => Optional::create(),
             MountType::Bind, MountType::Volume => $mount->source,
         };
+    }
+
+    /**
+     * The options of a volume mount that shows one folder of the volume, none for any other mount.
+     */
+    private static function volumeOptionsOf(Mount $mount): VolumeOptionData|Optional
+    {
+        return $mount->subpath->map(self::volumeOptionsFor(...))->getOrElse(Optional::create());
+    }
+
+    /**
+     * The options that show the folder of a volume and copy nothing into it.
+     */
+    private static function volumeOptionsFor(string $subpath): VolumeOptionData
+    {
+        return VolumeOptionData::from(['subpath' => $subpath, 'isNoCopy' => true]);
     }
 
     /**

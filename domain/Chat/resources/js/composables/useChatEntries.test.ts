@@ -20,6 +20,19 @@ function used(entries: ChatEntryListData) {
 }
 
 describe("useChatEntries", () => {
+    it("shows what others add below as arriving, never the entries a chat opens with or an older page", async () => {
+        const chat = used(list([entry(3), entry(4)], { previousPosition: "p2" }));
+
+        chat.props.entries = list([entry(1), entry(2), ...chat.props.entries.items], { isAtEnd: false });
+        await nextTick();
+        chat.props.newestEntries = list([entry(4), entry(5), { ...entry(6), isByViewer: true }], {
+            previousPosition: "p3",
+        });
+        await nextTick();
+
+        expect([...chat.arrivedIds.value]).toEqual(["e5"]);
+    });
+
     it("adds an older page above and what arrives below, without starting the scrolling again", async () => {
         const chat = used(list([entry(3), entry(4)], { previousPosition: "p2" }));
 

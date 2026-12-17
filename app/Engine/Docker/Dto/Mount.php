@@ -6,10 +6,13 @@ namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Enums\MountType;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What a container sees at one path, read-only or writable: a folder of the daemon's machine (an absolute source), a
- * named volume (any other source), or an empty folder that hides what lies beneath it. A bind never includes the mounts
+ * named volume (any other source) or one folder inside it, or an empty folder that hides what lies beneath it. A bind never includes the mounts
  * under its source, so a container sees exactly the folder it was given.
  */
 final class Mount extends JournalDto
@@ -31,15 +34,31 @@ final class Mount extends JournalDto
 
     public readonly MountType $type;
 
+    /**
+     * The folder inside a volume the container sees in place of the whole volume; none for the whole of it.
+     *
+     * @var Option<string>
+     */
+    public readonly Option $subpath;
+
+    /**
+     * @param  string  $source
+     * @param  string  $target
+     * @param  bool  $isReadOnly
+     * @param  MountType|null  $type
+     * @param  Option<string>|null  $subpath  the folder inside a volume the container sees; none for the whole volume
+     */
     public function __construct(
         public readonly string $source,
         public readonly string $target,
         public readonly bool $isReadOnly,
         MountType|null $type = null,
+        Option|null $subpath = null,
     ) {
         $sourceType = str_starts_with($source, '/') ? MountType::Bind : MountType::Volume;
 
         $this->type = $type ?? $sourceType;
+        $this->subpath = $subpath ?? None::create();
     }
 
     /**
@@ -59,6 +78,14 @@ final class Mount extends JournalDto
     }
 
     /**
+     * One folder inside a volume, seen at the path in place of the whole volume.
+     */
+    public static function volumeFolder(string $volume, string $subpath, string $target, bool $isReadOnly): self
+    {
+        return new self($volume, $target, $isReadOnly, MountType::Volume, new Some($subpath));
+    }
+
+    /**
      * An empty read-only folder at the path, which hides whatever the container would otherwise see there.
      */
     public static function mask(string $target): self
@@ -67,7 +94,8 @@ final class Mount extends JournalDto
     }
 
     /**
-     * Whether a mount Docker reports for a container is this one: the same type, source, target and access.
+     * Whether a mount Docker reports for a container is this one: the same type, source, target, access and folder
+     * inside a volume.
      *
      * @param  array<string, mixed>  $reported
      * @return bool
@@ -78,7 +106,9 @@ final class Mount extends JournalDto
             && ($reported['Destination'] ?? null) === $this->target
             && ($reported['RW'] ?? null) === ! $this->isReadOnly;
 
-        return $isSameMount && $this->type->sourceIn($reported) === $this->source;
+        $isSameSubpath = ($reported['Subpath'] ?? '') === $this->subpath->getOrElse('');
+
+        return $isSameMount && $isSameSubpath && $this->type->sourceIn($reported) === $this->source;
     }
 
     /**

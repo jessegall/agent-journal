@@ -86,6 +86,45 @@ final readonly class CheckoutGitRunner
     }
 
     /**
+     * Adds the worktree of the source's repository in the empty volume, on the branch at the base commit, and gives where
+     * it starts; one added before is only checked.
+     *
+     * @param  string  $source
+     * @param  string  $volume
+     * @param  string  $storageId
+     * @param  string  $branch
+     * @param  string  $base
+     * @return CheckoutStart
+     *
+     * @throws ProjectRefused when the base commit is not in the repository or the worktree is not the one asked for
+     */
+    public function addWorktree(
+        string $source,
+        string $volume,
+        string $storageId,
+        string $branch,
+        string $base,
+    ): CheckoutStart {
+        $result = $this->runInWorktree('worktree', $source, $volume, $storageId, [
+            'BRANCH' => $branch,
+            'BASE' => $base,
+        ]);
+
+        return self::reportOf($result);
+    }
+
+    /**
+     * Where the worktree in the volume stands now, refused unless it is still the locked worktree of the source on the
+     * branch.
+     */
+    public function readWorktree(string $source, string $volume, string $storageId, string $branch): CheckoutStart
+    {
+        $result = $this->runInWorktree('verify', $source, $volume, $storageId, ['BRANCH' => $branch]);
+
+        return self::reportOf($result);
+    }
+
+    /**
      * The files of the folder or volume that changed since its last commit, new ones included, by their paths in it.
      *
      * @param  string  $source
@@ -139,6 +178,34 @@ final readonly class CheckoutGitRunner
             Mount::readOnly($source, self::SOURCE_FOLDER),
             ...$mounts,
         ], self::SECONDS_LIMIT);
+    }
+
+    /**
+     * How the script ended in the mode, with the worktree and its repository mounted where the worktree's Git expects
+     * them.
+     *
+     * @param  string  $mode
+     * @param  string  $source
+     * @param  string  $volume
+     * @param  string  $storageId
+     * @param  array<string, string>  $environment
+     * @return ContainerResult
+     */
+    private function runInWorktree(
+        string $mode,
+        string $source,
+        string $volume,
+        string $storageId,
+        array $environment,
+    ): ContainerResult {
+        $mounts = WorktreeLayout::mountsOf($source, $volume, $storageId, false);
+
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
+            'MODE' => $mode,
+            'SOURCE' => WorktreeLayout::folderOf($storageId),
+            'LOCK_REASON' => WorktreeLayout::lockReasonOf($storageId),
+            ...$environment,
+        ], $mounts, self::SECONDS_LIMIT);
     }
 
     /**

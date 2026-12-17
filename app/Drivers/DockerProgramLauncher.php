@@ -457,7 +457,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     private function packScratchOf(ContainerInspection $container, Mount $scratch, string $sharedFolder): void
     {
-        $hasVolume = array_any($container->mounts, $scratch->isReportedAs(...));
+        $hasVolume = array_any($container->reportedMounts(), $scratch->isReportedAs(...));
 
         if (! $hasVolume) {
             $this->scratchCopier->pack($container, $sharedFolder);

@@ -10,6 +10,7 @@ use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -95,7 +96,7 @@ trait SeedsNativeHosts
             return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });
 
-        $child = $this->domain(AgentsApi::class)->subagents('task:7', 1)->items()[0];
+        $child = $this->domain(AgentsApi::class)->subagents(InboxSubject::of('7'), 1)->items()[0];
 
         $this->assertSame($receipt->agent, $child->number);
 

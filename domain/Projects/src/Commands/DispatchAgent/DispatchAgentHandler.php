@@ -158,11 +158,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * The subagent's separate copy of the project, on a branch of its own, linked to its assignment.
+     * The writer subagent's worktree of the project, on a branch of its own that its parent sees, linked to its
+     * assignment.
      */
     private function copyFor(Actor $child, Project $project, string $inboxId): ProjectCheckout
     {
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
+        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::Worktree]);
         $space = $this->disk->space();
         $installationId = $this->installation->value();
         $copy = $project->startCheckoutFor($child, $data, [], [], $installationId, $space, $this->neededBytes);

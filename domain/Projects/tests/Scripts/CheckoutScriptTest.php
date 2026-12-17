@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Scripts;
+
+use App\Engine\Testing\Attributes\ScriptTest;
+use App\Engine\Testing\EngineTestCase;
+use Illuminate\Process\ProcessResult;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Override;
+
+/**
+ * The checkout script for real on a repository in a temporary folder: a writer's worktree shares the project's
+ * repository, and a worktree that is not the one asked for fails closed.
+ */
+#[ScriptTest('domain/Projects/resources/checkout/prepare.sh')]
+final class CheckoutScriptTest extends EngineTestCase
+{
+    /**
+     * The script.
+     */
+    private const string SCRIPT = 'domain/Projects/resources/checkout/prepare.sh';
+
+    /**
+     * The branch a worktree is asked for.
+     */
+    private const string BRANCH = 'journal/7/s1';
+
+    /**
+     * The words a worktree is locked with.
+     */
+    private const string LOCK_REASON = 'journal worktree s1';
+
+    private string $root;
+
+    private string $base;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->root = sys_get_temp_dir().'/checkout-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$this->root}/project");
+        File::ensureDirectoryExists("{$this->root}/tree");
+
+        $this->git(['init', '-q', '-b', 'main']);
+
+        $this->git([
+            '-c',
+            'user.email=a@example.com',
+            '-c',
+            'user.name=A',
+            'commit',
+            '-q',
+            '--allow-empty',
+            '-m',
+            'one',
+        ]);
+
+        $this->base = trim($this->git(['rev-parse', 'HEAD'])->output());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->root);
+
+        parent::tearDown();
+    }
+
+    public function test_a_worktree_is_added_on_its_branch_which_the_project_sees(): void
+    {
+        $result = $this->runScript('worktree', self::LOCK_REASON);
+        $branches = $this->git(['branch', '--list', self::BRANCH])->output();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertStringContainsString('branch '.self::BRANCH, $result->output());
+        $this->assertStringContainsString(self::BRANCH, $branches);
+    }
+
+    public function test_a_worktree_locked_for_something_else_fails_closed(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        $result = $this->runScript('verify', 'journal worktree other');
+
+        $this->assertSame(5, $result->exitCode());
+    }
+
+    public function test_a_target_that_holds_files_gets_no_worktree(): void
+    {
+        File::put("{$this->root}/tree/notes.txt", "left\n");
+
+        $result = $this->runScript('worktree', self::LOCK_REASON);
+
+        $this->assertSame(5, $result->exitCode());
+    }
+
+    /**
+     * The script in the mode, on the worktree folder of the temporary repository.
+     */
+    private function runScript(string $mode, string $lockReason): ProcessResult
+    {
+        return Process::env([
+            'MODE' => $mode,
+            'COMMON' => "{$this->root}/project/.git",
+            'SOURCE' => "{$this->root}/tree",
+            'BASE' => $this->base,
+            'BRANCH' => self::BRANCH,
+            'LOCK_REASON' => $lockReason,
+            'AGENT_OWNER' => '0:0',
+        ])->run(['sh', base_path(self::SCRIPT)]);
+    }
+
+    /**
+     * Git in the temporary project.
+     *
+     * @param  list<string>  $arguments
+     * @return ProcessResult
+     */
+    private function git(array $arguments): ProcessResult
+    {
+        return Process::path("{$this->root}/project")->run(['git', ...$arguments])->throw();
+    }
+}

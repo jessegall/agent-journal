@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
+use App\Engine\Docker\Data\MountConfigData;
 use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -578,6 +579,7 @@ final class SeenDocker implements DockerService
     private static function inspectionOf(string $containerId, ContainerStart $start): ContainerInspection
     {
         $mounts = array_map(self::reportedMountOf(...), $start->mounts);
+        $configuredMounts = array_map(self::configuredMountOf(...), $start->mounts);
 
         $config = [
             'Image' => $start->image,
@@ -601,6 +603,7 @@ final class SeenDocker implements DockerService
             'State' => $state,
             'Config' => $config,
             'Mounts' => $mounts,
+            'HostConfig' => ['Mounts' => $configuredMounts],
         ]);
     }
 
@@ -620,6 +623,17 @@ final class SeenDocker implements DockerService
             'Destination' => $mount->target,
             'RW' => ! $mount->isReadOnly,
         ];
+    }
+
+    /**
+     * A mount as Docker keeps it in the container's host configuration, with its options.
+     *
+     * @param  Mount  $mount
+     * @return array<string, mixed>
+     */
+    private static function configuredMountOf(Mount $mount): array
+    {
+        return MountConfigData::fromMount($mount)->toArray();
     }
 
     /**

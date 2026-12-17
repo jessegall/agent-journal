@@ -237,7 +237,7 @@ final class ContainerStart extends JournalDto
      */
     private function hasMatchingMounts(ContainerInspection $inspection): bool
     {
-        $reported = $inspection->mounts;
+        $reported = $inspection->reportedMounts();
         $matches = array_all($this->mounts, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
 
         return count($reported) === count($this->mounts) && $matches;

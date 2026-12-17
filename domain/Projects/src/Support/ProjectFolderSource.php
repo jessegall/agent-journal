@@ -10,6 +10,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Dto\WorkingFolder;
+use App\Engine\Projects\Enums\FolderMode;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -29,7 +30,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Gives an actor its folder in a project: the project folder or its separate copy, mounted at /projects/current.
+ * Gives an actor its folder in a project: the project folder or its separate copy, mounted at /projects/current, or a
+ * writer's worktree with the repository it shares, mounted where the worktree's Git expects them.
  */
 final readonly class ProjectFolderSource implements WorkingFolderSource
 {
@@ -99,6 +101,10 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     {
         $storage = $checkout->project->getStorage($checkout->storage_id);
 
+        if ($checkout->mode->is(FolderMode::Worktree)) {
+            return $this->worktreeFolderOf($checkout, $storage);
+        }
+
         $mount = Mount::from([
             'source' => $this->folderSources->sourceOf($storage),
             'target' => self::FOLDER,
@@ -111,6 +117,18 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         ];
 
         return WorkingFolder::from(['path' => self::FOLDER, 'mounts' => $mounts]);
+    }
+
+    /**
+     * The writer's worktree, at the path its Git keeps, beside the repository of the project's files it shares.
+     */
+    private function worktreeFolderOf(ProjectCheckout $checkout, ProjectStorage $storage): WorkingFolder
+    {
+        $source = $this->folderSources->sourceOf($checkout->project->getStorage($checkout->source_id));
+        $volume = $this->folderSources->sourceOf($storage);
+        $mounts = WorktreeLayout::mountsOf($source, $volume, $storage->id, $checkout->isReadOnly());
+
+        return WorkingFolder::from(['path' => WorktreeLayout::folderOf($storage->id), 'mounts' => $mounts]);
     }
 
     /**

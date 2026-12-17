@@ -1,11 +1,14 @@
 #!/bin/sh
-# Reads the commit and branch of SOURCE (MODE read), makes a separate copy of it in COPY on a branch named from BRANCH (MODE
-# copy), prints "changed <path>" per changed file of SOURCE (MODE status), or prints what would be lost with SOURCE and its
-# fingerprint (MODE contents). Exits 3 for no Git, 4 for no commit.
+# Reads the commit and branch of SOURCE (read), copies it to COPY on a branch from BRANCH (copy), adds or checks the
+# worktree SOURCE of the repository at /projects/common/.git on BRANCH at BASE (worktree, verify), prints its changed
+# files (status) or what would be lost with it (contents). Exits 3 for no Git, 4 for no commit, 5 for a refused worktree.
 set -eu
 
 # The ref that marks the commit a separate copy was made at.
 COPY_START=refs/journal/start
+
+# Where a worktree's repository is seen, the same in every container that sees the worktree.
+COMMON=${COMMON:-/projects/common/.git}
 
 main() {
     local folder
@@ -23,6 +26,14 @@ main() {
             require_commit "$SOURCE"
             make_copy
             folder=$COPY
+            ;;
+        worktree)
+            add_worktree
+            folder=$SOURCE
+            ;;
+        verify)
+            verify_worktree
+            folder=$SOURCE
             ;;
         *) folder=$SOURCE ;;
     esac
@@ -44,6 +55,44 @@ make_copy() {
         git -C "$COPY" update-ref "$COPY_START" HEAD
     fi
     chown -R "$AGENT_OWNER" "$COPY"
+}
+
+# A worktree of the repository in the empty SOURCE on BRANCH at BASE, locked so no prune removes it; one added before
+# is only checked.
+add_worktree() {
+    local contents
+    git --git-dir="$COMMON" cat-file -e "$BASE^{commit}" 2>/dev/null || exit 4
+    if [ ! -f "$SOURCE/.git" ]; then
+        contents=$(ls -A "$SOURCE") || exit 5
+        [ -z "$contents" ] || exit 5
+        chown "$AGENT_OWNER" "$SOURCE"
+        as_agent git --git-dir="$COMMON" -c core.hooksPath=/dev/null worktree add --quiet \
+            --lock --reason "$LOCK_REASON" -b "$BRANCH" "$SOURCE" "$BASE" || exit 5
+    fi
+    verify_worktree
+}
+
+# Exits 5 unless SOURCE is the locked worktree of the repository at COMMON on BRANCH, still at BASE until it commits.
+verify_worktree() {
+    local common entry branch
+    [ -d "$COMMON" ] && [ ! -L "$COMMON" ] || exit 5
+    common=$(git -C "$SOURCE" rev-parse --path-format=absolute --git-common-dir) || exit 5
+    [ "$common" = "$COMMON" ] || exit 5
+    entry=$(git -C "$SOURCE" rev-parse --absolute-git-dir) || exit 5
+    case "$entry" in
+        "$COMMON"/worktrees/*) ;;
+        *) exit 5 ;;
+    esac
+    [ "$(cat "$entry/gitdir")" = "$SOURCE/.git" ] || exit 5
+    [ "$(cat "$entry/locked")" = "$LOCK_REASON" ] || exit 5
+    branch=$(git -C "$SOURCE" symbolic-ref HEAD) || exit 5
+    [ "$branch" = "refs/heads/$BRANCH" ] || exit 5
+    [ -z "${BASE:-}" ] || git -C "$SOURCE" merge-base --is-ancestor "$BASE" HEAD || exit 5
+}
+
+# Runs the command as the agents' own user, so what Git writes is theirs.
+as_agent() {
+    HOME=/tmp setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$@"
 }
 
 # The branch name from BRANCH, with a number behind it when the original has that branch already.

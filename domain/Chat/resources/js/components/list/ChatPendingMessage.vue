@@ -16,7 +16,7 @@ const SENDING_LABEL = "Sending";
 
 <template>
     <article
-        class="flex flex-col gap-0.5 self-end rounded-[10px_10px_4px_10px] bg-bubble px-3 py-2 opacity-70"
+        class="chat-message-land flex flex-col gap-0.5 self-end rounded-[10px_10px_4px_10px] bg-bubble px-3 py-2 opacity-70"
         data-chat-pending-message
     >
         <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />

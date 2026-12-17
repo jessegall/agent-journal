@@ -68,7 +68,7 @@ const form = useForm({
 
 // ----------[ Composables ]----------
 
-const { entries: shownEntries, generation } = useChatEntries(props);
+const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
 const { show: showAsRead } = useReadReceipts(() => props.conversation.key);
 
 // ----------[ Computed ]----------
@@ -284,7 +284,10 @@ async function openChat(): Promise<void> {
 </script>
 
 <template>
-    <div class="@container relative flex h-full min-h-0 flex-1 flex-col gap-2 px-[clamp(12px,4%,24px)]" data-chat-conversation>
+    <div
+        class="@container relative flex h-full min-h-0 flex-1 flex-col gap-2 px-[clamp(12px,4%,24px)]"
+        data-chat-conversation
+    >
         <div
             ref="messageLog"
             class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
@@ -307,7 +310,14 @@ async function openChat(): Promise<void> {
                     </div>
                 </template>
                 <template v-for="(turn, index) in turns" :key="turn.entry.id">
-                    <div class="flex flex-col gap-2" :class="isContinuedAt(index) ? 'mb-2' : 'mb-6'" data-turn>
+                    <div
+                        class="flex flex-col gap-2"
+                        :class="[
+                            isContinuedAt(index) ? 'mb-2' : 'mb-6',
+                            { 'chat-message-land': arrivedIds.has(turn.entry.id) },
+                        ]"
+                        data-turn
+                    >
                         <ChatTurn
                             v-model:open-mark="selectedMarkId"
                             :turn="turn"

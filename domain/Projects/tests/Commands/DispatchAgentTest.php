@@ -10,6 +10,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Projects\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Projects\Data\DispatchAgentData;
@@ -58,7 +59,7 @@ final class DispatchAgentTest extends EngineTestCase
             return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });
 
-        $child = $this->domain(AgentsApi::class)->subagents('task:7', 1)->items()[0];
+        $child = $this->domain(AgentsApi::class)->subagents(InboxSubject::of('7'), 1)->items()[0];
 
         $this->assertSame([$child->number, $host->number], [$receipt->agent, $receipt->parent]);
 

@@ -58,7 +58,7 @@ final readonly class ContainerDescriptor
     public static function ofInspection(ContainerInspection $inspection): self
     {
         $config = $inspection->config;
-        $mounts = array_map(self::reportedMount(...), $inspection->mounts);
+        $mounts = array_map(self::reportedMount(...), $inspection->reportedMounts());
 
         return self::described($config->image, $config->command, $config->workingFolder, $config->labels, $mounts);
     }
@@ -131,8 +131,9 @@ final readonly class ContainerDescriptor
     {
         $source = $mount->type->is(MountType::Tmpfs) ? '' : $mount->source;
         $access = $mount->isReadOnly ? 'ro' : 'rw';
+        $subpath = $mount->subpath->getOrElse('');
 
-        return "{$mount->type->value}|{$source}|{$mount->target}|{$access}";
+        return "{$mount->type->value}|{$source}|{$mount->target}|{$access}|{$subpath}";
     }
 
     /**
@@ -147,7 +148,8 @@ final readonly class ContainerDescriptor
         $source = MountType::from($type)->sourceIn($reported);
         $access = ($reported['RW'] ?? throw MountReportInvalid::field('RW')) === true ? 'rw' : 'ro';
         $target = (string) ($reported['Destination'] ?? throw MountReportInvalid::field('Destination'));
+        $subpath = (string) ($reported['Subpath'] ?? '');
 
-        return "{$type}|{$source}|{$target}|{$access}";
+        return "{$type}|{$source}|{$target}|{$access}|{$subpath}";
     }
 }

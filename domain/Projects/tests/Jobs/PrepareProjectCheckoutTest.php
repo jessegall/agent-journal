@@ -20,6 +20,7 @@ use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
+use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
 use PhpOption\None;
@@ -56,6 +57,59 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
         $this->assertSame($branch, $checkout->fresh()->branch);
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
+    }
+
+    public function test_a_worktree_is_added_beside_the_projects_repository_on_its_own_branch_and_checked(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
+        $storage = $project->getStorage($checkout->storage_id);
+        $branch = "journal/{$project->number}/{$storage->id}";
+        $docker = $this->printing('commit '.self::COMMIT."\nbranch {$branch}\n");
+
+        $this->runJob($project, $checkout);
+
+        [$read, $added, $verified] = $docker->startedContainers;
+        $folder = WorktreeLayout::folderOf($storage->id);
+
+        $this->assertSame('read', $read->environment['MODE']);
+
+        $this->assertSame([
+            'worktree',
+            $folder,
+            $branch,
+            self::COMMIT,
+            WorktreeLayout::lockReasonOf($storage->id),
+        ], [
+            $added->environment['MODE'],
+            $added->environment['SOURCE'],
+            $added->environment['BRANCH'],
+            $added->environment['BASE'],
+            $added->environment['LOCK_REASON'],
+        ]);
+
+        $this->assertEquals(WorktreeLayout::mountsOf('/projects/atlas', $storage->location, $storage->id, false), $added->mounts);
+        $this->assertSame('verify', $verified->environment['MODE']);
+        $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
+        $this->assertSame($branch, $checkout->fresh()->branch);
+    }
+
+    public function test_a_worktree_that_is_not_the_one_asked_for_fails_closed(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
+        $docker = $this->printing('commit '.self::COMMIT."\nbranch main\n");
+
+        $docker->containerExitCodes = [1 => 5];
+
+        $this->runJob($project, $checkout);
+
+        $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
+        $this->assertSame(ProjectRefused::checkoutNotPrepared()->getMessage(), $project->getOperation($checkout->operation_id)->outcome);
     }
 
     public function test_the_project_folder_is_only_read_and_confirmed(): void

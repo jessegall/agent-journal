@@ -24,7 +24,7 @@ final class CreateProjectCheckoutTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        $modes = array_column(FolderMode::cases(), 'value');
+        $modes = array_column(FolderMode::chosen(), 'value');
 
         return [
             'project' => $schema->string()->description(__('projects.mcp.tools.checkouts_create.project.description'))->required(),
