@@ -9,8 +9,8 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Contracts\Queue;
 use Illuminate\Process\PendingProcess;
-use Illuminate\Queue\NullQueue;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Override;
 
 #[EngineTest(TurnDispatcher::class)]
@@ -21,7 +21,7 @@ final class TurnDispatcherTest extends EngineTestCase
      */
     private const int LONG_RUN = 100;
 
-    private NullQueue $turns;
+    private CountedQueue $turns;
 
     /**
      * What the workers printed.
@@ -36,31 +36,14 @@ final class TurnDispatcherTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->turns = new class extends NullQueue
-        {
-            public int $pending = 0;
-
-            public int $delayed = 0;
-
-            #[Override]
-            public function pendingSize($queue = null): int
-            {
-                return $this->pending;
-            }
-
-            #[Override]
-            public function delayedSize($queue = null): int
-            {
-                return $this->delayed;
-            }
-        };
+        $this->turns = new CountedQueue();
 
         $this->app->instance(Queue\Factory::class, new readonly class($this->turns) implements Queue\Factory
         {
-            public function __construct(private NullQueue $turns) {}
+            public function __construct(private CountedQueue $turns) {}
 
             #[Override]
-            public function connection($name = null): NullQueue
+            public function connection($name = null): CountedQueue
             {
                 return $this->turns;
             }
@@ -150,6 +133,38 @@ final class TurnDispatcherTest extends EngineTestCase
         }
 
         Process::assertRanTimes(self::isTurnWorker(...), 2);
+    }
+
+    public function test_turns_the_workers_of_a_stopped_dispatcher_had_claimed_go_back_in_line(): void
+    {
+        $line = 'turns-test-'.Str::lower((string) Str::ulid());
+
+        config([
+            'queue.connections.turns' => [
+                'driver' => 'redis',
+                'connection' => 'default',
+                'queue' => $line,
+                'retry_after' => 604800,
+                'block_for' => null,
+            ],
+        ]);
+
+        $manager = $this->app->make('queue');
+
+        $this->app->instance(Queue\Factory::class, $manager);
+
+        $queue = $manager->connection('turns');
+
+        $queue->pushRaw((string) json_encode(['job' => 'turn', 'data' => [], 'attempts' => 0]));
+        $queue->pop();
+
+        $this->assertSame(1, $queue->reservedSize());
+
+        $this->dispatcher()->releaseClaimedTurns();
+
+        $this->assertSame([1, 0], [$queue->pendingSize(), $queue->reservedSize()]);
+
+        $queue->clear($line);
     }
 
     /**

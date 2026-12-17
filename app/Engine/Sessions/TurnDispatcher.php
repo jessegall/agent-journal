@@ -7,6 +7,8 @@ namespace App\Engine\Sessions;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Queue;
 use Illuminate\Process;
+use Illuminate\Queue\LuaScripts;
+use Illuminate\Queue\RedisQueue;
 
 /**
  * Starts a worker process for each turn ready on the turns queue, one turn per worker, never more running at once than
@@ -65,6 +67,30 @@ final class TurnDispatcher
             $this->workers[] = new TurnWorker($process, $this->round);
 
             $ready--;
+        }
+    }
+
+    /**
+     * Puts every turn a worker had claimed back in line, for a dispatcher that starts while none of its workers runs:
+     * a worker that ended with an earlier dispatcher never finishes the turn it held.
+     */
+    public function releaseClaimedTurns(): void
+    {
+        $queue = $this->queues->connection(TurnQueue::CONNECTION);
+
+        if ($queue instanceof RedisQueue) {
+            $line = $queue->getQueue(null);
+            $script = LuaScripts::migrateExpiredJobs();
+
+            $arguments = [
+                "{$line}:reserved",
+                $line,
+                "{$line}:notify",
+                '+inf',
+                -1,
+            ];
+
+            $queue->getConnection()->command('eval', [$script, $arguments, 3]);
         }
     }
 

@@ -48,6 +48,8 @@ final class TurnDispatcherRunner extends Command
 
         $this->info(__('core.engine.sessions.console.turn_dispatcher_runner.started'));
 
+        $dispatcher->releaseClaimedTurns();
+
         while (! $this->isStopping) {
             $dispatcher->dispatch($this->writeWorkerOutput(...));
 
