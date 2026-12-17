@@ -6,6 +6,7 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -23,6 +24,8 @@ use Domain\Projects\Jobs\DeleteProjectVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\StorageOperationResource;
+use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
@@ -59,6 +62,28 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         $this->assertSame([$copy->location], $docker->removedVolumes);
         $this->assertFalse(Project::query()->findOrFail($project->id)->hasStorage($copy->id));
+    }
+
+    public function test_a_worktree_is_read_with_its_repository_and_taken_out_of_it_before_its_volume_goes(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        $worktree = $this->readyCopy($project, $docker, FolderMode::Worktree);
+        $operation = $this->agreedDelete($project, $worktree, $docker);
+        $started = count($docker->startedContainers);
+
+        $this->runJob($project, $operation);
+
+        [$read, $removed] = array_slice($docker->startedContainers, $started);
+        $folder = $this->app->make(FolderSourceResolver::class)->gitFolderOf($worktree);
+
+        $this->assertSame(['contents', 'unregister'], [$read->environment['MODE'], $removed->environment['MODE']]);
+        $this->assertEquals($folder->mounts, $read->mounts);
+        $this->assertEquals($folder->writable()->mounts, $removed->mounts);
+        $this->assertSame(WorktreeLayout::folderOf($worktree->id), $removed->environment['SOURCE']);
+        $this->assertSame([$worktree->location], $docker->removedVolumes);
     }
 
     public function test_the_delete_waits_while_an_agent_still_writes_and_goes_on_after_it(): void

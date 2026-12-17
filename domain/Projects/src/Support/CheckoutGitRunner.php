@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutStart;
+use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Exceptions\ProjectRefused;
 
 /**
@@ -25,11 +26,6 @@ final readonly class CheckoutGitRunner
      * The dockerfile.
      */
     private const string DOCKERFILE = 'domain/Projects/resources/checkout/Dockerfile';
-
-    /**
-     * The source folder.
-     */
-    private const string SOURCE_FOLDER = '/source';
 
     /**
      * The copy folder.
@@ -59,11 +55,12 @@ final readonly class CheckoutGitRunner
     public function __construct(private ShortLivedContainerRunner $containers) {}
 
     /**
-     * The commit and branch the folder or volume holds now.
+     * The commit and branch the folder holds now; a worktree is refused unless it is still the locked worktree of its
+     * repository on its branch.
      */
-    public function read(string $source): CheckoutStart
+    public function read(GitFolder $folder): CheckoutStart
     {
-        $result = $this->run('read', $source, [], []);
+        $result = $this->run($folder->readMode, $folder, [], []);
 
         return self::reportOf($result);
     }
@@ -71,14 +68,14 @@ final readonly class CheckoutGitRunner
     /**
      * Makes the copy of the source in the volume, on a branch named from the given name, and gives where it starts.
      *
-     * @param  string  $source
+     * @param  GitFolder  $source
      * @param  string  $volume
      * @param  string  $branch
      * @return CheckoutStart
      *
      * @throws ProjectRefused when the source has no Git repository or no commit
      */
-    public function copy(string $source, string $volume, string $branch): CheckoutStart
+    public function copy(GitFolder $source, string $volume, string $branch): CheckoutStart
     {
         $result = $this->run('copy', $source, [Mount::writable($volume, self::COPY_FOLDER)], ['BRANCH' => $branch]);
 
@@ -86,53 +83,43 @@ final readonly class CheckoutGitRunner
     }
 
     /**
-     * Adds the worktree of the source's repository in the empty volume, on the branch at the base commit, and gives where
-     * it starts; one added before is only checked.
-     *
-     * @param  string  $source
-     * @param  string  $volume
-     * @param  string  $storageId
-     * @param  string  $branch
-     * @param  string  $base
-     * @return CheckoutStart
+     * Adds the worktree in its empty volume, on its branch at the base commit, and gives where it starts; one added before
+     * is only checked.
      *
      * @throws ProjectRefused when the base commit is not in the repository or the worktree is not the one asked for
      */
-    public function addWorktree(
-        string $source,
-        string $volume,
-        string $storageId,
-        string $branch,
-        string $base,
-    ): CheckoutStart {
-        $result = $this->runInWorktree('worktree', $source, $volume, $storageId, [
-            'BRANCH' => $branch,
-            'BASE' => $base,
-        ]);
+    public function addWorktree(GitFolder $worktree, string $base): CheckoutStart
+    {
+        $result = $this->run('worktree', $worktree->writable(), [], ['BASE' => $base]);
 
         return self::reportOf($result);
     }
 
     /**
-     * Where the worktree in the volume stands now, refused unless it is still the locked worktree of the source on the
-     * branch.
+     * Removes the worktree's registration from its repository, which keeps its branch; one removed before is done.
+     *
+     * @throws ProjectRefused when the worktree is not the one asked for
      */
-    public function readWorktree(string $source, string $volume, string $storageId, string $branch): CheckoutStart
+    public function removeWorktree(GitFolder $worktree): void
     {
-        $result = $this->runInWorktree('verify', $source, $volume, $storageId, ['BRANCH' => $branch]);
+        $result = $this->run('unregister', $worktree->writable(), [], []);
 
-        return self::reportOf($result);
+        if ($result->hasExitedWith(0)) {
+            return;
+        }
+
+        throw ProjectRefused::worktreeNotRemoved();
     }
 
     /**
      * The files of the folder or volume that changed since its last commit, new ones included, by their paths in it.
      *
-     * @param  string  $source
+     * @param  GitFolder  $folder
      * @return list<string>
      */
-    public function changedFiles(string $source): array
+    public function changedFiles(GitFolder $folder): array
     {
-        $result = $this->run('status', $source, [], []);
+        $result = $this->run('status', $folder, [], []);
 
         return self::changesOf($result);
     }
@@ -141,9 +128,9 @@ final readonly class CheckoutGitRunner
      * What would be lost with the folder or volume: its changed, new and ignored files, other branches, stash and commits
      * only the reflog still lists.
      */
-    public function contentsOf(string $source): StorageContentsData
+    public function contentsOf(GitFolder $folder): StorageContentsData
     {
-        $result = $this->run('contents', $source, [], []);
+        $result = $this->run('contents', $folder, [], []);
 
         return self::contentsReportOf($result);
     }
@@ -161,51 +148,24 @@ final readonly class CheckoutGitRunner
     }
 
     /**
-     * How the script ended in the mode, with the source mounted read only beside the other mounts.
+     * How the script ended in the mode, with the folder mounted as it says beside the other mounts.
      *
      * @param  string  $mode
-     * @param  string  $source
+     * @param  GitFolder  $folder
      * @param  list<Mount>  $mounts
      * @param  array<string, string>  $environment
      * @return ContainerResult
      */
-    private function run(string $mode, string $source, array $mounts, array $environment): ContainerResult
+    private function run(string $mode, GitFolder $folder, array $mounts, array $environment): ContainerResult
     {
         return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
             'MODE' => $mode,
+            ...$folder->environment,
             ...$environment,
         ], [
-            Mount::readOnly($source, self::SOURCE_FOLDER),
+            ...$folder->mounts,
             ...$mounts,
         ], self::SECONDS_LIMIT);
-    }
-
-    /**
-     * How the script ended in the mode, with the worktree and its repository mounted where the worktree's Git expects
-     * them.
-     *
-     * @param  string  $mode
-     * @param  string  $source
-     * @param  string  $volume
-     * @param  string  $storageId
-     * @param  array<string, string>  $environment
-     * @return ContainerResult
-     */
-    private function runInWorktree(
-        string $mode,
-        string $source,
-        string $volume,
-        string $storageId,
-        array $environment,
-    ): ContainerResult {
-        $mounts = WorktreeLayout::mountsOf($source, $volume, $storageId, false);
-
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, [
-            'MODE' => $mode,
-            'SOURCE' => WorktreeLayout::folderOf($storageId),
-            'LOCK_REASON' => WorktreeLayout::lockReasonOf($storageId),
-            ...$environment,
-        ], $mounts, self::SECONDS_LIMIT);
     }
 
     /**

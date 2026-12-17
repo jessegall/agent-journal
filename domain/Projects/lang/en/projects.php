@@ -101,6 +101,7 @@ return [
     'refused.access_given' => 'This folder is already shared with the server. Unlink it to remove access.',
     'refused.not_reconnectable' => 'This folder is fine and needs no reconnecting.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
+    'refused.worktree_not_removed' => 'This worktree has changed since it was checked. Look at it again before you delete it.',
 
     // ----------[ Running Storage Work ]----------
 

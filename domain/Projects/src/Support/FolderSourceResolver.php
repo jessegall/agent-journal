@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\StorageFormat;
+use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Container\Attributes\Config;
@@ -20,6 +22,25 @@ final readonly class FolderSourceResolver
         #[Config('project-exports.daemon_root')]
         private string $exportsFolder,
     ) {}
+
+    /**
+     * Where the checkout script finds the storage with its Git: a writer's worktree beside the repository of the project's
+     * files, any other storage on its own.
+     */
+    public function gitFolderOf(ProjectStorage $storage): GitFolder
+    {
+        $source = $this->sourceOf($storage);
+
+        if ($storage->purpose->isNot(VolumePurpose::Worktree)) {
+            return GitFolder::plain($source);
+        }
+
+        $project = $storage->root;
+        $common = $this->sourceOf($project->checkoutSource());
+        $branch = WorktreeLayout::branchOf($project->number, $storage->id);
+
+        return GitFolder::worktree($common, $source, $storage->id, $branch);
+    }
 
     /**
      * The storage's place in the agents' Docker: a volume by its name, a folder by its path there; a folder is refused

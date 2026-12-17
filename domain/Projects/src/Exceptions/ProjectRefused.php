@@ -270,6 +270,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal when a worktree could not be taken out of its project's repository.
+     */
+    public static function worktreeNotRemoved(): self
+    {
+        return new self('project.worktree_not_removed', __('projects.refused.worktree_not_removed'));
+    }
+
+    /**
      * The refusal to connect a folder the project has already.
      */
     public static function folderConnected(): self

@@ -12,7 +12,6 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
-use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
@@ -57,23 +56,19 @@ final class PrepareProjectCheckout extends StorageJob
 
         if ($checkout->mode->is(FolderMode::Worktree)) {
             $storage = $project->getStorage($checkout->storage_id);
-            $volume = self::docker()->ensureVolume($storage->reservation(self::installationId()));
-            $source = self::folderSources()->sourceOf($project->getStorage($checkout->source_id));
+
+            self::docker()->ensureVolume($storage->reservation(self::installationId()));
+
+            $source = self::folderSources()->gitFolderOf($project->getStorage($checkout->source_id));
             $base = self::gitRunner()->read($source)->commit;
 
-            self::gitRunner()->addWorktree(
-                $source,
-                $volume->name,
-                $storage->id,
-                self::worktreeBranchOf($project, $storage->id),
-                $base,
-            );
+            self::gitRunner()->addWorktree(self::folderSources()->gitFolderOf($storage), $base);
         }
 
         if ($checkout->mode->is(FolderMode::SeparateCopy)) {
             $reservation = $project->getStorage($checkout->storage_id)->reservation(self::installationId());
             $volume = self::docker()->ensureVolume($reservation);
-            $source = self::folderSources()->sourceOf($project->getStorage($checkout->source_id));
+            $source = self::folderSources()->gitFolderOf($project->getStorage($checkout->source_id));
 
             self::gitRunner()->copy($source, $volume->name, self::branchOf($project, $checkout));
         }
@@ -88,7 +83,7 @@ final class PrepareProjectCheckout extends StorageJob
     {
         $checkout = self::checkoutOf($project, $operation);
         $storage = $project->getStorage($checkout->storage_id);
-        $start = self::startOf($project, $checkout);
+        $start = self::gitRunner()->read(self::folderSources()->gitFolderOf($storage));
         $prepared = PreparedCheckoutData::from(['commit' => $start->commit, 'branch' => $start->branch]);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder)) {
@@ -119,32 +114,6 @@ final class PrepareProjectCheckout extends StorageJob
         $name = Str::slug($names[$checkout->actor_id] ?? $checkout->actor_id);
 
         return implode('/', [self::BRANCH_PREFIX, $project->number, $name]);
-    }
-
-    /**
-     * Where the checkout's folder starts: a worktree read with its repository, which must still be the one it was made.
-     */
-    private static function startOf(Project $project, ProjectCheckout $checkout): CheckoutStart
-    {
-        $storage = $project->getStorage($checkout->storage_id);
-        $folder = self::folderSources()->sourceOf($storage);
-
-        if ($checkout->mode->isNot(FolderMode::Worktree)) {
-            return self::gitRunner()->read($folder);
-        }
-
-        $source = self::folderSources()->sourceOf($project->getStorage($checkout->source_id));
-        $branch = self::worktreeBranchOf($project, $storage->id);
-
-        return self::gitRunner()->readWorktree($source, $folder, $storage->id, $branch);
-    }
-
-    /**
-     * The branch of a writer's worktree, named by the project's number and the worktree's storage.
-     */
-    private static function worktreeBranchOf(Project $project, string $storageId): string
-    {
-        return implode('/', [self::BRANCH_PREFIX, $project->number, $storageId]);
     }
 
     /**

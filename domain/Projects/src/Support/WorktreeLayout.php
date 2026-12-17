@@ -31,6 +31,14 @@ final readonly class WorktreeLayout
     }
 
     /**
+     * The branch of the worktree of the storage, named by the project's number and the storage.
+     */
+    public static function branchOf(int $projectNumber, string $storageId): string
+    {
+        return "journal/{$projectNumber}/{$storageId}";
+    }
+
+    /**
      * The words the worktree of the storage is locked with, so no prune removes it.
      */
     public static function lockReasonOf(string $storageId): string

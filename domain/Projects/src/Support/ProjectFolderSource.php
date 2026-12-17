@@ -124,7 +124,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     private function worktreeFolderOf(ProjectCheckout $checkout, ProjectStorage $storage): WorkingFolder
     {
-        $source = $this->folderSources->sourceOf($checkout->project->getStorage($checkout->source_id));
+        $source = $this->folderSources->sourceOf($checkout->project->checkoutSource());
         $volume = $this->folderSources->sourceOf($storage);
         $mounts = WorktreeLayout::mountsOf($source, $volume, $storage->id, $checkout->isReadOnly());
 

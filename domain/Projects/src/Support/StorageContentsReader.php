@@ -20,9 +20,7 @@ final readonly class StorageContentsReader
      */
     public function contentsOf(ProjectStorage $storage): StorageContentsData
     {
-        $source = $this->folderSources->sourceOf($storage);
-
-        return $this->git->contentsOf($source);
+        return $this->git->contentsOf($this->folderSources->gitFolderOf($storage));
     }
 
     /**

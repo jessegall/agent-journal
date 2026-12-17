@@ -133,13 +133,13 @@ trait SeedsStorage
     }
 
     /**
-     * A separate copy of the project for the acting actor, cloned into its volume of the Docker and ready.
+     * A separate copy of the project for the acting actor, or a worktree of it, made in its volume of the Docker and ready.
      */
-    private function readyCopy(Project $project, SeenDocker $docker): ProjectStorage
+    private function readyCopy(Project $project, SeenDocker $docker, FolderMode $mode = FolderMode::SeparateCopy): ProjectStorage
     {
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
+        $data = CreateProjectCheckoutData::from(['mode' => $mode]);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
         $checkout = $project->getCheckout($created->id);
         $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);

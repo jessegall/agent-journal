@@ -1,7 +1,7 @@
 #!/bin/sh
-# Reads the commit and branch of SOURCE (read), copies it to COPY on a branch from BRANCH (copy), adds or checks the
-# worktree SOURCE of the repository at /projects/common/.git on BRANCH at BASE (worktree, verify), prints its changed
-# files (status) or what would be lost with it (contents). Exits 3 for no Git, 4 for no commit, 5 for a refused worktree.
+# Reads the commit and branch of SOURCE (read), copies it to COPY on a branch from BRANCH (copy), adds, checks or
+# unregisters the worktree SOURCE of the repository at COMMON on BRANCH (worktree, verify, unregister), prints its
+# changed files (status) or what would be lost with it (contents). Exits 3 no Git, 4 no commit, 5 refused worktree.
 set -eu
 
 # The ref that marks the commit a separate copy was made at.
@@ -34,6 +34,10 @@ main() {
         verify)
             verify_worktree
             folder=$SOURCE
+            ;;
+        unregister)
+            unregister_worktree
+            exit 0
             ;;
         *) folder=$SOURCE ;;
     esac
@@ -90,6 +94,26 @@ verify_worktree() {
     [ -z "${BASE:-}" ] || git -C "$SOURCE" merge-base --is-ancestor "$BASE" HEAD || exit 5
 }
 
+# Takes the worktree's own entry out of the repository once it is proved to be this worktree; its branch stays. An entry
+# already gone, after an earlier try, is done.
+unregister_worktree() {
+    local entry
+    [ -f "$SOURCE/.git" ] || return 0
+    entry=$(sed -n 's/^gitdir: //p' "$SOURCE/.git")
+    [ -d "$entry" ] || return 0
+    verify_worktree
+    entry=$(git -C "$SOURCE" rev-parse --absolute-git-dir)
+    rm -r "$entry"
+}
+
+# Whether the folder is a worktree that shares another folder's repository, whose branches, stash and reflog stay there.
+is_linked_worktree() {
+    local own common
+    own=$(git -C "$1" rev-parse --absolute-git-dir 2>/dev/null) || return 1
+    common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir) || return 1
+    [ "$own" != "$common" ]
+}
+
 # Runs the command as the agents' own user, so what Git writes is theirs.
 as_agent() {
     HOME=/tmp setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$@"
@@ -129,6 +153,7 @@ print_contents() {
         return 0
     fi
     print_file_states "$1"
+    ! is_linked_worktree "$1" || return 0
     print_branch_commits "$1"
     print_side_branches "$1"
     git -C "$1" stash list --format='stash 0 %gd %s'
@@ -194,7 +219,11 @@ print_reflog_commits() {
 # All that makes the folder what it is, for its fingerprint: the refs, the stash, the commits only the reflog lists and
 # the staged files by what they hold, and every other file by its mode and content.
 print_identity() {
-    if git -C "$1" rev-parse --git-dir > /dev/null 2>&1; then
+    if is_linked_worktree "$1"; then
+        git -C "$1" rev-parse --verify --quiet HEAD || true
+        git -C "$1" ls-files --stage
+        (cd "$1" && git ls-files -z --modified --others | print_file_identities)
+    elif git -C "$1" rev-parse --git-dir > /dev/null 2>&1; then
         git -C "$1" for-each-ref
         git -C "$1" rev-parse --verify --quiet HEAD || true
         git -C "$1" stash list --format=%H

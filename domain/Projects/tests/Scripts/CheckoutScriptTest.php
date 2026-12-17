@@ -107,6 +107,44 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertSame(5, $result->exitCode());
     }
 
+    public function test_a_worktree_lists_only_its_own_files_as_what_would_be_lost(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        $this->git(['branch', 'side']);
+
+        File::put("{$this->root}/tree/draft.txt", "new\n");
+
+        $contents = $this->runScript('contents', self::LOCK_REASON)->output();
+
+        $this->assertStringContainsString('draft.txt', $contents);
+        $this->assertStringNotContainsString('side', $contents);
+    }
+
+    public function test_a_removed_worktree_leaves_its_branch_and_a_second_removal_is_done(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        $removed = $this->runScript('unregister', self::LOCK_REASON);
+        $again = $this->runScript('unregister', self::LOCK_REASON);
+        $worktrees = $this->git(['worktree', 'list', '--porcelain'])->output();
+
+        $this->assertSame([0, 0], [$removed->exitCode(), $again->exitCode()]);
+        $this->assertStringNotContainsString("{$this->root}/tree", $worktrees);
+        $this->assertStringContainsString(self::BRANCH, $this->git(['branch', '--list', self::BRANCH])->output());
+    }
+
+    public function test_a_worktree_locked_for_something_else_is_not_removed(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        $result = $this->runScript('unregister', 'journal worktree other');
+        $worktrees = $this->git(['worktree', 'list', '--porcelain'])->output();
+
+        $this->assertSame(5, $result->exitCode());
+        $this->assertStringContainsString("{$this->root}/tree", $worktrees);
+    }
+
     /**
      * The script in the mode, on the worktree folder of the temporary repository.
      */

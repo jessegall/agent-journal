@@ -13,6 +13,7 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\ProcessReader;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Data\LeftoverVolumeData;
+use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderAccessGateway;
@@ -105,7 +106,7 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
             return;
         }
 
-        $contents = self::container(CheckoutGitRunner::class)->contentsOf($left->volume->name);
+        $contents = self::container(CheckoutGitRunner::class)->contentsOf(GitFolder::plain($left->volume->name));
 
         if ($contents->isAgreed($left->agreedFingerprint)) {
             self::container(UnchangedVolumeRemover::class)->remove(VolumeRemoval::from(['volume' => $left->volume]));
