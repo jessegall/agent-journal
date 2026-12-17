@@ -54,7 +54,7 @@ describe("ReadingDialog", () => {
         const view = mount(ReadingDialog, { attachTo: document.body, props, slots });
 
         expect(lastRead()).toMatchObject({ only: ["changes"], data: { record: props.values.record } });
-        expect(document.body.querySelector("[data-reading-wait]")?.textContent).toContain(props.waitingText);
+        expect(document.body.querySelector("[data-reading-wait]")?.getAttribute("aria-label")).toBe(props.waitingText);
         expect(document.body.querySelector("[data-read-content]")).toBeNull();
         expect(document.body.querySelector("[data-read-action]")).toBeNull();
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DialogLoading from "@components/dialog/DialogLoading.vue";
 import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
@@ -38,6 +39,9 @@ function close(): void {
 
 <template>
     <Dialog open :title="dialog.title" @close="close">
-        <component :is="bodyComponent" v-bind="pageProps" />
+        <Suspense>
+            <component :is="bodyComponent" v-bind="pageProps" />
+            <template #fallback><DialogLoading :label="dialog.loadingLabel" /></template>
+        </Suspense>
     </Dialog>
 </template>

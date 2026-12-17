@@ -1105,4 +1105,5 @@ return [
 
     // ----------[ Dialog Page ]----------
 
+    'dialog_page.loading_label' => 'Loading',
 ];

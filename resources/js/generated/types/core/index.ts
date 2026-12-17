@@ -439,6 +439,7 @@ readonly refusal: string | null,
 };
 export type DialogDraftStatus = 'waiting' | 'filled' | 'refused';
 export type DialogPageData = {
+loadingLabel: string,
 readonly title: string,
 readonly closeHref: string,
 readonly closeValues: Record<string, string>,
@@ -1130,6 +1131,15 @@ readonly values: Record<string, string>,
 readonly bindings: MenuKeyData[],
 };
 export type MenuRole = 'text' | 'muted' | 'accent' | 'cursor_line' | 'disabled' | 'good' | 'warning' | 'danger' | 'line';
+export type MenuStepData = {
+readonly label: string,
+readonly state: string,
+};
+export type MenuStepsData = {
+type: string,
+readonly key: string,
+readonly steps: MenuStepData[],
+};
 export type MenuTabsData = {
 type: string,
 readonly key: string,

@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import DialogLoading from "@components/dialog/DialogLoading.vue";
 import { router } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
-import LoadingText from "@components/feedback/LoadingText.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { translate } from "@shared/translate";
 
@@ -170,7 +170,7 @@ function fail(): void {
         </template>
         <SwitchCase :value="state">
             <template #waiting>
-                <div class="px-5 py-4" data-reading-wait><LoadingText :text="waitingText" /></div>
+                <DialogLoading :label="waitingText" data-reading-wait />
             </template>
             <template #failed>
                 <div class="flex items-center justify-between gap-3 px-5 py-4" role="alert" data-reading-failure>

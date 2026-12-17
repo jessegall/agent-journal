@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,6 +15,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DialogPageData extends JournalData
 {
+    /**
+     * What the dialog says while its body loads.
+     */
+    #[Computed]
+    public string $loadingLabel {
+        get => __('core.dialog_page.loading_label');
+    }
+
     /**
      * @param  string  $title  the dialog's title
      * @param  string  $closeHref  where Close goes when nothing stands behind the dialog
