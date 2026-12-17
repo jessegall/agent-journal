@@ -144,6 +144,7 @@ it("asks only for the project until one is chosen, with the other ways beside it
 
     expect(view.find("[data-new-chat-ways]").exists()).toBe(false);
     expect(view.find("[data-new-chat-start]").exists()).toBe(true);
+    expect(view.get("[data-new-chat-row='profile']").find("[data-new-chat-title]").exists()).toBe(true);
 });
 
 it("names the chat after the chosen project, numbered with its note when taken, and keeps a name you typed", async () => {

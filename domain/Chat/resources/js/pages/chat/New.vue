@@ -7,7 +7,6 @@ import SettingItem from "@components/display/SettingItem.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import TextDivider from "@components/layout/TextDivider.vue";
-import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
@@ -285,30 +284,39 @@ function start(): void {
                     </div>
                 </template>
                 <template v-else-if="isProjectChosen">
-                    <Field id="new-chat-name" v-slot="{ id }" :label="form.nameLabel" data-new-chat-row="name">
-                        <Input
-                            :id="id"
-                            :model-value="values.label"
-                            :maxlength="120"
-                            :placeholder="form.namePlaceholder"
-                            :disabled="values.processing"
-                            data-new-chat-title
-                            @update:model-value="rename"
-                        />
-                        <template v-if="chosenName?.note && !isOwnName">
-                            <p class="m-0 mt-1.5 text-small text-text-3" data-new-chat-name-note>
-                                {{ chosenName.note }}
-                            </p>
-                        </template>
-                    </Field>
                     <div class="flex flex-col gap-1.5" data-new-chat-row="profile">
                         <div class="rounded-card border border-border-2 bg-bg">
                             <SettingItem
                                 v-slot="{ titleId }"
                                 compact
                                 width="medium"
-                                :title="form.profileLabel"
+                                :title="form.nameLabel"
                                 class="px-3 py-2.5"
+                                data-new-chat-row="name"
+                            >
+                                <div class="flex flex-col">
+                                    <Input
+                                        :model-value="values.label"
+                                        :maxlength="120"
+                                        :placeholder="form.namePlaceholder"
+                                        :disabled="values.processing"
+                                        :aria-labelledby="titleId"
+                                        data-new-chat-title
+                                        @update:model-value="rename"
+                                    />
+                                    <template v-if="chosenName?.note && !isOwnName">
+                                        <p class="m-0 mt-1.5 text-small text-text-3" data-new-chat-name-note>
+                                            {{ chosenName.note }}
+                                        </p>
+                                    </template>
+                                </div>
+                            </SettingItem>
+                            <SettingItem
+                                v-slot="{ titleId }"
+                                compact
+                                width="medium"
+                                :title="form.profileLabel"
+                                class="border-t border-line px-3 py-2.5"
                             >
                                 <Select
                                     :model-value="values.profile"
