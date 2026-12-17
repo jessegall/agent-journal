@@ -20,5 +20,6 @@ defineProps<{
         <OutcomeMark :tone="tone">{{ tone === "success" ? "✓" : "!" }}</OutcomeMark>
         <h4 class="mt-1 font-semibold text-card text-text">{{ title }}</h4>
         <OutcomeText><slot /></OutcomeText>
+        <slot name="after" />
     </CenteredState>
 </template>

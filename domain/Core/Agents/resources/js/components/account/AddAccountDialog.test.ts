@@ -173,14 +173,19 @@ describe("AddAccountDialog", () => {
     });
 
     it("starts a provider's only way to sign in without asking which", async () => {
-        const onlyLogin = { ...dialog, providers: [{ ...dialog.providers[0]!, signIns: [dialog.providers[0]!.signIns[0]!] }] };
+        const onlyLogin = {
+            ...dialog,
+            providers: [{ ...dialog.providers[0]!, signIns: [dialog.providers[0]!.signIns[0]!] }],
+        };
         const open = vi.spyOn(window, "open").mockReturnValue(null);
         const view = mount(AddAccountDialog, {
             props: { addAccount: onlyLogin, accountLogins: [], connectedAccounts: [] },
             attachTo: document.body,
         });
 
-        [...document.body.querySelectorAll("button")].find((button) => button.textContent?.includes("Continue"))?.click();
+        [...document.body.querySelectorAll("button")]
+            .find((button) => button.textContent?.includes("Continue"))
+            ?.click();
         await flushPromises();
 
         expect(post).toHaveBeenCalledWith("/accounts/logins", expect.anything());
@@ -213,9 +218,10 @@ describe("AddAccountDialog", () => {
         });
         const input = document.body.querySelector<HTMLInputElement>("[data-account-login] input");
 
-        input!.value = "FAKE#CODE";
-        input!.dispatchEvent(new Event("input"));
-        input!.dispatchEvent(new Event("paste", { bubbles: true }));
+        const paste = new Event("paste", { bubbles: true, cancelable: true });
+
+        Object.defineProperty(paste, "clipboardData", { value: { getData: () => " FAKE#CODE " } });
+        input!.dispatchEvent(paste);
         await flushPromises();
 
         expect(post).toHaveBeenCalledWith(`/accounts/logins/${codeLogin.id}/code`, expect.anything());
@@ -225,21 +231,29 @@ describe("AddAccountDialog", () => {
     });
 
     it("saves the name given on Connected with Done", async () => {
-        const account = { label: "Claude account 2", renameUrl: "/actions/UpdateAccountCommand/01JAAAAAAAAAAAAAAAAAAAAAAA" };
+        const account = {
+            label: "Claude account 2",
+            renameUrl: "/actions/UpdateAccountCommand/01JAAAAAAAAAAAAAAAAAAAAAAA",
+        };
         const reload = vi.spyOn(router, "reload").mockImplementation(() => undefined);
         const view = mount(AddAccountDialog, {
             props: { addAccount: dialog, accountLogins: [waitingLogin], connectedAccounts: [] as (typeof account)[] },
             attachTo: document.body,
         });
 
-        await view.setProps({ accountLogins: [{ ...waitingLogin, status: "connected" as const }], connectedAccounts: [account] });
+        await view.setProps({
+            accountLogins: [{ ...waitingLogin, status: "connected" as const }],
+            connectedAccounts: [account],
+        });
         const input = document.body.querySelector<HTMLInputElement>("[data-account-name] input");
 
         expect(input?.value).toBe(account.label);
 
         input!.value = "Work";
         input!.dispatchEvent(new Event("input"));
-        [...document.body.querySelectorAll("button")].find((button) => button.textContent?.includes(dialog.doneLabel))?.click();
+        [...document.body.querySelectorAll("button")]
+            .find((button) => button.textContent?.includes(dialog.doneLabel))
+            ?.click();
         await flushPromises();
 
         expect(post).toHaveBeenCalledWith(account.renameUrl, expect.anything());

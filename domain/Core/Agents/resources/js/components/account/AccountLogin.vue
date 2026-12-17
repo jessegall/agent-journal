@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CopyButton from "@components/button/CopyButton.vue";
 import { useForm } from "@inertiajs/vue3";
-import { nextTick } from "vue";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
 import NumberedStep from "@components/list/NumberedStep.vue";
 import Spinner from "@components/feedback/Spinner.vue";
@@ -35,8 +34,14 @@ const codeForm = useForm({
 
 // ----------[ Methods ]----------
 
-function sendPastedCode(loginId: string): void {
-    nextTick(() => sendCode(loginId));
+function sendPastedCode(loginId: string, event: ClipboardEvent): void {
+    const code = event.clipboardData?.getData("text").trim();
+
+    if (!code) return;
+
+    event.preventDefault();
+    codeForm.code = code;
+    sendCode(loginId);
 }
 
 function sendCode(loginId: string): void {
@@ -100,7 +105,7 @@ function sendCode(loginId: string): void {
                             :error="codeForm.errors.code"
                             size="lg"
                             is-label-hidden
-                            @paste="sendPastedCode(login.id)"
+                            @paste="sendPastedCode(login.id, $event)"
                         />
                     </form>
                 </NumberedStep>

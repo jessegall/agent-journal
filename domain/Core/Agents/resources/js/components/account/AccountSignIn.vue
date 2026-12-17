@@ -179,16 +179,16 @@ function cancelRunningLogin(): void {
                     <div class="flex flex-1 flex-col px-4 py-3.5">
                         <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
                             <b class="font-medium [overflow-wrap:anywhere] text-text">{{ chosen?.mark.label }}</b>
+                            <template v-if="connectedAccount" #after>
+                                <form class="mt-3 w-full max-w-xs text-left" data-account-name @submit.prevent="finish">
+                                    <Field
+                                        v-model="nameForm.label"
+                                        :label="dialog.nameLabel"
+                                        :error="nameForm.errors.label"
+                                    />
+                                </form>
+                            </template>
                         </OutcomeNotice>
-                        <template v-if="connectedAccount">
-                            <form class="mt-4" data-account-name @submit.prevent="finish">
-                                <Field
-                                    v-model="nameForm.label"
-                                    :label="dialog.nameLabel"
-                                    :error="nameForm.errors.label"
-                                />
-                            </form>
-                        </template>
                     </div>
                 </template>
                 <template #choose>
