@@ -32,7 +32,7 @@ final readonly class ProjectInstructionSource implements InstructionSource
     #[Override]
     public function instructionsFor(Actor $actor): array
     {
-        foreach ($this->programs->providerOf($actor) as $provider) {
+        foreach ($this->programs->containerProviderOf($actor) as $provider) {
             return $this->piecesOf($actor, $provider->instructionFiles());
         }
 
