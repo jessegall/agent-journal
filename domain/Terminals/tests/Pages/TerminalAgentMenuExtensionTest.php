@@ -40,7 +40,9 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
 
         $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.delivery.state', MessageDelivery::Waiting->value)
-            ->where('agentBar.waitingFor', __('chat.agent_bar.until_back')));
+            ->where('agentBar.waitingFor', __('chat.agent_bar.until_back'))
+            ->where('agentBar.restingLabel', __('chat.agent_bar.offline'))
+            ->where('agentBar.isOffline', true));
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($chat->agent_actor_id);
 

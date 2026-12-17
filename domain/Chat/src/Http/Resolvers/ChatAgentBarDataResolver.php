@@ -80,7 +80,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $stop = $this->stopButtonOf($inbox->id);
         $hasUnread = $this->hasUnreadFor($foundAgent, $inbox);
         $waitingFor = $foundAgent->flatMap(fn (Agent $found): Option => $this->waitingForOf($found, $hasUnread));
-        $isStarting = $hasUnread;
+        $isAway = $foundAgent->filter($this->chatAgents->isAway(...))->isDefined();
+        $isStarting = $hasUnread && ! $isAway;
 
         $isOffline = ! $isStarting && $foundAgent->filterNot($this->isOnline(...))->isDefined();
 
@@ -100,8 +101,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * What the bar says of an agent that runs no turn now: that it is starting on a message it has not read yet, that
-     * it is offline, or that it is idle.
+     * What the bar says of an agent that runs no turn now: that it is starting on a message it has not read yet, which
+     * an agent away in a place of its own never does, that it is offline, or that it is idle.
      */
     private static function restingLabelOf(bool $isStarting, bool $isOffline): string
     {
