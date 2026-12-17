@@ -583,7 +583,8 @@ register_chat() {
         printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"
     } | curl -q --config - --silent --fail --max-time 20 --data-urlencode "terminal=$terminal" \
         --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
-        --header 'Accept: application/json' "$origin/terminal/sessions") || return 1
+        --header "Journal-Typing: $(typing_support)" --header 'Accept: application/json' "$origin/terminal/sessions") \
+        || return 1
     printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, programLabel, deliveryMethod}'
 }
 

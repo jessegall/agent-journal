@@ -109,12 +109,14 @@ final readonly class SettingsMenuReader
     }
 
     /**
-     * The way a waiting message reaches the program of the chat, as its owner chose it or else the program's default.
+     * The way a waiting message reaches the program of the chat, as its owner chose it or else the program's default,
+     * among the ways its terminal can use.
      */
     private function deliveryMethodOfChat(TerminalChat $chat): string
     {
         $project = $this->projects->findOrFail($chat->project_id);
-        $selection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat));
+        $agentSelection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat));
+        $selection = $agentSelection->withCanType($chat->can_type);
 
         return $this->start->resolved($project, $selection)->wake;
     }

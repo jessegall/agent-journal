@@ -83,6 +83,43 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $this->assertDatabaseMissing('agents', ['actor_id' => $run->actor_id, 'account_id' => $heldAccountId]);
     }
 
+    public function test_a_terminal_that_cannot_type_is_never_given_typing_and_its_chat_keeps_that(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $chat = [
+            'command' => 'claude',
+            'name' => 'Grace',
+            'model' => 'haiku',
+            'effort' => 'low',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+        ];
+
+        $response = $this->withToken($key)->withHeader('Journal-Typing', 'no')->postJson('/terminal/sessions', $chat);
+
+        $response->assertOk()->assertJson(['deliveryMethod' => DeliveryMethod::Channel->value]);
+        $this->assertDatabaseHas('terminal_chats', ['start_code' => 'a1b2c3', 'can_type' => false]);
+    }
+
+    public function test_a_terminal_that_can_type_is_given_the_programs_first_way(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $chat = [
+            'command' => 'claude',
+            'name' => 'Grace',
+            'model' => 'haiku',
+            'effort' => 'low',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+        ];
+
+        $response = $this->withToken($key)->withHeader('Journal-Typing', 'yes')->postJson('/terminal/sessions', $chat);
+
+        $response->assertOk()->assertJson(['deliveryMethod' => DeliveryMethod::Typing->value]);
+    }
+
     public function test_a_key_no_folder_holds_starts_nothing(): void
     {
         $this->linkedFolderKey($this->actor());

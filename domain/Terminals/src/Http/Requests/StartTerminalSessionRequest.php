@@ -10,6 +10,7 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Dto\StartSelection;
+use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use PhpOption\Option;
@@ -21,6 +22,7 @@ use PhpOption\Option;
 final class StartTerminalSessionRequest extends TerminalRequest
 {
     use ParsesOptionalInput;
+    use ParsesTypingSupport;
 
     /**
      * The program and the token's hash are required; the model names what the program runs.
@@ -94,7 +96,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
 
     /**
      * The chat's start code, which the launcher sends again when it retries the same start, what was chosen on the tabs
-     * of the start screen, and whether the program skips its permission questions.
+     * of the start screen, whether the program skips its permission questions and whether the terminal can type into it.
      */
     public function chat(): CreateTerminalChatData
     {
@@ -102,6 +104,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
             'startCode' => $this->string('start')->toString(),
             'tabChoices' => StartSelection::tabChoicesIn($this->all()),
             'skipsPermissions' => $this->string('skip')->toString() === 'on',
+            'canType' => $this->canType(),
         ]);
     }
 

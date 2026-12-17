@@ -54,6 +54,7 @@ use PhpOption\Some;
  * @property Option<string> $continue_until
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
+ * @property bool $can_type
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> latestUsed(int $count)
@@ -91,6 +92,7 @@ final class TerminalChat extends RootModel
         'version' => 1,
         'is_continue_allowed' => false,
         'skips_permissions' => false,
+        'can_type' => true,
     ];
 
     /**
@@ -114,6 +116,7 @@ final class TerminalChat extends RootModel
             'continue_until' => OptionCast::class,
             'is_continue_allowed' => 'boolean',
             'skips_permissions' => 'boolean',
+            'can_type' => 'boolean',
         ];
     }
 

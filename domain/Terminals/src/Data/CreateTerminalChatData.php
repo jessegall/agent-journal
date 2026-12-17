@@ -18,6 +18,7 @@ final class CreateTerminalChatData extends JournalData
      * @param  string  $startCode
      * @param  array<string, string>  $tabChoices
      * @param  bool  $skipsPermissions  whether the program starts without asking permission for each tool
+     * @param  bool  $canType  whether the chat's terminal can type a waiting message into its program
      */
     public function __construct(
         #[Max(64), Regex('/^[0-9a-z]+$/')]
@@ -25,5 +26,6 @@ final class CreateTerminalChatData extends JournalData
         #[ChildValue]
         public readonly array $tabChoices = [],
         public readonly bool $skipsPermissions = false,
+        public readonly bool $canType = true,
     ) {}
 }
