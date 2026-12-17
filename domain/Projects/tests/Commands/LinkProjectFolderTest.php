@@ -10,6 +10,8 @@ use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
 #[CommandTest(LinkProjectFolderCommand::class)]
@@ -39,6 +41,37 @@ final class LinkProjectFolderTest extends EngineTestCase
 
         $this->assertTrue($link->key()->isDefined());
         $this->assertRaised(ProjectLinkUpdated::class);
+    }
+
+    public function test_a_folder_linked_again_from_the_same_machine_joins_the_project_that_holds_it(): void
+    {
+        $actor = $this->actor();
+
+        [$first, $firstCode] = $this->waitingProject($actor);
+        [$second, $secondCode] = $this->waitingProject($actor);
+
+        $this->sendReport($first, $firstCode);
+        $this->sendReport($second, $secondCode);
+
+        $projects = $this->domain(ProjectsApi::class);
+        $secondKey = $this->linkOf($second)->key()->get();
+
+        $this->assertSame($first->id, $second->refresh()->joined_project_id);
+        $this->assertSame($first->id, $projects->findByLinkKey($secondKey)->get()->id);
+        $this->assertSame([$first->id], Project::query()->listable()->pluck('id')->all());
+    }
+
+    public function test_another_folder_on_the_same_machine_keeps_its_own_project(): void
+    {
+        $actor = $this->actor();
+
+        [$first, $firstCode] = $this->waitingProject($actor);
+        [$second, $secondCode] = $this->waitingProject($actor);
+
+        $this->sendReport($first, $firstCode);
+        $this->sendReport($second, $secondCode, '/Users/someone/other');
+
+        $this->assertNull($second->refresh()->joined_project_id);
     }
 
     public function test_a_second_report_with_the_same_code_is_refused(): void

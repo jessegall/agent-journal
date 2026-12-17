@@ -367,6 +367,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private static function referenceOf(Project $project): string
     {
-        return RecordReference::of($project)->toText();
+        return RecordReference::of($project->holdingProject())->toText();
     }
 }

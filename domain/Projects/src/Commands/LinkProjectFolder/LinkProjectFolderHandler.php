@@ -17,7 +17,9 @@ final readonly class LinkProjectFolderHandler extends CommandHandler
      */
     public function handle(Project $project, LinkProjectFolderData $data): Project
     {
-        $project->linkFolder($data);
+        $holder = Project::query()->holdingFolder($data->machine, $data->folder, $project->id)->option();
+
+        $project->linkFolder($data, $holder);
 
         return $project;
     }

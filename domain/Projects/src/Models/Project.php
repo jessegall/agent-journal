@@ -79,6 +79,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
@@ -97,6 +98,7 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $docker_allowed
+ * @property string|null $joined_project_id
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
@@ -108,6 +110,7 @@ use PhpOption\Some;
  * @property-read int|null $folder_storages_count
  * @property-read Collection<int, ProjectStorage> $foldersAwaitingAccess
  * @property-read int|null $folders_awaiting_access_count
+ * @property-read Project|null $joinedProject
  * @property-read ProjectBackup|null $lastBackup
  * @property-read StorageOperation|null $lastOperation
  * @property-read ProjectLink|null $link
@@ -132,6 +135,7 @@ use PhpOption\Some;
  * @property-read int|null $written_backups_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> listable()
@@ -331,13 +335,28 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Links the project to the folder its link script reported, and takes it as the project's folder when it has none.
+     * Links the project to the folder its link script reported, and takes it as the project's folder when it has none; a
+     * project made for the link joins the project that already holds that folder instead.
+     *
+     * @param  LinkProjectFolderData  $data
+     * @param  Option<self>  $holder  the project whose link already reported the same folder on the same machine
+     * @return void
      */
-    public function linkFolder(LinkProjectFolderData $data): void
+    public function linkFolder(LinkProjectFolderData $data, Option $holder): void
     {
         $this->assertHasLink();
 
         $this->getLink()->updateWith($this, $data);
+
+        if ($holder->isDefined()) {
+            $this->joined_project_id = $holder->get()->id;
+
+            $this->save();
+
+            $this->raise(new ProjectUpdated($this->id, $this->number));
+
+            return;
+        }
 
         if ($this->hasFolderStorage()) {
             return;
@@ -1019,6 +1038,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * The project that holds this project's folder: the one it joined when its link reported a folder another project
+     * held, else the project itself.
+     */
+    public function holdingProject(): self
+    {
+        return Option::fromValue($this->joinedProject)->getOrElse($this);
+    }
+
+    /**
      * When the waiting link code stops working, as an ISO 8601 time; none once no code waits.
      *
      * @return Option<string>
@@ -1427,6 +1455,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * The project a project made for a link joined, as that project already held the reported folder.
+     *
+     * @return BelongsTo<self, $this>
+     */
+    public function joinedProject(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'joined_project_id');
+    }
+
+    /**
      * The project's link to a folder on the user's machine, when it has one.
      *
      * @return HasOne<ProjectLink, $this>
@@ -1830,6 +1868,23 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps the projects whose link reported the folder on the machine, other than the given one and those that joined
+     * another.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $machine
+     * @param  string  $folder
+     * @param  string  $exceptId
+     */
+    #[Scope]
+    protected function holdingFolder(Builder $query, string $machine, string $folder, string $exceptId): void
+    {
+        $query->whereKeyNot($exceptId)->whereNull('joined_project_id')->whereHas('link', static function (Builder $link) use ($machine, $folder): void {
+            $link->where('machine', $machine)->where('folder', $folder);
+        })->oldest();
+    }
+
+    /**
      * Keeps the projects an agent can work in: those with a ready copy of their files.
      *
      * @param  Builder<self>  $query
@@ -1848,7 +1903,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     #[Scope]
     protected function linkedWithoutReadySource(Builder $query): void
     {
-        $query->whereDoesntHave('readySources')->whereHas('link', static function (Builder $link): void {
+        $query->whereNull('joined_project_id')->whereDoesntHave('readySources')->whereHas('link', static function (Builder $link): void {
             $link->where('status', ProjectLinkStatus::Linked);
         });
     }
@@ -1939,6 +1994,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     #[Scope]
     protected function listable(Builder $query): void
     {
-        $query->with(['link', 'folderStorage']);
+        $query->whereNull('joined_project_id')->with(['link', 'folderStorage']);
     }
 }

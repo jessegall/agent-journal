@@ -80,7 +80,9 @@ final readonly class ProjectsApi implements DomainApi
     {
         $digest = ProjectLink::digestOf($key);
 
-        return Project::query()->linkedByKeyDigest($digest)->option();
+        $project = Project::query()->linkedByKeyDigest($digest)->option();
+
+        return $project->map(static fn (Project $linked): Project => $linked->holdingProject());
     }
 
     /**
