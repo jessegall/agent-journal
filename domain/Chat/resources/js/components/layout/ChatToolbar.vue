@@ -4,7 +4,7 @@ import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import type { ChatToolbarData } from "@generated/types/chat";
 
 /**
- * The bar under the chat tabs for the open chat: in its middle a button per panel that opens it beside the chat and
+ * The bar under the chat tabs for the open chat: at its left a button per panel that opens it beside the chat and
  * closes it again; at its right the project the chat's agent works in and the chat's own menu.
  */
 
@@ -31,10 +31,9 @@ function addressOf(key: string, href: string): string {
     <div
         role="toolbar"
         :aria-label="toolbar.label"
-        class="@container grid h-7 flex-none grid-cols-[minmax(0,1fr)_auto_minmax(min-content,1fr)] items-center gap-2 border-b border-line px-2 pointer-coarse:h-[34px]"
+        class="@container flex h-7 flex-none items-center gap-2 border-b border-line px-2 pointer-coarse:h-[34px]"
         data-chat-toolbar
     >
-        <span aria-hidden="true" />
         <div class="flex min-w-0 items-center gap-0.5 overflow-x-auto" data-chat-toolbar-panels>
             <template v-for="panel in toolbar.panels" :key="panel.key">
                 <ToolButton
@@ -46,7 +45,7 @@ function addressOf(key: string, href: string): string {
                 />
             </template>
         </div>
-        <div class="flex min-w-0 items-center justify-end gap-0.5">
+        <div class="ml-auto flex flex-none items-center justify-end gap-0.5">
             <template v-if="toolbar.place">
                 <ToolButton
                     icon="folder"

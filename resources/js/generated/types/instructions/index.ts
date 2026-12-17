@@ -18,6 +18,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type InstructionsIndexPage = {
 review?: PublicationReviewData,
@@ -32,6 +33,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type InstructionsPageLayout = {
 review?: PublicationReviewData,
@@ -46,6 +48,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ShippedInstructionShowPage = {
 reader?: RecordReaderData,
@@ -61,6 +64,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type UpdateUserInstructionData = {
 readonly name?: string,

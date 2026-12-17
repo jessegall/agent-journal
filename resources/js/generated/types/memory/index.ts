@@ -33,6 +33,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type MemoryListFilter = '' | 'faded' | 'all';
 export type MemoryListItemData = {
@@ -57,6 +58,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type MemoryReaderData = {
 readonly title: string,
@@ -98,6 +100,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type MemoryStatus = 'active' | 'faded';
 export type UpdateMemoryData = {

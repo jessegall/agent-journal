@@ -76,6 +76,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type NotificationStatus = 'unread' | 'read';
 export type NotificationsIndexPage = {
@@ -89,6 +90,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type NotificationsPageLayout = {
 results?: ListResultsData,
@@ -101,6 +103,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type UpdateNotificationData = {
 readonly title?: string,

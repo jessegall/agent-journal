@@ -116,7 +116,7 @@ function nameOf(view: VueWrapper): unknown {
 }
 
 function page(changes: Partial<NewChatFormData> = {}) {
-    const props = { title: "New chat", form: { ...form, ...changes } };
+    const props = { title: "New chat", hasTopBar: true, form: { ...form, ...changes } };
 
     return shallowMount(New, { props, global: { renderStubDefaultSlot: true } });
 }

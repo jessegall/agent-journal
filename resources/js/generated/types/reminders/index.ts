@@ -63,6 +63,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ReminderStatus = 'waiting' | 'done' | 'cancelled';
 export type RemindersIndexPage = {
@@ -76,6 +77,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type RemindersPageLayout = {
 results?: ListResultsData,
@@ -88,6 +90,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type UpdateReminderData = {
 readonly title?: string,

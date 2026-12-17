@@ -101,6 +101,15 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function showsTopBar(): bool
+    {
+        return false;
+    }
+
+    /**
      * The page's Inertia component.
      */
     #[Override]

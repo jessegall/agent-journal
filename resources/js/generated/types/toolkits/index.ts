@@ -262,6 +262,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ImageStepsData = {
 readonly count: number,
@@ -495,6 +496,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ToolkitListFilter = '' | 'tools' | 'local';
 export type ToolkitManifestData = {
@@ -551,6 +553,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ToolkitsPageLayout = {
 editor?: ToolkitEditorData,
@@ -566,6 +569,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type UpdateToolkitEntryData = {
 readonly version: number,

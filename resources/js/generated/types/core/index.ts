@@ -85,6 +85,7 @@ confirmHref: string,
 switchHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type AppContextData = {
 installation?: InstallationData,
@@ -130,6 +131,7 @@ confirmHref: string,
 switchHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type BackupCodesSetupPage = {
 copyLabel: string,
@@ -140,6 +142,7 @@ codes?: string[],
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type BehindAgent = {
 readonly actorId: string,
@@ -447,6 +450,7 @@ readonly closeValues: Record<string, string>,
 export type DialogPageLayout = {
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type DiskSpace = {
 readonly totalBytes: number,
@@ -469,6 +473,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type DomainSettingsPageLayout = {
 domainSwitch?: DomainSwitchData,
@@ -486,6 +491,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type DomainSettingsPanelPageLayout = {
 domainSwitch?: DomainSwitchData,
@@ -503,6 +509,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type DomainSwitchData = {
 alwaysOnLabel: string,
@@ -524,6 +531,7 @@ export type DoneSetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type DraftingOffData = {
 readonly text: string,
@@ -579,6 +587,7 @@ email: string,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type EngineServiceItemData = {
 readonly container: string,
@@ -621,6 +630,7 @@ notNowHref: string,
 turnOnHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type FailAccountLoginData = {
 readonly failure: string,
@@ -696,6 +706,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type GalleryTileData = {
 readonly thumbnail: FilePreviewData,
@@ -935,6 +946,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ListPagePagerData = {
 readonly page: number,
@@ -1007,6 +1019,7 @@ rememberLabel: string,
 signingInLabel: string,
 wrongNote: string,
 throttledNote: string,
+hasTopBar: boolean,
 };
 export type MachineCapacityData = {
 readonly cores: number,
@@ -1187,6 +1200,7 @@ lastName: string,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type NativeSubagentData = {
 readonly key: string,
@@ -1299,7 +1313,9 @@ readonly icon: Icon,
 readonly title: string,
 readonly text: string,
 };
-export type PageObject = object;
+export type PageObject = {
+hasTopBar: boolean,
+};
 export type PagePanelData = {
 closeLabel: string,
 openLabel: string,
@@ -1321,6 +1337,7 @@ creatingLabel: string,
 createHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type PendingCode = {
 readonly digest: string | null,
@@ -1600,6 +1617,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type RequestLogEntryPanelData = {
 readonly entry: RequestLogEntryResource,
@@ -1638,6 +1656,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type RequestLogSettingsPage = {
 requestLog?: RequestLogData,
@@ -1655,6 +1674,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type ScanSetupPage = {
 keyLine: string,
@@ -1665,6 +1685,7 @@ keyGroups?: string[],
 confirmHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type ScheduledJob = {
 readonly job: string,
@@ -1742,6 +1763,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type ServicesData = {
 readonly engine: EngineServiceItemData[],
@@ -1785,6 +1807,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type ServicesSettingsPage = {
 services?: ServicesData,
@@ -1802,6 +1825,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type SessionVersionData = {
 readonly version: number,
@@ -1842,6 +1866,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type SettingSearchSectionData = {
 readonly title: string,
@@ -1873,6 +1898,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type SettingsPageLayout = {
 title: string,
@@ -1889,6 +1915,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type SetupActionData = {
 readonly label: string,
@@ -1928,6 +1955,7 @@ readonly isFinished: boolean,
 export type SetupStepPageLayout = {
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type SetupsData = {
 readonly title: string,
@@ -2196,6 +2224,7 @@ export type WelcomeSetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type WireType = 0 | 1 | 2 | 5;
 export type WorkingFolder = {

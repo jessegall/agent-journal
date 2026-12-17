@@ -9,6 +9,7 @@ commandStepHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddLocalProjectPage = {
 linkCommand?: LinkCommandData,
@@ -17,6 +18,7 @@ nextHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddProjectDialogData = {
 readonly title: string,
@@ -28,11 +30,13 @@ export type AddProjectPage = {
 addProject?: AddProjectDialogData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddProjectStepPageLayout = {
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type ApplyProjectTransferData = {
 readonly machineListDigest: string,
@@ -68,6 +72,7 @@ readonly folder: string,
 export type ConnectProjectSetupPage = {
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type CreateProjectCheckoutData = {
 readonly mode: FolderMode,
@@ -76,7 +81,7 @@ export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
 readonly startsChat: boolean,
-readonly remote: string | null,
+readonly remote?: string,
 };
 export type CreateProjectLeftover = {
 readonly projectName: string,
@@ -117,6 +122,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type DiskReservation = {
 readonly freeBytes: number,
@@ -197,6 +203,7 @@ connectedHref: string,
 commandStepHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type GitFolder = {
 readonly mounts: Mount[],
@@ -267,6 +274,7 @@ isLinked?: boolean,
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type MoveProjectStorageData = {
 readonly location: string,
@@ -292,6 +300,7 @@ nextHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type ProjectBackupReport = {
 readonly values: Record<string, string>,
@@ -437,6 +446,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ProjectStorageResource = {
 readonly id: string,
@@ -464,6 +474,7 @@ anotherHref: string,
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type ProjectsIndexPage = {
 results?: ListResultsData,
@@ -476,6 +487,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ProjectsPageLayout = {
 results?: ListResultsData,
@@ -488,11 +500,13 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ReadySetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type ReconnectProjectStorageData = {
 readonly folder: string,
@@ -615,6 +629,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type UnusedVolumeData = {
 readonly name: string,

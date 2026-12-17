@@ -69,19 +69,17 @@ function moveTab(key: string, before: string | null): void {
                 <ChatTabs :layout="layout" @close-tab="closeTab" @move-tab="moveTab" />
             </div>
         </div>
+        <ChatToolbar
+            :toolbar="layout.toolbar"
+            :open-key="layout.panel.openKey ?? null"
+            :close-href="layout.panel.closeHref"
+        />
         <template v-if="layout.offlineNotice">
             <NoticeBar :text="layout.offlineNotice" />
         </template>
         <PagePanelLayout :panel="layout.panel">
-            <div class="flex min-h-0 min-w-0 flex-1 flex-col" data-chat-side>
-                <ChatToolbar
-                    :toolbar="layout.toolbar"
-                    :open-key="layout.panel.openKey ?? null"
-                    :close-href="layout.panel.closeHref"
-                />
-                <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
-                    <slot />
-                </div>
+            <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
+                <slot />
             </div>
             <template #panel><slot name="panel" /></template>
         </PagePanelLayout>

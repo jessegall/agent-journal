@@ -3,6 +3,7 @@ export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddGithubCommandPage = {
 githubCommand?: GithubCommandData,
@@ -11,6 +12,7 @@ nextHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddGithubConnectingPage = {
 progress?: CloneProgressData,
@@ -21,6 +23,7 @@ retryHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddGithubProjectPage = {
 commandHref: string,
@@ -29,6 +32,7 @@ tokenHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddGithubRepositoriesPage = {
 picker?: RepositoryPickerData,
@@ -40,6 +44,7 @@ previewHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddGithubRepositoryPreviewPage = {
 preview?: RepositoryPreviewData,
@@ -48,6 +53,7 @@ connectingHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type AddGithubTokenPage = {
 token?: GithubTokenData,
@@ -56,6 +62,7 @@ repositoriesHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
 body?: PageComponentData,
+hasTopBar: boolean,
 };
 export type CloneAttempt = {
 readonly containerName: string,
@@ -95,6 +102,7 @@ isConnected?: boolean,
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type GithubConnectingSetupPage = {
 progress?: CloneProgressData,
@@ -104,6 +112,7 @@ nextHref: string,
 retryHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type GithubIdentity = {
 readonly remoteId: string,
@@ -118,6 +127,7 @@ failure: string | null,
 previewHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type GithubRepositoryData = {
 readonly fullName: string,
@@ -130,6 +140,7 @@ confirmHref: string,
 connectingHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type GithubSetupPage = {
 commandHref: string,
@@ -137,6 +148,7 @@ commandStepHref: string,
 tokenHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type GithubTokenData = {
 tokenLabel: string,
@@ -149,6 +161,7 @@ connectHref: string,
 repositoriesHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type IntegrationAccountActionsData = {
 readonly actions: PageActionData[],
@@ -211,6 +224,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type IntegrationsIndexPage = {
 results?: ListResultsData,
@@ -223,6 +237,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type IntegrationsPageLayout = {
 results?: ListResultsData,
@@ -235,6 +250,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type RepositoryImportResource = {
 readonly id: string,

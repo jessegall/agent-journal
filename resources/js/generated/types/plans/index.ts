@@ -11,6 +11,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatPlansPage = {
 items: ListPageItemData[],
@@ -23,6 +24,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type CreatePhaseData = {
 readonly title: string,
@@ -139,6 +141,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type PlanStatus = 'draft' | 'started' | 'completed' | 'cancelled';
 export type PlanStatusAction = 'start' | 'finish' | 'cancel';
@@ -153,6 +156,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type PlansIndexPage = {
 results?: ListResultsData,
@@ -165,6 +169,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type PlansPageLayout = {
 results?: ListResultsData,
@@ -177,6 +182,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type UpdatePlanData = {
 readonly title?: string,

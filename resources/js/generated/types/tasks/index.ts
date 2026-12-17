@@ -11,6 +11,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ChatTaskPage = {
 record?: RecordReaderData,
@@ -23,6 +24,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatTasksPage = {
 items: ListPageItemData[],
@@ -35,6 +37,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type CreateTaskData = {
 readonly title: string,
@@ -130,6 +133,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'testing' | 'completed' | 'cancelled';
 export type TaskStatusAction = 'start' | 'finish' | 'block' | 'cancel';
@@ -151,6 +155,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type TasksPageLayout = {
 results?: ListResultsData,
@@ -163,6 +168,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type UpdateTaskData = {
 readonly title?: string,

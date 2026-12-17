@@ -11,6 +11,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatDocumentsPage = {
 items: ListPageItemData[],
@@ -23,6 +24,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type CreateDocumentData = {
 readonly title: string,
@@ -107,6 +109,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type DocumentStatus = 'open' | 'settled';
 export type DocumentsIndexPage = {
@@ -120,6 +123,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type DocumentsPageLayout = {
 results?: ListResultsData,
@@ -132,6 +136,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type UpdateDocumentData = {
 readonly title?: string,

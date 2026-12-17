@@ -12,6 +12,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AccountProviderChoiceData = {
 readonly value: string,
@@ -52,6 +53,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AccountsIndexPage = {
 accountLogins: AccountLoginResource[],
@@ -66,6 +68,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AccountsPageLayout = {
 accountLogins: AccountLoginResource[],
@@ -80,6 +83,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AccountsSetupPage = {
 skipLabel: string,
@@ -96,6 +100,7 @@ program: string,
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type AddAccountDialogData = {
 readonly dialog: string,
@@ -162,6 +167,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AgentReaderData = {
 readonly title: string,
@@ -206,6 +212,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AgentShowPageLayout = {
 reader?: RecordReaderData,
@@ -222,6 +229,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AgentsIndexPage = {
 addAccount?: AddAccountDialogData,
@@ -235,6 +243,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AgentsPageLayout = {
 addAccount?: AddAccountDialogData,
@@ -248,6 +257,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AssignmentData = {
 readonly receipt: AssignmentReceiptData,

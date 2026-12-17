@@ -29,6 +29,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type AndNode = {
 readonly conditions: ConditionNode[],
@@ -207,6 +208,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ProfileScriptsPanelData = {
 readonly title: string,
@@ -267,6 +269,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptChatStartPage = {
 start?: ChatStartData,
@@ -285,6 +288,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptCompilationData = {
 readonly problems: ScriptProblemData[],
@@ -307,6 +311,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptFixData = {
 readonly label: string,
@@ -337,6 +342,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptFlowStepData = {
 readonly keyword: string,
@@ -379,6 +385,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptPieceType = 'import' | 'global_scope' | 'store' | 'local_scope' | 'block' | 'other';
 export type ScriptProblemData = {
@@ -453,6 +460,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptStorePanelData = {
 readonly title: string,
@@ -502,6 +510,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptTestPanelData = {
 repeatLabel: string,
@@ -565,6 +574,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptVersionsPanelData = {
 readonly title: string,
@@ -602,6 +612,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ScriptsPageLayout = {
 results?: ListResultsData,
@@ -614,6 +625,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type SendNode = {
 readonly value: OperandNode,
@@ -682,6 +694,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type VarNode = {
 readonly name: string,

@@ -131,6 +131,7 @@ describe("ChatPageLayout", () => {
         const online = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
 
         expect(offline.find("[data-notice-bar]").text()).toBe("Offline");
+        expect(offline.html().indexOf("data-chat-toolbar")).toBeLessThan(offline.html().indexOf("data-notice-bar"));
         expect(online.find("[data-notice-bar]").exists()).toBe(false);
     });
 

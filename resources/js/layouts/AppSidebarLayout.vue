@@ -31,6 +31,7 @@ const page = usePage<{
     dialog?: { title?: string };
     shell?: ShellData;
     title?: string;
+    hasTopBar?: boolean;
 }>();
 
 const documentTitle = useDocumentTitle(() => tabTitle.value);
@@ -60,7 +61,9 @@ provideMenuHost();
             <AppSidebar :shell="page.props.shell" />
             <div class="relative flex min-w-0 flex-1 flex-col">
                 <template v-if="page.props.shell">
-                    <FocusModeBar><AppTopbar :title="title" :shell="page.props.shell" /></FocusModeBar>
+                    <FocusModeBar :hidden="page.props.hasTopBar === false">
+                        <AppTopbar :title="title" :shell="page.props.shell" />
+                    </FocusModeBar>
                 </template>
                 <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden">
                     <PageActionHost>

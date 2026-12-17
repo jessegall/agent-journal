@@ -7,6 +7,7 @@ namespace App\Http\Pages;
 use App\Engine\Data\JournalData;
 use App\Http\Data\CreationFormData;
 use App\Http\Menus\Data\MenuGroupData;
+use Spatie\LaravelData\Attributes\Computed;
 
 /**
  * A page's data: every prop it sends is one of its properties, filled from the container and its resolvers, and it
@@ -14,6 +15,14 @@ use App\Http\Menus\Data\MenuGroupData;
  */
 abstract class PageObject extends JournalData
 {
+    /**
+     * Whether the shell shows its top bar above the page.
+     */
+    #[Computed]
+    public bool $hasTopBar {
+        get => $this->showsTopBar();
+    }
+
     /**
      * The Inertia component that draws the page, from its owner's pages folder.
      */
@@ -27,6 +36,14 @@ abstract class PageObject extends JournalData
     public function menuGroups(): array
     {
         return [];
+    }
+
+    /**
+     * Whether the page wants the shell's top bar above it; a page that fills the window with bars of its own does not.
+     */
+    protected function showsTopBar(): bool
+    {
+        return true;
     }
 
     /**

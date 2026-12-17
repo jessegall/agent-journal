@@ -20,6 +20,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatAgentActivityData = {
 readonly key: string,
@@ -138,6 +139,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatLayoutData = {
 readonly title: string,
@@ -183,6 +185,7 @@ export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' 
 export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
+hasTopBar: boolean,
 };
 export type ChatPageInput = {
 readonly inboxId: string,
@@ -197,6 +200,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatPanelData = {
 readonly key: string,
@@ -212,6 +216,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatReactionData = {
 readonly reaction: string,
@@ -229,6 +234,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatRecordsPanelPageLayout = {
 items: ListPageItemData[],
@@ -241,6 +247,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatReplyData = {
 readonly id: string,
@@ -257,6 +264,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatStartData = {
 readonly notice: PageNoticeData,
@@ -287,6 +295,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatTabData = {
 readonly key: string,
@@ -319,6 +328,7 @@ markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+hasTopBar: boolean,
 };
 export type ChatTerminalPrompt = '$' | '#' | '>';
 export type ChatToolbarData = {
@@ -339,6 +349,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ChatsPageLayout = {
 results?: ListResultsData,
@@ -351,6 +362,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ChosenAccount = {
 readonly accountId: string,
@@ -449,6 +461,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type FilesIndexPage = {
 results?: ListResultsData,
@@ -461,6 +474,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type FilesPageLayout = {
 results?: ListResultsData,
@@ -473,6 +487,7 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type FirstMessageData = {
 readonly body: string,
