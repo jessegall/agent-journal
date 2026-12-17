@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
-use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Publishing\PublishedTextReader;
 use App\Engine\States\ActorState;
@@ -12,6 +11,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 
 /**
@@ -26,10 +26,7 @@ final class PublishedTextState extends ActorState
      */
     public string $sentTextDigest = '';
 
-    public function __construct(
-        private readonly AgentRunnerResolver $runners,
-        private readonly PublishedTextReader $publishedText,
-    ) {}
+    public function __construct(private readonly PublishedTextReader $publishedText) {}
 
     // ----------[ Hooks ]----------
 
@@ -78,11 +75,22 @@ final class PublishedTextState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Whether a runner outside the journal claims the agent, such as a terminal on the user's machine.
+     * Whether the agent's driver works outside the agent's container, such as a terminal on the user's machine, where
+     * the journal's files are not mounted and its text comes with the hooks.
      */
     private function runsInItsOwnPlace(): bool
     {
-        return $this->runners->claimingRunnerOf($this->actorId)->isDefined();
+        $agent = Agent::query()->ofActorIds([$this->actorId])->option();
+
+        return $agent->filter(self::worksOutsideAgentContainer(...))->isDefined();
+    }
+
+    /**
+     * Whether the agent's driver works outside its container.
+     */
+    private static function worksOutsideAgentContainer(Agent $agent): bool
+    {
+        return ! $agent->driver::worksInAgentContainer();
     }
 
     /**

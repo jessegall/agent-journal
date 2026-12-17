@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Instructions\InstructionComposer;
@@ -11,6 +12,9 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
@@ -31,5 +35,24 @@ final class PublishedTextStateTest extends EngineTestCase
 
         $this->assertStringNotContainsString($journalText, $start->context);
         $this->assertStringNotContainsString($journalText, $next->context);
+    }
+
+    public function test_an_agent_on_the_users_machine_is_given_the_journals_text_when_its_session_starts(): void
+    {
+        $this->actor();
+
+        $actors = $this->domain(ActorsApi::class);
+        $agent = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
+            'driver' => TerminalDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
+        $start = $this->dispatch(new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)));
+
+        $this->assertStringContainsString($journalText, $start->context);
     }
 }
