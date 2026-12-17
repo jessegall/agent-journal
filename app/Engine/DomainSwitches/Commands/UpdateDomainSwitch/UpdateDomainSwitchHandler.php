@@ -56,6 +56,7 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
     private function switchedDomainOf(Domain $domain): SwitchedDomain
     {
         $required = array_map(get_class(...), $this->domains->requirementsOf($domain));
+
         $affected = [
             $domain,
             ...$this->domains->dependantsOf($domain),

@@ -279,6 +279,7 @@ final class ChatNewPage extends PageObject implements Screen
         $taken = $this->inboxes->forActor($this->current->actor())->map(self::labelOf(...))->values()->all();
         $placeholder = __('chat.pages.new.form_of.name_placeholder');
         $openable = array_filter($projects, self::isProject(...));
+
         $projectNames = array_map(
             static fn (ProjectChoiceData $choice): NewChatNameData => self::projectChatNameOf($choice, $taken),
             $openable,

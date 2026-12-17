@@ -90,8 +90,12 @@ trait SeedsIntegrations
     protected function setUpSeedsIntegrations(): void
     {
         $hosts = new NamedHostResolver([
-            'api.github.com' => [self::GITHUB_ADDRESS],
-            'api.linear.app' => [self::LINEAR_ADDRESS],
+            'api.github.com' => [
+                self::GITHUB_ADDRESS,
+            ],
+            'api.linear.app' => [
+                self::LINEAR_ADDRESS,
+            ],
         ]);
 
         $this->app->instance(DnsHostResolver::class, $hosts);
@@ -105,8 +109,14 @@ trait SeedsIntegrations
         Http::fake([
             'api.github.com/user' => Http::response(['id' => 4242, 'login' => self::FAKE_LOGIN]),
             'api.github.com/user/repos*' => Http::response([
-                ['full_name' => self::READABLE_REPOSITORY, 'updated_at' => '2026-12-01T10:00:00Z'],
-                ['full_name' => 'octo-test/notes', 'updated_at' => '2026-11-20T08:30:00Z'],
+                [
+                    'full_name' => self::READABLE_REPOSITORY,
+                    'updated_at' => '2026-12-01T10:00:00Z',
+                ],
+                [
+                    'full_name' => 'octo-test/notes',
+                    'updated_at' => '2026-11-20T08:30:00Z',
+                ],
             ]),
             'api.github.com/repos/'.self::READABLE_REPOSITORY.'/commits/'.self::READABLE_BRANCH => Http::response(['sha' => self::READABLE_COMMIT]),
             'api.github.com/repos/'.self::READABLE_REPOSITORY => Http::response([
@@ -125,7 +135,10 @@ trait SeedsIntegrations
         Http::fake([
             'api.linear.app/graphql' => static fn (Request $request) => str_contains((string) $request['query'], 'viewer')
                 ? Http::response(['data' => ['viewer' => ['id' => 'lin-7', 'name' => self::LINEAR_LOGIN]]])
-                : Http::response(['data' => ['issues' => ['nodes' => [['title' => 'Sign in', 'identifier' => self::LINEAR_ISSUE]]]]]),
+                : Http::response(['data' => ['issues' => ['nodes' => [[
+                    'title' => 'Sign in',
+                    'identifier' => self::LINEAR_ISSUE,
+                ]]]]]),
         ]);
     }
 
@@ -184,6 +197,7 @@ trait SeedsIntegrations
     {
         $connected = $this->connectedAccount($actor);
         $service = $this->app->make(IntegrationRegistry::class)->get(IntegrationManifestData::GITHUB);
+
         $data = RenewIntegrationAccountData::from([
             'token' => self::FAKE_TOKEN,
             'approval' => $service->readsHash(),
@@ -222,7 +236,9 @@ trait SeedsIntegrations
         $files = new Filesystem();
 
         $files->ensureDirectoryExists($folder);
+
         $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder));
+
         $this->beforeApplicationDestroyed(static fn (): bool => $files->deleteDirectory($folder));
     }
 

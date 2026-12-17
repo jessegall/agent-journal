@@ -20,6 +20,7 @@ final class ReadIntegrationToolTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->readyAccount($this->actor());
 
         JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories', 'words' => 'NOTES'])
@@ -33,6 +34,7 @@ final class ReadIntegrationToolTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->connectedAccount($this->actor());
 
         Http::fake();
@@ -47,13 +49,17 @@ final class ReadIntegrationToolTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->readyAccount($this->newActor());
         $this->actor();
 
         JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.delete'])
             ->assertHasErrors([__('integrations.account_refused.unavailable')]);
 
-        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories', 'url' => 'https://example.com'])
+        JournalServer::tool(ReadIntegrationTool::class, [
+            'operation' => 'github.repositories',
+            'url' => 'https://example.com',
+        ])
             ->assertHasErrors([__('integrations.account_refused.unavailable')]);
 
         JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories'])

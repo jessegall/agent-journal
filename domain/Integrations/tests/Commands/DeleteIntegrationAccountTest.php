@@ -42,6 +42,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());

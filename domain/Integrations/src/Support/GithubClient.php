@@ -75,6 +75,7 @@ final readonly class GithubClient
     public function repositoriesOf(#[SensitiveParameter] string $token, string $words): array
     {
         $github = $this->github();
+
         $query = [
             'per_page' => self::REPOSITORY_COUNT_LIMIT,
             'sort' => 'updated',

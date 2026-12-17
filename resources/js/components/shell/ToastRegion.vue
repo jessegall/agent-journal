@@ -36,6 +36,7 @@ onMounted(() => {
         showInTopLayer(region.value);
     }
 });
+
 onBeforeUnmount(router.on("start", (event) => (isWrite.value = event.detail.visit.method !== "get")));
 onBeforeUnmount(router.on("error", (event) => showRefusal(event.detail.errors)));
 

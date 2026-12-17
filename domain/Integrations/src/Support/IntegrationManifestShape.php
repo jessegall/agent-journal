@@ -47,7 +47,9 @@ final readonly class IntegrationManifestShape
      */
     private const array PAGES = [
         'connect' => 'string',
-        'lists' => ['string'],
+        'lists' => [
+            'string',
+        ],
     ];
 
     /**
@@ -59,7 +61,9 @@ final readonly class IntegrationManifestShape
         'name' => 'string',
         'host' => 'string',
         'signIn' => self::SIGN_IN,
-        'tools' => [self::TOOL],
+        'tools' => [
+            self::TOOL,
+        ],
         'pages' => self::PAGES,
     ];
 
@@ -163,6 +167,10 @@ final readonly class IntegrationManifestShape
      */
     private static function fieldIn(string $field, int|string $name): string
     {
-        return $field === 'document' ? "{$name}" : "{$field}.{$name}";
+        if ($field === 'document') {
+            return "{$name}";
+        }
+
+        return "{$field}.{$name}";
     }
 }

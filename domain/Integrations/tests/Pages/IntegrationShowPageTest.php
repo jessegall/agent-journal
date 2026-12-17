@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use Illuminate\Support\Collection;
-use Domain\Integrations\Enums\IntegrationReadiness;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 

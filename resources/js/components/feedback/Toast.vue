@@ -25,16 +25,19 @@ const TONE_ICONS = {
     danger: "alert",
     info: "info",
 } as const;
+
 const TONE_CLASSES = {
     good: "text-tone-good",
     danger: "text-danger",
     info: "text-text-3",
 } as const;
+
 const TONE_ROLES = {
     good: "status",
     danger: "alert",
     info: "status",
 } as const;
+
 const CLOSE_LABEL = translate("core.frontend.feedback.toast.close");
 </script>
 

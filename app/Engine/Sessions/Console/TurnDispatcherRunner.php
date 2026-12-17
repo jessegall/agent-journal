@@ -45,6 +45,7 @@ final class TurnDispatcherRunner extends Command
     public function handle(TurnDispatcher $dispatcher, RecordWorkerHeartbeat $heartbeat): int
     {
         $this->trap([SIGTERM, SIGINT], $this->stop(...));
+
         $this->info(__('core.engine.sessions.console.turn_dispatcher_runner.started'));
 
         while (! $this->isStopping) {

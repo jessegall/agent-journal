@@ -55,6 +55,7 @@ const shownBlocks = computed(() => {
 });
 
 const refusal = computed(() => Object.values(page.props.errors ?? {})[0] ?? "");
+
 const note = computed(() => {
     const order = shownBlocks.value.length > 1 ? translate("toolkits.frontend.image.order") : "";
 

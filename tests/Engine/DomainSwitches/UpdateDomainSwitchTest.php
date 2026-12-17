@@ -113,11 +113,15 @@ final class UpdateDomainSwitchTest extends EngineTestCase
         $this->assertSame([], $this->switchedOff());
 
         $this->app->forgetInstance(RunningToolkitWork::class);
+
         $this->switch('toolkits', false);
 
         $this->assertSame([ToolkitsDomain::class], $this->switchedOff());
     }
 
+    /**
+     * @return void
+     */
     private function switch(string $domain, bool $isOn): void
     {
         $data = UpdateDomainSwitchData::from(['isOn' => $isOn]);

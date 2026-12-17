@@ -91,9 +91,24 @@ final class IntegrationClientTest extends EngineTestCase
 
     public function test_a_list_gives_its_first_20_items_and_fails_whole_on_a_broken_one_among_them(): void
     {
-        $good = ['full_name' => 'octo/hello', 'updated_at' => '2026-12-01'];
-        $twentyOne = [...array_fill(0, 20, $good), ['full_name' => 'octo/late']];
-        $brokenTwentieth = [...array_fill(0, 19, $good), ['updated_at' => '2026-12-01']];
+        $good = [
+            'full_name' => 'octo/hello',
+            'updated_at' => '2026-12-01',
+        ];
+
+        $twentyOne = [
+            ...array_fill(0, 20, $good),
+            [
+                'full_name' => 'octo/late',
+            ],
+        ];
+
+        $brokenTwentieth = [
+            ...array_fill(0, 19, $good),
+            [
+                'updated_at' => '2026-12-01',
+            ],
+        ];
 
         Http::fake([
             'api.github.com/user/repos*' => Http::sequence()
@@ -112,6 +127,7 @@ final class IntegrationClientTest extends EngineTestCase
         foreach (range(1, 2) as $attempt) {
             try {
                 $this->client()->itemsOf($github, $read, self::TOKEN);
+
                 $this->fail("Broken list {$attempt} was read.");
             } catch (IntegrationAccountRefused $refusal) {
                 $this->assertSame('integration.wrong_answer', $refusal->refusal);
@@ -140,12 +156,29 @@ final class IntegrationClientTest extends EngineTestCase
             'api.linear.app/graphql' => Http::sequence()
                 ->push(['errors' => [['extensions' => ['code' => 'RATELIMITED']]]], 400)
                 ->push(['errors' => [['extensions' => ['code' => 'AUTHENTICATION_ERROR']]]], 400)
-                ->push(['data' => ['viewer' => ['id' => 'lin-7', 'name' => 'Ada']], 'errors' => [['message' => 'partial']]]),
+                ->push([
+                    'data' => [
+                        'viewer' => [
+                            'id' => 'lin-7',
+                            'name' => 'Ada',
+                        ],
+                    ],
+                    'errors' => [
+                        [
+                            'message' => 'partial',
+                        ],
+                    ],
+                ]),
         ]);
 
-        foreach (['integration.throttled', 'integration.token_refused', 'integration.wrong_answer'] as $expected) {
+        foreach ([
+            'integration.throttled',
+            'integration.token_refused',
+            'integration.wrong_answer',
+        ] as $expected) {
             try {
                 $this->client()->identityOf($linear, self::TOKEN);
+
                 $this->fail("{$expected} was not refused.");
             } catch (IntegrationAccountRefused $refusal) {
                 $this->assertSame($expected, $refusal->refusal);
@@ -180,6 +213,7 @@ final class IntegrationClientTest extends EngineTestCase
     {
         try {
             $this->client()->identityOf($this->github(), self::TOKEN);
+
             $this->fail('The identity was answered.');
         } catch (IntegrationAccountRefused $refused) {
             $this->assertSame($refusal, $refused->refusal);

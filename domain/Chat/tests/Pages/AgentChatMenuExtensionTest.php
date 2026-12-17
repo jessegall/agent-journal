@@ -50,7 +50,11 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $panels = array_column(array_column($this->panelsOf($agent->id)['items'] ?? [], 'action'), 'page');
 
         $this->assertSame(route('chats.show', $chat->id), $this->leadingHrefOf($agent->id));
-        $this->assertSame([route('chats.activity', $chat->id), route('chats.terminal', $chat->id)], array_column($panels, 'href'));
+
+        $this->assertSame([
+            route('chats.activity', $chat->id),
+            route('chats.terminal', $chat->id),
+        ], array_column($panels, 'href'));
     }
 
     /**

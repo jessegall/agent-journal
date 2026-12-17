@@ -890,6 +890,7 @@ final class DriverRun extends RootModel
 
         $newestBoundOpensTurn = 'select h.event = ? or h.refusal is not null from driver_run_hook_calls h'
             .' where h.driver_run_id = driver_runs.id and h.event in (?, ?) order by h.number desc limit 1';
+
         $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
             .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
 

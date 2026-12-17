@@ -54,6 +54,8 @@ ON StopRequested AS hook
 END
 `;
 
+const SCHEME_CHOICES = scriptColorSchemes.map((choice) => ({ value: choice.key, label: choice.label }));
+
 // ----------[ State ]----------
 
 const host = ref<HTMLElement | null>(null);
@@ -103,8 +105,6 @@ const status = computed(() => {
 
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => PROPS.panel.openKey === "flow" && flowPosition.value === "large");
-
-const schemeChoices = scriptColorSchemes.map((choice) => ({ value: choice.key, label: choice.label }));
 
 const takenLines = computed(() => {
     if (taken.value === null) return "";
@@ -411,7 +411,7 @@ function writeExample(): void {
                     <Select
                         v-model="schemeKey"
                         class="w-36"
-                        :options="schemeChoices"
+                        :options="SCHEME_CHOICES"
                         :aria-label="translate('scripts.frontend.reader.colours_of_the_editor')"
                         narrow
                         size="small"

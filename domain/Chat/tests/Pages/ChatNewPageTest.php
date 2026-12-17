@@ -191,9 +191,11 @@ final class ChatNewPageTest extends EngineTestCase
 
         $project = $this->readyProject();
         $inboxes = $this->domain(InboxesApi::class);
+
         $inboxes->create(CreateInboxData::from(['label' => 'New chat']), [$actor]);
         $inboxes->create(CreateInboxData::from(['label' => $project->name]), [$actor]);
         $inboxes->create(CreateInboxData::from(['label' => "{$project->name} 2"]), [$actor]);
+
         $taken = __('chat.pages.new.chat_name_of.taken_note', ['name' => $project->name]);
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
@@ -208,7 +210,11 @@ final class ChatNewPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $earlier = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Earlier']), [$user, $agent]);
+
+        $earlier = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Earlier']), [
+            $user,
+            $agent,
+        ]);
 
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), $earlier->id, DriverRun::hashOf('earlier'), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->travel(1)->minute();

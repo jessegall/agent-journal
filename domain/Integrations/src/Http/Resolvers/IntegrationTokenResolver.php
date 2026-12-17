@@ -40,16 +40,19 @@ final readonly class IntegrationTokenResolver implements PageResolver
     public function resolve(): IntegrationTokenFormData
     {
         $service = $this->request->service();
+
         $values = [
             'provider' => $service->key,
             'approval' => $service->readsHash(),
         ];
+
         $recipient = __('integrations.token.for_you');
 
         foreach ($this->request->target() as $account) {
             $this->assertWaiting($account);
 
             $values['integration'] = $account->id;
+
             $recipient = __('integrations.token.for', ['name' => $this->names->nameOf($account->actor_id)]);
         }
 

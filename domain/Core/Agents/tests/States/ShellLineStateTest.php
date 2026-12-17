@@ -71,7 +71,9 @@ final class ShellLineStateTest extends EngineTestCase
         $reply = $this->shellRequestOf($actorId, 'toolu_2', 'npm ci && npm test');
 
         $cache = $this->app->make(ShellSegmentCache::class);
+
         $this->startSegmentsOf($reply);
+
         $install = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_CI)->get();
         $test = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_TEST)->get();
         $wrapped = $reply->shellCommand->get();
@@ -109,6 +111,7 @@ final class ShellLineStateTest extends EngineTestCase
         $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
 
         $this->startSegmentsOf($reply);
+
         $segment = $this->app->make(ShellSegmentCache::class)->awaitableSegmentOf($actorId, self::SAMPLE_CAT_NOTES);
 
         $this->assertSame(self::SAMPLE_CAT_NOTES, $segment->get()->text);

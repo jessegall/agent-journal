@@ -69,6 +69,7 @@ final class IndexIntegrationsTool extends JournalTool implements SensitiveTool
     private function offerOf(IntegrationManifestData $service, Collection $accounts): IntegrationOfferData
     {
         $account = $accounts->get($service->key);
+
         $values = [
             'provider' => $service->key,
             'name' => $service->name,

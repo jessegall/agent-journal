@@ -46,12 +46,18 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     #[DataResolver(ToolkitArchiveFormResolver::class, invalidatedBy: [ToolkitArchiveEvent::class])]
     public LiveProp|ToolkitArchiveFormData $archive;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function title(): string
     {
         return __('toolkits.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function dialogs(): array
     {

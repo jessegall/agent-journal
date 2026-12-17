@@ -58,7 +58,12 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $data = $this->importData();
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
-        $session = ['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]];
+
+        $session = ['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => $import->id,
+        ]];
+
         $attemptData = StartCloneAttemptData::from(['tokenDigest' => hash('sha256', 'token')]);
 
         $this->dispatch(new StartCloneAttemptCommand($import->id, $attemptData));

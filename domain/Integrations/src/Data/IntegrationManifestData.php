@@ -48,8 +48,8 @@ final class IntegrationManifestData extends JournalData
         #[Max(253), Regex('/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\z/')]
         public readonly string $host,
         public readonly IntegrationSignInData $signIn,
-        #[DataCollectionOf(IntegrationToolData::class)]
         #[Present, Max(16)]
+        #[DataCollectionOf(IntegrationToolData::class)]
         public readonly array $tools,
         public readonly IntegrationPagesData $pages,
     ) {}
@@ -189,7 +189,11 @@ final class IntegrationManifestData extends JournalData
      */
     public function icon(): Icon
     {
-        return $this->offersProjects() ? Icon::Github : Icon::Connections;
+        if ($this->offersProjects()) {
+            return Icon::Github;
+        }
+
+        return Icon::Connections;
     }
 
     /**
@@ -201,6 +205,7 @@ final class IntegrationManifestData extends JournalData
 
         foreach ($this->tools as $tool) {
             $scope = $this->showsList($tool->key) ? 'read_page_and_tool' : 'read_tool_only';
+
             $lines[] = "{$tool->purpose} (".__("integrations.provider.{$scope}").')';
         }
 

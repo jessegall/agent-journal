@@ -65,6 +65,7 @@ final class MarkSessionStartTest extends EngineTestCase
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), $chatId, DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk();
+
         $reply = $this->withToken(self::TOKEN)->postJson('/hooks/claude', $resumed)->assertOk()->json('stdout');
 
         $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($chatId));

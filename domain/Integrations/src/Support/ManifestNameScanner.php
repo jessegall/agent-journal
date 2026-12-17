@@ -53,6 +53,7 @@ final class ManifestNameScanner
     private function openObject(int $position): int
     {
         $this->open[] = [];
+
         $this->isNameNext = true;
 
         return $position + 1;
@@ -107,6 +108,7 @@ final class ManifestNameScanner
             array_pop($this->open);
 
             $this->open[] = $names;
+
             $this->isNameNext = false;
         }
 

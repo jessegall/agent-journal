@@ -97,7 +97,10 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.toolbar.panels.0.href', fn (string $href): bool => str_starts_with($href, route('chats.show', $chat->id)))
             ->where('layout.toolbar.contextMenu', fn (string $mark): bool => str_ends_with($mark, $chat->id))
-            ->where('layout.toolbar.panels', fn ($panels): bool => collect($panels)->pluck('key')->intersect(['activity', 'terminal'])->isEmpty())
+            ->where('layout.toolbar.panels', fn ($panels): bool => collect($panels)->pluck('key')->intersect([
+                'activity',
+                'terminal',
+            ])->isEmpty())
             ->where('layout.toolbar.place', null)
             ->where('hasTopBar', false));
     }

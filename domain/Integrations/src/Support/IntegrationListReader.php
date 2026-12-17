@@ -37,6 +37,7 @@ final readonly class IntegrationListReader
         $service = $this->services->find($provider)->getOrThrow(IntegrationAccountRefused::unavailable());
         $tool = $service->tool($key);
         $missing = IntegrationAccountRefused::missing($service->name);
+
         $account = IntegrationAccount::query()->ofActor($actor->getKey())->ofProvider($provider)->option()
             ->getOrThrow($missing);
 

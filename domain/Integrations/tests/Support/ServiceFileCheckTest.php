@@ -23,8 +23,11 @@ final class ServiceFileCheckTest extends EngineTestCase
         $files = new Filesystem();
 
         $files->ensureDirectoryExists($folder);
+
         $files->put("{$folder}/broken.json", '{"version": 2,}');
+
         $this->beforeApplicationDestroyed(static fn (): bool => $files->deleteDirectory($folder));
+
         $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder));
 
         $problems = $this->app->make(ReleaseCheckReader::class)->problems();

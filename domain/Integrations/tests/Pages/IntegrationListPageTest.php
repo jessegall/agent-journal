@@ -58,9 +58,16 @@ final class IntegrationListPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->withExceptionHandling()->get(route('integrations.list', ['integration' => $account->id, 'tool' => 'repositories']))
+        $this->withExceptionHandling()->get(route('integrations.list', [
+            'integration' => $account->id,
+            'tool' => 'repositories',
+        ]))
             ->assertNotFound();
-        $this->withExceptionHandling()->get(route('integrations.list', ['integration' => $account->id, 'tool' => 'issues']))
+
+        $this->withExceptionHandling()->get(route('integrations.list', [
+            'integration' => $account->id,
+            'tool' => 'issues',
+        ]))
             ->assertNotFound();
     }
 }

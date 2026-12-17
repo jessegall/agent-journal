@@ -147,6 +147,7 @@ final readonly class IntegrationClient
 
             $title = $this->textOf($service, $row[$tool->title] ?? null, self::TITLE_CHARACTER_LIMIT, $token);
             $detail = $this->textOf($service, $row[$tool->detail] ?? null, self::DETAIL_CHARACTER_LIMIT, $token);
+
             $items[] = IntegrationItemData::from(['title' => $title, 'detail' => $detail]);
         }
 
@@ -284,11 +285,13 @@ final readonly class IntegrationClient
         #[SensitiveParameter] string $token,
     ): array {
         $body = ['query' => "query { {$selection} }"];
+
         $response = $this->send(
             $service,
             ServiceRequest::record(self::GRAPHQL_PATH),
             static fn (PendingRequest $request): Response => $request->withHeaders(['Authorization' => $token])->post(self::GRAPHQL_PATH, $body),
         );
+
         $answer = $this->objectOf($service, $response);
         $errors = $answer['errors'] ?? [];
 
@@ -337,7 +340,11 @@ final readonly class IntegrationClient
 
         $code = data_get($error, 'extensions.code');
 
-        return is_string($code) ? $code : '';
+        if (is_string($code)) {
+            return $code;
+        }
+
+        return '';
     }
 
     /**
@@ -399,6 +406,7 @@ final readonly class IntegrationClient
     private function request(IntegrationManifestData $service, AnswerSizeLimit $limit): PendingRequest
     {
         $link = $this->linkOf($service);
+
         $options = [
             'decode_content' => true,
             'progress' => $limit,

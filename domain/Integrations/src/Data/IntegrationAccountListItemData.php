@@ -19,6 +19,7 @@ final class IntegrationAccountListItemData extends ListPageItemData
     {
         $href = route('integrations.show', $integrationAccount->id);
         $item = self::of($integrationAccount->id, $integrationAccount->title(), $integrationAccount->icon(), $href);
+
         $line = __('integrations.account_list_item.line', [
             'recipient' => $integrationAccount->recipient_name,
             'state' => $integrationAccount->readiness()->label(),

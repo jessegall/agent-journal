@@ -451,6 +451,7 @@ final class ClientFilesFileTest extends EngineTestCase
         }
 
         File::put("{$home}/bin/xdg-open", "#!/bin/sh\nprintf '%s\\n' \"\$1\" > \"\$HOME/opened\"\n");
+
         chmod("{$home}/bin/xdg-open", 0755);
 
         $path = "{$home}/bin:".getenv('PATH');

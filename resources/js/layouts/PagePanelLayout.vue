@@ -26,6 +26,7 @@ const props = defineProps<{
 }>();
 
 const VIEW_OPTIONS = providePanelViewOptions();
+
 const SLIDE =
     "transition-[flex-basis] duration-200 ease-out in-[.resizing]:transition-none motion-reduce:transition-none";
 

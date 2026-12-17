@@ -40,10 +40,6 @@ final class CreateProjectData extends JournalData
      */
     public static function clonedFrom(string $remote): self
     {
-        return self::from([
-            'name' => basename($remote, '.git'),
-            'folder' => '',
-            'remote' => $remote,
-        ]);
+        return self::from(['name' => basename($remote, '.git'), 'folder' => '', 'remote' => $remote]);
     }
 }

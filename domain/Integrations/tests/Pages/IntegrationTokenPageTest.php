@@ -77,12 +77,14 @@ final class IntegrationTokenPageTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeLinear();
+
         $this->actor();
 
         $unsigned = route('integrations.token.store', ['provider' => 'linear', 'approval' => 'x']);
 
         $this->withExceptionHandling()->post($unsigned, ['token' => 'fake-linear-key'])->assertForbidden();
         $this->withExceptionHandling()->get(route('integrations.token', ['provider' => 'github']))->assertNotFound();
+
         $this->assertDatabaseMissing('integration_accounts', ['provider' => 'linear']);
     }
 }

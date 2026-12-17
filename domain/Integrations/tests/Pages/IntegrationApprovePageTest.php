@@ -47,7 +47,12 @@ final class IntegrationApprovePageTest extends EngineTestCase
         $this->fakeGithub();
 
         $account = $this->connectedAccount($this->actor());
-        $address = route('integrations.approve.store', ['integration' => $account->id, 'approval' => 'x', 'previous' => 'none']);
+
+        $address = route('integrations.approve.store', [
+            'integration' => $account->id,
+            'approval' => 'x',
+            'previous' => 'none',
+        ]);
 
         $this->withExceptionHandling()->post($address, ['token' => 'fake-token-for-tests'])->assertForbidden();
 

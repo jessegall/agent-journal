@@ -75,6 +75,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $run = DriverRun::query()->issuedToken(self::TOKEN)->firstOrFail();
 
         $segments->start(self::SEGMENT_ID, microtime(true));
+
         $this->dispatch(new EndDriverRunCommand($run->id));
 
         $this->postJson('/shell-segments/'.self::SEGMENT_ID, [
@@ -130,6 +131,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $segments = $this->app->make(ShellSegmentCache::class);
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, self::SECOND_CALL_ID, 'npm test', 'npm test', [$other]));
+
         $segments->start(self::SEGMENT_ID, microtime(true));
         $segments->start(self::SECOND_SEGMENT_ID, microtime(true));
 

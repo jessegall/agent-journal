@@ -42,7 +42,11 @@ final class GithubRepositoryData extends JournalData
      */
     private static function iconOf(bool $isPrivate): Icon
     {
-        return $isPrivate ? Icon::Lock : Icon::Github;
+        if ($isPrivate) {
+            return Icon::Lock;
+        }
+
+        return Icon::Github;
     }
 
     /**

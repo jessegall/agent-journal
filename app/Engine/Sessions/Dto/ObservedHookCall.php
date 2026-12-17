@@ -29,7 +29,11 @@ final class ObservedHookCall extends JournalDto
      */
     public function keptPayload(): array
     {
-        return $this->isSensitive ? [] : $this->call->payload;
+        if ($this->isSensitive) {
+            return [];
+        }
+
+        return $this->call->payload;
     }
 
     /**
@@ -39,7 +43,11 @@ final class ObservedHookCall extends JournalDto
      */
     public function keptDetail(): Option
     {
-        return $this->isSensitive ? None::create() : $this->call->toolSummary;
+        if ($this->isSensitive) {
+            return None::create();
+        }
+
+        return $this->call->toolSummary;
     }
 
     /**
@@ -49,6 +57,10 @@ final class ObservedHookCall extends JournalDto
      */
     public function keptRefusal(): Option
     {
-        return $this->isSensitive ? None::create() : $this->response->refusal();
+        if ($this->isSensitive) {
+            return None::create();
+        }
+
+        return $this->response->refusal();
     }
 }

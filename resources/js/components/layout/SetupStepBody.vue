@@ -35,18 +35,17 @@ const emit = defineEmits<{
 }>();
 
 const FIELDS = "input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])";
+
 const HEADING_CLASSES = {
     page: "text-[24px] leading-[1.25] tracking-[-0.01em]",
     dialog: "text-reader leading-snug",
 } as const;
 
+const HEADING_SIZE = stepHeadingSize();
+
 // ----------[ State ]----------
 
 const body = useTemplateRef<HTMLElement>("body");
-
-// ----------[ Composables ]----------
-
-const headingSize = stepHeadingSize();
 
 // ----------[ Lifecycle ]----------
 
@@ -110,7 +109,7 @@ function choose(option: SetupOptionData): void {
         </template>
         <slot name="mark" />
         <div class="flex flex-col gap-2" :class="layout.isCentred ? 'items-center text-center' : ''" data-setup-heading>
-            <h1 class="m-0 font-semibold text-text" :class="HEADING_CLASSES[headingSize]">
+            <h1 class="m-0 font-semibold text-text" :class="HEADING_CLASSES[HEADING_SIZE]">
                 {{ layout.title }}
             </h1>
             <template v-if="layout.line !== ''">

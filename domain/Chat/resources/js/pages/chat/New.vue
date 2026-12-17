@@ -72,6 +72,7 @@ const projectRows = computed(() => [
 ]);
 
 const openableProjects = computed(() => props.form.projects.filter((choice) => choice.option.href === null));
+
 const connectWays = computed(() =>
     props.form.projects
         .filter((choice) => choice.option.href !== null)
@@ -91,6 +92,7 @@ const localWays = computed(() =>
         start,
     })),
 );
+
 const chosenName = computed(() => props.form.chatNames.find((name) => name.project === values.project));
 const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
 const isWorkspaceShown = computed(() => isProjectChosen.value && values.project !== "" && !startCommand.value);

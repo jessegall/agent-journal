@@ -28,7 +28,9 @@ final readonly class PrivateHttpClient implements Contracts\PrivateHttpClient
             'proxy' => '',
             'verify' => true,
             'curl' => [
-                CURLOPT_RESOLVE => [$link->pinned()],
+                CURLOPT_RESOLVE => [
+                    $link->pinned(),
+                ],
                 CURLOPT_FRESH_CONNECT => true,
                 CURLOPT_FORBID_REUSE => true,
             ],

@@ -70,6 +70,7 @@ final class RenewIntegrationAccountTest extends EngineTestCase
         $this->fakeGithub();
 
         $connected = $this->connectedAccount($this->actor());
+
         $data = RenewIntegrationAccountData::from([
             'token' => 'fake-token-for-tests',
             'approval' => str_repeat('a', 64),

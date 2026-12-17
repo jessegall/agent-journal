@@ -63,6 +63,7 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
             }
 
             Sleep::for(self::LOOK_INTERVAL)->milliseconds();
+
             $waited += self::LOOK_INTERVAL;
         }
 

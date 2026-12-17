@@ -20,6 +20,9 @@ final class IntegrationManifestReaderTest extends EngineTestCase
 
     private Filesystem $files;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -31,6 +34,9 @@ final class IntegrationManifestReaderTest extends EngineTestCase
         $this->files->ensureDirectoryExists($this->folder);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -64,10 +70,15 @@ final class IntegrationManifestReaderTest extends EngineTestCase
     {
         $github = $this->github();
         $nested = $github;
+
         $nested['signIn']['fromat'] = 'bearer_get';
+
         $wrongType = $github;
+
         $wrongType['tools'] = (object) [];
+
         $version = $github;
+
         $version['version'] = 3;
 
         $this->write('github.json', json_encode($github, JSON_THROW_ON_ERROR));
@@ -87,6 +98,7 @@ final class IntegrationManifestReaderTest extends EngineTestCase
         sort($found);
 
         $this->assertSame(['github'], array_keys($reading->services));
+
         $this->assertSame([
             'Bad Name.json file file_name',
             'atlas.json signIn.cli invalid_value',
@@ -104,12 +116,42 @@ final class IntegrationManifestReaderTest extends EngineTestCase
     {
         $github = $this->github();
         $read = $github['tools'][0];
-        $twice = [...$github, 'tools' => [$read, $read]];
-        $address = [...$github, 'tools' => [[...$read, 'source' => 'https://example.com/repos']]];
-        $unknown = [...$github, 'pages' => [...$github['pages'], 'lists' => ['issues']]];
+
+        $twice = [
+            ...$github,
+            'tools' => [
+                $read,
+                $read,
+            ],
+        ];
+
+        $address = [
+            ...$github,
+            'tools' => [
+                [
+                    ...$read,
+                    'source' => 'https://example.com/repos',
+                ],
+            ],
+        ];
+
+        $unknown = [
+            ...$github,
+            'pages' => [
+                ...$github['pages'],
+                'lists' => [
+                    'issues',
+                ],
+            ],
+        ];
+
         $found = [];
 
-        foreach ([$twice, $address, $unknown] as $broken) {
+        foreach ([
+            $twice,
+            $address,
+            $unknown,
+        ] as $broken) {
             $this->write('github.json', json_encode($broken, JSON_THROW_ON_ERROR));
 
             $reading = $this->app->make(IntegrationManifestReader::class)->readFolder($this->folder);
@@ -129,9 +171,31 @@ final class IntegrationManifestReaderTest extends EngineTestCase
     public function test_a_third_service_works_from_one_file_but_never_takes_githubs_command_line_or_projects(): void
     {
         $linear = json_decode($this->files->get(IntegrationRegistry::FOLDER.'/linear.json'), true);
-        $atlas = [...$linear, 'key' => 'atlas', 'name' => 'Atlas', 'host' => 'api.atlas.example'];
-        $commandLine = [...$atlas, 'key' => 'beacon', 'signIn' => [...$atlas['signIn'], 'cli' => true]];
-        $projects = [...$atlas, 'key' => 'cobalt', 'pages' => [...$atlas['pages'], 'connect' => 'github_project']];
+
+        $atlas = [
+            ...$linear,
+            'key' => 'atlas',
+            'name' => 'Atlas',
+            'host' => 'api.atlas.example',
+        ];
+
+        $commandLine = [
+            ...$atlas,
+            'key' => 'beacon',
+            'signIn' => [
+                ...$atlas['signIn'],
+                'cli' => true,
+            ],
+        ];
+
+        $projects = [
+            ...$atlas,
+            'key' => 'cobalt',
+            'pages' => [
+                ...$atlas['pages'],
+                'connect' => 'github_project',
+            ],
+        ];
 
         $this->write('atlas.json', json_encode($atlas, JSON_THROW_ON_ERROR));
         $this->write('beacon.json', json_encode($commandLine, JSON_THROW_ON_ERROR));
@@ -150,6 +214,7 @@ final class IntegrationManifestReaderTest extends EngineTestCase
     public function test_a_github_file_that_signs_in_another_way_is_left_out(): void
     {
         $github = $this->github();
+
         $github['host'] = 'api.example.com';
 
         $this->write('github.json', json_encode($github, JSON_THROW_ON_ERROR));

@@ -75,12 +75,14 @@ final readonly class IntegrationManifestReader
         foreach ($entries as $entry) {
             try {
                 $service = $this->read($entry);
+
                 $services[$service->key] = $service;
             } catch (ManifestRefused $refused) {
                 $diagnostics[] = ManifestDiagnosticData::fromRefusal($entry->getFilename(), $refused);
             } catch (ValidationException $invalid) {
                 $field = (string) array_key_first($invalid->errors());
                 $fileName = $entry->getFilename();
+
                 $diagnostics[] = ManifestDiagnosticData::of($fileName, $field, ManifestProblem::InvalidValue);
             } catch (Throwable) {
                 $diagnostics[] = ManifestDiagnosticData::of($entry->getFilename(), 'document', ManifestProblem::Unreadable);

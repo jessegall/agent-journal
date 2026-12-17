@@ -43,14 +43,22 @@ final readonly class IntegrationApprovalResolver implements PageResolver
         }
 
         $service = $account->service();
+
         $values = [
             'integration' => $account->id,
             'approval' => $service->readsHash(),
             'previous' => $account->reads_hash->getOrElse(IntegrationAccount::NO_READS),
         ];
+
         $expiry = now()->addMinutes(self::SIGNED_MINUTES);
         $login = $account->login->getOrElse('');
-        $line = __('integrations.approve.line', ['name' => $service->name, 'login' => $login, 'host' => $service->host]);
+
+        $line = __('integrations.approve.line', [
+            'name' => $service->name,
+            'login' => $login,
+            'host' => $service->host,
+        ]);
+
         $storeHref = $this->urls->temporarySignedRoute('integrations.approve.store', $expiry, $values);
 
         return IntegrationTokenFormData::of(

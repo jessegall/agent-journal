@@ -85,6 +85,7 @@ final class TurnDispatcherTest extends EngineTestCase
         Process::fake(['*' => Process::describe()->output('RUNNING Turn')->runsFor(1)]);
 
         $this->turns->pending = 1;
+
         $dispatcher = $this->dispatcher();
 
         $dispatcher->dispatch($this->keepOutput(...));

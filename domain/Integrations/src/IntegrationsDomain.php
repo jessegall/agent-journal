@@ -250,9 +250,6 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
         ];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function releaseChecks(): array
     {
@@ -261,9 +258,6 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
         ];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function runningWorkSources(): array
     {

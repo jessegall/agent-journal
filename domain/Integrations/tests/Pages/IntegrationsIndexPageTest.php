@@ -27,6 +27,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $model = $this->domain(IntegrationsApi::class)->findOrFail($account->id);
+
         $line = __('integrations.account_list_item.line', [
             'recipient' => $this->app->make(ActorNameReader::class)->nameOf($actor->getKey()),
             'state' => IntegrationReadiness::ApprovalNeeded->label(),

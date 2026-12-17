@@ -52,9 +52,7 @@ final readonly class FloatingCardMenu implements ContextMenu, LazyMenu
      */
     private static function menuOf(DockItem $item): MenuData
     {
-        return MenuData::forSubject(self::KEY, $item->id, [
-            self::chatGroupOf($item),
-        ]);
+        return MenuData::forSubject(self::KEY, $item->id, [self::chatGroupOf($item)]);
     }
 
     /**

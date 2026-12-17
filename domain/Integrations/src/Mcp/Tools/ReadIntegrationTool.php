@@ -58,11 +58,7 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
             return Response::error($refusal->getMessage());
         }
 
-        return Response::json([
-            'external' => true,
-            'limit' => IntegrationClient::ITEM_LIMIT,
-            'items' => $items,
-        ]);
+        return Response::json(['external' => true, 'limit' => IntegrationClient::ITEM_LIMIT, 'items' => $items]);
     }
 
     /**

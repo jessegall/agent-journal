@@ -44,7 +44,11 @@ final class NamedImage extends JournalDto
     public function matches(string $words): bool
     {
         $needle = mb_strtolower(trim($words));
-        $names = [$this->name, ...$this->image->toolkitNames()];
+
+        $names = [
+            $this->name,
+            ...$this->image->toolkitNames(),
+        ];
 
         return $needle === '' || str_contains(mb_strtolower(implode("\n", $names)), $needle);
     }

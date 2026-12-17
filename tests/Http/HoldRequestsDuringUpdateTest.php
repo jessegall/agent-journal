@@ -32,6 +32,7 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         $served = $this->get('/login')->status();
 
         $this->app->maintenanceMode()->activate(['status' => 503]);
+
         Sleep::whenFakingSleep(fn () => $this->app->maintenanceMode()->deactivate());
 
         $this->get('/login')->assertStatus($served);
@@ -42,6 +43,7 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
     public function test_a_request_held_by_an_app_that_handed_over_goes_back_to_the_same_address(): void
     {
         $this->app->maintenanceMode()->activate(['status' => 503]);
+
         $this->app->make(UpdateHold::class)->handOver();
 
         $this->get('/login?from=chat')->assertStatus(307)->assertRedirect(url('/login?from=chat'));
@@ -59,6 +61,7 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
     public function test_a_request_held_too_long_is_refused_as_before(): void
     {
         $this->withExceptionHandling();
+
         $this->app->maintenanceMode()->activate(['status' => 503]);
 
         $this->get('/login')->assertServiceUnavailable();

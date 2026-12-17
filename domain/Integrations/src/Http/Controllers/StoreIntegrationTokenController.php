@@ -60,6 +60,7 @@ final readonly class StoreIntegrationTokenController
             'token' => $request->token(),
             'approval' => $request->approval(),
         ]);
+
         $account = $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
 
         assert($account instanceof IntegrationAccountResource);

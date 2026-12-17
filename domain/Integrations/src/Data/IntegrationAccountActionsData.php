@@ -24,18 +24,26 @@ final class IntegrationAccountActionsData extends RecordActionsData
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): self
     {
         $resource = $integrationAccount->asResource();
+
         $confirm = __('integrations.form.disconnect.with_confirm', [
             'label' => $resource->serviceName,
             'number' => $resource->number,
             'recipient' => $integrationAccount->recipient_name,
         ]);
+
         $values = ['notice' => $resource->disconnectedNotice()];
+
         $disconnect = PageActionData::ofCommand(__('integrations.form.disconnect'), DeleteIntegrationAccountCommand::class, $resource->id, $values)
             ->withConfirm($confirm);
+
         $actions = self::of([])->withDeleteAction($disconnect);
 
         if ($integrationAccount->takesTokenOnPage()) {
-            $href = route('integrations.token', ['provider' => $integrationAccount->provider, 'integration' => $resource->id]);
+            $href = route('integrations.token', [
+                'provider' => $integrationAccount->provider,
+                'integration' => $resource->id,
+            ]);
+
             $connect = PageActionData::visit(__('integrations.token.submit'), $href);
 
             $actions = $actions->withPrimaryAction($connect);

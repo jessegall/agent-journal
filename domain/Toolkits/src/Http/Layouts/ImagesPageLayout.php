@@ -44,6 +44,9 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
      */
     private array|null $namedImages = null;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function query(): ListQuery
     {
@@ -67,6 +70,9 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
         return new ListQuery(new LengthAwarePaginator($records, count($shown), self::PAGE_SIZE, $page, $options));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function itemsOf(array $records): array
     {
@@ -80,12 +86,18 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
         return array_values(ImageListItemData::collect($shown));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function topComponent(): Option
     {
         return self::relativeComponent('components/image/UnsavedImages');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function emptyNotice(): PageNoticeData
     {
@@ -96,6 +108,9 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function landingSections(): array
     {
@@ -112,6 +127,9 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function resultEvents(): array
     {
@@ -122,12 +140,18 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function listHref(): string
     {
         return route('toolkits.index');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function actions(): PageActionSetData
     {
@@ -140,12 +164,18 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function wayLine(): string
     {
         return __('toolkits.images.way_line');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function viewRoute(): string
     {

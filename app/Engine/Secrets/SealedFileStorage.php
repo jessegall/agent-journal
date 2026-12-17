@@ -109,6 +109,7 @@ final readonly class SealedFileStorage implements SecretStorage
         $path = $this->pathOf($reference);
 
         $this->files->ensureDirectoryExists($this->folder, 0700);
+
         $written = $this->files->put($path, $bytes);
         $isWhole = $written === strlen($bytes);
         $isPrivate = $isWhole && $this->files->chmod($path, self::FILE_MODE);

@@ -28,6 +28,7 @@ final class IntegrationCredentialsTest extends EngineTestCase
 
         try {
             $this->app->make(IntegrationCredentials::class)->open('k1-00000000000000000000000000', 'owner');
+
             $this->fail('The token opened.');
         } catch (IntegrationAccountRefused $refused) {
             $this->assertSame('integration.reconnect', $refused->refusal);

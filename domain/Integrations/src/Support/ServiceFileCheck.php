@@ -16,6 +16,9 @@ final readonly class ServiceFileCheck implements ReleaseCheck
 {
     public function __construct(private IntegrationRegistry $services) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function problems(): array
     {

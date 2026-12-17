@@ -38,6 +38,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $this->fakeGithub();
 
         $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($this->actor())->id);
+
         $this->withdrawServices();
 
         $actions = IntegrationAccountActionsData::from($account);

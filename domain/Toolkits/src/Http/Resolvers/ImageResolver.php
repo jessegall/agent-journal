@@ -173,12 +173,16 @@ final readonly class ImageResolver implements PageResolver
                 'mode' => SelectionMode::Save->value,
                 'notice' => __('toolkits.image.deleted', ['name' => $profile->name]),
             ]);
+
             $confirm = __('toolkits.image.delete_confirm', ['name' => $profile->name]);
 
             $actions[] = PageActionData::post(__('toolkits.image.delete'), $address)->withConfirm($confirm)->asDangerous();
         }
 
-        $menu = PageMenuData::from(['label' => __('toolkits.image.menu', ['name' => $profile->name]), 'actions' => $actions]);
+        $menu = PageMenuData::from([
+            'label' => __('toolkits.image.menu', ['name' => $profile->name]),
+            'actions' => $actions,
+        ]);
 
         return PageActionSetData::from(['primary' => Optional::create(), 'secondary' => [], 'menu' => $menu]);
     }
@@ -192,6 +196,9 @@ final readonly class ImageResolver implements PageResolver
      */
     private static function saveAddressOf(Profile $profile, array $values): string
     {
-        return ReaderActionAddress::withoutRecord(SaveToolkitSelectionCommand::class, ['profile' => $profile->id, ...$values]);
+        return ReaderActionAddress::withoutRecord(SaveToolkitSelectionCommand::class, [
+            'profile' => $profile->id,
+            ...$values,
+        ]);
     }
 }

@@ -39,6 +39,7 @@ final readonly class IntegrationListResolver implements PageResolver
         $account = $this->request->record();
         $key = $this->request->listKey();
         $isOwn = $account->actor_id === $this->current->actor()->getKey();
+
         $service = $account->approvedService()
             ->filter(static fn (IntegrationManifestData $found): bool => $found->showsList($key));
 
@@ -50,6 +51,7 @@ final readonly class IntegrationListResolver implements PageResolver
         $tool = $offered->tool($key);
         $accountHref = route('integrations.show', $account->id);
         $back = ReaderLineData::linkingTo($offered->name, $account->login->getOrElse(''), $accountHref);
+
         $reader = RecordReaderData::titled($tool->label())->withIcon($offered->icon())
             ->withSection(__('integrations.lists.account'), [$back]);
 

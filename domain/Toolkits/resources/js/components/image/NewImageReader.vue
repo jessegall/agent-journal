@@ -43,6 +43,7 @@ const stack = useImageStack();
 const options = computed(() =>
     props.newImage.profiles.map((profile) => ({ value: profile.href, label: profile.label })),
 );
+
 const isReady = computed(() => profileHref.value !== null && stack.blocks.value.length > 0);
 
 const missing = computed(() => {

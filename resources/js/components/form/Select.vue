@@ -58,10 +58,12 @@ defineOptions({
 const value = defineModel<Value | null>({ default: null });
 
 const SEARCH_FROM = 8;
+
 const SIZE_CLASSES = {
     normal: "h-8 text-field",
     small: "h-6.5 text-small",
 } as const;
+
 const LIST_ID = `select-${useId()}`;
 
 // ----------[ State ]----------

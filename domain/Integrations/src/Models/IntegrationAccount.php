@@ -276,6 +276,35 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return $deleted;
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the account waits for a token a person pastes on its service's token page, as the service has no command
+     * line way.
+     */
+    public function takesTokenOnPage(): bool
+    {
+        return $this->readiness()->is(IntegrationReadiness::Waiting) && ! $this->allowsCommandLine();
+    }
+
+    /**
+     * Whether the account's service lets a person connect it with the line that runs the service's command line tool.
+     */
+    public function allowsCommandLine(): bool
+    {
+        return $this->approvedService()->filter(self::hasCommandLine(...))->isDefined();
+    }
+
+    /**
+     * Whether the account can give Git access for GitHub projects: connected under a file that still grants it.
+     */
+    public function canClone(): bool
+    {
+        $isConnected = $this->status->is(IntegrationAccountStatus::Connected) && $this->secret_ref->isDefined();
+
+        return $isConnected && $this->approvedService()->filter(self::offersProjects(...))->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -333,7 +362,11 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function title(): string
     {
-        $values = ['number' => $this->number, 'service' => $this->service_name, 'login' => $this->login->getOrElse('')];
+        $values = [
+            'number' => $this->number,
+            'service' => $this->service_name,
+            'login' => $this->login->getOrElse(''),
+        ];
 
         return trim(__('integrations.account.title', $values));
     }
@@ -345,33 +378,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     {
         return $this->approvedService()->map(static fn (IntegrationManifestData $service): Icon => $service->icon())
             ->getOrElse(Icon::Connections);
-    }
-
-    /**
-     * Whether the account waits for a token a person pastes on its service's token page, as the service has no command
-     * line way.
-     */
-    public function takesTokenOnPage(): bool
-    {
-        return $this->readiness()->is(IntegrationReadiness::Waiting) && ! $this->allowsCommandLine();
-    }
-
-    /**
-     * Whether the account's service lets a person connect it with the line that runs the service's command line tool.
-     */
-    public function allowsCommandLine(): bool
-    {
-        return $this->approvedService()->filter(self::hasCommandLine(...))->isDefined();
-    }
-
-    /**
-     * Whether the account can give Git access for GitHub projects: connected under a file that still grants it.
-     */
-    public function canClone(): bool
-    {
-        $isConnected = $this->status->is(IntegrationAccountStatus::Connected) && $this->secret_ref->isDefined();
-
-        return $isConnected && $this->approvedService()->filter(self::offersProjects(...))->isDefined();
     }
 
     /**
@@ -387,6 +393,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         foreach ($service->pages->lists as $key) {
             $tool = $service->tool($key);
             $href = route('integrations.list', ['integration' => $this->id, 'tool' => $key]);
+
             $lines[] = ReaderLineData::linkingTo($tool->label(), $tool->purpose, $href);
         }
 
@@ -618,7 +625,11 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
 
         $isApproved = $this->reads_hash->getOrElse(self::NO_READS) === $service->readsHash();
 
-        return $isApproved ? IntegrationReadiness::Ready : IntegrationReadiness::ApprovalNeeded;
+        if ($isApproved) {
+            return IntegrationReadiness::Ready;
+        }
+
+        return IntegrationReadiness::ApprovalNeeded;
     }
 
     /**

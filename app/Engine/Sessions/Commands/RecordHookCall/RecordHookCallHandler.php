@@ -32,7 +32,13 @@ final readonly class RecordHookCallHandler extends CommandHandler
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
         $isSensitive = $this->sensitiveTools->isSensitive($command->call);
-        $observed = ObservedHookCall::from(['call' => $command->call, 'response' => $command->response, 'isSensitive' => $isSensitive]);
+
+        $observed = ObservedHookCall::from([
+            'call' => $command->call,
+            'response' => $command->response,
+            'isSensitive' => $isSensitive,
+        ]);
+
         $hookCall = $run->listen($observed);
         $shells = $hookCall->startedShell($command->call)->filter($run->isActive(...));
 
