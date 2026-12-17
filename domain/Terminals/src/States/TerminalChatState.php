@@ -9,15 +9,17 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateBuilder;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
+use Override;
 
 /**
  * The root state of every agent for chats started in a terminal: what the user types in the program becomes a message
- * of the user in the chat, and the agent's closing words of a turn become a message of the agent.
+ * of the user in the chat, and the state beside it writes the agent's closing words of a turn.
  */
 #[State(AgentRecipient::class, 'terminals.root', isRoot: true)]
 final class TerminalChatState extends ActorState
@@ -35,10 +37,20 @@ final class TerminalChatState extends ActorState
      */
     private const string REMINDER_MARK = '<system-reminder>';
 
+    public function __construct(private readonly StateBuilder $states) {}
+
+    // ----------[ Lifecycle ]----------
+
     /**
-     * The closing words last written in the chat, so a stop repeated in one turn writes them once.
+     * Pushes the state that writes the agent's closing words.
+     *
+     * @return Generator<mixed, ActorState>
      */
-    public string $lastWrittenWords = '';
+    #[Override]
+    public function onEnter(): Generator
+    {
+        yield $this->states->build(ClosingWordsState::class, [], $this->actorId);
+    }
 
     // ----------[ Hooks ]----------
 
@@ -59,32 +71,6 @@ final class TerminalChatState extends ActorState
 
         foreach (TerminalChat::query()->ofAgent($this->actorId)->option() as $chat) {
             yield new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, CreateMessageData::from(['body' => $prompt]), [$this->actorId]);
-        }
-    }
-
-    /**
-     * Writes the closing words of the agent's turn in the chat as the agent's message, once.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, CreateTerminalMessageCommand>
-     */
-    #[Hook(HookType::StopRequested)]
-    public function onStopRequested(HookCall $call): Generator
-    {
-        $words = trim((string) $call->closingWords());
-
-        $isEmpty = $words === '';
-        $isRepeated = $words === $this->lastWrittenWords;
-        $isNothingNew = $isEmpty || $isRepeated;
-
-        if ($isNothingNew) {
-            return;
-        }
-
-        foreach (TerminalChat::query()->ofAgent($this->actorId)->option() as $chat) {
-            $this->lastWrittenWords = $words;
-
-            yield new CreateTerminalMessageCommand($this->actorId, $chat->inbox_id, CreateMessageData::from(['body' => $words]), [], isClosingWords: true);
         }
     }
 

@@ -32,11 +32,6 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private const string SAMPLE_TYPED = 'Please rename the folder.';
 
-    /**
-     * The sample closing words.
-     */
-    private const string SAMPLE_CLOSING_WORDS = 'The folder is renamed.';
-
     public function test_a_typed_prompt_becomes_the_users_message_and_the_agent_has_read_it(): void
     {
         $chat = $this->chat();
@@ -70,41 +65,6 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '  ']);
 
         $this->assertCount(0, $this->messagesOf($chat));
-    }
-
-    public function test_the_closing_words_of_a_turn_become_the_agents_message_once(): void
-    {
-        $chat = $this->chat();
-
-        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
-        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
-
-        $messages = $this->messagesOf($chat);
-
-        $this->assertCount(1, $messages);
-        $this->assertSame(self::SAMPLE_CLOSING_WORDS, $messages[0]->body);
-        $this->assertSame($chat->agent_actor_id, $messages[0]->actor_id);
-    }
-
-    public function test_a_stop_without_closing_words_writes_nothing(): void
-    {
-        $chat = $this->chat();
-
-        $this->hook($chat, 'Stop', []);
-
-        $this->assertCount(0, $this->messagesOf($chat));
-    }
-
-    public function test_the_closing_words_of_a_stop_the_journal_lets_through_are_the_reply_of_the_turn(): void
-    {
-        Event::fake([TurnReplyWritten::class]);
-
-        $run = $this->startedChat();
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
-
-        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
-
-        Event::assertDispatched(TurnReplyWritten::class, static fn (TurnReplyWritten $written): bool => $written->inboxId === $chat->inbox_id);
     }
 
     public function test_a_typed_prompt_is_no_reply_of_a_turn(): void

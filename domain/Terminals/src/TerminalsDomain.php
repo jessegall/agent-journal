@@ -39,6 +39,7 @@ use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Menus\ProjectFilesMenu;
 use Domain\Terminals\Runners\TerminalAgentRunner;
+use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
 use Override;
 
@@ -150,6 +151,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     {
         return [
             TerminalChatState::class,
+            ClosingWordsState::class,
         ];
     }
 
