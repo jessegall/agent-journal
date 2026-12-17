@@ -50,7 +50,7 @@ it("closes to its own address when it was opened on its own", () => {
     expect(visits[0]?.url).toBe("/projects");
 });
 
-it("shows the loading spinner while its body loads, and the body once it is there", async () => {
+it("shows the spinner at once while its body loads, outside the content that waits for the height, then the body", async () => {
     body = defineAsyncComponent(() => new Promise<Component>(() => undefined));
 
     const loading = framed();
@@ -58,6 +58,7 @@ it("shows the loading spinner while its body loads, and the body once it is ther
     await nextTick();
 
     expect(loading.find("[data-dialog-loading]").exists()).toBe(true);
+    expect(loading.find("[data-settled-content] [data-dialog-loading]").exists()).toBe(false);
 
     body = defineComponent({ template: "<div data-body />" });
 
