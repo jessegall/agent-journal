@@ -187,14 +187,15 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $memberIdsByInbox = $this->inboxes->memberIdsByInbox($inboxIds);
         $memberIds = array_values(array_unique(array_merge(...array_values($memberIdsByInbox))));
         $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
+        $onlineActorIds = $this->presence->onlineAmong($memberIds);
         $tabs = [];
 
         foreach ($inboxes->sortBy('tab_position')->all() as $inbox) {
             $agent = self::agentOf($memberIdsByInbox[$inbox->id], $agentsByActorId);
             $mark = $agent->map(fn (Agent $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
-            $isOnline = $agent->filter(fn (Agent $chatAgent): bool => $this->presence->isOnline($chatAgent->actor_id))->isDefined();
-            $isLocal = $agent->filter($this->isLocalAgent(...))->isDefined();
+            $isOnline = self::isOnlineAmong($agent, $onlineActorIds);
+            $isLocal = $agent->filter(self::isLocalAgent(...))->isDefined();
             $isOpen = $inbox->id === $openInboxId;
 
             $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking, $isOnline, $isLocal, $isOpen);
@@ -225,11 +226,27 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether the agent works on a local account.
+     * Whether the chat's agent is among the actors that are online; a chat without an agent is not.
+     *
+     * @param  Option<Agent>  $agent
+     * @param  list<string>  $actorIds
+     * @return bool
      */
-    private function isLocalAgent(Agent $agent): bool
+    private static function isOnlineAmong(Option $agent, array $actorIds): bool
     {
-        return $this->agents->isLocal($agent->id);
+        foreach ($agent as $chatAgent) {
+            return in_array($chatAgent->actor_id, $actorIds, true);
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the agent works on the user's machine, as its driver says.
+     */
+    private static function isLocalAgent(Agent $agent): bool
+    {
+        return ! $agent->driver::worksInAgentContainer();
     }
 
     /**

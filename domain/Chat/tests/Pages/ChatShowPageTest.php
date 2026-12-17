@@ -208,7 +208,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
             'name' => 'Ada',
-            'driver' => StreamJsonDriver::class,
+            'driver' => TerminalDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
         ]));
@@ -231,6 +231,28 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.isOnline', true)
             ->where('layout.tabs.0.isWorking', false));
+    }
+
+    public function test_an_agent_in_its_container_shows_no_laptop_even_on_a_local_account(): void
+    {
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [
+            $actor,
+            $participant,
+        ]);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.isLocal', false));
     }
 
     public function test_the_bar_says_the_agent_is_starting_while_your_message_waits_for_its_turn(): void

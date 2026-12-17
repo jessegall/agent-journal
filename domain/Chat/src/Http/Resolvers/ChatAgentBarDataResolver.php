@@ -178,7 +178,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $href = route('agents.show', $agent->id);
         $settings = $this->agents->settings($agent->id);
 
-        $lineKey = $this->agents->isLocal($agent->id) ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';
+        $isLocal = ! $agent->driver::worksInAgentContainer();
+        $lineKey = $isLocal ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';
         $line = __($lineKey, ['driver' => $mark->label, 'model' => $agent->model->key()]);
 
         return ChatAgentData::from([

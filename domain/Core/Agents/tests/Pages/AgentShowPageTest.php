@@ -267,6 +267,24 @@ final class AgentShowPageTest extends EngineTestCase
         $this->assertFalse($this->app->make(PresenceReader::class)->isOnline($agent->actorId));
     }
 
+    public function test_an_online_agent_on_the_users_machine_offers_no_go_offline(): void
+    {
+        $this->actor();
+
+        $actors = $this->domain(ActorsApi::class);
+        $actor = $actors->findOrFail($actors->create()->id);
+
+        $agent = $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
+            'driver' => TerminalDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $this->dispatch(new RecordActorPresenceCommand($agent->actorId));
+
+        $this->assertNull($this->goOfflineOf($agent->id));
+    }
+
     public function test_a_native_child_and_its_parent_link_to_each_other_and_the_child_is_only_observed(): void
     {
         $this->actor();

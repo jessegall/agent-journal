@@ -74,13 +74,15 @@ final class AgentActionsData extends RecordActionsData
     }
 
     /**
-     * The actions with Go offline, which needs a confirmation and stops what the agent runs, while the agent is online.
+     * The actions with Go offline, which needs a confirmation and stops what the agent runs, while the agent is online in
+     * its container; an agent on the user's machine goes offline when its terminal closes.
      */
     private static function withGoOffline(Agent $agent, self $actions): self
     {
         $isOnline = Container::getInstance()->make(PresenceReader::class)->isOnline($agent->actor_id);
+        $canGoOffline = $isOnline && $agent->driver::worksInAgentContainer();
 
-        if (! $isOnline) {
+        if (! $canGoOffline) {
             return $actions;
         }
 
