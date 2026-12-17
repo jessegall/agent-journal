@@ -57,7 +57,9 @@ const metaLine = computed(() => [props.meta, ...props.facts.slice(0, SHOWN_FACTS
                         <RecordClose class="@2xl:hidden" is-alone />
                     </div>
                     <h2 class="mt-0.5 truncate text-reader font-semibold text-text">{{ title }}</h2>
-                    <p class="mt-1 min-h-[1lh] truncate text-body text-text-2" data-reader-abstract>{{ abstract }}</p>
+                    <template v-if="abstract">
+                        <p class="mt-1 truncate text-body text-text-2" data-reader-abstract>{{ abstract }}</p>
+                    </template>
                 </div>
             </div>
             <template v-if="$slots.actions || navigation.close">
