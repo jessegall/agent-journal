@@ -19,21 +19,22 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
-use Domain\Integrations\Dto\SealedGithubToken;
+use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,7 +54,7 @@ use PhpOption\Some;
  * @property string $id
  * @property string $actor_id
  * @property int $number
- * @property IntegrationProvider $provider
+ * @property string $provider
  * @property IntegrationAccountStatus $status
  * @property Option<string> $code_digest
  * @property Carbon $code_expires_at
@@ -62,11 +63,14 @@ use PhpOption\Some;
  * @property Option<string> $secret_ref
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $connection_hash
+ * @property Option<string> $reads_hash
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
  * @property-read Collection<int, RepositoryImport> $newestImports
  * @property-read int|null $newest_imports_count
+ * @property-read string $service_name
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -74,7 +78,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofAnyActor(list<string> $actorIds)
- * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(\Domain\Integrations\Enums\IntegrationProvider $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -116,31 +120,34 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     protected function casts(): array
     {
         return [
-            'provider' => IntegrationProvider::class,
             'status' => IntegrationAccountStatus::class,
             'code_expires_at' => 'datetime',
             'code_digest' => OptionCast::class,
             'login' => OptionCast::class,
             'remote_id' => OptionCast::class,
             'secret_ref' => OptionCast::class,
+            'connection_hash' => OptionCast::class,
+            'reads_hash' => OptionCast::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A waiting account with the next account number and a one-time code valid for ten minutes.
+     * A waiting account of the service with the next account number, a one-time code valid for ten minutes, and the
+     * fingerprint of what the service's file lets it connect to.
      */
-    public static function create(Actor $actor, CreateIntegrationAccountData $data): self
+    public static function create(Actor $actor, IntegrationManifestData $service): self
     {
-        self::assertNoneFor($actor, $data->provider);
+        self::assertNoneFor($actor, $service);
 
         $account = new self();
 
         $account->id = $account->newUniqueId();
         $account->actor_id = $actor->getKey();
         $account->number = NumberAllocator::of(self::class)->next();
-        $account->provider = $data->provider;
+        $account->provider = $service->key;
+        $account->connection_hash = new Some($service->connectionHash());
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
         $account->code_digest = new Some(self::digestOf($account->codeValue()));
 
@@ -166,7 +173,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * Connects the account with the identity of its token and the reference of the sealed token, and spends its code.
      */
-    public function updateWith(UpdateIntegrationAccountData $data, SealedGithubToken $sealed): void
+    public function updateWith(UpdateIntegrationAccountData $data, SealedIntegrationToken $sealed): void
     {
         $this->assertAcceptsCode($data->code);
 
@@ -210,15 +217,48 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function secretOwner(): string
     {
-        return "{$this->actor_id}|{$this->provider->value}";
+        return "{$this->actor_id}|{$this->provider}";
     }
 
     /**
-     * The reference of the sealed token; refused while the account is not connected.
+     * The service the account was connected under, as its checked file offers it now; none when the file is gone or
+     * now connects somewhere else.
+     *
+     * @return Option<IntegrationManifestData>
      */
-    public function secretReference(): string
+    public function approvedService(): Option
     {
-        return $this->secret_ref->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
+        $services = Container::getInstance()->make(IntegrationRegistry::class);
+
+        return $services->find($this->provider)->filter($this->isGrantedFor(...));
+    }
+
+    /**
+     * The service the account was connected under; refused when its file no longer grants it.
+     */
+    public function service(): IntegrationManifestData
+    {
+        return $this->approvedService()->getOrThrow(IntegrationAccountRefused::unavailable());
+    }
+
+    /**
+     * Whether the account can give Git access for GitHub projects: connected under a file that still grants it.
+     */
+    public function canClone(): bool
+    {
+        $isConnected = $this->status->is(IntegrationAccountStatus::Connected) && $this->secret_ref->isDefined();
+
+        return $isConnected && $this->approvedService()->filter(self::offersProjects(...))->isDefined();
+    }
+
+    /**
+     * The reference of the sealed GitHub token for Git; refused unless the account can clone.
+     */
+    public function githubReference(): string
+    {
+        $this->assertCanClone();
+
+        return $this->secretReference();
     }
 
     /**
@@ -240,6 +280,16 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The service's name as a person reads it; its key when no checked file offers it now.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function serviceName(): Attribute
+    {
+        return Attribute::get($this->nameOfService(...));
+    }
 
     /**
      * The curl line that runs the connect script of the account's code.
@@ -296,16 +346,68 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * Refuses an account that cannot give Git access for GitHub projects.
+     */
+    public function assertCanClone(): void
+    {
+        if (! $this->canClone()) {
+            throw IntegrationAccountRefused::unavailable();
+        }
+    }
+
+    /**
      * Refuses a second account of the actor with the service.
      */
-    private static function assertNoneFor(Actor $actor, IntegrationProvider $provider): void
+    private static function assertNoneFor(Actor $actor, IntegrationManifestData $service): void
     {
-        if (self::query()->ofActor($actor->getKey())->ofProvider($provider)->exists()) {
-            throw IntegrationAccountRefused::alreadyExists($provider->label());
+        if (self::query()->ofActor($actor->getKey())->ofProvider($service->key)->exists()) {
+            throw IntegrationAccountRefused::alreadyExists($service->name);
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The reference of the sealed token; refused while the account is not connected.
+     */
+    private function secretReference(): string
+    {
+        return $this->secret_ref->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
+    }
+
+    /**
+     * Whether the service's file grants what the account was connected to.
+     */
+    private function isGrantedFor(IntegrationManifestData $service): bool
+    {
+        return $this->connection_hash->getOrElse('') === $service->connectionHash();
+    }
+
+    /**
+     * Whether the service brings the journal's GitHub project flow.
+     */
+    private static function offersProjects(IntegrationManifestData $service): bool
+    {
+        return $service->offersProjects();
+    }
+
+    /**
+     * The service's name, or its key when no checked file offers it now.
+     */
+    private function nameOfService(): string
+    {
+        $services = Container::getInstance()->make(IntegrationRegistry::class);
+
+        return $services->find($this->provider)->map(self::nameOf(...))->getOrElse($this->provider);
+    }
+
+    /**
+     * The service's name.
+     */
+    private static function nameOf(IntegrationManifestData $service): string
+    {
+        return $service->name;
+    }
 
     /**
      * Whether the account still waits for its token and its code has not run out.
@@ -394,12 +496,12 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * Limits the query to the accounts with the service.
      *
      * @param  Builder<self>  $query
-     * @param  IntegrationProvider  $provider
+     * @param  string  $provider
      */
     #[Scope]
-    protected function ofProvider(Builder $query, IntegrationProvider $provider): void
+    protected function ofProvider(Builder $query, string $provider): void
     {
-        $query->where('provider', $provider->value);
+        $query->where('provider', $provider);
     }
 
     /**

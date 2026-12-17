@@ -7,12 +7,12 @@ namespace Domain\Integrations\Dto;
 use App\Engine\Data\JournalDto;
 
 /**
- * Who a GitHub token belongs to and where it lies sealed.
+ * Who a token belongs to and where it lies sealed.
  */
-final class SealedGithubToken extends JournalDto
+final class SealedIntegrationToken extends JournalDto
 {
     public function __construct(
-        public readonly GithubIdentity $identity,
+        public readonly IntegrationIdentity $identity,
         public readonly string $reference,
     ) {}
 }

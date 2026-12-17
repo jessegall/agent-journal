@@ -6,7 +6,6 @@ namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
@@ -47,7 +46,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             ->where('frame.actions.primary.href', route('setup.connect.github'))
             ->where('frame.empty.title', __('integrations.empty_notice.title'))
             ->where('landing.ways.0.title', __('integrations.label'))
-            ->where('landing.ways.0.line', IntegrationProvider::cases()[0]->line())
+            ->where('landing.ways.0.line', __('integrations.provider.github.line'))
             ->where('landing.ways.0.action.href', route('setup.connect.github')));
     }
 
@@ -57,7 +56,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('integrations.actions.label'))
-            ->has('landing.ways', count(IntegrationProvider::cases()))
+            ->has('landing.ways', 1)
             ->where('landing.sections', []));
     }
 }

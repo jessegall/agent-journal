@@ -7,7 +7,6 @@ namespace Domain\Integrations\Resources;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationProvider;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -25,7 +24,8 @@ final class IntegrationAccountResource extends JournalResource
      * @param  string  $id
      * @param  string  $actorId
      * @param  int  $number
-     * @param  IntegrationProvider  $provider
+     * @param  string  $provider
+     * @param  string  $serviceName
      * @param  IntegrationAccountStatus  $status
      * @param  Option<string>  $login
      * @param  Option<string>  $remoteId
@@ -36,7 +36,8 @@ final class IntegrationAccountResource extends JournalResource
         #[Ulid]
         public readonly string $actorId,
         public readonly int $number,
-        public readonly IntegrationProvider $provider,
+        public readonly string $provider,
+        public readonly string $serviceName,
         public readonly IntegrationAccountStatus $status,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $login,
@@ -49,6 +50,6 @@ final class IntegrationAccountResource extends JournalResource
      */
     public function disconnectedNotice(): string
     {
-        return __('integrations.account_resource.disconnected_notice', ['label' => $this->provider->label()]);
+        return __('integrations.account_resource.disconnected_notice', ['label' => $this->serviceName]);
     }
 }

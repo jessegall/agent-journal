@@ -44,7 +44,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
         $words = $this->request->words();
 
         try {
-            $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+            $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
 
             return [
                 'repositories' => $this->github->repositoriesOf($token, $words),

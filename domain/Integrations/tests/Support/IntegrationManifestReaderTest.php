@@ -48,6 +48,17 @@ final class IntegrationManifestReaderTest extends EngineTestCase
         $this->assertTrue($reading->services['github']->offersProjects());
     }
 
+    public function test_the_shipped_github_file_grants_exactly_what_existing_accounts_were_upgraded_to(): void
+    {
+        $frozen = '[2,"github","api.github.com",'
+            .'{"format":"bearer_get","identity":"/user","subject":"id","login":"login","cli":true},'
+            .'"github_project"]';
+
+        $reading = $this->app->make(IntegrationManifestReader::class)->readFolder(IntegrationRegistry::FOLDER);
+
+        $this->assertSame(hash('sha256', $frozen), $reading->services['github']->connectionHash());
+    }
+
     public function test_each_broken_file_is_left_out_with_its_field_and_problem_while_github_stays(): void
     {
         $github = $this->github();

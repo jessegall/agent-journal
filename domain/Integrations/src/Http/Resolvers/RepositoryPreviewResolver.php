@@ -27,7 +27,7 @@ final readonly class RepositoryPreviewResolver
     public function preview(): RepositoryPreviewData
     {
         $account = $this->setup->account();
-        $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+        $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
 
         return $this->github->previewOf($token, $this->request->repository());
     }

@@ -9,23 +9,28 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
+use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\GithubTokenSealer;
+use Domain\Integrations\Support\IntegrationTokenSealer;
 
 #[Handles(CreateIntegrationAccountCommand::class)]
 final readonly class CreateIntegrationAccountHandler extends CommandHandler
 {
-    public function __construct(private GithubTokenSealer $sealer) {}
+    public function __construct(
+        private IntegrationTokenSealer $sealer,
+        private IntegrationRegistry $services,
+    ) {}
 
     /**
      * Creates the waiting account with its one-time code, and connects it at once with the token when one is given.
      */
     public function handle(Actor $actor, CreateIntegrationAccountData $data): IntegrationAccount
     {
-        $account = IntegrationAccount::create($actor, $data);
+        $service = $this->services->get($data->provider);
+        $account = IntegrationAccount::create($actor, $service);
 
         foreach ($data->token as $token) {
-            $sealed = $this->sealer->seal($token, $account->secretOwner());
+            $sealed = $this->sealer->seal($service, $token, $account->secretOwner());
             $code = $account->oneTimeCode()->getOrElse('');
             $update = UpdateIntegrationAccountData::from(['code' => $code, 'token' => $token]);
 

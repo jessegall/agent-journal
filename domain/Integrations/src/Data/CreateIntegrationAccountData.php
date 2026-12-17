@@ -6,7 +6,6 @@ namespace Domain\Integrations\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Laravel\Mcp\Request;
 use Override;
 use PhpOption\None;
@@ -20,11 +19,11 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 final class CreateIntegrationAccountData extends JournalData
 {
     /**
-     * @param  IntegrationProvider  $provider
+     * @param  string  $provider
      * @param  Option<string>  $token
      */
     public function __construct(
-        public readonly IntegrationProvider $provider,
+        public readonly string $provider,
         #[SensitiveParameter, WithCastAndTransformer(OptionCast::class)]
         public readonly Option $token,
     ) {}
@@ -35,8 +34,8 @@ final class CreateIntegrationAccountData extends JournalData
     #[Override]
     public static function fromTool(Request $request): static
     {
-        $provider = $request->string('provider', IntegrationProvider::Github->value)->toString();
+        $provider = $request->string('provider', IntegrationManifestData::GITHUB)->toString();
 
-        return new self(IntegrationProvider::from($provider), None::create());
+        return new self($provider, None::create());
     }
 }

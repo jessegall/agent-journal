@@ -7,6 +7,7 @@ namespace Domain\Integrations;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\ManifestDiagnosticData;
 use Domain\Integrations\Dto\ManifestReading;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\IntegrationManifestReader;
 use Illuminate\Container\Attributes\Singleton;
 use PhpOption\Option;
@@ -38,6 +39,16 @@ final readonly class IntegrationRegistry
     }
 
     /**
+     * The keys of every service offered, sorted.
+     *
+     * @return list<string>
+     */
+    public function keys(): array
+    {
+        return array_keys($this->reading()->services);
+    }
+
+    /**
      * The service with the key; none when no checked file offers it.
      *
      * @return Option<IntegrationManifestData>
@@ -45,6 +56,14 @@ final readonly class IntegrationRegistry
     public function find(string $key): Option
     {
         return Option::fromArraysValue($this->reading()->services, $key);
+    }
+
+    /**
+     * The service with the key; refused when no checked file offers it.
+     */
+    public function get(string $key): IntegrationManifestData
+    {
+        return $this->find($key)->getOrThrow(IntegrationAccountRefused::unavailable());
     }
 
     /**

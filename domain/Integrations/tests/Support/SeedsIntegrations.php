@@ -11,9 +11,9 @@ use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCo
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\CreateRepositoryImportData;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
@@ -102,7 +102,7 @@ trait SeedsIntegrations
      */
     protected function waitingAccount(Actor $actor): IntegrationAccountResource
     {
-        $data = new CreateIntegrationAccountData(IntegrationProvider::Github, None::create());
+        $data = new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, None::create());
 
         return $this->asActor($actor, fn () => $this->domain(IntegrationsApi::class)->create($data));
     }

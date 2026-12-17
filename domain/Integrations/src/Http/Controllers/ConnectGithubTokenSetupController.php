@@ -8,8 +8,8 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\SetupGithubData;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\GithubTokenRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
@@ -70,7 +70,7 @@ final readonly class ConnectGithubTokenSetupController
 
         $actorId = $this->current->actor()->getKey();
 
-        return IntegrationAccount::query()->ofActor($actorId)->ofProvider(IntegrationProvider::Github)->option()
+        return IntegrationAccount::query()->ofActor($actorId)->ofProvider(IntegrationManifestData::GITHUB)->option()
             ->map(static fn (IntegrationAccount $account): IntegrationAccountResource => $account->asResource());
     }
 
@@ -82,7 +82,7 @@ final readonly class ConnectGithubTokenSetupController
      */
     private function newAccount(Option $token): IntegrationAccountResource
     {
-        $data = new CreateIntegrationAccountData(IntegrationProvider::Github, $token);
+        $data = new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, $token);
 
         return $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
     }

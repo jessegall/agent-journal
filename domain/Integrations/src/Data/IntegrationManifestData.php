@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Enums\Icon;
 use Domain\Integrations\Enums\IntegrationConnect;
+use Domain\Integrations\Enums\IntegrationFormat;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -52,5 +54,56 @@ final class IntegrationManifestData extends JournalData
     public function offersProjects(): bool
     {
         return $this->pages->connect->is(IntegrationConnect::GithubProject);
+    }
+
+    /**
+     * The fingerprint of what an account of the service is granted to connect to: its version, key, host, sign-in and
+     * native flow, in a fixed order; its name and reads leave it unchanged.
+     */
+    public function connectionHash(): string
+    {
+        $scope = [
+            $this->version,
+            $this->key,
+            $this->host,
+            $this->signIn->toArray(),
+            $this->pages->connect->value,
+        ];
+
+        $json = json_encode($scope, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
+        return hash('sha256', $json);
+    }
+
+    /**
+     * Whether the service signs in with a bearer token and a GET of its identity.
+     */
+    public function signsInWithBearer(): bool
+    {
+        return $this->signIn->format->is(IntegrationFormat::BearerGet);
+    }
+
+    /**
+     * The mark of the service.
+     */
+    public function icon(): Icon
+    {
+        return $this->offersProjects() ? Icon::Github : Icon::Connections;
+    }
+
+    /**
+     * One line on what connecting the service lets the journal do.
+     */
+    public function line(): string
+    {
+        return __('integrations.provider.github.line');
+    }
+
+    /**
+     * The address where connecting an account of the service starts.
+     */
+    public function connectHref(): string
+    {
+        return route('setup.connect.github');
     }
 }

@@ -7,8 +7,6 @@ namespace Domain\Integrations\Support;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\RepositoryPreviewData;
-use Domain\Integrations\Dto\GithubIdentity;
-use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Illuminate\Http\Client\PendingRequest;
 use SensitiveParameter;
@@ -34,23 +32,6 @@ final readonly class GithubClient
     private const int REPOSITORY_COUNT_LIMIT = 100;
 
     public function __construct(private PrivateHttpClient $http) {}
-
-    /**
-     * Who GitHub says the token belongs to; refused when GitHub does not accept the token.
-     */
-    public function identityOf(#[SensitiveParameter] string $token): GithubIdentity
-    {
-        $response = $this->request($token)->get('user');
-
-        if (! $response->successful()) {
-            throw IntegrationAccountRefused::tokenRefused('GitHub');
-        }
-
-        return GithubIdentity::from([
-            'remoteId' => (string) $response->json('id'),
-            'login' => (string) $response->json('login'),
-        ]);
-    }
 
     /**
      * Refuses a repository the token cannot read.

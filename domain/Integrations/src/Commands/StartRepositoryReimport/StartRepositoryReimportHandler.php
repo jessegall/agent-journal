@@ -38,7 +38,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
         $projectId = $import->project_id->get();
         $newest = RepositoryImport::query()->ofProject($projectId)->newestNumberFirst()->firstOrFail();
         $account = $import->account;
-        $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+        $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
         $values = $this->newestValuesOf($token, $import->repository);
         $fill = $this->projects->reserveImportDestination($projectId);
 

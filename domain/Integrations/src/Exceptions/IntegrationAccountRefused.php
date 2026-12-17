@@ -38,6 +38,14 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses an account whose service no checked service file offers now, or offers with another sign-in.
+     */
+    public static function unavailable(): self
+    {
+        return new self('integration.unavailable', __('integrations.account_refused.unavailable'));
+    }
+
+    /**
      * The refusal for a token the service does not accept.
      */
     public static function tokenRefused(string $provider): self

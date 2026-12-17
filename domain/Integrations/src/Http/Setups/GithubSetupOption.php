@@ -10,8 +10,8 @@ use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Support\RoutedSetupOption;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
@@ -118,7 +118,7 @@ final readonly class GithubSetupOption extends RoutedSetupOption
      */
     private static function ownsConnectedAccount(Actor $actor): bool
     {
-        return IntegrationAccount::query()->ofActor($actor->getKey())->ofProvider(IntegrationProvider::Github)
+        return IntegrationAccount::query()->ofActor($actor->getKey())->ofProvider(IntegrationManifestData::GITHUB)
             ->withStatus(IntegrationAccountStatus::Connected)->exists();
     }
 }

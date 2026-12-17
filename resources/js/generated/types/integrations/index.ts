@@ -78,7 +78,7 @@ failedText: string,
 tryAgainLabel: string,
 };
 export type CreateIntegrationAccountData = {
-readonly provider: IntegrationProvider,
+readonly provider: string,
 readonly token: string | null,
 };
 export type CreateRepositoryImportData = {
@@ -113,10 +113,6 @@ retryHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 hasTopBar: boolean,
-};
-export type GithubIdentity = {
-readonly remoteId: string,
-readonly login: string,
 };
 export type GithubRepositoriesSetupPage = {
 picker?: RepositoryPickerData,
@@ -212,7 +208,8 @@ export type IntegrationAccountResource = {
 readonly id: string,
 readonly actorId: string,
 readonly number: number,
-readonly provider: IntegrationProvider,
+readonly provider: string,
+readonly serviceName: string,
 readonly status: IntegrationAccountStatus,
 readonly login: string | null,
 readonly remoteId: string | null,
@@ -220,6 +217,10 @@ readonly remoteId: string | null,
 export type IntegrationAccountStatus = 'waiting' | 'connected';
 export type IntegrationConnect = 'github_project' | 'token';
 export type IntegrationFormat = 'bearer_get' | 'key_graphql';
+export type IntegrationIdentity = {
+readonly remoteId: string,
+readonly login: string,
+};
 export type IntegrationManifestData = {
 readonly version: number,
 readonly key: string,
@@ -233,7 +234,6 @@ export type IntegrationPagesData = {
 readonly connect: IntegrationConnect,
 readonly lists: string[],
 };
-export type IntegrationProvider = 'github';
 export type IntegrationShowPage = {
 reader?: RecordReaderData,
 results?: ListResultsData,
@@ -316,8 +316,8 @@ readonly repository: string,
 readonly branch: string,
 readonly commit: string,
 };
-export type SealedGithubToken = {
-readonly identity: GithubIdentity,
+export type SealedIntegrationToken = {
+readonly identity: IntegrationIdentity,
 readonly reference: string,
 };
 export type SetupGithubData = {

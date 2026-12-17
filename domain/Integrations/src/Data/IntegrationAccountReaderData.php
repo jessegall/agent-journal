@@ -18,7 +18,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
      */
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): RecordReaderData
     {
-        $reader = self::titled($integrationAccount->provider->label())
+        $reader = self::titled($integrationAccount->service_name)
             ->withIcon(Icon::Github)
             ->withMeta(__('integrations.account.from_integration_account.with_meta', ['number' => $integrationAccount->number]))
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.connected_as'), $integrationAccount->login)

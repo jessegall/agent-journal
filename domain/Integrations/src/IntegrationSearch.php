@@ -34,7 +34,7 @@ final readonly class IntegrationSearch extends RecordSearch
     #[Override]
     protected function hitOf(Model $record): SearchHit
     {
-        $name = "#{$record->number} {$record->provider->label()}";
+        $name = "#{$record->number} {$record->service_name}";
         $title = $record->login->map(static fn (string $login): string => "{$name} {$login}")->getOrElse($name);
 
         return SearchHit::of($record, 'integrations.show', $title);

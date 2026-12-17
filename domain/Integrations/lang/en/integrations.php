@@ -25,6 +25,7 @@ return [
     'account_refused.code_refused' => 'The code is invalid, already used or expired.',
     'account_refused.not_connected' => 'Integration :number is not connected.',
     'account_refused.token_refused' => ':provider does not accept the token.',
+    'account_refused.unavailable' => 'This service is not offered right now, or its file changed how it signs in. Connect the account again.',
 
     // ----------[ Account Resource ]----------
 

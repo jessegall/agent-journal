@@ -31,7 +31,7 @@ final readonly class ShowCloneCredentialsController
         abort_unless($request->isFor($import->repository), 404);
 
         $account = $import->account;
-        $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+        $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
         $body = 'username='.self::USERNAME."\npassword={$token}\n";
 
         return new Response($body, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);

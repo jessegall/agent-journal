@@ -8,8 +8,8 @@ use App\Engine\Actors\CurrentActor;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Screens\Attributes\Route;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Override;
@@ -63,7 +63,7 @@ final class AddGithubAccountsPage extends AddProjectStepPageLayout
     {
         $actorId = $this->current->actor()->getKey();
 
-        $accounts = IntegrationAccount::query()->ofActor($actorId)->ofProvider(IntegrationProvider::Github)
+        $accounts = IntegrationAccount::query()->ofActor($actorId)->ofProvider(IntegrationManifestData::GITHUB)
             ->withStatus(IntegrationAccountStatus::Connected)->get()->all();
 
         $connectHref = route('projects.add.github');

@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Support;
+
+use App\Engine\Secrets\Contracts\SecretStorage;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Dto\SealedIntegrationToken;
+use SensitiveParameter;
+
+/**
+ * Checks a token with its service and seals it for the account's owner.
+ */
+final readonly class IntegrationTokenSealer
+{
+    public function __construct(
+        private IntegrationClient $client,
+        private SecretStorage $secrets,
+    ) {}
+
+    /**
+     * The token's identity at the service and the reference of its sealed copy.
+     */
+    public function seal(
+        IntegrationManifestData $service,
+        #[SensitiveParameter] string $token,
+        string $owner,
+    ): SealedIntegrationToken {
+        $identity = $this->client->identityOf($service, $token);
+        $reference = $this->secrets->seal($token, $owner);
+
+        return SealedIntegrationToken::from(['identity' => $identity, 'reference' => $reference]);
+    }
+}

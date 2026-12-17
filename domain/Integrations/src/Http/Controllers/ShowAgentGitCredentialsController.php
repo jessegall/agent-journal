@@ -9,8 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\GitCredentialRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\Response;
@@ -48,7 +48,7 @@ final readonly class ShowAgentGitCredentialsController
 
         $agent = $this->actors->actorOf(ActAsDriverRun::runOf($request)->actor_id);
         $account = $this->connectedAccountNear($agent)->getOrCall(static fn (): never => abort(404));
-        $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+        $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
         $body = 'username='.self::USERNAME."\npassword={$token}\n";
 
         return new Response($body, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
@@ -66,7 +66,7 @@ final readonly class ShowAgentGitCredentialsController
 
         return IntegrationAccount::query()
             ->ofAnyActor($memberIds)
-            ->ofProvider(IntegrationProvider::Github)
+            ->ofProvider(IntegrationManifestData::GITHUB)
             ->withStatus(IntegrationAccountStatus::Connected)
             ->option();
     }

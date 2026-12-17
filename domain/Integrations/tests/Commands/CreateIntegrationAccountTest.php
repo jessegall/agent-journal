@@ -8,8 +8,8 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -26,7 +26,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
         $this->recordEvents();
 
         $actor = $this->actor();
-        $data = new CreateIntegrationAccountData(IntegrationProvider::Github, None::create());
+        $data = new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, None::create());
 
         $account = $this->dispatch(new CreateIntegrationAccountCommand($data));
 
@@ -55,7 +55,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
 
         $this->waitingAccount($actor);
 
-        $command = new CreateIntegrationAccountCommand(new CreateIntegrationAccountData(IntegrationProvider::Github, None::create()));
+        $command = new CreateIntegrationAccountCommand(new CreateIntegrationAccountData(IntegrationManifestData::GITHUB, None::create()));
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertDatabaseCount('integration_accounts', 1);

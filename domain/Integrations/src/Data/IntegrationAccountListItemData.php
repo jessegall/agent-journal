@@ -19,7 +19,7 @@ final class IntegrationAccountListItemData extends ListPageItemData
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): ListPageItemData
     {
         $href = route('integrations.show', $integrationAccount->id);
-        $label = $integrationAccount->provider->label();
+        $label = $integrationAccount->service_name;
         $item = self::of($integrationAccount->id, $label, Icon::Github, $href);
 
         return $item->withLine($integrationAccount->login->getOrElse(__('integrations.account_list_item.from_integration_account.get_or_else')));

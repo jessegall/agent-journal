@@ -10,7 +10,7 @@ use App\Mcp\CommandTool;
 use App\Mcp\Contracts\SensitiveTool;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\IntegrationAccountRequestData;
-use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -26,6 +26,7 @@ final class CreateIntegrationAccountTool extends CommandTool implements Sensitiv
     public function __construct(
         private readonly InstallationAddress $address,
         private readonly ActorNameReader $names,
+        private readonly IntegrationRegistry $services,
     ) {}
 
     /**
@@ -34,7 +35,7 @@ final class CreateIntegrationAccountTool extends CommandTool implements Sensitiv
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        $providers = array_column(IntegrationProvider::cases(), 'value');
+        $providers = $this->services->keys();
 
         return [
             'provider' => $schema->string()->enum($providers)->description(__('integrations.mcp.tools.create_account.provider.description')),
@@ -54,7 +55,7 @@ final class CreateIntegrationAccountTool extends CommandTool implements Sensitiv
 
         return IntegrationAccountRequestData::from([
             'number' => $result->number,
-            'service' => $result->provider->label(),
+            'service' => $result->serviceName,
             'href' => $href,
             'recipient' => $recipient,
             'note' => __('integrations.mcp.tools.create_account.note'),

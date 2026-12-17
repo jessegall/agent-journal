@@ -13,9 +13,9 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\ManifestDiagnosticData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
@@ -144,29 +144,13 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     }
 
     /**
-     * The services a checked service file offers, in the order of the provider cases.
+     * The services a checked service file offers, sorted by key.
      *
-     * @return list<IntegrationProvider>
+     * @return list<IntegrationManifestData>
      */
     private function offeredProviders(): array
     {
-        $offered = [];
-
-        foreach (IntegrationProvider::cases() as $provider) {
-            if ($this->isOffered($provider)) {
-                $offered[] = $provider;
-            }
-        }
-
-        return $offered;
-    }
-
-    /**
-     * Whether a checked service file offers the provider.
-     */
-    private function isOffered(IntegrationProvider $provider): bool
-    {
-        return $this->services->find($provider->value)->isDefined();
+        return $this->services->all();
     }
 
     /**
@@ -188,17 +172,17 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     /**
      * Connecting an account of the service.
      */
-    private static function connectActionOf(IntegrationProvider $provider): PageActionData
+    private static function connectActionOf(IntegrationManifestData $service): PageActionData
     {
-        return PageActionData::visit($provider->label(), $provider->connectHref());
+        return PageActionData::visit($service->name, $service->connectHref());
     }
 
     /**
      * The service as a card on the start and landing pages.
      */
-    private static function wayOf(IntegrationProvider $provider): WayData
+    private static function wayOf(IntegrationManifestData $service): WayData
     {
-        return WayData::of($provider->icon(), self::connectActionOf($provider), $provider->line());
+        return WayData::of($service->icon(), self::connectActionOf($service), $service->line());
     }
 
     /**
@@ -209,11 +193,11 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         $open = PageActionData::visit(__('integrations.landing.open'), route('integrations.show', $account->id));
 
         $line = __('integrations.landing.account_line', [
-            'provider' => $account->provider->label(),
+            'provider' => $account->service_name,
             'status' => $account->status->label(),
         ]);
 
-        $name = $account->login->getOrElse($account->provider->label());
+        $name = $account->login->getOrElse($account->service_name);
 
         return ReaderLineData::withLineAndAction($name, $line, $open);
     }

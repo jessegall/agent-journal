@@ -36,7 +36,7 @@ final readonly class IntegrationFormFactory
         $href = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, $values);
 
         return PageActionData::post(__('integrations.form.disconnect'), $href)
-            ->withConfirm(__('integrations.form.disconnect.with_confirm', ['label' => $account->provider->label()]))
+            ->withConfirm(__('integrations.form.disconnect.with_confirm', ['label' => $account->serviceName]))
             ->asDangerous();
     }
 }

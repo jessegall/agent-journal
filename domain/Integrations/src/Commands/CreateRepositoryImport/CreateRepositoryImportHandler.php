@@ -70,7 +70,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         IntegrationAccount $account,
         CreateRepositoryImportData $data,
     ): CreateRepositoryImportData {
-        $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
+        $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
         $preview = $this->github->previewOf($token, $data->repository);
         $commit = $data->commit === '' ? $preview->commit : $data->commit;
 
