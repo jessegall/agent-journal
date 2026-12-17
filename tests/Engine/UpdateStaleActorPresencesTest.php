@@ -44,7 +44,7 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 
         $launcher->shouldNotReceive('agentContainerStartedAt');
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', $tokenHash, TerminalDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, None::create()));
         $this->dispatch(new RecordActorPresenceCommand($actorId));
 
         $this->travel(16)->minutes();

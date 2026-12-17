@@ -10,7 +10,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Listeners\UnfilledDraftRefuser;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Domain\Core\Agents\InboxSubject;
 
 #[ListenerTest(UnfilledDraftRefuser::class)]
 final class UnfilledDraftRefuserTest extends EngineTestCase
@@ -26,7 +25,7 @@ final class UnfilledDraftRefuserTest extends EngineTestCase
 
         $this->travel(1)->minutes();
 
-        $run = $this->workInRun($actor, InboxSubject::of($chatId));
+        $run = $this->workInRun($actor, $chatId);
 
         $this->travel(1)->minutes();
 

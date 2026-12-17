@@ -10,7 +10,6 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
@@ -35,7 +34,7 @@ final class UpdatePlanDockTest extends EngineTestCase
 
         $secondChatId = $this->dockChat();
 
-        $this->workInRun($this->current()->actor(), InboxSubject::of($secondChatId));
+        $this->workInRun($this->current()->actor(), $secondChatId);
         $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['title' => 'Floating dock']));
 
         $this->assertSame(1, DockItem::query()->openIn($firstChatId)->count());

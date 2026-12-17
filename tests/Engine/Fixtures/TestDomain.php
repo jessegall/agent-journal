@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use App\Engine\Sessions\Contracts\RunSubjectResolverProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
@@ -18,7 +19,7 @@ use Override;
 /**
  * The engine's own test domain: boxes and their books.
  */
-final readonly class TestDomain implements Domain
+final readonly class TestDomain implements Domain, RunSubjectResolverProvider
 {
     #[Override]
     public function title(): string
@@ -134,5 +135,13 @@ final readonly class TestDomain implements Domain
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('boxes.index', 'Boxes', Icon::Records));
+    }
+
+    #[Override]
+    public function runSubjectResolvers(): array
+    {
+        return [
+            BoxRunSubjectResolver::class,
+        ];
     }
 }

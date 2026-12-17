@@ -22,7 +22,6 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -141,7 +140,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello.']));
 
         $this->asActor($actor, fn () => $inboxes->read($inbox->id, $inboxes->unreadMessageIdsOf($inbox->id, $actor)));
-        $this->workInRun($actor, InboxSubject::of($inbox->id));
+        $this->workInRun($actor, $inbox->id);
 
         $this->assertStringNotContainsString('Hello.', $this->startOf($actor));
 

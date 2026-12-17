@@ -16,6 +16,7 @@ use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Sessions\Contracts\RunSubjectResolverProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\NativeSubagentReported;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -87,7 +88,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
+final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, RunSubjectResolverProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -293,6 +294,14 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     {
         return [
             AgentDriverSource::class,
+        ];
+    }
+
+    #[Override]
+    public function runSubjectResolvers(): array
+    {
+        return [
+            InboxRunSubjectResolver::class,
         ];
     }
 

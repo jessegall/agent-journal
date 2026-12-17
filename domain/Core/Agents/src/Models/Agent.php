@@ -48,7 +48,6 @@ use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Events\SubagentLinked;
 use Domain\Core\Agents\Exceptions\AgentRefused;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -400,7 +399,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
             $this->model,
             $this->effort,
             $workingFolder,
-            InboxSubject::of($inboxId),
+            $inboxId,
             $mounts,
         );
     }

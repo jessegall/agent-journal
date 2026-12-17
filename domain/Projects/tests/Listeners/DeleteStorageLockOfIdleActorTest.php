@@ -27,7 +27,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
     public function test_the_folder_is_given_back_once_the_turn_ended(): void
     {
         $actor = $this->actor();
-        $run = $this->workInRun($actor, 'box:x');
+        $run = $this->workInRun($actor, 'x');
 
         $this->lockFolderOf($actor);
         $this->dispatch(new EndDriverRunCommand($run->id));
@@ -38,7 +38,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
     public function test_a_command_that_goes_on_after_the_turn_keeps_the_folder_until_it_finished(): void
     {
         $actor = $this->actor();
-        $run = $this->workInRun($actor, 'box:x');
+        $run = $this->workInRun($actor, 'x');
 
         $this->lockFolderOf($actor);
 

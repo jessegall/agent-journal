@@ -19,7 +19,6 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Memory\Data\CreateMemoryData;
@@ -51,7 +50,7 @@ trait SeedsDockItems
     {
         $chatId = $this->dockChat();
 
-        $this->workInRun($this->current()->actor(), InboxSubject::of($chatId));
+        $this->workInRun($this->current()->actor(), $chatId);
 
         return $chatId;
     }
@@ -119,7 +118,7 @@ trait SeedsDockItems
     private function commandIn(string $chatId, string $toolCallId): string
     {
         $actor = $this->current()->actor();
-        $run = $this->workInRun($actor, InboxSubject::of($chatId));
+        $run = $this->workInRun($actor, $chatId);
         $call = ShellCall::requested($toolCallId, 'make');
         $process = $this->runShellCommand($run->id, $call);
         $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);

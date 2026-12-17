@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionRow from "@components/layout/ActionRow.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import DockerFolderSection from "./DockerFolderSection.vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
@@ -48,9 +49,9 @@ const CLOSE = translate("projects.frontend.docker.project_docker_dialog.close");
                 <template v-if="!projectDocker.folders.length">
                     <p class="text-body text-text-3" v-text="projectDocker.emptyNotice" />
                 </template>
-                <div class="flex justify-end">
+                <ActionRow>
                     <PageActionButton :action="projectDocker.switchAction" />
-                </div>
+                </ActionRow>
             </div>
         </template>
     </ReadingDialog>

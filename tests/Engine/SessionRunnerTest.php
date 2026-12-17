@@ -54,7 +54,7 @@ final class SessionRunnerTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $this->launcherFailingWith($failure));
 
-        $settings = new SessionSettings(PrintDriver::class, $this->accountId(), Model::Haiku, Effort::Low, '/work', 'inbox:chat');
+        $settings = new SessionSettings(PrintDriver::class, $this->accountId(), Model::Haiku, Effort::Low, '/work', 'chat');
         $actor = $this->actor();
         $caught = null;
 
@@ -80,7 +80,7 @@ final class SessionRunnerTest extends EngineTestCase
             '',
         ]));
 
-        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
+        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
 
         $counted = new CountedDelivery();
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $counted->delivery());
@@ -99,7 +99,7 @@ final class SessionRunnerTest extends EngineTestCase
         $this->app->instance(ProgramLauncher::class, $this->launcherAfter($recording, static fn (): null => null));
 
         $accountId = $this->accountId();
-        $settings = new SessionSettings(StreamJsonDriver::class, $accountId, Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
+        $settings = new SessionSettings(StreamJsonDriver::class, $accountId, Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
 
         $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
@@ -113,7 +113,7 @@ final class SessionRunnerTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $this->launcherAfter($recording, $stopRun));
 
-        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
+        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
 
         $counted = new CountedDelivery();
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $counted->delivery());

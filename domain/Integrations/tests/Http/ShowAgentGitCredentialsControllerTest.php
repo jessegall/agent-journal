@@ -132,7 +132,7 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
     {
         $tokenHash = DriverRun::hashOf($this->tokenOf($agent));
 
-        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:none', $tokenHash, driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'none', $tokenHash, driver: StreamJsonDriver::class, workingFolder: None::create()));
     }
 
     /**

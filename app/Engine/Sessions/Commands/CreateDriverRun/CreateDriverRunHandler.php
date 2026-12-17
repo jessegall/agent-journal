@@ -9,17 +9,20 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\Dto\CreateDriverRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunSubjectReader;
 
 #[Handles(CreateDriverRunCommand::class)]
 final readonly class CreateDriverRunHandler extends CommandHandler
 {
+    public function __construct(private RunSubjectReader $subjects) {}
+
     /**
      * Creates the driver run for the actor.
      */
     public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {
         $data = CreateDriverRun::from([
-            'subject' => $command->subject,
+            'subject' => $this->subjects->subjectOf($command->inboxId),
             'tokenHash' => $command->tokenHash,
             'driver' => $command->driver,
             'type' => $command->type,

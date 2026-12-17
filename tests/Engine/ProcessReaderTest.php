@@ -29,7 +29,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
     public function test_a_shell_call_before_and_after_keeps_a_finished_process_with_its_output(): void
     {
-        $runId = $this->workInRun($this->actor(), 'box:x')->id;
+        $runId = $this->workInRun($this->actor(), 'x')->id;
 
         $requestId = $this->listen($runId, 'PreToolUse', ShellCall::requested('call-1', self::COMMAND));
 
@@ -44,7 +44,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
     public function test_a_finished_process_cannot_finish_again(): void
     {
-        $runId = $this->workInRun($this->actor(), 'box:x')->id;
+        $runId = $this->workInRun($this->actor(), 'x')->id;
 
         $call = ShellCall::requested('call-2', 'true');
 
@@ -60,7 +60,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
     public function test_the_end_of_a_megabyte_of_output_is_read_without_the_rest(): void
     {
-        $runId = $this->workInRun($this->actor(), 'box:x')->id;
+        $runId = $this->workInRun($this->actor(), 'x')->id;
 
         $lines = [];
 

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import ListSearch from "@components/form/ListSearch.vue";
+import ListItem from "@components/list/ListItem.vue";
 import { computed, ref } from "vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
-import SearchField from "@components/form/SearchField.vue";
 import { translate } from "@shared/translate";
 import ToolkitListMark from "../list/ToolkitListMark.vue";
 import type { AddableToolkitsData, ToolkitEntryListItemData } from "@/generated/types/toolkits";
@@ -45,20 +46,16 @@ function matches(item: ToolkitEntryListItemData): boolean {
         :waiting-text="translate('toolkits.frontend.image.waiting')"
         @close="emit('close')"
     >
-        <div class="border-b border-line px-3 py-2">
-            <SearchField v-model="words" inset :label="translate('toolkits.frontend.image.search')" />
-        </div>
-        <ul class="max-h-[60vh] overflow-y-auto" data-toolkit-addable>
+        <ListSearch v-model="words" :label="translate('toolkits.frontend.image.search')" />
+        <div role="list" class="max-h-[60vh] overflow-y-auto" data-toolkit-addable>
             <template v-for="item in items" :key="item.key">
-                <li class="flex min-h-13 items-center gap-3 border-b border-line px-4 py-2">
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-field text-text">{{ item.label }}</p>
-                        <p class="truncate text-small text-text-3">{{ item.line }}</p>
-                    </div>
-                    <ToolkitListMark :item="item" />
-                </li>
+                <ListItem role="listitem" variant="two" static>
+                    <template #title>{{ item.label }}</template>
+                    <template #subline>{{ item.line }}</template>
+                    <template #trail><ToolkitListMark :item="item" /></template>
+                </ListItem>
             </template>
-        </ul>
+        </div>
         <template v-if="items.length === 0">
             <p class="px-4 py-6 text-center text-small text-text-3">
                 {{ translate("toolkits.frontend.editor.none", { words }) }}

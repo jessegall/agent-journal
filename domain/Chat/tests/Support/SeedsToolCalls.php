@@ -32,7 +32,7 @@ trait SeedsToolCalls
      */
     protected function startChatRun(Actor $actor, string $inboxId, string $token = 'token'): string
     {
-        $command = new CreateDriverRunCommand($actor->getKey(), "inbox:{$inboxId}", DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: new Some(self::RUN_FOLDER));
+        $command = new CreateDriverRunCommand($actor->getKey(), $inboxId, DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: new Some(self::RUN_FOLDER));
 
         return $this->dispatch($command)->id;
     }

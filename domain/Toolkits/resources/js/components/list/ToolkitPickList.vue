@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import ListSearch from "@components/form/ListSearch.vue";
 import { computed, ref } from "vue";
-import SearchField from "@components/form/SearchField.vue";
 import { translate } from "@shared/translate";
 import ToolkitPick from "./ToolkitPick.vue";
 import type { ToolkitPickData } from "@/generated/types/toolkits";
@@ -36,9 +36,7 @@ function matches(pick: ToolkitPickData): boolean {
 </script>
 
 <template>
-    <div class="border-b border-line px-4 py-2">
-        <SearchField v-model="words" inset :label="translate('toolkits.frontend.editor.search')" data-pick-search />
-    </div>
+    <ListSearch v-model="words" :label="translate('toolkits.frontend.editor.search')" data-pick-search />
     <div class="h-72 overflow-y-auto" data-pick-list>
         <template v-if="heldPicks.length > 0">
             <p class="border-b border-line px-4 pt-3 pb-1.5 text-badge font-semibold text-text-3">

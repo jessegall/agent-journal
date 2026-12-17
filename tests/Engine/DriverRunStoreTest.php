@@ -27,7 +27,7 @@ final class DriverRunStoreTest extends EngineTestCase
 {
     public function test_a_turn_works_for_its_subject_from_its_start_to_its_end(): void
     {
-        $runId = $this->startRun('inbox:chat', 'token');
+        $runId = $this->startRun('chat', 'token');
 
         $working = $this->runs()->workingRunOf('inbox:chat');
         $subjects = $this->runs()->workingSubjectsOf(['inbox:chat', 'inbox:other']);
@@ -41,9 +41,9 @@ final class DriverRunStoreTest extends EngineTestCase
 
     public function test_a_run_left_open_works_no_longer_once_a_newer_run_ended(): void
     {
-        $this->startRun('inbox:chat', 'lost');
+        $this->startRun('chat', 'lost');
 
-        $runId = $this->startRun('inbox:chat', 'token');
+        $runId = $this->startRun('chat', 'token');
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
@@ -52,7 +52,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
     public function test_a_run_left_open_works_no_longer_once_its_agent_is_offline(): void
     {
-        $this->startRun('inbox:chat', 'lost');
+        $this->startRun('chat', 'lost');
 
         $this->travel(16)->minutes();
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
@@ -64,14 +64,14 @@ final class DriverRunStoreTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $this->startRun('inbox:chat', 'token');
+        $this->startRun('chat', 'token');
 
         $this->assertRaised(DriverRunStarted::class);
     }
 
     public function test_a_tool_call_shows_its_result_only_when_its_id_names_one_request_and_one_finish(): void
     {
-        $runId = $this->startRun('inbox:chat', 'token');
+        $runId = $this->startRun('chat', 'token');
 
         $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'toolu_1']);
         $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'toolu_1', 'tool_response' => 'one']);
@@ -90,7 +90,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
     public function test_a_stopping_run_is_no_longer_active(): void
     {
-        $runId = $this->startRun('inbox:chat', 'token');
+        $runId = $this->startRun('chat', 'token');
         $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
         $origin = new RunOrigin($runId, $actorId, 'inbox:chat');
 
@@ -120,11 +120,11 @@ final class DriverRunStoreTest extends EngineTestCase
     /**
      * Starts a run of the acting actor for the subject and gives its id.
      */
-    private function startRun(string $subject, string $token): string
+    private function startRun(string $inboxId, string $token): string
     {
         $actorId = $this->actor()->getKey();
 
-        return $this->dispatch(new CreateDriverRunCommand($actorId, $subject, DriverRun::hashOf($token), StreamJsonDriver::class, None::create()))->id;
+        return $this->dispatch(new CreateDriverRunCommand($actorId, $inboxId, DriverRun::hashOf($token), StreamJsonDriver::class, None::create()))->id;
     }
 
     /**

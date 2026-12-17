@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListItem from "@components/list/ListItem.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import { dateTime } from "@shared/format";
@@ -38,14 +39,12 @@ function lineOf(save: ImageSaveData): string {
         compact
         is-inset
     >
-        <ul role="list" class="border-t border-line" data-image-saves>
+        <div role="list" class="border-t border-line" data-image-saves>
             <template v-for="save in saves" :key="save.number">
-                <li class="flex items-center gap-2 border-b border-line py-2 pr-4 pl-6">
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-field text-text">{{ save.title }}</p>
-                        <p class="truncate text-small text-text-3">{{ lineOf(save) }}</p>
-                    </div>
-                    <template v-if="!save.isInUse">
+                <ListItem role="listitem" variant="two" static>
+                    <template #title>{{ save.title }}</template>
+                    <template #subline>{{ lineOf(save) }}</template>
+                    <template v-if="!save.isInUse" #trail>
                         <GhostButton
                             :aria-label="translate('toolkits.frontend.image.restore_named', { number: save.number })"
                             data-image-restore
@@ -54,8 +53,8 @@ function lineOf(save: ImageSaveData): string {
                             {{ translate("toolkits.frontend.image.restore") }}
                         </GhostButton>
                     </template>
-                </li>
+                </ListItem>
             </template>
-        </ul>
+        </div>
     </TitledSection>
 </template>

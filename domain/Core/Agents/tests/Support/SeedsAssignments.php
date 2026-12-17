@@ -18,6 +18,7 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentData;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
@@ -45,7 +46,7 @@ trait SeedsAssignments
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Routes']), [$parent, $child]);
         $briefId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
-        $origin = new RunOrigin('run', $parent->getKey(), 'task:7');
+        $origin = new RunOrigin('run', $parent->getKey(), InboxSubject::of('7'));
         $data = AssignmentData::forRequest($origin, 'Reviewer', 'Routes', 'Read the routes.', 'read', None::create());
 
         $this->dispatch(new AssignSubagentCommand($parent->getKey(), $child->getKey(), $inbox->id, $briefId, $data));
@@ -69,14 +70,14 @@ trait SeedsAssignments
     }
 
     /**
-     * Opens a run of the actor's program about the subject.
+     * Opens a run of the actor's program in the chat of the inbox.
      */
-    private function openRun(Actor $actor, string $subject): void
+    private function openRun(Actor $actor, string $inboxId): void
     {
-        $token = DriverRun::hashOf('token-'.$subject);
+        $token = DriverRun::hashOf('token-'.$inboxId);
         $type = DriverRunType::Terminal;
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), $subject, $token, AppServerDriver::class, None::create(), $type));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), $inboxId, $token, AppServerDriver::class, None::create(), $type));
     }
 
     /**

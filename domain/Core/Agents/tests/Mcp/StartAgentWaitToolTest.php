@@ -14,7 +14,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Events\AgentWaitStarted;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
@@ -36,7 +35,7 @@ final class StartAgentWaitToolTest extends EngineTestCase
         $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
         $actor = $this->domain(ActorsApi::class)->findOrFail($actorId);
 
-        $this->workInRun($actor, InboxSubject::of(self::INBOX_ID));
+        $this->workInRun($actor, self::INBOX_ID);
 
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
 

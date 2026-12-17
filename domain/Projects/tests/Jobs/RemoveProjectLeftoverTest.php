@@ -60,7 +60,7 @@ final class RemoveProjectLeftoverTest extends EngineTestCase
         $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->agentDriver();
         $tokenHash = DriverRun::hashOf(Str::random());
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), 'chat:1', $tokenHash, driver: $driver, workingFolder: new Some($volume)));
+        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), '1', $tokenHash, driver: $driver, workingFolder: new Some($volume)));
 
         $this->runJob($deletedId);
 

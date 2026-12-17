@@ -47,7 +47,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $actorId = $this->agentWithContainer();
         $tokenHash = DriverRun::hashOf('terminal-token');
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', $tokenHash, TerminalDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, None::create()));
         $this->travel(16)->minutes();
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
 
@@ -115,7 +115,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     {
         $tokenHash = DriverRun::hashOf("run-{$actorId}");
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', $tokenHash, StreamJsonDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, StreamJsonDriver::class, None::create()));
 
         $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
 

@@ -76,6 +76,7 @@ use Tools\Refactoring\PHP\Tools\Edits\MethodRemover;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveInterface;
+use Tools\Refactoring\PHP\Tools\Edits\RunInboxArgumentWriter;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentExtractor;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentSectioner;
 use Tools\Refactoring\PHP\Tools\Frontend\ComponentSplitter;
@@ -244,6 +245,7 @@ final class RefactorToolRegistry
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => EnumCaseReplacer::class,
         'journal-references' => JournalReferenceRemover::class,
+        'run-inbox-arguments' => RunInboxArgumentWriter::class,
 
         'remove-dead-classes' => DeadClassRemover::class,
     ];

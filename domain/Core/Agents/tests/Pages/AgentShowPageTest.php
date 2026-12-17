@@ -30,6 +30,7 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -111,7 +112,7 @@ final class AgentShowPageTest extends EngineTestCase
         ]));
 
         $token = DriverRun::hashOf('terminal-token');
-        $run = new CreateDriverRunCommand($participant->getKey(), 'inbox:chat', $token, TerminalDriver::class, None::create(), DriverRunType::Terminal);
+        $run = new CreateDriverRunCommand($participant->getKey(), 'chat', $token, TerminalDriver::class, None::create(), DriverRunType::Terminal);
 
         $this->dispatch($run);
 
@@ -332,7 +333,7 @@ final class AgentShowPageTest extends EngineTestCase
 
         $agents = $this->domain(AgentsApi::class);
         $parent = $agents->findOrFail($host->id);
-        $child = $agents->subagents('task:7', 1)->items()[0];
+        $child = $agents->subagents(InboxSubject::of('7'), 1)->items()[0];
 
         $this->get(route('agents.show', $child->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.family'))

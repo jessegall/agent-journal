@@ -137,7 +137,7 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_finished_journal_search_gives_its_mark_the_number_of_results(): void
     {
-        $runId = $this->workInRun($this->actor(), "inbox:{$this->chatId}")->id;
+        $runId = $this->workInRun($this->actor(), $this->chatId)->id;
 
         $this->recordCall($runId, 'PreToolUse', ['tool_use_id' => 'toolu_9'], self::REQUEST_ID);
 
@@ -153,7 +153,7 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_finish_whose_id_the_driver_reused_gives_no_mark_a_result(): void
     {
-        $runId = $this->workInRun($this->actor(), "inbox:{$this->chatId}")->id;
+        $runId = $this->workInRun($this->actor(), $this->chatId)->id;
 
         $this->recordCall($runId, 'PreToolUse', ['tool_use_id' => 'toolu_9'], self::REQUEST_ID);
         $this->recordCall($runId, 'PreToolUse', ['tool_use_id' => 'toolu_9'], self::SECOND_REQUEST_ID);

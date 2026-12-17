@@ -21,7 +21,6 @@ use Domain\Chat\ChatApi;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Actors\Models;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
@@ -115,7 +114,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $agentActorId,
-            InboxSubject::of($inboxId),
+            $inboxId,
             $command->tokenHash,
             $command->data->driver,
             $workingFolder,

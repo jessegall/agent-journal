@@ -113,7 +113,7 @@ final class ShellLineControllerTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, None::create()));
 
         $segments = [WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm ci'])];
 

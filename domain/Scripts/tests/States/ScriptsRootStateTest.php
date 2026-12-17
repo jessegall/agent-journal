@@ -11,7 +11,6 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -415,7 +414,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$user, $agent]);
 
-        $this->workInRun($agent, InboxSubject::of($inbox->id));
+        $this->workInRun($agent, $inbox->id);
 
         $this->asActor($agent, fn () => $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
             'title' => self::QUESTION_TITLE,

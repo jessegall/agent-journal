@@ -25,7 +25,7 @@ final class RecordRefusedToolCallTest extends EngineTestCase
     public function test_a_refused_journal_tool_call_keeps_its_reason_on_the_runs_request(): void
     {
         $actorId = $this->actor()->getKey();
-        $command = new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create());
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create());
         $runId = $this->dispatch($command)->id;
         $call = new HookCall('PreToolUse', 'mcp__journal__agents_dispatch', None::create(), [], ToolType::Journal, None::create());
         $requestId = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->id;

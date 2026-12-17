@@ -162,7 +162,7 @@ final readonly class SessionRunner
     ): DriverRunResource {
         $command = new CreateDriverRunCommand(
             $agent->getKey(),
-            $settings->subject,
+            $settings->inboxId,
             DriverRun::hashOf($token),
             $settings->driver,
             new Some($settings->workingFolder),

@@ -56,7 +56,7 @@ final class RecordToolRefusalTest extends EngineTestCase
     private function startRun(): string
     {
         $actorId = $this->actor()->getKey();
-        $command = new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create());
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create());
 
         return $this->dispatch($command)->id;
     }

@@ -10,7 +10,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;
@@ -28,7 +27,7 @@ final class RecordCardRegistryTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
 
-        $this->workInRun($actor, InboxSubject::of($chat->id));
+        $this->workInRun($actor, $chat->id);
         $this->dispatch(new CreateBookmarkCommand(CreateBookmarkData::from(['title' => 'Later'])));
 
         $this->assertSame(1, DockItem::query()->openIn($chat->id)->count());

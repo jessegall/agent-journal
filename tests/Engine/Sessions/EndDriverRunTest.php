@@ -19,7 +19,7 @@ final class EndDriverRunTest extends EngineTestCase
     public function test_an_ended_run_is_marked_ended_and_raises_its_end(): void
     {
         $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
 
         $this->recordEvents();
 

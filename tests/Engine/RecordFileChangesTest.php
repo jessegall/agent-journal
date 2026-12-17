@@ -25,7 +25,7 @@ final class RecordFileChangesTest extends EngineTestCase
     public function test_each_reported_change_is_kept_under_the_run(): void
     {
         $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
         $entries = [FileChangeEntryData::from(['type' => FileChangeEntryData::ADDED, 'text' => 'new line'])];
 
         $changes = [
@@ -57,7 +57,7 @@ final class RecordFileChangesTest extends EngineTestCase
         Queue::fake([CompareEachPublication::class]);
 
         $actorId = $this->actor()->getKey();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
         $changes = [new FileChangeData('CLAUDE.md', FileChangeType::Update, 1, 1, [])];
 
         $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::from(['changes' => $changes])));

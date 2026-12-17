@@ -51,7 +51,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $actorId = $this->workingAgent();
         $askingRun = DriverRun::query()->issuedToken('run-token')->firstOrFail();
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:newer', DriverRun::hashOf('newer-token'), StreamJsonDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'newer', DriverRun::hashOf('newer-token'), StreamJsonDriver::class, None::create()));
 
         $started = $this->startProcess();
 

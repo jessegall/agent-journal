@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use PhpOption\None;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -46,7 +47,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         $this->assertDatabaseHas('agents', [
             'parent_id' => $host->id,
             'subagent_type' => SubagentType::Native->value,
-            'origin_subject' => 'task:7',
+            'origin_subject' => InboxSubject::of('7'),
         ]);
 
         $this->assertDatabaseCount('agents', 2);

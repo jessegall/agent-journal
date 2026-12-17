@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionRow from "@components/layout/ActionRow.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import CommandOutput from "../components/display/CommandOutput.vue";
 import type { CommandCardData } from "@generated/types/chat";
@@ -17,6 +18,6 @@ defineProps<{
 <template>
     <CommandOutput :text="card.output" :empty-text="card.emptyText" />
     <template v-if="card.stop">
-        <div class="flex justify-end"><PageActionButton :action="card.stop" data-command-stop /></div>
+        <ActionRow><PageActionButton :action="card.stop" data-command-stop /></ActionRow>
     </template>
 </template>

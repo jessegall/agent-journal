@@ -84,7 +84,7 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
     private function openRun(DriverRunType $type, string $driver = StreamJsonDriver::class): string
     {
         $tokenHash = DriverRun::hashOf(uniqid());
-        $command = new CreateDriverRunCommand($this->newActor()->getKey(), 'inbox:chat', $tokenHash, $driver, None::create(), $type);
+        $command = new CreateDriverRunCommand($this->newActor()->getKey(), 'chat', $tokenHash, $driver, None::create(), $type);
 
         return $this->dispatch($command)->id;
     }

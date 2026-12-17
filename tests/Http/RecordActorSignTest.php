@@ -70,7 +70,7 @@ final class RecordActorSignTest extends EngineTestCase
 
         $actorId = $this->newActor()->getKey();
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $recording = json_decode((string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json')), true);
 

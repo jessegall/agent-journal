@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Tests\States;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -40,7 +39,7 @@ final class SubagentStateTest extends EngineTestCase
         [, $child, $inboxId] = $this->assignedFamily();
         $brief = __('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 1]);
 
-        $this->openRun($child, InboxSubject::of($inboxId));
+        $this->openRun($child, $inboxId);
 
         $this->assertStringContainsString($brief, $this->sessionStartOf($child)->context);
     }
@@ -50,7 +49,7 @@ final class SubagentStateTest extends EngineTestCase
         [, $child, $inboxId] = $this->assignedFamily();
         $brief = __('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 1]);
 
-        $this->openRun($child, 'task:8');
+        $this->openRun($child, '8');
 
         $this->assertStringNotContainsString($brief, $this->sessionStartOf($child)->context);
     }
@@ -61,7 +60,7 @@ final class SubagentStateTest extends EngineTestCase
         $followUpId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
         $followUp = __('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 2]);
 
-        $this->openRun($child, InboxSubject::of($inboxId));
+        $this->openRun($child, $inboxId);
 
         $this->assertStringContainsString($followUp, $this->sessionStartOf($child)->context);
 
@@ -78,7 +77,7 @@ final class SubagentStateTest extends EngineTestCase
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
         $this->asActor($child, fn (): MessageResource => $this->answer($inboxId, $briefId));
 
-        $this->openRun($child, InboxSubject::of($inboxId));
+        $this->openRun($child, $inboxId);
 
         $this->assertStringContainsString(__('agents.states.subagent.brief', [
             'inbox' => $inboxId,
@@ -92,7 +91,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->asActor($parent, fn (): mixed => $this->dispatch(new DeleteMessageCommand($inboxId, $briefId)));
 
-        $this->openRun($child, InboxSubject::of($inboxId));
+        $this->openRun($child, $inboxId);
 
         $this->assertStringNotContainsString(__('agents.states.subagent.brief', [
             'inbox' => $inboxId,
@@ -107,7 +106,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $agents->delete($agents->forActor($parent)->get()->id);
 
-        $this->openRun($child, InboxSubject::of($inboxId));
+        $this->openRun($child, $inboxId);
 
         $this->assertStringNotContainsString(__('agents.states.subagent.brief', [
             'inbox' => $inboxId,

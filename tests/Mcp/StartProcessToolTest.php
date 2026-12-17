@@ -102,7 +102,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
     {
         $actorId = $this->actor()->getKey();
         $token = 'token-of-the-terminal-run';
-        $command = new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf($token), TerminalDriver::class, None::create());
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf($token), TerminalDriver::class, None::create());
         $runId = $this->dispatch($command)->id;
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->firstOrFail());

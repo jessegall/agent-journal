@@ -28,6 +28,13 @@ const problem = computed(() => props.refusal || props.draft?.problem || "");
 const added = computed(() => (problem.value ? "" : (props.draft?.added.join(", ") ?? "")));
 const removed = computed(() => (problem.value ? "" : (props.draft?.removed.join(", ") ?? "")));
 const isSame = computed(() => props.draft !== null && !problem.value && !added.value && !removed.value);
+
+const changes = computed(() =>
+    [
+        { label: translate("toolkits.frontend.image.adds"), commands: added.value },
+        { label: translate("toolkits.frontend.image.takes_away"), commands: removed.value },
+    ].filter((change) => change.commands),
+);
 </script>
 
 <template>
@@ -39,16 +46,10 @@ const isSame = computed(() => props.draft !== null && !problem.value && !added.v
             <template v-if="problem">
                 <p class="text-danger" data-image-problem>{{ problem }}</p>
             </template>
-            <template v-if="added">
+            <template v-for="change in changes" :key="change.label">
                 <p>
-                    {{ translate("toolkits.frontend.image.adds") }}
-                    <span class="font-mono text-small">{{ added }}</span>
-                </p>
-            </template>
-            <template v-if="removed">
-                <p>
-                    {{ translate("toolkits.frontend.image.takes_away") }}
-                    <span class="font-mono text-small">{{ removed }}</span>
+                    {{ change.label }}
+                    <span class="font-mono text-small">{{ change.commands }}</span>
                 </p>
             </template>
             <template v-if="isSame">

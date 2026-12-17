@@ -50,7 +50,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $data = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
 
         $process = $this->asActor($agent, function () use ($agent, $data) {
-            $this->workInRun($agent, 'box:x');
+            $this->workInRun($agent, 'x');
 
             return $this->dispatch(new CreateBackgroundProcessCommand($data));
         });

@@ -33,7 +33,7 @@ final class RecordShellCallTest extends TestDomainTestCase
 
     public function test_a_shell_call_that_was_requested_is_running_until_its_tool_finishes(): void
     {
-        $runId = $this->workInRun($this->actor(), 'box:x')->id;
+        $runId = $this->workInRun($this->actor(), 'x')->id;
 
         $requestId = $this->request($runId, ['tool_use_id' => 'call-1']);
 
@@ -50,7 +50,7 @@ final class RecordShellCallTest extends TestDomainTestCase
 
     public function test_an_id_the_driver_repeats_in_a_run_gives_two_commands_and_its_finish_changes_neither(): void
     {
-        $runId = $this->workInRun($this->actor(), 'box:x')->id;
+        $runId = $this->workInRun($this->actor(), 'x')->id;
 
         $first = $this->request($runId, ['tool_use_id' => 'call-1']);
         $second = $this->request($runId, ['tool_use_id' => 'call-1']);
@@ -65,7 +65,7 @@ final class RecordShellCallTest extends TestDomainTestCase
     public function test_two_blank_ids_give_two_commands_and_a_blank_finish_changes_neither(): void
     {
         $actor = $this->actor();
-        $runId = $this->workInRun($actor, 'box:x')->id;
+        $runId = $this->workInRun($actor, 'x')->id;
 
         $first = $this->request($runId, ['tool_use_id' => '']);
         $second = $this->request($runId, ['tool_use_id' => '  ']);
@@ -79,7 +79,7 @@ final class RecordShellCallTest extends TestDomainTestCase
 
     public function test_a_call_without_an_id_stays_unknown_and_the_next_identified_call_finishes(): void
     {
-        $runId = $this->workInRun($this->actor(), 'box:x')->id;
+        $runId = $this->workInRun($this->actor(), 'x')->id;
 
         $unnamed = $this->request($runId, []);
 
@@ -96,9 +96,9 @@ final class RecordShellCallTest extends TestDomainTestCase
     public function test_an_id_reused_in_another_run_finishes_only_the_command_of_that_run(): void
     {
         $actor = $this->actor();
-        $olderRunId = $this->workInRun($actor, 'box:a')->id;
+        $olderRunId = $this->workInRun($actor, 'a')->id;
         $older = $this->request($olderRunId, ['tool_use_id' => 'call-1']);
-        $newerRunId = $this->workInRun($actor, 'box:b')->id;
+        $newerRunId = $this->workInRun($actor, 'b')->id;
         $newer = $this->request($newerRunId, ['tool_use_id' => 'call-1']);
 
         $this->finish($newerRunId, ['tool_use_id' => 'call-1']);

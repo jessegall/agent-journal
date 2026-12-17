@@ -91,7 +91,7 @@ final class RecordHookCallTest extends EngineTestCase
     private function startRun(DriverRunType $type = DriverRunType::Turn): string
     {
         $actorId = $this->actor()->getKey();
-        $command = new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create(), $type);
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create(), $type);
 
         return $this->dispatch($command)->id;
     }

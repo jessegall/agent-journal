@@ -18,7 +18,7 @@ final class SubagentResultStateTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    private const string SUBJECT = 'task:7';
+    private const string INBOX_ID = '7';
 
     private const string ANSWER = 'The routes are fine.';
 
@@ -36,7 +36,7 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $answerId = $this->asActor($child, fn (): string => $this->write($inboxId, self::ANSWER));
 
-        $this->openRun($parent, self::SUBJECT);
+        $this->openRun($parent, self::INBOX_ID);
 
         $this->assertStringContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
         $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
@@ -48,7 +48,7 @@ final class SubagentResultStateTest extends EngineTestCase
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
         $this->asActor($child, fn (): string => $this->write($inboxId, self::ANSWER));
-        $this->openRun($parent, 'task:8');
+        $this->openRun($parent, '8');
 
         $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
     }
@@ -60,7 +60,7 @@ final class SubagentResultStateTest extends EngineTestCase
         $answerId = $this->asActor($child, fn (): string => $this->write($inboxId, self::ANSWER));
 
         $this->asActor($parent, fn () => $this->domain(InboxesApi::class)->read($inboxId, [$answerId]));
-        $this->openRun($parent, self::SUBJECT);
+        $this->openRun($parent, self::INBOX_ID);
 
         $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
     }
@@ -73,7 +73,7 @@ final class SubagentResultStateTest extends EngineTestCase
             $this->asActor($child, fn (): string => $this->write($inboxId, "Answer {$number}."));
         }
 
-        $this->openRun($parent, 'task:7');
+        $this->openRun($parent, '7');
 
         $first = $this->toolRequestOf($parent)->context;
         $second = $this->toolRequestOf($parent)->context;

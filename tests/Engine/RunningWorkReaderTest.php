@@ -45,7 +45,7 @@ final class RunningWorkReaderTest extends EngineTestCase
 
         $this->dispatch(new CreateProjectBackupCommand($project->id));
 
-        $this->workInRun($actor, 'chat:1');
+        $this->workInRun($actor, '1');
 
         $lines = $this->app->make(RunningWorkReader::class)->lines();
 
@@ -62,7 +62,7 @@ final class RunningWorkReaderTest extends EngineTestCase
         $this->mock(ProgramLauncher::class)->shouldIgnoreMissing();
 
         $actor = $this->actor();
-        $run = $this->workInRun($actor, 'chat:1');
+        $run = $this->workInRun($actor, '1');
 
         $this->record($run->id, 'PreToolUse', HookResponse::neutral());
         $this->dispatch(new MarkActorOfflineCommand($actor->getKey()));
@@ -77,7 +77,7 @@ final class RunningWorkReaderTest extends EngineTestCase
 
         $command = new CreateDriverRunCommand(
             $actor->getKey(),
-            'chat:1',
+            '1',
             DriverRun::hashOf(Str::random()),
             $driver,
             None::create(),

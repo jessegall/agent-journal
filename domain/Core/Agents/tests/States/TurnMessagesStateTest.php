@@ -16,7 +16,6 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -160,7 +159,7 @@ final class TurnMessagesStateTest extends EngineTestCase
      */
     private function startTurnIn(string $inboxId): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), InboxSubject::of($inboxId), DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), $inboxId, DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
     }
 
     /**

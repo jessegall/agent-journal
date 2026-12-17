@@ -61,6 +61,6 @@ final class RecordRunStartSignTest extends EngineTestCase
     {
         $tokenHash = DriverRun::hashOf($token);
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', $tokenHash, $driver, None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, $driver, None::create()));
     }
 }

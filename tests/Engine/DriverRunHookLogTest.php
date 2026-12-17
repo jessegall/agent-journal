@@ -78,7 +78,7 @@ final class DriverRunHookLogTest extends EngineTestCase
      */
     private function startRun(string $token): string
     {
-        return $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: None::create()))->id;
+        return $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: None::create()))->id;
     }
 
     /**

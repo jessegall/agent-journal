@@ -22,7 +22,7 @@ final class CreateDriverRunTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $command = new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, new Some('/work'), DriverRunType::Terminal);
+        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, new Some('/work'), DriverRunType::Terminal);
         $created = $this->dispatch($command);
 
         $run = DriverRun::query()->findOrFail($created->id);

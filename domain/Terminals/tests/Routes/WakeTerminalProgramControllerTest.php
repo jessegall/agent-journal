@@ -29,7 +29,7 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
     {
         $actorId = $this->agentActor()->getKey();
 
-        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf(self::TOKEN), driver: TerminalDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), driver: TerminalDriver::class, workingFolder: None::create()));
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
 

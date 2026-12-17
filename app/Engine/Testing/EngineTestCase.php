@@ -190,15 +190,16 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Starts a run of the actor for the subject, and puts it behind what follows, as a request of its program does.
+     * Starts a run of the actor in the chat of the inbox, and puts it behind what follows, as a request of its program
+     * does.
      */
-    protected function workInRun(Actor $actor, string $subject): DriverRun
+    protected function workInRun(Actor $actor, string $inboxId): DriverRun
     {
         $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->agentDriver();
 
         $command = new CreateDriverRunCommand(
             $actor->getKey(),
-            $subject,
+            $inboxId,
             DriverRun::hashOf(Str::random()),
             driver: $driver,
             workingFolder: None::create(),

@@ -16,7 +16,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -73,7 +72,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
 
         return $this->dispatch(new CreateDriverRunCommand(
             $actor->getKey(),
-            InboxSubject::of(Str::random()),
+            Str::random(),
             DriverRun::hashOf(Str::random()),
             $driver,
             $project->folderLocation(),

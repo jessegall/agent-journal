@@ -44,7 +44,7 @@ trait RecordsNativeChildren
     {
         $driver = $program === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
         $token = DriverRun::hashOf('token-'.$program);
-        $command = new CreateDriverRunCommand($hostActorId, 'task:7', $token, $driver, $folder, DriverRunType::Terminal);
+        $command = new CreateDriverRunCommand($hostActorId, '7', $token, $driver, $folder, DriverRunType::Terminal);
 
         return $this->dispatch($command)->id;
     }

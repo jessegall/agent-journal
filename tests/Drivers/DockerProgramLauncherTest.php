@@ -150,7 +150,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $launcher->start($scratchStart);
 
-        $this->workInRun($actor, 'box:x');
+        $this->workInRun($actor, 'x');
 
         $processes = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 

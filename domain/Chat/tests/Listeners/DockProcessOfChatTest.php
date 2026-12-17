@@ -26,8 +26,8 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Agents\InboxSubject;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Some;
 
@@ -47,11 +47,11 @@ final class DockProcessOfChatTest extends EngineTestCase
         Queue::assertPushed(DockRecordWhenReady::class, 1);
     }
 
-    public function test_a_command_of_a_run_without_a_chat_is_not_offered(): void
+    public function test_a_command_of_a_run_whose_chat_is_gone_is_not_offered(): void
     {
         Queue::fake();
 
-        $run = $this->workInRun($this->actor(), $this->taskRecord());
+        $run = $this->workInRun($this->actor(), (string) Str::ulid());
 
         $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
 
@@ -67,9 +67,9 @@ final class DockProcessOfChatTest extends EngineTestCase
         $olderChatId = $this->dockChat();
         $newerChatId = $this->dockChat();
         $actor = $this->current()->actor();
-        $olderRun = $this->workInRun($actor, InboxSubject::of($olderChatId));
+        $olderRun = $this->workInRun($actor, $olderChatId);
 
-        $this->workInRun($actor, InboxSubject::of($newerChatId));
+        $this->workInRun($actor, $newerChatId);
 
         $this->app->make(CurrentRun::class)->enter($olderRun);
 
@@ -86,7 +86,7 @@ final class DockProcessOfChatTest extends EngineTestCase
         Queue::fake();
 
         $chatId = $this->dockChat();
-        $run = $this->workInRun($this->current()->actor(), InboxSubject::of($chatId));
+        $run = $this->workInRun($this->current()->actor(), $chatId);
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 

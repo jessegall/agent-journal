@@ -50,12 +50,12 @@ final class HookControllerTest extends EngineTestCase
     /**
      * The chat subject.
      */
-    private const string CHAT_SUBJECT = 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA';
+    private const string CHAT_INBOX_ID = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     /**
      * The second chat subject.
      */
-    private const string SECOND_CHAT_SUBJECT = 'inbox:01JBBBBBBBBBBBBBBBBBBBBBBB';
+    private const string SECOND_CHAT_INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     /**
      * The recorded tool use id.
@@ -64,7 +64,7 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_a_recorded_tool_call_is_handled_and_replied_neutrally(): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->recordEvents();
 
@@ -83,7 +83,7 @@ final class HookControllerTest extends EngineTestCase
         ] as $provider => $driver) {
             $token = self::TOKEN.$provider;
 
-            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: $driver, workingFolder: None::create()));
+            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf($token), driver: $driver, workingFolder: None::create()));
 
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('shell command', $provider))->assertOk();
             $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('tool finished', $provider))->assertOk();
@@ -115,7 +115,7 @@ final class HookControllerTest extends EngineTestCase
 
         $tasks->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
 
-        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $this->recordEvents();
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('stop'))->assertOk();
@@ -133,7 +133,7 @@ final class HookControllerTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'No shell', 'source' => $source]));
 
-        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
 
@@ -143,7 +143,7 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_two_shell_requests_with_one_driver_id_are_two_commands_its_finish_leaves_running(): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), self::CHAT_SUBJECT, DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), self::CHAT_INBOX_ID, DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
@@ -167,8 +167,8 @@ final class HookControllerTest extends EngineTestCase
     public function test_a_shell_command_requested_after_its_run_was_stopped_starts_nothing_while_another_run_goes_on(): void
     {
         $actorId = $this->actor()->getKey();
-        $stopped = $this->dispatch(new CreateDriverRunCommand($actorId, self::CHAT_SUBJECT, DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
-        $working = $this->dispatch(new CreateDriverRunCommand($actorId, self::SECOND_CHAT_SUBJECT, DriverRun::hashOf(self::SECOND_TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $stopped = $this->dispatch(new CreateDriverRunCommand($actorId, self::CHAT_INBOX_ID, DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $working = $this->dispatch(new CreateDriverRunCommand($actorId, self::SECOND_CHAT_INBOX_ID, DriverRun::hashOf(self::SECOND_TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->dispatch(new StopDriverRunCommand($stopped->id));
 

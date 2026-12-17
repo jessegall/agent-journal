@@ -32,7 +32,7 @@ final class CommandCardTest extends EngineTestCase
     public function test_a_command_shows_the_end_of_its_output_and_opens_the_terminal_of_its_chat(): void
     {
         $chatId = $this->workingChat();
-        $run = $this->workInRun($this->current()->actor(), 'inbox:'.$chatId);
+        $run = $this->workInRun($this->current()->actor(), $chatId);
         $process = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
 
         $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::from([

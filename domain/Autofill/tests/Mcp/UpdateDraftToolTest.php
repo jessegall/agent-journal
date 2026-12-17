@@ -10,7 +10,6 @@ use App\Http\Enums\DialogDraftStatus;
 use App\Mcp\JournalServer;
 use Domain\Autofill\Mcp\Tools\UpdateDraftTool;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Domain\Core\Agents\InboxSubject;
 
 #[ToolTest(UpdateDraftTool::class)]
 final class UpdateDraftToolTest extends EngineTestCase
@@ -23,7 +22,7 @@ final class UpdateDraftToolTest extends EngineTestCase
         $chatId = $this->chatIdOf($actor);
         $draft = $this->draftIn($chatId);
 
-        $this->workInRun($actor, InboxSubject::of($chatId));
+        $this->workInRun($actor, $chatId);
 
         JournalServer::tool(UpdateDraftTool::class, [
             'draft' => $draft->id,
@@ -42,7 +41,7 @@ final class UpdateDraftToolTest extends EngineTestCase
         $draft = $this->draftIn($chatId);
         $elsewhere = $this->draftIn($this->chatIdOf($actor));
 
-        $this->workInRun($actor, InboxSubject::of($chatId));
+        $this->workInRun($actor, $chatId);
 
         JournalServer::tool(UpdateDraftTool::class, [
             'draft' => $elsewhere->id,

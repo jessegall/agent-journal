@@ -93,7 +93,7 @@ final class DeleteAgentTest extends EngineTestCase
         ]));
 
         $token = DriverRun::hashOf('terminal-token');
-        $run = new CreateDriverRunCommand($participant->getKey(), 'inbox:chat', $token, TerminalDriver::class, None::create(), DriverRunType::Terminal);
+        $run = new CreateDriverRunCommand($participant->getKey(), 'chat', $token, TerminalDriver::class, None::create(), DriverRunType::Terminal);
 
         $this->dispatch($run);
 
