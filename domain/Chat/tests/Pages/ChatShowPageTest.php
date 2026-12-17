@@ -7,11 +7,17 @@ namespace Domain\Chat\Tests\Pages;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
@@ -33,7 +39,9 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
@@ -123,6 +131,45 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop.isRequested', false));
         $this->dispatch(new StopDriverRunCommand($runId));
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.stop.isRequested', true));
+    }
+
+    public function test_the_bar_shows_what_the_agent_waits_for_until_the_wait_ends(): void
+    {
+        $actor = $this->actor();
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [
+            $actor,
+            $participant,
+        ]);
+
+        $segments = [WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm test'])];
+        $data = StartAgentWaitData::from(['command' => 'npm test', 'title' => 'the test suite']);
+
+        $started = RecordShellSegmentSignalData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ]);
+
+        $this->dispatch(new RecordShellSegmentsCommand($participant->getKey(), 'toolu_1', 'npm test', 'npm test', $segments));
+        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', $started));
+        $this->asActor($participant, fn (): mixed => $this->dispatch(new StartAgentWaitCommand($data, Some::create($chat->id))));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.waitingFor', 'the test suite'));
+
+        $call = HookCall::ofHookType(HookType::SessionStarted);
+
+        $this->dispatch(new ListenHookCommand($participant->getKey(), $call));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.waitingFor', null));
     }
 
     public function test_the_bar_shows_an_agent_offline_until_it_gives_a_sign(): void
