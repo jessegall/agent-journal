@@ -5,7 +5,8 @@ import { translate } from "@shared/translate";
 /**
  * The shared edge between two panes: an 8 px hit strip with a 2 px line on hover, on focus and while dragged. The
  * ratio (0 to 1, the first pane's share) is clamped so each pane keeps 140 px of the span. The arrows along its
- * axis move it 5%, a double click resets it to 50%, and a pointer drag starts after 5 px. The parent places it.
+ * axis move it 5%, a double click resets it to 50%, and a pointer drag starts after 5 px. It stands at its ratio of the
+ * positioned parent it is drawn in.
  */
 
 // ----------[ Setup ]----------
@@ -30,6 +31,7 @@ let origin = { point: 0, ratio: 0, moved: false };
 
 const lowest = computed(() => Math.min(MIN_PANE / props.span, 0.5));
 const highest = computed(() => 1 - lowest.value);
+const place = computed(() => ({ [props.axis === "x" ? "left" : "top"]: `calc(${ratio.value * 100}% - 4px)` }));
 
 // ----------[ Methods ]----------
 
@@ -89,7 +91,8 @@ function step(event: KeyboardEvent): void {
         :aria-valuemin="Math.round(lowest * 100)"
         :aria-valuemax="Math.round(highest * 100)"
         class="group absolute z-(--z-strip) touch-none outline-none"
-        :class="axis === 'x' ? 'h-full w-2 cursor-col-resize' : 'h-2 w-full cursor-row-resize'"
+        :class="axis === 'x' ? 'top-0 h-full w-2 cursor-col-resize' : 'left-0 h-2 w-full cursor-row-resize'"
+        :style="place"
         @pointerdown="press"
         @pointermove="drag"
         @pointerup="release"
