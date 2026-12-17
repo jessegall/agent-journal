@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Jobs;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
@@ -177,7 +178,7 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $machineHead = Process::path("{$root}/machine")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
 
-        Process::env(self::historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)])->throw();
+        Process::env($this->historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)])->throw();
 
         $targetHead = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
 
@@ -193,7 +194,7 @@ final class SendProjectTransferTest extends EngineTestCase
         Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root, 'private'])->throw();
 
         $before = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
-        $result = Process::env(self::historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)]);
+        $result = Process::env($this->historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)]);
         $after = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
 
         $machineRefs = Process::path("{$root}/target")->run([
@@ -217,7 +218,7 @@ final class SendProjectTransferTest extends EngineTestCase
 
         Process::path("{$root}/target")->run(['git', 'update-ref', self::PREVIOUS_BRANCH, 'HEAD'])->throw();
 
-        $result = Process::env(self::historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)]);
+        $result = Process::env($this->historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)]);
 
         $machineRefs = Process::path("{$root}/target")->run([
             'git',
@@ -232,6 +233,24 @@ final class SendProjectTransferTest extends EngineTestCase
         $this->assertSame(self::PREVIOUS_BRANCH, trim($machineRefs));
     }
 
+    public function test_a_history_with_a_file_no_program_names_private_arrives(): void
+    {
+        $root = sys_get_temp_dir().'/history-'.Str::random(8);
+
+        Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root, 'private'])->throw();
+
+        $environment = [
+            ...$this->historyEnvironment($root),
+            'PRIVATE_FILES' => '',
+        ];
+
+        $result = Process::env($environment)->run(['sh', base_path(self::APPLY_SCRIPT)]);
+
+        File::deleteDirectory($root);
+
+        $this->assertTrue($result->successful(), $result->output());
+    }
+
     public function test_a_history_git_cannot_read_is_refused_and_leaves_nothing(): void
     {
         $root = sys_get_temp_dir().'/history-'.Str::random(8);
@@ -241,7 +260,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $before = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
 
         $environment = [
-            ...self::historyEnvironment($root),
+            ...$this->historyEnvironment($root),
             ...self::gitWithoutLog($root),
         ];
 
@@ -371,17 +390,20 @@ final class SendProjectTransferTest extends EngineTestCase
     }
 
     /**
-     * What the history mode of the transfer script reads: the target repository and the machine's bundle.
+     * What the transfer script reads to fetch the machine's history, with the private file names of every program.
      *
      * @param  string  $root
      * @return array<string, string>
      */
-    private static function historyEnvironment(string $root): array
+    private function historyEnvironment(string $root): array
     {
+        $privateFiles = $this->app->make(AccountProviderRegistry::class)->privateFiles();
+
         return [
             'MODE' => 'history',
             'TARGET' => "{$root}/target",
             'BUNDLE' => "{$root}/history.bundle",
+            'PRIVATE_FILES' => implode("\n", $privateFiles),
         ];
     }
 }

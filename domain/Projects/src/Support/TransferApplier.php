@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
@@ -50,6 +51,7 @@ final readonly class TransferApplier
     public function __construct(
         private ShortLivedContainerRunner $containers,
         private Filesystem $files,
+        private AccountProviderRegistry $providers,
         #[Config('journal.uploads.root')]
         private string $uploadsFolder,
     ) {}
@@ -143,7 +145,10 @@ final readonly class TransferApplier
      */
     public function fetchHistory(string $transferId, string $volume): bool
     {
-        return $this->hasWorkedOnVolume('history', $volume, ['BUNDLE' => self::STAGED_FOLDER."/{$transferId}.bundle"]);
+        return $this->hasWorkedOnVolume('history', $volume, [
+            'BUNDLE' => self::STAGED_FOLDER."/{$transferId}.bundle",
+            'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),
+        ]);
     }
 
     /**

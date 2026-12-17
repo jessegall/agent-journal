@@ -68,6 +68,25 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
     }
 
     /**
+     * The names of every program's private project files, which nothing the journal moves or reads carries.
+     *
+     * @return list<string>
+     */
+    public function privateFiles(): array
+    {
+        $names = [];
+
+        foreach ($this->all() as $provider) {
+            $names = [
+                ...$names,
+                ...$provider->instructionFiles()->privateFiles,
+            ];
+        }
+
+        return $names;
+    }
+
+    /**
      * The drivers of every provider.
      *
      * @return list<class-string<Driver>>

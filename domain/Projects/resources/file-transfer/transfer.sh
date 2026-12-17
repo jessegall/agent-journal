@@ -87,8 +87,9 @@ fetch_history() {
     [ -n "$head" ] && git_over file merge -q --ff-only "$head" 2> /dev/null || :
 }
 
-# CLAUDE.local.md or the .journal folder anywhere in the incoming history, also deleted later, refuses all of it, and
-# so does a history Git cannot read; the machine's earlier branches stay as they were.
+# A program's private file, one name to a line in PRIVATE_FILES, or the .journal folder anywhere in the incoming
+# history, also deleted later, refuses all of it, and so does a history Git cannot read; the machine's earlier branches
+# stay as they were.
 refuse_private_history() {
     local names
     if ! names=$(git_over file log --glob=refs/incoming --format= --name-only); then
@@ -96,11 +97,19 @@ refuse_private_history() {
         echo "unread history"
         exit 1
     fi
-    if printf '%s\n' "$names" | grep -qE '(^|/)CLAUDE\.local\.md$|^\.journal/'; then
+    if holds_private_path "$names"; then
         drop_incoming
         echo "refused private"
         exit 1
     fi
+}
+
+# Whether a path of the list lies in the .journal folder or names one of PRIVATE_FILES in any folder.
+holds_private_path() {
+    local names
+    printf '%s\n' "$1" | grep -q '^\.journal/' && return 0
+    names=$(printf '%s\n' "${PRIVATE_FILES:-}" | grep -v '^$') || return 1
+    printf '%s\n' "$1" | sed 's|.*/||' | grep -qxF -e "$names"
 }
 
 # The incoming branches thrown away.

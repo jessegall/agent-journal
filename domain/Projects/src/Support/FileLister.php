@@ -56,7 +56,7 @@ final readonly class FileLister
         $environment = [
             'FOLDER' => self::MOUNTED_FOLDER,
             'BASE' => $base->getOrElse(''),
-            'PRIVATE_FILES' => implode("\n", $this->privateFiles()),
+            'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),
         ];
 
         $source = $this->folderSources->sourceOf($storage);
@@ -66,25 +66,6 @@ final readonly class FileLister
         ], self::SECONDS_LIMIT);
 
         return self::listIn($result);
-    }
-
-    /**
-     * The names of the private files of every program, which no transfer carries.
-     *
-     * @return list<string>
-     */
-    private function privateFiles(): array
-    {
-        $names = [];
-
-        foreach ($this->providers->all() as $provider) {
-            $names = [
-                ...$names,
-                ...$provider->instructionFiles()->privateFiles,
-            ];
-        }
-
-        return $names;
     }
 
     /**

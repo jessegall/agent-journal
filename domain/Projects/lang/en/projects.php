@@ -82,7 +82,7 @@ return [
     'refused.backup_folder_unwritable' => 'The journal cannot write to its backups folder. Run the update again, or give the agents\' Docker user access to it.',
     'refused.backup_unsaved' => 'A file could not be saved, so no backup was made. Try again.',
     'refused.transfer_files_differ' => ':path did not arrive complete, so nothing changed. Send the files again.',
-    'refused.transfer_history_refused' => 'The Git history holds a private file such as CLAUDE.local.md, so it was not sent. Send the files without the history.',
+    'refused.transfer_history_refused' => 'The Git history holds a private file of your program or the journal\'s folder, so it was not sent. Send the files without the history.',
     'refused.transfer_list_changed' => 'Your files changed. Check them again before you send.',
     'refused.transfer_nothing_chosen' => 'Choose at least one file, or close this window.',
     'refused.transfer_not_ready' => 'The files cannot be sent right now. Check your files again.',
