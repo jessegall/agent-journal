@@ -54,6 +54,7 @@ use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
 use Tests\Architecture\Validators\CodeStyle\ForwardingConstantScan;
 use Tests\Architecture\Validators\CodeStyle\GeneratorReturnValidator;
+use Tests\Architecture\Validators\CodeStyle\GlobalImportValidator;
 use Tests\Architecture\Validators\CodeStyle\ImportAliasValidator;
 use Tests\Architecture\Validators\CodeStyle\InlineArgumentScan;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
@@ -579,6 +580,7 @@ final class CodeValidatorRegistry
         TranslationKeyValidator::class,
         NameGrammarValidator::class,
         ImportAliasValidator::class,
+        GlobalImportValidator::class,
         UnusedParameterValidator::class,
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,

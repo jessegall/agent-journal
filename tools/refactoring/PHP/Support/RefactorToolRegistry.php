@@ -18,6 +18,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\EnumComparisonWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
 use Tools\Refactoring\PHP\Tools\CodeStyle\GeneratorReturnWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\GlobalImportRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionInliner;
 use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionNamer;
@@ -145,6 +146,7 @@ final class RefactorToolRegistry
         'reorder-call-arguments' => CallArgumentReorderer::class,
         'collection-values' => CollectionValueRewriter::class,
         'find-attribute' => FindAttribute::class,
+        'global-imports' => GlobalImportRemover::class,
         'inline-locals' => LocalInliner::class,
         'tested-fallbacks' => TestedFallbackRemover::class,
         'language-files' => LanguageFileFormatter::class,
