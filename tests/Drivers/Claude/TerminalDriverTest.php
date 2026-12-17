@@ -266,4 +266,13 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame($machine->provider->terminalDriver(), TerminalDriver::driverOn($machine)->get());
         $this->assertTrue(TerminalDriver::driverOn($held)->isEmpty());
     }
+
+    public function test_its_agent_on_the_users_machine_works_outside_any_container(): void
+    {
+        $this->assertSame([false, false, false], [
+            TerminalDriver::readsUploadsInContainer(),
+            TerminalDriver::stopsTurnInContainer(),
+            TerminalDriver::endsProcessesWithContainer(),
+        ]);
+    }
 }

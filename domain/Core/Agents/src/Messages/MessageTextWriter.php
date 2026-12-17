@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Messages;
 
+use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
@@ -24,14 +26,15 @@ final readonly class MessageTextWriter
      * The messages as the reader reads them, one after another.
      *
      * @param  iterable<Message>  $messages
+     * @param  Actor  $reader
      * @return string
      */
-    public function textsOf(iterable $messages): string
+    public function textsOf(iterable $messages, Actor $reader): string
     {
         $texts = [];
 
         foreach ($messages as $message) {
-            $texts[] = $this->textOf($message);
+            $texts[] = $this->textOf($message, $reader);
         }
 
         return implode("\n\n", $texts);
@@ -41,12 +44,13 @@ final readonly class MessageTextWriter
      * A message as the reader reads it, after the line naming the record its chat is about and the message it answers
      * as Markdown quote lines.
      */
-    public function textOf(Message $message): string
+    public function textOf(Message $message, Actor $reader): string
     {
         $replied = $this->inboxes->repliedMessageOf($message->inbox_id, $message->id);
         $quote = $replied->map(self::quoteOf(...))->getOrElse('');
         $uploads = $this->inboxes->uploadsOfMessage($message->inbox_id, $message->id);
-        $files = $uploads->map($this->attachmentOf(...))->all();
+        $readsInContainer = self::readsUploadsInContainer($reader);
+        $files = $uploads->map(fn (Upload $upload): string => $this->attachmentOf($upload, $readsInContainer))->all();
         $inbox = $this->inboxes->findOrFail($message->inbox_id);
         $subject = $this->records->lineOf($inbox);
 
@@ -68,13 +72,12 @@ final readonly class MessageTextWriter
 
     /**
      * A file given with the message as the agent reads it: a text file whole in a Markdown code block, any other by
-     * its name.
+     * where the agent opens it.
      */
-    private function attachmentOf(Upload $upload): string
+    private function attachmentOf(Upload $upload, bool $readsInContainer): string
     {
         $mark = '```';
-        $path = $this->uploads->containerPathOf($upload);
-        $heading = __('agents.messages.text.attachment_of.heading', ['upload' => $upload->name, 'path' => $path]);
+        $heading = $this->headingOf($upload, $readsInContainer);
 
         return $upload->readableText()
             ->map(static fn (string $text): string => "{$heading}:\n{$mark}\n{$text}\n{$mark}")
@@ -82,6 +85,50 @@ final readonly class MessageTextWriter
                 'heading' => $heading,
                 'mime_type' => $upload->mime_type,
             ]));
+    }
+
+    /**
+     * The line naming a file where the agent opens it: at its path in its container, or through the journal's tool.
+     */
+    private function headingOf(Upload $upload, bool $readsInContainer): string
+    {
+        if ($readsInContainer) {
+            return $this->containerHeadingOf($upload);
+        }
+
+        return self::toolHeadingOf($upload);
+    }
+
+    /**
+     * The line naming a file at its path in the agent's container.
+     */
+    private function containerHeadingOf(Upload $upload): string
+    {
+        $path = $this->uploads->containerPathOf($upload);
+
+        return __('agents.messages.text.attachment_of.heading', ['upload' => $upload->name, 'path' => $path]);
+    }
+
+    /**
+     * The line naming a file by the tool that reads it, for an agent that works outside the journal's containers.
+     */
+    private static function toolHeadingOf(Upload $upload): string
+    {
+        return __('agents.messages.text.attachment_of.tool_heading', [
+            'upload' => $upload->name,
+            'inbox' => strtoupper($upload->inbox_id),
+            'id' => strtoupper($upload->id),
+        ]);
+    }
+
+    /**
+     * Whether the reader opens files at their path in its container, as its driver says; a reader that is no agent does.
+     */
+    private static function readsUploadsInContainer(Actor $reader): bool
+    {
+        $agent = Agent::query()->ofActor($reader)->option();
+
+        return $agent->map(static fn (Agent $found): bool => $found->driver::readsUploadsInContainer())->getOrElse(true);
     }
 
     /**

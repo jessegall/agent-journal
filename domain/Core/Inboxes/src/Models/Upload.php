@@ -86,6 +86,19 @@ final class Upload extends ChildModel implements PreviewableFile
     private const int READABLE_SIZE_LIMIT = 100_000;
 
     /**
+     * The largest image or sound, in bytes, an agent is given whole.
+     */
+    private const int MEDIA_SIZE_LIMIT = 5_000_000;
+
+    /**
+     * What the MIME type of an image or a sound starts with.
+     */
+    private const array MEDIA_MIME_PREFIXES = [
+        'image/',
+        'audio/',
+    ];
+
+    /**
      * The updated at.
      */
     public const string|null UPDATED_AT = null;
@@ -226,6 +239,25 @@ final class Upload extends ChildModel implements PreviewableFile
         $isReadable = $this->isText() && $isSmall && $this->isStored();
 
         if (! $isReadable) {
+            return None::create();
+        }
+
+        return Option::fromValue(Storage::disk(self::DISK)->get($this->stored_path));
+    }
+
+    /**
+     * The bytes of an image or a sound small enough to give an agent whole; none for any other file.
+     *
+     * @return Option<string>
+     */
+    public function mediaContent(): Option
+    {
+        $isSmall = $this->size <= self::MEDIA_SIZE_LIMIT;
+        $isMedia = Str::startsWith($this->mime_type, self::MEDIA_MIME_PREFIXES);
+
+        $isGiven = $isSmall && $isMedia && $this->isStored();
+
+        if (! $isGiven) {
             return None::create();
         }
 

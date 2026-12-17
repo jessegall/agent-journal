@@ -126,4 +126,13 @@ abstract readonly class OneShotDriver implements Driver
     {
         return true;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function readsUploadsInContainer(): bool
+    {
+        return true;
+    }
 }

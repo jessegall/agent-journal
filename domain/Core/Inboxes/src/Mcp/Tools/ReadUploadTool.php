@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Mcp\Tools;
+
+use App\Mcp\JournalTool;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Upload;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Str;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\Server\Attributes\Description;
+use Override;
+
+/**
+ * Gives an agent a file given in one of its inboxes: a text file as text, an image or a sound as itself.
+ */
+#[Description('inboxes.mcp.tools.read_upload.description')]
+final class ReadUploadTool extends JournalTool
+{
+    /**
+     * What the MIME type of a sound starts with.
+     */
+    private const string AUDIO_MIME_PREFIX = 'audio/';
+
+    protected string $name = 'uploads_read';
+
+    /**
+     * Gives the file, or says that a file of its type cannot be given.
+     */
+    public function handle(Request $request): Response
+    {
+        $inboxId = $request->string('inbox')->toString();
+        $uploadId = $request->string('upload')->toString();
+        $inbox = Inbox::query()->findOrFail($inboxId);
+        $upload = $inbox->getUpload($uploadId);
+
+        foreach ($upload->readableText() as $text) {
+            return Response::text($text);
+        }
+
+        foreach ($upload->mediaContent() as $content) {
+            return $this->mediaResponse($upload, $content);
+        }
+
+        $refusal = __('inboxes.mcp.tools.read_upload.unreadable', ['mime_type' => $upload->mime_type]);
+
+        return Response::error($refusal);
+    }
+
+    /**
+     * The arguments of the tool.
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.read_upload.inbox.description'))->required(),
+            'upload' => $schema->string()->description(__('inboxes.mcp.tools.read_upload.upload.description'))->required(),
+        ];
+    }
+
+    /**
+     * The image or the sound as the agent is given it.
+     */
+    private function mediaResponse(Upload $upload, string $content): Response
+    {
+        $isAudio = Str::startsWith($upload->mime_type, self::AUDIO_MIME_PREFIX);
+
+        if ($isAudio) {
+            return Response::audio($content, $upload->mime_type);
+        }
+
+        return Response::image($content, $upload->mime_type);
+    }
+}

@@ -49,6 +49,7 @@ use Domain\Core\Inboxes\Mcp\Tools\DeleteInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\DeleteMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
+use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveInboxMemberTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
@@ -153,6 +154,7 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
             DeleteMessageTool::class,
             RemoveMessageReaderTool::class,
             UpdateUploadTool::class,
+            ReadUploadTool::class,
         ];
     }
 

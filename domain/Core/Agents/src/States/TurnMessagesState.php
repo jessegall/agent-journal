@@ -180,7 +180,9 @@ final class TurnMessagesState extends ActorState
      */
     private function textAfter(string $opening, array $messages): string
     {
-        return implode("\n\n", [$opening, $this->writer->textsOf($messages)]);
+        $reader = $this->actors->actorOf($this->actorId);
+
+        return implode("\n\n", [$opening, $this->writer->textsOf($messages, $reader)]);
     }
 
     /**

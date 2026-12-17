@@ -107,4 +107,13 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame($machine->provider->agentDriver(), AppServerDriver::driverOn($machine)->get());
         $this->assertSame(ExecDriver::class, AppServerDriver::driverOn($held)->get());
     }
+
+    public function test_its_agent_opens_files_and_stops_its_turn_in_its_container(): void
+    {
+        $this->assertSame([true, true, true], [
+            AppServerDriver::readsUploadsInContainer(),
+            AppServerDriver::stopsTurnInContainer(),
+            AppServerDriver::endsProcessesWithContainer(),
+        ]);
+    }
 }

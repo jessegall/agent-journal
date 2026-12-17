@@ -129,4 +129,13 @@ final class StreamJsonDriverTest extends EngineTestCase
         $this->assertSame($machine->provider->agentDriver(), StreamJsonDriver::driverOn($machine)->get());
         $this->assertSame(ExecDriver::class, StreamJsonDriver::driverOn($held)->get());
     }
+
+    public function test_its_agent_opens_files_and_stops_its_turn_in_its_container(): void
+    {
+        $this->assertSame([true, true, true], [
+            StreamJsonDriver::readsUploadsInContainer(),
+            StreamJsonDriver::stopsTurnInContainer(),
+            StreamJsonDriver::endsProcessesWithContainer(),
+        ]);
+    }
 }

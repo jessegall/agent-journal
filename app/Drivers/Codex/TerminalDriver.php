@@ -100,6 +100,12 @@ final readonly class TerminalDriver implements TerminalProgram
     }
 
     #[Override]
+    public static function readsUploadsInContainer(): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public static function deliveryMethods(): array
     {
         return [

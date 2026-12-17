@@ -94,4 +94,10 @@ interface Driver
      * program stops at its next hook call answers no.
      */
     public static function stopsTurnInContainer(): bool;
+
+    /**
+     * Whether the driver's agent opens a file given with a message at its path in the agent's container; an agent that
+     * works elsewhere reads it through the journal's tool.
+     */
+    public static function readsUploadsInContainer(): bool;
 }
