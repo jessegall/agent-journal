@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -24,60 +25,6 @@ use PhpOption\Some;
 final class SkillsRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;
-
-    public function test_an_unread_required_skill_holds_writing_tools_after_three_uses_until_it_is_read(): void
-    {
-        $user = $this->actor();
-        $agent = $this->agent();
-        $skills = $this->domain(SkillsApi::class);
-
-        $skill = $skills->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-            'isRequired' => true,
-        ]));
-
-        $this->beginSession($agent);
-
-        $allowed = [
-            $this->tool($agent, ToolType::Write),
-            $this->tool($agent, ToolType::Shell),
-            $this->tool($agent, ToolType::Write),
-        ];
-
-        $held = $this->tool($agent, ToolType::Write);
-        $reading = $this->tool($agent, ToolType::Read);
-
-        $this->asActor($agent, fn () => $skills->read($skill->id));
-
-        $afterReading = $this->tool($agent, ToolType::Write);
-
-        $this->assertNotContains(HookDecision::Deny, $allowed);
-        $this->assertSame(HookDecision::Deny, $held);
-        $this->assertNotSame(HookDecision::Deny, $reading);
-        $this->assertNotSame(HookDecision::Deny, $afterReading);
-    }
-
-    public function test_a_skill_that_is_not_required_holds_nothing(): void
-    {
-        $user = $this->actor();
-        $agent = $this->agent();
-
-        $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
-        ]));
-
-        $decisions = [];
-
-        foreach (range(1, 5) as $use) {
-            $decisions[] = $this->tool($agent, ToolType::Write);
-        }
-
-        $this->assertNotContains(HookDecision::Deny, $decisions);
-    }
 
     public function test_a_starting_session_names_each_required_skill_and_forgets_what_was_read(): void
     {
@@ -144,6 +91,25 @@ final class SkillsRootStateTest extends EngineTestCase
         $this->assertTrue($readInFirst->isEmpty());
         $this->assertSame(4, $heldInSecond->get());
         $this->assertTrue($readInSecond->isEmpty());
+    }
+
+    public function test_a_stack_saved_before_the_split_holds_the_tools_for_an_unread_skill_as_before(): void
+    {
+        $agent = $this->agent();
+
+        ActorFrame::query()->ofActor($agent->getKey())->ofTypes(['skills.root'])->update(['data' => json_encode([
+            'requiredSkillIds' => [
+                '01JSKILLAAAAAAAAAAAAAAAAAA',
+            ],
+            'readSkillIds' => [],
+            'toolUses' => 3,
+        ])]);
+
+        $migration = require base_path('domain/Skills/database/migrations/2026_12_24_120000_split_skills_frames.php');
+
+        $migration->up();
+
+        $this->assertSame(HookDecision::Deny, $this->tool($agent, ToolType::Write));
     }
 
     /**

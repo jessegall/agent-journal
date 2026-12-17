@@ -91,7 +91,7 @@ return [
     // ----------[ States ]----------
 
     'states.root.on_session_started.text' => 'Skill :number (:skill) is required: read it with skills_read, id :id.',
-    'states.root.refusal' => 'A skill you must read is waiting: read it with skills_read before you go on.',
+    'states.read.refusal' => 'A skill you must read is waiting: read it with skills_read before you go on.',
 
     // ----------[ Title ]----------
 

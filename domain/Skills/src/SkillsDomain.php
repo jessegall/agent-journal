@@ -46,6 +46,7 @@ use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\SkillFileSource;
+use Domain\Skills\States\ReadSkillsState;
 use Domain\Skills\States\SkillsRootState;
 use Override;
 
@@ -192,6 +193,7 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     {
         return [
             SkillsRootState::class,
+            ReadSkillsState::class,
         ];
     }
 
