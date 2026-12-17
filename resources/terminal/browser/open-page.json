@@ -228,5 +228,6 @@
                 "values": []
             }
         }
-    ]
+    ],
+    "waitingText": "Loading"
 }

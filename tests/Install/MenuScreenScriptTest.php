@@ -428,6 +428,17 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('>', $drawn);
     }
 
+    public function test_a_pressed_button_waits_with_the_loading_text_in_place_of_its_buttons_and_keys(): void
+    {
+        $screen = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/terminal/browser/open-page.json'), true);
+        $waiting = $this->drawnScreen(80, 24, ['screen' => $screen, 'focus' => 'open', 'pending' => true]);
+        $shown = $this->drawnScreen(80, 24, ['screen' => $screen, 'focus' => 'open']);
+
+        $this->assertStringContainsString(__('core.terminal_menus.waiting_text'), $waiting);
+        $this->assertStringNotContainsString('Open ]', $waiting);
+        $this->assertStringContainsString('Open ]', $shown);
+    }
+
     public function test_enter_on_a_screen_that_only_waits_for_work_chooses_nothing(): void
     {
         $this->assertSame('null', $this->enterOn('wait-for-docker'));

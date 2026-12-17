@@ -276,5 +276,6 @@
                 "values": []
             }
         }
-    ]
+    ],
+    "waitingText": "Loading"
 }

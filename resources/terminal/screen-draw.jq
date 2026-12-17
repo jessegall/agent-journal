@@ -529,9 +529,14 @@ def draw_row($row; $x; $cells; $centred):
 | ([$height - 2 - $others - $listShown - ($groups - 1) - $keyRows, 3] | max) as $detailsRoom
 | ($given + {room: $room, details_room: $detailsRoom}) as $state
 | (.focus // "") as $focus
-| screen_rows($screen; $focus; $state) as $shown
-# After Enter the chosen row waits for the next screen with the progress spinner in front of it.
-| (if $given.pending then [$shown[] | if .cursor then .cursor = "pending" else . end] else $shown end) as $rows
+# After Enter the screen waits for the next one without its buttons and keys: the chosen row with the progress spinner in
+# front of it, or a spinner with the screen's waiting text where the buttons stood.
+| (if $given.pending then $screen | .sections |= map(select(.type != "button" and .type != "confirm" and .type != "keys"))
+   else $screen end) as $drawn
+| screen_rows($drawn; $focus; $state) as $shown
+| (if $given.pending and any($shown[]; .cursor) then [$shown[] | if .cursor then .cursor = "pending" else . end]
+   elif $given.pending then $shown + [gap, gap, (row([piece(spinner_frame + "  " + ($screen.waitingText // ""); "muted")]; []; false) + {centred: true})]
+   else $shown end) as $rows
 | column as $cells
 | ((($width - $cells) / 2 | floor) + 1) as $x
 | (([($height - ($rows | length)) / 2 | floor, 0] | max) + 1) as $top

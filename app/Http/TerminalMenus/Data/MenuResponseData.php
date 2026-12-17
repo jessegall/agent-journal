@@ -13,7 +13,8 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * A terminal screen as the shell gets it: its key, its title, its sections top to bottom, where it is read again, the
- * values it was made with, which the shell sends back with a choice, and what each key does on it.
+ * values it was made with, which the shell sends back with a choice, what each key does on it, and what it says while a
+ * choice waits for the next screen.
  */
 final class MenuResponseData extends JournalData
 {
@@ -24,6 +25,7 @@ final class MenuResponseData extends JournalData
      * @param  Option<string>  $refreshAddress
      * @param  array<string, string>  $values
      * @param  list<MenuKeyData>  $bindings  what each key does, the first for a key counting
+     * @param  string  $waitingText
      */
     public function __construct(
         public readonly string $key,
@@ -34,6 +36,7 @@ final class MenuResponseData extends JournalData
         public readonly array $values,
         #[DataCollectionOf(MenuKeyData::class)]
         public readonly array $bindings,
+        public readonly string $waitingText,
     ) {}
 
     /**
@@ -63,6 +66,7 @@ final class MenuResponseData extends JournalData
             $refreshAddress,
             $values,
             $bindings,
+            __('core.terminal_menus.waiting_text'),
         );
     }
 }

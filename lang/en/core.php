@@ -688,6 +688,7 @@ return [
 
     // ----------[ Terminal Menus ]----------
 
+    'terminal_menus.waiting_text' => 'Loading',
     'terminal_menus.actions.back' => 'back',
     'terminal_menus.actions.cancel' => 'keep it',
     'terminal_menus.actions.choose' => 'choose',
