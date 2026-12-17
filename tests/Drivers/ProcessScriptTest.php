@@ -71,6 +71,36 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertLessThan(strpos($calls, '"stopped"'), strpos($calls, '"started"'));
     }
 
+    public function test_a_detached_segment_runs_in_a_session_of_its_own_and_still_reports_its_end(): void
+    {
+        $folder = $this->scriptFolder();
+
+        File::put("{$folder}/bin/curl", "#!/bin/sh\ncat \"{$folder}/gate\" > /dev/null\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
+        File::put("{$folder}/bin/setsid", "#!/bin/sh\necho \"\$@\" >> \"{$folder}/setsid.log\"\nexec \"\$@\"\n");
+
+        File::chmod("{$folder}/bin/setsid", 0755);
+
+        $this->pipeCalls($folder);
+
+        posix_mkfifo("{$folder}/gate", 0600);
+
+        $result = Process::env($this->environmentIn($folder))->run([
+            'sh',
+            "{$folder}/bin/journal-segment",
+            '--detach',
+            'segment-1',
+            'sh',
+            '-c',
+            'exit 3',
+        ]);
+
+        $calls = $this->repliedCall($folder).$this->repliedCall($folder);
+
+        $this->assertSame(3, $result->exitCode());
+        $this->assertStringContainsString('segment-1 sh -c exit 3', File::get("{$folder}/setsid.log"));
+        $this->assertStringContainsString('"exitCode":3', $calls);
+    }
+
     public function test_a_stop_ends_the_process_and_what_it_started(): void
     {
         $folder = $this->scriptFolder();

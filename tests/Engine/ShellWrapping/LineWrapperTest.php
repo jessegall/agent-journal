@@ -86,11 +86,11 @@ final class LineWrapperTest extends EngineTestCase
             ],
             'a background job runs in a session of its own' => [
                 'sleep 5 & wait',
-                'setsid journal-segment <id> sleep 5 & wait',
+                'journal-segment --detach <id> sleep 5 & wait',
             ],
             'a detached job keeps its redirects' => [
                 'nohup make > build.log 2>&1 &',
-                'setsid journal-segment <id> nohup make > build.log 2>&1 &',
+                'journal-segment --detach <id> nohup make > build.log 2>&1 &',
             ],
             'a segment of only assignments stays as it is' => [
                 'A=1',

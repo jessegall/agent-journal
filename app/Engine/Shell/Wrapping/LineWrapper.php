@@ -24,10 +24,10 @@ final readonly class LineWrapper
     public const string WRAPPER = 'journal-segment';
 
     /**
-     * What a segment the line runs in the background starts in: a session of its own, so the program that ran the line
-     * (Codex ends the line's process group when it returns) leaves it running and it reports its end.
+     * The wrapper's option for a segment the line runs in the background: the wrapper starts it in a session of its own
+     * where the machine can, so a program that ends the line's process group when it returns leaves it running.
      */
-    private const string BACKGROUND_SESSION = 'setsid';
+    private const string DETACH_OPTION = '--detach';
 
     /**
      * Programs the shell runs itself: wrapped, they would run in a process of their own and lose their effect on the
@@ -134,8 +134,8 @@ final readonly class LineWrapper
         foreach (array_reverse(array_keys($wrappable)) as $index) {
             $segment = $wrappable[$index];
             $position = $segment->program->get()->span->start;
-            $session = $segment->join->is(Join::Background) ? self::BACKGROUND_SESSION.' ' : '';
-            $prefix = $session.self::WRAPPER.' '.$segments[$index]->id.' ';
+            $detach = $segment->join->is(Join::Background) ? self::DETACH_OPTION.' ' : '';
+            $prefix = self::WRAPPER.' '.$detach.$segments[$index]->id.' ';
             $rewritten = substr_replace($rewritten, $prefix, $position, 0);
         }
 

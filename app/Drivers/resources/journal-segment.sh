@@ -1,10 +1,14 @@
 #!/bin/sh
 # Runs one segment of a shell line the journal rewrote; a sender beside it notifies the journal when it started and stopped.
-#   journal-segment <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
+#   journal-segment [--detach] <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
 set -u
 
 main() {
     local segment origin ended code
+    if [ "$1" = --detach ]; then
+        shift
+        detach_session "$@"
+    fi
     segment=$1
     shift
     origin=$(read_origin) || exec "$@"
@@ -14,6 +18,14 @@ main() {
     code=$?
     printf '%s %s\n' "$code" "$(now)" > "$ended.tmp" && mv "$ended.tmp" "$ended"
     exit "$code"
+}
+
+# Starts the wrapper again in a session of its own where the machine has setsid, so a background segment outlives the
+# process group of the line; without setsid it runs in the line's group.
+detach_session() {
+    if command -v setsid > /dev/null 2>&1; then
+        exec setsid "$0" "$@"
+    fi
 }
 
 # The journal's address comes from a file the image or launcher writes, never from the agent's environment.
