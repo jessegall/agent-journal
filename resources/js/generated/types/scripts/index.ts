@@ -345,6 +345,7 @@ readonly line: number,
 readonly yes: ScriptFlowStepData[],
 readonly no: ScriptFlowStepData[],
 };
+export type ScriptGrammarWord = 'END' | 'ELSE' | 'AS' | 'IN' | 'AND' | 'OR' | 'NOT';
 export type ScriptListItemData = {
 readonly key: string,
 readonly label: string,
@@ -579,6 +580,7 @@ readonly names: string[],
 export type ScriptVocabularyData = {
 readonly keywords: ScriptWordData[],
 readonly comparisons: ScriptWordData[],
+readonly grammarWords: string[],
 readonly triggers: ScriptNameData[],
 readonly commands: ScriptNameData[],
 readonly scopes: string[],

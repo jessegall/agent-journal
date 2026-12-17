@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language\Grammar\Nodes;
 
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Override;
 
 /**
@@ -16,7 +17,7 @@ final class NotNode extends ConditionNode
     /**
      * The word.
      */
-    public const string WORD = 'NOT';
+    public const string WORD = ScriptGrammarWord::Not->value;
 
     public function __construct(public readonly ConditionNode $condition) {}
 

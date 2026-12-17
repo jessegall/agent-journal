@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language\Grammar;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Parsing\TokenCursor;
 use App\Engine\Scripting\ScriptNode;
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Lexing\ScriptSource;
@@ -65,7 +66,7 @@ final class ParseCursor extends TokenCursor
 
         $this->skipLineBreaks();
 
-        while (! $this->isAtEnd() && ! $this->isAt('END', 'ELSE')) {
+        while (! $this->isAtEnd() && ! $this->isAt(ScriptGrammarWord::End->value, ScriptGrammarWord::Else->value)) {
             foreach ($this->statementOrMistake() as $statement) {
                 $statements[] = $statement;
             }
@@ -268,7 +269,7 @@ final class ParseCursor extends TokenCursor
     {
         $line = $this->here()->line;
 
-        $isClosed = $this->accept('END') && $this->isAtLineEnd();
+        $isClosed = $this->accept(ScriptGrammarWord::End->value) && $this->isAtLineEnd();
 
         if (! $isClosed) {
             throw ScriptSyntaxError::at($opening->line, __('scripts.language.grammar.parse_cursor.close.reason', ['keyword' => $keyword]));

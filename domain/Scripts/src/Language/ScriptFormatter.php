@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Keywords\ActorStoreKeyword;
 use Domain\Scripts\Keywords\ForEachKeyword;
 use Domain\Scripts\Keywords\GlobalScopeKeyword;
@@ -29,7 +30,7 @@ final readonly class ScriptFormatter
     /**
      * The end word.
      */
-    private const string END_WORD = 'END';
+    private const string END_WORD = ScriptGrammarWord::End->value;
 
     /**
      * The script in its order.

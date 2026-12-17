@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
 use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Language\Grammar\Nodes\DifferenceNode;
 use Domain\Scripts\Language\Grammar\Nodes\FieldNode;
 use Domain\Scripts\Language\Grammar\Nodes\ListNode;
@@ -24,9 +25,9 @@ final readonly class OperandParser
      * The joining words.
      */
     private const array JOINING_WORDS = [
-        'AND',
-        'OR',
-        'NOT',
+        ScriptGrammarWord::And->value,
+        ScriptGrammarWord::Or->value,
+        ScriptGrammarWord::Not->value,
     ];
 
     public function __construct(private ScriptRegistry $registry) {}

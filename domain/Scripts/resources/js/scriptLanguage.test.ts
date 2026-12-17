@@ -1,7 +1,9 @@
 import { CompletionContext } from "@codemirror/autocomplete";
+import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
+import { highlightTree, tags } from "@lezer/highlight";
 import { describe, expect, it } from "vitest";
-import { scriptCompletion, type ScriptVocabulary } from "./scriptLanguage";
+import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "./scriptLanguage";
 
 const vocabulary: ScriptVocabulary = {
     keywords: [
@@ -14,7 +16,9 @@ const vocabulary: ScriptVocabulary = {
         { words: "IS EMPTY", help: "Holds nothing." },
         { words: "IS ONE OF", help: "Is one of the list." },
         { words: "STARTS WITH", help: "Begins with the text." },
+        { words: ">=", help: "Is at least." },
     ],
+    grammarWords: ["END", "ELSE", "AS", "IN", "AND", "OR", "NOT"],
     triggers: [
         {
             name: "Journal.Tasks.Events.TaskCreated",
@@ -42,6 +46,40 @@ function offersAt(text: string): string[] {
 
     return result?.options.map((option) => option.label) ?? [];
 }
+
+const KEYWORD = scriptColors.style([tags.keyword]);
+
+const CONDITION = scriptColors.style([tags.operatorKeyword]);
+
+function classesOf(text: string): Record<string, string> {
+    const state = EditorState.create({ doc: text, extensions: scriptHighlighting(vocabulary) });
+    const tree = ensureSyntaxTree(state, text.length, 1000);
+    const classes: Record<string, string> = {};
+
+    if (tree) highlightTree(tree, scriptColors, (from, to, name) => (classes[text.slice(from, to)] = name));
+
+    return classes;
+}
+
+describe("scriptHighlighting", () => {
+    it("colours every word of the language as a keyword, END and AS included", () => {
+        const classes = classesOf('ON event AS task\nIF task.title IS EMPTY\nSEND "Hi"\nEND');
+
+        expect(classes["AS"]).toBe(KEYWORD);
+        expect(classes["END"]).toBe(KEYWORD);
+        expect(classes["SEND"]).toBe(KEYWORD);
+    });
+
+    it("colours the words and symbols of a condition apart from the keywords", () => {
+        const classes = classesOf("IF task.count >= 2 AND task.title IS EMPTY");
+
+        expect(classes["IS"]).toBe(CONDITION);
+        expect(classes["EMPTY"]).toBe(CONDITION);
+        expect(classes[">="]).toBe(CONDITION);
+        expect(classes["AND"]).toBe(KEYWORD);
+        expect(CONDITION).not.toBe(KEYWORD);
+    });
+});
 
 describe("scriptCompletion", () => {
     it("offers the triggers after ON", () => {

@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language\Grammar\Parsers;
 use App\Engine\Scripting\Enums\SyntaxPieceType;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\SyntaxPiece;
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
@@ -96,7 +97,7 @@ final readonly class SyntaxReader
                 $piece->name => $this->alias($cursor),
             ],
             SyntaxPieceType::List => [
-                $piece->name => $this->valueAfter($cursor, 'IN', self::LIST_REASON),
+                $piece->name => $this->valueAfter($cursor, ScriptGrammarWord::In->value, self::LIST_REASON),
             ],
         };
     }
@@ -233,7 +234,7 @@ final readonly class SyntaxReader
      */
     private function otherwise(ParseCursor $cursor): array
     {
-        if (! $cursor->accept('ELSE')) {
+        if (! $cursor->accept(ScriptGrammarWord::Else->value)) {
             return [];
         }
 
@@ -276,7 +277,7 @@ final readonly class SyntaxReader
      */
     private function alias(ParseCursor $cursor): Option
     {
-        if (! $cursor->accept('AS')) {
+        if (! $cursor->accept(ScriptGrammarWord::As->value)) {
             return None::create();
         }
 

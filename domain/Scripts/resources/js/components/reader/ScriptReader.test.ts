@@ -104,6 +104,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
                     { words: "END", help: "Ends a handler." },
                 ],
                 comparisons: [],
+                grammarWords: [],
                 triggers: [{ name: "PromptSubmitted", key: "PromptSubmitted", valuesName: "hook", values: [] }],
                 commands: [],
                 scopes: [],

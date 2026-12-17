@@ -16,6 +16,7 @@ use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\StoreDeclaration;
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Exceptions\ScriptValidatorBroken;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Override;
@@ -32,7 +33,7 @@ final class ScriptValidator implements ScriptValidation
     /**
      * The word that keeps a store under a name of its own.
      */
-    private const string ALIAS_WORD = 'AS';
+    private const string ALIAS_WORD = ScriptGrammarWord::As->value;
 
     /**
      * The name a script reads the actor of a handler by.

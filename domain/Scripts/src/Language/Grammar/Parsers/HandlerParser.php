@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
@@ -18,7 +19,7 @@ final readonly class HandlerParser
     /**
      * The word that names the value of a handler: ON StopRequested AS hook.
      */
-    public const string AS_WORD = 'AS';
+    public const string AS_WORD = ScriptGrammarWord::As->value;
 
     /**
      * Parses the handler at the cursor.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
 use App\Engine\Scripting\Contracts\ScriptRun;
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Override;
 
 /**
@@ -15,7 +16,7 @@ final class OrNode extends ConditionGroupNode
     /**
      * The word.
      */
-    public const string WORD = 'OR';
+    public const string WORD = ScriptGrammarWord::Or->value;
 
     #[Override]
     public function word(): string

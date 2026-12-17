@@ -38,6 +38,7 @@ export const scriptColors = HighlightStyle.define([
     { tag: tags.string, color: "var(--script-string, var(--tone-good))" },
     { tag: [tags.number, tags.atom], color: "var(--script-number, var(--tone-warn))" },
     { tag: tags.propertyName, color: "var(--script-member, var(--tone-commit))" },
+    { tag: tags.operatorKeyword, color: "var(--script-condition, var(--tone-subagent))" },
     { tag: tags.operator, color: "var(--text-2)" },
     { tag: tags.comment, color: "var(--script-comment, var(--text-4))", fontStyle: "italic" },
 ]);
@@ -47,11 +48,12 @@ function wordsOf(entries: { words: string }[]): Set<string> {
 }
 
 /**
- * Highlights the keywords, the words of comparisons, values, strings and comments of a script.
+ * Highlights the keywords and grammar words, the words of comparisons, values, strings and comments of a script.
  */
 export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage<unknown> {
     const comparisonWords = wordsOf(vocabulary.comparisons);
-    const keywords = new Set([...wordsOf(vocabulary.keywords)].filter((word) => !comparisonWords.has(word)));
+    const languageWords = [...wordsOf(vocabulary.keywords), ...vocabulary.grammarWords];
+    const keywords = new Set(languageWords.filter((word) => !comparisonWords.has(word)));
     const parser: StreamParser<unknown> = {
         token(stream) {
             if (stream.eatSpace()) return null;
@@ -66,6 +68,11 @@ export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage
 
             if (stream.match(/^-?\d+(?:\.\d+)?\b/)) return "number";
 
+            const symbol = stream.match(/^[<>]=?/);
+
+            if (typeof symbol === "object" && symbol !== null && comparisonWords.has(symbol[0]))
+                return "operatorKeyword";
+
             const word = stream.match(/^[A-Za-z_][A-Za-z0-9_.-]*/);
 
             if (typeof word !== "object" || word === null) {
@@ -76,7 +83,7 @@ export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage
 
             const text = word[0];
 
-            if (comparisonWords.has(text)) return "operator";
+            if (comparisonWords.has(text)) return "operatorKeyword";
 
             if (keywords.has(text)) return "keyword";
 

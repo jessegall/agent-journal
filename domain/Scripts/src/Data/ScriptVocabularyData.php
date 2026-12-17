@@ -14,6 +14,7 @@ use App\Engine\Scripting\RegisteredPage;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,6 +28,7 @@ final class ScriptVocabularyData extends JournalData
     /**
      * @param  list<ScriptWordData>  $keywords
      * @param  list<ScriptWordData>  $comparisons
+     * @param  list<string>  $grammarWords  the words that close a block, name a value or join conditions
      * @param  list<ScriptNameData>  $triggers
      * @param  list<ScriptNameData>  $commands
      * @param  list<string>  $scopes
@@ -38,6 +40,7 @@ final class ScriptVocabularyData extends JournalData
         public readonly array $keywords,
         #[DataCollectionOf(ScriptWordData::class)]
         public readonly array $comparisons,
+        public readonly array $grammarWords,
         #[DataCollectionOf(ScriptNameData::class)]
         public readonly array $triggers,
         #[DataCollectionOf(ScriptNameData::class)]
@@ -57,6 +60,7 @@ final class ScriptVocabularyData extends JournalData
         return self::from([
             'keywords' => array_map(self::keywordOf(...), $registry->keywords()),
             'comparisons' => array_map(self::comparisonOf(...), $registry->conditions()),
+            'grammarWords' => ScriptGrammarWord::words(),
             'triggers' => array_map(self::triggerOf(...), $registry->triggers()),
             'commands' => array_map(self::commandOf(...), $registry->commands()),
             'scopes' => array_map(static fn (RegisteredScope $scope): string => $scope->name(), $registry->scopes()),

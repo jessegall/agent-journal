@@ -8,6 +8,7 @@ use App\Engine\Scripting\Contracts\ScriptComparison;
 use App\Engine\Scripting\Contracts\ScriptCondition;
 use App\Engine\Scripting\Contracts\ScriptPredicate;
 use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
 use Domain\Scripts\Language\Grammar\Nodes\ComparisonNode;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
@@ -50,7 +51,7 @@ final readonly class ConditionParser
     {
         $conditions = [$this->requirements($cursor)];
 
-        while ($cursor->accept('OR')) {
+        while ($cursor->accept(ScriptGrammarWord::Or->value)) {
             $conditions[] = $this->requirements($cursor);
         }
 
@@ -64,7 +65,7 @@ final readonly class ConditionParser
     {
         $conditions = [$this->term($cursor)];
 
-        while ($cursor->accept('AND')) {
+        while ($cursor->accept(ScriptGrammarWord::And->value)) {
             $conditions[] = $this->term($cursor);
         }
 
@@ -76,7 +77,7 @@ final readonly class ConditionParser
      */
     private function term(ParseCursor $cursor): ConditionNode
     {
-        if ($cursor->accept('NOT')) {
+        if ($cursor->accept(ScriptGrammarWord::Not->value)) {
             return NotNode::of($this->term($cursor));
         }
 

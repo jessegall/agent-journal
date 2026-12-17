@@ -18,6 +18,7 @@ type SchemeColors = {
     quietText: string;
     lineNumber: string;
     keyword: string;
+    condition: string;
     string: string;
     number: string;
     member: string;
@@ -38,6 +39,7 @@ function variablesOf(colors: SchemeColors): Record<string, string> {
         "--script-active-line": colors.activeLine,
         "--script-line-number": colors.lineNumber,
         "--script-keyword": colors.keyword,
+        "--script-condition": colors.condition,
         "--script-string": colors.string,
         "--script-number": colors.number,
         "--script-member": colors.member,
@@ -56,6 +58,7 @@ const islandsDark: SchemeColors = {
     quietText: "#a1a3ab",
     lineNumber: "#4b5059",
     keyword: "#cf8e6d",
+    condition: "#16baac",
     string: "#6aab73",
     number: "#2aacb8",
     member: "#c77dbb",
@@ -72,6 +75,7 @@ const islandsLight: SchemeColors = {
     quietText: "#767a8a",
     lineNumber: "#aeb3c2",
     keyword: "#0033b3",
+    condition: "#00627a",
     string: "#067d17",
     number: "#1750eb",
     member: "#871094",
@@ -88,6 +92,7 @@ const darcula: SchemeColors = {
     quietText: "#a4a3a3",
     lineNumber: "#606366",
     keyword: "#cc7832",
+    condition: "#20999d",
     string: "#6a8759",
     number: "#6897bb",
     member: "#9876aa",
