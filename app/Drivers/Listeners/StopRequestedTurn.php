@@ -24,16 +24,16 @@ final readonly class StopRequestedTurn
     {
         $runs = DriverRun::query()->whereKey($requested->runId)->option();
 
-        foreach ($runs->filter(self::stopsTurnInContainer(...)) as $run) {
+        foreach ($runs->filter(self::worksInAgentContainer(...)) as $run) {
             $this->processes->stop($run->actor_id, AgentContainer::TURN_PROCESS);
         }
     }
 
     /**
-     * Whether the run's driver ends a turn by stopping its program in the agent's container.
+     * Whether the run's agent works in its container, where its turn's program is stopped.
      */
-    private static function stopsTurnInContainer(DriverRun $run): bool
+    private static function worksInAgentContainer(DriverRun $run): bool
     {
-        return $run->driver::stopsTurnInContainer();
+        return $run->driver::worksInAgentContainer();
     }
 }

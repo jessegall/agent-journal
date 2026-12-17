@@ -85,19 +85,8 @@ interface Driver
     public static function driverOn(Account $account): Option;
 
     /**
-     * Whether the background processes of the driver's agent run in its container and end when that container stops.
+     * Whether the driver's agent works in its container on the journal's server, so its turn, its background processes
+     * and the files given to it live there; an agent on the user's machine answers no.
      */
-    public static function endsProcessesWithContainer(): bool;
-
-    /**
-     * Whether a requested stop ends the turn by stopping the turn's program in the agent's container; a driver whose
-     * program stops at its next hook call answers no.
-     */
-    public static function stopsTurnInContainer(): bool;
-
-    /**
-     * Whether the driver's agent opens a file given with a message at its path in the agent's container; an agent that
-     * works elsewhere reads it through the journal's tool.
-     */
-    public static function readsUploadsInContainer(): bool;
+    public static function worksInAgentContainer(): bool;
 }

@@ -113,25 +113,7 @@ abstract readonly class OneShotDriver implements Driver
      * {@inheritDoc}
      */
     #[Override]
-    public static function endsProcessesWithContainer(): bool
-    {
-        return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function stopsTurnInContainer(): bool
-    {
-        return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function readsUploadsInContainer(): bool
+    public static function worksInAgentContainer(): bool
     {
         return true;
     }

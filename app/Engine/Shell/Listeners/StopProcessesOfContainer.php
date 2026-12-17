@@ -35,6 +35,6 @@ final readonly class StopProcessesOfContainer
      */
     private static function endsWithContainer(Process $process): bool
     {
-        return $process->driver::endsProcessesWithContainer();
+        return $process->driver::worksInAgentContainer();
     }
 }

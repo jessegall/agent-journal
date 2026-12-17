@@ -210,10 +210,6 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_its_agent_on_the_users_machine_works_outside_any_container(): void
     {
-        $this->assertSame([false, false, false], [
-            TerminalDriver::readsUploadsInContainer(),
-            TerminalDriver::stopsTurnInContainer(),
-            TerminalDriver::endsProcessesWithContainer(),
-        ]);
+        $this->assertFalse(TerminalDriver::worksInAgentContainer());
     }
 }

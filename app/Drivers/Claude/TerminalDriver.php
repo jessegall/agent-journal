@@ -88,19 +88,7 @@ final readonly class TerminalDriver implements TerminalProgram
     }
 
     #[Override]
-    public static function endsProcessesWithContainer(): bool
-    {
-        return false;
-    }
-
-    #[Override]
-    public static function stopsTurnInContainer(): bool
-    {
-        return false;
-    }
-
-    #[Override]
-    public static function readsUploadsInContainer(): bool
+    public static function worksInAgentContainer(): bool
     {
         return false;
     }
