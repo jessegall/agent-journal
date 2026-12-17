@@ -77,6 +77,10 @@ const form = {
     busyFolderNote: "Another agent is working here",
     copyUnavailableNote: "Only for a project with Git",
     url: "/chats",
+    chatNames: [
+        { project: "", name: "New chat 2", note: "You already have a chat named New chat." },
+        { project: "workflows", name: "workflows", note: null },
+    ],
 } as unknown as NewChatFormData;
 
 const GIT_LINE = "Git · jessegall/workflows";
@@ -90,16 +94,25 @@ function projectChoice(value: string, isFolderOffered: boolean, isCopyOffered: b
     };
 }
 
-function optionsOf(view: VueWrapper, selector: string): unknown {
-    return (view.getComponent(selector) as unknown as { props: (name: string) => unknown }).props("options");
+function workspaceItems(view: VueWrapper): { value: string; disabled: boolean; hint: string }[] {
+    const control = view.getComponent("[data-new-chat-folder]") as unknown as { props: (name: string) => unknown };
+
+    return control.props("items") as { value: string; disabled: boolean; hint: string }[];
 }
 
-function workspaceOptions(view: VueWrapper): { value: string; disabled: boolean; note: string }[] {
-    return optionsOf(view, "[data-new-chat-folder]") as {
-        value: string;
-        disabled: boolean;
-        note: string;
-    }[];
+async function choose(view: VueWrapper, project: string): Promise<void> {
+    (view.getComponent({ name: "NewChatProjects" }) as VueWrapper).vm.$emit("choose", project);
+    await view.vm.$nextTick();
+}
+
+function propOf(view: VueWrapper, selector: string | { name: string }, name: string): unknown {
+    const part = view.getComponent(selector as string) as unknown as { props: (name: string) => unknown };
+
+    return part.props(name);
+}
+
+function nameOf(view: VueWrapper): unknown {
+    return propOf(view, "[data-new-chat-title]", "modelValue");
 }
 
 function page(changes: Partial<NewChatFormData> = {}) {
@@ -116,14 +129,55 @@ beforeEach(() => {
     forms.splice(0);
 });
 
-it("starts the chat on the profile it offers first", async () => {
-    await page().get("form").trigger("submit");
+it("asks only for the project until one is chosen, with the other ways beside it", async () => {
+    const way = {
+        ...projectChoice("github", true, true),
+        option: { value: "github", label: "Connect a GitHub repository", href: "/projects/add/github" },
+    };
+    const view = page({ projects: [way] } as unknown as Partial<NewChatFormData>);
 
-    expect(posts[0]).toMatchObject({ profile: "p1", label: "New chat" });
+    expect(view.find("[data-new-chat-row='name']").exists()).toBe(false);
+    expect(view.find("[data-new-chat-start]").exists()).toBe(false);
+    expect(view.get("[data-new-chat-way]").attributes("href")).toBe("/projects/add/github");
+
+    await choose(view, "");
+
+    expect(view.find("[data-new-chat-ways]").exists()).toBe(false);
+    expect(view.find("[data-new-chat-start]").exists()).toBe(true);
+});
+
+it("names the chat after the chosen project, numbered with its note when taken, and keeps a name you typed", async () => {
+    const projects = [projectChoice("workflows", true, true)] as unknown as NewChatFormData["projects"];
+    const view = page({ projects });
+
+    await choose(view, "");
+
+    expect(nameOf(view)).toBe("New chat 2");
+    expect(view.get("[data-new-chat-name-note]").text()).toBe("You already have a chat named New chat.");
+
+    await choose(view, "workflows");
+
+    expect(nameOf(view)).toBe("workflows");
+    expect(view.find("[data-new-chat-name-note]").exists()).toBe(false);
+
+    (view.getComponent("[data-new-chat-title]") as VueWrapper).vm.$emit("update:modelValue", "Mine");
+    await choose(view, "");
+
+    expect(nameOf(view)).toBe("Mine");
+});
+
+it("starts the chat on the profile it offers first", async () => {
+    const view = page();
+    await choose(view, "");
+    await view.get("form").trigger("submit");
+
+    expect(posts[0]).toMatchObject({ profile: "p1", label: "New chat 2", project: "" });
 });
 
 it("starts on the model and effort of the profile chosen from the start", async () => {
-    await page({ defaultProfile: "p2" }).get("form").trigger("submit");
+    const view = page({ defaultProfile: "p2" });
+    await choose(view, "");
+    await view.get("form").trigger("submit");
 
     expect(posts[0]).toMatchObject({ profile: "p2", model: "sonnet", effort: "low" });
 });
@@ -136,6 +190,7 @@ it("starts in the project the page was opened for", async () => {
 
 it("sends the chosen profile with the model and effort it names", async () => {
     const view = page();
+    await choose(view, "");
     (view.getComponent("[data-new-chat-profile]") as VueWrapper).vm.$emit("update:modelValue", "p2");
 
     await view.get("form").trigger("submit");
@@ -145,6 +200,7 @@ it("sends the chosen profile with the model and effort it names", async () => {
 
 it("starts a chat without a profile", async () => {
     const view = page();
+    await choose(view, "");
     (view.getComponent("[data-new-chat-profile]") as VueWrapper).vm.$emit("update:modelValue", "");
 
     await view.get("form").trigger("submit");
@@ -154,6 +210,7 @@ it("starts a chat without a profile", async () => {
 
 it("shows a refusal under the form, and nothing after a good try", async () => {
     const view = page();
+    await choose(view, "");
 
     expect(view.find("[data-new-chat-refusal]").exists()).toBe(false);
 
@@ -170,24 +227,24 @@ it("shows a refusal under the form, and nothing after a good try", async () => {
 
 it("offers No project first with its line, then the projects with their source", () => {
     const projects = [projectChoice("workflows", true, true)] as unknown as NewChatFormData["projects"];
-    const options = optionsOf(page({ projects }), "[data-new-chat-project]") as {
+    const rows = propOf(page({ projects }), { name: "NewChatProjects" }, "rows") as {
         value: string;
-        note: string;
+        line: string;
         icon: string;
     }[];
 
-    expect(options.map((option) => option.value)).toEqual(["", "workflows"]);
-    expect(options[0].note).toBe(form.noProjectLine);
-    expect(options[1]).toMatchObject({ note: GIT_LINE, icon: "branch" });
+    expect(rows.map((row) => row.value)).toEqual(["", "workflows"]);
+    expect(rows[0].line).toBe(form.noProjectLine);
+    expect(rows[1]).toMatchObject({ line: GIT_LINE, icon: "branch" });
 });
 
 it("turns the project folder off with its reason and starts in a separate copy where another agent works", async () => {
     const projects = [projectChoice("busy", false, true)] as unknown as NewChatFormData["projects"];
     const view = page({ projects, defaultProject: "busy" });
-    const options = workspaceOptions(view);
+    const items = workspaceItems(view);
 
-    expect(options[0]).toMatchObject({ disabled: true, note: form.busyFolderNote });
-    expect(options[1].disabled).toBe(false);
+    expect(items[0]).toMatchObject({ disabled: true, hint: form.busyFolderNote });
+    expect(items[1].disabled).toBe(false);
 
     await view.get("form").trigger("submit");
 
@@ -198,7 +255,7 @@ it("turns the separate copy off with its reason for a project without Git", asyn
     const projects = [projectChoice("plain", true, false)] as unknown as NewChatFormData["projects"];
     const view = page({ projects, defaultProject: "plain" });
 
-    expect(workspaceOptions(view)[1]).toMatchObject({ disabled: true, note: form.copyUnavailableNote });
+    expect(workspaceItems(view)[1]).toMatchObject({ disabled: true, hint: form.copyUnavailableNote });
 
     await view.get("form").trigger("submit");
 
@@ -211,7 +268,7 @@ it("shows the command that starts the chat for a project on the user's machine, 
 
     expect(view.get("[data-new-chat-start-command]").text()).toContain(form.startCommandLine);
     expect(view.find("[data-new-chat-start]").exists()).toBe(false);
-    expect(view.get("[data-new-chat-row='folder']").attributes("style")).toContain("display: none");
+    expect(view.find("[data-new-chat-folder]").exists()).toBe(false);
 });
 
 function localStart(command: string | null) {
@@ -241,18 +298,12 @@ function localStart(command: string | null) {
     };
 }
 
-it("offers Start for a local project, hides the name, profile and agent, and makes the project on Start", async () => {
+it("makes the local project from its button beside the project list", async () => {
     const view = page({ localStarts: [localStart(null)] } as unknown as Partial<NewChatFormData>);
 
-    (view.getComponent("[data-new-chat-project]") as VueWrapper).vm.$emit("update:modelValue", "local-start");
-    await view.vm.$nextTick();
-
-    expect(view.get("[data-new-chat-row='name']").attributes("style")).toContain("display: none");
-    expect(view.get("[data-new-chat-row='profile']").attributes("style")).toContain("display: none");
-    expect(view.get("[data-new-chat-start]").text()).toBe("Start");
     expect(visits).toHaveLength(0);
 
-    await view.get("form").trigger("submit");
+    (view.getComponent("[data-new-chat-local]") as VueWrapper).vm.$emit("click");
 
     expect(visits[0]).toMatchObject({ url: "/setup/local", data: { startsChat: true } });
 });

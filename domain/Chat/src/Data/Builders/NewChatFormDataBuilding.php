@@ -49,6 +49,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'startedChatHref',
         'startCommandLine',
         'url',
+        'chatNames',
     ];
 
     /**
@@ -368,6 +369,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function url(string $url): self
     {
         return $this->with('url', $url);
+    }
+
+    /**
+     * The builder with the chat names set.
+     *
+     * @param  array<mixed>  $chatNames
+     * @return self
+     */
+    public function chatNames(array $chatNames): self
+    {
+        return $this->with('chatNames', $chatNames);
     }
 
     /**

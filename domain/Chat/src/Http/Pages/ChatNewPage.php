@@ -20,13 +20,18 @@ use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Support\SetupOptionReader;
 use Domain\Chat\Data\NewChatFormData;
+use Domain\Chat\Data\NewChatNameData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\RecordChatReader;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Inertia\LiveProp;
 use Override;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -54,6 +59,9 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
 
     #[Hidden, FromContainer(NewChatRequest::class)]
     public NewChatRequest $request;
@@ -218,7 +226,95 @@ final class ChatNewPage extends PageObject implements Screen
             ->startedChatHref($this->startedChatHrefOf($localStarts))
             ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
             ->url($url)
+            ->chatNames($this->chatNamesOf($projects))
             ->build();
+    }
+
+    /**
+     * The name a new chat gets in each project and in none, numbered past the names of the viewer's chats.
+     *
+     * @param  list<ProjectChoiceData>  $projects
+     * @return list<NewChatNameData>
+     */
+    private function chatNamesOf(array $projects): array
+    {
+        $taken = $this->inboxes->forActor($this->current->actor())->map(self::labelOf(...))->values()->all();
+        $placeholder = __('chat.pages.new.form_of.name_placeholder');
+        $openable = array_filter($projects, self::isProject(...));
+        $projectNames = array_map(
+            static fn (ProjectChoiceData $choice): NewChatNameData => self::projectChatNameOf($choice, $taken),
+            $openable,
+        );
+
+        return [
+            self::chatNameOf('', $placeholder, $taken),
+            ...array_values($projectNames),
+        ];
+    }
+
+    /**
+     * The name of the viewer's chat.
+     */
+    private static function labelOf(Inbox $inbox): string
+    {
+        return $inbox->label;
+    }
+
+    /**
+     * The name a new chat gets in the project.
+     *
+     * @param  ProjectChoiceData  $choice
+     * @param  list<string>  $taken
+     * @return NewChatNameData
+     */
+    private static function projectChatNameOf(ProjectChoiceData $choice, array $taken): NewChatNameData
+    {
+        return self::chatNameOf($choice->option->value, $choice->option->label, $taken);
+    }
+
+    /**
+     * Whether the choice is a project a chat starts in, not a way to connect one.
+     */
+    private static function isProject(ProjectChoiceData $choice): bool
+    {
+        return $choice->option->href === null;
+    }
+
+    /**
+     * The first of the name, the name 2, the name 3 and so on that no chat of the viewer has.
+     *
+     * @param  string  $project
+     * @param  string  $base
+     * @param  list<string>  $taken
+     * @return NewChatNameData
+     */
+    private static function chatNameOf(string $project, string $base, array $taken): NewChatNameData
+    {
+        $name = $base;
+
+        for ($number = 2; in_array($name, $taken, true); $number++) {
+            $name = "{$base} {$number}";
+        }
+
+        $note = self::takenNoteOf($base, $name);
+
+        return NewChatNameData::from(['project' => $project, 'name' => $name, 'note' => $note]);
+    }
+
+    /**
+     * Why the name has a number: the viewer already has a chat of the plain name; none when it has no number.
+     *
+     * @param  string  $base
+     * @param  string  $name
+     * @return Option<string>
+     */
+    private static function takenNoteOf(string $base, string $name): Option
+    {
+        if ($name === $base) {
+            return None::create();
+        }
+
+        return new Some(__('chat.pages.new.chat_name_of.taken_note', ['name' => $base]));
     }
 
     /**

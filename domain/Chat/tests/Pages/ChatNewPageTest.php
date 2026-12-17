@@ -16,6 +16,8 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -174,6 +176,27 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.localStarts.0.expiresAt', fn (string $time): bool => $time !== '')
             ->where('form.localStarts.0.cancelHref', route('setup.connect.local.destroy'))
             ->where('form.startedChatHref', null));
+    }
+
+    public function test_each_project_names_its_new_chat_numbered_past_the_names_of_the_viewers_chats(): void
+    {
+        $actor = $this->actor();
+
+        Bus::fake();
+
+        $project = $this->readyProject();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes->create(CreateInboxData::from(['label' => 'New chat']), [$actor]);
+        $inboxes->create(CreateInboxData::from(['label' => $project->name]), [$actor]);
+        $inboxes->create(CreateInboxData::from(['label' => "{$project->name} 2"]), [$actor]);
+        $taken = __('chat.pages.new.chat_name_of.taken_note', ['name' => $project->name]);
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.chatNames.0.project', '')
+            ->where('form.chatNames.0.name', 'New chat 2')
+            ->where('form.chatNames.1.project', $project->id)
+            ->where('form.chatNames.1.name', "{$project->name} 3")
+            ->where('form.chatNames.1.note', $taken));
     }
 
     public function test_the_chat_started_in_the_project_a_local_start_connects_is_the_one_to_open(): void

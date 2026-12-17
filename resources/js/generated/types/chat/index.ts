@@ -536,6 +536,12 @@ readonly localStarts: LocalProjectStartData[],
 readonly startedChatHref: string | null,
 readonly startCommandLine: string,
 readonly url: string,
+readonly chatNames: NewChatNameData[],
+};
+export type NewChatNameData = {
+readonly project: string,
+readonly name: string,
+readonly note: string | null,
 };
 export type NewChatProfileData = {
 readonly value: string,

@@ -4,20 +4,24 @@ import { computed, ref, watch } from "vue";
 import { translate } from "@shared/translate";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
 import SettingItem from "@components/display/SettingItem.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
 import NewChatAgent from "./partials/NewChatAgent.vue";
+import NewChatProjects from "./partials/NewChatProjects.vue";
 import LocalProjectConnecting from "./partials/LocalProjectConnecting.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { ChatNewPage } from "@generated/types/chat";
 import type { CreationOptionData, LocalProjectStartData } from "@generated/types/core";
 
 /**
- * The page that starts a new chat, as the design draws it: its name, the profile and project it starts from, the
- * workspace on that project, and the agent card with the account, model and effort, then Start chat.
+ * The page that starts a new chat, as the design draws it: first the project it starts in, or none, with the other ways
+ * to get one beside it; then its name, taken from the project, and the profile with the account, model and effort, then
+ * Start chat. The form grows downward from a fixed space at the top.
  */
 
 // ----------[ Setup ]----------
@@ -33,9 +37,12 @@ const SEPARATE_COPY = "separate-copy";
 
 const isCancelling = ref(false);
 const isAwaitingChat = ref(isConnectingOnOpen());
+const chosenProjectValue = ref<string | null>(props.form.defaultProject);
+const isPickingProject = ref(props.form.defaultProject === null);
+const isOwnName = ref(false);
 
 const values = useForm({
-    label: "",
+    label: chatNameOf(props.form.defaultProject ?? ""),
     profile: props.form.defaultProfile ?? "",
     project: props.form.defaultProject ?? "",
     folder: PROJECT_FOLDER,
@@ -51,31 +58,39 @@ const profileOptions = computed(() => [
     ...props.form.profiles.map((choice) => ({ value: choice.value, label: choice.label })),
 ]);
 
-const projectOptions = computed(() => [
-    { value: "", label: props.form.noProjectLabel, note: props.form.noProjectLine, icon: NO_PROJECT_ICON },
-    ...props.form.projects.map((choice) => ({
+const projectRows = computed(() => [
+    { value: "", label: props.form.noProjectLabel, line: props.form.noProjectLine, icon: NO_PROJECT_ICON },
+    ...openableProjects.value.map((choice) => ({
         value: choice.option.value,
         label: choice.option.label,
+        line: choice.option.note ?? "",
+        icon: choice.option.icon ?? "folder",
         disabled: choice.option.isUnavailable,
-        note: choice.option.note,
-        href: choice.option.href,
-        icon: choice.option.icon,
-    })),
-    ...props.form.localStarts.map((start) => ({
-        value: start.option.value,
-        label: start.option.label,
-        note: start.option.note,
-        icon: start.option.icon,
     })),
 ]);
 
+const openableProjects = computed(() => props.form.projects.filter((choice) => choice.option.href === null));
+const connectWays = computed(() =>
+    props.form.projects
+        .filter((choice) => choice.option.href !== null)
+        .map((choice) => ({
+            value: choice.option.value,
+            label: choice.option.label,
+            href: choice.option.href ?? undefined,
+        })),
+);
+
+const localWays = computed(() =>
+    props.form.localStarts.map((start) => ({ value: start.option.value, label: start.option.label, start })),
+);
+const chosenName = computed(() => props.form.chatNames.find((name) => name.project === values.project));
+const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
+const isWorkspaceShown = computed(() => isProjectChosen.value && values.project !== "" && !startCommand.value);
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
-const chosenLocalStart = computed(() => props.form.localStarts.find((start) => start.option.value === values.project));
 const connecting = computed(() => props.form.localStarts.find(isConnecting));
 const shownStart = computed(() => connecting.value ?? (isAwaitingChat.value ? props.form.localStarts[0] : undefined));
 const startCommand = computed(() => chosenProject.value?.startCommand ?? null);
-const startsElsewhere = computed(() => Boolean(startCommand.value) || chosenLocalStart.value !== undefined);
-const workspaceOptions = computed(() => props.form.folderOptions.map(workspaceOptionOf));
+const workspaceItems = computed(() => props.form.folderOptions.map(workspaceItemOf));
 const refusal = computed(() => Object.values(values.errors)[0]);
 
 // ----------[ Watchers ]----------
@@ -95,14 +110,30 @@ function isWorkspaceOff(option: CreationOptionData): boolean {
     return option.value === SEPARATE_COPY && chosenProject.value?.isCopyOffered === false;
 }
 
-function workspaceOptionOf(option: CreationOptionData) {
+function workspaceItemOf(option: CreationOptionData) {
     return {
         value: option.value,
         label: option.label,
-        icon: option.icon,
         disabled: isWorkspaceOff(option),
-        note: isWorkspaceOff(option) ? offReasonOf(option) : option.note,
+        hint: isWorkspaceOff(option) ? offReasonOf(option) : (option.note ?? undefined),
     };
+}
+
+function chatNameOf(project: string): string {
+    return props.form.chatNames.find((name) => name.project === project)?.name ?? "";
+}
+
+function chooseProject(value: string): void {
+    chosenProjectValue.value = value;
+    values.project = value;
+    isPickingProject.value = false;
+
+    if (!isOwnName.value) values.label = chatNameOf(value);
+}
+
+function rename(label: string): void {
+    values.label = label;
+    isOwnName.value = label !== "";
 }
 
 function offReasonOf(option: CreationOptionData): string {
@@ -131,13 +162,11 @@ function chooseProfile(value: string | null): void {
     if (account.efforts.includes(chosen.effort)) values.effort = chosen.effort;
 }
 
-function createLocalProject(): void {
-    if (chosenLocalStart.value === undefined) return;
-
+function connectLocalProject(localStart: LocalProjectStartData): void {
     const next = window.location.pathname + window.location.search;
 
     router.post(
-        chosenLocalStart.value.createHref,
+        localStart.createHref,
         { next, startsChat: true },
         { only: ["form"], preserveState: true, preserveScroll: true, onSuccess: () => (isAwaitingChat.value = true) },
     );
@@ -148,7 +177,6 @@ function cancelConnecting(): void {
 
     isCancelling.value = true;
     isAwaitingChat.value = false;
-    values.project = "";
 
     router.delete(connecting.value.cancelHref, {
         only: ["form"],
@@ -171,12 +199,6 @@ function openStartedChat(href: string | null): void {
 }
 
 function start(): void {
-    if (chosenLocalStart.value) {
-        createLocalProject();
-
-        return;
-    }
-
     values
         .transform((data) => ({ ...data, label: data.label === "" ? props.form.namePlaceholder : data.label }))
         .post(props.form.url);
@@ -184,9 +206,9 @@ function start(): void {
 </script>
 
 <template>
-    <div class="flex h-full min-h-0 overflow-y-auto px-4 py-6" data-new-chat-page>
+    <div class="h-full min-h-0 overflow-y-auto px-4" data-new-chat-page>
         <section
-            class="m-auto flex w-full max-w-125 flex-col gap-3"
+            class="mx-auto flex w-full max-w-125 flex-col gap-5 pt-22 pb-12"
             aria-labelledby="new-chat-title"
             data-new-chat-form
         >
@@ -194,99 +216,47 @@ function start(): void {
             <template v-if="shownStart">
                 <LocalProjectConnecting :start="shownStart" :is-cancelling="isCancelling" @cancel="cancelConnecting" />
             </template>
-            <form v-show="!shownStart" class="flex flex-col" @submit.prevent="start">
-                <div class="divide-y divide-border">
-                    <Field
-                        v-show="!chosenLocalStart"
-                        id="new-chat-name"
-                        v-slot="{ id }"
-                        inline
-                        :label="form.nameLabel"
-                        class="py-2.5"
-                        data-new-chat-row="name"
+            <form v-show="!shownStart" class="flex flex-col gap-5" @submit.prevent="start">
+                <div class="flex flex-col gap-1.5" data-new-chat-row="project">
+                    <span class="text-small text-text-3">{{ form.projectLabel }}</span>
+                    <NewChatProjects
+                        v-model:open="isPickingProject"
+                        :label="form.projectLabel"
+                        :rows="projectRows"
+                        :chosen="chosenProjectValue"
+                        @choose="chooseProject"
                     >
-                        <Input
-                            :id="id"
-                            v-model="values.label"
-                            class="flex-1 border-transparent hover:border-border"
-                            :maxlength="120"
-                            :placeholder="form.namePlaceholder"
-                            :disabled="values.processing"
-                            autofocus
-                            data-new-chat-title
-                        />
-                    </Field>
-                    <SettingItem
-                        v-show="!chosenLocalStart"
-                        v-slot="{ titleId }"
-                        compact
-                        width="medium"
-                        :title="form.profileLabel"
-                        class="py-2.5"
-                        data-new-chat-row="profile"
-                    >
-                        <Select
-                            :model-value="values.profile"
-                            :options="profileOptions"
-                            :placeholder="form.noProfileLabel"
-                            :disabled="values.processing"
-                            :aria-labelledby="titleId"
-                            data-new-chat-profile
-                            @update:model-value="chooseProfile"
-                        />
-                    </SettingItem>
-                    <SettingItem
-                        v-slot="{ titleId }"
-                        compact
-                        width="medium"
-                        :title="form.projectLabel"
-                        class="py-2.5"
-                        data-new-chat-row="project"
-                    >
-                        <Select
-                            v-model="values.project"
-                            :options="projectOptions"
-                            :placeholder="form.noProjectLabel"
-                            :disabled="values.processing"
-                            :aria-labelledby="titleId"
-                            data-new-chat-project
-                        />
-                    </SettingItem>
-                    <SettingItem
-                        v-show="values.project && !startsElsewhere"
-                        v-slot="{ titleId }"
-                        compact
-                        width="medium"
-                        :title="form.folderLabel"
-                        class="py-2.5"
-                        data-new-chat-row="folder"
-                    >
-                        <Select
-                            v-model="values.folder"
-                            :options="workspaceOptions"
-                            :disabled="values.processing"
-                            :aria-labelledby="titleId"
-                            hides-line
-                            data-new-chat-folder
-                        />
-                    </SettingItem>
-                    <NewChatAgent
-                        v-show="!startsElsewhere"
-                        v-model:account="values.account"
-                        v-model:model="values.model"
-                        v-model:effort="values.effort"
-                        :form="form"
-                        :disabled="values.processing"
-                    />
+                        <template v-if="isWorkspaceShown">
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2"
+                                data-new-chat-row="folder"
+                            >
+                                <span class="text-small text-text-3">{{ form.folderLabel }}</span>
+                                <SegmentedControl
+                                    v-model="values.folder"
+                                    data-new-chat-folder
+                                    :label="form.folderLabel"
+                                    :items="workspaceItems"
+                                    :disabled="values.processing"
+                                />
+                            </div>
+                        </template>
+                    </NewChatProjects>
+                    <template v-if="isPickingProject">
+                        <div class="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2" data-new-chat-ways>
+                            <template v-for="way in connectWays" :key="way.value">
+                                <SecondaryButton :href="way.href" data-new-chat-way>{{ way.label }}</SecondaryButton>
+                            </template>
+                            <template v-for="way in localWays" :key="way.value">
+                                <SecondaryButton data-new-chat-local @click="connectLocalProject(way.start)">
+                                    {{ way.label }}
+                                </SecondaryButton>
+                            </template>
+                        </div>
+                    </template>
                 </div>
-                <template v-if="refusal">
-                    <FieldNote tone="error" class="flex items-center gap-1.5" role="alert" data-new-chat-refusal>
-                        <Icon name="alert" :size="14" />
-                        {{ refusal }}
-                    </FieldNote>
-                </template>
-                <template v-if="startCommand">
-                    <div class="mt-4 flex flex-col gap-2" data-new-chat-start-command>
+                <template v-if="isProjectChosen && startCommand">
+                    <div class="flex flex-col gap-2" data-new-chat-start-command>
                         <p class="m-0 text-small text-text-2">{{ form.startCommandLine }}</p>
                         <TerminalCommand
                             :command="startCommand"
@@ -295,15 +265,67 @@ function start(): void {
                         />
                     </div>
                 </template>
-                <template v-else>
-                    <div class="mt-4 flex" data-new-chat-actions>
+                <template v-else-if="isProjectChosen">
+                    <Field id="new-chat-name" v-slot="{ id }" :label="form.nameLabel" data-new-chat-row="name">
+                        <Input
+                            :id="id"
+                            :model-value="values.label"
+                            :maxlength="120"
+                            :placeholder="form.namePlaceholder"
+                            :disabled="values.processing"
+                            data-new-chat-title
+                            @update:model-value="rename"
+                        />
+                        <template v-if="chosenName?.note && !isOwnName">
+                            <p class="m-0 mt-1.5 text-small text-text-3" data-new-chat-name-note>
+                                {{ chosenName.note }}
+                            </p>
+                        </template>
+                    </Field>
+                    <div class="flex flex-col gap-1.5" data-new-chat-row="profile">
+                        <div class="rounded-card border border-border-2 bg-bg">
+                            <SettingItem
+                                v-slot="{ titleId }"
+                                compact
+                                width="medium"
+                                :title="form.profileLabel"
+                                class="px-3 py-2.5"
+                            >
+                                <Select
+                                    :model-value="values.profile"
+                                    :options="profileOptions"
+                                    :placeholder="form.noProfileLabel"
+                                    :disabled="values.processing"
+                                    :aria-labelledby="titleId"
+                                    data-new-chat-profile
+                                    @update:model-value="chooseProfile"
+                                />
+                            </SettingItem>
+                            <div class="border-t border-line px-3">
+                                <NewChatAgent
+                                    v-model:account="values.account"
+                                    v-model:model="values.model"
+                                    v-model:effort="values.effort"
+                                    :form="form"
+                                    :disabled="values.processing"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    <template v-if="refusal">
+                        <FieldNote tone="error" class="flex items-center gap-1.5" role="alert" data-new-chat-refusal>
+                            <Icon name="alert" :size="14" />
+                            {{ refusal }}
+                        </FieldNote>
+                    </template>
+                    <div class="flex" data-new-chat-actions>
                         <PrimaryButton
                             type="submit"
                             :pending="values.processing"
-                            :disabled="form.accounts.length === 0 && !chosenLocalStart"
+                            :disabled="form.accounts.length === 0"
                             data-new-chat-start
                         >
-                            {{ chosenLocalStart?.startLabel ?? form.startLabel }}
+                            {{ form.startLabel }}
                         </PrimaryButton>
                     </div>
                 </template>
