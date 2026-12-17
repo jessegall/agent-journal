@@ -232,6 +232,7 @@ return [
 
     // ----------[ Engine ]----------
 
+    'engine.updates.update_refused.already_running' => 'An update is running. Wait until it has finished.',
     'engine.bus.actor_type_refused' => ':command can only be run by a :type.',
     'engine.bus.command_value_missing.named' => ':short_name needs :name. Fill it in and try again.',
     'engine.bus.refused_by_state' => 'A script blocked this.',

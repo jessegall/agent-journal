@@ -76,22 +76,32 @@ final readonly class SetupMenu implements ContextMenu, LazyMenu
      */
     public static function actionsOf(Setup $setup, SetupRun $run): array
     {
-        $restartHref = route('setups.update', ['setup' => $setup->key, 'change' => 'restart']);
-        $restart = PageActionData::post(__('core.pages.settings.setups_index.actions_of.label.restart'), $restartHref);
+        $actions = self::leadingActionsOf($setup, $run);
+
+        if ($run->status->isNot(SetupRunStatus::NotStarted)) {
+            $restartHref = route('setups.update', ['setup' => $setup->key, 'change' => 'restart']);
+            $actions[] = PageActionData::post(__('core.pages.settings.setups_index.actions_of.label.restart'), $restartHref);
+        }
+
+        return $actions;
+    }
+
+    /**
+     * The actions a setup's item shows as buttons: start it, or continue it while it is under way.
+     *
+     * @param  Setup  $setup
+     * @param  SetupRun  $run
+     * @return list<PageActionData>
+     */
+    public static function leadingActionsOf(Setup $setup, SetupRun $run): array
+    {
         $start = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.start'), $setup->hrefOf(1));
         $continue = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.continue'), $setup->hrefOf($run->stage));
 
         return match ($run->status) {
-            SetupRunStatus::NotStarted => [$start],
-            SetupRunStatus::Completed => [$restart],
-            SetupRunStatus::Skipped => [
-                $start,
-                $restart,
-            ],
-            SetupRunStatus::InProgress, SetupRunStatus::Restarted => [
-                $continue,
-                $restart,
-            ],
+            SetupRunStatus::NotStarted, SetupRunStatus::Skipped => [$start],
+            SetupRunStatus::Completed => [],
+            SetupRunStatus::InProgress, SetupRunStatus::Restarted => [$continue],
         };
     }
 

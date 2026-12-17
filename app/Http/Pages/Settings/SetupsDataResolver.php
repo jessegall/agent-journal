@@ -57,7 +57,7 @@ final readonly class SetupsDataResolver implements PageResolver
             'icon' => Icon::Settings,
             'mark' => self::markOf($run->status),
             'markLabel' => $run->status->label(),
-            'actions' => SetupMenu::actionsOf($setup, $run),
+            'actions' => SetupMenu::leadingActionsOf($setup, $run),
         ]);
 
         return $item->withContextMenu(SetupMenu::markOf($setup->key));

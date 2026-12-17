@@ -8,6 +8,7 @@ use App\Engine\Settings\Settings;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\UpdateStatus;
+use App\Engine\Updates\Exceptions\UpdateRefused;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -80,10 +81,15 @@ final readonly class UpdateFolder
     }
 
     /**
-     * Requests that the updater install the newest version of the branch the next time it looks.
+     * Requests that the updater install the newest version of the branch the next time it looks; refused while an
+     * update runs.
      */
-    public function requestUpdate(): void
+    public function requestUpdate(CarbonImmutable $now): void
     {
+        if ($this->status()->isUpdating($now)) {
+            throw UpdateRefused::alreadyRunning();
+        }
+
         $this->files->ensureDirectoryExists($this->folder);
 
         $this->files->put($this->folder.'/request', 'yes'.PHP_EOL);

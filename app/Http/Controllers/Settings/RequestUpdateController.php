@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Responses\PageActionResponder;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -23,7 +24,7 @@ final readonly class RequestUpdateController
      */
     public function __invoke(): RedirectResponse
     {
-        $this->folder->requestUpdate();
+        $this->folder->requestUpdate(CarbonImmutable::now());
 
         return $this->responder->backWithNotice(__('core.controllers.settings.request_update'));
     }

@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Updates\Exceptions\UpdateRefused;
 use App\Http\Controllers\Settings\RequestUpdateController;
 
 #[EngineTest(RequestUpdateController::class)]
@@ -24,5 +25,23 @@ final class RequestUpdateControllerTest extends EngineTestCase
             ->assertRedirect(route('settings'));
 
         $this->assertFileExists("{$folder}/request");
+    }
+
+    public function test_update_now_is_refused_while_an_update_runs(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+        mkdir($folder, 0777, true);
+        file_put_contents("{$folder}/status", "running=yes\nresult=running\nbeat=".time()."\n");
+
+        $this->actor();
+        $this->expectException(UpdateRefused::class);
+
+        try {
+            $this->from(route('settings'))->post(route('settings.updates.request'));
+        } finally {
+            $this->assertFileDoesNotExist("{$folder}/request");
+        }
     }
 }

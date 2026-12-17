@@ -148,7 +148,7 @@ final class SettingsPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_system_section_lists_the_setups_with_start_and_after_a_skip_restart(): void
+    public function test_the_system_section_lists_the_setups_with_start_and_leaves_restart_to_their_menu(): void
     {
         $this->actor();
 
@@ -168,8 +168,8 @@ final class SettingsPageTest extends EngineTestCase
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('setups.items.0.mark', 'ended')
-            ->where('setups.items.0.actions.1.method', 'post')
-            ->has('setups.items.0.actions', 2)
+            ->where('setups.items.0.actions.0.href', route('setup.connect'))
+            ->has('setups.items.0.actions', 1)
             ->etc());
     }
 

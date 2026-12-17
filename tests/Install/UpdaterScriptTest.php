@@ -54,6 +54,22 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertStringContainsString('result=updated', (string) file_get_contents("{$folder}/storage/installation/updates/status"));
     }
 
+    public function test_a_request_made_while_an_update_runs_starts_no_second_update(): void
+    {
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/updates";
+
+        file_put_contents("{$folder}/update.sh", "touch {$updates}/request\necho ran >> ran\n");
+
+        touch("{$updates}/request");
+
+        $this->round();
+        $this->round();
+
+        $this->assertSame(['ran'], file("{$folder}/ran", FILE_IGNORE_NEW_LINES));
+        $this->assertFileDoesNotExist("{$updates}/request");
+    }
+
     public function test_a_running_update_beats_and_tells_the_journal_when_it_starts_and_ends(): void
     {
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');

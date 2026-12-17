@@ -8,10 +8,13 @@ import { hosted } from "@shared/testing/pageActionHost";
 const reload = vi.fn<(options: { only: string[] }) => void>();
 const page = reactive<{ props: { system?: SystemData } }>({ props: {} });
 
+const poll = vi.fn();
+
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     useProp: () => ({ value: { value: null } }),
     usePage: () => page,
+    usePoll: (...options: unknown[]) => poll(options),
     router: { reload: (options: { only: string[] }) => reload(options), on: () => () => undefined },
 }));
 
@@ -76,6 +79,7 @@ describe("VersionSummary", () => {
         await view.get("[data-version-log-open]").trigger("click");
 
         expect(reload.mock.calls.at(-1)?.[0].only).toEqual(["updateLog"]);
+        expect(poll.mock.calls.at(-1)?.[0][1]).toEqual({ only: ["updateLog"] });
         view.unmount();
     });
 });

@@ -98,6 +98,8 @@ run_update() {
         sleep 1
     done
     wait "$pid" || result=failed
+    # A request made while the update ran asked for this same update.
+    rm -f -- "$updates/request"
     [ "$result" = failed ] || step=
     [ "$result" = failed ] || clear_build_cache "$updates"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
