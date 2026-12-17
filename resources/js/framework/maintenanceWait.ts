@@ -1,0 +1,71 @@
+import { router } from "@inertiajs/vue3";
+import type { ActiveVisit } from "@inertiajs/core";
+import { isBackgroundReload } from "@shared/automaticRequests";
+
+/**
+ * The status the journal answers with while an update holds new work.
+ */
+const UNAVAILABLE = 503;
+
+/**
+ * How long a page waits before it sends a request the update held again, in milliseconds.
+ */
+const RETRY_MILLISECONDS = 1000;
+
+/**
+ * How many times in a row a request is sent again before the page shows that the journal does not answer.
+ */
+const RETRY_LIMIT = 60;
+
+/**
+ * Waits out the moment an update holds new work: a request the journal answered with 503 is sent again each second,
+ * with no pop-up, until it answers or a minute has passed; a background reload is left for the next one.
+ */
+class MaintenanceWait {
+    private isHeld = false;
+    private retries = 0;
+
+    watch(): void {
+        router.on("httpException", ({ detail: { response } }) => this.noteAnswer(response.status));
+        router.on("finish", ({ detail: { visit } }) => this.followUp(visit));
+    }
+
+    private noteAnswer(status: number): boolean {
+        this.isHeld = status === UNAVAILABLE && this.retries < RETRY_LIMIT;
+
+        return !this.isHeld;
+    }
+
+    private followUp(visit: ActiveVisit): void {
+        if (!this.isHeld) {
+            this.retries = 0;
+
+            return;
+        }
+
+        this.isHeld = false;
+
+        if (isBackgroundReload(visit)) return;
+
+        this.retries += 1;
+        window.setTimeout(() => this.sendAgain(visit), RETRY_MILLISECONDS);
+    }
+
+    private sendAgain(visit: ActiveVisit): void {
+        router.visit(visit.url, {
+            method: visit.method,
+            data: visit.data,
+            only: visit.only,
+            except: visit.except,
+            headers: visit.headers,
+            preserveScroll: visit.preserveScroll,
+            preserveState: visit.preserveState,
+            replace: visit.replace,
+        });
+    }
+}
+
+/**
+ * The page's wait for an update that holds new work.
+ */
+export const maintenanceWait = new MaintenanceWait();
