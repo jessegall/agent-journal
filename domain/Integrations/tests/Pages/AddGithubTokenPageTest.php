@@ -26,8 +26,8 @@ final class AddGithubTokenPageTest extends EngineTestCase
         $next = route('projects.add.github.repositories', absolute: false);
 
         $this->get(route('projects.add.github.token'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
-            ->where('openedDialog', 'projects.add.step')
+            ->component('dialog/Index')
+            ->where('dialog.title', __('projects.add_project_dialog.title'))
             ->where('layout.title', GithubTokenData::title())
             ->where('layout.back.href', route('projects.add.github').'?back=1')
             ->where('token.tokenLabel', __('integrations.pages.setups.github_token.token_label'))

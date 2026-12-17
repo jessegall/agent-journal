@@ -5,6 +5,7 @@ import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import PageActionHost from "@components/dialog/PageActionHost.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
+import DialogPageBackdrop from "@components/shell/DialogPageBackdrop.vue";
 import FrameSections from "@components/shell/FrameSections.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import AppUpdateBar from "@components/shell/AppUpdateBar.vue";
@@ -27,6 +28,7 @@ const page = usePage<{
     viewer: ViewerData;
     frame?: ListFrameData;
     layout?: { title?: string };
+    dialog?: { title?: string };
     shell?: ShellData;
     title?: string;
 }>();
@@ -35,7 +37,9 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
 
 // ----------[ Computed ]----------
 
-const tabTitle = computed(() => page.props.title ?? page.props.frame?.title ?? page.props.layout?.title ?? null);
+const tabTitle = computed(
+    () => page.props.title ?? page.props.frame?.title ?? page.props.layout?.title ?? page.props.dialog?.title ?? null,
+);
 const title = computed(() => tabTitle.value ?? page.component);
 
 // ----------[ Lifecycle ]----------
@@ -59,6 +63,7 @@ provideMenuHost();
                 </template>
                 <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden">
                     <PageActionHost>
+                        <DialogPageBackdrop />
                         <slot />
                         <ContextMenu />
                         <FrameSections />

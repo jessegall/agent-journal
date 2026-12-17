@@ -59,7 +59,7 @@ final class ProjectAddedPage extends AddProjectStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function stepComponentPath(): string
+    protected function bodyPath(): string
     {
         return 'components/setups/ProjectsConnectedStep';
     }
@@ -110,6 +110,27 @@ final class ProjectAddedPage extends AddProjectStepPageLayout
         $newestName = Project::query()->newestNumberFirst()->option()->map(self::nameOf(...));
 
         return array_values([...$newestName]);
+    }
+
+    /**
+     * The project just added is chosen on the page behind the dialog.
+     */
+    #[Override]
+    protected function closeValues(): array
+    {
+        return Project::query()->newestNumberFirst()->option()->map(self::chosenProjectOf(...))->getOrElse([]);
+    }
+
+    /**
+     * The value that chooses the project.
+     *
+     * @return array<string, string>
+     */
+    private static function chosenProjectOf(Project $project): array
+    {
+        return [
+            'project' => $project->id,
+        ];
     }
 
     /**

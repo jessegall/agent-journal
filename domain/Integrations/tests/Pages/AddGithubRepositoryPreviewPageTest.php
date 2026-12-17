@@ -25,8 +25,8 @@ final class AddGithubRepositoryPreviewPageTest extends EngineTestCase
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
             ->get(route('projects.add.github.preview', ['repository' => self::READABLE_REPOSITORY]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component('list/Index')
-                ->where('openedDialog', 'projects.add.step')
+                ->component('dialog/Index')
+                ->where('dialog.title', __('projects.add_project_dialog.title'))
                 ->where('preview.repository', self::READABLE_REPOSITORY)
                 ->where('layout.back.href', route('projects.add.github.repositories').'?back=1')
                 ->where('connectingHref', route('projects.add.github.connecting', absolute: false)));

@@ -47,7 +47,7 @@ final class AddGithubProjectPage extends AddProjectStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function stepComponentPath(): string
+    protected function bodyPath(): string
     {
         return 'components/setups/GithubStep';
     }

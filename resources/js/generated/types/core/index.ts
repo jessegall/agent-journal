@@ -437,6 +437,15 @@ readonly values: Record<string, string>,
 readonly refusal: string | null,
 };
 export type DialogDraftStatus = 'waiting' | 'filled' | 'refused';
+export type DialogPageData = {
+readonly title: string,
+readonly closeHref: string,
+readonly closeValues: Record<string, string>,
+};
+export type DialogPageLayout = {
+dialog?: DialogPageData,
+body?: PageComponentData,
+};
 export type DiskSpace = {
 readonly totalBytes: number,
 readonly freeBytes: number,

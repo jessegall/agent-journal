@@ -40,6 +40,9 @@ function stub(name: string) {
     });
 }
 
+vi.mock("@components/shell/DialogPageBackdrop.vue", () => ({
+    default: stub("DialogPageBackdrop"),
+}));
 vi.mock("@components/shell/KeyboardHelp.vue", () => ({
     default: stub("KeyboardHelp"),
 }));

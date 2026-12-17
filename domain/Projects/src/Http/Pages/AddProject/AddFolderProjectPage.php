@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages\AddProject;
 
 use App\Engine\SystemBridge\SystemBridge;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\FolderListingData;
+use App\Http\Layouts\Resolvers\FolderListingResolver;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\FolderPickerData;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -26,6 +30,12 @@ final class AddFolderProjectPage extends AddProjectStepPageLayout
 {
     #[Hidden, FromContainer(SystemBridge::class)]
     public SystemBridge $bridge;
+
+    /**
+     * The folders in one folder of the machine, read only when the picker opens a folder.
+     */
+    #[DataResolver(FolderListingResolver::class)]
+    public OptionalProp|FolderListingData $folderListing;
 
     /**
      * The folder picker: whether the bridge shows the machine's folders, where it starts and its texts.
@@ -71,7 +81,7 @@ final class AddFolderProjectPage extends AddProjectStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function stepComponentPath(): string
+    protected function bodyPath(): string
     {
         return 'components/setups/FolderStep';
     }

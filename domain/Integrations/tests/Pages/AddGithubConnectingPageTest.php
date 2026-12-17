@@ -31,9 +31,9 @@ final class AddGithubConnectingPageTest extends EngineTestCase
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]])
             ->get(route('projects.add.github.connecting'))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component('list/Index')
-                ->where('openedDialog', 'projects.add.step')
-                ->where('stepComponent.path', 'components/setups/GithubConnectingStep')
+                ->component('dialog/Index')
+                ->where('dialog.title', __('projects.add_project_dialog.title'))
+                ->where('body.path', 'components/setups/GithubConnectingStep')
                 ->where('layout.line', self::READABLE_REPOSITORY)
                 ->where('importStatus', 'cloning')
                 ->where('nextHref', route('projects.add.connected'))

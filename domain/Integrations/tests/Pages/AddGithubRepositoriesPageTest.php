@@ -35,9 +35,9 @@ final class AddGithubRepositoriesPageTest extends EngineTestCase
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
             ->get(route('projects.add.github.repositories'))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component('list/Index')
-                ->where('openedDialog', 'projects.add.step')
-                ->where('stepComponent.path', 'components/setups/GithubRepositoriesStep')
+                ->component('dialog/Index')
+                ->where('dialog.title', __('projects.add_project_dialog.title'))
+                ->where('body.path', 'components/setups/GithubRepositoriesStep')
                 ->where('layout.line', fn (string $line): bool => str_ends_with($line, self::FAKE_LOGIN))
                 ->where('previewHref', route('projects.add.github.preview'))
                 ->missing('listing')

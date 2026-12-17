@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Data\AddProjectDialogData;
 use Domain\Projects\Http\Pages\AddProject\AddProjectPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -14,14 +13,16 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(AddProjectPage::class)]
 final class AddProjectPageTest extends EngineTestCase
 {
-    public function test_the_projects_page_opens_with_the_add_project_dialog_whose_ways_stay_on_the_page(): void
+    public function test_adding_a_project_is_a_dialog_page_with_a_card_for_each_way(): void
     {
         $this->actor();
 
         $this->get(route('projects.add'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
-            ->where('openedDialog', AddProjectDialogData::DIALOG)
-            ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains('name', AddProjectDialogData::DIALOG))
+            ->component('dialog/Index')
+            ->where('dialog.title', __('projects.add_project_dialog.title'))
+            ->where('dialog.closeHref', route('projects.index'))
+            ->where('body.path', 'components/project/AddProjectChoice')
+            ->where('addProject.line', __('projects.add_project_dialog.line'))
             ->where('addProject.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.folder'))));
     }
 

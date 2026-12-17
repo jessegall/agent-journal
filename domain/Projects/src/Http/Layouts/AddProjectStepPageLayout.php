@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Layouts;
 
-use App\Http\Data\PageComponentData;
-use App\Http\Data\PageDialogData;
+use App\Http\Layouts\DialogPageLayout;
 use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
@@ -24,24 +23,14 @@ use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * A step of adding a project, shown in the add project dialog over the list of projects: the step's title, line, cards
- * and buttons as a setup step has them, drawn by the step's own component, which the setup draws too. Any domain that
- * offers a way to connect a project adds its steps as pages that extend this one.
+ * A step of adding a project, a dialog over the page it was opened from: the step's title, line, cards and buttons as a
+ * setup step has them, drawn by the step's own component, which the setup draws too. Any domain that offers a way to
+ * connect a project adds its steps as pages that extend this one.
  */
-abstract class AddProjectStepPageLayout extends ProjectsPageLayout implements RedirectingPage
+abstract class AddProjectStepPageLayout extends DialogPageLayout implements RedirectingPage
 {
     #[Hidden, FromContainer(SetupStepRequest::class)]
     public SetupStepRequest $stepRequest;
-
-    /**
-     * The name of the dialog every step shows in.
-     */
-    private const string STEP_DIALOG = 'projects.add.step';
-
-    /**
-     * The step dialog component.
-     */
-    private const string STEP_DIALOG_COMPONENT = 'components/project/AddProjectStepDialog';
 
     /**
      * The step's title, line, cards and buttons, as a setup step has them.
@@ -49,14 +38,6 @@ abstract class AddProjectStepPageLayout extends ProjectsPageLayout implements Re
     #[Computed]
     public ClosureLazy|SetupStepLayoutData $layout {
         get => Lazy::closure($this->buildLayout(...));
-    }
-
-    /**
-     * The component that draws the step inside the dialog.
-     */
-    #[Computed]
-    public ClosureLazy|PageComponentData $stepComponent {
-        get => Lazy::closure($this->stepComponentOf(...));
     }
 
     /**
@@ -74,9 +55,22 @@ abstract class AddProjectStepPageLayout extends ProjectsPageLayout implements Re
     }
 
     /**
-     * The path of the component that draws the step, from the resources/js folder of the page's domain.
+     * The add project dialog's title.
      */
-    abstract protected function stepComponentPath(): string;
+    #[Override]
+    protected function dialogTitle(): string
+    {
+        return __('projects.add_project_dialog.title');
+    }
+
+    /**
+     * Where Close goes when the step was opened on its own: the projects.
+     */
+    #[Override]
+    protected function closeHref(): string
+    {
+        return route('projects.index');
+    }
 
     /**
      * The step's heading.
@@ -130,37 +124,6 @@ abstract class AddProjectStepPageLayout extends ProjectsPageLayout implements Re
     protected function isStepFinished(): bool
     {
         return false;
-    }
-
-    /**
-     * The dialogs of every projects page, and the one the step shows in.
-     */
-    #[Override]
-    protected function dialogs(): array
-    {
-        $step = PageDialogData::onPage(self::class, self::STEP_DIALOG_COMPONENT, self::STEP_DIALOG, []);
-
-        return [
-            ...parent::dialogs(),
-            $step,
-        ];
-    }
-
-    /**
-     * The page opens with the step's dialog.
-     */
-    #[Override]
-    protected function shownDialog(): Option
-    {
-        return new Some(self::STEP_DIALOG);
-    }
-
-    /**
-     * The component that draws the step, from the page's own domain.
-     */
-    private function stepComponentOf(): PageComponentData
-    {
-        return PageComponentData::ofPage(static::class, $this->stepComponentPath());
     }
 
     /**

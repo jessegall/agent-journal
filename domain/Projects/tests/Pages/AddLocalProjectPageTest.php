@@ -22,9 +22,9 @@ final class AddLocalProjectPageTest extends EngineTestCase
         $this->post(route('setup.connect.local.store'), ['next' => $next])->assertRedirect(route('projects.add.local'));
 
         $this->get(route('projects.add.local'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
-            ->where('openedDialog', 'projects.add.step')
-            ->where('stepComponent.path', 'components/setups/LocalProjectStep')
+            ->component('dialog/Index')
+            ->where('dialog.title', __('projects.add_project_dialog.title'))
+            ->where('body.path', 'components/setups/LocalProjectStep')
             ->where('layout.title', LinkCommandData::title())
             ->where('layout.back.href', route('projects.add.folder').'?back=1')
             ->where('linkCommand.command', fn (string $command): bool => str_contains($command, '/projects/link/'))

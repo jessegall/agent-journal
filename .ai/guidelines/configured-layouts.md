@@ -61,13 +61,19 @@ default slot, Back and the way on.
 
 ## A dialog can have an address
 
-- A list page opens with one of its dialogs when it names it in `shownDialog()`; closing that dialog goes back to the
-  list. A dialog of several steps gives each step its own page, so each step keeps an address, a page test and its
-  props, and the list stays behind it.
-- Adding a project is such a dialog: a domain that offers a way to connect a project gives its `SetupOption` a
-  `dialogOption()` card and adds a page per step that extends `AddProjectStepPageLayout`. The setup and the dialog draw a
-  step with the same step component on `SetupStepBody`; the setup page puts it in the `step` slot of its layout. A form of
-  a step sends the address it goes on to as `next` (`HasNextAddress`), so one controller serves both.
+- A dialog of several steps gives each step its own page, so each step keeps an address, a page test and its props.
+  Such a page extends `DialogPageLayout`: its title, the component of its body, where Close goes when it was opened on
+  its own (`closeHref()`), and the values the page behind it is opened with when it closes (`closeValues()`). It is drawn
+  by `dialog/Index`, over the page it was opened from, which the shell keeps as it was: the same steps open over any
+  page, and closing goes back to it. A part inside the body closes the dialog with `dialogPageClose()` from
+  `@shared/dialogPage`.
+- Adding a project is such a dialog: `/projects/add` and every step page extend `AddProjectStepPageLayout` or
+  `DialogPageLayout`. A domain that offers a way to connect a project gives its `SetupOption` a `dialogOption()` card,
+  and a `newChatChoice()` when New chat's project list should offer it. The setup and the dialog draw a step with the
+  same step component on `SetupStepBody`; the setup page puts it in the `step` slot of its layout. A form of a step
+  sends the address it goes on to as `next` (`HasNextAddress`), so one controller serves both.
+- A list page may still open one of its own simple dialogs with `shownDialog()`; closing that dialog goes back to the
+  list.
 
 ## A dialog reads its value when it opens
 

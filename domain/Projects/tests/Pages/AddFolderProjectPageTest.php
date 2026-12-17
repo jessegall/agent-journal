@@ -25,9 +25,9 @@ final class AddFolderProjectPageTest extends EngineTestCase
         $this->shareHomeFolder();
 
         $this->get(route('projects.add.folder'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
-            ->where('openedDialog', 'projects.add.step')
-            ->where('stepComponent.path', 'components/setups/FolderStep')
+            ->component('dialog/Index')
+            ->where('dialog.title', __('projects.add_project_dialog.title'))
+            ->where('body.path', 'components/setups/FolderStep')
             ->where('layout.title', FolderPickerData::title())
             ->where('layout.options.0.choice', FolderLinkWay::Picker->value)
             ->where('layout.options.1.choice', FolderLinkWay::Command->value)

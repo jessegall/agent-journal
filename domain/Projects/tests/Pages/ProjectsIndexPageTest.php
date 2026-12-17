@@ -38,18 +38,8 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('projects.actions.label'))
-            ->where('frame.actions.primary.dialog', 'projects.add'));
-    }
-
-    public function test_the_new_project_dialog_offers_each_way_to_connect_a_project(): void
-    {
-        $this->actor();
-
-        $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.dialogs.0.name', 'projects.add')
-            ->where('addProject.title', __('projects.add_project_dialog.title'))
-            ->where('addProject.line', __('projects.add_project_dialog.line'))
-            ->where('addProject.options', fn (Collection $options): bool => $options->contains('choice', 'folder')));
+            ->where('frame.actions.primary.href', route('projects.add'))
+            ->missing('addProject'));
     }
 
     public function test_the_start_page_offers_each_way_to_connect_a_project(): void

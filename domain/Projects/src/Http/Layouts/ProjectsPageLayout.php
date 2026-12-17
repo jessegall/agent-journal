@@ -6,7 +6,6 @@ namespace Domain\Projects\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -15,12 +14,10 @@ use App\Http\Layouts\ListPageLayout;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Support\SetupOptionReader;
 use Domain\Projects\Data\AddProjectDialogData;
-use Domain\Projects\Http\Resolvers\AddProjectDialogDataResolver;
 use Domain\Projects\Models\Project;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every project, newest number first: the list every project page shows.
@@ -29,12 +26,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ProjectsPageLayout extends ListPageLayout
 {
-    /**
-     * The add project dialog the New project action opens.
-     */
-    #[DataResolver(AddProjectDialogDataResolver::class)]
-    public ClosureLazy|AddProjectDialogData $addProject;
-
     #[Hidden, FromContainer(SetupOptionReader::class)]
     public SetupOptionReader $setupOptions;
 
@@ -92,17 +83,6 @@ abstract class ProjectsPageLayout extends ListPageLayout
         $options = array_filter($this->setupOptions->dialogOptions(), self::hasAddress(...));
 
         return array_values(array_map(self::wayOf(...), $options));
-    }
-
-    /**
-     * The dialog for choosing where the new project is.
-     */
-    #[Override]
-    protected function dialogs(): array
-    {
-        return [
-            AddProjectDialogData::pageDialog(),
-        ];
     }
 
     /**

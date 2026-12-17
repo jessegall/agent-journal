@@ -6,7 +6,6 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageDialogData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,16 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AddProjectDialogData extends JournalData
 {
-    /**
-     * The name of the dialog the New project action opens.
-     */
-    public const string DIALOG = 'projects.add';
-
-    /**
-     * The component.
-     */
-    private const string COMPONENT = 'components/project/AddProjectDialog';
-
     /**
      * @param  string  $title
      * @param  string  $line
@@ -46,15 +35,7 @@ final class AddProjectDialogData extends JournalData
      */
     public static function action(): PageActionData
     {
-        return PageActionData::dialog(__('projects.actions.label'), self::DIALOG);
-    }
-
-    /**
-     * The dialog as a page names it: what its action opens, and the component that draws it.
-     */
-    public static function pageDialog(): PageDialogData
-    {
-        return PageDialogData::onPage(self::class, self::COMPONENT, self::DIALOG, []);
+        return PageActionData::visit(__('projects.actions.label'), route('projects.add'));
     }
 
     /**
