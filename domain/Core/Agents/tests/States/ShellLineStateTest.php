@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -12,6 +13,9 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
@@ -50,7 +54,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_a_requested_shell_line_runs_each_segment_inside_the_wrapper(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->claudeAgentId();
 
         $reply = $this->shellRequestOf($actorId, 'toolu_1', 'cd src && npm test | tee log.txt');
 
@@ -62,7 +66,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_the_wrapped_segments_are_kept_for_the_actor_in_line_order(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->claudeAgentId();
 
         $reply = $this->shellRequestOf($actorId, 'toolu_2', 'npm ci && npm test');
 
@@ -79,7 +83,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_a_line_with_nothing_to_wrap_is_left_as_requested(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->claudeAgentId();
 
         $reply = $this->shellRequestOf($actorId, 'toolu_3', 'cd src');
 
@@ -89,7 +93,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_a_tool_that_is_not_the_shell_is_left_as_requested(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->claudeAgentId();
         $call = new HookCall('PreToolUse', 'Read', None::create(), [], ToolType::Read, None::create());
 
         $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
@@ -99,7 +103,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_the_kept_segments_read_as_written_in_the_agents_working_folder(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->claudeAgentId();
         $shell = ShellCall::requested('toolu_6', 'cat /work/app/notes.md');
         $call = new HookCall('PreToolUse', 'Bash', new Some($shell), ['cwd' => '/work/app'], ToolType::Shell, None::create());
 
@@ -112,7 +116,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_two_requests_with_one_driver_id_keep_their_segments_apart_under_the_journals_ids(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->claudeAgentId();
 
         $first = $this->identifiedRequestOf($actorId, self::SAMPLE_NPM_CI);
         $second = $this->identifiedRequestOf($actorId, self::SAMPLE_NPM_TEST);
@@ -129,6 +133,38 @@ final class ShellLineStateTest extends EngineTestCase
     /**
      * Asks to run a shell line under the reused driver id, with the id the journal gives a hook request, and gives that
      * id.
+     */
+    public function test_a_shell_line_of_a_program_that_cannot_run_a_rewritten_line_is_left_as_requested(): void
+    {
+        $actorId = $this->agentActor()->getKey();
+
+        $reply = $this->shellRequestOf($actorId, 'toolu_1', self::SAMPLE_NPM_TEST);
+
+        $this->assertTrue($reply->shellCommand->isEmpty());
+        $this->assertSame([], $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_1'));
+    }
+
+    /**
+     * A new Claude agent, whose program runs a rewritten shell line.
+     */
+    private function claudeAgentId(): string
+    {
+        $this->actor();
+
+        $actors = $this->domain(ActorsApi::class);
+        $agent = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        return $agent->getKey();
+    }
+
+    /**
+     * @return string
      */
     private function identifiedRequestOf(string $actorId, string $command): string
     {

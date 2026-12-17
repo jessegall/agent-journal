@@ -208,6 +208,15 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function runsRewrittenShellLines(): bool
+    {
+        return false;
+    }
+
+    /**
      * Gives the stdout, stderr and exit code that answer a hook call.
      */
     #[Override]

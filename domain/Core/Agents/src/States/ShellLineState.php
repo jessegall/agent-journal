@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\ActorProgramReader;
+use App\Engine\Actors\ActorResolver;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
@@ -44,6 +47,8 @@ final class ShellLineState extends ActorState
         private readonly CommandClassifier $classifier,
         private readonly SegmentShape $shapes,
         private readonly StateBuilder $states,
+        private readonly ActorProgramReader $programs,
+        private readonly ActorResolver $actors,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -61,12 +66,33 @@ final class ShellLineState extends ActorState
         foreach ($call->shellCall as $shell) {
             $line = $this->reader->read($shell->command, ShellDialect::Bash);
 
-            yield from $this->wrapped($shell, $line, $call->workingFolder());
+            if ($this->runsRewrittenShellLines()) {
+                yield from $this->wrapped($shell, $line, $call->workingFolder());
+            }
+
             yield from $this->unclassifiedCommandsOf($line);
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent's program runs a rewritten shell line, which its hook protocol answers.
+     */
+    private function runsRewrittenShellLines(): bool
+    {
+        $provider = $this->programs->providerOf($this->actors->actorOf($this->actorId));
+
+        return $provider->filter(self::runsRewrittenShellLinesOn(...))->isDefined();
+    }
+
+    /**
+     * Whether the provider's hook protocol runs a rewritten shell line.
+     */
+    private static function runsRewrittenShellLinesOn(AccountProvider $provider): bool
+    {
+        return $provider->hookProtocol()::runsRewrittenShellLines();
+    }
 
     /**
      * The rewrite of a shell call's line and the command that keeps its segments, their texts as read in the agent's

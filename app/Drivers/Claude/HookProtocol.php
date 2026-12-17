@@ -56,6 +56,15 @@ final readonly class HookProtocol extends JsonHookProtocol
     ];
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function runsRewrittenShellLines(): bool
+    {
+        return true;
+    }
+
+    /**
      * Claude reads a tool hook's context lines, and runs a rewritten shell line in place of the one it requested, only
      * from the hook's own output.
      *

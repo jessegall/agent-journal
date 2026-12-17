@@ -50,4 +50,9 @@ interface ProviderHookProtocol
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     public function replyOf(HookCall $call, HookResponse $response): array;
+
+    /**
+     * Whether the program runs the shell line a hook answer rewrites in place of the one it requested.
+     */
+    public static function runsRewrittenShellLines(): bool;
 }
