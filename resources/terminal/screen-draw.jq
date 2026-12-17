@@ -406,7 +406,7 @@ def typed_into($state):
 def boxed_rows($section; $state):
     [$section.lines[] | typed_into($state) | clean | select(. != "")] as $lines
     | if $lines == [] then []
-      else [$lines[] | wrapped(column - 4)[] | row([piece(.; "muted")]; []; false)] | framed(.; "muted"; " ") end;
+      else [$lines[] | wrapped(column - 6)[] | row([piece(.; "muted")]; []; false)] | framed(.; "muted"; " ") end;
 
 def text_rows($section; $state):
     ($section.look // "plain") as $look
