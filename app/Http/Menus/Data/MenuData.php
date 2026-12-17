@@ -8,11 +8,14 @@ use App\Engine\Data\JournalData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Exceptions\MenuRefused;
+use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A menu the server fills: its key, what it is about, its groups in order, and the forms its items open.
+ * A menu the server fills: its key, what it is about, its groups in order, the forms its items open, and the moment its
+ * subject was written, which it shows first in the viewer's own time.
  */
 #[TypeScript]
 final class MenuData extends JournalData
@@ -22,6 +25,7 @@ final class MenuData extends JournalData
      * @param  string  $subject
      * @param  list<MenuGroupData>  $groups
      * @param  list<CreationFormData>  $forms
+     * @param  string|Optional  $at
      */
     public function __construct(
         public readonly string $key,
@@ -30,6 +34,7 @@ final class MenuData extends JournalData
         public readonly array $groups,
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms = [],
+        public readonly string|Optional $at = new Optional(),
     ) {}
 
     /**
@@ -52,6 +57,14 @@ final class MenuData extends JournalData
     public function forTarget(string $key, string $subject): self
     {
         return clone ($this, ['key' => $key, 'subject' => $subject]);
+    }
+
+    /**
+     * The menu with the moment its subject was written.
+     */
+    public function withTime(CarbonInterface $at): self
+    {
+        return clone ($this, ['at' => $at->toIso8601String()]);
     }
 
     /**

@@ -1037,6 +1037,7 @@ readonly key: string,
 readonly subject: string,
 readonly groups: MenuGroupData[],
 readonly forms: CreationFormData[],
+readonly at?: string,
 };
 export type MenuDetailsData = {
 type: string,

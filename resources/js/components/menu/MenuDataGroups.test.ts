@@ -5,6 +5,7 @@ import { ref } from "vue";
 import type { MenuData, MenuItemData, PageActionData } from "@/generated/types/core";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import { hosted } from "@shared/testing/pageActionHost";
+import { dayTime } from "@shared/format";
 
 const visit = vi.fn();
 
@@ -76,6 +77,15 @@ afterEach(() => {
 describe("MenuDataGroups", () => {
     it("puts a line between the groups that hold items, and none for an empty group", () => {
         expect(draw().findAll('[role="separator"]')).toHaveLength(2);
+    });
+
+    it("shows the moment of its subject first, in the viewer's own time, above a line", () => {
+        const at = "2026-12-11T09:12:00Z";
+        const view = mount(hosted(MenuDataGroups), { attachTo: document.body, props: { menu: { ...menu, at } } });
+
+        expect(view.get("[data-menu-time]").text()).toBe(dayTime(at, new Date()));
+        expect(view.findAll('[role="separator"]')).toHaveLength(3);
+        expect(draw().find("[data-menu-time]").exists()).toBe(false);
     });
 
     it("gives every item a leading side once one item has an icon, so the labels line up", () => {

@@ -10,6 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -25,13 +26,19 @@ final class MessageMenuTest extends EngineTestCase
 {
     public function test_a_message_gives_reply_quote_react_then_copy(): void
     {
+        $written = CarbonImmutable::parse('2026-12-11 09:12:00');
+
+        $this->travelTo($written);
+
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $body = implode("\n", ['First line', '    indented', '']);
         $message = $this->domain(InboxesApi::class)->createMessage($chat->id, CreateMessageData::from(['body' => $body]));
 
-        $groups = $this->open($message->id, $actor)->get()->toArray()['groups'];
+        $menu = $this->open($message->id, $actor)->get()->toArray();
+        $groups = $menu['groups'];
 
+        $this->assertSame($written->toIso8601String(), $menu['at']);
         $this->assertSame(['reply', 'quote', 'react'], array_column($groups[0]['items'], 'key'));
         $this->assertCount(count(Reaction::cases()), $groups[0]['items'][2]['items']);
         $this->assertSame('chat.react', $groups[0]['items'][2]['items'][0]['action']['type']);

@@ -83,10 +83,12 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
      */
     private static function ofMessage(Message $message): MenuData
     {
-        return MenuData::forSubject(self::KEY, $message->id, [
+        $menu = MenuData::forSubject(self::KEY, $message->id, [
             MenuGroupData::items(self::MESSAGE_GROUP, [self::reply(), self::quote(), self::react()]),
             MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]),
         ]);
+
+        return $menu->withTime($message->created_at);
     }
 
     /**
