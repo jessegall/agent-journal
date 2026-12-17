@@ -80,6 +80,8 @@ final readonly class CodexAccountProvider extends AccountProvider
             'shell' => __('core.drivers.codex.account.tool_labels.shell'),
             'exec_command' => __('core.drivers.codex.account.tool_labels.exec_command'),
             'apply_patch' => __('core.drivers.codex.account.tool_labels.apply_patch'),
+            'spawn_agent' => __('core.drivers.codex.account.tool_labels.spawn_agent'),
+            'collaborationspawn_agent' => __('core.drivers.codex.account.tool_labels.spawn_agent'),
         ];
     }
 

@@ -33,6 +33,28 @@
                 ]
             }
         ],
+        "SubagentStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook codex SubagentStart",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "SubagentStop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook codex SubagentStop",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
         "PostToolUse": [
             {
                 "hooks": [

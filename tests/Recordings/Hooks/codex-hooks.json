@@ -1,5 +1,5 @@
 {
-    "source": "Captured from codex-cli 0.165.0 on 2026-11-17 under an isolated CODEX_HOME with trusted hooks (codex exec), redacted; stop continuing is the captured stop with stop_hook_active set to true, and pre-compaction and unknown tool are still documented shapes, since codex exec raised neither",
+    "source": "Captured from codex-cli 0.165.0 on 2026-11-17 under an isolated CODEX_HOME with trusted hooks (codex exec), redacted; stop continuing is the captured stop with stop_hook_active set to true, and pre-compaction and unknown tool are still documented shapes, since codex exec raised neither; subagent launch, start, stop and launched captured from codex-cli 0.177.4 on 2026-12-17 (codex exec, spawn_agent), redacted",
     "payloads": {
         "session start": {
             "session_id": "session-redacted",
@@ -120,6 +120,64 @@
             "tool_input": {
                 "query": "redacted"
             }
+        },
+        "subagent launch": {
+            "session_id": "session-redacted",
+            "turn_id": "turn-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "hook_event_name": "PreToolUse",
+            "model": "gpt-6-luna",
+            "permission_mode": "default",
+            "tool_name": "collaborationspawn_agent",
+            "tool_input": {
+                "task_name": "pear_reply",
+                "fork_turns": "none",
+                "message": "message-redacted"
+            },
+            "tool_use_id": "call-redacted"
+        },
+        "subagent launched": {
+            "session_id": "session-redacted",
+            "turn_id": "turn-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "hook_event_name": "PostToolUse",
+            "model": "gpt-6-luna",
+            "permission_mode": "default",
+            "tool_name": "collaborationspawn_agent",
+            "tool_input": {
+                "task_name": "pear_reply",
+                "fork_turns": "none",
+                "message": "message-redacted"
+            },
+            "tool_response": "{\"task_name\":\"/root/pear_reply\"}",
+            "tool_use_id": "call-redacted"
+        },
+        "subagent start": {
+            "session_id": "session-redacted",
+            "turn_id": "child-turn-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "hook_event_name": "SubagentStart",
+            "model": "gpt-6-luna",
+            "permission_mode": "default",
+            "agent_id": "agent-redacted",
+            "agent_type": "default"
+        },
+        "subagent stop": {
+            "session_id": "session-redacted",
+            "turn_id": "child-turn-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "agent_transcript_path": "/redacted/agent-transcript.jsonl",
+            "cwd": "/redacted",
+            "hook_event_name": "SubagentStop",
+            "model": "gpt-6-luna",
+            "permission_mode": "default",
+            "stop_hook_active": false,
+            "agent_id": "agent-redacted",
+            "agent_type": "default",
+            "last_assistant_message": "pear"
         }
     }
 }

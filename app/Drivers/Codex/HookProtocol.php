@@ -22,6 +22,8 @@ final readonly class HookProtocol extends JsonHookProtocol
     protected const array TOOL_TYPES = [
         'apply_patch' => ToolType::Write,
         'Bash' => ToolType::Shell,
+        'spawn_agent' => ToolType::Subagent,
+        'collaborationspawn_agent' => ToolType::Subagent,
     ];
 
     /**
@@ -29,6 +31,8 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     protected const array TOOL_DETAILS = [
         'Bash' => 'command',
+        'spawn_agent' => 'task_name',
+        'collaborationspawn_agent' => 'task_name',
     ];
 
     /**

@@ -46,6 +46,28 @@
                 ]
             }
         ],
+        "SubagentStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __HOOK__ claude SubagentStart",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "SubagentStop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __HOOK__ claude SubagentStop",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
         "PostToolUse": [
             {
                 "hooks": [

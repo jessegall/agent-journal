@@ -42,6 +42,28 @@
                 ]
             }
         ],
+        "SubagentStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook claude SubagentStart",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "SubagentStop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook claude SubagentStop",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
         "PostToolUse": [
             {
                 "hooks": [

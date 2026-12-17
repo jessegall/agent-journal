@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Dto\HookToolUse;
+use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -84,6 +85,31 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             'output' => $hook->responseJson(),
             'printed' => $hook->printedText(),
         ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function nativeSubagentOf(array $payload): Option
+    {
+        $hook = HookPayload::fromArray($payload);
+        $event = HookType::tryFrom($hook->eventName());
+        $isChildEvent = $event !== null && $event->isOneOf(HookType::SubagentStarted, HookType::SubagentStopped);
+        $isKnown = $isChildEvent && $hook->agentId() !== '' && $hook->sessionId() !== '';
+
+        if (! $isKnown) {
+            return None::create();
+        }
+
+        $sighting = [
+            'occurrence' => $hook->agentId(),
+            'name' => $hook->agentType(),
+            'session' => $hook->sessionId(),
+            'started' => $event->is(HookType::SubagentStarted),
+        ];
+
+        return Some::create(NativeSubagentSighting::from($sighting));
     }
 
     /**

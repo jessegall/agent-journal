@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Data;
+
+use App\Engine\Data\JournalData;
+
+/**
+ * A native child the program reported starting or stopping, in the order the run received its hook calls.
+ */
+final class NativeSubagentData extends JournalData
+{
+    /**
+     * @param  string  $key  the digest of the driver, the program's session and the child, the same at its start and stop
+     * @param  string  $name  the kind of child the program named, such as general-purpose
+     * @param  string  $sessionDigest  the digest of the program's own session the child runs in
+     * @param  string  $occurrence  the child's own identity in the program
+     * @param  int  $sequence  the number of the run's hook call that reported it
+     * @param  bool  $started  whether it reported the start rather than the stop
+     */
+    public function __construct(
+        public readonly string $key,
+        public readonly string $name,
+        public readonly string $sessionDigest,
+        public readonly string $occurrence,
+        public readonly int $sequence,
+        public readonly bool $started,
+    ) {}
+}

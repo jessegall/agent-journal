@@ -30,6 +30,7 @@ final class CreateDriverRunHookCall extends JournalDto
      * @param  Option<string>  $driverCallId  the id the driver gave the tool call, to pair a request with its finish
      * @param  HookDecision  $decision
      * @param  string  $turnId  the turn of the run the call belongs to
+     * @param  Option<string>  $nativeSubagentKey  the key of the native child the call reports; none for any other call
      */
     public function __construct(
         #[Ulid]
@@ -43,12 +44,19 @@ final class CreateDriverRunHookCall extends JournalDto
         public readonly Option $driverCallId,
         public readonly HookDecision $decision,
         public readonly string $turnId,
+        public readonly Option $nativeSubagentKey,
     ) {}
 
     /**
      * The values the hook call reported, with what the states answered it.
+     *
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
+     * @param  string  $turnId
+     * @param  Option<string>  $nativeSubagentKey
+     * @return self
      */
-    public static function of(HookCall $call, HookResponse $response, string $turnId): self
+    public static function of(HookCall $call, HookResponse $response, string $turnId, Option $nativeSubagentKey): self
     {
         $id = $call->hookId->getOrCall(Optional::create(...));
 
@@ -63,6 +71,7 @@ final class CreateDriverRunHookCall extends JournalDto
             $call->toolUseId(),
             $response->decision,
             $turnId,
+            $nativeSubagentKey,
         );
     }
 }

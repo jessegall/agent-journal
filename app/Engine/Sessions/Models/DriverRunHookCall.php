@@ -40,6 +40,7 @@ use PhpOption\Option;
  * @property Option<string> $driver_call_id
  * @property HookDecision|null $decision
  * @property Option<string> $turn_id
+ * @property Option<string> $native_subagent_key
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
@@ -76,6 +77,7 @@ final class DriverRunHookCall extends ChildModel
             'detail' => OptionCast::class,
             'refusal' => OptionCast::class,
             'turn_id' => OptionCast::class,
+            'native_subagent_key' => OptionCast::class,
             'driver_call_id' => OptionCast::class,
             'decision' => HookDecision::class,
         ];

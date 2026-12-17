@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Dto\HookToolUse;
+use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use PhpOption\Option;
@@ -31,6 +32,15 @@ interface ProviderHookProtocol
      * @return HookToolUse
      */
     public function toolUseOf(array $payload): HookToolUse;
+
+    /**
+     * The native child a hook payload reports starting or stopping; none for any other payload, and always none for a
+     * provider whose program starts no native children.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentSighting>
+     */
+    public function nativeSubagentOf(array $payload): Option;
 
     /**
      * What the hook script prints and exits with to give the program the answer.

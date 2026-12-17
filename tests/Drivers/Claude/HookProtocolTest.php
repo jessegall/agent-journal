@@ -224,4 +224,39 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($silent->printed->isEmpty());
         $this->assertTrue($silent->toolUseId->isEmpty());
     }
+
+    public function test_a_recorded_native_child_start_and_stop_read_as_one_child(): void
+    {
+        $hooks = new HookProtocol();
+
+        $start = $hooks->nativeSubagentOf(self::recordedPayload('subagent start'))->get();
+        $stop = $hooks->nativeSubagentOf(self::recordedPayload('subagent stop'))->get();
+
+        $this->assertTrue($start->started);
+        $this->assertFalse($stop->started);
+        $this->assertSame($start->occurrence, $stop->occurrence);
+        $this->assertSame($start->session, $stop->session);
+        $this->assertSame($start->name, $stop->name);
+    }
+
+    public function test_the_recorded_launch_is_a_subagent_tool_and_reports_no_child_itself(): void
+    {
+        $hooks = new HookProtocol();
+        $launch = self::recordedPayload('subagent launch');
+
+        $this->assertSame(ToolType::Subagent, $hooks->callOf($launch, None::create())->toolType);
+        $this->assertTrue($hooks->nativeSubagentOf($launch)->isEmpty());
+    }
+
+    /**
+     * A hook payload recorded from the program.
+     *
+     * @return array<string, mixed>
+     */
+    private static function recordedPayload(string $name): array
+    {
+        $recording = json_decode((string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json')), true);
+
+        return $recording['payloads'][$name];
+    }
 }

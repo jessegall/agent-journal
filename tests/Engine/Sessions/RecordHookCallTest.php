@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Sessions;
 
+use App\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -12,6 +13,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\NativeSubagentReported;
 use App\Engine\Sessions\Events\TurnEnded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
@@ -63,6 +65,26 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertRaised(TurnEnded::class, static fn (TurnEnded $event): bool => $event->turnId === $stop->turnId->get());
     }
 
+    public function test_a_recorded_native_child_is_reported_in_order_under_one_key_at_its_start_and_stop(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+
+        $this->recordEvents();
+
+        $this->recordPayload($runId, 'subagent launch');
+        $this->recordPayload($runId, 'subagent start');
+        $this->recordPayload($runId, 'subagent stop');
+
+        $key = hash('sha256', StreamJsonDriver::key().'|session-redacted|agent-redacted');
+        $start = static fn (NativeSubagentReported $event): bool => $event->report->key === $key && $event->report->started;
+        $stop = static fn (NativeSubagentReported $event): bool => $event->report->key === $key && $event->report->sequence === 3;
+
+        $this->assertRaisedTimes(NativeSubagentReported::class, 2);
+        $this->assertRaised(NativeSubagentReported::class, $start);
+        $this->assertRaised(NativeSubagentReported::class, $stop);
+        $this->assertTrue(DriverRun::query()->findOrFail($runId)->isTurnOpen());
+    }
+
     /**
      * The id of a run of the test actor's program.
      */
@@ -82,5 +104,16 @@ final class RecordHookCallTest extends EngineTestCase
         $call = new HookCall($event, '', None::create(), [], ToolType::Other, None::create());
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+    }
+
+    /**
+     * Records the hook call Claude Code made, as recorded, on the run.
+     */
+    private function recordPayload(string $runId, string $name): void
+    {
+        $recording = json_decode((string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json')), true);
+        $call = new Claude\HookProtocol()->callOf($recording['payloads'][$name], None::create());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }
 }

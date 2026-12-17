@@ -1,5 +1,5 @@
 {
-    "source": "Captured from Claude Code 2.1.323 on 2026-11-17 under isolated settings (claude -p, --setting-sources local), redacted; notification and stop failure are still the documented shape, since a headless run raises neither",
+    "source": "Captured from Claude Code 2.1.323 on 2026-11-17 under isolated settings (claude -p, --setting-sources local), redacted; notification and stop failure are still the documented shape, since a headless run raises neither; subagent launch, start and launched captured from Claude Code 2.1.351 on 2026-12-17 (claude -p, Agent tool), redacted",
     "payloads": {
         "session start": {
             "session_id": "session-redacted",
@@ -250,6 +250,73 @@
                 "skill": "journal"
             },
             "tool_use_id": "toolu-redacted"
+        },
+        "subagent launch": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "bypassPermissions",
+            "effort": {
+                "level": "medium"
+            },
+            "model": "claude-haiku-5-5",
+            "context_window": {
+                "context_window_size": 1000000
+            },
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Agent",
+            "tool_input": {
+                "description": "Reply with the word pear",
+                "prompt": "Reply with exactly the single word: pear\n\nDo not use any tools. Do not add anything else.",
+                "subagent_type": "general-purpose",
+                "run_in_background": false
+            },
+            "tool_use_id": "toolu-redacted"
+        },
+        "subagent start": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "agent_id": "agent-redacted",
+            "agent_type": "general-purpose",
+            "hook_event_name": "SubagentStart"
+        },
+        "subagent launched": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "bypassPermissions",
+            "effort": {
+                "level": "medium"
+            },
+            "model": "claude-haiku-5-5",
+            "context_window": {
+                "context_window_size": 1000000
+            },
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Agent",
+            "tool_input": {
+                "description": "Reply with the word pear",
+                "prompt": "Reply with exactly the single word: pear\n\nDo not use any tools. Do not add anything else.",
+                "subagent_type": "general-purpose",
+                "run_in_background": false
+            },
+            "tool_response": {
+                "status": "completed",
+                "agentId": "agent-redacted",
+                "agentType": "general-purpose",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "pear"
+                    }
+                ]
+            },
+            "tool_use_id": "toolu-redacted",
+            "duration_ms": 911
         }
     }
 }

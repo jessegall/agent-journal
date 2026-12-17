@@ -9,8 +9,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
+use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
@@ -26,6 +28,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
+use App\Engine\Sessions\Events\NativeSubagentReported;
 use App\Engine\Sessions\Events\TurnEnded;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
@@ -120,6 +123,8 @@ final class DriverRun extends RootModel
         HookType::PromptSubmitted,
         HookType::ToolRequested,
         HookType::ToolFinished,
+        HookType::SubagentStarted,
+        HookType::SubagentStopped,
     ];
 
     protected $attributes = [
@@ -216,7 +221,9 @@ final class DriverRun extends RootModel
         $response = $observed->response;
 
         $turnId = $this->turnIdFor($call);
-        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call, $response, $turnId));
+        $sighting = $this->nativeSubagentOf($call->payload);
+        $nativeSubagentKey = $sighting->map($this->nativeSubagentKeyOf(...));
+        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call, $response, $turnId, $nativeSubagentKey));
         $isTurnEnd = $call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
 
         $this->current_turn_id = Some::create($turnId)->filterNot(static fn (): bool => $isTurnEnd);
@@ -240,6 +247,10 @@ final class DriverRun extends RootModel
             isAfterCompaction: $call->isAfterCompaction(),
             turnId: $turnId,
         ));
+
+        foreach ($sighting as $seen) {
+            $this->raise(new NativeSubagentReported($this->id, $this->actor_id, $this->reportOf($seen, $hookCall)));
+        }
 
         if ($isTurnEnd) {
             $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
@@ -422,6 +433,19 @@ final class DriverRun extends RootModel
         $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
 
         return $hooks->toolUseOf($payload);
+    }
+
+    /**
+     * The native child a hook payload of the run reports, read by the program the run is on; none for any other payload.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentSighting>
+     */
+    public function nativeSubagentOf(array $payload): Option
+    {
+        $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
+
+        return $hooks->nativeSubagentOf($payload);
     }
 
     // ----------[ Relations ]----------
@@ -763,11 +787,13 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function inTurn(Builder $query): void
     {
-        $lastCallKeepsTurnOpen = 'select h.event in (?, ?, ?) or (h.event = ? and h.refusal is not null)'
+        $turnEvents = array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS);
+        $placeholders = implode(', ', array_fill(0, count($turnEvents), '?'));
+        $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
             .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
 
         $events = [
-            ...array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS),
+            ...$turnEvents,
             HookType::StopRequested->value,
         ];
 
@@ -853,6 +879,33 @@ final class DriverRun extends RootModel
     protected function withToken(Builder $query, string $token): void
     {
         $query->where('token_hash', self::hashOf($token))->where('is_ended', false);
+    }
+
+    /**
+     * The key of a native child: the same for its start and its stop, and distinct for every driver, session and child.
+     */
+    private function nativeSubagentKeyOf(NativeSubagentSighting $seen): string
+    {
+        $driverKey = $this->driver::key();
+
+        return hash('sha256', "{$driverKey}|{$seen->session}|{$seen->occurrence}");
+    }
+
+    /**
+     * The report of the native child the hook call saw, in the order of the run's hook calls.
+     */
+    private function reportOf(NativeSubagentSighting $seen, DriverRunHookCall $hookCall): NativeSubagentData
+    {
+        $values = [
+            'key' => $this->nativeSubagentKeyOf($seen),
+            'name' => $seen->name,
+            'sessionDigest' => hash('sha256', $seen->session),
+            'occurrence' => $seen->occurrence,
+            'sequence' => $hookCall->number,
+            'started' => $seen->started,
+        ];
+
+        return NativeSubagentData::from($values);
     }
 
     /**
