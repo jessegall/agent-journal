@@ -229,6 +229,9 @@ readonly location: string,
 readonly outcome: string,
 };
 export type ImportDestinationStatus = 'preparing' | 'waiting-for-files' | 'failed';
+export type Installation = {
+readonly id: string,
+};
 export type LeftoverBackupData = {
 readonly location: string,
 readonly digest: string,
@@ -540,6 +543,9 @@ readonly inspections: StorageInspectionData[],
 };
 export type RecordUnusedVolumesData = {
 readonly volumes: UnusedVolumeData[],
+};
+export type ReleaseProjectDockerData = {
+readonly container: string,
 };
 export type RequestFolderAccessData = {
 readonly folder: string,

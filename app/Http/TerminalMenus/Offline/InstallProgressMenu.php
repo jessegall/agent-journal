@@ -55,7 +55,9 @@ final class InstallProgressMenu extends TerminalMenu
                 Menu::step(__('core.terminal_texts.install.step_installing'), '{state.step_installing}'),
                 Menu::step(__('core.terminal_texts.install.step_database'), '{state.step_database}'),
             ]),
+            Menu::space(),
             Menu::work('current', '{state.current_step}', '{state.current_done}', '{state.current_total}', '{state.current_started}'),
+            Menu::space(),
             Menu::details('details', __('core.terminal_menus.offline.install_progress_menu.details_title'), '{state.details}', self::DETAILS_HEIGHT),
             Menu::keys([new ToggleLog(), new Quit()]),
         ];

@@ -1,5 +1,8 @@
 import { Icon, DriverMarkData, ReaderSettingData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectPlaceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
 import { CreateProfileData } from '../profiles';
+export type CardedRecordTypes = {
+readonly types: string[],
+};
 export type ChatActivityData = {
 readonly key: string,
 readonly label: string,
@@ -433,9 +436,6 @@ readonly isPinned: boolean,
 readonly isWaiting: boolean,
 readonly version: number,
 };
-export type DockItemVersionData = {
-readonly version: number,
-};
 export type DockItemWaitingData = {
 readonly isWaiting: boolean,
 };
@@ -603,6 +603,10 @@ export type SetExpandedMenuActionData = {
 readonly subject: string,
 readonly isExpanded: boolean,
 type: string,
+};
+export type UndockItemData = {
+readonly version: number,
+readonly closer: DockItemCloser,
 };
 export type UndockItemsData = {
 readonly versions: Record<string, number>,

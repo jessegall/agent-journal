@@ -27,6 +27,7 @@ use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Data\MenuMarkData;
 use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\MenuProgressData;
+use App\Http\TerminalMenus\Data\MenuSpaceData;
 use App\Http\TerminalMenus\Data\MenuStepData;
 use App\Http\TerminalMenus\Data\MenuStepsData;
 use App\Http\TerminalMenus\Data\MenuTabsData;
@@ -143,6 +144,14 @@ final class Menu
     public static function mark(): MenuMarkData
     {
         return new MenuMarkData();
+    }
+
+    /**
+     * One more empty row between the sections around it.
+     */
+    public static function space(): MenuSpaceData
+    {
+        return new MenuSpaceData();
     }
 
     /**

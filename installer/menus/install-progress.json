@@ -25,10 +25,13 @@
                     "state": "{state.step_installing}"
                 },
                 {
-                    "label": "Finishing",
+                    "label": "Starting",
                     "state": "{state.step_database}"
                 }
             ]
+        },
+        {
+            "type": "space"
         },
         {
             "type": "progress",
@@ -38,6 +41,9 @@
             "total": "{state.current_total}",
             "showsPercent": true,
             "started": "{state.current_started}"
+        },
+        {
+            "type": "space"
         },
         {
             "type": "details",

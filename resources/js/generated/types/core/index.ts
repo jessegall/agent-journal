@@ -1148,6 +1148,9 @@ readonly bindings: MenuKeyData[],
 readonly waitingText: string,
 };
 export type MenuRole = 'text' | 'muted' | 'accent' | 'cursor_line' | 'disabled' | 'good' | 'warning' | 'danger' | 'line';
+export type MenuSpaceData = {
+type: string,
+};
 export type MenuStepData = {
 readonly label: string,
 readonly state: string,

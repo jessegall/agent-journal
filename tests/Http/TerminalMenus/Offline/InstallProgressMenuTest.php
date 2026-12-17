@@ -25,8 +25,8 @@ final class InstallProgressMenuTest extends EngineTestCase
     {
         $sections = app(InstallProgressMenu::class)->toMenuResponse()->sections;
 
-        $this->assertSame(['header', 'steps', 'progress', 'details', 'keys'], $this->typesOf($sections));
-        $this->assertEquals([new ToggleLog()->hint(), new Quit()->hint()], $sections[4]->keys);
+        $this->assertSame(['header', 'steps', 'space', 'progress', 'space', 'details', 'keys'], $this->typesOf($sections));
+        $this->assertEquals([new ToggleLog()->hint(), new Quit()->hint()], $sections[6]->keys);
     }
 
     /**

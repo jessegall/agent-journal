@@ -118,7 +118,7 @@ install.replace_deletes	Replacing :folder deletes everything agents made there, 
 install.replace_question	Delete all of it? Type yes:
 install.replace_unasked	Nothing was changed. Delete it too with JOURNAL_REPLACE_STORAGE=yes.
 install.running	Agent Journal is running at :address
-install.step_database	Finishing
+install.step_database	Starting
 install.step_downloading	Building
 install.step_installing	Installing
 install.step_preparing	Preparing

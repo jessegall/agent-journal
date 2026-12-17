@@ -984,7 +984,7 @@ return [
     'terminal_texts.install.cluster_step_schema' => 'Preparing the database',
     'terminal_texts.install.cluster_step_serve' => 'Starting the journal',
     'terminal_texts.install.helm_needed' => 'Helm 3 is needed for a cluster install and could not be downloaded: install Helm, then run this again.',
-    'terminal_texts.install.step_database' => 'Finishing',
+    'terminal_texts.install.step_database' => 'Starting',
     'terminal_texts.install.step_downloading' => 'Building',
     'terminal_texts.install.step_installing' => 'Installing',
     'terminal_texts.install.step_preparing' => 'Preparing',

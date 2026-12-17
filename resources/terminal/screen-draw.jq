@@ -450,6 +450,7 @@ def details_rows($section; $room):
 
 def section_rows($section; $focus; $state):
     if $section.type == "mark" then mark_rows
+    elif $section.type == "space" then [gap]
     elif $section.type == "details" then details_rows($section; $state.details_room // 1000)
     elif $section.type == "header" then header_rows($section)
     elif $section.type == "list" then list_rows($section; $focus; $state.room; $state.list_label_cells)
@@ -479,12 +480,15 @@ def screen_rows($screen; $focus; $state):
     | ($state + {label_cells: $labelCells, keys_inside: $keysInside, list_label_cells: list_label_cells($screen), typed: $typed})
         as $fieldState
     | [$screen.sections[] | select(.type != "keys")
-        | {field: (.type == "field"), header: (.type == "header"), rows: narrowed(section_rows(.; $focus; $fieldState))}
-        | select(.rows | length > 0)] as $groups
-    # Fields follow each other without an empty row, the line under a field being the separation, and the header stands
-    # two empty rows above what follows it.
+        | {field: (.type == "field"), header: (.type == "header"), space: (.type == "space"),
+            rows: narrowed(section_rows(.; $focus; $fieldState))}
+        | select(.rows | length > 0)]
+    | (if length > 0 and last.space then .[:-1] else . end) as $groups
+    # Fields follow each other without an empty row, the line under a field being the separation, the header stands
+    # two empty rows above what follows it, and a space is one more empty row with nothing after it.
     | ([$groups[0].rows] + [range(1; $groups | length) as $at
         | (if $groups[$at].field and $groups[$at - 1].field then []
+           elif $groups[$at - 1].space then []
            elif $groups[$at - 1].header then [gap, gap]
            else [gap] end) + $groups[$at].rows] | add // [])
     + (if any($screen.sections[]; .type == "confirm") then []

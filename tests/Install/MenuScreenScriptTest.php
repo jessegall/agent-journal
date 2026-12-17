@@ -532,7 +532,9 @@ final class MenuScreenScriptTest extends EngineTestCase
 
         $drawn = self::withoutColours((string) file_get_contents("{$docker->home}/result"));
 
-        $this->assertMatchesRegularExpression('/\[x\]\s+Preparing\s+>\s+Building\s+\[ \]\s+Installing\s+\[ \]\s+Finishing/', $drawn);
+        $this->assertMatchesRegularExpression('/\[x\]\s+Preparing\s+>\s+Building\s+\[ \]\s+Installing\s+\[ \]\s+Starting/', $drawn);
+        $this->assertMatchesRegularExpression('/Starting *\n *\n *\n[^\n]*43%/', $drawn);
+        $this->assertMatchesRegularExpression('/43% *\n *\n *\n *DETAILS/', $drawn);
         $this->assertStringNotContainsString('~', $drawn);
         $this->assertStringContainsString('[##########..............]', $drawn);
         $this->assertStringContainsString('43%', $drawn);
@@ -565,7 +567,7 @@ final class MenuScreenScriptTest extends EngineTestCase
 
         $drawn = self::withoutColours((string) file_get_contents("{$docker->home}/result"));
 
-        $this->assertMatchesRegularExpression("/\u{25CF}\\s+Preparing\\s+\u{25CF}\\s+Building\\s+\\S\\s+Installing\\s+\u{25CB}\\s+Finishing/u", $drawn);
+        $this->assertMatchesRegularExpression("/\u{25CF}\\s+Preparing\\s+\u{25CF}\\s+Building\\s+\\S\\s+Installing\\s+\u{25CB}\\s+Starting/u", $drawn);
         $this->assertStringContainsString("\u{2588}\u{2591}", $drawn);
         $this->assertStringNotContainsString('[#', $drawn);
     }
