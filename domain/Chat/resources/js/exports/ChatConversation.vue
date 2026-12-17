@@ -120,6 +120,13 @@ const shownMessageIds = computed(() =>
 );
 
 const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
+const pendingTimeLine = computed(() => {
+    if (pendingText.value === null) return null;
+
+    const sentAt = new Date().toISOString();
+
+    return timeLineOf(sentAt, shownEntries.value.at(-1)?.at, new Date());
+});
 const newestOwnMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const selectedMark = computed(() => shownEntries.value.find((entry) => entry.id === selectedMarkId.value) ?? null);
 
@@ -363,6 +370,9 @@ async function openChat(): Promise<void> {
                     </div>
                 </template>
                 <template v-if="pendingText">
+                    <template v-if="pendingTimeLine">
+                        <ChatDivider class="mb-6" :text="pendingTimeLine" data-chat-time-line />
+                    </template>
                     <div class="mb-6 flex flex-col" data-turn-pending>
                         <ChatPendingMessage :text="pendingText" />
                     </div>

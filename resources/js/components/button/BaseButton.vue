@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { computed, useId } from "vue";
 import type { ButtonProps } from "@components/button/buttonProps";
 import Spinner from "@components/feedback/Spinner.vue";
 import { isDifferentSite } from "@shared/externalSite";
+import { CONTROL_ATTRIBUTE, pressedControls } from "@/framework/pressedControls";
 
 /**
  * A button without a look, which every other button stands on. With an address it is a link: a page of the journal opens
- * in place and another site in a new tab.
+ * in place and another site in a new tab. While the request its press sent is on its way, it shows its spinner and takes
+ * no second press.
  */
 
 // ----------[ Setup ]----------
@@ -17,7 +19,11 @@ const props = withDefaults(defineProps<ButtonProps>(), {
     href: undefined,
 });
 
+const CONTROL_KEY = useId();
+
 // ----------[ Computed ]----------
+
+const isBusy = computed(() => props.pending || pressedControls.isBusy(CONTROL_KEY));
 
 const isOutside = computed(() => isDifferentSite(props.href));
 
@@ -37,11 +43,14 @@ const tag = computed(() => {
         :target="isOutside ? '_blank' : undefined"
         :rel="isOutside ? 'noopener noreferrer' : undefined"
         :type="href === undefined ? type : undefined"
-        :disabled="href === undefined ? disabled || pending : undefined"
-        :aria-busy="pending || undefined"
+        :disabled="href === undefined ? disabled || isBusy : undefined"
+        :aria-busy="isBusy || undefined"
+        :aria-disabled="href !== undefined && isBusy ? true : undefined"
+        :class="{ 'pointer-events-none': isBusy }"
+        :[CONTROL_ATTRIBUTE]="CONTROL_KEY"
     >
-        <slot />
-        <template v-if="pending">
+        <slot :is-busy="isBusy" />
+        <template v-if="isBusy">
             <Spinner class="absolute inset-0 m-auto" />
         </template>
     </component>

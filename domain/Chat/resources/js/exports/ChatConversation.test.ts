@@ -34,6 +34,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: ChatConversation } = await import("./ChatConversation.vue");
 const { dayTime } = await import("@shared/format");
 const { clockTime } = await import("@shared/format");
+const { timeLineOf } = await import("../components/conversation/chatTimes");
 const { default: ChatComposer } = await import("../components/form/ChatComposer.vue");
 const { default: ChatRefusedMessage } = await import("../components/form/ChatRefusedMessage.vue");
 const { default: ChatPendingMessage } = await import("../components/list/ChatPendingMessage.vue");
@@ -375,4 +376,21 @@ it("shows a sent message as it rises until the chat holds it, without a gap afte
     await page.setProps({ newestEntries: list([entry("m1", "message"), own]) });
 
     expect(page.findComponent(ChatPendingMessage).exists()).toBe(false);
+});
+
+it("draws the line of time a sent message will get above its bubble, so nothing moves when it lands", async () => {
+    submit.mockClear();
+    const hourAgo = new Date(Date.now() - 2 * 3_600_000).toISOString();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("m1", "message", { at: hourAgo })]) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+
+    const lines = page.findAllComponents(ChatDivider);
+
+    expect(lines.at(-1)?.props("text")).toBe(timeLineOf(new Date().toISOString(), hourAgo, new Date()));
 });

@@ -1,8 +1,28 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { expect, it } from "vitest";
-import BaseButton from "./BaseButton.vue";
-import PrimaryButton from "./PrimaryButton.vue";
+import { expect, it, vi } from "vitest";
+import { nextTick } from "vue";
+
+type Listener = (event: { detail: { visit: { id: string; method: string } } }) => void;
+
+const listeners = vi.hoisted(() => new Map<string, Listener[]>());
+
+vi.mock("@inertiajs/vue3", async (original) => {
+    const inertia = await original<typeof import("@inertiajs/vue3")>();
+    const on = (name: string, listener: Listener) => listeners.set(name, [...(listeners.get(name) ?? []), listener]);
+
+    return { ...inertia, router: { ...inertia.router, on } };
+});
+
+const { default: BaseButton } = await import("./BaseButton.vue");
+const { default: PrimaryButton } = await import("./PrimaryButton.vue");
+const { pressedControls } = await import("@/framework/pressedControls");
+
+pressedControls.watch();
+
+function emit(name: string, id: string): void {
+    listeners.get(name)?.forEach((listener) => listener({ detail: { visit: { id, method: "post" } } }));
+}
 
 it("opens another site's address in a new tab as a plain link", () => {
     const button = mount(BaseButton, {
@@ -46,4 +66,22 @@ it("downloads a file from a framed button as a plain link, never a page visit", 
 
     expect(button.element.tagName).toBe("A");
     expect(button.attributes("download")).toBeDefined();
+});
+
+it("shows its spinner and takes no second press while the request its press sent is on its way, by itself", async () => {
+    const button = mount(PrimaryButton, {
+        attachTo: document.body,
+        attrs: { onClick: () => emit("start", "save-1") },
+        slots: { default: "Save" },
+    });
+
+    await button.trigger("click");
+
+    expect(button.attributes()).toMatchObject({ disabled: "", "aria-busy": "true" });
+
+    emit("finish", "save-1");
+    await nextTick();
+
+    expect(button.attributes("disabled")).toBeUndefined();
+    button.unmount();
 });

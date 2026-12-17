@@ -4,7 +4,6 @@ import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Tooltip from "@components/display/Tooltip.vue";
-import Spinner from "@components/feedback/Spinner.vue";
 
 /**
  * Renders its default slot as it is, with no tooltip around it and nothing to describe it; its one button is the
@@ -80,7 +79,7 @@ const PlainSlot = (
                 :aria-pressed="pressed"
                 :aria-haspopup="haspopup"
                 :aria-expanded="expanded"
-                :aria-busy="busy ? true : undefined"
+                :pending="busy"
                 :disabled="disabled"
                 class="relative inline-flex shrink-0 items-center justify-center rounded-control transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40"
                 :class="[
@@ -91,16 +90,12 @@ const PlainSlot = (
                         xs: 'size-4.5',
                     }[size],
                     look,
-                    busy && 'pointer-events-none',
                 ]"
             >
-                <template v-if="busy">
-                    <Spinner size="md" />
+                <template #default="{ isBusy }">
+                    <Icon :name="icon" :size="iconSize" :class="{ invisible: isBusy }" />
+                    <slot name="badge" />
                 </template>
-                <template v-else>
-                    <Icon :name="icon" :size="iconSize" />
-                </template>
-                <slot name="badge" />
             </BaseButton>
         </template>
     </component>

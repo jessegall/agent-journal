@@ -26,6 +26,8 @@ withDefaults(defineProps<FramedButtonProps & { colors: string }>(), {
         class="relative inline-flex items-center rounded-button border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45"
         :class="[colors, size === 'small' ? 'h-6 px-[9px] text-small' : 'h-7 px-[11px] text-field']"
     >
-        <span class="inline-flex items-center gap-1.5" :class="{ invisible: pending }"><slot /></span>
+        <template #default="{ isBusy }">
+            <span class="inline-flex items-center gap-1.5" :class="{ invisible: isBusy }"><slot /></span>
+        </template>
     </BaseButton>
 </template>
