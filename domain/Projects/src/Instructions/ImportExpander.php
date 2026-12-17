@@ -97,7 +97,7 @@ final readonly class ImportExpander
             $target,
         ];
 
-        $path->assertReadable($chain, $walk->chain);
+        $path->assertReadable($chain, $walk->chain, $walk->format->privateFiles);
 
         if (in_array($path->value, $walk->format->files, true)) {
             return '';

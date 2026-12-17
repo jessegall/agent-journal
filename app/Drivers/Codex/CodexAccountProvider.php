@@ -328,6 +328,7 @@ final readonly class CodexAccountProvider extends AccountProvider
             'importPrefix' => None::create(),
             'importDepth' => 0,
             'maxBytes' => new Some(32768),
+            'privateFiles' => [],
         ]);
     }
 

@@ -21,6 +21,7 @@ final class InstructionFileFormat extends JournalDto
      * @param  Option<string>  $importPrefix
      * @param  int  $importDepth
      * @param  Option<int>  $maxBytes
+     * @param  list<string>  $privateFiles  the names of the program's files of one person, which no import may reach
      */
     public function __construct(
         public readonly array $files,
@@ -30,5 +31,6 @@ final class InstructionFileFormat extends JournalDto
         public readonly int $importDepth,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $maxBytes,
+        public readonly array $privateFiles,
     ) {}
 }

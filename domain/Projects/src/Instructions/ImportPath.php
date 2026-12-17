@@ -15,11 +15,6 @@ use PhpOption\Some;
 final readonly class ImportPath
 {
     /**
-     * The private file.
-     */
-    private const string PRIVATE_FILE = 'CLAUDE.local.md';
-
-    /**
      * The journal folder.
      */
     private const string JOURNAL_FOLDER = '.journal';
@@ -72,19 +67,22 @@ final readonly class ImportPath
     }
 
     /**
-     * Refuses a path outside the folder, a private file, and a file already on the chain, naming the chain.
+     * Refuses a path outside the folder, one of the program's private files or the journal's folder, and a file already
+     * on the chain, naming the chain.
      *
      * @param  list<string>  $chain
      * @param  list<string>  $imported
+     * @param  list<string>  $privateFiles
      * @return void
      */
-    public function assertReadable(array $chain, array $imported): void
+    public function assertReadable(array $chain, array $imported, array $privateFiles): void
     {
         if ($this->isOutside) {
             throw InstructionRefused::importRefused($chain, __('core.instructions.import_reason.outside'));
         }
 
-        $isPrivate = basename($this->value) === self::PRIVATE_FILE || str_starts_with($this->value, self::JOURNAL_FOLDER.'/');
+        $isPrivateFile = in_array(basename($this->value), $privateFiles, true);
+        $isPrivate = $isPrivateFile || str_starts_with($this->value, self::JOURNAL_FOLDER.'/');
 
         if ($isPrivate) {
             throw InstructionRefused::importRefused($chain, __('core.instructions.import_reason.private'));

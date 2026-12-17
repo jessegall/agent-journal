@@ -346,6 +346,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
             'importPrefix' => new Some('@'),
             'importDepth' => 4,
             'maxBytes' => None::create(),
+            'privateFiles' => [
+                'CLAUDE.local.md',
+            ],
         ]);
     }
 
