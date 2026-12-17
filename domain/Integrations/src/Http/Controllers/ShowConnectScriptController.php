@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Engine\Http\Contracts\InstallationAddress;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\Response;
 use Illuminate\View\Factory;
@@ -19,22 +20,34 @@ final readonly class ShowConnectScriptController
      */
     private const string VIEW = 'resources/views/github-handover-script.blade.php';
 
-    public function __construct(private Factory $views) {}
+    public function __construct(
+        private Factory $views,
+        private InstallationAddress $address,
+    ) {}
 
     /**
      * Answers the script that posts the GitHub CLI's token to the connect route.
      */
     public function __invoke(string $code): Response
     {
-        IntegrationAccount::query()->waitingOnCode($code)->option()->getOrThrow(new NotFoundHttpException());
+        IntegrationAccount::query()->waitingOnCode($code)->option()->filter(self::allowsCommandLine(...))
+            ->getOrThrow(new NotFoundHttpException());
 
         $data = [
-            'connectAddress' => route('integrations.connect'),
+            'connectAddress' => $this->address->route('integrations.connect'),
             'code' => $code,
         ];
 
         $script = $this->views->file(dirname(__DIR__, 3).'/'.self::VIEW, $data)->render();
 
         return new Response($script, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * Whether the account's service lets a person connect it from the command line.
+     */
+    private static function allowsCommandLine(IntegrationAccount $account): bool
+    {
+        return $account->allowsCommandLine();
     }
 }

@@ -27,6 +27,8 @@ return [
     'account_refused.not_connected' => 'Integration :number is not connected.',
     'account_refused.token_refused' => ':provider does not accept the token.',
     'account_refused.unavailable' => 'This service is not offered right now, or its file changed how it signs in. Connect the account again.',
+    'account_refused.reconnect' => 'The saved token of this account can no longer be read. Disconnect it and connect it again.',
+    'account_refused.retry' => 'The journal cannot reach its store of secrets right now. Try again in a moment.',
 
     // ----------[ Account Resource ]----------
 
@@ -50,6 +52,7 @@ return [
     'clone.commit_gone' => 'That commit no longer exists in the repository. Choose the repository again to get the latest.',
     'clone.failed' => 'The repository could not be cloned. Try again.',
     'clone.incomplete' => ':repository uses Git LFS or submodules from other sources, which cloning does not support yet.',
+    'clone.disconnected' => 'The GitHub account was disconnected before the clone finished.',
 
     // ----------[ Empty Notice ]----------
 
@@ -203,4 +206,8 @@ return [
     // ----------[ Running Work ]----------
 
     'running_work' => 'Clones :repository',
+
+    // ----------[ Connect Line ]----------
+
+    'connect_line.refused' => 'Download refused',
 ];

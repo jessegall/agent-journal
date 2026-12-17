@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
 use Domain\Integrations\Support\GithubClient;
+use Domain\Integrations\Support\IntegrationCredentials;
 use Override;
 
 /**
@@ -28,7 +28,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     public function __construct(
         private GithubRepositoriesRequest $request,
         private SetupGithubAccountResolver $setup,
-        private SecretStorage $secrets,
+        private IntegrationCredentials $credentials,
         private GithubClient $github,
     ) {}
 
@@ -44,7 +44,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
         $words = $this->request->words();
 
         try {
-            $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
+            $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
 
             return [
                 'repositories' => $this->github->repositoriesOf($token, $words),

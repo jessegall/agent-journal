@@ -26,6 +26,7 @@ final readonly class UpdateIntegrationAccountController
     public function __invoke(ConnectRequest $request): Response
     {
         $account = IntegrationAccount::query()->waitingOnCode($request->code())->option()
+            ->filter(self::allowsCommandLine(...))
             ->getOrThrow(IntegrationAccountRefused::codeRefused());
 
         $data = UpdateIntegrationAccountData::from(['code' => $request->code(), 'token' => $request->token()]);
@@ -33,5 +34,13 @@ final readonly class UpdateIntegrationAccountController
         $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data));
 
         return new Response('Connected.', 200, ['Content-Type' => 'text/plain']);
+    }
+
+    /**
+     * Whether the account's service lets a person connect it from the command line.
+     */
+    private static function allowsCommandLine(IntegrationAccount $account): bool
+    {
+        return $account->allowsCommandLine();
     }
 }

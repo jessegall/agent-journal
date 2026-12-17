@@ -6,14 +6,15 @@ namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Requests\GitCredentialRequest;
+use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\IntegrationCredentials;
 use Illuminate\Http\Response;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -33,7 +34,8 @@ final readonly class ShowAgentGitCredentialsController
     private const string HOST = 'github.com';
 
     public function __construct(
-        private SecretStorage $secrets,
+        private IntegrationCredentials $credentials,
+        private IntegrationRegistry $services,
         private ActorResolver $actors,
         private InboxesApi $inboxes,
     ) {}
@@ -48,7 +50,7 @@ final readonly class ShowAgentGitCredentialsController
 
         $agent = $this->actors->actorOf(ActAsDriverRun::runOf($request)->actor_id);
         $account = $this->connectedAccountNear($agent)->getOrCall(static fn (): never => abort(404));
-        $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
+        $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
         $body = 'username='.self::USERNAME."\npassword={$token}\n";
 
         return new Response($body, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
@@ -64,10 +66,10 @@ final readonly class ShowAgentGitCredentialsController
     {
         $memberIds = $this->inboxes->fellowMemberIdsOf($agent);
 
-        return IntegrationAccount::query()
-            ->ofAnyActor($memberIds)
-            ->ofProvider(IntegrationManifestData::GITHUB)
-            ->withStatus(IntegrationAccountStatus::Connected)
-            ->option();
+        foreach ($this->services->find(IntegrationManifestData::GITHUB) as $github) {
+            return IntegrationAccount::query()->ofAnyActor($memberIds)->approvedFor($github)->option();
+        }
+
+        return None::create();
     }
 }

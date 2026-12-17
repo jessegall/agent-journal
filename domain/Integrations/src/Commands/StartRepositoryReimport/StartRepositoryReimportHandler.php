@@ -7,11 +7,11 @@ namespace Domain\Integrations\Commands\StartRepositoryReimport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
+use Domain\Integrations\Support\IntegrationCredentials;
 use Domain\Projects\ProjectsApi;
 use Generator;
 
@@ -20,7 +20,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
 {
     public function __construct(
         private GithubClient $github,
-        private SecretStorage $secrets,
+        private IntegrationCredentials $credentials,
         private ProjectsApi $projects,
     ) {}
 
@@ -38,7 +38,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
         $projectId = $import->project_id->get();
         $newest = RepositoryImport::query()->ofProject($projectId)->newestNumberFirst()->firstOrFail();
         $account = $import->account;
-        $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
+        $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
         $values = $this->newestValuesOf($token, $import->repository);
         $fill = $this->projects->reserveImportDestination($projectId);
 

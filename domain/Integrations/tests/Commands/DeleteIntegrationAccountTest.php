@@ -6,9 +6,14 @@ namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\ProjectsApi;
+use Illuminate\Support\Facades\Bus;
 
 #[CommandTest(DeleteIntegrationAccountCommand::class)]
 final class DeleteIntegrationAccountTest extends EngineTestCase
@@ -30,6 +35,26 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
 
         $this->assertDatabaseCount('integration_accounts', 0);
         $this->assertSame(0, $secrets->count());
+    }
+
+    public function test_disconnecting_fails_the_folder_an_unfinished_clone_was_filling(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $this->agentsDisk();
+
+        $account = $this->connectedAccount($this->actor());
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+
+        $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
+
+        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
+
+        $this->assertSame(StorageOperationStatus::Failed, $fill->status);
+        $this->assertSame(__('integrations.clone.disconnected'), $fill->outcome);
+        $this->assertDatabaseCount('repository_imports', 0);
     }
 
     public function test_a_waiting_account_goes_with_no_secret_to_erase(): void

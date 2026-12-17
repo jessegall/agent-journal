@@ -53,4 +53,20 @@ final class IntegrationAccountRefused extends DomainRefusal
     {
         return new self('integration.token_refused', __('integrations.account_refused.token_refused', ['provider' => $provider]), 'token');
     }
+
+    /**
+     * Refuses an account whose saved token can no longer be read, which only connecting it again repairs.
+     */
+    public static function reconnect(Throwable $cause): self
+    {
+        return new self('integration.reconnect', __('integrations.account_refused.reconnect'), previous: $cause);
+    }
+
+    /**
+     * Refuses for now when the journal's store of secrets cannot be reached.
+     */
+    public static function retry(Throwable $cause): self
+    {
+        return new self('integration.retry', __('integrations.account_refused.retry'), previous: $cause);
+    }
 }

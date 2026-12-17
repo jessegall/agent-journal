@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\DeleteIntegrationAccount;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
- * Deletes an account; a listener erases its sealed token.
+ * Deletes an account, fails the project folders its unfinished clones were filling, and erases its sealed token.
  */
+#[Atomic]
 final readonly class DeleteIntegrationAccountCommand extends IntegrationAccountCommand
 {
     public function __construct(

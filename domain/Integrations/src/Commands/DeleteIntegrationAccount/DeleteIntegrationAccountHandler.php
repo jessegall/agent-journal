@@ -8,19 +8,31 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Projects\ProjectsApi;
 use Generator;
 
 #[Handles(DeleteIntegrationAccountCommand::class)]
 final readonly class DeleteIntegrationAccountHandler extends CommandHandler
 {
+    public function __construct(private ProjectsApi $projects) {}
+
     /**
-     * Deletes the account, and erases the token it held, when it held one.
+     * Deletes the account after failing the folders its unfinished clones were filling, and erases the token it held,
+     * when it held one.
      *
      * @param  IntegrationAccount  $account
      * @return Generator<mixed, EraseAccountToken>
      */
     public function handle(IntegrationAccount $account): Generator
     {
+        $reason = __('integrations.clone.disconnected');
+
+        foreach ($account->allWaitingImports() as $import) {
+            foreach ($import->fill_operation_id as $operationId) {
+                $this->projects->failImportFill($import->project_id->get(), $operationId, $reason);
+            }
+        }
+
         $account->delete();
 
         foreach ($account->secret_ref as $reference) {

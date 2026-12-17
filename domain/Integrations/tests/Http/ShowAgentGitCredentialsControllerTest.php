@@ -44,6 +44,17 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
             ->assertHeader('Cache-Control', 'no-store, private');
     }
 
+    public function test_an_account_whose_service_was_withdrawn_gives_no_login(): void
+    {
+        $this->withExceptionHandling();
+
+        $agent = $this->agentOfConnectedOwner();
+
+        $this->withdrawServices();
+
+        $this->loginResponseFor($agent, 'github.com')->assertNotFound();
+    }
+
     public function test_an_agent_that_shares_no_chat_with_the_owner_gets_nothing(): void
     {
         $this->withExceptionHandling();

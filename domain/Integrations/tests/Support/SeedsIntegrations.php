@@ -14,9 +14,12 @@ use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
+use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Integrations\Support\IntegrationManifestReader;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use PhpOption\None;
@@ -135,6 +138,19 @@ trait SeedsIntegrations
         $data = UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone'));
 
         return $this->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
+    }
+
+    /**
+     * Withdraws every service file, as an operator who removed them.
+     */
+    protected function withdrawServices(): void
+    {
+        $folder = storage_path('framework/testing/no-services-'.uniqid());
+        $files = new Filesystem();
+
+        $files->ensureDirectoryExists($folder);
+        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder));
+        $this->beforeApplicationDestroyed(static fn (): bool => $files->deleteDirectory($folder));
     }
 
     /**

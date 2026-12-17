@@ -8,11 +8,8 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Data\IntegrationAccountActionsData;
-use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\IntegrationManifestReader;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Illuminate\Filesystem\Filesystem;
 
 #[Tests(IntegrationAccountActionsData::class)]
 final class IntegrationAccountActionsDataTest extends EngineTestCase
@@ -40,10 +37,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $this->fakeGithub();
 
         $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($this->actor())->id);
-        $folder = storage_path('framework/testing/no-services-'.uniqid());
-
-        new Filesystem()->ensureDirectoryExists($folder);
-        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder));
+        $this->withdrawServices();
 
         $actions = IntegrationAccountActionsData::from($account);
         $reader = $account->toRecordReader();
@@ -52,7 +46,5 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $this->assertNotNull($actions->delete);
         $this->assertFalse($account->canClone());
         $this->assertContains(__('integrations.account.unavailable'), $reader->facts);
-
-        new Filesystem()->deleteDirectory($folder);
     }
 }

@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
+use App\Engine\Http\Contracts\InstallationAddress;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
@@ -247,6 +248,14 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * Whether the account's service lets a person connect it with the line that runs the service's command line tool.
+     */
+    public function allowsCommandLine(): bool
+    {
+        return $this->approvedService()->filter(self::hasCommandLine(...))->isDefined();
+    }
+
+    /**
      * Whether the account can give Git access for GitHub projects: connected under a file that still grants it.
      */
     public function canClone(): bool
@@ -338,6 +347,16 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return $this->imports()->newestNumberFirst();
     }
 
+    /**
+     * The imports of the account whose clone has not ended yet.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function waitingImports(): HasMany
+    {
+        return $this->imports()->waiting();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -406,6 +425,14 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * Whether the service signs in through its command line tool.
+     */
+    private static function hasCommandLine(IntegrationManifestData $service): bool
+    {
+        return $service->signIn->cli;
+    }
+
+    /**
      * Whether the service brings the journal's GitHub project flow.
      */
     private static function offersProjects(IntegrationManifestData $service): bool
@@ -454,15 +481,25 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     private function connectLine(): Option
     {
+        if (! $this->allowsCommandLine()) {
+            return None::create();
+        }
+
         return $this->oneTimeCode()->map(self::connectCommandFor(...));
     }
 
     /**
-     * The line that fetches and runs the script of the code.
+     * The line that fetches the script of the code from the journal's public address and runs it only once it arrived
+     * whole with a good answer.
      */
     private static function connectCommandFor(string $code): string
     {
-        return 'curl -fsSL "'.route('integrations.script', $code).'" | sh';
+        $address = Container::getInstance()->make(InstallationAddress::class);
+        $script = escapeshellarg($address->route('integrations.script', ['code' => $code]));
+        $refused = escapeshellarg(__('integrations.connect_line.refused'));
+
+        return "reply=$(curl -q -fsS --noproxy '*' --max-time 20 -w '%{http_code}' {$script})"
+            ." && case \"\$reply\" in *200) printf '%s\\n' \"\${reply%200}\" | sh ;; *) echo {$refused} >&2 ;; esac";
     }
 
     /**
@@ -520,6 +557,21 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     protected function ofAnyActor(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the query to the connected accounts whose sealed token the service's file still grants.
+     *
+     * @param  Builder<self>  $query
+     * @param  IntegrationManifestData  $service
+     */
+    #[Scope]
+    protected function approvedFor(Builder $query, IntegrationManifestData $service): void
+    {
+        $query->where('provider', $service->key)
+            ->where('status', IntegrationAccountStatus::Connected)
+            ->where('connection_hash', $service->connectionHash())
+            ->whereNotNull('secret_ref');
     }
 
     /**

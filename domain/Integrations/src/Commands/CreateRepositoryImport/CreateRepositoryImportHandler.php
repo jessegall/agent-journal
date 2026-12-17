@@ -7,12 +7,12 @@ namespace Domain\Integrations\Commands\CreateRepositoryImport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
+use Domain\Integrations\Support\IntegrationCredentials;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\StorageOperationResource;
@@ -23,7 +23,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
 {
     public function __construct(
         private GithubClient $github,
-        private SecretStorage $secrets,
+        private IntegrationCredentials $credentials,
         private ProjectsApi $projects,
     ) {}
 
@@ -70,7 +70,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         IntegrationAccount $account,
         CreateRepositoryImportData $data,
     ): CreateRepositoryImportData {
-        $token = $this->secrets->open($account->githubReference(), $account->secretOwner());
+        $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
         $preview = $this->github->previewOf($token, $data->repository);
         $commit = $data->commit === '' ? $preview->commit : $data->commit;
 

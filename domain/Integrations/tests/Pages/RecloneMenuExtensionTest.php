@@ -12,6 +12,7 @@ use App\Http\Menus\RecordMenu;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -31,6 +32,16 @@ final class RecloneMenuExtensionTest extends EngineTestCase
         $failed = $this->failedImport();
 
         $this->assertContains(self::GROUP, $this->groupKeysOf($failed));
+    }
+
+    public function test_a_withdrawn_service_offers_no_clone_again_and_refuses_one(): void
+    {
+        $failed = $this->failedImport();
+
+        $this->withdrawServices();
+
+        $this->assertNotContains(self::GROUP, $this->groupKeysOf($failed));
+        $this->assertThrows(fn () => $this->dispatch(new StartRepositoryReimportCommand($failed->id)), IntegrationAccountRefused::class);
     }
 
     public function test_a_project_whose_retry_runs_or_cloned_offers_no_clone_again(): void
