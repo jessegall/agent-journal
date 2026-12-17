@@ -151,7 +151,7 @@ describe("ContextMenu", () => {
         expect(event.defaultPrevented).toBe(true);
         expect(reloads[0]?.data.menuTarget).toBe("record/project%3Ap1");
         expect(reloads[0]?.data.menuPage).toBe(window.location.pathname);
-        expect(document.body.textContent).toContain("Delete…");
+        expect(document.body.textContent).toContain("Delete");
     });
 
     it("opens the page's menu in place of the browser's where nothing is marked, also with Shift held", async () => {
@@ -199,7 +199,7 @@ describe("ContextMenu", () => {
 
         await answer(reloads[2], replyTo(reloads[2]!, "Fresh"));
 
-        expect(document.body.textContent).toContain("Fresh…");
+        expect(document.body.textContent).toContain("Fresh");
     });
 
     it("opens on five shimmering rows while it reads its items, then shows the items in their place", async () => {
@@ -213,7 +213,7 @@ describe("ContextMenu", () => {
         await answer(reloads[0], replyTo(reloads[0]!));
 
         expect(document.querySelector("[data-menu-loading]")).toBeNull();
-        expect(document.body.textContent).toContain("Delete…");
+        expect(document.body.textContent).toContain("Delete");
     });
 
     it("shows a failed read with Retry, which reads again", async () => {
@@ -227,7 +227,7 @@ describe("ContextMenu", () => {
         await answer(reloads[1], replyTo(reloads[1]!));
 
         expect(reloads).toHaveLength(2);
-        expect(document.body.textContent).toContain("Delete…");
+        expect(document.body.textContent).toContain("Delete");
     });
 
     it("opens on the focused record with the Menu key and gives focus back to it on Escape", async () => {
@@ -268,7 +268,7 @@ describe("ContextMenu", () => {
         rightClick("first");
         await answer(reloads[0], replyTo(reloads[0]!));
 
-        expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Delete…");
+        expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Delete");
         vi.unstubAllGlobals();
     });
 

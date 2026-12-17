@@ -32,14 +32,6 @@ return [
     'inbox_actions.delete_question' => 'Delete this inbox?',
     'inbox_actions.deleted' => 'Inbox deleted.',
 
-    // ----------[ Inbox Form ]----------
-
-    'inbox_form.write' => 'Write a message',
-    'inbox_form.write_form.label' => 'Message',
-    'inbox_form.write_form.placeholder' => 'Write a message',
-    'inbox_form.write_form.submit' => 'Send',
-    'inbox_form.write_form.title' => 'Write to :label',
-
     // ----------[ Inbox Members ]----------
 
     'inbox_members.title' => 'Members',

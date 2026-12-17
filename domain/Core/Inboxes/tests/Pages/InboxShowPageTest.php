@@ -38,8 +38,7 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.owner', 'Core/Inboxes')
             ->where('frame.slotComponent.path', 'components/reader/InboxReader')
             ->where('reader.title', 'Team')
-            ->where('reader.menu.groups.0.items.0.label', __('inboxes.inbox_form.write'))
-            ->has('reader.menu.groups.1.items', 1)
+            ->where('reader.menu.groups', fn (Collection $groups): bool => self::hasNoWriteItem($groups))
             ->where('reader.menu.groups', fn (Collection $groups): bool => self::endsInDelete($groups))
             ->has('reader.sections', 0)
             ->where('members.title', 'Members')
@@ -116,6 +115,19 @@ final class InboxShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/inboxes/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+
+    /**
+     * Whether no item of the menu opens a form to write a message, which the chat itself is for.
+     *
+     * @param  Collection<int, array<string, mixed>>  $groups
+     * @return bool
+     */
+    private static function hasNoWriteItem(Collection $groups): bool
+    {
+        $menu = json_encode($groups->all(), JSON_THROW_ON_ERROR);
+
+        return ! str_contains($menu, '"inboxes.write"');
     }
 
     /**

@@ -98,7 +98,7 @@ describe("MenuDataGroups", () => {
         const view = draw();
         const deleted = view.findAll('[role="menuitem"]').at(-1);
 
-        expect(deleted?.text()).toBe("Delete…");
+        expect(deleted?.text()).toBe("Delete");
         expect(deleted?.classes()).toContain("text-danger");
         expect(view.text()).toContain("E");
     });

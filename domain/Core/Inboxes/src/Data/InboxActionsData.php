@@ -15,14 +15,13 @@ use Domain\Core\Inboxes\Models\Inbox;
 final class InboxActionsData extends RecordActionsData
 {
     /**
-     * Writing to the inbox and renaming it, then deleting it.
+     * Renaming the inbox, then deleting it.
      */
     public static function fromInbox(Inbox $inbox): self
     {
         $resource = $inbox->asResource();
 
         return self::of([])
-            ->withPrimaryForm(__('inboxes.inbox_form.write'), InboxFormFactory::writeForm($resource))
             ->withForm(InboxFormFactory::RENAME, InboxFormFactory::renameForm($resource))
             ->withDelete(DeleteInboxCommand::class, $inbox->id, __('inboxes.inbox_actions.delete_question'), __('inboxes.inbox_actions.deleted'));
     }
