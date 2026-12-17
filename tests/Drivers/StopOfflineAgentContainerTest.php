@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerProgramLauncher;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
@@ -12,6 +13,8 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
@@ -96,6 +99,10 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
     private function startContainerOf(string $actorId): void
     {
+        $tokenHash = DriverRun::hashOf("run-{$actorId}");
+
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', $tokenHash, StreamJsonDriver::class, None::create()));
+
         $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
 
         $this->app->make(ProgramLauncher::class)->start($start);

@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\None;
 
 #[CommandTest(UpdateStaleActorPresencesCommand::class)]
 final class UpdateStaleActorPresencesTest extends EngineTestCase
@@ -29,5 +34,23 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
         $this->assertDatabaseHas('actor_presences', ['actor_id' => $staleActorId, 'is_online' => false]);
         $this->assertDatabaseHas('actor_presences', ['actor_id' => $recentActorId, 'is_online' => true]);
         $this->assertRaised(ActorPresenceUpdated::class, fn (ActorPresenceUpdated $updated): bool => $updated->actorId === $staleActorId && ! $updated->isOnline);
+    }
+
+    public function test_an_agent_on_the_users_machine_goes_offline_without_asking_for_a_container(): void
+    {
+        $launcher = $this->mock(ProgramLauncher::class)->shouldIgnoreMissing();
+        $actorId = $this->newActor()->getKey();
+        $tokenHash = DriverRun::hashOf('terminal-token');
+
+        $launcher->shouldNotReceive('agentContainerStartedAt');
+
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', $tokenHash, TerminalDriver::class, None::create()));
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+
+        $this->travel(16)->minutes();
+
+        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+
+        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => false]);
     }
 }

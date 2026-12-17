@@ -87,6 +87,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notStopRequested()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
@@ -808,6 +809,19 @@ final class DriverRun extends RootModel
     protected function openOfActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId)->where('is_ended', false);
+    }
+
+    /**
+     * Limits the runs to those of the actors, ended or not.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     * @return void
+     */
+    #[Scope]
+    protected function ofActors(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
     }
 
     /**
