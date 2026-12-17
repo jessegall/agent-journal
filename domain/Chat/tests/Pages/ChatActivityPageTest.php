@@ -70,6 +70,7 @@ final class ChatActivityPageTest extends EngineTestCase
         $origin = new RunOrigin($runId, $actor->getKey(), InboxSubject::of($chat->id));
 
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
+
         $this->app->make(Dispatcher::class)->dispatch(new ToolRefused('tasks_create', $origin, $reason));
 
         $this->get(route('chats.activity', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page

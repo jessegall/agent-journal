@@ -19,6 +19,7 @@ use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
+use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\WakeTerminalProgramController;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
@@ -93,6 +94,10 @@ Route::withoutMiddleware([
     PreventRequestForgery::class,
 ])->middleware(ActAsDriverRun::class)->group(function (): void {
     Route::post('/hooks/journal/terminal-wake', WakeTerminalProgramController::class)->name('terminals.wake');
+
+    Route::post('/hooks/journal/terminal-processes', TakeTerminalProcessWorkController::class)
+        ->name('terminals.processes');
+
     Route::post('/terminal/sessions/sign', SignTerminalChatController::class)->name('terminals.sign');
 
     Route::get('/terminal/menus/v1/settings', ShowSettingsMenuController::class)

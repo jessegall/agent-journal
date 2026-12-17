@@ -10,6 +10,7 @@ use App\Http\Controllers\Hooks\FileChangesController;
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Controllers\Hooks\ShellLineController;
 use App\Http\Controllers\Hooks\ShellSegmentController;
+use App\Http\Controllers\Hooks\ShellSegmentOutputController;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use App\Http\Controllers\Records\DownloadRecordController;
 use App\Http\Controllers\RunReaderActionController;
@@ -76,6 +77,7 @@ Route::withoutMiddleware([PreventRequestForgery::class, TrimStrings::class, Conv
         Route::post('/hooks/{provider}', HookController::class)->middleware(ActAsDriverRun::class)->name('hooks');
         Route::post('/shell-lines', ShellLineController::class)->middleware(ActAsDriverRun::class)->name('shell-lines');
         Route::post('/shell-segments/{segment}', ShellSegmentController::class)->name('shell-segments');
+        Route::post('/shell-segments/{segment}/output', ShellSegmentOutputController::class)->name('shell-segments.output');
         Route::post('/file-changes', FileChangesController::class)->middleware(ActAsDriverRun::class)->name('file-changes');
     });
 

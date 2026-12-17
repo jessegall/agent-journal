@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -70,6 +71,17 @@ final readonly class DriverRegistry
     public function fileWatcherFor(string $class): FileWatcher
     {
         return $this->driverFor($class)->fileWatcher();
+    }
+
+    /**
+     * The launcher that runs the background processes of the driver's runs.
+     *
+     * @param  class-string<Driver>  $class
+     * @return ProcessLauncher
+     */
+    public function processLauncherFor(string $class): ProcessLauncher
+    {
+        return $this->container->make($class::processLauncher());
     }
 
     /**

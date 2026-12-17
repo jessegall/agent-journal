@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers;
+
+use App\Drivers\Data\TerminalProcessStartData;
+use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\ProcessStartOptions;
+use Override;
+
+/**
+ * Runs the background processes of an agent in a terminal on its user's machine: the waiter beside its chat takes each
+ * start and stop at its next poll, runs the command in the chat's folder and reports with the process's own key.
+ */
+final readonly class TerminalProcessLauncher implements ProcessLauncher
+{
+    public function __construct(private TerminalProcessQueue $queue) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canStartFor(string $actorId): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function start(ProcessStartOptions $start): bool
+    {
+        $data = TerminalProcessStartData::from([
+            'process' => $start->processId,
+            'command' => $start->command,
+            'key' => $start->token,
+        ]);
+
+        $this->queue->addStart($start->actorId, $data);
+
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function outputOf(string $actorId, string $processId): string
+    {
+        return $this->queue->outputOf($processId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function stop(string $actorId, string $processId): void
+    {
+        $this->queue->addStop($actorId, $processId);
+    }
+}

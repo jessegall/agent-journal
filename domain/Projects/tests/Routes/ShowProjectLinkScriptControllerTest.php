@@ -305,6 +305,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::ensureDirectoryExists($folder);
         File::ensureDirectoryExists("{$home}/.agent-journal/stub");
+
         File::put("{$home}/.agent-journal/stub/journal", "#!/bin/sh\n");
         File::put("{$home}/.zshrc", $kept.$old.$kept);
 

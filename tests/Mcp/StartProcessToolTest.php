@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -15,6 +18,9 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\StartProcessTool;
+use Illuminate\Testing\TestResponse;
+use PhpOption\None;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Drivers\AgentContainerTestCase;
 
 #[ToolTest(StartProcessTool::class)]
@@ -83,5 +89,52 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Finished, $process->status);
         $this->assertSame(127, $process->exit_code->get());
+    }
+
+    public function test_a_terminal_agents_process_goes_to_the_waiter_beside_its_chat_and_ends_with_what_it_reported(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $token = 'token-of-the-terminal-run';
+        $command = new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf($token), TerminalDriver::class, None::create());
+        $runId = $this->dispatch($command)->id;
+
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->firstOrFail());
+
+        JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => self::COMMAND])->assertHasNoErrors();
+
+        $process = Process::query()->runningInBackground()->ofActor($actorId)->firstOrFail();
+        $work = $this->withToken($token)->post(route('terminals.processes'))->assertOk();
+        $key = $work->json('starts.0.key');
+
+        $this->assertSame($process->id, $work->json('starts.0.process'));
+        $this->assertSame(self::COMMAND, $work->json('starts.0.command'));
+
+        $this->withToken($token)->post(route('terminals.processes'))->assertNoContent();
+
+        $this->reportOutput($process->id, 'another-key')->assertUnauthorized();
+        $this->reportOutput($process->id, $key)->assertNoContent();
+
+        $this->withToken($key)
+            ->postJson(route('shell-segments', ['segment' => $process->id]), ['signal' => 'stopped', 'exitCode' => 0])
+            ->assertNoContent();
+
+        $finished = $process->fresh();
+
+        $this->assertSame(ProcessStatus::Finished, $finished->status);
+        $this->assertSame('printed', $finished->output->get());
+    }
+
+    /**
+     * Reports that the process printed a line, as the waiter does with the key it was given.
+     *
+     * @param  string  $processId
+     * @param  string  $key
+     * @return TestResponse<Response>
+     */
+    private function reportOutput(string $processId, string $key): TestResponse
+    {
+        $address = route('shell-segments.output', ['segment' => $processId]);
+
+        return $this->call('POST', $address, server: ['HTTP_AUTHORIZATION' => "Bearer {$key}"], content: 'printed');
     }
 }

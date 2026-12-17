@@ -6,8 +6,8 @@ namespace App\Engine\Shell\Jobs;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
-use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
@@ -35,7 +35,7 @@ final readonly class StartProcess implements Job
     /**
      * Starts the process, or writes that it did not start.
      */
-    public function handle(ShellSegmentCache $segments, ProcessLauncher $launcher, CommandBus $commands): void
+    public function handle(ShellSegmentCache $segments, DriverRegistry $drivers, CommandBus $commands): void
     {
         $process = Process::query()->findOrFail($this->processId);
         $token = Str::random(self::TOKEN_LENGTH);
@@ -43,7 +43,7 @@ final readonly class StartProcess implements Job
 
         $segments->registerProcess($process->actor_id, $this->processId, $process->command, $token);
 
-        if ($launcher->start($start)) {
+        if ($drivers->processLauncherFor($process->driver)->start($start)) {
             return;
         }
 

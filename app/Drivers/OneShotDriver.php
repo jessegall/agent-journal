@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
 
 /**
@@ -56,5 +57,14 @@ abstract readonly class OneShotDriver implements Driver
     public function fileWatcher(): FileWatcher
     {
         return new FolderScanWatcher();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function processLauncher(): string
+    {
+        return ProcessLauncher::class;
     }
 }

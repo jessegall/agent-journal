@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
-use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
@@ -26,7 +26,7 @@ final readonly class ProcessReader
      */
     private const int LINES_LIMIT = 200;
 
-    public function __construct(private ProcessLauncher $launcher) {}
+    public function __construct(private DriverRegistry $drivers) {}
 
     /**
      * The process with what it printed so far, cut to its last lines.
@@ -159,7 +159,9 @@ final readonly class ProcessReader
             return $process;
         }
 
-        return $process->withOutput($this->launcher->outputOf($process->actorId, $process->id));
+        $launcher = $this->drivers->processLauncherFor($process->driver);
+
+        return $process->withOutput($launcher->outputOf($process->actorId, $process->id));
     }
 
     /**
@@ -172,7 +174,8 @@ final readonly class ProcessReader
             return $process;
         }
 
-        $printed = $this->launcher->outputOf($process->actorId, $process->id);
+        $launcher = $this->drivers->processLauncherFor($process->driver);
+        $printed = $launcher->outputOf($process->actorId, $process->id);
         $end = mb_substr($printed, -ProcessOutputColumn::END_CHARACTERS);
 
         return $process->withOutput($end);

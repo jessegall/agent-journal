@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Data;
+
+use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+
+/**
+ * The processes the waiter beside a terminal chat starts and stops for its agent.
+ */
+final class TerminalProcessWorkData extends JournalData
+{
+    /**
+     * @param  list<TerminalProcessStartData>  $starts
+     * @param  list<string>  $stops  the ids of the processes to stop
+     */
+    public function __construct(
+        #[DataCollectionOf(TerminalProcessStartData::class)]
+        public readonly array $starts,
+        public readonly array $stops,
+    ) {}
+
+    /**
+     * The work of one start.
+     */
+    public static function ofStart(TerminalProcessStartData $start): self
+    {
+        return new self([$start], []);
+    }
+
+    /**
+     * The work of one stop of the process.
+     */
+    public static function ofStop(string $processId): self
+    {
+        return new self([], [$processId]);
+    }
+
+    /**
+     * This work followed by the other's.
+     */
+    public function followedBy(self $other): self
+    {
+        return new self([...$this->starts, ...$other->starts], [...$this->stops, ...$other->stops]);
+    }
+
+    /**
+     * Whether nothing waits.
+     */
+    public function isEmpty(): bool
+    {
+        return $this->starts === [] && $this->stops === [];
+    }
+}

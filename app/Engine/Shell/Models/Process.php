@@ -7,6 +7,8 @@ namespace App\Engine\Shell\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Casts\DriverCast;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
@@ -43,6 +45,7 @@ use PhpOption\Some;
  * @property Option<string> $name
  * @property Option<int> $exit_code
  * @property Option<string> $working_folder
+ * @property class-string<Driver> $driver
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -72,6 +75,8 @@ final class Process extends RootModel
     ];
 
     /**
+     * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
+     *
      * @return array<string, string>
      */
     #[Override]
@@ -83,6 +88,7 @@ final class Process extends RootModel
             'name' => OptionCast::class,
             'exit_code' => OptionCast::class,
             'working_folder' => OptionCast::class,
+            'driver' => DriverCast::class,
         ];
     }
 
@@ -99,6 +105,7 @@ final class Process extends RootModel
 
         $process->actor_id = $run->actor_id;
         $process->run_id = $run->id;
+        $process->driver = $run->driver;
         $process->working_folder = $run->working_folder;
 
         $process->save();
@@ -126,6 +133,7 @@ final class Process extends RootModel
         $process->id = $process->newUniqueId();
         $process->actor_id = $actor->getKey();
         $process->run_id = $run->id;
+        $process->driver = $run->driver;
         $process->working_folder = $run->working_folder;
         $process->tool_call_id = $process->id;
 
@@ -260,6 +268,7 @@ final class Process extends RootModel
             'name',
             'exit_code',
             'working_folder',
+            'driver',
             'created_at',
             'updated_at',
             ProcessOutputColumn::end(),

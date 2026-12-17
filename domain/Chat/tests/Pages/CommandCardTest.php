@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
@@ -82,6 +83,7 @@ final class CommandCardTest extends EngineTestCase
             'name' => $name,
             'exit_code' => None::create(),
             'working_folder' => None::create(),
+            'driver' => StreamJsonDriver::class,
         ]);
     }
 }

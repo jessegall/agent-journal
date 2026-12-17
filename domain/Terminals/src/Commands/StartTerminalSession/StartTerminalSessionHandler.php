@@ -102,12 +102,14 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
 
         $project = RecordReference::to(Project::class, $command->projectId);
+
         $chatData = CreateChatData::from([
             'label' => $command->data->name,
             'model' => $command->data->model,
             'effort' => $command->data->effort,
             'driver' => $command->data->driver,
         ]);
+
         $inboxId = $this->chats->createChat($accountId, $chatData, None::create(), None::create(), new Some($project));
         $agentActorId = $this->agentOf($inboxId);
 

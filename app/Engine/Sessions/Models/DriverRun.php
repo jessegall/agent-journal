@@ -318,6 +318,17 @@ final class DriverRun extends RootModel
         $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
     }
 
+    /**
+     * Writes the journal tool's refusal on the run's newest request of that tool that has none yet; nothing when the
+     * run holds no such request.
+     */
+    public function recordToolRefusal(ToolRefusalData $data): void
+    {
+        foreach ($this->firstUnrefusedRequestsOfJournalTool($data->toolName) as $request) {
+            $request->refuse($data->reason);
+        }
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -447,17 +458,6 @@ final class DriverRun extends RootModel
         $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
 
         return $hooks->nativeSubagentOf($payload);
-    }
-
-    /**
-     * Writes the journal tool's refusal on the run's newest request of that tool that has none yet; nothing when the
-     * run holds no such request.
-     */
-    public function recordToolRefusal(ToolRefusalData $data): void
-    {
-        foreach ($this->firstUnrefusedRequestsOfJournalTool($data->toolName) as $request) {
-            $request->refuse($data->reason);
-        }
     }
 
     // ----------[ Relations ]----------

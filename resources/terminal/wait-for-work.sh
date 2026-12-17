@@ -18,6 +18,7 @@ main() {
     asked=0
     while program_lives "$program_pid"; do
         asked=$(sign_now_and_then "$origin" "$asked")
+        take_processes "$origin" "$folder"
         status=$(ask_wake "$origin" "$answer")
         case "$status" in
             200) wake_program "$(chosen_way "$program" "$answer.headers" "$folder")" "$folder" "$answer"; delay=2 ;;
@@ -52,11 +53,45 @@ take_lock() {
 }
 
 release_lock() {
-    rm -rf "$1/wake.lock" "$1/wake.answer" "$1/wake.answer.headers"
+    rm -rf "$1/wake.lock" "$1/wake.answer" "$1/wake.answer.headers" "$1/processes.json"
 }
 
 program_lives() {
     kill -0 "$1" 2> /dev/null
+}
+
+# The journal answers with the processes its agent started and stopped; each runs in the chat's folder beside this waiter.
+take_processes() {
+    local work
+    work="$2/processes.json"
+    [ "$(post_with_token "$1/hooks/journal/terminal-processes" "$work" || printf '000')" = 200 ] || return 0
+    start_processes "$1" "$2" "$work"
+    stop_processes "$2" "$work"
+    rm -f -- "$work"
+}
+
+start_processes() {
+    local count index process key command
+    count=$(jq '.starts | length' "$3")
+    index=0
+    while [ "$index" -lt "$count" ]; do
+        process=$(jq -r ".starts[$index].process" "$3")
+        key=$(jq -r ".starts[$index].key" "$3")
+        command=$(jq -r ".starts[$index].command" "$3")
+        sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$key" "$command" > /dev/null 2>&1 &
+        index=$(( index + 1 ))
+    done
+}
+
+# A stopped process ends with everything it started; its runner then reports its end.
+stop_processes() {
+    local process pid
+    for process in $(jq -r '.stops[]' "$2"); do
+        pid=$(cat "$1/processes/$process.log.pid" 2> /dev/null) || continue
+        pkill -TERM -P "$pid" 2> /dev/null
+        kill -TERM "$pid" 2> /dev/null
+    done
+    return 0
 }
 
 ask_wake() {

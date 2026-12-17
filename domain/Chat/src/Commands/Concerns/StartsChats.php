@@ -90,10 +90,6 @@ trait StartsChats
             $driver = $data->driver;
         }
 
-        return CreateAgentData::from([
-            'driver' => $driver,
-            'model' => $data->model,
-            'effort' => $data->effort,
-        ]);
+        return CreateAgentData::from(['driver' => $driver, 'model' => $data->model, 'effort' => $data->effort]);
     }
 }

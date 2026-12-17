@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\Attributes\ScriptTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\MockServer;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Tests\Support\Terminal\ReadsRecordedRequests;
+
+#[ScriptTest('resources/terminal/wait-for-work.sh')]
+final class TerminalWaiterScriptTest extends EngineTestCase
+{
+    use ReadsRecordedRequests;
+
+    private const string RUN_TOKEN = 'token-of-the-terminal-run';
+
+    /**
+     * How long the stand-in program lives, in seconds, before its waiter stops.
+     */
+    private const int PROGRAM_SECONDS = 5;
+
+    public function test_a_process_the_journal_started_runs_beside_the_chat_and_reports_with_its_own_key(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'PROCESS_COMMAND' => 'echo from-the-process',
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $waiter = base_path('resources/terminal/wait-for-work.sh');
+        $program = 'sh "$0" codex "$1" & sleep '.self::PROGRAM_SECONDS;
+
+        $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin", 'JOURNAL_TOKEN' => self::RUN_TOKEN])
+            ->timeout(30)
+            ->run(['sh', '-c', $program, $waiter, "{$folder}/chat"]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $asks = $this->requestsTo($report, '/hooks/journal/terminal-processes');
+        $signals = $this->requestsTo($report, '/shell-segments/process-1');
+        $output = $this->requestsTo($report, '/shell-segments/process-1/output')->last();
+
+        $this->assertSame(['Bearer '.self::RUN_TOKEN], $asks->pluck('authorization')->unique()->values()->all());
+        $this->assertSame(['Bearer key-of-process-1'], $signals->pluck('authorization')->unique()->values()->all());
+        $this->assertSame("from-the-process\n", $output['body'] ?? '');
+        $this->assertSame(0, json_decode((string) $signals->pluck('body')->last(), true)['exitCode']);
+    }
+}

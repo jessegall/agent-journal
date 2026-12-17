@@ -48,12 +48,14 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofJournalTool(string $toolName)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolTypes(list<\App\Engine\Drivers\Enums\ToolType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsNewestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> unrefused()
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCall(string $toolName, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCallIds(list<string> $driverCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -119,6 +121,16 @@ final class DriverRunHookCall extends ChildModel
         return $call->shellCall->filter(static fn (): bool => $isAllowedRequest);
     }
 
+    /**
+     * Writes why the journal refused the call.
+     */
+    public function refuse(string $reason): void
+    {
+        $this->refusal = Some::create($reason);
+
+        $this->save();
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -130,16 +142,6 @@ final class DriverRunHookCall extends ChildModel
         $isAllowed = Option::fromValue($this->decision)->filterNot(self::isRefusal(...))->isDefined();
 
         return $isRequest && $isAllowed;
-    }
-
-    /**
-     * Writes why the journal refused the call.
-     */
-    public function refuse(string $reason): void
-    {
-        $this->refusal = Some::create($reason);
-
-        $this->save();
     }
 
     /**

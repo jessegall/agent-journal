@@ -7,9 +7,9 @@ namespace App\Engine\Shell\Commands\CreateBackgroundProcess;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\DriverRunStore;
-use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Dto\ContainerReadiness;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -21,7 +21,7 @@ use Generator;
 final readonly class CreateBackgroundProcessHandler extends CommandHandler
 {
     public function __construct(
-        private ProcessLauncher $launcher,
+        private DriverRegistry $drivers,
         private DriverRunStore $runs,
         private CurrentRun $currentRun,
     ) {}
@@ -38,7 +38,8 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
     {
         $refusal = ProcessRefused::noContainer();
         $run = $this->currentRun->origin()->flatMap($this->runs->active(...))->getOrThrow($refusal);
-        $readiness = ContainerReadiness::from(['canStart' => $this->launcher->canStartFor($actor->getKey())]);
+        $launcher = $this->drivers->processLauncherFor($run->driver);
+        $readiness = ContainerReadiness::from(['canStart' => $launcher->canStartFor($actor->getKey())]);
 
         $process = Process::createInBackground($actor, $run, $readiness, $data);
 

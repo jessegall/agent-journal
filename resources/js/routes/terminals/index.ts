@@ -104,6 +104,37 @@ wake.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::__invoke
+* @route '/hooks/journal/terminal-processes'
+*/
+export const processes = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: processes.url(options),
+    method: 'post',
+})
+
+processes.definition = {
+    methods: ["post"],
+    url: '/hooks/journal/terminal-processes',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::__invoke
+* @route '/hooks/journal/terminal-processes'
+*/
+processes.url = (options?: RouteQueryOptions) => {
+    return processes.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::__invoke
+* @route '/hooks/journal/terminal-processes'
+*/
+processes.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: processes.url(options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\SignTerminalChatController::__invoke
 * @route '/terminal/sessions/sign'
 */
@@ -171,6 +202,7 @@ const terminals = {
     menus: Object.assign(menus, menus),
     client: Object.assign(client, client),
     wake: Object.assign(wake, wake),
+    processes: Object.assign(processes, processes),
     sign: Object.assign(sign, sign),
     end: Object.assign(end, end),
 }

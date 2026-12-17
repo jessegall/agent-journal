@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Drivers\TerminalProcessLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Contracts\HookLog;
@@ -50,6 +51,12 @@ final readonly class TerminalDriver implements TerminalProgram
     public function fileWatcher(): FileWatcher
     {
         return new ClaudeHookWatcher();
+    }
+
+    #[Override]
+    public static function processLauncher(): string
+    {
+        return TerminalProcessLauncher::class;
     }
 
     #[Override]

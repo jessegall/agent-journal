@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 
 /**
  * One way a provider's program runs, such as Claude's stream-json mode: it starts the program and hands back the run.
@@ -39,4 +40,11 @@ interface Driver
      * How the driver's runs report the files they change.
      */
     public function fileWatcher(): FileWatcher;
+
+    /**
+     * The launcher that runs the background processes of the driver's runs.
+     *
+     * @return class-string<ProcessLauncher>
+     */
+    public static function processLauncher(): string;
 }
