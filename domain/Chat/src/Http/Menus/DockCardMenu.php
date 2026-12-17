@@ -12,8 +12,6 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Data\DockItemData;
-use Domain\Chat\Enums\WindowOperation;
-use Domain\Chat\Http\Menus\Actions\WindowMenuActionData;
 use Domain\Chat\Models\DockItem;
 use Illuminate\Database\Eloquent\Model;
 use Override;
@@ -72,31 +70,15 @@ final readonly class DockCardMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * Fold or Expand, Pin or Unpin, Undock and Dock back, Move and Resize, and Close card.
+     * Pin or Unpin, and Close card.
      */
     private static function cardGroupOf(DockItem $item): MenuGroupData
     {
         $card = DockItemData::ofActions($item);
 
         return MenuGroupData::items('card', [
-            self::operationOf($item, WindowOperation::Fold)->whenExpanded(),
-            self::operationOf($item, WindowOperation::Expand)->whenCollapsed(),
             MenuItemData::fromPageActionData($card->pin),
-            self::operationOf($item, WindowOperation::Undock),
-            self::operationOf($item, WindowOperation::DockBack),
-            self::operationOf($item, WindowOperation::Move),
-            self::operationOf($item, WindowOperation::Resize),
             MenuItemData::fromPageActionData($card->close),
         ]);
-    }
-
-    /**
-     * The item that does the operation to the card in this tab.
-     */
-    private static function operationOf(DockItem $item, WindowOperation $operation): MenuItemData
-    {
-        $action = WindowMenuActionData::from(['cardId' => $item->id, 'operation' => $operation]);
-
-        return MenuItemData::action($operation->value, $operation->label(), $action);
     }
 }

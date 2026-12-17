@@ -29,8 +29,8 @@ final class DockCardMenuTest extends EngineTestCase
         $cardKeys = array_column($groups[0]->items, 'key');
 
         $this->assertSame('card', $groups[0]->key);
-        $this->assertSame(['fold', 'expand'], array_slice($cardKeys, 0, 2));
-        $this->assertContains('undock', $cardKeys);
+        $this->assertCount(2, $cardKeys);
+        $this->assertNotContains('move', $cardKeys);
         $this->assertSame(MenuGroupData::DELETE, end($groups)->key);
     }
 

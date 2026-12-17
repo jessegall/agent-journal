@@ -303,15 +303,6 @@ return [
 
     'title' => 'Chats',
 
-    // ----------[ Window Operation ]----------
-
-    'window_operation.dock_back' => 'Dock back',
-    'window_operation.expand' => 'Expand',
-    'window_operation.fold' => 'Collapse',
-    'window_operation.move' => 'Move',
-    'window_operation.resize' => 'Resize',
-    'window_operation.undock' => 'Undock',
-
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Start a conversation with an agent.',

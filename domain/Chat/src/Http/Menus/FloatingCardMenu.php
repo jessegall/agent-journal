@@ -12,8 +12,6 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\DockItemData;
-use Domain\Chat\Enums\WindowOperation;
-use Domain\Chat\Http\Menus\Actions\WindowMenuActionData;
 use Domain\Chat\Models\DockItem;
 use Override;
 use PhpOption\Option;
@@ -50,21 +48,17 @@ final readonly class FloatingCardMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The window's own group, then the group of its chat.
+     * Open chat and Close card.
      */
     private static function menuOf(DockItem $item): MenuData
     {
         return MenuData::forSubject(self::KEY, $item->id, [
-            MenuGroupData::items('window', [
-                self::operationOf($item, WindowOperation::Move),
-                self::operationOf($item, WindowOperation::Resize),
-            ]),
             self::chatGroupOf($item),
         ]);
     }
 
     /**
-     * Open source chat, Dock back and Close card.
+     * Open source chat and Close card.
      */
     private static function chatGroupOf(DockItem $item): MenuGroupData
     {
@@ -74,18 +68,7 @@ final readonly class FloatingCardMenu implements ContextMenu, LazyMenu
 
         return MenuGroupData::items('chat', [
             MenuItemData::fromPageActionData($openChat),
-            self::operationOf($item, WindowOperation::DockBack),
             MenuItemData::fromPageActionData($close),
         ]);
-    }
-
-    /**
-     * The item that does the operation to the window in this tab.
-     */
-    private static function operationOf(DockItem $item, WindowOperation $operation): MenuItemData
-    {
-        $action = WindowMenuActionData::from(['cardId' => $item->id, 'operation' => $operation]);
-
-        return MenuItemData::action($operation->value, $operation->label(), $action);
     }
 }

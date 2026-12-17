@@ -19,18 +19,17 @@ final class FloatingCardMenuTest extends EngineTestCase
 {
     use SeedsDockItems;
 
-    public function test_a_floating_window_offers_move_and_resize_then_its_chat_dock_back_and_close(): void
+    public function test_a_floating_window_offers_its_chat_and_close_and_no_window_chores(): void
     {
         $chatId = $this->dockChat();
         $item = $this->dockTask($chatId);
 
         $groups = $this->open($item->id, $this->current()->actor())->get()->groups;
-        $chatItems = $groups[1]->items;
+        $chatItems = $groups[0]->items;
 
-        $this->assertSame(['move', 'resize'], array_column($groups[0]->items, 'key'));
+        $this->assertCount(1, $groups);
         $this->assertSame(route('chats.show', $chatId), $chatItems[0]->action->page->href);
-        $this->assertSame('dock-back', $chatItems[1]->key);
-        $this->assertCount(3, $chatItems);
+        $this->assertCount(2, $chatItems);
     }
 
     public function test_a_window_of_a_chat_the_viewer_is_not_in_has_its_menu(): void

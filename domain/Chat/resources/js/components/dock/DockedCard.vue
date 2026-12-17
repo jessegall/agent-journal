@@ -7,10 +7,7 @@ import { useDockCardOpen } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
 import { translate } from "@shared/translate";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
-import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { useMenuTarget } from "@shared/useContextMenu";
-import { dockWindow } from "../../menuActions";
-import type { WindowMenuActionData } from "@generated/types/chat";
 
 /**
  * A card docked above the message box: its record's card, collapsed as this browser left it, with its menu and Close,
@@ -38,22 +35,7 @@ const isOpen = useDockCardOpen(() => props.item.key);
 const cardTarget = useMenuTarget(() => ({
     key: "chat.dock-card",
     subject: props.item.key,
-    capabilities: [
-        provideMenuCapability(dockWindow, { apply }),
-        provideMenuCapability(expandable, {
-            isExpanded: isOpen.value,
-            toggle: () => (isOpen.value = !isOpen.value),
-        }),
-    ],
 }));
-
-// ----------[ Methods ]----------
-
-function apply(operation: WindowMenuActionData["operation"]): void {
-    if (operation === "fold") isOpen.value = false;
-    if (operation === "expand") isOpen.value = true;
-    if (operation === "undock") undock(props.item.key);
-}
 </script>
 
 <template>

@@ -591,9 +591,3 @@ export type UpdateDockItemData = {
 readonly version: number,
 readonly state: DockItemPinData,
 };
-export type WindowMenuActionData = {
-readonly cardId: string,
-readonly operation: WindowOperation,
-type: string,
-};
-export type WindowOperation = 'fold' | 'expand' | 'undock' | 'dock-back' | 'move' | 'resize';

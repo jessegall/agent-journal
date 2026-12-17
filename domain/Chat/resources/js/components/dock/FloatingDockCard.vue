@@ -6,12 +6,10 @@ import Select from "@components/form/Select.vue";
 import FloatingWindow from "@components/layout/FloatingWindow.vue";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
-import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
-import { dockWindow } from "../../menuActions";
 import { useDockCardOpen } from "../../composables/useDockFolds";
-import type { DockItemData, WindowMenuActionData } from "@generated/types/chat";
+import type { DockItemData } from "@generated/types/chat";
 
 /**
  * One docked card floating as a window: where it comes from, its menu and Dock back, and the card under them.
@@ -47,23 +45,9 @@ const isOpen = useDockCardOpen(() => props.item.key);
 const windowTarget = useMenuTarget(() => ({
     key: "chat.floating-card",
     subject: props.item.key,
-    capabilities: [
-        provideMenuCapability(dockWindow, { apply }),
-        provideMenuCapability(expandable, {
-            isExpanded: isOpen.value,
-            toggle: () => (isOpen.value = !isOpen.value),
-        }),
-    ],
 }));
 
 // ----------[ Methods ]----------
-
-function apply(operation: WindowMenuActionData["operation"]): void {
-    if (operation === "fold") isOpen.value = false;
-    if (operation === "expand") isOpen.value = true;
-    if (operation === "dock-back") emit("dockBack");
-    if (operation === "move" || operation === "resize") focusTitle();
-}
 
 function focusTitle(): void {
     window.value?.focusTitle();
