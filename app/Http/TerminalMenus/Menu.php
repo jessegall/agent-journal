@@ -111,6 +111,17 @@ final class Menu
     }
 
     /**
+     * Muted lines in a rounded frame, a note to act on; nothing shows while it has no lines.
+     *
+     * @param  list<string>  $lines
+     * @return MenuTextData
+     */
+    public static function boxedNote(array $lines): MenuTextData
+    {
+        return MenuTextData::of($lines, MenuTextLook::Boxed);
+    }
+
+    /**
      * The last lines some work printed, shown under it when requested, always as many as the height, with empty lines
      * below while there are fewer; the lines are a mark the values fill in.
      */

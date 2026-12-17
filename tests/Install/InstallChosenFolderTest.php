@@ -451,6 +451,31 @@ final class InstallChosenFolderTest extends EngineTestCase
         $this->assertSame('example.com:1', $this->valuesOfScreen($docker, 2)['address']);
     }
 
+    public function test_the_location_screen_notes_where_to_point_the_proxy_after_a_domain_behind_one(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/absent", ['server', 'proxy', 'domain-address', 'offered']);
+
+        $note = $this->valuesOfScreen($docker, 4)['reach_note'];
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame('install-location', $this->shownScreens($docker)[3]);
+        $this->assertCount(1, $note);
+        $this->assertStringContainsString('journal.example.com', $note[0]);
+        $this->assertStringContainsString('{field.address}', $note[0]);
+    }
+
+    public function test_the_location_screen_has_no_note_for_the_server_s_own_address(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/absent", ['server', 'address', 'offered']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame([], $this->valuesOfScreen($docker, 3)['reach_note']);
+    }
+
     public function test_a_whole_address_typed_as_the_domain_is_kept_as_its_host(): void
     {
         $docker = $this->recordedDocker();

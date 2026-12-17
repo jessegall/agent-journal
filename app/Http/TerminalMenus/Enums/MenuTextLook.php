@@ -37,4 +37,9 @@ enum MenuTextLook: string
      * Muted, a note beside the rest.
      */
     case Note = 'note';
+
+    /**
+     * Muted inside a rounded frame, the first line after the sign of information: a note to act on.
+     */
+    case Boxed = 'boxed';
 }

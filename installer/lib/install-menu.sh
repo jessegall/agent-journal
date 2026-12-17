@@ -164,6 +164,7 @@ ask_install_place() {
     local release=$1 folder=$2 address=$3 saved answer status=0
     saved=$(install_place_file)
     write_install_place "$release" "$saved" "$folder" "$address" null
+    write_reach_note "$saved"
     answer=$(screen_run "$release/installer/menus/install-location.json" "$saved" < /dev/tty 2> /dev/tty) || status=$?
     write_install_place "$release" "$saved" "$folder" "$address" "${answer:-null}"
     # A quit stops the installer, a subshell this was asked from included, as Ctrl+C does.
@@ -675,6 +676,20 @@ write_install_place() {
     [ -s "$saved" ] && before=$(cat "$saved")
     jq -n --argjson saved "$before" --arg folder "$3" --arg address "$4" --arg name "$(proposed_name)" --argjson answer "$5" \
         -f "$release/installer/install-state.jq" > "$saved.new" && mv "$saved.new" "$saved"
+}
+
+# Writes the note the location screen shows for the way people reach the journal: where to point a proxy, or where to
+# point the domain the journal serves, the address as the screen's field holds it; none for the server's own address.
+write_reach_note() {
+    local reach domain note
+    reach=$(jq -r '.reach // "address"' "$1")
+    domain=$(jq -r '.domain // ""' "$1")
+    case "$reach" in
+        proxy) note=$(text_of menu.reach_note_proxy domain "$domain") ;;
+        served) note=$(text_of menu.reach_note_served domain "$domain") ;;
+        *) note= ;;
+    esac
+    jq --arg note "$note" '. + {reach_note: (if $note == "" then [] else [$note] end)}' "$1" > "$1.new" && mv "$1.new" "$1"
 }
 
 # A finished installation forgets the place, so a later run starts at the first screen.

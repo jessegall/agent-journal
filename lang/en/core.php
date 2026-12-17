@@ -974,6 +974,8 @@ return [
     'terminal_texts.menu.docker_silent' => 'Docker does not answer: start Docker, then run the install line again.',
     'terminal_texts.menu.downloading_hint' => 'Check your internet connection, then try again.',
     'terminal_texts.menu.domain_invalid' => 'Type a domain such as journal.example.com.',
+    'terminal_texts.menu.reach_note_proxy' => 'Point your proxy for :domain at {field.address}.',
+    'terminal_texts.menu.reach_note_served' => 'The journal serves :domain on ports 80 and 443. Point the domain\'s DNS at {field.address.host}.',
     'terminal_texts.menu.domain_not_here' => ':domain does not point at this server yet. Point it here; the journal then gets its certificate by itself.',
     'terminal_texts.menu.downloading_stopped' => 'Downloading stopped',
     'terminal_texts.menu.installed_in' => 'Installed in :folder',

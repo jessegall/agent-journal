@@ -15,6 +15,7 @@ use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Actions\Previous;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Enums\MenuTextLook;
 use App\Http\TerminalMenus\Offline\InstallLocationMenu;
 
 #[TerminalMenuTest(InstallLocationMenu::class)]
@@ -32,9 +33,17 @@ final class InstallLocationMenuTest extends EngineTestCase
     {
         $sections = app(InstallLocationMenu::class)->toMenuResponse()->sections;
 
-        $this->assertSame(['header', 'field', 'field', 'field', 'keys'], $this->typesOf($sections));
-        $this->assertSame('{state.name}', $sections[3]->field->value);
-        $this->assertEquals([new Next()->hint(), new GoOn()->hint(), new GoBack()->hint()], $sections[4]->keys);
+        $this->assertSame(['header', 'text', 'field', 'field', 'field', 'keys'], $this->typesOf($sections));
+        $this->assertSame('{state.name}', $sections[4]->field->value);
+        $this->assertEquals([new Next()->hint(), new GoOn()->hint(), new GoBack()->hint()], $sections[5]->keys);
+    }
+
+    public function test_a_boxed_note_under_the_header_shows_where_to_point_the_domain(): void
+    {
+        $note = app(InstallLocationMenu::class)->toMenuResponse()->sections[1];
+
+        $this->assertSame(MenuTextLook::Boxed, $note->look);
+        $this->assertSame(['{state.reach_note}'], $note->lines);
     }
 
     public function test_each_key_does_what_its_first_binding_says(): void

@@ -200,16 +200,19 @@ def list_rows($section; $focus; $room; $longest):
               false)]
       end;
 
-# A question before a deletion: a rounded frame in Danger around its prompt in bold, what it deletes in Muted, the
-# two choices side by side four cells apart with the focused one filled, and the screen's keys; without colour the
-# frame is drawn in plain characters.
-def framed($inner):
+# A rounded frame in the role around the rows, as wide as the column, each row the gap in from its side; without
+# Unicode it is drawn in plain characters.
+def framed($inner; $role; $gap):
     (if ascii then ["+", "+", "+", "+", "-", "|"] else ["╭", "╮", "╰", "╯", "─", "│"] end)
         as [$topLeft, $topRight, $bottomLeft, $bottomRight, $across, $side]
     | (column - 2) as $inside
-    | [row([piece($topLeft + ($across * $inside) + $topRight; "danger")]; []; false)]
-      + [$inner[] | row([piece($side + "   "; "danger")] + .left; [piece($side; "danger")]; false)]
-      + [row([piece($bottomLeft + ($across * $inside) + $bottomRight; "danger")]; []; false)];
+    | [row([piece($topLeft + ($across * $inside) + $topRight; $role)]; []; false)]
+      + [$inner[] | row([piece($side + $gap; $role)] + .left; [piece($side; $role)]; false)]
+      + [row([piece($bottomLeft + ($across * $inside) + $bottomRight; $role)]; []; false)];
+
+# A question before a deletion: a rounded frame in Danger around its prompt in bold, what it deletes in Muted, the
+# two choices side by side four cells apart with the focused one filled, and the screen's keys.
+def framed($inner): framed($inner; "danger"; "   ");
 
 def choice_mark($focused):
     piece((if $focused | not then " " elif ascii then ">" else "›" end); "accent") + {bold: true};
@@ -391,12 +394,31 @@ def mark_rows:
 
 # Text lines in their look: plain, a lead line over muted ones, a centred greeting, bold, or a muted note; an empty
 # line is left out.
-def text_rows($section):
+# The line with each {field.<name>} mark as the field holds it now, and {field.<name>.host} without its port, so a note
+# follows what is typed.
+def typed_into($state):
+    gsub("\\{field\\.(?<name>[a-z_]+)(?<part>\\.host)?\\}";
+        ($state.typed[.name] // "") as $value
+        | if .part then ($value | sub(":[0-9]*$"; "")) else $value end);
+
+# A boxed note: its lines muted and wrapped inside a rounded muted frame, the first one after the sign of information,
+# each field mark as the field holds it now; nothing when it has no lines.
+def boxed_rows($section; $state):
+    (if ascii then "i " else "ℹ " end) as $sign
+    | [$section.lines[] | typed_into($state) | clean | select(. != "")] as $lines
+    | if $lines == [] then []
+      else [$lines | to_entries[] | (if .key == 0 then $sign else "  " end) as $lead
+            | .value | wrapped(column - 6) | to_entries[]
+            | row([piece((if .key == 0 then $lead else "  " end) + .value; "muted")]; []; false)]
+        | framed(.; "muted"; " ") end;
+
+def text_rows($section; $state):
     ($section.look // "plain") as $look
-    | [$section.lines | to_entries[] | .key as $at | .value | clean | select(. != "") | wrapped[]
+    | if $look == "boxed" then boxed_rows($section; $state) else
+    [$section.lines | to_entries[] | .key as $at | .value | clean | select(. != "") | wrapped[]
         | (if $look == "note" or (($look == "lead" or $look == "greeting") and $at > 0) then "muted" else "text" end) as $role
         | row([(if $look == "strong" then strong(.; $role) else piece(.; $role) end)]; []; false)
-        + (if $look == "greeting" then {centred: true} else {} end)];
+        + (if $look == "greeting" then {centred: true} else {} end)] end;
 
 # The details: their title in capitals, then each line as its source, muted in a column as wide as the longest source
 # and two cells, and its message, padded with empty lines to the section's height while they are open, so the screen
@@ -424,7 +446,7 @@ def section_rows($section; $focus; $state):
     elif $section.type == "button" then button_rows($section; $focus)
     elif $section.type == "confirm" then confirm_rows($section; $focus; $state.keys_inside)
     elif $section.type == "notice" then notice_rows($section)
-    elif $section.type == "text" then text_rows($section)
+    elif $section.type == "text" then text_rows($section; $state)
     elif $section.type == "field" and ($section.field.type == "choice" or $section.field.type == "choices") then choice_rows($section; $state)
     elif $section.type == "field" then field_rows($section; $state)
     elif $section.type == "tabs" then tab_rows($section; $state)
@@ -441,7 +463,9 @@ def list_label_cells($screen):
 def screen_rows($screen; $focus; $state):
     ([$screen.sections[] | select(.type == "field") | .field.label | length] | max // 0) as $labelCells
     | ([$screen.sections[] | select(.type == "keys") | keys_row(.)] | first) as $keysInside
-    | ($state + {label_cells: $labelCells, keys_inside: $keysInside, list_label_cells: list_label_cells($screen)})
+    | (([$screen.sections[] | select(.type == "field") | {key: .field.name, value: (.field.value // "")}] | from_entries)
+        + (if ($state.values | type) == "object" then $state.values else {} end)) as $typed
+    | ($state + {label_cells: $labelCells, keys_inside: $keysInside, list_label_cells: list_label_cells($screen), typed: $typed})
         as $fieldState
     | [$screen.sections[] | select(.type != "keys")
         | {field: (.type == "field"), header: (.type == "header"), rows: narrowed(section_rows(.; $focus; $fieldState))}

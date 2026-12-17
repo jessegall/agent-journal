@@ -126,6 +126,32 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertSame(20, substr_count($drawn, 'word'));
     }
 
+    public function test_a_boxed_note_stands_in_a_frame_and_shows_a_field_as_it_is_typed(): void
+    {
+        $note = ['type' => 'text', 'look' => 'boxed', 'lines' => ['Point your proxy at {field.address}.']];
+        $field = ['type' => 'field', 'field' => ['name' => 'address', 'label' => 'Web address', 'value' => '203.0.113.7:8080']];
+        $screen = ['screen' => ['sections' => [$note, $field]], 'focus' => 'address'];
+
+        $drawn = $this->drawnScreen(80, 14, $screen);
+        $noteRow = array_values(array_filter(explode("\n", $drawn), static fn (string $row): bool => str_contains($row, 'proxy')))[0];
+
+        $this->assertMatchesRegularExpression('/^\s*[|│]/u', $noteRow);
+        $this->assertStringContainsString('203.0.113.7:8080.', $drawn);
+        $this->assertStringNotContainsString('{field.address}', $drawn);
+    }
+
+    public function test_a_boxed_note_without_lines_draws_nothing(): void
+    {
+        $note = ['type' => 'text', 'look' => 'boxed', 'lines' => []];
+        $field = ['type' => 'field', 'field' => ['name' => 'folder', 'label' => 'Folder', 'value' => '/srv']];
+        $screen = ['screen' => ['sections' => [$note, $field]], 'focus' => 'folder'];
+
+        $drawn = $this->drawnScreen(80, 14, $screen);
+
+        $this->assertStringNotContainsString('+---', $drawn);
+        $this->assertStringNotContainsString('╭', $drawn);
+    }
+
     public function test_a_short_small_window_keeps_the_focused_item_its_detail_and_the_keys(): void
     {
         $items = array_map(static fn (int $at): array => self::item("i{$at}", "Item {$at}", 'On'), range(0, 9));

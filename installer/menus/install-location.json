@@ -9,6 +9,13 @@
             "isDone": false
         },
         {
+            "type": "text",
+            "lines": [
+                "{state.reach_note}"
+            ],
+            "look": "boxed"
+        },
+        {
             "type": "field",
             "field": {
                 "name": "folder",
