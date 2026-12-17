@@ -10,7 +10,9 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     usePage: () => ({ props: {} }),
     router: { visit },
-    useForm: (data: unknown) => ({ post: (url: string, options: { onSuccess?: () => void }) => post(url, data, options) }),
+    useForm: (data: unknown) => ({
+        post: (url: string, options: { onSuccess?: () => void }) => post(url, data, options),
+    }),
 }));
 
 const { menuHosted } = await import("@shared/testing/pageActionHost");
@@ -51,6 +53,7 @@ const layout: ChatLayoutData = {
     noOutputText: "No output yet.",
     newChatLabel: "New chat",
     newChatHref: "/chats/new",
+    offlineNotice: null,
 };
 
 const slots = { default: () => h("p", "Conversation") };
@@ -86,6 +89,17 @@ describe("ChatPageLayout", () => {
 
         await page.find(`[data-tab-key="${key}"] button`).trigger("click");
     }
+
+    it("shows the offline notice across the page only while the chat has one", () => {
+        const offline = mount(menuHosted(ChatPageLayout), {
+            props: { layout: { ...layout, offlineNotice: "Offline" } },
+            slots,
+        });
+        const online = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
+
+        expect(offline.find("[data-notice-bar]").text()).toBe("Offline");
+        expect(online.find("[data-notice-bar]").exists()).toBe(false);
+    });
 
     it("opens the chat to the left when the open tab closes", async () => {
         await closeOpenTab(tabsOf(["a", "b", "c"], "b"), "b");

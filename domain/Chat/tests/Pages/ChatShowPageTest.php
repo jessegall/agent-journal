@@ -6,6 +6,9 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
@@ -663,6 +666,60 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get(route('chats.show', $chat->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('conversation.panelOpener.href', route('chats.activity', ['inbox' => $chat->id]))
             ->where('conversation.panelOpenerLabel', __('chat.has_conversation.conversation_of.panel_opener_label')));
+    }
+
+    public function test_a_chat_whose_agents_driver_needs_a_run_says_it_is_offline_until_a_run_is_active(): void
+    {
+        $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
+        $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class);
+        $notice = TerminalDriver::offlineNotice()->get();
+
+        $this->get("/chats/{$terminalChat['chat']}")
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', $notice));
+
+        $runId = $this->startChatRun($terminalChat['agent'], $terminalChat['chat']);
+
+        $this->get("/chats/{$terminalChat['chat']}")
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', null));
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        $this->get("/chats/{$terminalChat['chat']}")
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', $notice));
+
+        $this->get("/chats/{$headlessChat['chat']}")
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', null));
+    }
+
+    /**
+     * A chat of the signed-in actor with an agent on the driver, and the agent's actor.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return array{chat: string, agent: Actor}
+     */
+    private function chatWithAgentOn(string $driver): array
+    {
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => $driver,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $members = [
+            $this->actor(),
+            $participant,
+        ];
+
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members);
+
+        return [
+            'chat' => $chat->id,
+            'agent' => $participant,
+        ];
     }
 
     /**

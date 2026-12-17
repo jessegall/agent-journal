@@ -13,6 +13,8 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * A driver that runs its program once for each prompt, shown with its provider's mark and watched by a folder scan.
@@ -66,5 +68,14 @@ abstract readonly class OneShotDriver implements Driver
     public static function processLauncher(): string
     {
         return ProcessLauncher::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function offlineNotice(): Option
+    {
+        return None::create();
     }
 }

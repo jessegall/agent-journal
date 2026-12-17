@@ -231,6 +231,7 @@ return [
     'drivers.codex.account.tool_labels.spawn_agent' => 'Started a subagent',
     'drivers.codex.app_server_message.agent_message' => 'agentMessage',
     'drivers.docker_program_launcher.start_turn.command' => 'EXEC:/usr/local/bin/journal-provider :inside,setsid',
+    'drivers.terminal_offline_notice' => 'This chat\'s terminal is offline. Run journal in the project\'s folder to reconnect.',
 
     // ----------[ Engine ]----------
 

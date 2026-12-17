@@ -35,6 +35,7 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'noOutputText',
         'newChatLabel',
         'newChatHref',
+        'offlineNotice',
     ];
 
     /**
@@ -178,6 +179,17 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function newChatHref(string $newChatHref): self
     {
         return $this->with('newChatHref', $newChatHref);
+    }
+
+    /**
+     * The builder with the offline notice set.
+     *
+     * @param  Option<string>  $offlineNotice
+     * @return self
+     */
+    public function offlineNotice(Option $offlineNotice): self
+    {
+        return $this->with('offlineNotice', $offlineNotice);
     }
 
     /**

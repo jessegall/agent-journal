@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NoticeBar from "@components/feedback/NoticeBar.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ChatTabs from "../components/layout/ChatTabs.vue";
@@ -67,6 +68,9 @@ function moveTab(key: string, before: string | null): void {
                 <ChatTabs :layout="layout" @close-tab="closeTab" @move-tab="moveTab" />
             </div>
         </div>
+        <template v-if="layout.offlineNotice">
+            <NoticeBar :text="layout.offlineNotice" />
+        </template>
         <PagePanelLayout :panel="layout.panel">
             <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
                 <slot />

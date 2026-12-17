@@ -10,6 +10,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Contracts\Container\Container;
+use PhpOption\Option;
 
 /**
  * Every driver by its class, and the class of each key a driver is stored under, as the account providers name them.
@@ -82,6 +83,17 @@ final readonly class DriverRegistry
     public function processLauncherFor(string $class): ProcessLauncher
     {
         return $this->container->make($class::processLauncher());
+    }
+
+    /**
+     * What a chat of the driver's agent says while no run of it is active; none for a chat that is never offline.
+     *
+     * @param  class-string<Driver>  $class
+     * @return Option<string>
+     */
+    public function offlineNoticeOf(string $class): Option
+    {
+        return $this->driverFor($class)::offlineNotice();
     }
 
     /**

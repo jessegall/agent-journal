@@ -14,6 +14,8 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Claude in its stream-json mode: one long-running program that takes user messages as JSON lines on its input and
@@ -115,5 +117,14 @@ final readonly class StreamJsonDriver implements Driver
     public static function processLauncher(): string
     {
         return ProcessLauncher::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function offlineNotice(): Option
+    {
+        return None::create();
     }
 }

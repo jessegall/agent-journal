@@ -139,6 +139,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->noOutputText(__('chat.layout_of.no_output_text'))
             ->newChatLabel(__('chat.layout_of.new_chat_label'))
             ->newChatHref(route('chats.new'))
+            ->offlineNotice($this->offlineNoticeOf($inbox->id))
             ->build();
     }
 
@@ -208,6 +209,27 @@ abstract class ChatPageLayout extends PageObject implements Screen
         }
 
         return $tabs;
+    }
+
+    /**
+     * What the chat says while its agent's driver needs a run and none is active in the chat; none otherwise.
+     *
+     * @param  string  $inboxId
+     * @return Option<string>
+     */
+    private function offlineNoticeOf(string $inboxId): Option
+    {
+        $memberIds = $this->inboxes->memberIdsOf($inboxId);
+        $agent = $this->agents->forActorIds($memberIds)->first();
+        $subject = InboxSubject::of($inboxId);
+
+        foreach (Option::fromValue($agent) as $chatAgent) {
+            $isActive = $this->runs->hasActiveRunIn($chatAgent->actor_id, $subject);
+
+            return $this->drivers->offlineNoticeOf($chatAgent->driver)->filter(static fn (): bool => ! $isActive);
+        }
+
+        return None::create();
     }
 
     /**

@@ -14,6 +14,8 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Codex as its app server: one long-running program spoken to in JSON-RPC over its standard input and output, with a
@@ -90,6 +92,15 @@ final readonly class AppServerDriver implements Driver
     public static function processLauncher(): string
     {
         return ProcessLauncher::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function offlineNotice(): Option
+    {
+        return None::create();
     }
 
     /**

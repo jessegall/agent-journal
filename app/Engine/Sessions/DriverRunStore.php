@@ -132,6 +132,14 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * Whether the actor has a run in the subject that has not ended.
+     */
+    public function hasActiveRunIn(string $actorId, string $subject): bool
+    {
+        return DriverRun::query()->withOrigin($actorId, $subject)->active()->exists();
+    }
+
+    /**
      * The run whose turn works for the subject now; none when no turn runs.
      *
      * @param  string  $subject

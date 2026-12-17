@@ -1330,6 +1330,7 @@ readonly status: ProcessStatus,
 readonly name: string | null,
 readonly exitCode: number | null,
 readonly workingFolder: string | null,
+readonly driver: string,
 };
 export type ProcessStatus = 'running' | 'finished' | 'stopped';
 export type ProgramImageData = {
@@ -2010,6 +2011,15 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+};
+export type TerminalProcessStartData = {
+readonly process: string,
+readonly command: string,
+readonly key: string,
+};
+export type TerminalProcessWorkData = {
+readonly starts: TerminalProcessStartData[],
+readonly stops: string[],
 };
 export type TextBlockData = {
 readonly html: string | null,

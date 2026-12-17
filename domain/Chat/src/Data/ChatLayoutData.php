@@ -39,6 +39,7 @@ final class ChatLayoutData extends JournalData
      * @param  string  $noOutputText
      * @param  string  $newChatLabel
      * @param  string  $newChatHref
+     * @param  Option<string>  $offlineNotice  what the chat says while its agent cannot be reached; none while it can
      */
     public function __construct(
         public readonly string $title,
@@ -57,5 +58,7 @@ final class ChatLayoutData extends JournalData
         public readonly string $noOutputText,
         public readonly string $newChatLabel,
         public readonly string $newChatHref,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $offlineNotice,
     ) {}
 }

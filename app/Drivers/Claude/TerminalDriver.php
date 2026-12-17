@@ -15,6 +15,8 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Claude as its own program in a terminal: its hooks report what it does, and its Stop hook ends each turn.
@@ -57,6 +59,12 @@ final readonly class TerminalDriver implements TerminalProgram
     public static function processLauncher(): string
     {
         return TerminalProcessLauncher::class;
+    }
+
+    #[Override]
+    public static function offlineNotice(): Option
+    {
+        return Some::create(__('core.drivers.terminal_offline_notice'));
     }
 
     #[Override]

@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use PhpOption\Option;
 
 /**
  * One way a provider's program runs, such as Claude's stream-json mode: it starts the program and hands back the run.
@@ -47,4 +48,12 @@ interface Driver
      * @return class-string<ProcessLauncher>
      */
     public static function processLauncher(): string;
+
+    /**
+     * What a chat of the driver's agent says while no run of it is active; none for a driver the journal starts itself,
+     * whose chat is never offline.
+     *
+     * @return Option<string>
+     */
+    public static function offlineNotice(): Option;
 }
