@@ -338,6 +338,27 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertSame("released\n", $plain->output(), $plain->errorOutput());
     }
 
+    public function test_a_link_that_starts_a_chat_prints_no_line_over_its_held_screen(): void
+    {
+        $home = sys_get_temp_dir().'/link-'.Str::random(8);
+
+        File::ensureDirectoryExists($home);
+
+        $script = $this->scriptFor('http://journal.test/link', 'http://journal.test');
+        $functions = implode("\n", array_slice(explode("\n", rtrim($script)), 0, -1));
+
+        File::put("{$home}/functions.sh", $functions);
+
+        $steps = '. "$1/functions.sh"; STARTS_CHAT=$2; menu_hold() { : > "$TMPDIR/journal-held.$$"; }; hold_for_chat; '
+            .'say notice; release_held_screen 2> /dev/null';
+
+        $starting = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, 'yes']);
+        $plain = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, '']);
+
+        $this->assertSame('', $starting->output(), $starting->errorOutput());
+        $this->assertSame("notice\n", $plain->output(), $plain->errorOutput());
+    }
+
     /**
      * A home whose machine already has the journal's client, so linking downloads nothing.
      */

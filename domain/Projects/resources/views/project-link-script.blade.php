@@ -36,7 +36,7 @@ main() {
     remove_old_journal_function
     install_journal_command
     has_current_client || install_client_from_release "$private" "$jq_tools"
-    is_screen_held || printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
+    say "This folder is linked to the journal at $JOURNAL_ADDRESS."
     [ -z "$STARTS_CHAT" ] || start_chat
 }
 
@@ -50,6 +50,12 @@ has_terminal() {
 # over it; the journal runs in this same process, so it finds the screen held.
 hold_for_chat() {
     [ -z "$STARTS_CHAT" ] || menu_hold
+}
+
+# Prints a line for the person only while no menu holds the screen: a link that starts a chat keeps its screen until
+# the journal's first screen draws over it.
+say() {
+    is_screen_held || printf '%s\n' "$1"
 }
 
 is_screen_held() {
@@ -147,7 +153,7 @@ keep_older_journal_folder() {
         backup=.journal.bak.$count
     done
     mv .journal "$backup" || fail "the older .journal folder could not be renamed"
-    printf 'The older .journal folder was renamed to %s.\n' "$backup"
+    say "The older .journal folder was renamed to $backup."
 }
 
 # The journal's address and the key stay in the folder, under the journal's name, readable by the user alone.
@@ -192,7 +198,7 @@ remove_old_journal_function() {
         sed '/^# >>> agent journal >>>$/,/^# <<< agent journal <<<$/d' "$file" > "$file.journal-new" || continue
         cat "$file.journal-new" > "$file"
         rm -f -- "$file.journal-new"
-        printf 'Removed the old journal function from %s; open a new terminal before you run journal.\n' "$file"
+        say "Removed the old journal function from $file; open a new terminal before you run journal."
     done
     rm -rf -- "$HOME/.agent-journal/stub"
 }
@@ -205,7 +211,7 @@ install_journal_command() {
     mkdir -p "$bin"
 
     if [ -e "$bin/journal" ] && ! grep -q 'Journal project launcher' "$bin/journal" 2> /dev/null; then
-        printf 'Another program called journal is in %s and was left alone; start a chat here with: sh .journal/journal\n' "$bin"
+        say "Another program called journal is in $bin and was left alone; start a chat here with: sh .journal/journal"
         return 0
     fi
 
@@ -242,7 +248,7 @@ on_path() {
 # Where the shell finds no journal command at all, the line says how to start a chat here instead.
 say_how_to_start() {
     command -v journal > /dev/null 2>&1 && return 0
-    printf '%s is not on your PATH; add it, or start a chat here with: %s/journal\n' "$1" "$1"
+    say "$1 is not on your PATH; add it, or start a chat here with: $1/journal"
 }
 
 # A client of the journal's own version is used as it is; an older one is refreshed from the release, and stays until
@@ -277,7 +283,7 @@ download_release() {
 # installer.
 install_client_from_release() (
     local private=$1 jq_tools=$2 commit
-    printf 'Installing the journal command on this machine.\n'
+    say 'Installing the journal command on this machine.'
     download_release "$private"
     . "$private/release/scripts/lib/release.sh"
     . "$private/release/installer/lib/client.sh"
@@ -287,7 +293,9 @@ install_client_from_release() (
     keep_client_jq "$jq_tools" || :
 )
 
+# A failed link gives the terminal back before it says why, so the reason stays on the screen.
 fail() {
+    release_held_screen
     printf 'The link failed: %s.\n' "$1" >&2
     exit 1
 }
