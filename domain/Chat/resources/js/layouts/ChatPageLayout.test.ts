@@ -119,6 +119,8 @@ describe("ChatPageLayout", () => {
             "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal",
         );
         expect(terminal.attributes("aria-pressed")).toBe("true");
+        expect(terminal.attributes("aria-label")).toBe("Terminal");
+        expect(terminal.text()).toBe("");
         expect(terminal.attributes("href")).toBe("/chats/01JAAAAAAAAAAAAAAAAAAAAAAA");
         expect(open.get("[data-chat-toolbar-place]").text()).toBe("Shop");
     });

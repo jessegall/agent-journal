@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "@components/button/IconButton.vue";
 import ToolButton from "@components/button/ToolButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import type { ChatToolbarData } from "@generated/types/chat";
@@ -36,11 +37,13 @@ function addressOf(key: string, href: string): string {
     >
         <div class="flex min-w-0 items-center gap-0.5 overflow-x-auto" data-chat-toolbar-panels>
             <template v-for="panel in toolbar.panels" :key="panel.key">
-                <ToolButton
+                <IconButton
                     :icon="panel.icon"
                     :label="panel.label"
+                    size="sm"
                     :pressed="isOpen(panel.key)"
                     :href="addressOf(panel.key, panel.href)"
+                    tooltip
                     :data-chat-toolbar-panel="panel.key"
                 />
             </template>
