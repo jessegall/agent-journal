@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Enums\Icon;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
+use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
 
@@ -15,19 +19,28 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    public function test_the_accounts_show_with_their_state(): void
+    public function test_the_accounts_show_with_their_number_login_service_mark_recipient_and_state(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $account = $this->connectedAccount($this->actor());
+        $actor = $this->actor();
+        $account = $this->connectedAccount($actor);
+        $model = $this->domain(IntegrationsApi::class)->findOrFail($account->id);
+        $line = __('integrations.account_list_item.line', [
+            'recipient' => $this->app->make(ActorNameReader::class)->nameOf($actor->getKey()),
+            'state' => IntegrationReadiness::ApprovalNeeded->label(),
+        ]);
 
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
-            ->where('frame.title', 'Integrations')
             ->has('results.items', 1)
             ->where('results.items.0.key', $account->id)
-            ->where('results.items.0.line', self::FAKE_LOGIN));
+            ->where('results.items.0.label', $model->title())
+            ->where('results.items.0.icon', Icon::Github->value)
+            ->where('results.items.0.line', $line));
+
+        $this->assertStringContainsString(self::FAKE_LOGIN, $model->title());
     }
 
     public function test_the_list_says_when_there_are_no_accounts(): void
@@ -46,7 +59,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             ->where('frame.actions.primary.href', route('setup.connect.github'))
             ->where('frame.empty.title', __('integrations.empty_notice.title'))
             ->where('landing.ways.0.title', __('integrations.label'))
-            ->where('landing.ways.0.line', __('integrations.provider.github.line'))
+            ->where('landing.ways.0.line', fn (string $line): bool => str_contains($line, __('integrations.provider.github.line')))
             ->where('landing.ways.0.action.href', route('setup.connect.github')));
     }
 

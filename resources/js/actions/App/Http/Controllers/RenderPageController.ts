@@ -2911,6 +2911,121 @@ RenderPageControllercd5d4833a70af27fab980be503914f72.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/approve'
+*/
+const RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d.definition = {
+    methods: ["get","head"],
+    url: '/integrations/{integration}/approve',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/approve'
+*/
+RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { integration: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            integration: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        integration: args.integration,
+    }
+
+    return RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d.definition.url
+            .replace('{integration}', parsedArgs.integration.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/approve'
+*/
+RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d.get = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/approve'
+*/
+RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/lists/{tool}'
+*/
+const RenderPageControllerc62ac3dca784b6b245dc521f59892ed5 = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.definition = {
+    methods: ["get","head"],
+    url: '/integrations/{integration}/lists/{tool}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/lists/{tool}'
+*/
+RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.url = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            integration: args[0],
+            tool: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        integration: args.integration,
+        tool: args.tool,
+    }
+
+    return RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.definition.url
+            .replace('{integration}', parsedArgs.integration.toString())
+            .replace('{tool}', parsedArgs.tool.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/lists/{tool}'
+*/
+RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.get = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/lists/{tool}'
+*/
+RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.head = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/integrations/{integration}'
 */
 const RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1 = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5484,6 +5599,8 @@ const RenderPageController = {
     '/projects/deleted': RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3,
     '/projects/{project}': RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3,
     '/integrations': RenderPageControllercd5d4833a70af27fab980be503914f72,
+    '/integrations/{integration}/approve': RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d,
+    '/integrations/{integration}/lists/{tool}': RenderPageControllerc62ac3dca784b6b245dc521f59892ed5,
     '/integrations/{integration}': RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1,
     '/setup/github': RenderPageController35144e75d0ac58218b89ea2dc690ea14,
     '/setup/github/command': RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf,

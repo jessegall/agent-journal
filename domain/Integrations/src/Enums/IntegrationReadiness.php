@@ -21,9 +21,9 @@ enum IntegrationReadiness: string
     case Ready = 'ready';
 
     /**
-     * What the account's reads are, as a person reads it; none while the service declares no reads.
+     * How far the account is, as a person reads it.
      */
-    public function readsLine(): string
+    public function label(): string
     {
         return __("integrations.readiness.{$this->value}");
     }

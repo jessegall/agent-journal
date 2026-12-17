@@ -193,13 +193,11 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         $open = PageActionData::visit(__('integrations.landing.open'), route('integrations.show', $account->id));
 
         $line = __('integrations.landing.account_line', [
-            'provider' => $account->service_name,
-            'status' => $account->status->label(),
+            'recipient' => $account->recipient_name,
+            'state' => $account->readiness()->label(),
         ]);
 
-        $name = $account->login->getOrElse($account->service_name);
-
-        return ReaderLineData::withLineAndAction($name, $line, $open);
+        return ReaderLineData::withLineAndAction($account->title(), $line, $open);
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
+use Illuminate\Support\Collection;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -48,6 +50,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('reader.state')
             ->where('reader.fields.0.value', self::FAKE_LOGIN)
+            ->where('reader.fields', fn (Collection $fields): bool => $fields->contains('value', IntegrationReadiness::ApprovalNeeded->label()))
             ->where('reader.menu.groups.0.items.0.label', __('integrations.approve.action'))
             ->where('reader.menu.groups.0.items.1.label', __('integrations.form.clone'))
             ->where('reader.sections.0.title', 'Imports')

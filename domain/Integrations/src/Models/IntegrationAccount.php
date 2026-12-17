@@ -14,6 +14,7 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Engine\Http\Contracts\InstallationAddress;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordActionsData;
@@ -115,6 +116,11 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * The unique key that keeps one account per actor and service.
      */
     private const string ONE_PER_SERVICE = 'integration_accounts_actor_id_provider_unique';
+
+    /**
+     * The most imports an account's page shows.
+     */
+    private const int RECENT_IMPORT_LIMIT = 10;
 
     /**
      * The state an agent is given for a service it holds no account of.
@@ -317,6 +323,25 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * The account as a person names it: its number, its service and its login once connected.
+     */
+    public function title(): string
+    {
+        $values = ['number' => $this->number, 'service' => $this->service_name, 'login' => $this->login->getOrElse('')];
+
+        return trim(__('integrations.account.title', $values));
+    }
+
+    /**
+     * The mark of the account's service as its file offers it now; the plain connection mark when none does.
+     */
+    public function icon(): Icon
+    {
+        return $this->approvedService()->map(static fn (IntegrationManifestData $service): Icon => $service->icon())
+            ->getOrElse(Icon::Connections);
+    }
+
+    /**
      * Whether the account's service lets a person connect it with the line that runs the service's command line tool.
      */
     public function allowsCommandLine(): bool
@@ -443,6 +468,16 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     public function newestImports(): HasMany
     {
         return $this->imports()->newestNumberFirst();
+    }
+
+    /**
+     * The newest imports of the account, as many as the limit.
+     *
+     * @return HasMany<RepositoryImport, $this>
+     */
+    public function recentImports(int $limit): HasMany
+    {
+        return $this->newestImports()->limit($limit);
     }
 
     /**
@@ -662,7 +697,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function importLines(): array
     {
-        return $this->allNewestImports()->map(self::lineOf(...))->values()->all();
+        return $this->getRecentImports(self::RECENT_IMPORT_LIMIT)->map(self::lineOf(...))->values()->all();
     }
 
     /**

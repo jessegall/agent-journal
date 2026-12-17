@@ -180,7 +180,18 @@ final class IntegrationManifestData extends JournalData
      */
     public function line(): string
     {
-        return __('integrations.provider.github.line');
+        $lines = [__('integrations.provider.identity')];
+
+        foreach ($this->tools as $tool) {
+            $scope = $this->showsList($tool->key) ? 'read_page_and_tool' : 'read_tool_only';
+            $lines[] = "{$tool->purpose} (".__("integrations.provider.{$scope}").')';
+        }
+
+        if ($this->offersProjects()) {
+            $lines[] = __('integrations.provider.github.line');
+        }
+
+        return implode(' · ', $lines);
     }
 
     /**

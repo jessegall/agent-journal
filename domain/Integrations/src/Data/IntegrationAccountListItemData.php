@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Integrations\Models\IntegrationAccount;
 
@@ -19,9 +18,12 @@ final class IntegrationAccountListItemData extends ListPageItemData
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): ListPageItemData
     {
         $href = route('integrations.show', $integrationAccount->id);
-        $label = $integrationAccount->service_name;
-        $item = self::of($integrationAccount->id, $label, Icon::Github, $href);
+        $item = self::of($integrationAccount->id, $integrationAccount->title(), $integrationAccount->icon(), $href);
+        $line = __('integrations.account_list_item.line', [
+            'recipient' => $integrationAccount->recipient_name,
+            'state' => $integrationAccount->readiness()->label(),
+        ]);
 
-        return $item->withLine($integrationAccount->login->getOrElse(__('integrations.account_list_item.from_integration_account.get_or_else')));
+        return $item->withLine($line);
     }
 }

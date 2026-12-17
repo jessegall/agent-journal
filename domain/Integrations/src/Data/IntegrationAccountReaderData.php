@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -20,16 +19,13 @@ final class IntegrationAccountReaderData extends RecordReaderData
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): RecordReaderData
     {
         $reader = self::titled($integrationAccount->service_name)
-            ->withIcon(Icon::Github)
+            ->withIcon($integrationAccount->icon())
             ->withMeta(__('integrations.account.from_integration_account.with_meta', ['number' => $integrationAccount->number]))
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.connected_as'), $integrationAccount->login)
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.run_this_line'), $integrationAccount->connect_command);
 
         $readiness = $integrationAccount->readiness();
-
-        if ($readiness->isOneOf(IntegrationReadiness::ApprovalNeeded, IntegrationReadiness::Ready)) {
-            $reader = $reader->withField(__('integrations.account.reads'), $readiness->readsLine());
-        }
+        $reader = $reader->withField(__('integrations.account.state'), $readiness->label());
 
         if ($readiness->is(IntegrationReadiness::Ready)) {
             $reader = $reader->withSection(__('integrations.lists.title'), $integrationAccount->listLines());

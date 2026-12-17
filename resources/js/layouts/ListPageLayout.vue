@@ -230,7 +230,13 @@ function search(words: string): void {
                     <ListPageNoMatch :list-search="listSearch" @search="search" />
                 </template>
                 <template v-else-if="results.items.length === 0">
-                    <ListPageEmpty :notice="frame.empty" :action="emptyAction" :note="frame.note" :centred="isBlank" />
+                    <ListPageEmpty
+                        :notice="frame.empty"
+                        :action="emptyAction"
+                        :ways="isBlank ? landing?.ways : undefined"
+                        :note="frame.note"
+                        :centred="isBlank"
+                    />
                 </template>
                 <slot v-else name="items">
                     <ListPageItems

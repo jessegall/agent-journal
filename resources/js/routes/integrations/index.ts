@@ -132,6 +132,121 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/approve'
+*/
+export const approve = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: approve.url(args, options),
+    method: 'get',
+})
+
+approve.definition = {
+    methods: ["get","head"],
+    url: '/integrations/{integration}/approve',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/approve'
+*/
+approve.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { integration: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            integration: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        integration: args.integration,
+    }
+
+    return approve.definition.url
+            .replace('{integration}', parsedArgs.integration.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/approve'
+*/
+approve.get = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: approve.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/approve'
+*/
+approve.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: approve.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/lists/{tool}'
+*/
+export const list = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: list.url(args, options),
+    method: 'get',
+})
+
+list.definition = {
+    methods: ["get","head"],
+    url: '/integrations/{integration}/lists/{tool}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/lists/{tool}'
+*/
+list.url = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            integration: args[0],
+            tool: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        integration: args.integration,
+        tool: args.tool,
+    }
+
+    return list.definition.url
+            .replace('{integration}', parsedArgs.integration.toString())
+            .replace('{tool}', parsedArgs.tool.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/lists/{tool}'
+*/
+list.get = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: list.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/lists/{tool}'
+*/
+list.head = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: list.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/integrations/{integration}'
 */
 export const show = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -193,7 +308,9 @@ const integrations = {
     imports: Object.assign(imports, imports),
     git: Object.assign(git, git),
     connect: Object.assign(connect, connect),
+    approve: Object.assign(approve, approve),
     index: Object.assign(index, index),
+    list: Object.assign(list, list),
     show: Object.assign(show, show),
 }
 

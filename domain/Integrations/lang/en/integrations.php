@@ -15,11 +15,8 @@ return [
     'account.from_integration_account.with_meta' => 'Integration :number',
     'account.recipient' => 'For',
     'account.unavailable' => 'This service is not offered right now, so the journal does not use this account. You can still disconnect it.',
-    'account.reads' => 'Reads',
-
-    // ----------[ Account List Item ]----------
-
-    'account_list_item.from_integration_account.get_or_else' => 'Waiting for token',
+    'account.state' => 'State',
+    'account.title' => '#:number :service :login',
 
     // ----------[ Account Refused ]----------
 
@@ -68,7 +65,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.account_line' => ':provider · :status',
+    'landing.account_line' => 'For :recipient · :state',
     'landing.connected' => 'Connected',
     'landing.line' => ':connected connected · :waiting waiting',
     'landing.needs_you' => 'Needs you',
@@ -77,6 +74,9 @@ return [
     // ----------[ Provider ]----------
 
     'provider.github.line' => 'Clone repositories into projects.',
+    'provider.identity' => 'Signs in to see who you are',
+    'provider.read_page_and_tool' => 'on a page and for agents',
+    'provider.read_tool_only' => 'for agents',
 
     // ----------[ Form ]----------
 
@@ -246,10 +246,10 @@ return [
 
     // ----------[ Readiness ]----------
 
-    'readiness.approval_needed' => 'Waiting for approval',
+    'readiness.approval_needed' => 'Reads wait for approval',
     'readiness.changed' => 'Connect again',
-    'readiness.connected' => 'None',
-    'readiness.ready' => 'Approved',
+    'readiness.connected' => 'Connected',
+    'readiness.ready' => 'Ready',
     'readiness.waiting' => 'Waiting to connect',
 
     // ----------[ Not Ready ]----------
@@ -260,4 +260,8 @@ return [
     'not_ready.missing' => 'Connect :provider first: create an account and send its link to a person.',
     'not_ready.ready' => 'Ready to read.',
     'not_ready.waiting' => 'Open the account link to finish signing in.',
+
+    // ----------[ Account List Item ]----------
+
+    'account_list_item.line' => 'For :recipient · :state',
 ];
