@@ -77,9 +77,9 @@ final readonly class TerminalDriver implements TerminalProgram
     public static function deliveryMethods(): array
     {
         return [
-            DeliveryMethod::BackgroundHook,
-            DeliveryMethod::Channel,
             DeliveryMethod::Typing,
+            DeliveryMethod::Channel,
+            DeliveryMethod::BackgroundHook,
         ];
     }
 }

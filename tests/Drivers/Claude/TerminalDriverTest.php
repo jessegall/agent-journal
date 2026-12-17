@@ -13,6 +13,7 @@ use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\DriverExit;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\HookCall;
@@ -59,6 +60,14 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
         $this->assertSame(self::SESSION, $run->sessionId());
+    }
+
+    public function test_a_waiting_message_is_typed_as_a_prompt_by_default_and_the_stop_hook_is_the_last_way(): void
+    {
+        $deliveryMethods = TerminalDriver::deliveryMethods();
+
+        $this->assertSame(DeliveryMethod::Typing, $deliveryMethods[0]);
+        $this->assertSame(DeliveryMethod::BackgroundHook, end($deliveryMethods));
     }
 
     public function test_a_stop_the_journal_refused_does_not_end_the_turn(): void
