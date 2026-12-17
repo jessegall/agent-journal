@@ -58,7 +58,7 @@ function clear(): void {
         v-model="words"
         inset
         :label="label"
-        class="w-105"
+        class="w-full max-w-105 min-w-0"
         data-settings-search
         @keydown="press"
     >

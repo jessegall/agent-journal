@@ -3,7 +3,7 @@ import { clockTime } from "@shared/format";
 import type { ServiceLogData, LogLineData } from "@generated/types/core";
 
 /**
- * The lines of a service log, each with its time and its text.
+ * The lines of a service log, each with its time and its text; the times stay at the left while long lines scroll sideways.
  */
 
 // ----------[ Setup ]----------
@@ -22,9 +22,14 @@ function timeOf(line: LogLineData): string {
 <template>
     <div class="py-2">
         <template v-for="(line, index) in serviceLog.lines" :key="index">
-            <div class="flex w-max gap-2.5 px-3.5">
-                <span class="w-16 flex-none text-term-dim tabular-nums">{{ timeOf(line) }}</span>
-                <span class="whitespace-pre text-term-out" v-text="line.text"></span>
+            <div class="flex w-max min-w-full">
+                <span
+                    class="sticky left-0 w-[5.5rem] flex-none bg-term pr-2.5 pl-3.5 text-term-dim tabular-nums"
+                    data-log-line-time
+                >
+                    {{ timeOf(line) }}
+                </span>
+                <span class="pr-3.5 whitespace-pre text-term-out" v-text="line.text"></span>
             </div>
         </template>
     </div>

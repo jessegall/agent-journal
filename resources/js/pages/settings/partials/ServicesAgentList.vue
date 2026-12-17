@@ -19,14 +19,18 @@ const props = defineProps<{
     chosen: string | null;
 }>();
 
+const SHOWN_BESIDE_LOG = 3;
+
 // ----------[ Computed ]----------
 
-const columns = computed<DataTableColumn[]>(() => [
+const allColumns = computed<DataTableColumn[]>(() => [
     { key: "container", label: props.labels.container },
     { key: "purpose", label: props.labels.purpose },
     { key: "status", label: props.labels.status },
     { key: "since", label: props.labels.since },
 ]);
+
+const columns = computed(() => (props.chosen ? allColumns.value.slice(0, SHOWN_BESIDE_LOG) : allColumns.value));
 
 // ----------[ Methods ]----------
 

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref, shallowRef } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 
@@ -23,15 +23,34 @@ function scrollList(element: HTMLElement, top: number): void {
     element.dispatchEvent(new Event("scroll"));
 }
 
+async function mountList(): Promise<ReturnType<typeof mount>> {
+    const view = mount(List, { attachTo: document.body });
+
+    await nextTick();
+    await nextTick();
+
+    return view;
+}
+
+beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(() => undefined);
+});
+
 afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
     messages.value = ["first"];
 });
 
 describe("useFollowBottom", () => {
+    it("shows the bottom of the list as soon as it shows", async () => {
+        await mountList();
+
+        expect(HTMLElement.prototype.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: "instant" }));
+    });
+
     it("scrolls to the bottom when new content arrives while following", async () => {
-        const view = mount(List, { attachTo: document.body });
-        await nextTick();
+        const view = await mountList();
         const element = view.find("[data-list]").element as HTMLElement;
         element.scrollTo = vi.fn();
 
@@ -43,8 +62,7 @@ describe("useFollowBottom", () => {
     });
 
     it("stops following when the reader scrolls up, and follows again at the bottom", async () => {
-        const view = mount(List, { attachTo: document.body });
-        await nextTick();
+        const view = await mountList();
         const element = view.find("[data-list]").element as HTMLElement;
         element.scrollTo = vi.fn();
 
@@ -63,8 +81,7 @@ describe("useFollowBottom", () => {
     });
 
     it("keeps following while it glides down to new content", async () => {
-        const view = mount(List, { attachTo: document.body });
-        await nextTick();
+        const view = await mountList();
         const element = view.find("[data-list]").element as HTMLElement;
 
         scrollList(element, 600);
@@ -75,8 +92,7 @@ describe("useFollowBottom", () => {
 
     it("follows again after the pointer stays outside the list for thirty seconds", async () => {
         vi.useFakeTimers();
-        const view = mount(List, { attachTo: document.body });
-        await nextTick();
+        const view = await mountList();
         const element = view.find("[data-list]").element as HTMLElement;
 
         scrollList(element, 800);

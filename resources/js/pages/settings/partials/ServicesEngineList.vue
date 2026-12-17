@@ -8,8 +8,8 @@ import type { EngineServiceItemData, ServicesLabelsData, StateTone } from "@/gen
 import { computed } from "vue";
 
 /**
- * The journal's own services as the updater reports them: name and role, status, health, since and restarts. A row
- * opens its log in the panel beside the list.
+ * The journal's own services as the updater reports them: name and role, status, health, since, CPU, memory and
+ * restarts. A row opens its log in the panel beside the list, beside which it shows only its first three columns.
  */
 
 // ----------[ Setup ]----------
@@ -20,9 +20,11 @@ const props = defineProps<{
     chosen: string | null;
 }>();
 
+const SHOWN_BESIDE_LOG = 3;
+
 // ----------[ Computed ]----------
 
-const columns = computed<DataTableColumn[]>(() => [
+const allColumns = computed<DataTableColumn[]>(() => [
     { key: "service", label: props.labels.service },
     { key: "status", label: props.labels.status },
     { key: "health", label: props.labels.health },
@@ -31,6 +33,8 @@ const columns = computed<DataTableColumn[]>(() => [
     { key: "memory", label: props.labels.memory, isNumeric: true },
     { key: "restarts", label: props.labels.restarts, isNumeric: true },
 ]);
+
+const columns = computed(() => (props.chosen ? allColumns.value.slice(0, SHOWN_BESIDE_LOG) : allColumns.value));
 
 // ----------[ Methods ]----------
 

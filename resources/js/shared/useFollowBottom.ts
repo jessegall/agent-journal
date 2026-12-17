@@ -11,8 +11,8 @@ const BOTTOM_DISTANCE_LIMIT = 24;
 const AWAY_MILLISECONDS = 30_000;
 
 /**
- * Keeps a scrolling list at its bottom as new content arrives, gliding down a short way and jumping a long one, unless the
- * reader scrolled up: scrolling up away from the bottom stops following, and scrolling back down, or leaving the list
+ * Keeps a scrolling list at its bottom, from the moment it shows and as new content arrives, gliding down a short way and
+ * jumping a long one, unless the reader scrolled up: scrolling up away from the bottom stops following, and scrolling back down, or leaving the list
  * with the pointer for thirty seconds, starts it again.
  */
 export function useFollowBottom(list: Ref<HTMLElement | null>, content: () => unknown): { isFollowing: Ref<boolean> } {
@@ -60,9 +60,17 @@ export function useFollowBottom(list: Ref<HTMLElement | null>, content: () => un
         list.value.scrollTo({ top: list.value.scrollHeight, behavior: scrollBehaviourTo(list.value) });
     }
 
+    async function showBottom(): Promise<void> {
+        await nextTick();
+
+        list.value?.scrollTo({ top: list.value.scrollHeight, behavior: "instant" });
+    }
+
     watch(
         list,
         (element, previous) => {
+            if (element !== null && !previous) void showBottom();
+
             previous?.removeEventListener("scroll", noteScroll);
             previous?.removeEventListener("pointerleave", startAwayTimer);
             previous?.removeEventListener("pointerenter", stopAwayTimer);

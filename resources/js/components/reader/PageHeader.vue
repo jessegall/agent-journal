@@ -23,7 +23,7 @@ defineProps<{
             <span class="text-field text-text-3 tabular-nums">{{ count }}</span>
         </template>
         <template v-if="$slots.search">
-            <div class="flex items-center pl-6" data-page-header-search>
+            <div class="flex min-w-0 flex-1 items-center pl-6" data-page-header-search>
                 <slot name="search" />
             </div>
         </template>

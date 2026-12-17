@@ -295,6 +295,7 @@ function localStart(command: string | null) {
         cancelLabel: "Cancel",
         cancelHref: "/setup/local",
         project: null,
+        startedAt: null,
     };
 }
 
