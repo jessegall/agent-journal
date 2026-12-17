@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectPlaceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
 import { CreateProfileData } from '../profiles';
 export type ChatActivityData = {
 readonly key: string,
@@ -147,6 +147,7 @@ readonly tabsLabel: string,
 readonly listLabel: string,
 readonly listHref: string,
 readonly panel: PagePanelData,
+readonly toolbar: ChatToolbarData,
 readonly openPanel: ChatPanelData | null,
 readonly inputLabel: string,
 readonly outputLabel: string,
@@ -320,6 +321,13 @@ agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
 };
 export type ChatTerminalPrompt = '$' | '#' | '>';
+export type ChatToolbarData = {
+readonly label: string,
+readonly panels: ChildScreenTabData[],
+readonly place: ProjectPlaceData | null,
+readonly contextMenu: string | null,
+readonly menuSubject: string,
+};
 export type ChatsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

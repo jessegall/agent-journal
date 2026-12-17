@@ -10,6 +10,7 @@ use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
+use App\Http\Data\ProjectPlaceData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
 use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Enums\StorageType;
@@ -108,6 +109,23 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     public function offers(Actor $actor, string $projectId): bool
     {
         return Project::query()->withReadySource()->whereKey($projectId)->exists();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function placeOf(string $actorId): Option
+    {
+        return Project::query()->withActiveCheckoutOf($actorId)->option()->map(self::placeOfProject(...));
+    }
+
+    /**
+     * The project as a page names it.
+     */
+    private static function placeOfProject(Project $project): ProjectPlaceData
+    {
+        return ProjectPlaceData::from(['label' => $project->name, 'href' => $project->address()]);
     }
 
     /**

@@ -48,6 +48,21 @@ const layout: ChatLayoutData = {
         widthLabel: "Resize the panel",
         menu: null,
     },
+    toolbar: {
+        label: "This chat",
+        panels: [
+            {
+                key: "activity",
+                label: "Activity",
+                icon: "activity",
+                href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
+            },
+            { key: "terminal", label: "Terminal", icon: "term", href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal" },
+        ],
+        place: { label: "Shop", href: "/projects/01JBBBBBBBBBBBBBBBBBBBBBBB" },
+        contextMenu: null,
+        menuSubject: "this chat",
+    },
     openPanel: null,
     inputLabel: "Input",
     outputLabel: "Output",
@@ -90,6 +105,23 @@ describe("ChatPageLayout", () => {
 
         await page.find(`[data-tab-key="${key}"] button`).trigger("click");
     }
+
+    it("offers each panel from the toolbar, pressed and closing it while it is open, and the agent's project", () => {
+        const closed = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
+        const openLayout = {
+            ...layout,
+            panel: { ...layout.panel, openKey: "terminal", closeHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA" },
+        };
+        const open = mount(menuHosted(ChatPageLayout), { props: { layout: openLayout }, slots });
+        const terminal = open.get('[data-chat-toolbar-panel="terminal"]');
+
+        expect(closed.get('[data-chat-toolbar-panel="terminal"]').attributes("href")).toBe(
+            "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal",
+        );
+        expect(terminal.attributes("aria-pressed")).toBe("true");
+        expect(terminal.attributes("href")).toBe("/chats/01JAAAAAAAAAAAAAAAAAAAAAAA");
+        expect(open.get("[data-chat-toolbar-place]").text()).toBe("Shop");
+    });
 
     it("shows the offline notice across the page only while the chat has one", () => {
         const offline = mount(menuHosted(ChatPageLayout), {

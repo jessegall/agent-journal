@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the chat page shows around the conversation: its tabs, the way to every chat and to a new one, the composer's
- * texts, the panels and the menu of its agent.
+ * texts, the toolbar of the open chat, the panels and the menu of its agent.
  */
 #[Buildable]
 #[TypeScript]
@@ -33,6 +33,7 @@ final class ChatLayoutData extends JournalData
      * @param  string  $listLabel
      * @param  string  $listHref
      * @param  PagePanelData  $panel
+     * @param  ChatToolbarData  $toolbar
      * @param  Option<ChatPanelData>  $openPanel
      * @param  string  $inputLabel
      * @param  string  $outputLabel
@@ -51,6 +52,7 @@ final class ChatLayoutData extends JournalData
         public readonly string $listLabel,
         public readonly string $listHref,
         public readonly PagePanelData $panel,
+        public readonly ChatToolbarData $toolbar,
         #[WithCastAndTransformer(OptionCast::class, ChatPanelData::class)]
         public readonly Option $openPanel,
         public readonly string $inputLabel,

@@ -86,6 +86,18 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.isWorking', false));
     }
 
+    public function test_the_toolbar_offers_the_chats_panels_and_its_own_menu_and_no_project_without_an_agent(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.toolbar.panels.0.href', fn (string $href): bool => str_starts_with($href, route('chats.show', $chat->id)))
+            ->where('layout.toolbar.contextMenu', fn (string $mark): bool => str_ends_with($mark, $chat->id))
+            ->where('layout.toolbar.panels', fn ($panels): bool => collect($panels)->pluck('key')->intersect(['activity', 'terminal'])->isEmpty())
+            ->where('layout.toolbar.place', null));
+    }
+
     public function test_a_docked_task_shows_only_above_the_message_box_of_its_chat(): void
     {
         $chatId = $this->dockChat();

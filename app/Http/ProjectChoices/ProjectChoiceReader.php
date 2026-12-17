@@ -8,10 +8,13 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
+use App\Http\Data\ProjectPlaceData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Session\Session;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Reads the projects an actor can choose from the enabled domains that offer them; none while no domain does.
@@ -105,5 +108,28 @@ final readonly class ProjectChoiceReader
         }
 
         return false;
+    }
+
+    /**
+     * The project the agent of the actor works in now, from the first domain that knows one; none while it works in none.
+     *
+     * @param  string  $actorId
+     * @return Option<ProjectPlaceData>
+     */
+    public function placeOf(string $actorId): Option
+    {
+        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
+            /**
+             * @var ProjectChoiceSource $source
+             */
+            $source = $this->container->make($domain->projectChoiceSource());
+            $place = $source->placeOf($actorId);
+
+            if ($place->isDefined()) {
+                return $place;
+            }
+        }
+
+        return None::create();
     }
 }

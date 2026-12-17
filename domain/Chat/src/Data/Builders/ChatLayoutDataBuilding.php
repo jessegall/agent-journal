@@ -10,6 +10,7 @@ use App\Engine\Data\ValueBuilding;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
+use Domain\Chat\Data\ChatToolbarData;
 use PhpOption\Option;
 
 /**
@@ -29,6 +30,7 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'listLabel',
         'listHref',
         'panel',
+        'toolbar',
         'openPanel',
         'inputLabel',
         'outputLabel',
@@ -113,6 +115,17 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function panel(PagePanelData $panel): self
     {
         return $this->with('panel', $panel);
+    }
+
+    /**
+     * The builder with the toolbar set.
+     *
+     * @param  ChatToolbarData  $toolbar
+     * @return self
+     */
+    public function toolbar(ChatToolbarData $toolbar): self
+    {
+        return $this->with('toolbar', $toolbar);
     }
 
     /**

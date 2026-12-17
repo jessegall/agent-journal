@@ -32,6 +32,11 @@ return [
     'agent_chat.show_activity' => 'Show activity',
     'agent_chat.show_terminal' => 'Show terminal',
 
+    // ----------[ Toolbar ]----------
+
+    'toolbar.label' => 'This chat',
+    'toolbar.menu_subject' => 'this chat',
+
     // ----------[ Author ]----------
 
     'author.journal_name' => 'Journal',

@@ -13,14 +13,19 @@ use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
+use App\Http\Data\ProjectPlaceData;
 use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\RecordMenu;
 use App\Http\Pages\PageObject;
+use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Data\ChatToolbarData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Core\Agents\AgentsApi;
@@ -28,6 +33,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
 use Override;
 use PhpOption\None;
@@ -79,6 +85,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(PresenceReader::class)]
     public PresenceReader $presence;
 
+    #[Hidden, FromContainer(ProjectChoiceReader::class)]
+    public ProjectChoiceReader $projectChoices;
+
     #[Hidden, FromContainer(DriverRunStore::class)]
     public DriverRunStore $runs;
 
@@ -129,6 +138,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->listLabel(__('chat.layout_of.list_label'))
             ->listHref($listHref)
             ->panel($this->panelOf($inbox->id, $panels))
+            ->toolbar($this->toolbarOf($inbox))
             ->openPanel($this->openPanel())
             ->inputLabel(__('chat.layout_of.input_label'))
             ->outputLabel(__('chat.layout_of.output_label'))
@@ -185,6 +195,44 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private static function panelActionOf(ChildScreenTabData $panel): PageActionData
     {
         return PageActionData::visit($panel->label, $panel->href)->withIcon($panel->icon);
+    }
+
+    /**
+     * The bar under the chat tabs: the panels it offers, the project the chat's agent works in and the chat's own menu.
+     */
+    private function toolbarOf(Inbox $inbox): ChatToolbarData
+    {
+        $place = $this->agentBars->agent()->flatMap($this->placeOfAgent(...));
+        $onToolbar = array_filter($this->childScreens->childrenOf(ChatPanelPageLayout::class), self::isOnToolbar(...));
+        $panels = array_map(static fn (string $page): ChildScreenTabData => ChildScreenTabData::ofPage($page, ['inbox' => $inbox->id]), array_values($onToolbar));
+
+        return ChatToolbarData::from([
+            'label' => __('chat.toolbar.label'),
+            'panels' => $panels,
+            'place' => $place,
+            'contextMenu' => Option::fromValue(RecordMenu::markOf($inbox)),
+            'menuSubject' => __('chat.toolbar.menu_subject'),
+        ]);
+    }
+
+    /**
+     * Whether the chat's toolbar offers the panel.
+     *
+     * @param  class-string<ChatPanelPageLayout>  $page
+     */
+    private static function isOnToolbar(string $page): bool
+    {
+        return $page::isOnToolbar();
+    }
+
+    /**
+     * The project the chat's agent works in now.
+     *
+     * @return Option<ProjectPlaceData>
+     */
+    private function placeOfAgent(ChatAgentData $agent): Option
+    {
+        return $this->projectChoices->placeOf($agent->actorId);
     }
 
     /**

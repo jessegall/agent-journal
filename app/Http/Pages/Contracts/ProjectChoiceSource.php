@@ -7,7 +7,9 @@ namespace App\Http\Pages\Contracts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
+use App\Http\Data\ProjectPlaceData;
 use Illuminate\Contracts\Session\Session;
+use PhpOption\Option;
 
 /**
  * The projects an actor can choose from, such as one for a new agent to work in.
@@ -39,4 +41,12 @@ interface ProjectChoiceSource
      * Whether the actor can choose the project, checked for the one project alone.
      */
     public function offers(Actor $actor, string $projectId): bool;
+
+    /**
+     * The project the agent of the actor works in now; none while it works in none.
+     *
+     * @param  string  $actorId
+     * @return Option<ProjectPlaceData>
+     */
+    public function placeOf(string $actorId): Option;
 }

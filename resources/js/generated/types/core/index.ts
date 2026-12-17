@@ -1385,6 +1385,10 @@ readonly startCommand: string | null,
 readonly isFolderOffered: boolean,
 readonly isCopyOffered: boolean,
 };
+export type ProjectPlaceData = {
+readonly label: string,
+readonly href: string,
+};
 export type PublicationDelivery = {
 readonly requestNumber: number,
 readonly mode: PublicationMode,
