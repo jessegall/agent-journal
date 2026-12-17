@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Data\AddableToolkitsData;
+use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Support\EntryUsageReader;
@@ -26,6 +27,10 @@ final readonly class AddableToolkitsResolver implements PageResolver
     {
         $toolkits = ToolkitEntry::query()->available()->ofType(EntryType::Toolkit)->orderedByName()->get();
 
-        return AddableToolkitsData::from(['items' => new EntryUsageReader()->itemsOf($toolkits->values()->all())]);
+        return AddableToolkitsData::from([
+            'title' => __('toolkits.chooser.title'),
+            'newToolkit' => ToolkitEditorData::action(ToolkitEditorData::CREATE),
+            'items' => new EntryUsageReader()->itemsOf($toolkits->values()->all()),
+        ]);
     }
 }

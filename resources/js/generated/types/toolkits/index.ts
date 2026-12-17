@@ -1,5 +1,7 @@
 import { PageActionData, ReaderStateData, Icon, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, StagedFile, CreationFormData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 export type AddableToolkitsData = {
+readonly title: string,
+readonly newToolkit: PageActionData,
 readonly items: ToolkitEntryListItemData[],
 };
 export type ArchiveFileData = {
@@ -194,9 +196,8 @@ readonly isClashing: boolean,
 export type ImageData = {
 readonly profileId: string,
 readonly name: string,
-readonly meta: string,
 readonly state: ReaderStateData,
-readonly sentence: string,
+readonly runningLine: string,
 readonly steps?: ImageStepsData,
 readonly repair?: ImageRepairData,
 readonly blocks: ImageBlockData[],

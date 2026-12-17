@@ -9,19 +9,9 @@ return [
     'image.retry' => 'Retry',
     'image.saved' => 'Saved. Building the image.',
     'image.clash' => '{1} :commands comes from two toolkits. Take one of them out.|[2,*] :commands come from two toolkits. Take one of them out.',
-    'image.meta' => 'Image',
     'image.base' => 'Always there',
     'image.save' => 'Save :number · :toolkits',
     'image.step' => 'Step :step of :count',
-    'image.ready' => 'New agents start with this.',
-    'image.queued' => 'New agents wait until this is built.',
-    'image.building' => 'Installing :name. New agents wait until it is done.',
-    'image.assembling' => 'Putting it together. New agents wait until this is built.',
-    'image.checking' => 'Checking every command. New agents wait until this is built.',
-    'image.partial' => '{1} :commands didn’t pass its check and is left out. Everything else works.|[2,*] :commands didn’t pass their check and are left out. Everything else works.',
-    'image.failed' => ':name couldn’t be installed, so new agents can’t start.',
-    'image.failed_whole' => 'The image couldn’t be built, so new agents can’t start.',
-    'image.interrupted' => 'The build was cut off before it was done. Your toolkits are fine. New agents wait until you retry.',
     'image.keeping' => '{0} |{1} 1 running agent keeps what it started with.|[2,*] :count running agents keep what they started with.',
 
     // ----------[ Frontend ]----------
@@ -322,4 +312,8 @@ return [
 
     'views.images' => 'Images',
     'views.toolkits' => 'Toolkits',
+
+    // ----------[ Chooser ]----------
+
+    'chooser.title' => 'Toolkits',
 ];

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import ReaderColumns from "@components/layout/ReaderColumns.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import AddToolkitDialog from "../dialog/AddToolkitDialog.vue";
 import ImageChangeBar from "./ImageChangeBar.vue";
@@ -8,15 +9,16 @@ import ImageRepair from "./ImageRepair.vue";
 import ImageSaves from "./ImageSaves.vue";
 import ImageStack from "./ImageStack.vue";
 import ImageSteps from "./ImageSteps.vue";
-import TakeOutArea from "./TakeOutArea.vue";
+import ToolkitChooser from "./ToolkitChooser.vue";
 import ToolkitDragGhost from "./ToolkitDragGhost.vue";
 import { pinOf, useImageStack } from "../../composables/useImageStack";
 import { translate } from "@shared/translate";
 import type { ImageData, ImageDraftData, ImageSaveData, AddableToolkitsData } from "@/generated/types/toolkits";
 
 /**
- * The image of one profile: whether agents have it, the card with its toolkits on the base, how far its build is and every
- * Save. A change shows at once, the server says what it adds and takes away, and nothing reaches an agent before Save.
+ * The image of one profile over the whole width: its toolkits on the base with how far its build is and every Save, and
+ * the toolkits to add beside it. A change shows at once, the server says what it adds and takes away, and nothing
+ * reaches an agent before Save.
  */
 
 // ----------[ Setup ]----------
@@ -51,12 +53,12 @@ const shownBlocks = computed(() => {
     return stack.blocks.value.map((block) => known.get(pinOf(block)) ?? block);
 });
 
-const sentence = computed(() =>
-    stack.isChanged.value ? translate("toolkits.frontend.image.unsaved_line") : props.image.sentence,
-);
-
 const refusal = computed(() => Object.values(page.props.errors ?? {})[0] ?? "");
-const note = computed(() => (shownBlocks.value.length > 1 ? translate("toolkits.frontend.image.order") : ""));
+const note = computed(() => {
+    const order = shownBlocks.value.length > 1 ? translate("toolkits.frontend.image.order") : "";
+
+    return [order, props.image.runningLine].filter(Boolean).join(" ");
+});
 
 // ----------[ Watchers ]----------
 
@@ -120,37 +122,36 @@ function restore(kept: ImageSaveData): void {
 </script>
 
 <template>
-    <article class="flex min-h-full flex-col" data-image-reader>
-        <RecordHeader
-            icon="layers"
-            :title="image.name"
-            :meta="image.meta"
-            :abstract="sentence"
-            :facts="[]"
-            :is-bar="false"
-        />
-        <div class="max-w-152 px-6 pt-4 pb-6">
-            <template v-if="image.steps && !stack.isChanged.value">
-                <ImageSteps class="mb-3.5" :steps="image.steps" />
+    <article class="flex h-full min-h-0 flex-col" data-image-reader>
+        <RecordHeader icon="layers" :title="image.name" :facts="[]" is-bar />
+        <ReaderColumns class="flex-1" :side-width="320" is-side-hidden-when-narrow>
+            <div class="min-h-0 flex-1 overflow-y-auto">
+                <div class="max-w-152 px-6 pt-4 pb-6">
+                    <template v-if="image.steps && !stack.isChanged.value">
+                        <ImageSteps class="mb-3.5" :steps="image.steps" />
+                    </template>
+                    <template v-if="image.repair && !stack.isChanged.value">
+                        <ImageRepair class="mb-3.5" :repair="image.repair" @restore="restoreNumber" />
+                    </template>
+                    <ImageStack
+                        :blocks="shownBlocks"
+                        :base-line="image.baseLine"
+                        :base-commands="image.baseCommands"
+                        @moved="keepOrder"
+                        @add="isAdding = true"
+                    />
+                    <template v-if="note">
+                        <p class="mt-2 text-small text-text-3" data-image-note>{{ note }}</p>
+                    </template>
+                </div>
+                <template v-if="image.saves.length > 0">
+                    <ImageSaves :saves="image.saves" @restore="restore" />
+                </template>
+            </div>
+            <template v-if="addable" #facts>
+                <ToolkitChooser :addable="addable" />
             </template>
-            <template v-if="image.repair && !stack.isChanged.value">
-                <ImageRepair class="mb-3.5" :repair="image.repair" @restore="restoreNumber" />
-            </template>
-            <ImageStack
-                :blocks="shownBlocks"
-                :base-line="image.baseLine"
-                :base-commands="image.baseCommands"
-                @moved="keepOrder"
-                @add="isAdding = true"
-            />
-            <template v-if="note">
-                <p class="mt-2 text-small text-text-3">{{ note }}</p>
-            </template>
-        </div>
-        <template v-if="image.saves.length > 0">
-            <ImageSaves :saves="image.saves" @restore="restore" />
-        </template>
-        <span class="flex-1" />
+        </ReaderColumns>
         <template v-if="stack.isChanged.value">
             <ImageChangeBar
                 :draft="review"
@@ -160,7 +161,6 @@ function restore(kept: ImageSaveData): void {
                 @save="save"
             />
         </template>
-        <TakeOutArea />
         <ToolkitDragGhost />
         <template v-if="isAdding">
             <AddToolkitDialog :addable="addable" @close="isAdding = false" />

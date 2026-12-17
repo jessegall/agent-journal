@@ -62,7 +62,6 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.state.label', __('toolkits.states.ready'))
-            ->where('image.sentence', __('toolkits.image.ready'))
             ->has('image.blocks', 1)
             ->where('image.blocks.0.name', 'Both-Kit')
             ->where('image.blocks.0.commands.0.name', 'demo')
@@ -94,7 +93,6 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.state.label', __('toolkits.states.queued'))
-            ->where('image.sentence', __('toolkits.image.queued'))
             ->where('image.steps.count', 3)
             ->where('image.steps.done', 0)
             ->where('image.steps.line', __('toolkits.image.step', ['step' => 1, 'count' => 3])));
@@ -112,7 +110,6 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.state.label', __('toolkits.states.partial'))
-            ->where('image.sentence', trans_choice('toolkits.image.partial', 1, ['commands' => 'extra']))
             ->where('image.blocks.0.commands.1', ['name' => 'extra', 'isLeftOut' => true, 'isClashing' => false])
             ->where('image.blocks.0.mark.label', __('toolkits.blocks.left_out', ['commands' => 'extra']))
             ->where('image.repair.output', "extra\nexit 127")
@@ -127,7 +124,6 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.state.label', __('toolkits.states.failed'))
-            ->where('image.sentence', __('toolkits.image.failed', ['name' => 'Both-Kit']))
             ->where('image.blocks.0.mark.label', __('toolkits.blocks.not_installed'))
             ->missing('image.steps')
             ->where('image.repair.output', ReleaseFileRefused::digest('extra')->getMessage()));
@@ -166,15 +162,13 @@ final class ImageShowPageTest extends EngineTestCase
                 ->where('draft.removed', ['demo'])));
     }
 
-    public function test_a_phone_reads_every_toolkit_to_add_only_when_it_requests_them(): void
+    public function test_the_image_takes_the_whole_page_with_every_toolkit_to_add_beside_it(): void
     {
         $this->get(route('toolkits.images.show', $this->profile->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('addable')
+            ->where('frame.isListHidden', true)
             ->missing('frame.phoneTabs')
-            ->reloadOnly('addable', static fn (AssertableInertia $reload) => $reload
-                ->where('addable.items', static fn ($items): bool => collect($items)
-                    ->pluck('block.key')
-                    ->contains('demo-kit'))));
+            ->where('addable.newToolkit.dialog', 'toolkits.create')
+            ->where('addable.items', static fn ($items): bool => collect($items)->pluck('block.key')->contains('demo-kit')));
     }
 
     public function test_two_toolkits_with_different_programs_under_one_name_cannot_be_saved(): void

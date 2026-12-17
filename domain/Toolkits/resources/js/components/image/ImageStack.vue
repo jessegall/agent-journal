@@ -54,7 +54,7 @@ const slotText = computed(() => {
 // ----------[ Lifecycle ]----------
 
 toolkitDrag.onDrop((item, position) => {
-    if (position.zone === "list" && item.isFromImage) stack.remove(item.block.key);
+    if (position.zone === "chooser" && item.isFromImage) stack.remove(item.block.key);
     if (position.zone !== "image") return;
     if (item.isFromImage) move(item.block.key, position.index);
     else stack.add(item.block, position.index);

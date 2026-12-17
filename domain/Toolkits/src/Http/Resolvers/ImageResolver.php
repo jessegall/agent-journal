@@ -12,7 +12,6 @@ use Domain\Profiles\ProfilesApi;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
-use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ImageData;
 use Domain\Toolkits\Data\ImageRepairData;
@@ -25,7 +24,6 @@ use Domain\Toolkits\Images\ImageBlockReader;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitChoice;
 use Domain\Toolkits\Models\ToolkitSelection;
-use Domain\Toolkits\Support\WordJoiner;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -66,9 +64,8 @@ final readonly class ImageResolver implements PageResolver
         return ImageData::from([
             'profileId' => $profile->id,
             'name' => $profile->name,
-            'meta' => __('toolkits.image.meta'),
             'state' => $image->state(),
-            'sentence' => trim(self::sentenceOf($image).' '.trans_choice('toolkits.image.keeping', $keeping)),
+            'runningLine' => trans_choice('toolkits.image.keeping', $keeping),
             'steps' => self::stepsOf($image)->getOrElse(Optional::create()),
             'repair' => $image->incompleteBuild()->map(ImageRepairData::ofBuild(...))->getOrElse(Optional::create()),
             'blocks' => $blocks,
@@ -85,33 +82,6 @@ final readonly class ImageResolver implements PageResolver
                 'notice' => '',
             ]),
         ]);
-    }
-
-    /**
-     * Whether new agents have the image, or what they wait for.
-     */
-    private static function sentenceOf(ProfileImage $image): string
-    {
-        $toolkit = $image->stepAtHand()
-            ->flatMap($image->toolkitOfStep(...))
-            ->map(static fn (FrozenEntryData $holder): string => $holder->name);
-
-        $leftOut = $image->leftOutCommands();
-        $leftOutLine = WordJoiner::of($leftOut);
-
-        return match ($image->status()) {
-            BuildStatus::Ready => __('toolkits.image.ready'),
-            BuildStatus::Queued => __('toolkits.image.queued'),
-            BuildStatus::Building => $toolkit
-                ->map(static fn (string $name): string => __('toolkits.image.building', ['name' => $name]))
-                ->getOrElse(__('toolkits.image.assembling')),
-            BuildStatus::Checking => __('toolkits.image.checking'),
-            BuildStatus::Partial => trans_choice('toolkits.image.partial', count($leftOut), ['commands' => $leftOutLine]),
-            BuildStatus::Failed => $toolkit
-                ->map(static fn (string $name): string => __('toolkits.image.failed', ['name' => $name]))
-                ->getOrElse(__('toolkits.image.failed_whole')),
-            BuildStatus::Interrupted => __('toolkits.image.interrupted'),
-        };
     }
 
     /**

@@ -8,13 +8,12 @@ export type ToolkitDrag = {
 };
 
 /**
- * The dragging of toolkits between their list, the open image and the small cards of the others.
+ * The dragging of toolkits between the chooser beside the open image and the image itself.
  */
-export const toolkitDrag = createDragSession<ToolkitDrag, "image" | "card" | "list">({
+export const toolkitDrag = createDragSession<ToolkitDrag, "image" | "chooser">({
     zones: {
         image: "[data-image-stack]",
-        card: "[data-image-card]",
-        list: "[data-list-pane]",
+        chooser: "[data-toolkit-chooser]",
     },
     items: "[data-toolkit-block]",
     handle: "[data-toolkit-grip]",

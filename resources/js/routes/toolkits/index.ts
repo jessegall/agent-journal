@@ -42,6 +42,46 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/catalogue'
+*/
+export const catalogue = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: catalogue.url(options),
+    method: 'get',
+})
+
+catalogue.definition = {
+    methods: ["get","head"],
+    url: '/toolkits/catalogue',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/catalogue'
+*/
+catalogue.url = (options?: RouteQueryOptions) => {
+    return catalogue.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/catalogue'
+*/
+catalogue.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: catalogue.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/catalogue'
+*/
+catalogue.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: catalogue.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/toolkits/{entry}'
 */
 export const show = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -101,6 +141,7 @@ show.head = (args: { entry: string | number } | [entry: string | number ] | stri
 const toolkits = {
     index: Object.assign(index, index),
     images: Object.assign(images, images),
+    catalogue: Object.assign(catalogue, catalogue),
     show: Object.assign(show, show),
 }
 

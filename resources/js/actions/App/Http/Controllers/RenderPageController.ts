@@ -4193,6 +4193,46 @@ RenderPageController23c166846b455e009f29e4f112706529.head = (args: { profile: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/catalogue'
+*/
+const RenderPageController504d9d273e007c359fc2e3f810f111fc = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController504d9d273e007c359fc2e3f810f111fc.url(options),
+    method: 'get',
+})
+
+RenderPageController504d9d273e007c359fc2e3f810f111fc.definition = {
+    methods: ["get","head"],
+    url: '/toolkits/catalogue',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/catalogue'
+*/
+RenderPageController504d9d273e007c359fc2e3f810f111fc.url = (options?: RouteQueryOptions) => {
+    return RenderPageController504d9d273e007c359fc2e3f810f111fc.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/catalogue'
+*/
+RenderPageController504d9d273e007c359fc2e3f810f111fc.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController504d9d273e007c359fc2e3f810f111fc.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/toolkits/catalogue'
+*/
+RenderPageController504d9d273e007c359fc2e3f810f111fc.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController504d9d273e007c359fc2e3f810f111fc.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/toolkits/{entry}'
 */
 const RenderPageController82606e5b8577e158499f459414f0cf38 = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5432,6 +5472,7 @@ const RenderPageController = {
     '/profiles/{profile}/agents': RenderPageController5d8574d1a577f0b22429c741a5f570d2,
     '/toolkits': RenderPageControllerdc526de64a9fd232af73e6ce10cdd931,
     '/toolkits/images/{profile}': RenderPageController23c166846b455e009f29e4f112706529,
+    '/toolkits/catalogue': RenderPageController504d9d273e007c359fc2e3f810f111fc,
     '/toolkits/{entry}': RenderPageController82606e5b8577e158499f459414f0cf38,
     '/documents': RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190,
     '/documents/{document}': RenderPageController31fcaabd29cb1f797972cec330c8fe14,

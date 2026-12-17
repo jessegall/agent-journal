@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\ReaderStateData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,9 +22,8 @@ final class ImageData extends JournalData
     /**
      * @param  string  $profileId
      * @param  string  $name
-     * @param  string  $meta
      * @param  ReaderStateData  $state
-     * @param  string  $sentence  whether new agents have this, and what running ones keep
+     * @param  string  $runningLine  what running agents keep; empty while none runs
      * @param  ImageStepsData|Optional  $steps  none while no build runs
      * @param  ImageRepairData|Optional  $repair  none for an image that is whole or being built
      * @param  list<ImageBlockData>  $blocks  from the top down
@@ -38,9 +38,9 @@ final class ImageData extends JournalData
         #[Ulid]
         public readonly string $profileId,
         public readonly string $name,
-        public readonly string $meta,
         public readonly ReaderStateData $state,
-        public readonly string $sentence,
+        #[Present]
+        public readonly string $runningLine,
         public readonly ImageStepsData|Optional $steps,
         public readonly ImageRepairData|Optional $repair,
         #[DataCollectionOf(ImageBlockData::class)]

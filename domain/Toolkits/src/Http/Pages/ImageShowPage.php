@@ -11,6 +11,7 @@ use Domain\Toolkits\Data\AddableToolkitsData;
 use Domain\Toolkits\Data\ImageData;
 use Domain\Toolkits\Data\ImageDraftData;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
+use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Events\ToolkitSelectionEvent;
 use Domain\Toolkits\Http\Layouts\ImagesPageLayout;
 use Domain\Toolkits\Http\Resolvers\AddableToolkitsResolver;
@@ -40,14 +41,20 @@ final class ImageShowPage extends ImagesPageLayout
     public OptionalProp|ImageDraftData $draft;
 
     /**
-     * Every toolkit to add, read when a phone requests them.
+     * Every toolkit to add, beside the image.
      */
-    #[DataResolver(AddableToolkitsResolver::class)]
-    public OptionalProp|AddableToolkitsData $addable;
+    #[DataResolver(AddableToolkitsResolver::class, invalidatedBy: [ToolkitEntryEvent::class])]
+    public LiveProp|AddableToolkitsData $addable;
 
     #[Override]
     protected function slotComponent(): Option
     {
         return self::relativeComponent('components/image/ImageReader');
+    }
+
+    #[Override]
+    protected function isListHidden(): bool
+    {
+        return true;
     }
 }
