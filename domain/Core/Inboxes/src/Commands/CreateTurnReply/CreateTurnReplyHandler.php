@@ -7,36 +7,29 @@ namespace Domain\Core\Inboxes\Commands\CreateTurnReply;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
-use Generator;
+use PhpOption\Option;
 
 #[Handles(CreateTurnReplyCommand::class)]
 final readonly class CreateTurnReplyHandler extends CommandHandler
 {
     /**
-     * Creates the actor's reply in the inbox, and says it ended the run's turn once it is committed.
+     * Creates the actor's reply in the inbox once per turn; none when the reply must answer a question and the turn was
+     * shown none.
      *
      * @param  CreateTurnReplyCommand  $command
      * @param  Inbox  $inbox
      * @param  Actor  $actor
      * @param  CreateMessageData  $data
-     * @return Generator<int, BusMessage, mixed, Message>
+     * @return Option<Message>
      */
-    public function handle(
-        CreateTurnReplyCommand $command,
-        Inbox $inbox,
-        Actor $actor,
-        CreateMessageData $data,
-    ): Generator {
+    public function handle(CreateTurnReplyCommand $command, Inbox $inbox, Actor $actor, CreateMessageData $data): Option
+    {
         $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
-        $message = $inbox->addMessage($actor, $repliesTo, $data);
+        $turn = $command->turnId->map($command->turnReplyOf(...));
 
-        yield new TurnReplyWritten($command->inboxId, $command->origin, $message->id);
-
-        return $message;
+        return $inbox->addTurnReply($actor, $command->origin, $repliesTo, $turn, $data);
     }
 }

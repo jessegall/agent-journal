@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\PresentMessages\PresentMessagesCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -47,6 +48,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The reads and writes of the Inboxes domain.
@@ -605,7 +607,59 @@ final readonly class InboxesApi implements DomainApi
         Option $repliesToMessageId,
         CreateMessageData $data,
     ): MessageResource {
-        return $this->commands->dispatch(new CreateTurnReplyCommand($inboxId, $origin, $data, $repliesToMessageId));
+        $none = None::create();
+        $command = new CreateTurnReplyCommand($inboxId, $origin, $data, $repliesToMessageId, $none, $none, false);
+
+        return $this->commands->dispatch($command)->get();
+    }
+
+    /**
+     * Writes the reply that ended the run's turn, once per turn, as the answer to the questions the turn was shown; none
+     * when it must answer a question and the turn was shown none.
+     *
+     * @param  string  $inboxId
+     * @param  RunOrigin  $origin
+     * @param  string  $turnId
+     * @param  Option<string>  $closingHookId
+     * @param  bool  $answersOnly
+     * @param  CreateMessageData  $data
+     * @return Option<MessageResource>
+     */
+    public function finishTurn(
+        string $inboxId,
+        RunOrigin $origin,
+        string $turnId,
+        Option $closingHookId,
+        bool $answersOnly,
+        CreateMessageData $data,
+    ): Option {
+        $turn = Some::create($turnId);
+        $command = new CreateTurnReplyCommand(
+            $inboxId,
+            $origin,
+            $data,
+            None::create(),
+            $turn,
+            $closingHookId,
+            $answersOnly,
+        );
+
+        return $this->commands->dispatch($command);
+    }
+
+    /**
+     * Records that the acting agent was shown these messages of the inbox in its run's turn, and gives back those that
+     * still exist.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @param  RunOrigin  $origin
+     * @param  string  $turnId
+     * @return list<MessageResource>
+     */
+    public function presentMessages(string $inboxId, array $messageIds, RunOrigin $origin, string $turnId): array
+    {
+        return $this->commands->dispatch(new PresentMessagesCommand($inboxId, $messageIds, $origin, $turnId));
     }
 
     /**

@@ -27,6 +27,7 @@ use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\PresentMessages\PresentMessagesCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -112,6 +113,7 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
             ReadInboxCommand::class,
             ReadMessageCommand::class,
             ReadMessagesCommand::class,
+            PresentMessagesCommand::class,
             AddMessageReactionCommand::class,
             RemoveMessageReactionCommand::class,
             ToggleMessageReactionCommand::class,

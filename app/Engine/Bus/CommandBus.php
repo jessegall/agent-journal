@@ -21,6 +21,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Pipeline\Pipeline;
 use Override;
+use PhpOption\Option;
 use Throwable;
 
 /**
@@ -99,13 +100,17 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * What a command gives back for its handler's result: a model as its resource, a list item by item, anything else as
-     * it is.
+     * What a command gives back for its handler's result: a model as its resource, a list item by item, an Option by
+     * what it holds, anything else as it is.
      */
     private static function receiptOf(mixed $result): mixed
     {
         if ($result instanceof DomainModel) {
             return $result->asResource();
+        }
+
+        if ($result instanceof Option) {
+            return $result->map(self::receiptOf(...));
         }
 
         if (is_array($result)) {

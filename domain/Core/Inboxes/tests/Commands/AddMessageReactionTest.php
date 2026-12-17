@@ -33,4 +33,20 @@ final class AddMessageReactionTest extends EngineTestCase
         $this->assertDatabaseCount('message_reactions', 1);
         $this->assertRaised(MessageReactionAdded::class);
     }
+
+    public function test_a_reaction_of_another_member_acknowledges_the_message_for_that_member(): void
+    {
+        $writer = $this->actor();
+        $reader = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer, $reader]);
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+        $data = MessageReactionData::from(['reaction' => Reaction::ThumbsUp]);
+
+        $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data));
+        $this->asActor($reader, fn () => $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data)));
+
+        $this->assertDatabaseCount('message_receipts', 1);
+        $this->assertDatabaseMissing('message_receipts', ['actor_id' => $reader->getKey(), 'answered_at' => null]);
+    }
 }

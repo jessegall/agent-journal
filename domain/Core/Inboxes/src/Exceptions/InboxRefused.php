@@ -34,6 +34,14 @@ final class InboxRefused extends DomainRefusal
     }
 
     /**
+     * The refusal to record that messages were shown to an actor in another actor's run.
+     */
+    public static function presentedToAnother(): self
+    {
+        return new self('inbox.presented_to_another', __('inboxes.inbox_refused.presented_to_another'));
+    }
+
+    /**
      * The refusal to share a file that is shared already.
      */
     public static function uploadShared(string $uploadId): self

@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[CommandTest(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
@@ -40,5 +41,26 @@ final class CreateMessageTest extends EngineTestCase
         $message = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Hi']), None::create()));
 
         $this->assertSame($writer->getKey(), $message->actorId);
+    }
+
+    public function test_a_message_that_replies_on_purpose_answers_its_target_for_its_writer(): void
+    {
+        $asker = $this->actor();
+        $answerer = $this->newActor();
+        $inbox = $this->inboxWith($asker, $answerer);
+        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?']), None::create()));
+
+        $this->recordEvents();
+
+        $answer = $this->asActor($answerer, fn () => $this->dispatch(
+            new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Because']), new Some($question->id)),
+        ));
+
+        $this->assertDatabaseHas('message_receipts', [
+            'message_id' => $question->id,
+            'actor_id' => $answerer->getKey(),
+            'answer_id' => $answer->id,
+        ]);
+        $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->deliberateTargetId->get() === $question->id);
     }
 }

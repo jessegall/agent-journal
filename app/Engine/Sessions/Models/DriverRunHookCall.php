@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @property Option<string> $refusal
  * @property Option<string> $driver_call_id
  * @property HookDecision|null $decision
- * @property string|null $turn_id
+ * @property Option<string> $turn_id
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)

@@ -14,6 +14,8 @@ use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
+use Domain\Core\Inboxes\Dto\TurnPresentation;
+use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
@@ -45,10 +47,14 @@ use PhpOption\Option;
  * @property Option<string> $replies_to_message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $turn_id
+ * @property Option<string> $closing_hook_id
  * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count
  * @property-read Collection<int, MessageReader> $readers
  * @property-read int|null $readers_count
+ * @property-read Collection<int, MessageReceipt> $receipts
+ * @property-read int|null $receipts_count
  * @property-read Inbox $root
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
@@ -62,11 +68,13 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofTurn(string $turnId)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
  * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(list<string> $ids)
+ * @method static \App\Engine\Domains\ModelQuery<static> unansweredShownIn(\App\Engine\Actors\Contracts\Actor $actor, \Domain\Core\Inboxes\Dto\TurnPresentation $presentation)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadByOthersThan(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadFirstFor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -92,18 +100,23 @@ final class Message extends ChildModel
     {
         return [
             'replies_to_message_id' => OptionCast::class,
+            'turn_id' => OptionCast::class,
+            'closing_hook_id' => OptionCast::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A new message in the inbox, replying to a message of it or not, with uploads of the inbox attached.
+     * A new message in the inbox, replying to a message of it or not, with uploads of the inbox attached. A message
+     * written on its own that replies to another answers that one for its writer; the reply a turn ended with leaves
+     * what it answers to its command.
      *
      * @param  Inbox  $inbox
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  list<Upload>  $uploads
+     * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
      * @param  CreateMessageData  $data
      * @return self
      */
@@ -112,6 +125,7 @@ final class Message extends ChildModel
         Actor $actor,
         Option $repliesTo,
         array $uploads,
+        Option $turn,
         CreateMessageData $data,
     ): self {
         $message = new self();
@@ -122,6 +136,8 @@ final class Message extends ChildModel
         $message->actor_id = $actor->getKey();
         $message->number = NumberAllocator::nextAmong($inbox->messages());
         $message->replies_to_message_id = $repliesTo->map(self::idOf(...));
+        $message->turn_id = $turn->map(self::turnIdOf(...));
+        $message->closing_hook_id = $turn->flatMap(self::closingHookIdOf(...));
 
         $message->save();
 
@@ -129,7 +145,20 @@ final class Message extends ChildModel
             $upload->attachTo($message);
         }
 
-        $message->raise(new MessageCreated($inbox->id, $message->id, $message->number, $actor->getKey()));
+        $deliberateTarget = $repliesTo->filter(static fn (): bool => $turn->isEmpty());
+
+        foreach ($deliberateTarget as $target) {
+            $target->receiptOf($actor)->answerWith($message);
+        }
+
+        $message->raise(new MessageCreated(
+            $inbox->id,
+            $message->id,
+            $message->number,
+            $actor->getKey(),
+            $deliberateTarget->map(self::idOf(...)),
+            $message->turn_id,
+        ));
 
         return $message;
     }
@@ -166,6 +195,8 @@ final class Message extends ChildModel
      */
     public function read(Actor $actor): void
     {
+        $this->receiptOf($actor);
+
         if ($this->isReadBy($actor)) {
             return;
         }
@@ -173,6 +204,14 @@ final class Message extends ChildModel
         $this->createReader($actor);
 
         $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->getKey()));
+    }
+
+    /**
+     * The actor's receipt of the message, made when the actor first reads it.
+     */
+    public function receiptOf(Actor $actor): MessageReceipt
+    {
+        return $this->firstReceiptsOf($actor)->getOrCall(fn (): MessageReceipt => $this->createReceipt($actor));
     }
 
     /**
@@ -213,6 +252,10 @@ final class Message extends ChildModel
         }
 
         $this->createReaction($actor, $data);
+
+        if (! $this->isWrittenBy($actor)) {
+            $this->receiptOf($actor)->acknowledge();
+        }
 
         $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
     }
@@ -341,6 +384,22 @@ final class Message extends ChildModel
     }
 
     /**
+     * @return HasMany<MessageReceipt, $this>
+     */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(MessageReceipt::class);
+    }
+
+    /**
+     * @return HasMany<MessageReceipt, $this>
+     */
+    public function receiptsOf(Actor $actor): HasMany
+    {
+        return $this->receipts()->ofActor($actor);
+    }
+
+    /**
      * The message's uploads.
      *
      * @return HasMany<Upload, $this>
@@ -421,6 +480,31 @@ final class Message extends ChildModel
     protected function readBy(Builder $query, Actor $actor): void
     {
         $query->whereNot(static fn (Builder $messages) => $messages->unreadBy($actor));
+    }
+
+    /**
+     * Limits the query to the message the actor wrote as the reply that ended the turn.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $turnId
+     */
+    #[Scope]
+    protected function ofTurn(Builder $query, string $turnId): void
+    {
+        $query->where('turn_id', $turnId);
+    }
+
+    /**
+     * Limits the query to the messages last shown to the actor in the run's turn that it has not answered.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  TurnPresentation  $presentation
+     */
+    #[Scope]
+    protected function unansweredShownIn(Builder $query, Actor $actor, TurnPresentation $presentation): void
+    {
+        $query->whereHas('receipts', static fn (Builder $receipts) => $receipts->ofActor($actor)->unansweredShownIn($presentation));
     }
 
     /**
@@ -523,6 +607,25 @@ final class Message extends ChildModel
 
         $query->where('actor_id', '!=', $actorId)
             ->whereDoesntHave('readers', static fn (Builder $readers) => $readers->where('actor_id', $actorId));
+    }
+
+    /**
+     * The turn the reply ends.
+     */
+    private static function turnIdOf(TurnReply $turn): string
+    {
+        return $turn->turnId;
+    }
+
+    /**
+     * The hook call that closed the turn, when one did.
+     *
+     * @param  TurnReply  $turn
+     * @return Option<string>
+     */
+    private static function closingHookIdOf(TurnReply $turn): Option
+    {
+        return $turn->closingHookId;
     }
 
     /**

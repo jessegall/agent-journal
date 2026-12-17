@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Models\Concerns\Api;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Collection;
@@ -105,11 +106,17 @@ trait InboxMessagesApi
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  list<Upload>  $uploads
+     * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
      * @param  CreateMessageData  $data
      * @return Message
      */
-    protected function createMessage(Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data): Message
-    {
-        return Message::create($this, $actor, $repliesTo, $uploads, $data);
+    protected function createMessage(
+        Actor $actor,
+        Option $repliesTo,
+        array $uploads,
+        Option $turn,
+        CreateMessageData $data,
+    ): Message {
+        return Message::create($this, $actor, $repliesTo, $uploads, $turn, $data);
     }
 }

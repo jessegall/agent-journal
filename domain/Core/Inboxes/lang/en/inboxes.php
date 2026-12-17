@@ -53,6 +53,7 @@ return [
 
     'inbox_refused.already_member' => ':actor_id is already a member of inbox :inbox_id.',
     'inbox_refused.not_member' => ':actor_id is not a member of inbox :inbox_id.',
+    'inbox_refused.presented_to_another' => 'Messages can only be shown to the agent of the run that showed them.',
     'inbox_refused.upload_shared' => 'File :upload_id is already shared.',
 
     // ----------[ Inbox Resource ]----------
@@ -72,6 +73,7 @@ return [
     'mcp.tools.create_message.description' => 'Writes a message in an inbox.',
     'mcp.tools.create_message.inbox.description' => 'The id of the inbox.',
     'mcp.tools.create_message.label' => 'Wrote a message',
+    'mcp.tools.create_message.replies_to_message.description' => 'The id of the message this one answers on purpose. Leave it out for a message that answers none; the reply your turn ends with answers the messages you were shown by itself.',
     'mcp.tools.delete_inbox.description' => 'Deletes an inbox with its members and messages.',
     'mcp.tools.delete_inbox.inbox.description' => 'The id of the inbox.',
     'mcp.tools.delete_message.description.deletes_a_message' => 'Deletes a message.',

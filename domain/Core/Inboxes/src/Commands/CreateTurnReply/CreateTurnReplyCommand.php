@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 
@@ -27,6 +28,9 @@ final readonly class CreateTurnReplyCommand extends MessageCommand implements Au
      * @param  RunOrigin  $origin  the run whose turn ended with the reply
      * @param  CreateMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a reply that answers none
+     * @param  Option<string>  $turnId  the turn the reply ends; none for a reply of no known turn
+     * @param  Option<string>  $closingHookId  the hook call that closed the turn; none when none did
+     * @param  bool  $answersOnly  whether no reply is written when the turn was shown no question
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -34,5 +38,16 @@ final readonly class CreateTurnReplyCommand extends MessageCommand implements Au
         public RunOrigin $origin,
         public CreateMessageData $data,
         public Option $repliesToMessageId,
+        public Option $turnId,
+        public Option $closingHookId,
+        public bool $answersOnly,
     ) {}
+
+    /**
+     * The turn of the reply with the given id.
+     */
+    public function turnReplyOf(string $turnId): TurnReply
+    {
+        return new TurnReply($this->origin, $turnId, $this->closingHookId, $this->answersOnly);
+    }
 }

@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use PhpOption\None;
 
 #[Handles(CreateMessageCommand::class)]
 final readonly class CreateMessageHandler extends CommandHandler
@@ -21,6 +22,6 @@ final readonly class CreateMessageHandler extends CommandHandler
     {
         $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
 
-        return $inbox->addMessage($actor, $repliesTo, $data);
+        return $inbox->addMessage($actor, $repliesTo, None::create(), $data);
     }
 }

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -23,12 +24,15 @@ use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\Dto\TurnPresentation;
+use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\InboxUpdated;
+use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxRelationApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -126,10 +130,11 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      *
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
+     * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
      * @param  CreateMessageData  $data
      * @return Message
      */
-    public function addMessage(Actor $actor, Option $repliesTo, CreateMessageData $data): Message
+    public function addMessage(Actor $actor, Option $repliesTo, Option $turn, CreateMessageData $data): Message
     {
         $uploads = [];
 
@@ -137,7 +142,60 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
             $uploads[] = $this->createUpload($actor, CreateUploadData::from(['file' => $file]));
         }
 
-        return $this->createMessage($actor, $repliesTo, $uploads, $data);
+        return $this->createMessage($actor, $repliesTo, $uploads, $turn, $data);
+    }
+
+    /**
+     * Adds the reply a run's turn ended with, once per turn: it answers the questions the turn was shown, the newest
+     * one being the message it replies to, or else the given message. A turn that must answer a question and was shown
+     * none writes nothing, and a turn that wrote its reply already gives that one back.
+     *
+     * @param  Actor  $actor
+     * @param  RunOrigin  $origin
+     * @param  Option<Message>  $repliesTo
+     * @param  Option<TurnReply>  $turn  none for a reply of no known turn, which answers only the given message
+     * @param  CreateMessageData  $data
+     * @return Option<Message>
+     */
+    public function addTurnReply(
+        Actor $actor,
+        RunOrigin $origin,
+        Option $repliesTo,
+        Option $turn,
+        CreateMessageData $data,
+    ): Option {
+        foreach ($turn as $reply) {
+            $written = $this->firstMessagesOfTurn($actor, $reply->turnId);
+
+            if ($written->isDefined()) {
+                return $written;
+            }
+
+            return $this->answerTurn($actor, $repliesTo, $reply, $data);
+        }
+
+        $message = $this->addMessage($actor, $repliesTo, $turn, $data);
+
+        $this->raise(new TurnReplyWritten($this->id, $origin, $message->id, None::create(), []));
+
+        return Some::create($message);
+    }
+
+    /**
+     * Records that the actor was shown the messages in the turn, as a read of each.
+     *
+     * @param  Actor  $actor
+     * @param  iterable<Message>  $messages
+     * @param  TurnPresentation  $presentation
+     */
+    public function present(Actor $actor, iterable $messages, TurnPresentation $presentation): void
+    {
+        $this->assertPresentedTo($actor, $presentation);
+
+        foreach ($messages as $message) {
+            $message->read($actor);
+            $message->receiptOf($actor)->present($presentation);
+        }
     }
 
     /**
@@ -394,6 +452,30 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * The messages the actor wrote as the reply that ended the turn.
+     *
+     * @param  Actor  $actor
+     * @param  string  $turnId
+     * @return HasMany<Message, $this>
+     */
+    public function messagesOfTurn(Actor $actor, string $turnId): HasMany
+    {
+        return $this->messages()->ofActor($actor)->ofTurn($turnId);
+    }
+
+    /**
+     * The messages shown to the actor in the turn that it has not answered yet, the oldest first.
+     *
+     * @param  Actor  $actor
+     * @param  TurnPresentation  $presentation
+     * @return HasMany<Message, $this>
+     */
+    public function questionsShownIn(Actor $actor, TurnPresentation $presentation): HasMany
+    {
+        return $this->messages()->unansweredShownIn($actor, $presentation)->oldestFirst();
+    }
+
+    /**
      * The last messages, at most the limit, the last first.
      *
      * @param  int  $limit
@@ -542,7 +624,54 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         return $this->uploads()->ofMessages($messageIds);
     }
 
+    /**
+     * Writes the turn's reply to the questions it was shown and records it as their answer; none when it must answer a
+     * question and was shown none.
+     *
+     * @param  Actor  $actor
+     * @param  Option<Message>  $repliesTo
+     * @param  TurnReply  $reply
+     * @param  CreateMessageData  $data
+     * @return Option<Message>
+     */
+    private function answerTurn(Actor $actor, Option $repliesTo, TurnReply $reply, CreateMessageData $data): Option
+    {
+        $presentation = $reply->presentation();
+        $covered = $this->getQuestionsShownIn($actor, $presentation);
+
+        if ($reply->answersOnly && $covered->isEmpty()) {
+            return None::create();
+        }
+
+        $target = Option::fromValue($covered->last())->orElse($repliesTo);
+        $message = $this->addMessage($actor, $target, Some::create($reply), $data);
+
+        foreach ($covered as $question) {
+            $question->receiptOf($actor)->answerWith($message);
+        }
+
+        $this->raise(new TurnReplyWritten(
+            $this->id,
+            $reply->origin,
+            $message->id,
+            Some::create($reply->turnId),
+            array_values(array_map(strval(...), $covered->modelKeys())),
+        ));
+
+        return Some::create($message);
+    }
+
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to record that messages were shown to an actor in another actor's run.
+     */
+    private function assertPresentedTo(Actor $actor, TurnPresentation $presentation): void
+    {
+        if ($presentation->origin->actorId !== $actor->getKey()) {
+            throw InboxRefused::presentedToAnother();
+        }
+    }
 
     /**
      * Fails unless the actor is a member of the inbox.

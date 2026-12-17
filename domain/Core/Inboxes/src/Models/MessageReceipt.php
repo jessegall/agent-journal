@@ -1,0 +1,176 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChildModel;
+use Domain\Core\Inboxes\Dto\TurnPresentation;
+use Domain\Core\Inboxes\Resources\MessageReceiptResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
+use Override;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * What one member did with a message: when it first read it, the turn it was last shown in, and when it was answered.
+ *
+ * @property string $id
+ * @property string $message_id
+ * @property string $actor_id
+ * @property Carbon $first_read_at
+ * @property Option<string> $last_run_id
+ * @property Option<string> $last_turn_id
+ * @property Option<string> $answered_at
+ * @property Option<string> $answer_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Message $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> unansweredShownIn(\Domain\Core\Inboxes\Dto\TurnPresentation $presentation)
+ *
+ * @mixin \Eloquent
+ */
+#[Table('message_receipts')]
+final class MessageReceipt extends ChildModel
+{
+    use BelongsToOneActor;
+
+    /**
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'first_read_at' => 'datetime',
+            'last_run_id' => OptionCast::class,
+            'last_turn_id' => OptionCast::class,
+            'answered_at' => OptionCast::class,
+            'answer_id' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its message, when the actor first reads it.
+     */
+    public static function create(Message $message, Actor $actor): self
+    {
+        $receipt = new self();
+
+        $receipt->message_id = $message->id;
+        $receipt->actor_id = $actor->getKey();
+        $receipt->first_read_at = Date::now();
+
+        $receipt->save();
+
+        return $receipt;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Records the turn the message was shown in; an answered message keeps the turn that answered it.
+     */
+    public function present(TurnPresentation $presentation): void
+    {
+        if ($this->isAnswered()) {
+            return;
+        }
+
+        $this->last_run_id = Some::create($presentation->origin->runId);
+        $this->last_turn_id = Some::create($presentation->turnId);
+
+        $this->save();
+    }
+
+    /**
+     * Records that the reply answered the message; the first answer stays.
+     */
+    public function answerWith(Message $reply): void
+    {
+        if ($this->isAnswered()) {
+            return;
+        }
+
+        $this->answer_id = Some::create($reply->id);
+        $this->answered_at = Some::create(Date::now()->toIso8601String());
+
+        $this->save();
+    }
+
+    /**
+     * Records that the actor acknowledged the message without a written answer; the first answer stays.
+     */
+    public function acknowledge(): void
+    {
+        if ($this->isAnswered()) {
+            return;
+        }
+
+        $this->answered_at = Some::create(Date::now()->toIso8601String());
+
+        $this->save();
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * Whether the actor answered or acknowledged the message.
+     */
+    public function isAnswered(): bool
+    {
+        return $this->answered_at->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): MessageReceiptResource
+    {
+        return MessageReceiptResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Message, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'message_id');
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the receipts to those last shown in the run's turn and not answered.
+     *
+     * @param  Builder<self>  $query
+     * @param  TurnPresentation  $presentation
+     */
+    #[Scope]
+    protected function unansweredShownIn(Builder $query, TurnPresentation $presentation): void
+    {
+        $query->where('last_run_id', $presentation->origin->runId)
+            ->where('last_turn_id', $presentation->turnId)
+            ->whereNull('answered_at');
+    }
+}
