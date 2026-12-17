@@ -168,7 +168,13 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         Process::path($folder)->run(['git', 'init', '-q'])->throw();
 
-        $privateLink = $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'guide.md', 'IMPORTED' => 'yes']);
+        $privateLink = $this->readerPrints($folder, [
+            'MODE' => 'read',
+            'FILE' => 'guide.md',
+            'IMPORTED' => 'yes',
+            'PRIVATE_FILES' => 'CLAUDE.local.md',
+        ]);
+
         $ignored = $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'notes.md', 'IMPORTED' => 'yes']);
         $notImported = $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'notes.md']);
 
@@ -177,6 +183,28 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $this->assertSame("private\n", $privateLink);
         $this->assertSame("private\n", $ignored);
         $this->assertSame(implode("\n", ['file', 'n']), $notImported);
+    }
+
+    public function test_a_file_named_like_another_programs_private_file_is_read_when_the_program_names_none(): void
+    {
+        $folder = sys_get_temp_dir().'/checkout-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        File::put("{$folder}/CLAUDE.local.md", 'mine');
+
+        Process::path($folder)->run(['git', 'init', '-q'])->throw();
+
+        $printed = $this->readerPrints($folder, [
+            'MODE' => 'read',
+            'FILE' => 'CLAUDE.local.md',
+            'IMPORTED' => 'yes',
+            'PRIVATE_FILES' => '',
+        ]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame(implode("\n", ['file', 'mine']), $printed);
     }
 
     /**

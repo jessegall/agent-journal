@@ -1,7 +1,7 @@
 #!/bin/sh
-# Reads FILE of the folder at CHECKOUT (MODE read; with IMPORTED yes a private file is refused), lists the files named NAME
-# in its FOLDERS (MODE list), prints what the whole folder holds (MODE contents), or replaces FILE with INCOMING while it
-# still hashes to SEEN_HASH (MODE replace), never leaving the folder. Prints the outcome first.
+# Reads FILE of the folder at CHECKOUT (MODE read; with IMPORTED yes a private file, one of PRIVATE_FILES, is refused),
+# lists the files named NAME in its FOLDERS (MODE list), prints what the folder holds (MODE contents), or replaces FILE
+# with INCOMING while it still hashes to SEEN_HASH (MODE replace), never leaving the folder. Prints the outcome first.
 set -eu
 
 main() {
@@ -93,10 +93,12 @@ find_named() {
     done
 }
 
-# Whether the file, by its real path, is one no import may read: CLAUDE.local.md, the .journal folder or a file Git ignores.
+# Whether the file, by its real path, is one no import may read: a private file of the program, one to a line in
+# PRIVATE_FILES, the .journal folder or a file Git ignores.
 is_private() {
+    printf '%s\n' "${PRIVATE_FILES:-}" | grep -qxF -e "${2##*/}" && return 0
     case "$2" in
-        */CLAUDE.local.md | "$1"/.journal/*) return 0 ;;
+        "$1"/.journal/*) return 0 ;;
     esac
     git -C "$1" -c safe.directory='*' check-ignore -q -- "${2#"$1"/}" 2> /dev/null
 }

@@ -45,6 +45,7 @@ final class ImportExpanderTest extends EngineTestCase
         $this->assertSame(implode("\n", ['See', 'Inside']), $text);
         $this->assertSame('.claude/guide.md', $reader->environment['FILE']);
         $this->assertSame('yes', $reader->environment['IMPORTED']);
+        $this->assertSame(implode("\n", $format->privateFiles), $reader->environment['PRIVATE_FILES']);
     }
 
     public function test_text_in_code_and_a_program_without_imports_stay_as_they_are(): void

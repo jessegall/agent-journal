@@ -123,7 +123,7 @@ final readonly class ImportExpander
     private function readImport(ImportWalk $walk, string $path, array $chain): string
     {
         try {
-            $read = $this->files->readImported($walk->actor, $path);
+            $read = $this->files->readImported($walk->actor, $path, $walk->format->privateFiles);
         } catch (CheckoutFileRefused $refusal) {
             throw InstructionRefused::importRefused($chain, $refusal->getMessage(), $refusal);
         }
