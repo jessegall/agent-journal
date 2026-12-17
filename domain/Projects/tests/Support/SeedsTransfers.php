@@ -11,7 +11,6 @@ use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Dto\ListedFolder;
-use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\TransferChangeType;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Jobs\PreviewProjectTransfer;
@@ -26,7 +25,6 @@ use PhpOption\None;
  */
 trait SeedsTransfers
 {
-    use ChoosesLinkActions;
     use SeedsLinks;
     use SeedsStorage;
 
@@ -38,7 +36,6 @@ trait SeedsTransfers
         $this->domain(ProjectsApi::class)->createLink($project->id);
 
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
-        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         return $this->linkOf($project)->key()->get();
     }

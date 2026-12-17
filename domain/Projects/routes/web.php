@@ -8,7 +8,6 @@ use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\CreateProjectTransferController;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
-use Domain\Projects\Http\Controllers\ShowProjectLinkStatusController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferFilesController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
@@ -27,12 +26,6 @@ Route::get('/projects/link/{code}.sh', ShowProjectLinkScriptController::class)
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:30,1')
     ->name('projects.link-script');
-
-Route::get('/projects/link/{code}/status', ShowProjectLinkStatusController::class)
-    ->where('code', '[0-9a-f]{64}')
-    ->withoutMiddleware(['auth'])
-    ->middleware('throttle:120,1')
-    ->name('projects.link-status');
 
 Route::post('/projects/link', LinkProjectFolderController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])

@@ -16,9 +16,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
-use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\ProjectsDomain;
-use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Collection;
@@ -28,7 +26,6 @@ use Inertia\Testing\AssertableInertia;
 #[PageTest(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
 {
-    use ChoosesLinkActions;
     use SeedsLinks;
     use SeedsStorage;
 
@@ -138,33 +135,31 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.projects.0.option.href', route('projects.add')));
     }
 
-    public function test_a_project_that_can_be_chosen_leaves_out_the_connect_item(): void
+    public function test_the_connect_item_stands_after_the_projects_that_can_be_chosen(): void
     {
         $this->actor();
 
         $ready = $this->readyProject();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('form.projects', 1)
+            ->has('form.projects', 2)
             ->where('form.projects.0.option.value', $ready->id)
-            ->where('form.projects.0.option.isUnavailable', false)
-            ->where('form.projects.0.option.href', null));
+            ->where('form.projects.0.startCommand', null)
+            ->where('form.projects.1.option.href', route('projects.add')));
     }
 
-    public function test_a_local_project_is_listed_but_cannot_be_chosen(): void
+    public function test_a_local_project_can_be_chosen_and_gives_the_command_that_starts_its_chat(): void
     {
         $actor = $this->actor();
 
         [$project, $code] = $this->waitingProject($actor);
 
-        $this->sendReport($project, $code);
-
-        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
+        $this->sendReport($project, $code, "/Users/someone/it's mine");
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.projects.0.option.value', $project->id)
-            ->where('form.projects.0.option.isUnavailable', true)
-            ->where('form.projects.0.option.note', __('projects.choices.local_note'))
+            ->where('form.projects.0.option.isUnavailable', false)
+            ->where('form.projects.0.startCommand', "cd '/Users/someone/it'\\''s mine' && journal")
             ->where('form.projects.1.option.href', route('projects.add')));
     }
 

@@ -269,6 +269,7 @@ return [
     'pages.new.form_of.project_label' => 'Project',
     'pages.new.form_of.separate_copy' => 'Separate copy',
     'pages.new.form_of.separate_copy_line' => 'Work in a copy on its own branch',
+    'pages.new.form_of.start_command_line' => 'This project is on your machine. Run this in a terminal to start the chat there:',
     'pages.new.form_of.start_label' => 'Start chat',
     'pages.new.form_of.title' => 'New chat',
     'pages.new.title' => 'New chat',

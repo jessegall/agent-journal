@@ -142,9 +142,7 @@ final class ProjectReaderData extends RecordReaderData
 
         $reader = self::withAccessLineOf($project, $reader);
 
-        $reader = self::withAgentWorkOf($project, $reader);
-
-        return self::withReportOf($project, $reader);
+        return self::withAgentWorkOf($project, $reader);
     }
 
     /**
@@ -437,28 +435,5 @@ final class ProjectReaderData extends RecordReaderData
     private static function idOf(ProjectStorage $storage): string
     {
         return $storage->id;
-    }
-
-    /**
-     * The reader with the machine, folder and journal a link script reported, while they wait for the owner.
-     */
-    private static function withReportOf(Project $project, RecordReaderData $reader): RecordReaderData
-    {
-        foreach ($project->findLink()->filter(self::isReported(...)) as $link) {
-            return $reader
-                ->withField(__('projects.reader.reported_machine'), $link->report_machine->getOrElse(''))
-                ->withField(__('projects.reader.reported_folder'), $link->report_folder->getOrElse(''))
-                ->withField(__('projects.reader.reported_journal'), url('/'));
-        }
-
-        return $reader;
-    }
-
-    /**
-     * Whether the link holds a report that waits for the owner.
-     */
-    private static function isReported(ProjectLink $link): bool
-    {
-        return $link->status->is(ProjectLinkStatus::Reported);
     }
 }

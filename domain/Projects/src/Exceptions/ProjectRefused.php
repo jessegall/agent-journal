@@ -55,14 +55,6 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * The refusal to confirm or cancel a link that waits for no report.
-     */
-    public static function nothingReported(): self
-    {
-        return new self('project.nothing_reported', __('projects.refused.nothing_reported'));
-    }
-
-    /**
      * The refusal to cancel access to a folder the agents' Docker was given already.
      */
     public static function accessGiven(): self

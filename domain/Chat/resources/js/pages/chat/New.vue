@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
+import CopyableText from "@components/display/CopyableText.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
@@ -58,6 +59,7 @@ const projectOptions = computed(() => [
 ]);
 
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
+const startCommand = computed(() => chosenProject.value?.startCommand);
 const workspaceOptions = computed(() => props.form.folderOptions.map(workspaceOptionOf));
 const refusal = computed(() => Object.values(values.errors)[0]);
 
@@ -185,7 +187,7 @@ function start(): void {
                         />
                     </SettingItem>
                     <SettingItem
-                        v-if="values.project"
+                        v-if="values.project && !startCommand"
                         v-slot="{ titleId }"
                         compact
                         width="medium"
@@ -203,6 +205,7 @@ function start(): void {
                         />
                     </SettingItem>
                     <NewChatAgent
+                        v-if="!startCommand"
                         v-model:account="values.account"
                         v-model:model="values.model"
                         v-model:effort="values.effort"
@@ -216,16 +219,24 @@ function start(): void {
                         {{ refusal }}
                     </FieldNote>
                 </template>
-                <div class="mt-4 flex" data-new-chat-actions>
-                    <PrimaryButton
-                        type="submit"
-                        :pending="values.processing"
-                        :disabled="form.accounts.length === 0"
-                        data-new-chat-start
-                    >
-                        {{ form.startLabel }}
-                    </PrimaryButton>
-                </div>
+                <template v-if="startCommand">
+                    <div class="mt-4 flex flex-col gap-2" data-new-chat-start-command>
+                        <p class="m-0 text-small text-text-2">{{ form.startCommandLine }}</p>
+                        <CopyableText :text="startCommand" />
+                    </div>
+                </template>
+                <template v-else>
+                    <div class="mt-4 flex" data-new-chat-actions>
+                        <PrimaryButton
+                            type="submit"
+                            :pending="values.processing"
+                            :disabled="form.accounts.length === 0"
+                            data-new-chat-start
+                        >
+                            {{ form.startLabel }}
+                        </PrimaryButton>
+                    </div>
+                </template>
             </form>
         </section>
     </div>

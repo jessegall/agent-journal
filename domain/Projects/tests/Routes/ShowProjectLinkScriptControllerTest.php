@@ -78,7 +78,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $commit = $this->releaseIn($home);
 
-        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test', "file://{$home}/repository"));
+        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test', "file://{$home}/repository"));
 
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
@@ -127,7 +127,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
         $commit = $this->releaseIn($home);
-        $script = $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test', "file://{$home}/repository", $commit);
+        $script = $this->scriptFor($journal->address('/link'), 'http://journal.test', "file://{$home}/repository", $commit);
 
         File::put("{$home}/link.sh", $script);
 
@@ -161,7 +161,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
 
-        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
+        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
 
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
@@ -176,7 +176,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertFileEquals(base_path('resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
     }
 
-    public function test_a_cancelled_folder_changes_nothing_on_the_machine(): void
+    public function test_a_code_the_journal_refuses_changes_nothing_on_the_machine(): void
     {
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
         $folder = "{$home}/project";
@@ -185,9 +185,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
 
-        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'cancelled']);
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'refused']);
 
-        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
+        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
 
         $result = Process::path($folder)
             ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
@@ -198,34 +198,6 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertFalse($result->successful());
         $this->assertDirectoryDoesNotExist("{$folder}/.journal");
         $this->assertFileDoesNotExist("{$home}/bin/journal");
-    }
-
-    public function test_a_folder_nobody_confirms_in_time_changes_nothing_on_the_machine(): void
-    {
-        $home = sys_get_temp_dir().'/link-'.Str::random(8);
-        $folder = "{$home}/project";
-
-        File::ensureDirectoryExists($folder);
-
-        $router = base_path('tests/Fixtures/Projects/link-journal.php');
-
-        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'waiting']);
-
-        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
-
-        $result = Process::path($folder)
-            ->env([
-                'HOME' => $home,
-                'JOURNAL_BIN_FOLDER' => "{$home}/bin",
-                'JOURNAL_LINK_TRIES' => '2',
-                'JOURNAL_LINK_WAIT' => '0',
-            ])
-            ->run(['sh', "{$home}/link.sh"]);
-
-        $journal->stop();
-
-        $this->assertFalse($result->successful());
-        $this->assertDirectoryDoesNotExist("{$folder}/.journal");
     }
 
     public function test_a_subfolder_of_a_repository_keeps_the_key_out_of_git(): void
@@ -338,7 +310,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     {
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
-        $script = $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test');
+        $script = $this->scriptFor($journal->address('/link'), 'http://journal.test');
 
         File::put("{$home}/link.sh", $script);
 
@@ -377,7 +349,6 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
      */
     private function scriptFor(
         string $linkAddress,
-        string $statusAddress,
         string $journalAddress,
         string $repository = 'file:///nowhere',
         string $commit = '',
@@ -386,7 +357,6 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $data = [
             'linkAddress' => $linkAddress,
-            'statusAddress' => $statusAddress,
             'journalAddress' => $journalAddress,
             'code' => str_repeat('a', 64),
             'serverName' => 'journal.test',

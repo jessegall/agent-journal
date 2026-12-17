@@ -16,7 +16,6 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
-use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -26,7 +25,6 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Support\ConnectionFolderResolver;
 use Domain\Projects\Support\ProjectFolderSource;
-use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -35,7 +33,6 @@ use PhpOption\None;
 #[EngineTest(WorkingFolderReader::class)]
 final class WorkingFolderReaderTest extends EngineTestCase
 {
-    use ChoosesLinkActions;
     use EndsStorageWork;
     use SeedsLinks;
     use SeedsStorage;
@@ -168,7 +165,6 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $this->domain(ProjectsApi::class)->createLink($project->id);
 
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
-        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
     }
 
     /**

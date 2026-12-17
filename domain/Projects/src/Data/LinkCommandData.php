@@ -6,7 +6,6 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\SystemBridge\SystemBridge;
-use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Optional;
@@ -120,17 +119,10 @@ final class LinkCommandData extends JournalData
     }
 
     /**
-     * The folder that waits for the owner's confirmation, or the end of the link once its command no longer works; none
-     * while the command waits or the folder is linked.
+     * The end of the link once its command no longer works; none while the command waits or the folder is linked.
      */
     private static function noticeOf(Project $project): LinkNoticeData|Optional
     {
-        $isReported = $project->linkStatus()->filter(ProjectLinkStatus::Reported->is(...))->isDefined();
-
-        if ($isReported) {
-            return LinkNoticeData::reported($project);
-        }
-
         $isEnded = $project->linkCommandLine()->isEmpty() && ! $project->isLinked();
 
         if ($isEnded) {

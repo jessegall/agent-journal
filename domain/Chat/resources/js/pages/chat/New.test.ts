@@ -50,6 +50,7 @@ const form = {
     addAccountLabel: "Add an account",
     addAccountHref: "/accounts",
     startLabel: "Start chat",
+    startCommandLine: "Run this in a terminal to start the chat there:",
     folderLabel: "Workspace",
     folderOptions: [
         { value: "project-folder", label: "Project folder", note: "Work directly in the project's files", icon: "folder" },
@@ -65,6 +66,7 @@ const GIT_LINE = "Git · jessegall/workflows";
 function projectChoice(value: string, isFolderOffered: boolean, isCopyOffered: boolean) {
     return {
         option: { value, label: value, note: GIT_LINE, icon: "branch", isUnavailable: false, href: null },
+        startCommand: null,
         isFolderOffered,
         isCopyOffered,
     };
@@ -180,4 +182,13 @@ it("turns the separate copy off with its reason for a project without Git", asyn
     await view.get("form").trigger("submit");
 
     expect(posts[0]).toMatchObject({ folder: "project-folder" });
+});
+
+it("shows the command that starts the chat for a project on the user's machine, in place of Start chat", () => {
+    const local = { ...projectChoice("p7", true, false), startCommand: "cd '/Users/someone/site' && journal" };
+    const view = page({ projects: [local], defaultProject: "p7" } as Partial<NewChatFormData>);
+
+    expect(view.get("[data-new-chat-start-command]").text()).toContain(form.startCommandLine);
+    expect(view.find("[data-new-chat-start]").exists()).toBe(false);
+    expect(view.find("[data-new-chat-folder]").exists()).toBe(false);
 });

@@ -18,15 +18,10 @@ use Illuminate\Http\Response;
  */
 final readonly class LinkProjectFolderController
 {
-    /**
-     * The reported.
-     */
-    private const string REPORTED = "status=reported\n";
-
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Keeps the report for the owner to confirm on the project page.
+     * Links the folder the script reported and answers with the key the folder keeps, as name=value lines.
      */
     public function __invoke(LinkFolderRequest $request): Response
     {
@@ -36,6 +31,8 @@ final readonly class LinkProjectFolderController
 
         $this->commands->dispatch(new LinkProjectFolderCommand($project->id, $data));
 
-        return new Response(self::REPORTED, 202, ['Content-Type' => 'text/plain']);
+        $key = $project->refresh()->getLink()->key()->getOrThrow(ProjectRefused::linkCodeRefused());
+
+        return new Response("status=linked\nkey={$key}\n", 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
     }
 }

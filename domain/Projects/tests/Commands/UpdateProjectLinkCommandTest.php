@@ -24,7 +24,6 @@ final class UpdateProjectLinkCommandTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
         $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::KeepFiles));
 
         $link = $this->linkOf($project);

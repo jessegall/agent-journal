@@ -8,11 +8,9 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\RequestFolderAccessData;
-use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\InspectFolder;
-use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
@@ -22,7 +20,6 @@ final class RequestFolderAccessTest extends EngineTestCase
 {
     private const string FOLDER = '/srv/work/atlas';
 
-    use ChoosesLinkActions;
     use SeedsLinks;
     use SeedsStorage;
 
@@ -84,8 +81,6 @@ final class RequestFolderAccessTest extends EngineTestCase
         [$project, $code] = $this->waitingProject($this->actor(), '');
 
         $this->sendReport($project, $code, self::FOLDER);
-
-        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         $data = RequestFolderAccessData::from(['folder' => self::FOLDER]);
 

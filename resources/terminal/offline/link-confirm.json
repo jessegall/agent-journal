@@ -1,41 +1,56 @@
 {
-    "key": "link-waiting",
-    "title": "Linking this folder",
+    "key": "link-confirm",
+    "title": "Link this folder",
     "sections": [
         {
             "type": "header",
-            "title": "Linking this folder",
+            "title": "Link this folder",
             "line": "{state.journal}",
             "isDone": false
         },
         {
             "type": "text",
             "lines": [
-                "Confirm this folder on the project page.",
-                "{state.folder}"
+                "Link this folder to the journal?"
             ],
             "look": "plain"
         },
         {
-            "type": "progress",
-            "key": "waiting",
-            "label": "Waiting for you to confirm",
-            "done": 0,
-            "total": null,
-            "showsPercent": false,
-            "started": null
+            "type": "text",
+            "lines": [
+                "{state.folder}"
+            ],
+            "look": "strong"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "Agents of the journal then work in this folder, and the journal starts here."
+            ],
+            "look": "note"
         },
         {
             "type": "keys",
             "keys": [
                 {
+                    "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "continue",
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
+                },
+                {
                     "key": "Esc",
                     "input": [
                         "escape"
                     ],
-                    "label": "quit",
+                    "label": "keep it",
                     "onSelect": {
-                        "type": "quit",
+                        "type": "cancel",
                         "values": []
                     }
                 }
@@ -189,13 +204,24 @@
             }
         },
         {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "continue",
+            "onSelect": {
+                "type": "go_on",
+                "values": []
+            }
+        },
+        {
             "key": "Esc",
             "input": [
                 "escape"
             ],
-            "label": "quit",
+            "label": "keep it",
             "onSelect": {
-                "type": "quit",
+                "type": "cancel",
                 "values": []
             }
         },

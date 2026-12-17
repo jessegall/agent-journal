@@ -36,9 +36,6 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<string> $key_digest
- * @property Option<string> $report_machine
- * @property Option<string> $report_folder
- * @property Option<string> $report_remote
  * @property Option<string> $key_issued_at
  * @property Option<string> $machine
  * @property bool $keeps_files
@@ -88,9 +85,6 @@ final class ProjectLink extends ChildModel
             'key_digest' => OptionCast::class,
             'machine' => OptionCast::class,
             'keeps_files' => 'boolean',
-            'report_machine' => OptionCast::class,
-            'report_folder' => OptionCast::class,
-            'report_remote' => OptionCast::class,
             'key_issued_at' => OptionCast::class,
         ];
     }
@@ -132,17 +126,19 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * Keeps the machine and folder the script reported, once the code it came with holds, until the owner confirms them; the
-     * code proves this one report. Raises the event for it.
+     * Links the folder the script reported, once the code it came with holds: the person who got the code chose the folder
+     * in their terminal. Gives the folder its key and raises the event for it.
      */
     public function updateWith(Project $project, LinkProjectFolderData $data): void
     {
         $this->assertAcceptsCode($data->code);
 
-        $this->status = ProjectLinkStatus::Reported;
-        $this->report_machine = Some::create($data->machine);
-        $this->report_folder = Some::create($data->folder);
-        $this->report_remote = $data->remote;
+        $this->status = ProjectLinkStatus::Linked;
+        $this->folder = Some::create($data->folder);
+        $this->machine = Some::create($data->machine);
+        $this->remote = $data->remote;
+        $this->key_issued_at = Some::create(now()->startOfSecond()->toIso8601String());
+        $this->key_digest = $this->key()->map(self::digestOf(...));
 
         $this->save();
 
@@ -196,28 +192,6 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * Links the reported folder.
-     */
-    public function confirm(Project $project): void
-    {
-        $this->assertReported();
-
-        $this->status = ProjectLinkStatus::Linked;
-        $this->folder = $this->report_folder;
-        $this->machine = $this->report_machine;
-        $this->remote = $this->report_remote;
-        $this->key_issued_at = Some::create(now()->startOfSecond()->toIso8601String());
-        $this->report_machine = None::create();
-        $this->report_folder = None::create();
-        $this->report_remote = None::create();
-        $this->key_digest = $this->key()->map(self::digestOf(...));
-
-        $this->save();
-
-        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
-    }
-
-    /**
      * Ends the link to its folder and its key, so the link script no longer reaches the journal; the folder and its files stay.
      * Raises the event for it.
      */
@@ -257,25 +231,6 @@ final class ProjectLink extends ChildModel
     public function cancelUnused(Project $project): void
     {
         $this->delete();
-
-        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
-    }
-
-    /**
-     * Drops the report and spends its code, so the link is as it was before: its folder and key, or none. Raises the event for
-     * it.
-     */
-    public function cancel(Project $project): void
-    {
-        $this->assertReported();
-
-        $this->status = $this->folder->isDefined() ? ProjectLinkStatus::Linked : ProjectLinkStatus::Waiting;
-        $this->code_digest = None::create();
-        $this->report_machine = None::create();
-        $this->report_folder = None::create();
-        $this->report_remote = None::create();
-
-        $this->save();
 
         $this->raise(new ProjectLinkUpdated($project->id, $project->number));
     }
@@ -323,16 +278,6 @@ final class ProjectLink extends ChildModel
 
         if ($isRefused) {
             throw ProjectRefused::linkCodeRefused();
-        }
-    }
-
-    /**
-     * Refuses a confirmation or a cancel of a link that holds no report.
-     */
-    private function assertReported(): void
-    {
-        if ($this->status->isNot(ProjectLinkStatus::Reported)) {
-            throw ProjectRefused::nothingReported();
         }
     }
 

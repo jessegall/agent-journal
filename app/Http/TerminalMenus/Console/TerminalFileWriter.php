@@ -34,7 +34,7 @@ use App\Http\TerminalMenus\Offline\InstallReviewMenu;
 use App\Http\TerminalMenus\Offline\InstallSharingMenu;
 use App\Http\TerminalMenus\Offline\InstallWhereMenu;
 use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
-use App\Http\TerminalMenus\Offline\LinkWaitingMenu;
+use App\Http\TerminalMenus\Offline\LinkConfirmMenu;
 use App\Http\TerminalMenus\Offline\OldLoginsMenu;
 use App\Http\TerminalMenus\Offline\OpenPageMenu;
 use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
@@ -89,7 +89,7 @@ final class TerminalFileWriter extends Command
         InstallFailureMenu::class,
         InstallReadyMenu::class,
         JournalOfflineMenu::class,
-        LinkWaitingMenu::class,
+        LinkConfirmMenu::class,
         ChooseServerMenu::class,
         ConfirmGetMenu::class,
         ConfirmSendMenu::class,

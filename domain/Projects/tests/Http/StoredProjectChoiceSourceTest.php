@@ -7,43 +7,33 @@ namespace Domain\Projects\Tests\Http;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
-use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Http\StoredProjectChoiceSource;
-use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
 #[Tests(StoredProjectChoiceSource::class)]
 final class StoredProjectChoiceSourceTest extends EngineTestCase
 {
-    use ChoosesLinkActions;
     use SeedsLinks;
     use SeedsStorage;
 
-    public function test_a_project_linked_to_a_user_machine_without_a_copy_is_unusable_with_its_note(): void
+    public function test_a_project_linked_to_a_user_machine_without_a_copy_starts_its_chat_from_its_folder(): void
     {
         $actor = $this->actor();
 
-        $ready = $this->readyProject();
+        $this->readyProject();
 
         [$local, $code] = $this->waitingProject($actor, '/projects/local');
 
         $this->sendReport($local, $code);
 
-        $this->dispatch($this->linkChoice($local->id, ProjectLinkChoice::Confirm));
+        $choice = new StoredProjectChoiceSource()->choicesFor($actor)[1];
 
-        $source = new StoredProjectChoiceSource();
-        $unusable = $source->unusableFor($actor);
-
-        $choices = $source->choicesFor($actor);
-
-        $this->assertCount(1, $unusable);
-        $this->assertSame($local->id, $unusable[0]->option->value);
-        $this->assertTrue($unusable[0]->option->isUnavailable);
-        $this->assertSame(__('projects.choices.local_note'), $unusable[0]->option->note);
-        $this->assertSame(Icon::Laptop, $unusable[0]->option->icon);
-        $this->assertCount(1, $choices);
-        $this->assertSame($ready->id, $choices[0]->option->value);
+        $this->assertSame($local->id, $choice->option->value);
+        $this->assertFalse($choice->option->isUnavailable);
+        $this->assertSame(__('projects.choices.source.machine', ['folder' => '~/journal']), $choice->option->note);
+        $this->assertSame(Icon::Laptop, $choice->option->icon);
+        $this->assertSame("cd '/Users/someone/journal' && journal", $choice->startCommand->get());
     }
 
     public function test_a_project_in_a_server_folder_says_where_it_is_and_offers_both_workspaces(): void

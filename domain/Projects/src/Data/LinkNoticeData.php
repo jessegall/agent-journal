@@ -30,21 +30,6 @@ final class LinkNoticeData extends JournalData
     ) {}
 
     /**
-     * The folder a machine reported for the project's link, waiting for the owner to confirm or cancel it.
-     */
-    public static function reported(Project $project): self
-    {
-        $link = $project->getLink();
-        $folder = $link->report_folder->getOrElse('');
-        $machine = $link->report_machine->getOrElse('');
-        $title = __('projects.pages.setups.local.reported_title');
-        $text = __('projects.pages.setups.local.reported_text', ['folder' => $folder, 'machine' => $machine]);
-        $actions = ProjectActionsData::linkReportChoicesOf($project);
-
-        return new self($title, $text, $actions);
-    }
-
-    /**
      * The link whose command no longer works, with the way to a new command.
      */
     public static function ended(Project $project): self

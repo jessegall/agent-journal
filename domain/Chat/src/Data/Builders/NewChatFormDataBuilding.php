@@ -44,6 +44,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'addAccountLabel',
         'addAccountHref',
         'startLabel',
+        'startCommandLine',
         'url',
     ];
 
@@ -309,6 +310,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function startLabel(string $startLabel): self
     {
         return $this->with('startLabel', $startLabel);
+    }
+
+    /**
+     * The builder with the start command line set.
+     *
+     * @param  string  $startCommandLine
+     * @return self
+     */
+    public function startCommandLine(string $startCommandLine): self
+    {
+        return $this->with('startCommandLine', $startCommandLine);
     }
 
     /**

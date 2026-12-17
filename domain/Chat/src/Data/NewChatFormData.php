@@ -49,6 +49,7 @@ final class NewChatFormData extends JournalData
      * @param  string  $addAccountLabel
      * @param  string  $addAccountHref
      * @param  string  $startLabel
+     * @param  string  $startCommandLine  what to do with the command that starts a chat in a project on the user's machine
      * @param  string  $url
      */
     public function __construct(
@@ -82,6 +83,7 @@ final class NewChatFormData extends JournalData
         public readonly string $addAccountLabel,
         public readonly string $addAccountHref,
         public readonly string $startLabel,
+        public readonly string $startCommandLine,
         public readonly string $url,
     ) {}
 }

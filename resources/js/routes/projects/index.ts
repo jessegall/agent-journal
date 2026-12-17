@@ -110,64 +110,6 @@ linkScript.head = (args: { code: string | number } | [code: string | number ] | 
 })
 
 /**
-* @see \Domain\Projects\Http\Controllers\ShowProjectLinkStatusController::__invoke
-* @route '/projects/link/{code}/status'
-*/
-export const linkStatus = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: linkStatus.url(args, options),
-    method: 'get',
-})
-
-linkStatus.definition = {
-    methods: ["get","head"],
-    url: '/projects/link/{code}/status',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \Domain\Projects\Http\Controllers\ShowProjectLinkStatusController::__invoke
-* @route '/projects/link/{code}/status'
-*/
-linkStatus.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { code: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            code: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        code: args.code,
-    }
-
-    return linkStatus.definition.url
-            .replace('{code}', parsedArgs.code.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Projects\Http\Controllers\ShowProjectLinkStatusController::__invoke
-* @route '/projects/link/{code}/status'
-*/
-linkStatus.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: linkStatus.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Projects\Http\Controllers\ShowProjectLinkStatusController::__invoke
-* @route '/projects/link/{code}/status'
-*/
-linkStatus.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: linkStatus.url(args, options),
-    method: 'head',
-})
-
-/**
 * @see \Domain\Projects\Http\Controllers\LinkProjectFolderController::__invoke
 * @route '/projects/link'
 */
@@ -420,7 +362,6 @@ const projects = {
     link: Object.assign(link, link),
     checkouts: Object.assign(checkouts, checkouts),
     linkScript: Object.assign(linkScript, linkScript),
-    linkStatus: Object.assign(linkStatus, linkStatus),
     linkFolder: Object.assign(linkFolder, linkFolder),
     transfers: Object.assign(transfers, transfers),
     index: Object.assign(index, index),

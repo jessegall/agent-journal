@@ -64,7 +64,6 @@ return [
     'refused.operation_ended' => 'This task has already finished.',
     'refused.disk_full' => 'Not enough disk space. :missing more is needed. Free some space under Cleanup.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
-    'refused.nothing_reported' => 'No folder to confirm.',
     'refused.copy_differs' => 'The copy does not match the folder, so the project keeps using the folder. It will try again later.',
     'refused.copy_failed' => 'Copying failed, so the project keeps using the folder. It will try again later.',
     'refused.folder_busy' => 'An agent is working in this folder. It will be moved later.',
@@ -176,8 +175,6 @@ return [
     'pages.setups.local.expires_label' => 'Expires at',
     'pages.setups.local.line' => 'Agents work directly in your folder. Nothing is copied.',
     'pages.setups.local.new_command_label' => 'New command',
-    'pages.setups.local.reported_text' => 'Link :folder on :machine to this project?',
-    'pages.setups.local.reported_title' => 'Confirm the folder',
     'pages.setups.local.step_lines.agents_run_in' => 'Agents run in your project\'s folder.',
     'pages.setups.local.step_lines.they_use_your' => 'They use your Claude Code or Codex login.',
     'pages.setups.local.step_lines.your_machine_must' => 'Your machine must be on while they work.',
@@ -222,10 +219,6 @@ return [
     'actions.checking_files' => 'Checking files…',
     'actions.make_place' => 'Create folder',
     'actions.making_place' => 'Creating folder…',
-    'actions.confirm_folder' => 'Confirm',
-    'actions.cancel_folder' => 'Cancel',
-    'actions.folder_confirmed' => 'The folder is linked.',
-    'actions.folder_cancelled' => 'The folder was not linked.',
     'actions.connect' => 'Connect folder',
     'actions.connect_submit' => 'Connect',
     'actions.folder_label' => 'Folder on the server',
@@ -327,9 +320,6 @@ return [
     'reader.space' => ':free of :total free',
     'reader.notice.reconnect' => 'Reconnect it, or choose another folder.',
     'reader.notice.storage' => ':storage: :status',
-    'reader.reported_machine' => 'Machine',
-    'reader.reported_folder' => 'Folder',
-    'reader.reported_journal' => 'Journal',
     'reader.on_server' => 'On this server',
     'reader.on_machine' => 'On :machine',
     'reader.run_on_server' => 'Run this on the server',
@@ -386,7 +376,6 @@ return [
     'choices.busy_line' => ':source · Another agent is working here',
     'choices.connect_label' => 'Connect a project',
     'choices.connect_line' => 'From Git or a folder on your machine',
-    'choices.local_note' => 'On your machine · Start it from its folder',
     'choices.source.git' => 'Git · :repository',
     'choices.source.journal' => 'In the journal',
     'choices.source.machine' => 'On your machine · :folder',
@@ -415,7 +404,6 @@ return [
 
     'link_status.label.linked' => 'Linked',
     'link_status.label.waiting_for_its' => 'Waiting for its folder',
-    'link_status.label.reported' => 'Waiting for your confirmation',
 
     // ----------[ Navigation ]----------
 

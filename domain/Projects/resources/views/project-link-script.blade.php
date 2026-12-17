@@ -1,11 +1,10 @@
 #!/bin/sh
-# Links the folder it runs in to a journal project: reports the machine and folder, waits until the owner confirms them on
-# the project page, keeps the journal's key, installs the journal's client from its release when this machine has none,
-# and adds the journal command that starts a chat here.
+# Links the folder it runs in to a journal project once the person says yes in the terminal: reports the machine and folder,
+# keeps the key the journal answers with, installs the journal's client from its release when this machine has none,
+# adds the journal command that starts a chat here, and starts one.
 set -eu
 
 LINK_ADDRESS='{{ $linkAddress }}'
-STATUS_ADDRESS='{{ $statusAddress }}'
 JOURNAL_ADDRESS='{{ $journalAddress }}'
 CODE='{{ $code }}'
 SERVER='{{ $serverName }}'
@@ -21,13 +20,13 @@ main() {
     private=$(mktemp -d)
     # shellcheck disable=SC2064
     trap "rm -rf -- '$private'" EXIT
-    report_folder "$folder" "$remote"
     if ! command -v jq > /dev/null 2>&1; then
         jq_tools=$(fetch_jq "$private")
         [ -z "$jq_tools" ] || PATH=$jq_tools:$PATH
     fi
     bundle=$(screen_bundle "$private")
-    answer=$(wait_for_confirmation "$bundle" "$private" "$folder")
+    confirm_folder "$bundle" "$private" "$folder"
+    answer=$(report_folder "$folder" "$remote")
     key=$(value_of key "$answer")
     exclude_journal_files
     keep_older_journal_folder
@@ -36,6 +35,18 @@ main() {
     install_journal_command
     has_current_client || install_client_from_release "$private" "$jq_tools"
     printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
+    start_chat
+}
+
+# Whether a person sits at a terminal this script can ask, also when the script came through a pipe.
+has_terminal() {
+    (: < /dev/tty) 2> /dev/null
+}
+
+# Starts a chat in the folder at once, as the journal command would; a run without a terminal only links.
+start_chat() {
+    has_terminal || return 0
+    exec sh .journal/journal < /dev/tty
 }
 
 # Brings jq from the journal's release for a machine without it, for the waiting screen and the journal command; prints
@@ -50,7 +61,7 @@ fetch_jq() {
 # private folder and only installed once the folder is confirmed; nothing without a terminal or jq.
 screen_bundle() {
     local clients
-    [ -t 0 ] && [ -t 2 ] && command -v jq > /dev/null 2>&1 || return 0
+    has_terminal && [ -t 2 ] && command -v jq > /dev/null 2>&1 || return 0
     clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
     if has_client; then
         printf '%s/%s\n' "$clients" "$(cat "$clients/current")"
@@ -70,62 +81,32 @@ git_remote() {
     git remote get-url origin 2> /dev/null || true
 }
 
-# Tells the journal which machine and folder ran the script; nothing is linked before the owner confirms them.
+# Tells the journal which machine and folder ran the script, which links them; prints the journal's answer with the key.
 report_folder() {
     local machine
     machine=$(hostname)
     if [ -n "$2" ]; then
-        curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" --data-urlencode "remote=$2" "$LINK_ADDRESS" || fail "the journal refused the link: make a new link line on the project's page"
+        curl -fsS -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" --data-urlencode "remote=$2" "$LINK_ADDRESS" || fail "the journal refused the link: make a new link line on the project's page"
     else
-        curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" "$LINK_ADDRESS" || fail "the journal refused the link: make a new link line on the project's page"
+        curl -fsS -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" "$LINK_ADDRESS" || fail "the journal refused the link: make a new link line on the project's page"
     fi
 }
 
 # Waits until the owner confirms the folder: on the journal's waiting screen when there is one to draw, which ends by
-# itself once the journal answers and stops the link on Esc, or else with one line. Prints the journal's answer.
-wait_for_confirmation() {
-    local status=0 poller watcher
-    if [ -z "$1" ]; then
-        printf 'Confirm this folder on the project page at %s.\n' "$JOURNAL_ADDRESS" >&2
-        poll_confirmation
-        return
+# Asks in the terminal whether to link this folder: Enter links it, Esc stops; a run without a terminal links at once,
+# as the line it runs came from the journal.
+confirm_folder() {
+    local status=0
+    has_terminal || return 0
+    if [ ! -f "$1/offline/link-confirm.json" ]; then
+        printf 'Link %s to the journal at %s? Press Enter to link it, or Ctrl+C to stop.\n' "$3" "$JOURNAL_ADDRESS" > /dev/tty
+        read -r _ < /dev/tty
+        return 0
     fi
     jq -n --arg journal "$JOURNAL_ADDRESS" --arg folder "$3" '{journal: $journal, folder: $folder}' > "$2/screen.json"
-    poll_confirmation > "$2/answer" 2> "$2/fault" &
-    poller=$!
-    watch_confirmation "$2" "$poller" &
-    watcher=$!
-    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && screen_run "$1/offline/link-waiting.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
+    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && screen_run "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
         status=$?
-    if [ "$status" -ne 0 ]; then
-        kill "$poller" "$watcher" 2> /dev/null || :
-        fail "the link was stopped: run the line again to link this folder"
-    fi
-    [ ! -s "$2/fault" ] || { cat "$2/fault" >&2; exit 1; }
-    cat "$2/answer"
-}
-
-# Tells the waiting screen to end once the poll that asks the journal is over.
-watch_confirmation() {
-    while kill -0 "$2" 2> /dev/null; do
-        sleep 1
-    done
-    jq '. + {finished: "yes"}' "$1/screen.json" > "$1/screen.json.new" && mv "$1/screen.json.new" "$1/screen.json"
-}
-
-# Asks every two seconds until the owner confirmed the folder; prints the journal's answer with the key.
-poll_confirmation() {
-    local answer tries=0
-    while [ "$tries" -lt "${JOURNAL_LINK_TRIES:-300}" ]; do
-        answer=$(curl -fsS "$STATUS_ADDRESS") || fail "the folder was cancelled on the project page, or its link line ran out"
-        if [ "$(value_of status "$answer")" = confirmed ]; then
-            printf '%s\n' "$answer"
-            return 0
-        fi
-        sleep "${JOURNAL_LINK_WAIT:-2}"
-        tries=$((tries + 1))
-    done
-    fail "nobody confirmed the folder in time: make a new link line on the project's page"
+    [ "$status" -eq 0 ] || fail "the folder was not linked: run the line again to link it"
 }
 
 # One value of the journal's answer, which holds one name=value a line; nothing when the answer has no such line.

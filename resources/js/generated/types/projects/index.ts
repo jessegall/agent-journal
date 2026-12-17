@@ -380,7 +380,7 @@ readonly projectName: string,
 readonly projectNumber: number,
 readonly isCleaned: boolean,
 };
-export type ProjectLinkChoice = 'confirm' | 'keep_files' | 'cancel';
+export type ProjectLinkChoice = 'keep_files';
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
@@ -388,7 +388,7 @@ readonly status: ProjectLinkStatus,
 readonly folder: string | null,
 readonly remote: string | null,
 };
-export type ProjectLinkStatus = 'waiting' | 'reported' | 'linked';
+export type ProjectLinkStatus = 'waiting' | 'linked';
 export type ProjectListFilter = '' | 'ready';
 export type ProjectListItemData = {
 readonly key: string,

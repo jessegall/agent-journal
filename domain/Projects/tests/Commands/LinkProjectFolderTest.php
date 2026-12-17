@@ -17,7 +17,7 @@ final class LinkProjectFolderTest extends EngineTestCase
 {
     use SeedsLinks;
 
-    public function test_a_report_waits_for_the_owner_and_links_nothing_yet(): void
+    public function test_a_report_links_the_folder_and_gives_it_a_key(): void
     {
         [$project, $code] = $this->waitingProject($this->actor());
 
@@ -27,18 +27,17 @@ final class LinkProjectFolderTest extends EngineTestCase
 
         $link = $this->linkOf($project);
 
-        $this->assertSame(ProjectLinkStatus::Reported, $link->status);
+        $this->assertSame(ProjectLinkStatus::Linked, $link->status);
 
         $this->assertSame([
             'laptop',
             '/Users/someone/journal',
         ], [
-            $link->report_machine->get(),
-            $link->report_folder->get(),
+            $link->machine->get(),
+            $link->folder->get(),
         ]);
 
-        $this->assertTrue($link->folder->isEmpty());
-        $this->assertTrue($link->key()->isEmpty());
+        $this->assertTrue($link->key()->isDefined());
         $this->assertRaised(ProjectLinkUpdated::class);
     }
 

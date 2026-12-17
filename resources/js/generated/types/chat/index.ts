@@ -515,6 +515,7 @@ readonly noAccountText: string,
 readonly addAccountLabel: string,
 readonly addAccountHref: string,
 readonly startLabel: string,
+readonly startCommandLine: string,
 readonly url: string,
 };
 export type NewChatProfileData = {

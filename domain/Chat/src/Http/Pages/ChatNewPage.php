@@ -96,20 +96,17 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The projects to choose from, those that cannot be chosen after them, and the way to connect one while none can be chosen.
+     * The projects to choose from, then the way to connect another one.
      *
      * @return list<ProjectChoiceData>
      */
     private function projectOptions(): array
     {
         $actor = $this->current->actor();
-        $choices = $this->projectChoices->choicesFor($actor);
-        $connect = $choices === [] ? $this->projectChoices->connectOptions() : [];
 
         return [
-            ...$choices,
-            ...$this->projectChoices->unusableFor($actor),
-            ...$connect,
+            ...$this->projectChoices->choicesFor($actor),
+            ...$this->projectChoices->connectOptions(),
         ];
     }
 
@@ -173,6 +170,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->addAccountLabel(__('chat.pages.new.form_of.add_account_label'))
             ->addAccountHref($addAccountHref)
             ->startLabel(__('chat.pages.new.form_of.start_label'))
+            ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
             ->url($url)
             ->build();
     }

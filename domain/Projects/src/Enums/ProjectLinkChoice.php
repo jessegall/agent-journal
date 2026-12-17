@@ -13,7 +13,5 @@ enum ProjectLinkChoice: string
 {
     use ComparesSelf;
 
-    case Confirm = 'confirm';
     case KeepFiles = 'keep_files';
-    case Cancel = 'cancel';
 }

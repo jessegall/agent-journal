@@ -37,7 +37,7 @@ offline/choose-server.json	resources/terminal/offline/choose-server.json
 offline/failure.json	resources/terminal/offline/failure.json
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
-offline/link-waiting.json	resources/terminal/offline/link-waiting.json
+offline/link-confirm.json	resources/terminal/offline/link-confirm.json
 offline/old-logins.json	resources/terminal/offline/old-logins.json
 offline/running-conversations.json	resources/terminal/offline/running-conversations.json
 offline/switch-key.json	resources/terminal/offline/switch-key.json

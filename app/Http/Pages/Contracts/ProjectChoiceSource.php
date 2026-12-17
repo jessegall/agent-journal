@@ -21,14 +21,6 @@ interface ProjectChoiceSource
     public function choicesFor(Actor $actor): array;
 
     /**
-     * The projects shown in the list that the actor cannot choose, each as a disabled option that says why.
-     *
-     * @param  Actor  $actor
-     * @return list<ProjectChoiceData>
-     */
-    public function unusableFor(Actor $actor): array;
-
-    /**
      * The option that opens the way to connect a project, offered while there is none to choose.
      */
     public function connectOption(): ProjectChoiceData;

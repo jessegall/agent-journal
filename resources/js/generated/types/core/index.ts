@@ -1318,6 +1318,7 @@ readonly rules: ClassificationRuleData[],
 };
 export type ProjectChoiceData = {
 readonly option: CreationOptionData,
+readonly startCommand: string | null,
 readonly isFolderOffered: boolean,
 readonly isCopyOffered: boolean,
 };

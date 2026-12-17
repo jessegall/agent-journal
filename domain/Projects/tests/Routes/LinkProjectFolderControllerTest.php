@@ -14,15 +14,18 @@ use Domain\Projects\ProjectsApi;
 #[Tests(LinkProjectFolderController::class)]
 final class LinkProjectFolderControllerTest extends EngineTestCase
 {
-    public function test_the_report_waits_for_the_owner(): void
+    public function test_the_report_links_the_folder_and_answers_with_its_key(): void
     {
         [$project, $code] = $this->waitingProject();
 
         $response = $this->withHeader('Authorization', "Bearer {$code}")
             ->post('/projects/link', ['machine' => 'laptop', 'folder' => '/Users/someone/journal']);
 
-        $response->assertAccepted()->assertSeeText('status=reported');
-        $this->assertTrue($project->fresh()->findLink()->get()->key()->isEmpty());
+        $link = $project->fresh()->findLink()->get();
+        $key = $link->key()->get();
+
+        $response->assertOk()->assertSeeText("key={$key}");
+        $this->assertSame('/Users/someone/journal', $link->folder->get());
     }
 
     public function test_a_wrong_code_is_refused(): void

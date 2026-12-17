@@ -328,13 +328,25 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Keeps the machine and folder the project's link script reported, for the owner to confirm.
+     * Links the project to the folder its link script reported, and takes it as the project's folder when it has none.
      */
     public function linkFolder(LinkProjectFolderData $data): void
     {
         $this->assertHasLink();
 
         $this->getLink()->updateWith($this, $data);
+
+        if ($this->hasFolderStorage()) {
+            return;
+        }
+
+        $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $data->folder));
+
+        $this->name = basename($storage->location);
+
+        $this->save();
+
+        $this->raise(new ProjectUpdated($this->id, $this->number));
     }
 
     /**
@@ -360,43 +372,8 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         }
 
         match ($data->choice) {
-            ProjectLinkChoice::Confirm => $this->confirmLink(),
             ProjectLinkChoice::KeepFiles => $this->keepLinkedFiles(),
-            ProjectLinkChoice::Cancel => $this->cancelLink(),
         };
-    }
-
-    /**
-     * Cancels the folder the link script reported; the project keeps the folder it had.
-     */
-    private function cancelLink(): void
-    {
-        $this->assertHasLink();
-
-        $this->getLink()->cancel($this);
-    }
-
-    /**
-     * Links the project to the folder its link script reported, and takes it as the project's folder when it has none.
-     */
-    private function confirmLink(): void
-    {
-        $this->assertHasLink();
-
-        $link = $this->getLink();
-        $folder = $link->report_folder->getOrThrow(ProjectRefused::nothingReported());
-
-        $link->confirm($this);
-
-        if (! $this->hasFolderStorage()) {
-            $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $folder));
-
-            $this->name = basename($storage->location);
-
-            $this->save();
-
-            $this->raise(new ProjectUpdated($this->id, $this->number));
-        }
     }
 
     /**
@@ -1886,24 +1863,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $query->whereHas('link', static function (Builder $link) use ($digest): void {
             $link->where('status', ProjectLinkStatus::Waiting)
-                ->where('code_digest', $digest)
-                ->where('code_expires_at', '>', now());
-        });
-    }
-
-    /**
-     * Keeps the project whose link holds a report or a link made with the code, while that code has not run out.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $code
-     */
-    #[Scope]
-    protected function reportedWithLinkCode(Builder $query, string $code): void
-    {
-        $digest = ProjectLink::digestOf($code);
-
-        $query->whereHas('link', static function (Builder $link) use ($digest): void {
-            $link->whereIn('status', [ProjectLinkStatus::Reported, ProjectLinkStatus::Linked])
                 ->where('code_digest', $digest)
                 ->where('code_expires_at', '>', now());
         });

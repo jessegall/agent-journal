@@ -37,28 +37,16 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         usort($projects, self::gitFirst(...));
 
-        $choices = array_map(fn (Project $project): ProjectChoiceData => $this->choiceOf($project, $actor), $projects);
+        $localProjects = Project::query()->linkedWithoutReadySource()->get()->all();
+
+        $choices = [
+            ...array_map(fn (Project $project): ProjectChoiceData => $this->choiceOf($project, $actor), $projects),
+            ...array_map(self::localChoiceOf(...), $localProjects),
+        ];
 
         usort($choices, self::usableFirst(...));
 
         return $choices;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function unusableFor(Actor $actor): array
-    {
-        $unusable = [];
-
-        foreach (Project::query()->linkedWithoutReadySource()->get() as $project) {
-            $option = self::optionOf($project, __('projects.choices.local_note'), true, Icon::Laptop);
-
-            $unusable[] = ProjectChoiceData::from(['option' => $option]);
-        }
-
-        return $unusable;
     }
 
     /**
@@ -75,7 +63,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             'icon' => Icon::Add,
         ]);
 
-        return ProjectChoiceData::from(['option' => $option]);
+        return ProjectChoiceData::startedHere($option, true, true);
     }
 
     /**
@@ -103,11 +91,32 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         $option = self::optionOf($project, $line, $isUnavailable, $icon);
 
-        return ProjectChoiceData::from([
-            'option' => $option,
-            'isFolderOffered' => $isFolderOffered,
-            'isCopyOffered' => $isCopyOffered,
-        ]);
+        return ProjectChoiceData::startedHere($option, $isFolderOffered, $isCopyOffered);
+    }
+
+    /**
+     * A project whose files stay on the user's machine as a choice: its chat starts there, from the line that opens the
+     * journal in its folder.
+     */
+    private static function localChoiceOf(Project $project): ProjectChoiceData
+    {
+        $folder = $project->linkedFolder()->get();
+        $line = __('projects.choices.source.machine', ['folder' => self::homeShortened($folder)]);
+        $option = self::optionOf($project, $line, false, Icon::Laptop);
+
+        $startCommand = self::startCommandIn($folder);
+
+        return ProjectChoiceData::startedFromTerminal($option, $startCommand);
+    }
+
+    /**
+     * The line that starts the journal in the folder, with the folder quoted for the shell.
+     */
+    private static function startCommandIn(string $folder): string
+    {
+        $quotedFolder = escapeshellarg($folder);
+
+        return "cd {$quotedFolder} && journal";
     }
 
     /**

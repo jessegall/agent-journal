@@ -326,15 +326,6 @@ final class ProjectActionsData extends RecordActionsData
     {
         $hasStorage = $project->folderLocation()->isDefined() || $project->hasVolumeStorages();
 
-        $isReported = $project->linkStatus()->filter(ProjectLinkStatus::Reported->is(...))->isDefined();
-
-        if ($isReported) {
-            return [
-                ...self::linkReportChoicesOf($project),
-                $inspection,
-            ];
-        }
-
         $isLinkedHere = $project->findLink()->filter(self::isLinkedWithoutKeptFiles(...))->isDefined();
 
         if ($isLinkedHere) {
@@ -362,20 +353,6 @@ final class ProjectActionsData extends RecordActionsData
     private static function isLinkedWithoutKeptFiles(ProjectLink $link): bool
     {
         return $link->status->is(ProjectLinkStatus::Linked) && ! $link->keeps_files;
-    }
-
-    /**
-     * Confirm and Cancel for the folder a machine reported for the project's link.
-     *
-     * @param  Project  $project
-     * @return list<PageActionData>
-     */
-    public static function linkReportChoicesOf(Project $project): array
-    {
-        return [
-            self::linkChoiceOf($project, ProjectLinkChoice::Confirm, __('projects.actions.confirm_folder'), __('projects.actions.folder_confirmed')),
-            self::linkChoiceOf($project, ProjectLinkChoice::Cancel, __('projects.actions.cancel_folder'), __('projects.actions.folder_cancelled')),
-        ];
     }
 
     /**
