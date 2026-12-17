@@ -99,7 +99,7 @@ services:
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
         # A change to PHP starts a worker again once its turn is over.
-        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "queue:work", "turns", "--timeout=0", "--sleep=1"]
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "journal:dispatch-turns"]
         volumes:
             - .:/app
             - ./storage/app/process-output:/app/storage/app/process-output

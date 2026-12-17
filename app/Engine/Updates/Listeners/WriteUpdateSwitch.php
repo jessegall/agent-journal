@@ -8,21 +8,22 @@ use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Updates\UpdateFolder;
 
 /**
- * Writes for the host updater whether the journal updates by itself, each time that setting changes.
+ * Writes for the host updater whether the journal updates by itself and whether it clears the build cache after an
+ * update, each time one of those settings changes.
  */
 final readonly class WriteUpdateSwitch
 {
     public function __construct(private UpdateFolder $folder) {}
 
     /**
-     * Writes the switch when the setting that changed is the one for automatic updates.
+     * Writes the switch of the updater's setting that changed; other settings leave the updater alone.
      */
     public function handle(SettingUpdated $updated): void
     {
-        if ($updated->key !== UpdateFolder::AUTOMATIC) {
-            return;
-        }
-
-        $this->folder->writeAutomatic();
+        match ($updated->key) {
+            UpdateFolder::AUTOMATIC => $this->folder->writeAutomatic(),
+            UpdateFolder::CLEAR_BUILD_CACHE => $this->folder->writeBuildCache(),
+            default => null,
+        };
     }
 }

@@ -23,6 +23,8 @@ final class EngineServiceItemData extends JournalData
         public readonly string $health,
         public readonly string $startedAt,
         public readonly int $restarts,
+        public readonly string $cpu,
+        public readonly string $memory,
         public readonly string $logHref,
     ) {}
 }

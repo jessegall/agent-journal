@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions;
+
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Queue;
+use Illuminate\Process;
+
+/**
+ * Starts a worker process for each turn ready on the turns queue, one turn per worker, never more running at once than
+ * the installation allows.
+ */
+final class TurnDispatcher
+{
+    /**
+     * The command of a worker that runs one turn and ends.
+     */
+    private const array WORKER_COMMAND = [
+        'php',
+        'artisan',
+        'queue:work',
+        TurnQueue::CONNECTION,
+        '--once',
+        '--timeout=0',
+        '--sleep=0',
+    ];
+
+    /**
+     * The workers started that may still run.
+     *
+     * @var list<TurnWorker>
+     */
+    private array $workers = [];
+
+    /**
+     * How many rounds have run.
+     */
+    private int $round = 0;
+
+    public function __construct(
+        private readonly Process\Factory $processes,
+        private readonly Queue\Factory $queues,
+        #[Config('journal.turns.most')]
+        private readonly int $most,
+    ) {}
+
+    /**
+     * Forgets the workers that ended, then starts one worker for each turn ready now and not taken by a worker just
+     * started, while fewer than the allowed number run.
+     */
+    public function dispatch(): void
+    {
+        $this->round++;
+        $this->workers = array_values(array_filter($this->workers, self::isRunning(...)));
+
+        $ready = $this->readyTurns() - $this->claimingWorkers();
+
+        while ($ready > 0 && count($this->workers) < $this->most) {
+            $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND);
+
+            $this->workers[] = new TurnWorker($process, $this->round);
+            $ready--;
+        }
+    }
+
+    /**
+     * Waits until every worker started has ended.
+     */
+    public function waitForWorkers(): void
+    {
+        foreach ($this->workers as $worker) {
+            $worker->waitUntilEnded();
+        }
+
+        $this->workers = [];
+    }
+
+    /**
+     * How many turns wait on the turns queue to run now; a turn delayed for a retry or taken by a worker is left out.
+     */
+    private function readyTurns(): int
+    {
+        return $this->queues->connection(TurnQueue::CONNECTION)->pendingSize();
+    }
+
+    /**
+     * How many running workers started so recently that the turn each takes may still count as ready.
+     */
+    private function claimingWorkers(): int
+    {
+        return count(array_filter($this->workers, $this->isClaiming(...)));
+    }
+
+    /**
+     * Whether the worker started within the last few rounds.
+     */
+    private function isClaiming(TurnWorker $worker): bool
+    {
+        return $worker->isClaiming($this->round);
+    }
+
+    /**
+     * Whether the worker still runs.
+     */
+    private static function isRunning(TurnWorker $worker): bool
+    {
+        return $worker->isRunning();
+    }
+}

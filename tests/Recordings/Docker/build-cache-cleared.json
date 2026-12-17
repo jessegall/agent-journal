@@ -1,0 +1,12 @@
+[
+    {
+        "arguments": [
+            "builder",
+            "prune",
+            "-af"
+        ],
+        "output": "Total:\t0B\n",
+        "error": "",
+        "exit": 0
+    }
+]

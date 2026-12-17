@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions\Console;
+
+use App\Engine\Queue\RecordWorkerHeartbeat;
+use App\Engine\Sessions\TurnDispatcher;
+use Illuminate\Console\Command;
+use Illuminate\Support\Sleep;
+use Override;
+
+/**
+ * Runs the turn dispatcher every quarter of a second until it is stopped, then waits for the turns that run to end.
+ */
+final class TurnDispatcherRunner extends Command
+{
+    /**
+     * The milliseconds between two rounds.
+     */
+    private const int ROUND_MILLISECONDS = 250;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected $name = 'journal:dispatch-turns';
+
+    /**
+     * Whether a stop was asked for, after which no new turn starts.
+     */
+    private bool $isStopping = false;
+
+    /**
+     * Names the command with its text.
+     */
+    #[Override]
+    protected function configure(): void
+    {
+        $this->setDescription(__('core.engine.sessions.console.turn_dispatcher_runner.description'));
+    }
+
+    /**
+     * Starts the workers of ready turns round after round and touches the heartbeat; once stopped, waits for them.
+     */
+    public function handle(TurnDispatcher $dispatcher, RecordWorkerHeartbeat $heartbeat): int
+    {
+        $this->trap([SIGTERM, SIGINT], $this->stop(...));
+
+        while (! $this->isStopping) {
+            $dispatcher->dispatch();
+            $heartbeat->touch();
+
+            Sleep::for(self::ROUND_MILLISECONDS)->milliseconds();
+        }
+
+        $dispatcher->waitForWorkers();
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Stops starting new turns.
+     */
+    private function stop(): void
+    {
+        $this->isStopping = true;
+    }
+}

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\SetValue;
 use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -66,9 +65,6 @@ abstract class ValueChoiceMenu extends TerminalMenu
      */
     private function choiceOf(string $key, string $value): TerminalMenuItemData
     {
-        $lineName = "{$key}_line";
-        $line = $this->text($lineName);
-
-        return $this->item($key)->withLine($line)->onSelect(new SetValue($this->field(), $value));
+        return $this->valueItem($key, $this->field(), $value);
     }
 }

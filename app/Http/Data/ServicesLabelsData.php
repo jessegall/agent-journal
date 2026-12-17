@@ -21,6 +21,8 @@ final class ServicesLabelsData extends JournalData
         public readonly string $health,
         public readonly string $since,
         public readonly string $restarts,
+        public readonly string $cpu,
+        public readonly string $memory,
         public readonly string $container,
         public readonly string $purpose,
         public readonly string $reported,

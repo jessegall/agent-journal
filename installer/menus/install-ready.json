@@ -32,8 +32,65 @@
             "look": "note"
         },
         {
+            "type": "list",
+            "key": "build_cache",
+            "items": [
+                {
+                    "onSelect": {
+                        "type": "set_value",
+                        "values": {
+                            "name": "build_cache",
+                            "value": "keep"
+                        }
+                    },
+                    "key": "keep_cache",
+                    "label": "Complete and keep build cache",
+                    "line": "Each update installs faster.",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_value",
+                        "values": {
+                            "name": "build_cache",
+                            "value": "clear"
+                        }
+                    },
+                    "key": "clear_cache",
+                    "label": "Complete and clear build cache",
+                    "line": "Frees disk space; the next update takes longer.",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true,
+            "repeatFor": null,
+            "hasLinesBelow": true
+        },
+        {
             "type": "keys",
             "keys": [
+                {
+                    "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "choose",
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
+                },
                 {
                     "key": "O",
                     "input": [
@@ -46,17 +103,6 @@
                         "values": {
                             "value": "setup_address"
                         }
-                    }
-                },
-                {
-                    "key": "Enter",
-                    "input": [
-                        "enter"
-                    ],
-                    "label": "close",
-                    "onSelect": {
-                        "type": "close",
-                        "values": []
                     }
                 },
                 {
@@ -220,6 +266,17 @@
             }
         },
         {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
             "key": "O",
             "input": [
                 "text:o",
@@ -231,17 +288,6 @@
                 "values": {
                     "value": "setup_address"
                 }
-            }
-        },
-        {
-            "key": "Enter",
-            "input": [
-                "enter"
-            ],
-            "label": "close",
-            "onSelect": {
-                "type": "close",
-                "values": []
             }
         },
         {

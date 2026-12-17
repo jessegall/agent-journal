@@ -284,6 +284,11 @@ readonly created: number,
 readonly labels: Record<string, string>,
 readonly imageId: string,
 };
+export type ContainerUsage = {
+readonly name: string,
+readonly cpu: string,
+readonly memory: string,
+};
 export type ContainerUsageData = {
 readonly cpuPercent: number | null,
 readonly memoryBytes: number,
@@ -569,6 +574,8 @@ readonly statusLabel: string,
 readonly health: string,
 readonly startedAt: string,
 readonly restarts: number,
+readonly cpu: string,
+readonly memory: string,
 readonly logHref: string,
 };
 export type ExecConfigData = {
@@ -1105,7 +1112,7 @@ type: string,
 readonly lines: string[],
 readonly look: MenuTextLook,
 };
-export type MenuTextLook = 'plain' | 'lead' | 'greeting' | 'strong' | 'note';
+export type MenuTextLook = 'plain' | 'lead' | 'greeting' | 'strong' | 'note' | 'boxed';
 export type MissingStatementNode = {
 readonly words: string,
 readonly line: number,
@@ -1668,6 +1675,8 @@ readonly status: string,
 readonly health: string,
 readonly since: string,
 readonly restarts: string,
+readonly cpu: string,
+readonly memory: string,
 readonly container: string,
 readonly purpose: string,
 readonly reported: string,

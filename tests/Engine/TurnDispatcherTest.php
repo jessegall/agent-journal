@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine;
+
+use App\Engine\Sessions\TurnDispatcher;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+use Illuminate\Contracts\Queue;
+use Illuminate\Process\PendingProcess;
+use Illuminate\Queue\NullQueue;
+use Illuminate\Support\Facades\Process;
+use Override;
+
+#[EngineTest(TurnDispatcher::class)]
+final class TurnDispatcherTest extends EngineTestCase
+{
+    /**
+     * The rounds a worker runs for in a test that keeps it running.
+     */
+    private const int LONG_RUN = 100;
+
+    private NullQueue $turns;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->turns = new class extends NullQueue
+        {
+            public int $pending = 0;
+
+            public int $delayed = 0;
+
+            #[Override]
+            public function pendingSize($queue = null): int
+            {
+                return $this->pending;
+            }
+
+            #[Override]
+            public function delayedSize($queue = null): int
+            {
+                return $this->delayed;
+            }
+        };
+
+        $this->app->instance(Queue\Factory::class, new readonly class($this->turns) implements Queue\Factory
+        {
+            public function __construct(private NullQueue $turns) {}
+
+            #[Override]
+            public function connection($name = null): NullQueue
+            {
+                return $this->turns;
+            }
+        });
+
+        config(['journal.turns.most' => 6]);
+    }
+
+    public function test_a_worker_starts_for_each_ready_turn(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $this->turns->pending = 3;
+
+        $this->dispatcher()->dispatch();
+
+        Process::assertRanTimes(self::isTurnWorker(...), 3);
+    }
+
+    public function test_a_turn_delayed_for_a_retry_starts_no_worker(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $this->turns->delayed = 2;
+
+        $this->dispatcher()->dispatch();
+
+        Process::assertNothingRan();
+    }
+
+    public function test_a_turn_still_shown_while_its_worker_starts_gets_no_second_worker(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $this->turns->pending = 1;
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch();
+        $dispatcher->dispatch();
+        $dispatcher->dispatch();
+
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
+    }
+
+    public function test_workers_start_again_once_the_ones_before_ended(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(1)]);
+
+        $this->turns->pending = 2;
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch();
+        $dispatcher->dispatch();
+        $dispatcher->dispatch();
+
+        Process::assertRanTimes(self::isTurnWorker(...), 4);
+    }
+
+    public function test_no_more_workers_run_at_once_than_allowed(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        config(['journal.turns.most' => 2]);
+
+        $this->turns->pending = 5;
+
+        $dispatcher = $this->dispatcher();
+
+        foreach (range(1, 6) as $ignored) {
+            $dispatcher->dispatch();
+        }
+
+        Process::assertRanTimes(self::isTurnWorker(...), 2);
+    }
+
+    /**
+     * A dispatcher made with the faked processes and the queue of the test.
+     */
+    private function dispatcher(): TurnDispatcher
+    {
+        return $this->app->make(TurnDispatcher::class);
+    }
+
+    /**
+     * Whether the process is a worker that runs one turn.
+     */
+    private static function isTurnWorker(PendingProcess $process): bool
+    {
+        $command = (array) $process->command;
+
+        return in_array('queue:work', $command, true) && in_array('--once', $command, true);
+    }
+}

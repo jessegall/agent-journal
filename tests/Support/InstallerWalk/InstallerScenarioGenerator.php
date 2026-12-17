@@ -19,7 +19,7 @@ final class InstallerScenarioGenerator
         'Preparing' => 'info --format {{.SecurityOptions}}',
         'Downloading' => 'compose pull --ignore-buildable',
         'Installing' => 'compose up -d --wait postgres',
-        'Setting up the database' => 'compose exec -T app php artisan migrate --force',
+        'Finishing' => 'compose exec -T app php artisan migrate --force',
     ];
 
     /**

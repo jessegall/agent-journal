@@ -275,17 +275,18 @@ keep_warning() {
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$1" >> "$INSTALL_WORK/warnings"
 }
 
-# Runs a Docker step and keeps its bar at how far it is in hundredths, never moving back; what the step printed stays in
-# the step's output.
+# Runs a Docker step and keeps its bar at how far it is in hundredths, as the reader named first counts it from what the
+# step printed, never moving back; what the step printed stays in the step's output.
 report_while() {
-    local log worker done shown=0 printed=0 status=0
+    local reader=$1 log worker done shown=0 printed=0 status=0
+    shift
     # The log lies in the install's own folder, which every exit takes away, also when the step is stopped.
     mkdir -p "$INSTALL_WORK" && log=$(mktemp "$INSTALL_WORK/step-log.XXXXXXXX") || return 1
     "$@" > "$log" 2>&1 &
     worker=$!
     report_amount 0 100
     while kill -0 "$worker" 2> /dev/null; do
-        done=$(build_progress "$log")
+        done=$("$reader" "$log")
         if [ "$done" -gt "$shown" ]; then
             report_amount "$done" 100
             shown=$done
@@ -342,7 +343,7 @@ remember_images_before() {
 download_services() {
     prepare_backups_folder || fail "$(text_of install.no_backups_folder)"
     remember_images_before
-    report_while fetch_images || fail "$(download_failure)"
+    report_while build_progress fetch_images || fail "$(download_failure)"
 }
 
 # Why the download stopped: the download server out of reach, or else that it did not finish.
@@ -354,10 +355,19 @@ download_failure() {
     fi
 }
 
-# The journal starts in steps: its database until it is healthy, then the rest.
+# The journal starts in steps: its database until it is healthy, then the rest, its bar counting the containers started.
 start_services() {
     docker compose up -d --wait postgres || fail "$(text_of install.database_unstarted)"
-    docker compose up -d --no-build || fail "$(text_of install.journal_unstarted)"
+    report_while start_progress docker compose up -d --no-build || fail "$(text_of install.journal_unstarted)"
+}
+
+# How far starting is, in hundredths: the containers Compose says it started of all the journal runs, below 100.
+start_progress() {
+    local total started
+    total=$(docker compose config --format json 2> /dev/null | jq '[.services[] | (.scale // .deploy.replicas // 1)] | add // 0' 2> /dev/null)
+    started=$(sed -E -n 's/^ *Container ([^ ]+) (Started|Healthy|Running) *$/\1/p' "$1" | sort -u | wc -l | tr -d ' ')
+    [ "${total:-0}" -gt 0 ] || { echo 0; return; }
+    echo $(( started * 100 / total > 99 ? 99 : started * 100 / total ))
 }
 
 # A step that begins is said on its own line, or marked on the progress screen when one shows the steps.

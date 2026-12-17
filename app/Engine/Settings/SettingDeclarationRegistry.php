@@ -63,6 +63,14 @@ final readonly class SettingDeclarationRegistry
                 false,
                 true,
             ),
+            SettingDeclaration::switch(
+                UpdateFolder::CLEAR_BUILD_CACHE,
+                __('core.engine.settings.declaration_registry.engine_settings.clear_build_cache'),
+                __('core.engine.settings.declaration_registry.engine_settings.clear_build_cache_description'),
+                SettingGroup::System,
+                false,
+                true,
+            ),
         ];
     }
 

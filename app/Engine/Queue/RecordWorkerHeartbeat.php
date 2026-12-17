@@ -25,6 +25,14 @@ final readonly class RecordWorkerHeartbeat
      */
     public function handle(Looping $event): void
     {
+        $this->touch();
+    }
+
+    /**
+     * Touches the heartbeat file when the process has one, for a process that loops without a queue worker's events.
+     */
+    public function touch(): void
+    {
         $path = Option::fromValue($this->heartbeat)->filter(self::isNamed(...));
 
         foreach ($path as $file) {

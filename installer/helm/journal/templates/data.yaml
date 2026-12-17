@@ -30,17 +30,18 @@ spec:
         - name: postgres
           image: {{ .Values.images.postgres | quote }}
           args: ["postgres", "-c", "random_page_cost=1.1", "-c", "max_locks_per_transaction=512"]
+          resources: {{ .Values.resources.postgres | toJson }}
           env:
-            - {name: POSTGRES_DB, value: journal}
-            - {name: POSTGRES_USER, value: journal}
+            # The bootstrap superuser only the provisioning job uses; the journal works as its own two roles.
             - name: POSTGRES_PASSWORD
               valueFrom:
-                secretKeyRef: {name: journal-database, key: DB_PASSWORD}
+                secretKeyRef: {name: journal-bootstrap, key: POSTGRES_PASSWORD}
           ports: [{containerPort: 5432}]
           volumeMounts:
             - {name: postgres-data, mountPath: /var/lib/postgresql}
           readinessProbe:
-            exec: {command: ["pg_isready", "-U", "journal", "-d", "journal"]}
+            # Over TCP: the local socket answers already during the first-time setup, before the server listens.
+            exec: {command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres"]}
             periodSeconds: 5
 ---
 apiVersion: apps/v1
@@ -73,6 +74,7 @@ spec:
         - name: redis
           image: {{ .Values.images.redis | quote }}
           args: ["redis-server", "/run/journal-redis/redis.conf"]
+          resources: {{ .Values.resources.redis | toJson }}
           env:
             - name: REDISCLI_AUTH
               valueFrom:

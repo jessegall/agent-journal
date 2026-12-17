@@ -89,8 +89,15 @@ run_update() {
     done
     wait "$pid" || result=failed
     [ "$result" = failed ] || step=
+    [ "$result" = failed ] || clear_build_cache "$updates"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
+}
+
+# After an update, clears Docker's build cache when the journal's setting says so; the next update then builds anew.
+clear_build_cache() {
+    [ "$(cat "$1/build-cache" 2> /dev/null)" = clear ] || return 0
+    docker builder prune -af > /dev/null 2>&1 || :
 }
 
 # The phase update.sh marked last, such as "build <commit>"; nothing before it marks one.
@@ -125,6 +132,7 @@ write_services() {
     # shellcheck disable=SC2086
     docker inspect --format "$(print_container_format)" $containers > "$updates/services.new" 2> /dev/null || return 0
     mv -f "$updates/services.new" "$updates/services"
+    write_usage "$updates" "$containers"
     write_logs "$updates"
     date +%s > "$updates/reported"
 }
@@ -136,6 +144,15 @@ print_container_format() {
     printf '%s' "{{.Name}}${tab}{{index .Config.Labels \"com.docker.compose.service\"}}${tab}"
     printf '%s' "{{index .Config.Labels \"com.docker.compose.container-number\"}}${tab}{{.State.Status}}${tab}"
     printf '%s' "{{if .State.Health}}{{.State.Health.Status}}{{end}}${tab}{{.State.StartedAt}}${tab}{{.RestartCount}}"
+}
+
+# What each container uses now, one tab-separated line each: its name, its CPU and its memory; the last report stays
+# when Docker does not answer.
+write_usage() {
+    # The container ids are words of their own.
+    # shellcheck disable=SC2086
+    docker stats --no-stream --format "{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}" $2 > "$1/usage.new" 2> /dev/null || return 0
+    mv -f "$1/usage.new" "$1/usage"
 }
 
 # The last thousand lines of each container's log, one file each, named after the container.

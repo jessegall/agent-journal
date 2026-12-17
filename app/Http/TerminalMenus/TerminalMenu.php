@@ -17,6 +17,7 @@ use App\Http\TerminalMenus\Actions\NextTab;
 use App\Http\TerminalMenus\Actions\Previous;
 use App\Http\TerminalMenus\Actions\PreviousTab;
 use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\SetValue;
 use App\Http\TerminalMenus\Actions\ToggleOption;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
@@ -111,6 +112,16 @@ abstract class TerminalMenu implements Screen
     protected function item(string $key): TerminalMenuItemData
     {
         return TerminalMenuItemData::of($key, $this->text($key), Icon::Terminal, '');
+    }
+
+    /**
+     * The row of that key with its line, the text named after it, that sets the screen's value of that name.
+     */
+    protected function valueItem(string $key, string $name, string $value): TerminalMenuItemData
+    {
+        $line = $this->text("{$key}_line");
+
+        return $this->item($key)->withLine($line)->onSelect(new SetValue($name, $value));
     }
 
     /**

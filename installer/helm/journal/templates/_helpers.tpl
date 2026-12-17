@@ -3,7 +3,7 @@
 envFrom:
   - configMapRef: {name: journal-environment}
   - secretRef: {name: journal-app}
-  - secretRef: {name: journal-database}
+  - secretRef: {name: journal-runtime}
 env:
   - name: REDIS_PASSWORD
     valueFrom:
@@ -40,6 +40,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   (dict "name" "reverb-redis" "from" "reverb" "to" "redis" "port" 6379)
   (dict "name" "migrate-postgres" "from" "migrate" "to" "postgres" "port" 5432)
   (dict "name" "migrate-redis" "from" "migrate" "to" "redis" "port" 6379)
+  (dict "name" "provision-postgres" "from" "provision" "to" "postgres" "port" 5432)
 -}}
 {{- $connections | toJson -}}
 {{- end }}
@@ -47,9 +48,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{/* The queue workers of the runtime pod, as a JSON list of each one's name and arguments. */}}
 {{- define "journal.workers" -}}
 {{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--tries=3" "--backoff=5")) -}}
-{{- range $i := until (int .Values.turnWorkers) -}}
-{{- $workers = append $workers (dict "name" (printf "turns-%d" $i) "args" (list "php" "artisan" "queue:work" "turns" "--timeout=0" "--sleep=1")) -}}
-{{- end -}}
+{{- $workers = append $workers (dict "name" "turns" "args" (list "php" "artisan" "journal:dispatch-turns")) -}}
 {{- range $name := list "images-0" "images-1" "signins" -}}
 {{- $queue := first (splitList "-" $name) -}}
 {{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=1")) -}}
@@ -71,13 +70,15 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   imagePullPolicy: {{ .root.Values.pullPolicy }}
   command: ["sh", "/opt/journal/client.sh"]
   args: {{ .args | toJson }}
+  resources: {{ .root.Values.resources.worker | toJson }}
   {{- include "journal.php" .root | nindent 2 }}
     - {name: JOURNAL_WORKER_HEARTBEAT, value: /tmp/journal-worker/heartbeat}
+    - {name: JOURNAL_TURN_WORKERS, value: {{ .root.Values.turnWorkers | quote }}}
   # A liveness check restarts only this worker; a readiness check would take the whole pod, the app included, off its
   # Service while one long job runs.
   livenessProbe:
     exec:
-      command: {{ if eq .name "queue" }}["php", ".docker/app/worker-health.php", "120"]{{ else }}["grep", "-q", "queue:work", "/proc/1/cmdline"]{{ end }}
+      command: {{ if has .name (list "queue" "turns") }}["php", ".docker/app/worker-health.php", "120"]{{ else }}["grep", "-q", "queue:work", "/proc/1/cmdline"]{{ end }}
     initialDelaySeconds: 60
     periodSeconds: 30
     failureThreshold: 6

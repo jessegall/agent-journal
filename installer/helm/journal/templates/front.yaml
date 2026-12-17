@@ -29,6 +29,7 @@ spec:
             - {name: JOURNAL_HOST, value: {{ include "journal.host" $ | quote }}}
             - {name: JOURNAL_SCHEME, value: {{ include "journal.scheme" $ | quote }}}
           ports: [{containerPort: 54700}, {containerPort: 54708}]
+          resources: {{ $.Values.resources.web | toJson }}
           readinessProbe:
             httpGet:
               path: /up
@@ -40,6 +41,7 @@ spec:
           image: {{ $.Values.images.app | quote }}
           imagePullPolicy: {{ $.Values.pullPolicy }}
           args: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=54705"]
+          resources: {{ $.Values.resources.reverb | toJson }}
           {{- include "journal.php" $ | nindent 10 }}
           ports: [{containerPort: 54705}]
           readinessProbe: {tcpSocket: {port: 54705}}

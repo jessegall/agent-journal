@@ -63,7 +63,7 @@ final class UpdateScriptTest extends EngineTestCase
     /**
      * The sample compose up d.
      */
-    private const string SAMPLE_COMPOSE_UP_D = 'compose up -d';
+    private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --remove-orphans';
 
     /**
      * The sample compose run rm.

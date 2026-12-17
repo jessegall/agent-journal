@@ -209,6 +209,9 @@ commandStepHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type HostFolderAvailability = {
+readonly isAvailable: boolean,
+};
 export type ImportDestination = {
 readonly status: ImportDestinationStatus,
 readonly location: string,

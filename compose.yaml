@@ -197,19 +197,16 @@ services:
             redis:
                 condition: service_healthy
 
-    # Runs the turns of agents, each as long as it lasts, on workers of their own: as many agents work at the same time
-    # as there are workers, and no short job waits for a turn. A worker finishes its turn before it stops.
+    # Starts each agent's turn at once as a process of its own, as many side by side as JOURNAL_TURN_WORKERS allows, so no
+    # turn waits for a free worker and no idle worker holds memory. Running turns finish before it stops.
     turns:
         <<: *queue
         labels:
-            journal.role: Turn worker
-        command: ["php", "artisan", "queue:work", "turns", "--timeout=0", "--sleep=1"]
-        deploy:
-            replicas: ${JOURNAL_TURN_WORKERS:-6}
+            journal.role: Turn dispatcher
+        command: ["php", "artisan", "journal:dispatch-turns"]
         stop_grace_period: 60s
-        # A worker in a turn writes no heartbeat, so being there is what counts.
         healthcheck:
-            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            test: ["CMD", "php", ".docker/app/worker-health.php", "120"]
             interval: 10s
             timeout: 5s
             retries: 3

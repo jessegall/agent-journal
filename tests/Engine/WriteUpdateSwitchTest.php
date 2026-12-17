@@ -30,4 +30,17 @@ final class WriteUpdateSwitchTest extends EngineTestCase
 
         $this->assertSame('off', trim((string) file_get_contents("{$folder}/auto")));
     }
+
+    public function test_switching_the_build_cache_clear_on_writes_it_for_the_host_updater(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+
+        $this->actor();
+
+        $this->dispatch(new UpdateSettingCommand(UpdateFolder::CLEAR_BUILD_CACHE, true));
+
+        $this->assertSame('clear', trim((string) file_get_contents("{$folder}/build-cache")));
+    }
 }

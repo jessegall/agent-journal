@@ -36,7 +36,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $this->app->instance(DockerService::class, new SeenDocker());
     }
 
-    public function test_the_section_lists_each_service_the_updater_reported(): void
+    public function test_the_section_lists_each_service_the_updater_reported_with_what_it_uses(): void
     {
         $this->writeReport(time());
 
@@ -55,6 +55,9 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ->where('services.engine.0.statusLabel', __('core.pages.settings.services.states.running'))
             ->where('services.engine.1.isRunning', false)
             ->where('services.engine.1.restarts', 3)
+            ->where('services.engine.0.cpu', '2.15%')
+            ->where('services.engine.0.memory', '312.4MiB')
+            ->where('services.engine.1.cpu', '')
             ->where('services.staleNotice', null)
             ->has('services.agents', 0)
             ->missing('serviceLog')
@@ -99,7 +102,8 @@ final class ServicesSettingsPageTest extends EngineTestCase
     }
 
     /**
-     * Writes the updater's report of two containers, the second stopped after three restarts, at the time given.
+     * Writes the updater's report of two containers, the second stopped after three restarts, with what the first uses,
+     * at the time given.
      */
     private function writeReport(int $reportedAt): void
     {
@@ -107,6 +111,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ."/journal-fake-web-1\tweb\t1\texited\t\t2026-12-14T21:41:02.071500809Z\t3\n";
 
         file_put_contents("{$this->folder}/services", $report);
+        file_put_contents("{$this->folder}/usage", "journal-fake-app-1\t2.15%\t312.4MiB / 3.72GiB\n");
         file_put_contents("{$this->folder}/reported", "{$reportedAt}\n");
     }
 }

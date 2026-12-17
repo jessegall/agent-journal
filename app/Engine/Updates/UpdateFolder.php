@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Updates;
 
 use App\Engine\Settings\Settings;
+use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\UpdateStatus;
 use Carbon\CarbonImmutable;
@@ -23,6 +24,11 @@ final readonly class UpdateFolder
      */
     public const string AUTOMATIC = 'updates.automatic';
 
+    /**
+     * The setting that says whether the updater clears Docker's build cache after each update.
+     */
+    public const string CLEAR_BUILD_CACHE = 'updates.clear_build_cache';
+
     public function __construct(
         private Filesystem $files,
         private Settings $settings,
@@ -35,11 +41,27 @@ final readonly class UpdateFolder
      */
     public function writeAutomatic(): void
     {
+        $this->writeSwitch(self::AUTOMATIC, 'auto', 'on', 'off');
+    }
+
+    /**
+     * Writes whether the updater clears the build cache after each update, as the setting says now.
+     */
+    public function writeBuildCache(): void
+    {
+        $this->writeSwitch(self::CLEAR_BUILD_CACHE, 'build-cache', 'clear', 'keep');
+    }
+
+    /**
+     * Writes the word for the switch setting as it is now to the updater's file of that name.
+     */
+    private function writeSwitch(string $setting, string $file, string $onWord, string $offWord): void
+    {
         $this->files->ensureDirectoryExists($this->folder);
 
-        $switch = $this->settings->switchOf(self::AUTOMATIC) ? 'on' : 'off';
+        $word = $this->settings->switchOf($setting) ? $onWord : $offWord;
 
-        $this->files->put($this->folder.'/auto', $switch.PHP_EOL);
+        $this->files->put("{$this->folder}/{$file}", $word.PHP_EOL);
     }
 
     /**
@@ -76,6 +98,21 @@ final readonly class UpdateFolder
         $containers = array_map(ReportedContainer::ofLine(...), $lines);
 
         return array_values($containers);
+    }
+
+    /**
+     * What each container uses now, by its name, as the updater last reported it; none for a container it did not
+     * report.
+     *
+     * @return array<string, ContainerUsage>
+     */
+    public function usages(): array
+    {
+        $report = $this->fileText('usage')->getOrElse('');
+        $lines = array_filter(explode(PHP_EOL, $report));
+        $usages = array_map(ContainerUsage::ofLine(...), $lines);
+
+        return array_column($usages, null, 'name');
     }
 
     /**

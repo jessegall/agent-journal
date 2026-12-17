@@ -12,7 +12,6 @@ data:
   DB_HOST: postgres
   DB_PORT: "5432"
   DB_DATABASE: journal
-  DB_USERNAME: journal
   SESSION_DRIVER: redis
   SESSION_SECURE_COOKIE: {{ if or .Values.ingress.host (hasPrefix "https:" .Values.address) }}"true"{{ else }}"false"{{ end }}
   CACHE_STORE: redis
@@ -52,6 +51,13 @@ data:
   client.sh: {{ .Files.Get "files/client.sh" | quote }}
   folders.sh: {{ .Files.Get "files/folders.sh" | quote }}
   daemon.sh: {{ .Files.Get "files/daemon.sh" | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: journal-provision}
+data:
+  provision.sql: {{ .Files.Get "files/provision.sql" | quote }}
+  rows.sql: {{ .Files.Get "files/rows.sql" | quote }}
 ---
 apiVersion: v1
 kind: ConfigMap

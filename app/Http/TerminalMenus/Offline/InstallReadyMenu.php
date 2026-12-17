@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\Close;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Actions\OpenInBrowser;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Keys\EscapeKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -34,7 +36,7 @@ final class InstallReadyMenu extends TerminalMenu
     #[Override]
     public function title(): string
     {
-        return __('core.terminal_menus.offline.install_ready_menu.title');
+        return $this->text('title');
     }
 
     /**
@@ -44,12 +46,22 @@ final class InstallReadyMenu extends TerminalMenu
     protected function sections(): array
     {
         return [
-            Menu::doneHeader($this->title(), __('core.terminal_menus.offline.install_ready_menu.line')),
-            Menu::text([__('core.terminal_menus.offline.install_ready_menu.open_it')]),
+            Menu::doneHeader($this->title(), $this->text('line')),
+            Menu::text([$this->text('open_it')]),
             Menu::strong('{state.setup_address}'),
             Menu::note(['{state.reach}', '{state.installed_in}', '{state.browser_note}']),
-            Menu::keys([new OpenInBrowser('setup_address'), new Close(), new Close()->on(new EscapeKey())]),
+            Menu::listWithLinesBelow('build_cache', [$this->cacheChoice('keep'), $this->cacheChoice('clear')]),
+            Menu::keys([new Choose(), new OpenInBrowser('setup_address'), new Close()->on(new EscapeKey())]),
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function textPrefix(): string
+    {
+        return 'core.terminal_menus.offline.install_ready_menu';
     }
 
     /**
@@ -60,6 +72,14 @@ final class InstallReadyMenu extends TerminalMenu
     protected function bindings(): array
     {
         return array_map(self::closingOf(...), parent::bindings());
+    }
+
+    /**
+     * The row that completes the install and keeps or clears the build cache, as its choice says.
+     */
+    private function cacheChoice(string $choice): TerminalMenuItemData
+    {
+        return $this->valueItem("{$choice}_cache", 'build_cache', $choice);
     }
 
     /**

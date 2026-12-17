@@ -34,6 +34,7 @@ use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Sessions\AbandonedTurnCleaner;
+use App\Engine\Sessions\Console\TurnDispatcherRunner;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
@@ -46,6 +47,7 @@ use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\States\StateEventListener;
+use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
@@ -181,6 +183,13 @@ final class EngineServiceProvider extends ServiceProvider
         $this->listenForPublishedChanges($events);
 
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                BuildCacheChoiceWriter::class,
+                TurnDispatcherRunner::class,
+            ]);
+        }
     }
 
     /**

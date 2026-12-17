@@ -1,0 +1,43 @@
+{{- if eq .Values.stage "schema" }}
+# Gives the journal its two database roles before the migrations, as the bootstrap superuser; safe to run again.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: journal-provision-{{ .Values.attempt }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  template:
+    metadata: {labels: {journal-role: provision}}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext:
+        appArmorProfile: {type: {{ .Values.appArmor }}}
+      restartPolicy: Never
+      volumes:
+        - {name: provision, configMap: {name: journal-provision}}
+      containers:
+        - name: provision
+          image: {{ .Values.images.postgres | quote }}
+          command:
+            - sh
+            - -c
+            - >-
+              for i in $(seq 30); do pg_isready -h postgres -U postgres >/dev/null && break; sleep 2; done;
+              psql -X -v ON_ERROR_STOP=1 -h postgres -U postgres -d postgres
+              -v migrate_password="$MIGRATE_PASSWORD" -v runtime_password="$RUNTIME_PASSWORD"
+              -f /opt/provision/provision.sql
+          env:
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: journal-bootstrap, key: POSTGRES_PASSWORD}}
+            - name: MIGRATE_PASSWORD
+              valueFrom: {secretKeyRef: {name: journal-migrator, key: DB_PASSWORD}}
+            - name: RUNTIME_PASSWORD
+              valueFrom: {secretKeyRef: {name: journal-runtime, key: DB_PASSWORD}}
+          volumeMounts:
+            - {name: provision, mountPath: /opt/provision, readOnly: true}
+{{- end }}

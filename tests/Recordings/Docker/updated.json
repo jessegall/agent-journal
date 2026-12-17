@@ -152,6 +152,17 @@
     },
     {
         "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--remove-orphans"
+        ],
+        "output": "",
+        "error": " Container journal-fake-postgres-1  Running\n Container journal-fake-app-1  Recreate\n Container journal-fake-app-1  Recreated\n Container journal-fake-web-1  Started\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
             "tag",
             "journal-fake-app:previous",
             "journal-fake-app"

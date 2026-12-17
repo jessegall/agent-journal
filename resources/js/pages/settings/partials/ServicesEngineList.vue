@@ -27,6 +27,8 @@ const columns = computed<DataTableColumn[]>(() => [
     { key: "status", label: props.labels.status },
     { key: "health", label: props.labels.health },
     { key: "since", label: props.labels.since },
+    { key: "cpu", label: props.labels.cpu, isNumeric: true },
+    { key: "memory", label: props.labels.memory, isNumeric: true },
     { key: "restarts", label: props.labels.restarts, isNumeric: true },
 ]);
 
@@ -69,6 +71,12 @@ function isChosen(item: EngineServiceItemData): boolean {
                 </template>
                 <template #since>
                     <span class="text-small text-text-2">{{ dateTime(item.startedAt) }}</span>
+                </template>
+                <template #cpu>
+                    <span class="text-small text-text-2">{{ item.cpu }}</span>
+                </template>
+                <template #memory>
+                    <span class="text-small text-text-2">{{ item.memory }}</span>
                 </template>
                 <template #restarts>
                     <span class="text-small text-text-2">{{ item.restarts }}</span>

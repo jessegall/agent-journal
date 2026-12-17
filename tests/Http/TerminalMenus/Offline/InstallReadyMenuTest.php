@@ -6,8 +6,10 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\Close;
 use App\Http\TerminalMenus\Actions\OpenInBrowser;
+use App\Http\TerminalMenus\Actions\SetValue;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 
 #[TerminalMenuTest(InstallReadyMenu::class)]
@@ -27,14 +29,27 @@ final class InstallReadyMenuTest extends EngineTestCase
         $this->assertTrue($header->isDone);
     }
 
-    public function test_the_keys_open_the_address_and_enter_and_esc_close_the_finished_install(): void
+    public function test_each_way_to_complete_the_install_sets_whether_the_build_cache_is_kept(): void
     {
-        $keys = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[4];
+        $list = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[4];
 
         $this->assertSame(
             [
+                new SetValue('build_cache', 'keep')->selection(),
+                new SetValue('build_cache', 'clear')->selection(),
+            ],
+            array_map(static fn ($item): array => $item->onSelect, $list->items),
+        );
+    }
+
+    public function test_the_keys_choose_open_the_address_and_esc_closes_the_finished_install(): void
+    {
+        $keys = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[5];
+
+        $this->assertSame(
+            [
+                new Choose()->selection(),
                 new OpenInBrowser('setup_address')->selection(),
-                new Close()->selection(),
                 new Close()->selection(),
             ],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),

@@ -55,6 +55,7 @@ spec:
           restartPolicy: Always
           securityContext: {privileged: true}
           command: ["sh", "/opt/journal/daemon.sh"]
+          resources: {{ .Values.resources.agents | toJson }}
           args: ["dockerd", "--host=unix:///run/agent-docker/docker.sock", "--group=0",
                  "--bip={{ .Values.agentBridge }}", "--default-address-pool=base={{ .Values.agentPool }},size=24"]
           env:
@@ -80,6 +81,7 @@ spec:
           imagePullPolicy: {{ .Values.pullPolicy }}
           restartPolicy: Always
           securityContext: {runAsUser: 10020, allowPrivilegeEscalation: false}
+          resources: {{ .Values.resources.credentials | toJson }}
           {{- include "journal.php" . | nindent 10 }}
             - {name: INTEGRATION_CREDENTIAL_SERVICE, value: "1"}
             - name: INTEGRATION_CREDENTIALS_KEY
@@ -98,6 +100,7 @@ spec:
           imagePullPolicy: {{ .Values.pullPolicy }}
           command: ["sh", "/opt/journal/client.sh"]
           args: ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=54706", "--caddyfile=.docker/app/Caddyfile"]
+          resources: {{ .Values.resources.app | toJson }}
           {{- include "journal.php" . | nindent 10 }}
           ports: [{containerPort: 54706}]
           startupProbe: {httpGet: {path: /up, port: 54706}, periodSeconds: 5, failureThreshold: 120}
@@ -123,6 +126,7 @@ spec:
           imagePullPolicy: {{ .Values.pullPolicy }}
           command: ["sh", "/opt/journal/client.sh"]
           args: ["php", "artisan", "schedule:work"]
+          resources: {{ .Values.resources.worker | toJson }}
           {{- include "journal.php" . | nindent 10 }}
           volumeMounts:
             - {name: start, mountPath: /opt/journal, readOnly: true}

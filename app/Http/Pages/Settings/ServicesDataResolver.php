@@ -9,6 +9,7 @@ use App\Drivers\DockerLoginLauncher;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerSummary;
+use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\AgentContainerItemData;
@@ -47,7 +48,7 @@ final readonly class ServicesDataResolver implements PageResolver
     public function resolve(): ServicesData
     {
         $reportedAt = $this->folder->reportedAt();
-        $engine = $this->engineItemsOf($this->folder->containers());
+        $engine = $this->engineItemsOf($this->folder->containers(), $this->folder->usages());
         $shown = array_filter($this->docker->containers(), self::isShown(...));
         $agents = array_values(array_map($this->agentItemOf(...), $shown));
 
@@ -64,16 +65,18 @@ final readonly class ServicesDataResolver implements PageResolver
      * The items of the journal's own containers, each numbered when its service runs more than one.
      *
      * @param  list<ReportedContainer>  $containers
+     * @param  array<string, ContainerUsage>  $usages
      * @return list<EngineServiceItemData>
      */
-    private function engineItemsOf(array $containers): array
+    private function engineItemsOf(array $containers, array $usages): array
     {
         $services = array_column($containers, 'service');
         $serviceCounts = array_count_values($services);
         $engine = [];
 
         foreach ($containers as $container) {
-            $engine[] = $this->engineItemOf($container, $serviceCounts);
+            $usage = Option::fromValue($usages[$container->name] ?? null);
+            $engine[] = $this->engineItemOf($container, $serviceCounts, $usage);
         }
 
         return $engine;
@@ -84,10 +87,14 @@ final readonly class ServicesDataResolver implements PageResolver
      *
      * @param  ReportedContainer  $container
      * @param  array<string, int>  $serviceCounts
+     * @param  Option<ContainerUsage>  $usage
      * @return EngineServiceItemData
      */
-    private function engineItemOf(ReportedContainer $container, array $serviceCounts): EngineServiceItemData
-    {
+    private function engineItemOf(
+        ReportedContainer $container,
+        array $serviceCounts,
+        Option $usage,
+    ): EngineServiceItemData {
         $isReplica = $serviceCounts[$container->service] > 1;
         $name = $isReplica ? "{$container->service} {$container->number}" : $container->service;
 
@@ -100,6 +107,8 @@ final readonly class ServicesDataResolver implements PageResolver
             'health' => $container->health,
             'startedAt' => $container->startedAt,
             'restarts' => $container->restarts,
+            'cpu' => $usage->map(static fn (ContainerUsage $found): string => $found->cpu)->getOrElse(''),
+            'memory' => $usage->map(static fn (ContainerUsage $found): string => $found->memory)->getOrElse(''),
             'logHref' => route('settings.services.log', ['container' => $container->name]),
         ]);
     }
@@ -229,6 +238,8 @@ final readonly class ServicesDataResolver implements PageResolver
             'health' => __('core.pages.settings.services.labels.health'),
             'since' => __('core.pages.settings.services.labels.since'),
             'restarts' => __('core.pages.settings.services.labels.restarts'),
+            'cpu' => __('core.pages.settings.services.labels.cpu'),
+            'memory' => __('core.pages.settings.services.labels.memory'),
             'container' => __('core.pages.settings.services.labels.container'),
             'purpose' => __('core.pages.settings.services.labels.purpose'),
             'reported' => __('core.pages.settings.services.labels.reported'),

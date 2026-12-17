@@ -155,6 +155,20 @@ return [
     'worker_heartbeat' => env('JOURNAL_WORKER_HEARTBEAT'),
 
     /*
+    |--------------------------------------------------------------------------
+    | Turns
+    |--------------------------------------------------------------------------
+    |
+    | How many turns run at once: the turn dispatcher starts a worker for one
+    | turn at a time, never more than this many beside each other.
+    |
+    */
+
+    'turns' => [
+        'most' => (int) env('JOURNAL_TURN_WORKERS', 6),
+    ],
+
+    /*
      * The owner's sign-in the database seeder makes for a development journal; the setup page makes it otherwise.
      */
     /*

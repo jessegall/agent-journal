@@ -338,7 +338,8 @@ start_services() {
     text_of update.restarting
     prepare_backups_folder || abort_update "$1" "$(text_of update.backups_folder_failed)" restart
     roll_app "$seconds" || abort_update "$1" "$(text_of update.app_unhealthy)" restart
-    docker compose up -d || abort_update "$1" "$(text_of update.services_not_started)" restart
+    # Containers of a service the release no longer has stop and go, so a dropped service never keeps running.
+    docker compose up -d --remove-orphans || abort_update "$1" "$(text_of update.services_not_started)" restart
     release_new_work
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||
         abort_update "$1" "$(text_of update.journal_silent port "${port:-54700}")" restart

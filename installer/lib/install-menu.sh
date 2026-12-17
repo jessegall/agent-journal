@@ -460,7 +460,16 @@ show_ready() {
     jq -n --arg address "$2/setup" --arg reach "$(remote_reach_line "$2")" --arg folder "$(text_of menu.installed_in folder "$3")" \
         '{setup_address: $address, reach: $reach, installed_in: $folder}' > "$values"
     screen_act "$release/installer/menus/install-ready.json" "$values" || :
+    keep_build_cache_choice "$(jq -r '.build_cache // "keep"' "$values")"
     rm -f -- "$values"
+}
+
+# Stores whether updates clear Docker's build cache as the journal's setting, and clears it now when chosen; the cache
+# stays when the journal does not take the choice.
+keep_build_cache_choice() {
+    docker compose exec -T app php artisan journal:build-cache "$1" > /dev/null 2>&1 || :
+    [ "$1" = clear ] || return 0
+    docker builder prune -af > /dev/null 2>&1 || :
 }
 
 # What the person still does to reach the journal: point a served domain at this server, send their proxy to the
