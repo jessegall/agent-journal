@@ -16,7 +16,7 @@ use PhpOption\Option;
 /**
  * What the host updater last wrote about the journal's version: the commit that runs, the newest commit of its branch,
  * whether an update runs now and when the updater last said so, the step it is in, when it started and finished, the
- * commit it goes to and how the last one went.
+ * commit it goes to and how the last one went, and when an update was requested that the updater has not taken yet.
  */
 final class UpdateStatus extends JournalDto
 {
@@ -41,6 +41,11 @@ final class UpdateStatus extends JournalDto
     private const int BEAT_SECONDS = 30;
 
     /**
+     * How many seconds a request the updater has not taken yet counts as an update running.
+     */
+    private const int REQUEST_SECONDS = 120;
+
+    /**
      * @param  Option<string>  $installed
      * @param  Option<string>  $newest
      * @param  bool  $isRunning
@@ -50,6 +55,7 @@ final class UpdateStatus extends JournalDto
      * @param  Option<CarbonImmutable>  $finished
      * @param  Option<string>  $target
      * @param  Option<CarbonImmutable>  $beat
+     * @param  Option<CarbonImmutable>  $requested
      */
     public function __construct(
         public readonly Option $installed,
@@ -61,18 +67,23 @@ final class UpdateStatus extends JournalDto
         public readonly Option $finished,
         public readonly Option $target,
         public readonly Option $beat,
+        public readonly Option $requested,
     ) {}
 
     /**
-     * The status the updater wrote, one name=value line each.
+     * The status the updater wrote, one name=value line each, with the time of a request it has not taken yet.
+     *
+     * @param  string  $text
+     * @param  Option<CarbonImmutable>  $requested
+     * @return self
      */
-    public static function ofStatusFile(string $text): self
+    public static function ofStatusFile(string $text, Option $requested): self
     {
         $values = self::valuesOf($text);
         $result = Option::fromArraysValue($values, 'result')->flatMap(self::resultOf(...));
         $step = Option::fromArraysValue($values, 'step')->flatMap(self::stepOf(...));
 
-        return self::ofValues($values, $result, $step);
+        return self::ofValues($values, $result, $step, $requested);
     }
 
     /**
@@ -81,9 +92,10 @@ final class UpdateStatus extends JournalDto
      * @param  array<string, string>  $values
      * @param  Option<UpdateResult>  $result
      * @param  Option<UpdateStep>  $step
+     * @param  Option<CarbonImmutable>  $requested
      * @return self
      */
-    private static function ofValues(array $values, Option $result, Option $step): self
+    private static function ofValues(array $values, Option $result, Option $step, Option $requested): self
     {
         $installed = self::commitAt($values, 'installed');
         $newest = self::commitAt($values, 'newest');
@@ -102,16 +114,19 @@ final class UpdateStatus extends JournalDto
             $finished,
             self::commitAt($values, 'target'),
             $beat,
+            $requested,
         );
     }
 
     /**
-     * The status before the updater wrote one: only the commit the installer wrote down, if any.
+     * The status before the updater wrote one: only the commit the installer wrote down, if any, and the time of a
+     * request the updater has not taken yet.
      *
      * @param  Option<string>  $installed
+     * @param  Option<CarbonImmutable>  $requested
      * @return self
      */
-    public static function ofInstalled(Option $installed): self
+    public static function ofInstalled(Option $installed, Option $requested): self
     {
         $knownCommit = $installed->filter(self::isKnownCommit(...));
 
@@ -125,19 +140,23 @@ final class UpdateStatus extends JournalDto
             None::create(),
             None::create(),
             None::create(),
+            $requested,
         );
     }
 
     /**
-     * Whether an update works at the time: the updater wrote that one runs, and its heartbeat, when it writes one, came
-     * within the last seconds, so the flag of an updater that stopped short runs out by itself.
+     * Whether an update works at the time: an update was just requested and the updater has not taken it yet, or the
+     * updater wrote that one runs and its heartbeat, when it writes one, came within the last seconds, so the flag of an
+     * updater that stopped short runs out by itself.
      */
     public function isUpdating(CarbonImmutable $now): bool
     {
         $cutoff = $now->subSeconds(self::BEAT_SECONDS);
         $hasStoppedBeating = $this->beat->filter($cutoff->isAfter(...))->isDefined();
+        $requestCutoff = $now->subSeconds(self::REQUEST_SECONDS);
+        $isRequested = $this->requested->filter($requestCutoff->isBefore(...))->isDefined();
 
-        return $this->isRunning && ! $hasStoppedBeating;
+        return $isRequested || ($this->isRunning && ! $hasStoppedBeating);
     }
 
     /**

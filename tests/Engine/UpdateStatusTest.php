@@ -46,7 +46,7 @@ final class UpdateStatusTest extends EngineTestCase
         $this->assertTrue($status->barState($now)->isEmpty());
     }
 
-    public function test_an_update_that_runs_without_a_beat_is_not_updating(): void
+    public function test_an_update_of_an_updater_that_writes_no_beat_is_updating(): void
     {
         $now = CarbonImmutable::now();
 
@@ -54,8 +54,8 @@ final class UpdateStatusTest extends EngineTestCase
 
         $status = $this->app->make(UpdateFolder::class)->status();
 
-        $this->assertFalse($status->isUpdating($now));
-        $this->assertTrue($status->barState($now)->isEmpty());
+        $this->assertTrue($status->isUpdating($now));
+        $this->assertTrue($status->barState($now)->select(UpdateBarStatus::Working)->isDefined());
     }
 
     public function test_a_fresh_beat_of_an_updater_that_runs_nothing_is_not_updating(): void
@@ -73,6 +73,22 @@ final class UpdateStatusTest extends EngineTestCase
      * Writes the status file the host updater writes, with the installed commit and the given lines, in a folder of the
      * test's own.
      */
+    public function test_a_requested_update_is_updating_until_the_updater_takes_it(): void
+    {
+        $now = CarbonImmutable::now();
+
+        $this->writeStatus('running=no');
+
+        $folder = $this->app->make(UpdateFolder::class);
+
+        $folder->requestUpdate($now);
+
+        $this->assertTrue($folder->status()->isUpdating($now));
+        $this->assertTrue($folder->status()->barState($now)->select(UpdateBarStatus::Working)->isDefined());
+
+        $this->assertFalse($folder->status()->isUpdating($now->addMinutes(3)));
+    }
+
     private function writeStatus(string $lines): void
     {
         $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));

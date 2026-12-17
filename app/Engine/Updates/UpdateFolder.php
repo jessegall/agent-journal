@@ -77,7 +77,11 @@ final readonly class UpdateFolder
     {
         $statusFile = Option::fromValue($this->folder.'/status')->filter($this->files->exists(...))->map($this->files->get(...));
 
-        return $statusFile->map(UpdateStatus::ofStatusFile(...))->getOrCall($this->installedStatus(...));
+        $requested = $this->requestedAt();
+        $installedStatus = UpdateStatus::ofInstalled($this->installedCommit(), $requested);
+
+        return $statusFile->map(static fn (string $text): UpdateStatus => UpdateStatus::ofStatusFile($text, $requested))
+            ->getOrElse($installedStatus);
     }
 
     /**
@@ -200,10 +204,14 @@ final readonly class UpdateFolder
     }
 
     /**
-     * The status before the updater wrote one: only the commit the installer wrote down.
+     * When the update request the updater has not taken yet was made; none when no request waits.
+     *
+     * @return Option<CarbonImmutable>
      */
-    private function installedStatus(): UpdateStatus
+    private function requestedAt(): Option
     {
-        return UpdateStatus::ofInstalled($this->installedCommit());
+        $request = Option::fromValue($this->folder.'/request')->filter($this->files->exists(...));
+
+        return $request->map($this->files->lastModified(...))->map(CarbonImmutable::createFromTimestamp(...));
     }
 }
