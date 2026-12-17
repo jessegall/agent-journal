@@ -43,6 +43,7 @@ use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordProgramImage\RecordProgramImageCommand;
+use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
@@ -105,6 +106,7 @@ final class HandlerRegistry
         RecordHookCallCommand::class,
         ReceiveHookCallCommand::class,
         RecordFileChangesCommand::class,
+        RecordToolRefusalCommand::class,
         FinishProcessCommand::class,
         CreateBackgroundProcessCommand::class,
         StopProcessCommand::class,

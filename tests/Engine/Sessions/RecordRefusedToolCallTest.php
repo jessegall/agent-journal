@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Sessions;
+
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\ListenerTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\Events\ToolRefused;
+use Illuminate\Contracts\Events\Dispatcher;
+use PhpOption\None;
+
+#[ListenerTest(RecordRefusedToolCall::class)]
+final class RecordRefusedToolCallTest extends EngineTestCase
+{
+    public function test_a_refused_journal_tool_call_keeps_its_reason_on_the_runs_request(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $command = new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('token'), StreamJsonDriver::class, None::create());
+        $runId = $this->dispatch($command)->id;
+        $call = new HookCall('PreToolUse', 'mcp__journal__agents_dispatch', None::create(), [], ToolType::Journal, None::create());
+        $requestId = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->id;
+
+        $this->app->make(Dispatcher::class)->dispatch(new ToolRefused('agents_dispatch', new RunOrigin($runId, $actorId, 'inbox:chat'), 'refused'));
+
+        $this->assertDatabaseHas('driver_run_hook_calls', ['id' => $requestId, 'refusal' => 'refused']);
+    }
+}

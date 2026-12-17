@@ -31,6 +31,7 @@ export const texts = {
     "chat.frontend.form.refused_message.discard": "Discard",
     "chat.frontend.form.refused_message.not_sent": "Not sent",
     "chat.frontend.form.refused_message.put_back": "Edit",
+    "chat.frontend.list.activity_item.refused": "Refused",
     "chat.frontend.list.shell_segments.exit": ":time · exit :exit_code",
     "core.frontend.deletion.delete_dialog.cancel": "Cancel",
     "core.frontend.deletion.delete_dialog.reading": "Checking what will be deleted…",

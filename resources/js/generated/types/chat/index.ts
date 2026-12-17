@@ -7,6 +7,7 @@ readonly line: string | null,
 readonly icon: Icon,
 readonly input: string,
 readonly output: string | null,
+readonly refusal: string | null,
 };
 export type ChatActivityPage = {
 items: ChatActivityData[],
@@ -362,6 +363,7 @@ readonly label: string,
 readonly model: string,
 readonly effort: string,
 readonly folderMode: FolderMode,
+readonly driver?: string,
 };
 export type CreateChatMarkData = {
 readonly type: ChatMarkType,

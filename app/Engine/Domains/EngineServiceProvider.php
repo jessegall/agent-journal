@@ -40,6 +40,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\IdleImageCleaner;
+use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Events\ShellSegmentStopped;
@@ -50,6 +51,7 @@ use App\Engine\States\StateEventListener;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
+use App\Mcp\Events\ToolRefused;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -124,6 +126,9 @@ final class EngineServiceProvider extends ServiceProvider
         ],
         AgentContainerStopped::class => [
             StopProcessesOfContainer::class,
+        ],
+        ToolRefused::class => [
+            RecordRefusedToolCall::class,
         ],
     ];
 

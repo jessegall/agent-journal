@@ -20,6 +20,7 @@ describe("ChatActivityList", () => {
                 icon: "term" as const,
                 input: "{}",
                 output: null,
+                refusal: null,
             },
             {
                 key: "01JBBBBBBBBBBBBBBBBBBBBBBB",
@@ -28,6 +29,7 @@ describe("ChatActivityList", () => {
                 icon: "agents" as const,
                 input: "{}",
                 output: null,
+                refusal: null,
             },
         ];
 
@@ -48,6 +50,7 @@ describe("ChatActivityList", () => {
                 icon: "term" as const,
                 input: '{"command":"ls"}',
                 output: '{"stdout":"a.txt"}',
+                refusal: null,
             },
             {
                 key: "01JBBBBBBBBBBBBBBBBBBBBBBB",
@@ -56,6 +59,7 @@ describe("ChatActivityList", () => {
                 icon: "file" as const,
                 input: "{}",
                 output: null,
+                refusal: null,
             },
         ];
         const list = mount(ChatActivityList, { props: { lines, ...texts } });

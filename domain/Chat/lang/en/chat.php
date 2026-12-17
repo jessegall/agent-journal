@@ -161,6 +161,7 @@ return [
     'frontend.form.refused_message.not_sent' => 'Not sent',
     'frontend.form.refused_message.put_back' => 'Edit',
     'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
+    'frontend.list.activity_item.refused' => 'Refused',
 
     // ----------[ Has Conversation ]----------
 

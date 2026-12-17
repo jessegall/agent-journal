@@ -17,6 +17,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRun;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
@@ -448,6 +449,17 @@ final class DriverRun extends RootModel
         return $hooks->nativeSubagentOf($payload);
     }
 
+    /**
+     * Writes the journal tool's refusal on the run's newest request of that tool that has none yet; nothing when the
+     * run holds no such request.
+     */
+    public function recordToolRefusal(ToolRefusalData $data): void
+    {
+        foreach ($this->firstUnrefusedRequestsOfJournalTool($data->toolName) as $request) {
+            $request->refuse($data->reason);
+        }
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -522,6 +534,17 @@ final class DriverRun extends RootModel
     public function newestToolRequests(array $types, int $limit): HasMany
     {
         return $this->hookCalls()->toolRequestsNewestFirst()->ofToolTypes($types)->limit($limit);
+    }
+
+    /**
+     * The run's requests of the journal tool that no refusal was written on yet, the newest first.
+     *
+     * @param  string  $toolName
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function unrefusedRequestsOfJournalTool(string $toolName): HasMany
+    {
+        return $this->hookCalls()->toolRequestsNewestFirst()->ofJournalTool($toolName)->unrefused();
     }
 
     /**

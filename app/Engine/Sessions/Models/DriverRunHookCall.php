@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * One hook call a run's program made, numbered in the order the run received them.
@@ -129,6 +130,16 @@ final class DriverRunHookCall extends ChildModel
         $isAllowed = Option::fromValue($this->decision)->filterNot(self::isRefusal(...))->isDefined();
 
         return $isRequest && $isAllowed;
+    }
+
+    /**
+     * Writes why the journal refused the call.
+     */
+    public function refuse(string $reason): void
+    {
+        $this->refusal = Some::create($reason);
+
+        $this->save();
     }
 
     /**
@@ -274,5 +285,30 @@ final class DriverRunHookCall extends ChildModel
     protected function toolFinishesNewestFirst(Builder $query): void
     {
         $query->where('event', HookType::ToolFinished->value)->orderByDesc('number');
+    }
+
+    /**
+     * Limits the query to the calls of the journal tool, which a program names with its own prefix.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $toolName
+     */
+    #[Scope]
+    protected function ofJournalTool(Builder $query, string $toolName): void
+    {
+        $query->where(static fn (Builder $named): Builder => $named
+            ->where('tool_name', $toolName)
+            ->orWhere('tool_name', 'like', '%\\_\\_'.$toolName));
+    }
+
+    /**
+     * Limits the query to the calls the journal did not refuse.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unrefused(Builder $query): void
+    {
+        $query->whereNull('refusal');
     }
 }

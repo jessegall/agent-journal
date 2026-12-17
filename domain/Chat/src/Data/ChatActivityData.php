@@ -29,6 +29,7 @@ final class ChatActivityData extends JournalData
      * @param  Icon  $icon
      * @param  string  $input
      * @param  Option<string>  $output
+     * @param  Option<string>  $refusal  why the journal refused the call; none when it let it through
      */
     public function __construct(
         #[Ulid]
@@ -40,6 +41,8 @@ final class ChatActivityData extends JournalData
         public readonly string $input,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $output,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $refusal,
     ) {}
 
     /**
@@ -58,6 +61,7 @@ final class ChatActivityData extends JournalData
             $icon,
             $call->input,
             $call->output,
+            $request->refusal,
         );
     }
 

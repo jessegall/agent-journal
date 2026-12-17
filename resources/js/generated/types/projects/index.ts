@@ -48,7 +48,12 @@ export type CheckoutChangesData = {
 readonly checkoutId: string,
 readonly files: string[],
 };
-export type CheckoutRole = 'ordinary' | 'native';
+export type CheckoutPlacement = {
+readonly role: CheckoutRole,
+readonly occurrence: string | null,
+readonly assignmentInboxId: string | null,
+};
+export type CheckoutRole = 'ordinary' | 'reader' | 'native';
 export type CheckoutStart = {
 readonly commit: string,
 readonly branch: string,
@@ -115,6 +120,24 @@ selectedKey: string | null,
 export type DiskReservation = {
 readonly freeBytes: number,
 readonly keptBytes: number,
+};
+export type DispatchAgentData = {
+readonly name: string,
+readonly work: string,
+readonly workspaceMode?: DispatchMode,
+readonly requestKey?: string,
+};
+export type DispatchMode = 'direct' | 'worktree';
+export type DispatchedAgentData = {
+readonly agent: number,
+readonly parent: number,
+readonly inboxId: string,
+readonly projectId: string,
+readonly checkoutId: string,
+readonly workspaceMode: DispatchMode,
+readonly readOnly: boolean,
+readonly status: ProjectCheckoutStatus,
+readonly branchAtStart: string,
 };
 export type DockerAction = 'enable' | 'disable';
 export type DockerFolderData = {

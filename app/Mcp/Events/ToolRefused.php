@@ -11,5 +11,5 @@ use App\Engine\Sessions\Dto\RunOrigin;
  */
 final readonly class ToolRefused
 {
-    public function __construct(public string $toolName, public RunOrigin $origin) {}
+    public function __construct(public string $toolName, public RunOrigin $origin, public string $reason) {}
 }

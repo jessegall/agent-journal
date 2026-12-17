@@ -51,7 +51,7 @@ abstract class CommandTool extends JournalTool
             $result = $commands->dispatch($command);
         } catch (DomainRefusal $refusal) {
             foreach ($run->origin() as $origin) {
-                $events->dispatch(new ToolRefused($this->name(), $origin));
+                $events->dispatch(new ToolRefused($this->name(), $origin, $refusal->getMessage()));
             }
 
             return Response::error($refusal->getMessage());
