@@ -28,7 +28,6 @@ use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One shell command an agent ran in a driver run: its command line, what it printed and whether it still runs.
@@ -169,7 +168,7 @@ final class Process extends RootModel
     {
         $this->assertRunning();
 
-        $this->output = new Some($data->output);
+        $this->output = $data->output;
         $this->status = ProcessStatus::Stopped;
 
         $this->save();

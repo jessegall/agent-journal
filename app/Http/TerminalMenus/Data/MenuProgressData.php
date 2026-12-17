@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * How far some work is: a bar with its count or percent when its end is known, a spinner with the time so far when it
@@ -36,10 +34,8 @@ final class MenuProgressData extends JournalData implements MenuSection
         public readonly string $key,
         public readonly string $label,
         public readonly int|string $done,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $total,
         public readonly bool $showsPercent,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $started,
     ) {}
 

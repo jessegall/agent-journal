@@ -32,7 +32,6 @@ final class ChatToolbarData extends JournalData
         public readonly array $panels,
         #[WithCastAndTransformer(OptionCast::class, ProjectPlaceData::class)]
         public readonly Option $place,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $contextMenu,
         public readonly string $menuSubject,
     ) {}

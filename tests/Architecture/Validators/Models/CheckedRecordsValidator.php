@@ -38,6 +38,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CheckedRecordsValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

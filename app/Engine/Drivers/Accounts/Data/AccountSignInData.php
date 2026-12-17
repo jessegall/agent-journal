@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -35,10 +33,8 @@ final class AccountSignInData extends JournalData
         public readonly string $title,
         public readonly string $line,
         public readonly string $aside,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $secretLabel,
         public readonly array $steps,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $command,
     ) {}
 

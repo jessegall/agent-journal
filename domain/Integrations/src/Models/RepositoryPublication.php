@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -129,7 +128,7 @@ final class RepositoryPublication extends RootModel
 
         $this->fillFromData($data, $this->repositoryOf(...));
 
-        $this->token_digest = None::create();
+        $this->token_digest = null;
 
         $this->save();
 
@@ -144,7 +143,7 @@ final class RepositoryPublication extends RootModel
         $this->assertGoingOn();
 
         $this->attempt++;
-        $this->token_digest = new Some($data->tokenDigest);
+        $this->token_digest = $data->tokenDigest;
 
         $this->save();
 

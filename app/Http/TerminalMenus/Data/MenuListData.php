@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
@@ -13,7 +12,6 @@ use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * A list of items, one line each with its detail at the right; a paged list shows one page of them.
@@ -40,7 +38,6 @@ final class MenuListData extends JournalData implements MenuSection
         public readonly array $items,
         public readonly int $pageSize,
         public readonly bool $isChoosable,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $repeatFor,
         public readonly bool $hasLinesBelow = false,
     ) {}

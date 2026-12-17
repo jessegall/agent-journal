@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Resources;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
@@ -13,7 +12,6 @@ use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -43,14 +41,10 @@ final class ProcessResource extends JournalResource
         #[Ulid]
         public readonly string $runId,
         public readonly string $command,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $output,
         public readonly ProcessStatus $status,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $name,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $exitCode,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $workingFolder,
         #[WithTransformer(DriverKeyTransformer::class)]
         public readonly string $driver,

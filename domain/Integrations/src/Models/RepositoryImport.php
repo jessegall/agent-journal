@@ -25,9 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One repository being cloned into a folder of the journal's machine: waiting, cloned or failed, and the project it
@@ -112,8 +110,8 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         $import->actor_id = $actor->getKey();
         $import->number = NumberAllocator::of(self::class)->next();
         $import->account_id = $account->id;
-        $import->project_id = new Some($fill->projectId);
-        $import->fill_operation_id = new Some($fill->id);
+        $import->project_id = $fill->projectId;
+        $import->fill_operation_id = $fill->id;
 
         $import->save();
 
@@ -156,7 +154,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
 
         $this->fillFromData($data);
 
-        $this->token_digest = None::create();
+        $this->token_digest = null;
 
         $this->save();
 
@@ -171,7 +169,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         $this->assertWaiting();
 
         $this->attempt++;
-        $this->token_digest = new Some($data->tokenDigest);
+        $this->token_digest = $data->tokenDigest;
 
         $this->save();
 

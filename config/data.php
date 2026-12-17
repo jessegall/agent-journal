@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Casts\OptionCast;
 use App\Engine\Data\Normalizers\PublicPropertiesNormalizer;
 use App\Engine\Data\Validation\OptionalWhenDefaultedRuleInferrer;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Contracts\Support\Arrayable;
+use PhpOption\Option;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;
 use Spatie\LaravelData\Normalizers\ArrayableNormalizer;
@@ -64,6 +66,7 @@ return [
         Arrayable::class => ArrayableTransformer::class,
         BackedEnum::class => EnumTransformer::class,
         AccountProvider::class => AccountProviderCast::class,
+        Option::class => OptionCast::class,
     ],
 
     /*
@@ -74,6 +77,7 @@ return [
         DateTimeInterface::class => DateTimeInterfaceCast::class,
         BackedEnum::class => EnumCast::class,
         AccountProvider::class => AccountProviderCast::class,
+        Option::class => OptionCast::class,
         //        Enumerable::class => Spatie\LaravelData\Casts\EnumerableCast::class,
     ],
 

@@ -19,7 +19,6 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
-use PhpOption\None;
 
 /**
  * The line being lexed: its text, the cursor and the here documents waiting for their body. One is made for each
@@ -338,8 +337,8 @@ final class LexingCursor extends SourceCursor
             'delimiter' => $delimiter,
             'isQuoted' => $isQuoted,
             'stripsTabs' => $stripsTabs,
-            'body' => None::create(),
-            'bodyArgument' => None::create(),
+            'body' => null,
+            'bodyArgument' => null,
         ]);
 
         $redirectSpan = $redirect->span();

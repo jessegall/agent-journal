@@ -8,7 +8,6 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Models\ProgramImage;
 use Carbon\CarbonImmutable;
-use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
@@ -63,7 +62,7 @@ final class ImageChange extends JournalDto
             'ownerHash' => '',
             'expiresAt' => CarbonImmutable::now(),
             'imageDigest' => $image->image_digest,
-            'useKey' => None::create(),
+            'useKey' => null,
         ]);
     }
 

@@ -137,7 +137,7 @@ final class RecordProgramImageTest extends EngineTestCase
             'generation' => $generation,
             'ownerHash' => hash('sha256', $owner),
             'expiresAt' => CarbonImmutable::now()->addHour(),
-            'imageDigest' => new Some('sha256:'.$tag),
+            'imageDigest' => 'sha256:'.$tag,
             'useKey' => $useKey === null ? None::create() : new Some($useKey),
         ]);
 

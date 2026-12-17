@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * What the link script reports: the one-time code it was started with, the machine and the folder it ran in, and that
@@ -31,7 +29,6 @@ final class LinkProjectFolderData extends JournalData
         #[Max(1000)]
         public readonly string $folder,
         #[Max(1000)]
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $remote,
     ) {}
 

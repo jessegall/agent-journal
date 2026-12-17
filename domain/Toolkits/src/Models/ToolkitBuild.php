@@ -154,7 +154,7 @@ final class ToolkitBuild extends RootModel
         $build->selection_digest = $request->selectionDigest;
         $build->target = $request->target->toArray();
         $build->target_digest = $request->targetDigest;
-        $build->queued_at = new Some(now()->toIso8601String());
+        $build->queued_at = now()->toIso8601String();
 
         $build->save();
 
@@ -220,13 +220,13 @@ final class ToolkitBuild extends RootModel
         foreach ($abandoned as $attempt) {
             $attempt->interrupt();
 
-            $this->active_attempt = None::create();
+            $this->active_attempt = null;
 
             $canTryAgain = $this->recoveries < self::AUTOMATIC_RECOVERY_LIMIT;
 
             if ($canTryAgain) {
                 $this->recoveries++;
-                $this->queued_at = new Some(now()->toIso8601String());
+                $this->queued_at = now()->toIso8601String();
             }
 
             $this->changeStatus($canTryAgain ? BuildStatus::Queued : BuildStatus::Interrupted);
@@ -455,10 +455,10 @@ final class ToolkitBuild extends RootModel
     private function queueAgain(): void
     {
         $this->recoveries = 0;
-        $this->active_attempt = None::create();
-        $this->published_attempt = None::create();
+        $this->active_attempt = null;
+        $this->published_attempt = null;
         $this->availability = 'absent';
-        $this->queued_at = new Some(now()->toIso8601String());
+        $this->queued_at = now()->toIso8601String();
 
         $this->changeStatus(BuildStatus::Queued);
     }
@@ -495,7 +495,7 @@ final class ToolkitBuild extends RootModel
 
         $attempt = $this->createAttempt($claim);
 
-        $this->active_attempt = new Some($attempt->number);
+        $this->active_attempt = $attempt->number;
 
         $this->changeStatus(BuildStatus::Building);
     }
@@ -527,10 +527,10 @@ final class ToolkitBuild extends RootModel
 
         $attempt->finish($outcome, BoundedProgramOutput::endOf($observed->output, self::OUTPUT_BYTE_LIMIT));
 
-        $this->active_attempt = None::create();
+        $this->active_attempt = null;
 
         if ($outcome->isUsable()) {
-            $this->published_attempt = new Some($attempt->number);
+            $this->published_attempt = $attempt->number;
             $this->availability = 'present';
         }
 

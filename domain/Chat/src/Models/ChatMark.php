@@ -173,7 +173,7 @@ final class ChatMark extends RootModel
      */
     public function recordReply(string $messageId): void
     {
-        $this->answer_message_id = new Some($messageId);
+        $this->answer_message_id = $messageId;
 
         $this->save();
 
@@ -474,11 +474,11 @@ final class ChatMark extends RootModel
 
         $mark->inbox_id = $inbox->id;
         $mark->actor_id = $actor->getKey();
-        $mark->owner = new Some($write->owner);
-        $mark->mark_key = new Some($write->key);
+        $mark->owner = $write->owner;
+        $mark->mark_key = $write->key;
         $mark->version = $write->version;
-        $mark->run_id = new Some($write->origin->runId);
-        $mark->occurrence = new Some($write->occurrence);
+        $mark->run_id = $write->origin->runId;
+        $mark->occurrence = $write->occurrence;
         $mark->process_id = $write->processId;
         $mark->preview = $write->preview;
         $mark->snapshot = $write->snapshot;

@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Resources;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Enums\ToolType;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -46,14 +44,10 @@ final class DriverRunHookCallResource extends JournalResource
         public readonly int $number,
         public readonly string $event,
         public readonly array $payload,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $toolName,
         public readonly ToolType $toolType,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $detail,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $refusal,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $turnId,
     ) {}
 

@@ -342,9 +342,9 @@ final readonly class CodexAccountProvider extends AccountProvider
                 'AGENTS.md',
             ],
             'readsEveryFile' => false,
-            'importPrefix' => None::create(),
+            'importPrefix' => null,
             'importDepth' => 0,
-            'maxBytes' => new Some(32768),
+            'maxBytes' => 32768,
             'privateFiles' => [],
         ]);
     }

@@ -53,7 +53,6 @@ use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An actor's account with an outside service: it waits for its token behind a one-time code, then holds the service's
@@ -177,9 +176,9 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $account->actor_id = $actor->getKey();
         $account->number = NumberAllocator::of(self::class)->next();
         $account->provider = $service->key;
-        $account->connection_hash = new Some($service->connectionHash());
+        $account->connection_hash = $service->connectionHash();
         $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
-        $account->code_digest = new Some(self::digestOf($account->codeValue()));
+        $account->code_digest = self::digestOf($account->codeValue());
 
         $account->assertSavedAsTheOnlyOne($service);
 
@@ -208,15 +207,15 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->assertAcceptsCode($data->code);
 
         $this->status = IntegrationAccountStatus::Connected;
-        $this->login = new Some($sealed->identity->login);
-        $this->remote_id = new Some($sealed->identity->remoteId);
-        $this->secret_ref = new Some($sealed->reference);
-        $this->code_digest = None::create();
+        $this->login = $sealed->identity->login;
+        $this->remote_id = $sealed->identity->remoteId;
+        $this->secret_ref = $sealed->reference;
+        $this->code_digest = null;
 
         foreach ($data->approvedReads() as $approval) {
             $this->assertCurrentReads($approval);
 
-            $this->reads_hash = new Some($approval);
+            $this->reads_hash = $approval;
         }
 
         $this->save();
@@ -256,9 +255,9 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
 
         $previous = $this->secretReference();
 
-        $this->login = new Some($sealed->identity->login);
-        $this->secret_ref = new Some($sealed->reference);
-        $this->reads_hash = new Some($data->approval);
+        $this->login = $sealed->identity->login;
+        $this->secret_ref = $sealed->reference;
+        $this->reads_hash = $data->approval;
 
         $this->save();
 

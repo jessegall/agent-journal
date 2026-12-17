@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -40,9 +38,7 @@ final class ChatTabData extends JournalData
         public readonly string $href,
         public readonly string $closeUrl,
         public readonly string $moveUrl,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $count,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $mark,
         public readonly bool $isWorking,
         public readonly bool $isOnline,

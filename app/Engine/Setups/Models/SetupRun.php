@@ -19,9 +19,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * How far an actor came through one setup: the stage it reached, and whether it is in progress, skipped, completed
@@ -152,7 +150,7 @@ final class SetupRun extends RootModel
      */
     private function complete(): void
     {
-        $this->completed_at = new Some(Carbon::now()->toIso8601String());
+        $this->completed_at = Carbon::now()->toIso8601String();
 
         $this->moveTo(SetupRunStatus::Completed, $this->stage);
     }
@@ -189,7 +187,7 @@ final class SetupRun extends RootModel
         $run->setup = $setup;
         $run->status = SetupRunStatus::NotStarted;
         $run->stage = 1;
-        $run->completed_at = None::create();
+        $run->completed_at = null;
         $run->status_changed_at = Carbon::now()->toImmutable();
 
         return $run;

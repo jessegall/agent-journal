@@ -113,11 +113,11 @@ final class CommandCardTest extends EngineTestCase
             'actor_id' => (string) Str::ulid(),
             'run_id' => (string) Str::ulid(),
             'command' => 'npm run serve',
-            'output' => None::create(),
+            'output' => null,
             'status' => $status,
             'name' => $name,
-            'exit_code' => None::create(),
-            'working_folder' => None::create(),
+            'exit_code' => null,
+            'working_folder' => null,
             'driver' => StreamJsonDriver::class,
         ]);
 

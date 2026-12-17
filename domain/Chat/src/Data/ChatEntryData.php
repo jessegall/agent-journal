@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
@@ -23,7 +22,6 @@ use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -77,16 +75,13 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly string $text,
         public readonly string $html,
         public readonly string $at,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $icon,
         #[DataCollectionOf(ChatMarkDetailData::class)]
         public readonly array $details,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $replyTo,
         public readonly MessageDeliveryData $delivery,
         #[DataCollectionOf(ChatAttachmentData::class)]
         public readonly array $attachments,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $card,
         #[DataCollectionOf(ChatReactionData::class)]
         public readonly array $reactions = [],

@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Nodes;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Scripting\ScriptNode;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * The statements a script runs when a trigger happens for an actor of a scope.
@@ -25,7 +23,6 @@ final class BlockNode extends JournalData
      * @param  int  $line
      */
     public function __construct(
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $scope,
         public readonly string $trigger,
         public readonly string $valuesName,

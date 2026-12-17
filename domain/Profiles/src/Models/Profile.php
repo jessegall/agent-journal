@@ -45,7 +45,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -175,7 +174,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     {
         $profile = self::create($actor, $data->profile);
 
-        $profile->key = new Some($data->key);
+        $profile->key = $data->key;
 
         $profile->save();
 

@@ -27,9 +27,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The files the journal gives one agent, as a list of versions, the newest last.
@@ -115,12 +113,12 @@ final class AgentPublication extends RootModel
         $existing = $this->firstVersionOfDigest($digest);
         $version = $existing->getOrCall(fn (): PublicationVersion => $this->createNewVersion($data));
 
-        $this->selected_digest = new Some($version->digest);
-        $this->delivery_failure = None::create();
+        $this->selected_digest = $version->digest;
+        $this->delivery_failure = null;
 
         // A version published by itself leaves out what waits for review, so only one by hand is all there is.
         if ($delivery->mode->is(PublicationMode::ByHand)) {
-            $this->current_digest = new Some($version->digest);
+            $this->current_digest = $version->digest;
         }
 
         $this->save();
@@ -139,7 +137,7 @@ final class AgentPublication extends RootModel
             return;
         }
 
-        $this->current_digest = new Some($data->currentDigest);
+        $this->current_digest = $data->currentDigest;
 
         $this->save();
 
@@ -169,7 +167,7 @@ final class AgentPublication extends RootModel
             return;
         }
 
-        $this->delivery_failure = new Some($data->deliveryFailure);
+        $this->delivery_failure = $data->deliveryFailure;
 
         $this->save();
 

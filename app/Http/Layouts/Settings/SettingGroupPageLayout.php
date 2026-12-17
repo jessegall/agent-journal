@@ -8,7 +8,6 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\PageRouteReader;
 use Override;
-use PhpOption\None;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -39,7 +38,7 @@ abstract class SettingGroupPageLayout extends SettingsPageLayout
             'title' => $section->label(),
             'line' => $section->line(),
             'settings' => $this->settings->ofGroup($section),
-            'settingsLabel' => None::create(),
+            'settingsLabel' => null,
         ]);
     }
 

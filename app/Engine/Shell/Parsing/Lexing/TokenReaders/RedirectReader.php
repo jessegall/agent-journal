@@ -48,7 +48,7 @@ final readonly class RedirectReader implements TokenReader
             'type' => $type,
             'descriptor' => $descriptor,
             'sourceSpan' => $cursor->spanFrom($start),
-            'hereDocument' => None::create(),
+            'hereDocument' => null,
         ]);
     }
 

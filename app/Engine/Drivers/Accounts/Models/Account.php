@@ -29,7 +29,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A provider login the journal holds, named by the folder it lies in: the engine's own root.
@@ -122,7 +121,7 @@ final class Account extends RootModel
         $account->fillFromData($data);
 
         $account->id = $id;
-        $account->actor_id = new Some($actor->getKey());
+        $account->actor_id = $actor->getKey();
         $account->label = __('core.engine.drivers.accounts.local_label_prefix').$data->provider->label();
 
         $account->save();
@@ -177,7 +176,7 @@ final class Account extends RootModel
     {
         $this->fillFromData($data, $this->addedToCurrentWeek(...));
 
-        $this->usage_week = new Some(self::currentWeek());
+        $this->usage_week = self::currentWeek();
 
         $this->save();
 

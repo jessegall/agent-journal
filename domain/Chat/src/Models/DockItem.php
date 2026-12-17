@@ -25,9 +25,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A record docked above a chat's message box, as a card: a root of the Chat domain beside the chat marks.
@@ -138,7 +136,7 @@ final class DockItem extends RootModel
             return;
         }
 
-        $this->closed_at = new Some(now()->toIso8601String());
+        $this->closed_at = now()->toIso8601String();
         $this->version++;
 
         $this->save();
@@ -173,7 +171,7 @@ final class DockItem extends RootModel
 
         $this->fillFromData($data->state);
 
-        $this->closed_at = None::create();
+        $this->closed_at = null;
         $this->shown_at = now();
         $this->version++;
 
@@ -222,7 +220,7 @@ final class DockItem extends RootModel
 
         $this->assertClosableBy($closer);
 
-        $this->closed_at = new Some(now()->toIso8601String());
+        $this->closed_at = now()->toIso8601String();
         $this->version++;
 
         $this->save();
@@ -317,7 +315,7 @@ final class DockItem extends RootModel
 
         $oldest = Option::fromValue($leaving[0] ?? null)->getOrThrow(DockItemRefused::chatFull());
 
-        $oldest->closed_at = new Some(now()->toIso8601String());
+        $oldest->closed_at = now()->toIso8601String();
         $oldest->version++;
 
         $oldest->save();

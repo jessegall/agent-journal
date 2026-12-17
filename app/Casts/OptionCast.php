@@ -28,6 +28,12 @@ use Spatie\LaravelData\Transformers\Transformer;
 final class OptionCast implements Cast, CastsAttributes, Transformer
 {
     /**
+     * Whether Eloquent reads the column again rather than keep the value written: a plain value is read back as its
+     * Option.
+     */
+    public bool $withoutObjectCaching = true;
+
+    /**
      * @param  class-string<Data>|null  $dataClass  the Data a model's JSON column holds, none for a plain value
      */
     public function __construct(private string|null $dataClass = null) {}

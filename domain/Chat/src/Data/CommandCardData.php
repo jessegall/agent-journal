@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -21,7 +20,6 @@ use Domain\Chat\Enums\ProcessOutcome;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -55,7 +53,6 @@ final class CommandCardData extends RecordCardData
         public readonly string $output,
         public readonly string $emptyText,
         public readonly bool $isRunning,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $stop,
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);

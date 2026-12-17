@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
@@ -15,7 +14,6 @@ use Domain\Chat\Enums\ChatTerminalPrompt;
 use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -38,9 +36,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         public readonly string $key,
         public readonly ChatTerminalPrompt $prompt,
         public readonly string $text,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $output,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $refusal,
         public readonly string|null $contextMenu = null,
     ) {}

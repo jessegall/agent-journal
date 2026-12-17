@@ -44,7 +44,6 @@ final class ChatAgentData extends JournalData implements Contextual
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $settings,
         public readonly string $contextMenu,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $settingsNote,
         #[WithCastAndTransformer(OptionCast::class, UsageData::class)]
         public readonly Option $context,

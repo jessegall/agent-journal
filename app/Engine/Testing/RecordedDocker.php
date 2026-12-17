@@ -146,6 +146,7 @@ final class RecordedDocker
     public function addRecordedProgram(string $name, string $path): void
     {
         $this->files->copy(__DIR__.'/Docker/fake-docker.sh', $this->bin.'/'.$name);
+
         $this->files->chmod($this->bin.'/'.$name, 0755);
 
         $this->record(json_decode($this->files->get($path), true, flags: JSON_THROW_ON_ERROR));

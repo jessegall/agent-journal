@@ -20,7 +20,6 @@ use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Override;
-use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 
@@ -138,8 +137,8 @@ final class ProgramImageStoreTest extends EngineTestCase
             'generation' => 1,
             'ownerHash' => '',
             'expiresAt' => CarbonImmutable::now(),
-            'imageDigest' => None::create(),
-            'useKey' => None::create(),
+            'imageDigest' => null,
+            'useKey' => null,
         ]);
     }
 }

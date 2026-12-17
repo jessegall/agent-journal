@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
@@ -13,7 +12,6 @@ use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -40,7 +38,6 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly string $title,
         public readonly string $brief,
         public readonly TaskStatus $status,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $outcome,
     ) {}
 

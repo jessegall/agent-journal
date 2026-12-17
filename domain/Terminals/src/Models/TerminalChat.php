@@ -28,9 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A chat started in a linked folder on a user's machine: the agent in it, the inbox the owner and the agent talk in,
@@ -186,7 +184,7 @@ final class TerminalChat extends RootModel
 
         $this->fillFromData($data);
 
-        $this->continue_until = new Some(now()->addMinutes(self::CONTINUE_MINUTES)->toIso8601String());
+        $this->continue_until = now()->addMinutes(self::CONTINUE_MINUTES)->toIso8601String();
         $this->is_continue_allowed = false;
 
         $this->save();
@@ -224,10 +222,10 @@ final class TerminalChat extends RootModel
         $this->is_connected = true;
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
-        $this->continue_code = None::create();
-        $this->continue_secret_digest = None::create();
-        $this->continue_machine = None::create();
-        $this->continue_until = None::create();
+        $this->continue_code = null;
+        $this->continue_secret_digest = null;
+        $this->continue_machine = null;
+        $this->continue_until = null;
         $this->is_continue_allowed = false;
 
         $this->save();

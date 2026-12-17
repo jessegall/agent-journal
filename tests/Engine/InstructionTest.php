@@ -28,7 +28,7 @@ final class InstructionTest extends EngineTestCase
             'key' => 'AGENTS.md',
             'section' => InstructionSection::Project,
             'text' => '# Rules',
-            'authorId' => None::create(),
+            'authorId' => null,
         ]);
 
         $this->assertSame('AGENTS.md', $file->label());

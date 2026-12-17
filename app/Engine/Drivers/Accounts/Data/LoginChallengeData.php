@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,7 +20,6 @@ final class LoginChallengeData extends JournalData
      */
     public function __construct(
         public readonly string $url,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $code,
     ) {}
 }

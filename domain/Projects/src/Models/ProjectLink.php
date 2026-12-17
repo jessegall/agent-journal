@@ -214,11 +214,11 @@ final class ProjectLink extends ChildModel
     public function unlinkFolder(Project $project): void
     {
         $this->status = ProjectLinkStatus::Waiting;
-        $this->folder = None::create();
-        $this->remote = None::create();
-        $this->machine = None::create();
-        $this->key_digest = None::create();
-        $this->key_issued_at = None::create();
+        $this->folder = null;
+        $this->remote = null;
+        $this->machine = null;
+        $this->key_digest = null;
+        $this->key_issued_at = null;
         $this->keeps_files = false;
 
         $this->save();

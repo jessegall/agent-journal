@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,14 +29,11 @@ final class ChatAgentBarData extends JournalData
     public function __construct(
         public readonly bool $isWorking,
         public readonly string $restingLabel,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $agent,
         public readonly string $workingLabel,
         public readonly string $thinkingLabel,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $stop,
         public readonly string $waitingLabel,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $waitingFor,
         public readonly string $stoppingLabel,
         public readonly bool $isOffline,

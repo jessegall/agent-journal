@@ -33,6 +33,10 @@ parameters:
     level: 7
 
     ignoreErrors:
+        # OptionCast wraps a plain value written to a model's Option column, null as None: writing the Option's own
+        # type or null is allowed, any other type is still refused.
+        - message: '#^Property [A-Za-z\\]+\\Models\\[A-Za-z]+::\$[a-z_]+ \(PhpOption\\Option<(.+)>\) does not accept (?:\1|null|\1\|null)\.$#'
+          identifier: assign.propertyType
         # The bus fills the actor of an authenticated command after it is built, so no constructor does.
         - message: '#has an uninitialized readonly property \$authenticatedActorId#'
 

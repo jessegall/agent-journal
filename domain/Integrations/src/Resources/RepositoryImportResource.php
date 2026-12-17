@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Integrations\Enums\RepositoryImportStatus;
@@ -12,7 +11,6 @@ use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -48,7 +46,6 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
         public readonly string $branch,
         public readonly string $commit,
         public readonly int $attempt,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $projectId,
     ) {}
 

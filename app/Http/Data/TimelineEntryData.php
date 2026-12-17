@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,7 +21,6 @@ final class TimelineEntryData extends JournalData
      * @param  bool  $isImportant
      */
     public function __construct(
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $time,
         public readonly string $writer,
         public readonly string $text,

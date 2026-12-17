@@ -326,8 +326,8 @@ final readonly class ProgramImageStore
             'generation' => $winner->generation,
             'ownerHash' => '',
             'expiresAt' => CarbonImmutable::now()->addMinutes(self::HOLD_MINUTES_LIMIT),
-            'imageDigest' => new Some($digest),
-            'useKey' => new Some('start:'.strtolower((string) Str::ulid())),
+            'imageDigest' => $digest,
+            'useKey' => 'start:'.strtolower((string) Str::ulid()),
         ]);
 
         $this->commands->dispatch(new RecordProgramImageCommand($change));
@@ -417,7 +417,7 @@ final readonly class ProgramImageStore
             'ownerHash' => $ownerHash,
             'expiresAt' => $expiresAt,
             'imageDigest' => $imageDigest,
-            'useKey' => None::create(),
+            'useKey' => null,
         ]);
     }
 

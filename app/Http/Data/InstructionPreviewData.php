@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Instructions\Dto\Instruction;
 use Illuminate\Support\Number;
-use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -44,13 +41,11 @@ final class InstructionPreviewData extends JournalData
     public function __construct(
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $agents,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $agentId,
         public readonly string $access,
         #[DataCollectionOf(InstructionPreviewPieceData::class)]
         public readonly array $pieces,
         public readonly string $size,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $tooLongNote,
         public readonly array $notes = [],
     ) {}
@@ -92,11 +87,11 @@ final class InstructionPreviewData extends JournalData
 
         return self::from([
             'agents' => [],
-            'agentId' => None::create(),
+            'agentId' => null,
             'access' => $access,
             'pieces' => InstructionPreviewPieceData::collect($pieces),
             'size' => Number::fileSize($bytes),
-            'tooLongNote' => None::create(),
+            'tooLongNote' => null,
         ]);
     }
 

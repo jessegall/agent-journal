@@ -12,7 +12,6 @@ use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\Exceptions\LineRefused;
 use App\Engine\Shell\Parsing\Grammar\ShellParser;
 use App\Engine\Shell\Parsing\Lexing\ShellLexer;
-use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -80,7 +79,7 @@ final readonly class ShellLineReader
             'dialect' => $dialect,
             'outcome' => $outcome,
             'segments' => $segments,
-            'diagnostic' => None::create(),
+            'diagnostic' => null,
             'compoundRedirects' => $compoundRedirects,
         ]);
     }

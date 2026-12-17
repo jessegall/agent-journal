@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use Domain\Chat\Dto\PreviewLine;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -30,7 +28,6 @@ final class ChatAgentActivityData extends JournalData
         #[Ulid]
         public readonly string $actorId,
         public readonly string $title,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $subject,
     ) {}
 

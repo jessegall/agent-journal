@@ -158,7 +158,7 @@ final class Upload extends ChildModel implements PreviewableFile
      */
     public function attachTo(Message $message): void
     {
-        $this->message_id = new Some($message->id);
+        $this->message_id = $message->id;
 
         $this->save();
 

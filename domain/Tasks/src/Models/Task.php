@@ -42,7 +42,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -270,7 +269,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             $this->status = $value;
 
             if (! $value->isEnded()) {
-                $this->outcome = None::create();
+                $this->outcome = null;
             }
         }
 

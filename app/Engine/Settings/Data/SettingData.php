@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -50,7 +48,6 @@ final class SettingData extends JournalData
         public readonly string|int|bool|array $value,
         public readonly string|int|bool|array $default,
         public readonly string $defaultText,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $unit,
         public readonly bool $isChanged,
     ) {}

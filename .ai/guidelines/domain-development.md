@@ -120,6 +120,11 @@ code. Read it before writing or changing a domain.
   `php tools/refactor model-attribute-defaults --apply`).
 - A value not there yet is an `Option`, never null or a blank string: the column casts with `App\Casts\OptionCast`, and
   the model's Resource keeps the same `Option` property through the same cast.
+- A model column and a value class are given the plain value, or null for none, and the cast makes the `Option`: never
+  `new Some(...)`, `None::create()` or `Option::fromValue(...)` written to a column or handed to `::from()`
+  (`WrappedOptionValueValidator`, `php tools/refactor option-values --apply`). An `Option` property of a value class
+  takes no cast attribute, as laravel-data casts and sends out every `Option` through `OptionCast`
+  (`OptionCastAttributeValidator`, `php tools/refactor option-cast-attributes --apply`).
 - An `Option` parameter that every call fills with `new Some(...)` is the plain value; calls in the tests
   count, so a test that passes `None` keeps it an `Option`. `FilledOptionValidator` lists each, and
   `php tools/refactor filled-options --apply` makes it plain at its declaration, its calls and its reads.
@@ -184,8 +189,10 @@ code. Read it before writing or changing a domain.
   shows as a card, is a method of the interface, never a command of its own (`RecordCommandCopyValidator`).
 - A listener may queue a job itself, through Laravel's job dispatcher; a command a listener dispatches only to queue
   jobs goes (`QueueOnlyCommandValidator`). A command a page or a tool dispatches is its way in, and may only queue one.
-- A listener, a job, a controller or an API method may dispatch several commands, each its own transaction. Records
-  that together make one thing are made by one `#[Atomic]` command, never by several dispatched one after the other. A
+- A listener, a job, a controller or an API method may dispatch several commands, each its own transaction. Changes
+  that must always happen together are one action with a name of its own: one command named for it, such as
+  `HandOverNote` where the note leaves one owner and goes to another, whose model does the whole change in one
+  transaction (`#[Atomic]` when it spans domains). Never several commands dispatched one after the other for it. A
   command whose handler only sends other commands is a relay: its caller sends them itself (`RelayCommandValidator`).
 - No permissions: every signed-in actor may view every record and run every command. Signing in stays required for
   every page, route and tool. Nothing checks which signed-in actor may view or change a record, and nothing hides a

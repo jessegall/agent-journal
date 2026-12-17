@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -39,9 +37,7 @@ final class IntegrationAccountResource extends JournalResource
         public readonly string $provider,
         public readonly string $serviceName,
         public readonly IntegrationAccountStatus $status,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $login,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $remoteId,
     ) {}
 

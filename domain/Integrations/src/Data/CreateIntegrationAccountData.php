@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use Laravel\Mcp\Request;
 use Override;
@@ -12,7 +11,6 @@ use PhpOption\None;
 use PhpOption\Option;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -26,7 +24,7 @@ final class CreateIntegrationAccountData extends JournalData
      */
     public function __construct(
         public readonly string $provider,
-        #[SensitiveParameter, WithCastAndTransformer(OptionCast::class)]
+        #[SensitiveParameter]
         public readonly Option $token,
         #[Max(64)]
         public readonly string|Optional $approval = new Optional(),

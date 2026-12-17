@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Nodes;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
@@ -15,7 +14,6 @@ use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Override;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * A store a script keeps a value in between its runs: its name, the other name the script calls it AS, and its first
@@ -31,7 +29,6 @@ abstract class StoreNode extends ScriptNode
      */
     final public function __construct(
         public readonly string $name,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $alias,
         public readonly OperandNode $start,
         public readonly int $line,

@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,7 +26,6 @@ final class ProjectChoiceData extends JournalData
      */
     public function __construct(
         public readonly CreationOptionData $option,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $startCommand,
         public readonly bool $isFolderOffered = true,
         public readonly bool $isCopyOffered = true,

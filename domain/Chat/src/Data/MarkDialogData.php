@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
@@ -14,7 +13,6 @@ use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
@@ -39,12 +37,9 @@ final class MarkDialogData extends JournalData
         public readonly string $id,
         #[DataCollectionOf(ChatMarkDetailData::class)]
         public readonly array $facts,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $component,
         #[TypeScriptType('mixed')]
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $content,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $action,
         public readonly bool $isRunning,
         public readonly string $status,

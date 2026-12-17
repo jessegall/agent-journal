@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Settings\Data\SettingData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -32,7 +30,6 @@ final class SettingGroupData extends JournalData
         public readonly string $line,
         #[DataCollectionOf(SettingData::class)]
         public readonly array $settings,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $settingsLabel,
     ) {}
 }

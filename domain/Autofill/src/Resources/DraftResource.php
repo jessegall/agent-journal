@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Resources;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Data\DraftValueData;
@@ -12,7 +11,6 @@ use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -40,7 +38,6 @@ final class DraftResource extends JournalResource
         public readonly DialogDraftStatus $status,
         #[DataCollectionOf(DraftValueData::class)]
         public readonly array $values,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $refusal,
     ) {}
 }

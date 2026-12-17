@@ -142,14 +142,14 @@ final class ToolkitSelection extends RootModel
         $this->assertCurrent($review);
 
         $this->version++;
-        $this->draft = None::create();
-        $this->draft_actor_id = None::create();
-        $this->draft_at = None::create();
+        $this->draft = null;
+        $this->draft_actor_id = null;
+        $this->draft_at = null;
 
         if ($review->mode->is(SelectionMode::Draft)) {
-            $this->draft = new Some($review->manifest);
-            $this->draft_actor_id = new Some($actor->getKey());
-            $this->draft_at = new Some(now()->toIso8601String());
+            $this->draft = $review->manifest;
+            $this->draft_actor_id = $actor->getKey();
+            $this->draft_at = now()->toIso8601String();
         }
 
         if ($review->mode->isApplying()) {
@@ -208,11 +208,11 @@ final class ToolkitSelection extends RootModel
     public function retire(): void
     {
         $this->version++;
-        $this->retired_at = new Some(now()->toIso8601String());
+        $this->retired_at = now()->toIso8601String();
         $this->applied_keys = [];
-        $this->draft = None::create();
-        $this->draft_actor_id = None::create();
-        $this->draft_at = None::create();
+        $this->draft = null;
+        $this->draft_actor_id = null;
+        $this->draft_at = null;
 
         $this->save();
 

@@ -58,7 +58,6 @@ final class ChatLayoutData extends JournalData
         public readonly string $noOutputText,
         public readonly string $newChatLabel,
         public readonly string $newChatHref,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $offlineNotice,
     ) {}
 }

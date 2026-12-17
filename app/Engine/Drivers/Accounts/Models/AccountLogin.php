@@ -21,7 +21,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One provider login an actor runs to connect an account: the provider's own login in a container, the challenge it
@@ -99,7 +98,7 @@ final class AccountLogin extends RootModel
         $this->assertLive();
 
         $this->status = AccountLoginStatus::Waiting;
-        $this->challenge_url = new Some($challenge->url);
+        $this->challenge_url = $challenge->url;
         $this->challenge_code = $challenge->code;
 
         $this->save();
@@ -131,7 +130,7 @@ final class AccountLogin extends RootModel
         $this->assertLive();
 
         $this->status = AccountLoginStatus::Failed;
-        $this->failure = new Some($data->failure);
+        $this->failure = $data->failure;
 
         $this->save();
 

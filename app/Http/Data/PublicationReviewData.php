@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -30,7 +28,6 @@ final class PublicationReviewData extends JournalData
     public function __construct(
         #[DataCollectionOf(AgentChangesData::class)]
         public readonly array $agents,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $publish,
         public readonly string $upToDate,
     ) {}

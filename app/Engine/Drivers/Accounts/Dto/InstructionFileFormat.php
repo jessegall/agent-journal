@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Dto;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalDto;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * The instruction files a program reads at a project's root, in order of precedence, how it imports one file into
@@ -26,10 +24,8 @@ final class InstructionFileFormat extends JournalDto
     public function __construct(
         public readonly array $files,
         public readonly bool $readsEveryFile,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $importPrefix,
         public readonly int $importDepth,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $maxBytes,
         public readonly array $privateFiles,
     ) {}

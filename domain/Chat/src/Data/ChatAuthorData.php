@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -27,7 +25,6 @@ final class ChatAuthorData extends JournalData
     public function __construct(
         public readonly string $name,
         public readonly string $initials,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $mark,
     ) {}
 

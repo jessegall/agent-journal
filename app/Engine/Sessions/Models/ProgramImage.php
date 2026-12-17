@@ -22,7 +22,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A built image of the inventory: reserved under its private tag before it is built, published as the one image of its
@@ -105,7 +104,7 @@ final class ProgramImage extends RootModel
 
         $this->state = ProgramImageStatus::Published;
         $this->image_digest = $change->imageDigest;
-        $this->last_used_at = new Some(now()->toIso8601String());
+        $this->last_used_at = now()->toIso8601String();
         $this->owner_hash = null;
         $this->expires_at = null;
 
@@ -136,7 +135,7 @@ final class ProgramImage extends RootModel
 
         $this->createUse($change);
 
-        $this->last_used_at = new Some(now()->toIso8601String());
+        $this->last_used_at = now()->toIso8601String();
 
         $this->save();
 
@@ -175,7 +174,7 @@ final class ProgramImage extends RootModel
     public function stampRemoval(): self
     {
         $this->state = ProgramImageStatus::Removed;
-        $this->removed_at = new Some(now()->toIso8601String());
+        $this->removed_at = now()->toIso8601String();
 
         $this->save();
 

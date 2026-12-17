@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -32,11 +30,8 @@ final class AgentChangesData extends JournalData
         public readonly string $name,
         #[DataCollectionOf(PublishedFileChangeData::class)]
         public readonly array $files,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $note,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $failure,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $retry,
     ) {}
 }

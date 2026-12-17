@@ -7,7 +7,6 @@ namespace Domain\Toolkits\Dto;
 use App\Drivers\Dto\StagedFile;
 use App\Engine\Data\JournalDto;
 use Domain\Toolkits\Data\FrozenEntryData;
-use PhpOption\Some;
 
 /**
  * The reviewed recipe of an install step: its Dockerfile, the files its folder holds beside it, and the release files
@@ -41,7 +40,7 @@ final class StepRecipe extends JournalDto
                 'platform' => $value['platforms'][0],
                 'url' => $inputs['url'],
                 'sha256' => $inputs['sha256'],
-                'member' => new Some($file['member']),
+                'member' => $file['member'],
                 'memberSha256' => $file['sha256'],
                 'target' => "programs/{$file['command']}",
                 'isFromPerson' => true,

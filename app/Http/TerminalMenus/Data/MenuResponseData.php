@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * A terminal screen as the shell gets it: its key, its title, its sections top to bottom, where it is read again, the
@@ -31,7 +29,6 @@ final class MenuResponseData extends JournalData
         public readonly string $key,
         public readonly string $title,
         public readonly array $sections,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $refreshAddress,
         public readonly array $values,
         #[DataCollectionOf(MenuKeyData::class)]

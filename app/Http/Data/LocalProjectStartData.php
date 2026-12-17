@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Http\Data\Builders\LocalProjectStartDataBuilder;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * An item in New chat's list of projects that starts a chat for a folder on the user's machine: Start makes the
@@ -43,9 +41,7 @@ final class LocalProjectStartData extends JournalData
         public readonly CreationOptionData $option,
         public readonly string $startLabel,
         public readonly string $createHref,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $command,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $expiresAt,
         public readonly string $connectingTitle,
         public readonly string $commandLine,
@@ -55,9 +51,7 @@ final class LocalProjectStartData extends JournalData
         public readonly string $copiedLabel,
         public readonly string $cancelLabel,
         public readonly string $cancelHref,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $project,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $startedAt,
     ) {}
 }

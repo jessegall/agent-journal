@@ -21,7 +21,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A release archive a user wants programs from: checked once by a job, and saved as tools once.
@@ -112,7 +111,7 @@ final class ToolkitArchive extends RootModel
         }
 
         if ($findings->problem !== '') {
-            $this->problem = new Some($findings->problem);
+            $this->problem = $findings->problem;
 
             $this->changeStatus(ArchiveStatus::Refused);
 
@@ -189,14 +188,6 @@ final class ToolkitArchive extends RootModel
     }
 
     /**
-     * The command a program of the archive is called by.
-     */
-    private static function commandOf(ArchiveFileData $program): string
-    {
-        return $program->command;
-    }
-
-    /**
      * Refuses to save an archive that was not checked or was saved already.
      *
      * @throws ArchiveRefused
@@ -209,6 +200,14 @@ final class ToolkitArchive extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The command a program of the archive is called by.
+     */
+    private static function commandOf(ArchiveFileData $program): string
+    {
+        return $program->command;
+    }
 
     /**
      * One program as the row the JSON column keeps.

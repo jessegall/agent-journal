@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,7 +24,6 @@ final class ListFiltersData extends JournalData
         public readonly string $listHref,
         #[DataCollectionOf(PageLinkData::class)]
         public readonly array $choices,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $search,
     ) {}
 

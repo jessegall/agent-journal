@@ -103,8 +103,8 @@ final class WorkingFolderReaderTest extends EngineTestCase
             'storageId' => $checkout->storage_id,
             'generation' => $this->generationOf($checkout),
             'status' => ProjectStorageStatus::Missing,
-            'freeBytes' => None::create(),
-            'totalBytes' => None::create(),
+            'freeBytes' => null,
+            'totalBytes' => null,
         ]);
 
         $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
@@ -154,7 +154,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $data = CreateProjectCheckoutData::from(['mode' => $mode]);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
 
-        return ProjectCheckout::query()->findOrFail($created->id);
+        return ProjectCheckout::query()->whereKey($created->id)->firstOrFail();
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Http\Menus\Data\MenuItemData;
@@ -12,7 +11,6 @@ use Domain\Chat\Data\Builders\ChatConversationDataBuilder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -39,7 +37,6 @@ final class ChatConversationData extends JournalData
         #[Ulid]
         public readonly string $key,
         public readonly string $title,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $firstUnreadKey,
         public readonly array $reactions,
         #[DataCollectionOf(MenuItemData::class)]

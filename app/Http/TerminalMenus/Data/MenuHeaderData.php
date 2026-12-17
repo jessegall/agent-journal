@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * The title of a screen with a line under it, both centred.
@@ -28,7 +26,6 @@ final class MenuHeaderData extends JournalData implements MenuSection
      */
     public function __construct(
         public readonly string $title,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $line,
         public readonly bool $isDone,
     ) {}

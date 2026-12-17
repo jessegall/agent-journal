@@ -18,7 +18,6 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use PhpOption\None;
 
 #[CommandTest(UpdateProjectCommand::class)]
 final class UpdateProjectTest extends EngineTestCase
@@ -95,8 +94,8 @@ final class UpdateProjectTest extends EngineTestCase
             'storageId' => $before->id,
             'generation' => $before->generation,
             'status' => ProjectStorageStatus::Ready,
-            'freeBytes' => None::create(),
-            'totalBytes' => None::create(),
+            'freeBytes' => null,
+            'totalBytes' => null,
         ]);
 
         $this->exportsFolder();

@@ -36,9 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A kit or a tool of the catalogue, under a key that never changes: created at version 1, each change a new revision,
@@ -171,7 +169,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     {
         $this->assertReleasable($review);
 
-        $this->archived_at = None::create();
+        $this->archived_at = null;
         $this->version++;
 
         $this->appendRevision($review);
@@ -189,7 +187,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $this->assertShipped();
         $this->assertAvailable();
 
-        $this->archived_at = new Some(now()->toIso8601String());
+        $this->archived_at = now()->toIso8601String();
         $this->version++;
 
         $this->save();
@@ -208,7 +206,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     {
         $this->assertArchivable($review);
 
-        $this->archived_at = new Some(now()->toIso8601String());
+        $this->archived_at = now()->toIso8601String();
         $this->version++;
 
         $this->save();

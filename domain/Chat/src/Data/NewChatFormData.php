@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Http\Data\CreationOptionData;
@@ -13,7 +12,6 @@ use App\Http\Data\ProjectChoiceData;
 use Domain\Chat\Data\Builders\NewChatFormDataBuilder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -67,14 +65,12 @@ final class NewChatFormData extends JournalData
         public readonly string $noProfileLabel,
         #[DataCollectionOf(NewChatProfileData::class)]
         public readonly array $profiles,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $defaultProfile,
         public readonly string $projectLabel,
         public readonly string $noProjectLabel,
         public readonly string $noProjectLine,
         #[DataCollectionOf(ProjectChoiceData::class)]
         public readonly array $projects,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $defaultProject,
         public readonly string $folderLabel,
         #[DataCollectionOf(CreationOptionData::class)]
@@ -93,7 +89,6 @@ final class NewChatFormData extends JournalData
         public readonly string $startLabel,
         #[DataCollectionOf(LocalProjectStartData::class)]
         public readonly array $localStarts,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $startedChatHref,
         public readonly string $startCommandLine,
         public readonly string $url,

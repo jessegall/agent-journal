@@ -28,9 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One folder or volume that holds files of a project: where it is, which version of it the journal holds, and what the last check
@@ -109,7 +107,7 @@ final class ProjectStorage extends ChildModel
 
         $storage->project_id = $project->id;
         $storage->generation = Str::lower((string) Str::ulid());
-        $storage->volume = None::create();
+        $storage->volume = null;
 
         $storage->save();
 
@@ -139,10 +137,10 @@ final class ProjectStorage extends ChildModel
         $this->location = $data->location;
         $this->generation = Str::lower((string) Str::ulid());
         $this->status = ProjectStorageStatus::NotChecked;
-        $this->free_bytes = None::create();
-        $this->total_bytes = None::create();
-        $this->checked_at = None::create();
-        $this->identity = None::create();
+        $this->free_bytes = null;
+        $this->total_bytes = null;
+        $this->checked_at = null;
+        $this->identity = null;
         $this->note = '';
 
         $this->save();
@@ -160,11 +158,11 @@ final class ProjectStorage extends ChildModel
 
         $this->location = $data->folder;
         $this->status = ProjectStorageStatus::NotChecked;
-        $this->identity = None::create();
+        $this->identity = null;
         $this->note = '';
-        $this->free_bytes = None::create();
-        $this->total_bytes = None::create();
-        $this->checked_at = None::create();
+        $this->free_bytes = null;
+        $this->total_bytes = null;
+        $this->checked_at = null;
 
         $this->save();
 
@@ -300,7 +298,7 @@ final class ProjectStorage extends ChildModel
         $this->identity = $this->identity
             ->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => $given !== ''));
 
-        $this->checked_at = new Some(now()->toIso8601String());
+        $this->checked_at = now()->toIso8601String();
 
         $this->save();
 
@@ -312,7 +310,7 @@ final class ProjectStorage extends ChildModel
      */
     public function recordVolume(Project $project, VolumeInspectionData $volume): void
     {
-        $this->volume = new Some($volume);
+        $this->volume = $volume;
 
         $this->status = ProjectStorageStatus::Ready;
 
@@ -324,7 +322,7 @@ final class ProjectStorage extends ChildModel
      */
     public function recordVolumeWaitingForFiles(Project $project, VolumeInspectionData $volume): void
     {
-        $this->volume = new Some($volume);
+        $this->volume = $volume;
         $this->status = ProjectStorageStatus::WaitingForFiles;
 
         $this->save();

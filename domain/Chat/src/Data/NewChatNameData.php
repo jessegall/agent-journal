@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,7 +22,6 @@ final class NewChatNameData extends JournalData
     public function __construct(
         public readonly string $project,
         public readonly string $name,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $note,
     ) {}
 }

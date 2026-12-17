@@ -50,6 +50,7 @@ use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
+use Tools\Refactoring\PHP\Tools\Data\OptionCastAttributeRemover;
 use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
@@ -91,6 +92,7 @@ use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
+use Tools\Refactoring\PHP\Tools\Models\OptionValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\PrivateStepInliner;
 use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
 use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
@@ -207,6 +209,7 @@ final class RefactorToolRegistry
         'handler-command-first' => HandlerCommandFirst::class,
         'command-id-reads' => CommandIdReadWriter::class,
         'tool-data' => ToolDataWriter::class,
+        'option-cast-attributes' => OptionCastAttributeRemover::class,
         'tool-commands' => ToolCommandWriter::class,
         'state-sections' => StateSectionSorter::class,
         'record-data' => RecordDataWriter::class,
@@ -217,6 +220,7 @@ final class RefactorToolRegistry
         'merge-commands' => CommandMerger::class,
 
         'query-option-calls' => QueryOptionCallWriter::class,
+        'option-values' => OptionValueWriter::class,
         'redundant-scopes' => RedundantScopeRemover::class,
         'given-data' => GivenDataWriter::class,
         'private-steps' => PrivateStepInliner::class,

@@ -106,6 +106,7 @@ use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\Data\JournalBaseValidator;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
+use Tests\Architecture\Validators\Data\OptionCastAttributeValidator;
 use Tests\Architecture\Validators\Data\TypeShapeScan;
 use Tests\Architecture\Validators\Data\ValidationAttributeListValidator;
 use Tests\Architecture\Validators\Data\ValueConstructorScan;
@@ -237,6 +238,7 @@ use Tests\Architecture\Validators\Models\RelationQueryScan;
 use Tests\Architecture\Validators\Models\ResourceBuildScan;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
 use Tests\Architecture\Validators\Models\TableModelValidator;
+use Tests\Architecture\Validators\Models\WrappedOptionValueValidator;
 use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
 use Tests\Architecture\Validators\Pages\ChildPageRouteValidator;
 use Tests\Architecture\Validators\Pages\ChildPageScan;
@@ -517,6 +519,8 @@ final class CodeValidatorRegistry
         ColumnJsonValidator::class,
         ManualDataMappingValidator::class,
         FirstWrappedInOptionValidator::class,
+        WrappedOptionValueValidator::class,
+        OptionCastAttributeValidator::class,
         RelationIdsValidator::class,
         ScriptWordValidator::class,
         StoreQueryValidator::class,

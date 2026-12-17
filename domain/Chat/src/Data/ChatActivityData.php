@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Enums\Icon;
-use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -35,13 +32,10 @@ final class ChatActivityData extends JournalData
         #[Ulid]
         public readonly string $key,
         public readonly string $label,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $line,
         public readonly Icon $icon,
         public readonly string $input,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $output,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $refusal,
     ) {}
 

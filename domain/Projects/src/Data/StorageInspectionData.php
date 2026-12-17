@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dto\DiskSpace;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -12,7 +11,6 @@ use Domain\Projects\Models\ProjectStorage;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * What a check found of one storage.
@@ -33,9 +31,7 @@ final class StorageInspectionData extends JournalData
         public readonly string $storageId,
         public readonly string $generation,
         public readonly ProjectStorageStatus $status,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $freeBytes,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $totalBytes,
         #[Present]
         public readonly string $note = '',

@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One revision of a script: its number and the source it had then.
@@ -72,7 +71,7 @@ final class ScriptRevision extends ChildModel
         $revision->actor_id = $actor->getKey();
         $revision->number = NumberAllocator::nextAmong($script->revisions());
         $revision->source = $script->source;
-        $revision->compiled = new Some($compiled);
+        $revision->compiled = $compiled;
 
         $revision->save();
 
@@ -89,7 +88,7 @@ final class ScriptRevision extends ChildModel
         $isReadable = ScriptValidator::problemsOf(ScriptParser::parse($this->source)) === [];
 
         if ($isReadable) {
-            $this->compiled = new Some(CompiledScriptData::ofSource($this->source));
+            $this->compiled = CompiledScriptData::ofSource($this->source);
 
             $this->save();
         }

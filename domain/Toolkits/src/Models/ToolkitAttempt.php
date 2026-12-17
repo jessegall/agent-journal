@@ -17,9 +17,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One attempt at a build by one worker: the hash of its lease, the release it ran under, the steps it installed, the
@@ -119,8 +117,8 @@ final class ToolkitAttempt extends ChildModel
 
         $attempt->toolkit_build_id = $build->id;
         $attempt->number = NumberAllocator::nextAmong($build->attempts());
-        $attempt->lease_hash = new Some($claim->secretHash());
-        $attempt->lease_until = new Some(now()->addSeconds(self::LEASE_SECONDS)->toIso8601String());
+        $attempt->lease_hash = $claim->secretHash();
+        $attempt->lease_until = now()->addSeconds(self::LEASE_SECONDS)->toIso8601String();
         $attempt->release = $claim->release;
         $attempt->started_at = now();
 
@@ -150,8 +148,8 @@ final class ToolkitAttempt extends ChildModel
     public function interrupt(): void
     {
         $this->status = BuildStatus::Interrupted;
-        $this->ended_at = new Some(now()->toIso8601String());
-        $this->lease_until = None::create();
+        $this->ended_at = now()->toIso8601String();
+        $this->lease_until = null;
 
         $this->save();
     }
@@ -167,8 +165,8 @@ final class ToolkitAttempt extends ChildModel
         $this->tail = $output->tail;
         $this->dropped_bytes = $output->droppedBytes;
         $this->dropped_lines = $output->droppedLines;
-        $this->ended_at = new Some(now()->toIso8601String());
-        $this->lease_until = None::create();
+        $this->ended_at = now()->toIso8601String();
+        $this->lease_until = null;
 
         $this->save();
     }

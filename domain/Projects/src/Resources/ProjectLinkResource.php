@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Resources;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -32,9 +30,7 @@ final class ProjectLinkResource extends JournalResource
         #[Ulid]
         public readonly string $projectId,
         public readonly ProjectLinkStatus $status,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $folder,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $remote,
     ) {}
 }

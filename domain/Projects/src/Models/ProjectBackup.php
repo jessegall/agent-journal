@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One backup of a project's files: of which storage and generation, where it lies once it was written, its digest, the
@@ -103,9 +102,9 @@ final class ProjectBackup extends RootModel
      */
     public function markWritten(Project $project, WrittenBackupData $data): void
     {
-        $this->location = new Some($data->location);
-        $this->digest = new Some($data->digest);
-        $this->key_reference = new Some($data->keyReference);
+        $this->location = $data->location;
+        $this->digest = $data->digest;
+        $this->key_reference = $data->keyReference;
         $this->disk = $data->disk;
 
         $this->save();
@@ -130,7 +129,7 @@ final class ProjectBackup extends RootModel
      */
     public function restoreWith(Project $project, StorageOperation $operation): void
     {
-        $this->restore_operation_id = new Some($operation->id);
+        $this->restore_operation_id = $operation->id;
 
         $this->save();
 

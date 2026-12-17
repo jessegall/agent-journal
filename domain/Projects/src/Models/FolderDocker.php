@@ -18,9 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One project folder's own Docker: which container holds it now. A folder keeps its store across the writers that come
@@ -100,8 +98,8 @@ final class FolderDocker extends ChildModel
      */
     public function grantTo(DockerWriter $writer): void
     {
-        $this->writer_id = new Some($writer->containerId);
-        $this->actor_id = new Some($writer->actorId);
+        $this->writer_id = $writer->containerId;
+        $this->actor_id = $writer->actorId;
         $this->used_at = CarbonImmutable::now();
         $this->grant_version++;
 
@@ -113,8 +111,8 @@ final class FolderDocker extends ChildModel
      */
     public function refuse(): void
     {
-        $this->writer_id = None::create();
-        $this->actor_id = None::create();
+        $this->writer_id = null;
+        $this->actor_id = null;
 
         $this->changeState(ProjectDockerStatus::Refused);
     }
@@ -128,8 +126,8 @@ final class FolderDocker extends ChildModel
             return;
         }
 
-        $this->writer_id = None::create();
-        $this->actor_id = None::create();
+        $this->writer_id = null;
+        $this->actor_id = null;
 
         $this->changeState(ProjectDockerStatus::Stopped);
     }

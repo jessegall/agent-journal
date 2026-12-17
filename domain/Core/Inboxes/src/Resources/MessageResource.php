@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Resources;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -37,7 +35,6 @@ final class MessageResource extends JournalResource implements ActionNotice
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $body,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $repliesToMessageId,
     ) {}
 

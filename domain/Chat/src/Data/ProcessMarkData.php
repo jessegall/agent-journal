@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Shell\Dto\ProcessObservation;
 use Carbon\CarbonInterface;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -32,7 +30,6 @@ final class ProcessMarkData extends JournalData
         public readonly string $output,
         public readonly string $emptyText,
         public readonly int $elapsedMs,
-        #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $exitCode,
         public readonly bool $isRunning,
     ) {}

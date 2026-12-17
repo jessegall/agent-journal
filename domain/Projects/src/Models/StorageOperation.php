@@ -20,7 +20,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * One piece of work on storage, written down before it does anything, so it can go on after a crash: what it does, for which
@@ -104,7 +103,7 @@ final class StorageOperation extends ChildModel
      */
     public function copyFrom(Project $project, ProjectStorage $source): void
     {
-        $this->source_id = new Some($source->id);
+        $this->source_id = $source->id;
 
         $this->save();
 
@@ -116,7 +115,7 @@ final class StorageOperation extends ChildModel
      */
     public function agreeTo(Project $project, StorageContentsData $contents): void
     {
-        $this->agreed_files = new Some($contents);
+        $this->agreed_files = $contents;
 
         $this->save();
 
