@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Drivers\HookPayload;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
@@ -32,26 +31,26 @@ final readonly class ClaudeHookWatcher implements FileWatcher
             return [];
         }
 
-        return self::changesOfPayload(HookPayload::fromArray($call->payload));
+        return self::changesOfEdit(ClaudeEdit::of($call->payload));
     }
 
     /**
      * The file a finished edit tool's answer names, with the rows of its patch; none when it names no change.
      *
-     * @param  HookPayload  $payload
+     * @param  ClaudeEdit  $edit
      * @return list<FileChangeData>
      */
-    private static function changesOfPayload(HookPayload $payload): array
+    private static function changesOfEdit(ClaudeEdit $edit): array
     {
-        $path = $payload->editedFilePath();
-        $items = array_values(FileChangeEntryData::collect($payload->patchLines()));
+        $path = $edit->filePath();
+        $items = array_values(FileChangeEntryData::collect($edit->patchLines()));
         $isChange = $path !== '' && $items !== [];
 
         if (! $isChange) {
             return [];
         }
 
-        $type = $payload->isCreatedFile() ? FileChangeType::Create : FileChangeType::Update;
+        $type = $edit->isCreatedFile() ? FileChangeType::Create : FileChangeType::Update;
 
         return [
             FileChangeData::ofEntries($path, $type, $items),

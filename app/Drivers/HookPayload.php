@@ -44,11 +44,6 @@ final readonly class HookPayload
     private const string CURRENT_FOLDER = 'cwd';
 
     /**
-     * The shell tool.
-     */
-    private const string SHELL_TOOL = 'Bash';
-
-    /**
      * The tool input.
      */
     private const string TOOL_INPUT = 'tool_input';
@@ -67,36 +62,6 @@ final readonly class HookPayload
      * The tool response.
      */
     private const string TOOL_RESPONSE = 'tool_response';
-
-    /**
-     * The file path.
-     */
-    private const string FILE_PATH = 'filePath';
-
-    /**
-     * The patch.
-     */
-    private const string PATCH = 'structuredPatch';
-
-    /**
-     * The patch lines.
-     */
-    private const string PATCH_LINES = 'lines';
-
-    /**
-     * The change type.
-     */
-    private const string CHANGE_TYPE = 'type';
-
-    /**
-     * The created.
-     */
-    private const string CREATED = 'create';
-
-    /**
-     * The content.
-     */
-    private const string CONTENT = 'content';
 
     /**
      * The stdout.
@@ -170,14 +135,6 @@ final readonly class HookPayload
     }
 
     /**
-     * Whether the hook is about the shell tool.
-     */
-    public function isShellTool(): bool
-    {
-        return $this->toolName() === self::SHELL_TOOL;
-    }
-
-    /**
      * The command the shell tool was given.
      */
     public function shellCommand(): string
@@ -191,46 +148,6 @@ final readonly class HookPayload
     public function toolInputText(string $key): string
     {
         return $this->line->text(self::TOOL_INPUT, $key);
-    }
-
-    /**
-     * The path of the file an edit tool changed, as its answer names it; empty when it names none.
-     */
-    public function editedFilePath(): string
-    {
-        return $this->line->text(self::TOOL_RESPONSE, self::FILE_PATH);
-    }
-
-    /**
-     * The lines of the patch an edit tool answered with, each starting with + for an added line, - for a removed one
-     * or a space for one that stayed; a file it created is all added lines; none when it answered no change.
-     *
-     * @return list<string>
-     */
-    public function patchLines(): array
-    {
-        if ($this->isCreatedFile()) {
-            return $this->createdLines();
-        }
-
-        $lines = [];
-
-        foreach ($this->line->entries(self::TOOL_RESPONSE, self::PATCH) as $hunk) {
-            $lines = [
-                ...$lines,
-                ...$hunk->texts(self::PATCH_LINES),
-            ];
-        }
-
-        return $lines;
-    }
-
-    /**
-     * Whether the edit tool answered that it created the file.
-     */
-    public function isCreatedFile(): bool
-    {
-        return $this->line->text(self::TOOL_RESPONSE, self::CHANGE_TYPE) === self::CREATED;
     }
 
     /**
@@ -308,18 +225,5 @@ final readonly class HookPayload
         $keys = $this->line->keys(self::TOOL_RESPONSE);
 
         return $keys !== [] && array_intersect($keys, [self::STDOUT, self::STDERR]) === [];
-    }
-
-    /**
-     * The lines of a file an edit tool created, each marked as added.
-     *
-     * @return list<string>
-     */
-    private function createdLines(): array
-    {
-        $content = $this->line->text(self::TOOL_RESPONSE, self::CONTENT);
-        $lines = explode("\n", rtrim($content, "\n"));
-
-        return array_map(static fn (string $line): string => "+{$line}", $lines);
     }
 }

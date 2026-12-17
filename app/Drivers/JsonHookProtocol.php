@@ -305,14 +305,14 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     abstract protected function outputOf(HookPayload $hook): string;
 
     /**
-     * Gives the shell call the payload holds, or none when the tool is not the shell.
+     * Gives the shell call the payload holds, or none when the provider's tools name the tool no shell.
      *
      * @param  HookPayload  $hook
      * @return Option<ShellCall>
      */
     private function shellCallOf(HookPayload $hook): Option
     {
-        if (! $hook->isShellTool()) {
+        if ($this->toolTypeOf($hook->toolName())->isNot(ToolType::Shell)) {
             return None::create();
         }
 
