@@ -201,6 +201,13 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 };
+export type IntegrationAccountRequestData = {
+readonly number: number,
+readonly service: string,
+readonly href: string,
+readonly recipient: string,
+readonly note: string,
+};
 export type IntegrationAccountResource = {
 readonly id: string,
 readonly actorId: string,
@@ -209,9 +216,23 @@ readonly provider: IntegrationProvider,
 readonly status: IntegrationAccountStatus,
 readonly login: string | null,
 readonly remoteId: string | null,
-readonly connectCommand: string | null,
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
+export type IntegrationConnect = 'github_project' | 'token';
+export type IntegrationFormat = 'bearer_get' | 'key_graphql';
+export type IntegrationManifestData = {
+readonly version: number,
+readonly key: string,
+readonly name: string,
+readonly host: string,
+readonly signIn: IntegrationSignInData,
+readonly tools: Record<string, string>[],
+readonly pages: IntegrationPagesData,
+};
+export type IntegrationPagesData = {
+readonly connect: IntegrationConnect,
+readonly lists: string[],
+};
 export type IntegrationProvider = 'github';
 export type IntegrationShowPage = {
 reader?: RecordReaderData,
@@ -226,6 +247,13 @@ pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
+};
+export type IntegrationSignInData = {
+readonly format: IntegrationFormat,
+readonly identity: string,
+readonly subject: string,
+readonly login: string,
+readonly cli: boolean,
 };
 export type IntegrationsIndexPage = {
 results?: ListResultsData,
@@ -252,6 +280,16 @@ pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
+};
+export type ManifestDiagnosticData = {
+readonly file: string,
+readonly field: string,
+readonly problem: ManifestProblem,
+};
+export type ManifestProblem = 'folder_unreadable' | 'not_regular_file' | 'file_name' | 'too_large' | 'too_many' | 'syntax' | 'escaped_name' | 'repeated_name' | 'unknown_name' | 'missing_name' | 'wrong_type' | 'invalid_value' | 'github_sign_in' | 'not_offered_yet' | 'unreadable';
+export type ManifestReading = {
+readonly services: Record<string, IntegrationManifestData>,
+readonly diagnostics: ManifestDiagnosticData[],
 };
 export type RepositoryImportResource = {
 readonly id: string,

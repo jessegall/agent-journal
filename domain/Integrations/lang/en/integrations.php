@@ -13,6 +13,7 @@ return [
     'account.from_integration_account.with_field_when_set.connected_as' => 'Connected as',
     'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this command to connect',
     'account.from_integration_account.with_meta' => 'Integration :number',
+    'account.recipient' => 'For',
 
     // ----------[ Account List Item ]----------
 
@@ -91,6 +92,7 @@ return [
     'mcp.tools.create_repository_import.repository.description' => 'The repository, written owner/name.',
     'mcp.tools.delete_account.account.description' => 'The number of the integration account.',
     'mcp.tools.delete_account.description' => 'Deletes an integration account and erases its sealed token.',
+    'mcp.tools.create_account.note' => 'Send this link to a person who can sign in. They open it and connect the account for you within 10 minutes.',
 
     // ----------[ Navigation ]----------
 

@@ -30,6 +30,7 @@ use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
+use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubAccountsPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubCommandPage;
@@ -213,6 +214,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     {
         return [
             RepositoryImportReaderExtension::class,
+            AccountRecipientReaderExtension::class,
         ];
     }
 

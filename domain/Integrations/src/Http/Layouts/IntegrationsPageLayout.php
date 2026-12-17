@@ -78,8 +78,13 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         }
 
         $primary = PageActionData::visit(__('integrations.actions.label'), $offered[0]->connectHref());
+        $others = array_map(self::connectActionOf(...), array_slice($offered, 1));
 
-        return PageActionSetData::withPrimary($primary);
+        if ($others === []) {
+            return PageActionSetData::withPrimary($primary);
+        }
+
+        return PageActionSetData::withOptions($primary, $others);
     }
 
     /**

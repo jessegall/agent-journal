@@ -29,7 +29,6 @@ final class IntegrationAccountResource extends JournalResource
      * @param  IntegrationAccountStatus  $status
      * @param  Option<string>  $login
      * @param  Option<string>  $remoteId
-     * @param  Option<string>  $connectCommand
      */
     public function __construct(
         #[Ulid]
@@ -43,8 +42,6 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Option $login,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $remoteId,
-        #[WithCastAndTransformer(OptionCast::class)]
-        public readonly Option $connectCommand,
     ) {}
 
     /**

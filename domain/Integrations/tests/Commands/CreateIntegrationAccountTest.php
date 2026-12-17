@@ -12,6 +12,7 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use PhpOption\None;
 
@@ -30,7 +31,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
         $account = $this->dispatch(new CreateIntegrationAccountCommand($data));
 
         $this->assertSame(IntegrationAccountStatus::Waiting, $account->status);
-        $this->assertTrue($account->connectCommand->isDefined());
+        $this->assertTrue(IntegrationAccount::query()->findOrFail($account->id)->connect_command->isDefined());
         $this->assertDatabaseHas('integration_accounts', ['id' => $account->id, 'actor_id' => $actor->getKey()]);
         $this->assertRaised(IntegrationAccountCreated::class, fn (IntegrationAccountCreated $event) => $event->accountId === $account->id);
     }

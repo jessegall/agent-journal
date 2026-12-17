@@ -739,7 +739,7 @@ readonly input: string,
 readonly output: string,
 readonly printed: string | null,
 };
-export type HookType = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake' | 'SubagentStart' | 'SubagentStop';
+export type HookType = 'SessionStart' | 'SessionResume' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake' | 'SubagentStart' | 'SubagentStop';
 export type HostConfigData = {
 readonly Init: boolean,
 readonly ExtraHosts: string[],
@@ -2061,6 +2061,7 @@ export type SwitchedDomain = {
 readonly label: string,
 readonly isCore: boolean,
 readonly required: string[],
+readonly runningWork: string[],
 };
 export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else' | 'new_name' | 'assigned_value' | 'list' | 'alias' | 'choice';
 export type SystemData = {
