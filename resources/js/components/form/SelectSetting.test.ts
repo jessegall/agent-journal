@@ -13,7 +13,7 @@ it("shows its title and the chosen value in a dropdown of one width at the right
 
     expect(row.text()).toContain("Model");
     expect(row.find("button").text()).toContain("opus");
-    expect(row.find(".w-32").exists()).toBe(true);
+    expect(row.find("[data-select-setting-field]").classes()).toContain("w-36");
     expect(row.find(".justify-end").exists()).toBe(true);
 });
 
