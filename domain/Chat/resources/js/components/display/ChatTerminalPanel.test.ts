@@ -42,7 +42,7 @@ function terminal(items: ChatTerminalLineData[] | undefined) {
 describe("ChatTerminalPanel", () => {
     beforeEach(() => {
         window.localStorage.clear();
-        document.body.innerHTML = "<div data-panel-options></div>";
+        document.body.innerHTML = "";
     });
 
     afterEach(() => (document.body.innerHTML = ""));

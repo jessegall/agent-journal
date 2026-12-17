@@ -2,8 +2,9 @@
 import { router } from "@inertiajs/vue3";
 import { computed, useTemplateRef } from "vue";
 import FloatingIconButton from "@components/button/FloatingIconButton.vue";
-import IconButton from "@components/button/IconButton.vue";
-import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
+import ViewMenu from "@components/menu/ViewMenu.vue";
+import { providePanelViewOptions } from "@shared/panelViewOptions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
@@ -13,8 +14,8 @@ import type { PagePanelData } from "@/generated/types/core";
 
 /**
  * A page with its child pages in one panel beside it: each a tab at its own address, the open one drawn below, and a
- * splitter between the two. A panel that can close has its button; a page with none open is drawn alone, and so is a
- * panel whose content takes the page's place.
+ * splitter between the two. The panel's one menu holds the open tab's view options and Close; a page with none open is
+ * drawn alone, and so is a panel whose content takes the page's place.
  */
 
 // ----------[ Setup ]----------
@@ -23,6 +24,8 @@ const props = defineProps<{
     panel: PagePanelData;
     isPanelAlone?: boolean;
 }>();
+
+const VIEW_OPTIONS = providePanelViewOptions();
 
 // ----------[ State ]----------
 
@@ -37,6 +40,7 @@ const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.ke
 
 const isOpen = computed(() => props.panel.openKey !== undefined);
 const opener = computed(() => (isOpen.value ? undefined : props.panel.tabs[0]));
+const hasMenu = computed(() => VIEW_OPTIONS.value.length > 0 || props.panel.closeHref !== undefined);
 
 // ----------[ Methods ]----------
 
@@ -83,23 +87,21 @@ function visit(href: string | undefined): void {
                         keeps-page-state
                         data-page-panel-tabs
                     />
-                    <div class="flex items-center self-center" data-panel-options />
-                    <template v-if="panel.menu">
-                        <ItemMenuButton
+                    <template v-if="hasMenu">
+                        <ViewMenu
                             class="self-center"
-                            :mark="panelTarget.mark"
-                            :subject="panel.label"
-                            :menu="panel.menu"
-                        />
-                    </template>
-                    <template v-if="panel.closeHref">
-                        <IconButton
-                            icon="close"
-                            size="xs"
-                            class="self-center"
-                            :label="panel.closeLabel"
-                            @click="visit(panel.closeHref)"
-                        />
+                            icon="dots-vertical"
+                            :label="panel.label"
+                            :options="VIEW_OPTIONS"
+                            data-panel-menu
+                            @choose="(index, choice) => VIEW_OPTIONS[index]?.choose(choice)"
+                        >
+                            <template v-if="panel.closeHref">
+                                <MenuItem data-panel-close @click="visit(panel.closeHref)">
+                                    {{ panel.closeLabel }}
+                                </MenuItem>
+                            </template>
+                        </ViewMenu>
                     </template>
                 </header>
                 <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto">

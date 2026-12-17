@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick } from "vue";
+import { defineComponent, nextTick } from "vue";
 import type { PagePanelData } from "@/generated/types/core";
 
 const visit = vi.fn();
@@ -15,6 +15,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const { default: PagePanelLayout } = await import("./PagePanelLayout.vue");
+const { showPanelViewOptions } = await import("@shared/panelViewOptions");
 
 const panel: PagePanelData = {
     key: "page",
@@ -74,19 +75,45 @@ describe("PagePanelLayout", () => {
         expect(view.get("p").element.parentElement?.style.flex).toContain("40%");
     });
 
-    it("closes to the page without its panel, and offers no close where there is none", async () => {
-        const closable = draw({ openKey: "first", closeHref: "/pages/1" });
-        await closable.get('[aria-label="Close the panel"]').trigger("click");
+    it("holds the open tab's view options and Close in its one menu, and Close closes the panel", async () => {
+        const choose = vi.fn();
+        const option = { label: "Lines", choices: [{ key: "open", label: "Open" }], chosen: "open", choose };
+        const tab = defineComponent({
+            setup: () => showPanelViewOptions(() => [option]),
+            template: "<p>The child page</p>",
+        });
+        const view = mount(menuHosted(PagePanelLayout), {
+            props: { panel: { ...panel, openKey: "first", closeHref: "/pages/1" }, isPanelAlone: false },
+            slots: { default: "<p>The page</p>", panel: tab },
+            attachTo: document.body,
+        });
 
+        await nextTick();
+
+        expect(view.findAll("[data-page-panel] header [data-panel-menu]")).toHaveLength(1);
+        expect(view.find("[data-page-panel] header [data-item-menu]").exists()).toBe(false);
+        expect(view.find('[data-page-panel] header [aria-label="Close the panel"]').exists()).toBe(false);
+
+        await view.get("[data-panel-menu] button").trigger("click");
+
+        const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]')];
+
+        expect(items.map((item) => item.textContent?.trim())).toEqual(["Open", "Close the panel"]);
+
+        items[0].click();
+        items[1].click();
+
+        expect(choose).toHaveBeenCalledWith("open");
         expect(visit).toHaveBeenCalledWith("/pages/1", expect.objectContaining({ preserveState: true }));
-        expect(draw({ openKey: "first" }).find('[aria-label="Close the panel"]').exists()).toBe(false);
+
+        view.unmount();
     });
 
-    it("marks its header with Close panel when it can close, and gives it dots named after the panel", () => {
+    it("marks its header with Close panel when it can close, and offers no menu where there is nothing in it", () => {
         const menu = { key: "panel", subject: "notes", forms: [], groups: [] };
         const view = draw({ openKey: "activity", closeHref: "/notes/n1", menu });
 
         expect(view.get("[data-page-panel] header").attributes("data-context-menu")).toMatch(/^instance\//);
-        expect(view.find("[data-page-panel] header [data-item-menu]").exists()).toBe(true);
+        expect(draw({ openKey: "first" }).find("[data-panel-menu]").exists()).toBe(false);
     });
 });

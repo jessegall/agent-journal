@@ -2,6 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import ChatActivityPanel from "./ChatActivityPanel.vue";
+import { choosePanelView, panelHosted } from "@shared/testing/panelHost";
 import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated/types/chat";
 
 const panel: ChatPanelData = {
@@ -21,19 +22,20 @@ const line = {
 describe("ChatActivityPanel", () => {
     beforeEach(() => {
         window.localStorage.clear();
-        document.body.innerHTML = "<div data-panel-options></div>";
     });
 
     afterEach(() => (document.body.innerHTML = ""));
 
     it("shows one line each until the viewer chooses to see each with its input and output", async () => {
-        const view = mount(ChatActivityPanel, { props: { panel, layout, items: [line] }, attachTo: document.body });
+        const view = mount(panelHosted(ChatActivityPanel), {
+            props: { panel, layout, items: [line] },
+            attachTo: document.body,
+        });
         await flushPromises();
 
         expect(view.find("[data-disclosure-detail]").exists()).toBe(false);
 
-        const items = [...document.querySelectorAll<HTMLElement>("[data-panel-view-menu] [role=menuitemradio]")];
-        items.find((item) => item.textContent?.trim() === "With input and output")!.click();
+        choosePanelView("open");
         await flushPromises();
 
         expect(view.find("[data-disclosure-detail]").exists()).toBe(true);
