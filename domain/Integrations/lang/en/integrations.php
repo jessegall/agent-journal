@@ -273,4 +273,8 @@ return [
     'token.line' => ':name signs in at :host. Agents and pages may read these lists:',
     'token.submit' => 'Connect',
     'token.title' => 'Connect :name',
+
+    // ----------[ Release Check ]----------
+
+    'release_check.problem' => 'Service file :problem',
 ];

@@ -227,6 +227,7 @@ update.no_image_changed	No image changed: nothing to build.
 update.no_installed_commit	This folder has no .installed-commit: it was not installed with install.sh.
 update.not_stopped	The journal could not stop taking new work, so nothing changed.
 update.old_release_back	The installed commit is still :commit; the files are the old release again.
+update.release_refused	The new release has a fault, so nothing changed: :problems
 update.restarting	Restarting the services
 update.services_not_restarted	The old services could not be restarted: run docker compose up -d.
 update.services_not_started	The services did not start.

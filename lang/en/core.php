@@ -1098,6 +1098,7 @@ return [
     'terminal_texts.update.failed' => 'Update failed: :reason',
     'terminal_texts.update.image_not_built' => 'The :service image did not build.',
     'terminal_texts.update.journal_silent' => 'The journal does not answer at port :port after the update.',
+    'terminal_texts.update.release_refused' => 'The new release has a fault, so nothing changed: :problems',
     'terminal_texts.update.migration_failed' => 'The migration failed. The database backup is in :folder.',
     'terminal_texts.update.no_image_changed' => 'No image changed: nothing to build.',
     'terminal_texts.update.no_installed_commit' => 'This folder has no .installed-commit: it was not installed with install.sh.',

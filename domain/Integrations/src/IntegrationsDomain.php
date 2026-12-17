@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ReleaseCheckProvider;
 use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
@@ -62,6 +63,7 @@ use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\RunningCloneWork;
+use Domain\Integrations\Support\ServiceFileCheck;
 use Domain\Projects\ProjectsDomain;
 use Override;
 
@@ -69,7 +71,7 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, MenuExtensionProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
+final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, MenuExtensionProvider, ReaderExtensionProvider, ReleaseCheckProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
 {
     #[Override]
     public function title(): string
@@ -245,6 +247,17 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     {
         return [
             RecloneMenuExtension::class,
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function releaseChecks(): array
+    {
+        return [
+            ServiceFileCheck::class,
         ];
     }
 

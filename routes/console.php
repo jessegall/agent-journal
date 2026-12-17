@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Engine\Domains\ReleaseCheckReader;
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\Updates\UpdateHold;
 use Illuminate\Foundation\Inspiring;
@@ -16,6 +17,16 @@ Artisan::command('journal:running-work', function (RunningWorkReader $reader): v
         $this->line($line);
     }
 })->purpose('Print the work going on now that an update waits for, one line each');
+
+Artisan::command('journal:check-release', function (ReleaseCheckReader $checks): int {
+    $problems = $checks->problems();
+
+    foreach ($problems as $problem) {
+        $this->line($problem);
+    }
+
+    return $problems === [] ? 0 : 1;
+})->purpose('Print each fault the release ships, one line each, and fail when there is one');
 
 Artisan::command('journal:hand-over', function (UpdateHold $hold): void {
     $hold->handOver();

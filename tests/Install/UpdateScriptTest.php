@@ -71,6 +71,11 @@ final class UpdateScriptTest extends EngineTestCase
     private const string SAMPLE_COMPOSE_RUN_RM = 'compose run --rm app php artisan migrate --force';
 
     /**
+     * The sample compose check release.
+     */
+    private const string SAMPLE_COMPOSE_CHECK_RELEASE = 'compose run --rm app php artisan journal:check-release';
+
+    /**
      * The sample another update is.
      */
     private const string SAMPLE_ANOTHER_UPDATE_IS = 'Another update is running';
@@ -342,6 +347,28 @@ final class UpdateScriptTest extends EngineTestCase
         $calls = array_slice($this->docker()->calls(), $before);
 
         $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, $calls);
+        $this->assertNotContains(self::SAMPLE_COMPOSE_RUN_RM, $calls);
+    }
+
+    public function test_a_release_whose_own_check_finds_a_fault_is_refused_while_the_old_one_serves(): void
+    {
+        $this->installation('release-refused');
+
+        $before = count($this->docker()->calls());
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString('broken.json', $run->errorOutput);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/old.txt');
+
+        $calls = array_slice($this->docker()->calls(), $before);
+
+        $this->assertContains(self::SAMPLE_COMPOSE_CHECK_RELEASE, $calls);
+        $this->assertNotContains(self::SAMPLE_COMPOSE_EXEC_DOWN, $calls);
         $this->assertNotContains(self::SAMPLE_COMPOSE_RUN_RM, $calls);
     }
 

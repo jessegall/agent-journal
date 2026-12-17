@@ -41,6 +41,8 @@ main() {
     rebuilt=$(changed_images "$config" "$work/previous")
     mark_phase "$lock" "build $tip"
     build_images "$work" "$rebuilt"
+    mark_phase "$lock" "check $tip"
+    check_release "$work"
     # The old release serves until here, while the new one downloads and builds; then new work waits, and the work that
     # runs may end before the backup and the migration.
     hold_new_work
@@ -329,6 +331,14 @@ back_up_database() {
 migrate_database() {
     docker compose run --rm app php artisan migrate --force ||
         abort_update "$1" "$(text_of update.migration_failed folder "$2")"
+}
+
+# Ends the update while the old release still serves when the new release's own checks find a fault it ships, such as a
+# service file the journal would leave out.
+check_release() {
+    local problems
+    problems=$(docker compose run --rm app php artisan journal:check-release 2>&1) ||
+        abort_update "$1" "$(text_of update.release_refused problems "$(printf '%s' "$problems" | tr '\n' ' ')")"
 }
 
 # Has the new release's agent images built in the background; a failed start only means they build when first needed.

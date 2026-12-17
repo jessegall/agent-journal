@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults, validateParameters } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/login'
@@ -3026,6 +3026,67 @@ RenderPageControllerc62ac3dca784b6b245dc521f59892ed5.head = (args: { integration
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/connect/{provider}/{integration?}'
+*/
+const RenderPageController037aaba5e664b21de6dc4e5aa312bb6e = (args: { provider: string | number, integration?: string | number } | [provider: string | number, integration: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController037aaba5e664b21de6dc4e5aa312bb6e.url(args, options),
+    method: 'get',
+})
+
+RenderPageController037aaba5e664b21de6dc4e5aa312bb6e.definition = {
+    methods: ["get","head"],
+    url: '/integrations/connect/{provider}/{integration?}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/connect/{provider}/{integration?}'
+*/
+RenderPageController037aaba5e664b21de6dc4e5aa312bb6e.url = (args: { provider: string | number, integration?: string | number } | [provider: string | number, integration: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            provider: args[0],
+            integration: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    validateParameters(args, [
+        "integration",
+    ])
+
+    const parsedArgs = {
+        provider: args.provider,
+        integration: args.integration,
+    }
+
+    return RenderPageController037aaba5e664b21de6dc4e5aa312bb6e.definition.url
+            .replace('{provider}', parsedArgs.provider.toString())
+            .replace('{integration?}', parsedArgs.integration?.toString() ?? '')
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/connect/{provider}/{integration?}'
+*/
+RenderPageController037aaba5e664b21de6dc4e5aa312bb6e.get = (args: { provider: string | number, integration?: string | number } | [provider: string | number, integration: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController037aaba5e664b21de6dc4e5aa312bb6e.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/connect/{provider}/{integration?}'
+*/
+RenderPageController037aaba5e664b21de6dc4e5aa312bb6e.head = (args: { provider: string | number, integration?: string | number } | [provider: string | number, integration: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController037aaba5e664b21de6dc4e5aa312bb6e.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/integrations/{integration}'
 */
 const RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1 = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5601,6 +5662,7 @@ const RenderPageController = {
     '/integrations': RenderPageControllercd5d4833a70af27fab980be503914f72,
     '/integrations/{integration}/approve': RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d,
     '/integrations/{integration}/lists/{tool}': RenderPageControllerc62ac3dca784b6b245dc521f59892ed5,
+    '/integrations/connect/{provider}/{integration?}': RenderPageController037aaba5e664b21de6dc4e5aa312bb6e,
     '/integrations/{integration}': RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1,
     '/setup/github': RenderPageController35144e75d0ac58218b89ea2dc690ea14,
     '/setup/github/command': RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf,

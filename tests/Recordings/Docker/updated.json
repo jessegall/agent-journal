@@ -86,6 +86,20 @@
             "app",
             "php",
             "artisan",
+            "journal:check-release"
+        ],
+        "output": "",
+        "error": " Container journal-fake-postgres-1  Running\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "run",
+            "--rm",
+            "app",
+            "php",
+            "artisan",
             "migrate",
             "--force"
         ],

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults, validateParameters } from './../../wayfinder'
 import imports from './imports'
 import git from './git'
 /**
@@ -247,6 +247,67 @@ list.head = (args: { integration: string | number, tool: string | number } | [in
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/connect/{provider}/{integration?}'
+*/
+export const token = (args: { provider: string | number, integration?: string | number } | [provider: string | number, integration: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: token.url(args, options),
+    method: 'get',
+})
+
+token.definition = {
+    methods: ["get","head"],
+    url: '/integrations/connect/{provider}/{integration?}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/connect/{provider}/{integration?}'
+*/
+token.url = (args: { provider: string | number, integration?: string | number } | [provider: string | number, integration: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            provider: args[0],
+            integration: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    validateParameters(args, [
+        "integration",
+    ])
+
+    const parsedArgs = {
+        provider: args.provider,
+        integration: args.integration,
+    }
+
+    return token.definition.url
+            .replace('{provider}', parsedArgs.provider.toString())
+            .replace('{integration?}', parsedArgs.integration?.toString() ?? '')
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/connect/{provider}/{integration?}'
+*/
+token.get = (args: { provider: string | number, integration?: string | number } | [provider: string | number, integration: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: token.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/connect/{provider}/{integration?}'
+*/
+token.head = (args: { provider: string | number, integration?: string | number } | [provider: string | number, integration: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: token.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/integrations/{integration}'
 */
 export const show = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -309,6 +370,7 @@ const integrations = {
     git: Object.assign(git, git),
     connect: Object.assign(connect, connect),
     approve: Object.assign(approve, approve),
+    token: Object.assign(token, token),
     index: Object.assign(index, index),
     list: Object.assign(list, list),
     show: Object.assign(show, show),

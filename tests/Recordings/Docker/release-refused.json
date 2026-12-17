@@ -1,0 +1,16 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "run",
+            "--rm",
+            "app",
+            "php",
+            "artisan",
+            "journal:check-release"
+        ],
+        "output": "Service file The service file broken.json was left out: document, the JSON cannot be read or nests too deep.\n",
+        "error": " Container journal-fake-postgres-1  Running\n",
+        "exit": 1
+    }
+]
