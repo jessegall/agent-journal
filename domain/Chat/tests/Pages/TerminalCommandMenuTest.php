@@ -18,6 +18,7 @@ use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
+use PhpOption\None;
 use PhpOption\Option;
 
 #[Tests(TerminalCommandMenu::class)]
@@ -51,7 +52,7 @@ final class TerminalCommandMenuTest extends EngineTestCase
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
 
         $command = implode(' ', ['npm', 'start']);

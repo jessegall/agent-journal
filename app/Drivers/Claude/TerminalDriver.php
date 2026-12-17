@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\TerminalProcessLauncher;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Contracts\HookLog;
@@ -81,6 +82,12 @@ final readonly class TerminalDriver implements TerminalProgram
     }
 
     #[Override]
+    public static function driverOn(Account $account): Option
+    {
+        return Option::fromValue($account->provider->terminalDriver())->filter($account->isLocal(...));
+    }
+
+    #[Override]
     public static function deliveryMethods(): array
     {
         return [
@@ -88,5 +95,11 @@ final readonly class TerminalDriver implements TerminalProgram
             DeliveryMethod::Channel,
             DeliveryMethod::BackgroundHook,
         ];
+    }
+
+    #[Override]
+    public static function signsInWithHeldAccounts(): bool
+    {
+        return false;
     }
 }

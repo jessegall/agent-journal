@@ -151,7 +151,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $processes = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $processes->shouldReceive('canStartFor')->andReturnTrue();
+        $processes->shouldReceive('refusalFor')->andReturn(None::create());
         $processes->shouldReceive('start')->andReturnTrue();
 
         $data = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);

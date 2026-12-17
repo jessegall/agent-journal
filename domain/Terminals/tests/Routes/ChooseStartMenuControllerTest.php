@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 
@@ -18,6 +19,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
     private const string SAMPLE_CHAT_NAME = 'My chat';
 
     use LinksFolders;
+    use SeedsAccounts;
 
     /**
      * The start.
@@ -223,5 +225,23 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
             'button' => 'unknown',
             'values' => $start->json('values'),
         ])->assertUnprocessable();
+    }
+
+    public function test_a_start_on_the_machine_offers_only_its_own_login_for_a_program_that_cannot_use_another(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->codexAccount('Work');
+
+        $start = $this->withToken($key)->getJson(self::START.'?program=codex')->assertOk();
+
+        $list = $this->withToken($key)->postJson(self::START, [
+            'version' => '1',
+            'screen' => 'start',
+            'button' => 'account',
+            'values' => $start->json('values'),
+        ])->assertSuccessful();
+
+        $this->assertSame(['local'], array_column($list->json('sections.1.items'), 'key'));
     }
 }

@@ -272,8 +272,11 @@ abstract class EngineTestCase extends TestCase
     /**
      * Asserts the event was sent, once at least, and that it matches when a check is given.
      *
-     * @param  class-string  $event
-     * @param  (callable(object): bool)|null  $matches
+     * @template TEvent of object
+     *
+     * @param  class-string<TEvent>  $event
+     * @param  (callable(TEvent): bool)|null  $matches
+     * @return void
      */
     protected function assertRaised(string $event, callable|null $matches = null): void
     {

@@ -8,6 +8,7 @@ use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\ExecDriver;
 use App\Drivers\Codex\HookProtocol;
 use App\Drivers\Codex\Model;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -15,6 +16,7 @@ use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
 use PhpOption\Some;
 use Tests\Drivers\EventRecorder;
@@ -22,6 +24,8 @@ use Tests\Drivers\EventRecorder;
 #[Tests(ExecDriver::class)]
 final class ExecDriverTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_first_prompt_opens_a_thread_and_the_next_resumes_it(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec.jsonl'));
@@ -64,5 +68,16 @@ final class ExecDriverTest extends EngineTestCase
 
         $this->assertSame([], HookProtocol::instructionArguments($start));
         $this->assertContains('project_doc_max_bytes=0', HookProtocol::instructionArguments($start->withInstructions('/srv/journal/instructions/01jactor')));
+    }
+
+    public function test_its_agent_moves_to_the_journals_own_driver_of_any_account(): void
+    {
+        $this->actor();
+
+        $machine = Account::query()->findOrFail($this->accountId());
+        $held = Account::query()->findOrFail($this->codexAccount('Work'));
+
+        $this->assertSame($machine->provider->agentDriver(), ExecDriver::driverOn($machine)->get());
+        $this->assertSame(ExecDriver::class, ExecDriver::driverOn($held)->get());
     }
 }

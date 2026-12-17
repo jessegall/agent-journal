@@ -8,6 +8,8 @@ use App\Drivers\Claude\ClaudeProgram;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\ExecDriver;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -15,6 +17,7 @@ use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
 use PhpOption\Some;
 use Tests\Drivers\CountedDelivery;
@@ -23,6 +26,8 @@ use Tests\Drivers\EventRecorder;
 #[Tests(StreamJsonDriver::class)]
 final class StreamJsonDriverTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string SESSION = '00000000-0000-4000-8000-000000000001';
 
     public function test_two_turns_are_replied_and_a_third_is_stopped(): void
@@ -112,5 +117,16 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $this->assertSame('project', $projectSources[array_search('--setting-sources', $projectSources, true) + 1]);
         $this->assertSame('user', $published[array_search('--setting-sources', $published, true) + 1]);
+    }
+
+    public function test_its_agent_moves_to_the_journals_own_driver_of_any_account(): void
+    {
+        $this->actor();
+
+        $machine = Account::query()->findOrFail($this->accountId());
+        $held = Account::query()->findOrFail($this->codexAccount('Work'));
+
+        $this->assertSame($machine->provider->agentDriver(), StreamJsonDriver::driverOn($machine)->get());
+        $this->assertSame(ExecDriver::class, StreamJsonDriver::driverOn($held)->get());
     }
 }

@@ -51,11 +51,16 @@ final class StartProcessToolTest extends AgentContainerTestCase
     public function test_an_agent_that_runs_nothing_starts_no_process(): void
     {
         $this->workingAgent();
+
         $this->dispatch(new EndDriverRunCommand(DriverRun::query()->firstOrFail()->id));
 
-        $this->expectException(ProcessRefused::class);
+        try {
+            $this->startProcess();
 
-        $this->startProcess();
+            $this->fail();
+        } catch (ProcessRefused $refused) {
+            $this->assertSame(ProcessRefused::noActiveRun()->refusal, $refused->refusal);
+        }
     }
 
     public function test_an_agent_without_a_container_starts_no_process(): void
@@ -69,7 +74,9 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
             $this->fail();
         } catch (ProcessRefused $refused) {
-            $this->assertSame(ProcessRefused::noContainer()->refusal, $refused->refusal);
+            $reason = __('core.engine.shell.process_refused.no_container');
+
+            $this->assertSame(ProcessRefused::notReady($reason)->refusal, $refused->refusal);
         }
 
         $this->assertSame(0, Process::query()->ofActor($actorId)->count());
@@ -80,7 +87,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
         $actorId = $this->workingAgent();
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnFalse();
 
         $this->startProcess();

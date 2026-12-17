@@ -74,7 +74,7 @@ final class ChatTerminalPageTest extends EngineTestCase
         [$chatId, $runId] = $this->chatWithRun();
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
 
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');

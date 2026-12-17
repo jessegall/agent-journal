@@ -14,6 +14,7 @@ use App\Engine\Shell\ProcessStartOptions;
 use Illuminate\Container\Attributes\Config;
 use Override;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Runs background processes in the agent's container, each with its output in a file of the folder the journal shares
@@ -57,9 +58,12 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function canStartFor(string $actorId): bool
+    public function refusalFor(string $actorId): Option
     {
-        return $this->runningContainerOf($actorId)->isDefined();
+        $hasContainer = $this->runningContainerOf($actorId)->isDefined();
+        $refusal = __('core.engine.shell.process_refused.no_container');
+
+        return Some::create($refusal)->filter(static fn (): bool => ! $hasContainer);
     }
 
     /**

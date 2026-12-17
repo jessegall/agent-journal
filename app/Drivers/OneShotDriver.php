@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -16,6 +17,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A driver that runs its program once for each prompt, shown with its provider's mark and watched by a folder scan.
@@ -96,5 +98,14 @@ abstract readonly class OneShotDriver implements Driver
     public static function busyNotice(DriverRun $run): Option
     {
         return Option::fromValue(__('core.drivers.busy_working'))->filter($run->isTurnOpen(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function driverOn(Account $account): Option
+    {
+        return Some::create($account->provider->agentDriver());
     }
 }

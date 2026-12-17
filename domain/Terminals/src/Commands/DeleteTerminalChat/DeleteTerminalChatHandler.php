@@ -35,7 +35,11 @@ final readonly class DeleteTerminalChatHandler extends CommandHandler
 
         $terminalChat->delete();
 
-        $data = SwitchAgentAccountData::from(['model' => $agent->model->key(), 'effort' => $agent->effort->key()]);
+        $data = SwitchAgentAccountData::from([
+            'model' => $agent->model->key(),
+            'effort' => $agent->effort->key(),
+            'isHandover' => true,
+        ]);
 
         $this->agents->switchAccount($agent->id, $account->id, $data);
     }

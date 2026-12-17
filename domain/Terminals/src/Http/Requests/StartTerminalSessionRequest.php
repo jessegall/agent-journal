@@ -69,13 +69,19 @@ final class StartTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The id of the account chosen on the start screen; none for the program's login on the machine.
+     * The id of the account chosen on the start screen; none for the program's login on the machine, and none when the
+     * program cannot sign in with an account the journal holds.
      *
+     * @param  AccountProvider  $provider
      * @return Option<string>
      */
-    public function chosenAccountId(): Option
+    public function chosenAccountId(AccountProvider $provider): Option
     {
-        return $this->optionalString('account')->filter(static fn (string $id): bool => $id !== 'local');
+        $isHeldUsable = $provider->terminalDriver()::signsInWithHeldAccounts();
+
+        return $this->optionalString('account')
+            ->filter(static fn (string $id): bool => $id !== 'local')
+            ->filter(static fn (): bool => $isHeldUsable);
     }
 
     /**

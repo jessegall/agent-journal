@@ -12,6 +12,17 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class AgentRefused extends DomainRefusal
 {
     /**
+     * Refuses moving an agent to an account it cannot work on where it works now.
+     */
+    public static function accountUnusable(string $name, string $account): self
+    {
+        return new self('agent.account_unusable', __('agents.refused.account_unusable', [
+            'name' => $name,
+            'account' => $account,
+        ]));
+    }
+
+    /**
      * Refuses deleting an agent a run keeps busy without force.
      */
     public static function busy(string $name, string $reason): self

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\ExecDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
@@ -20,6 +21,7 @@ use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -80,6 +82,34 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($command), DriverSettingRefused::class);
         $this->assertDatabaseHas('agents', ['id' => $agent->id, 'driver' => StreamJsonDriver::key()]);
+    }
+
+    public function test_an_agent_in_a_terminal_is_refused_an_account_it_cannot_work_on_there(): void
+    {
+        $this->actor();
+
+        $agent = $this->terminalAgent();
+        $command = new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), self::luna());
+
+        $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
+        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'driver' => TerminalDriver::key()]);
+    }
+
+    public function test_a_handover_moves_an_agent_in_a_terminal_to_the_journals_own_driver(): void
+    {
+        $this->actor();
+
+        $agent = $this->terminalAgent();
+        $accountId = $this->codexAccount('Work');
+        $data = SwitchAgentAccountData::from(['model' => 'gpt-6-luna', 'effort' => 'low', 'isHandover' => true]);
+
+        $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, $data));
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'account_id' => $accountId,
+            'driver' => ExecDriver::key(),
+        ]);
     }
 
     public function test_the_form_of_the_agent_names_the_account(): void
@@ -170,6 +200,22 @@ final class SwitchAgentAccountTest extends EngineTestCase
         return $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
             'name' => 'Ada',
             'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+    }
+
+    /**
+     * An agent working in a terminal on the machine's own login.
+     */
+    private function terminalAgent(): AgentResource
+    {
+        $actors = $this->domain(ActorsApi::class);
+        $actor = $actors->findOrFail($actors->create()->id);
+
+        return $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => TerminalDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
         ]));

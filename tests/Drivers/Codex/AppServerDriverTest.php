@@ -6,7 +6,9 @@ namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Effort;
+use App\Drivers\Codex\ExecDriver;
 use App\Drivers\Codex\Model;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -14,6 +16,7 @@ use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
 use PhpOption\Some;
 use Tests\Drivers\CountedDelivery;
@@ -22,6 +25,8 @@ use Tests\Drivers\EventRecorder;
 #[Tests(AppServerDriver::class)]
 final class AppServerDriverTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string THREAD = '00000000-0000-4000-8000-000000000002';
 
     public function test_each_prompt_is_taken_once_after_it_was_written(): void
@@ -90,5 +95,16 @@ final class AppServerDriverTest extends EngineTestCase
         new AppServerDriver($launcher)->start($start, new EventRecorder());
 
         $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);
+    }
+
+    public function test_its_agent_moves_to_the_journals_own_driver_of_any_account(): void
+    {
+        $this->actor();
+
+        $machine = Account::query()->findOrFail($this->accountId());
+        $held = Account::query()->findOrFail($this->codexAccount('Work'));
+
+        $this->assertSame($machine->provider->agentDriver(), AppServerDriver::driverOn($machine)->get());
+        $this->assertSame(ExecDriver::class, AppServerDriver::driverOn($held)->get());
     }
 }

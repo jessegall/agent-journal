@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Contracts;
 
 use App\Engine\Shell\ProcessStartOptions;
+use PhpOption\Option;
 
 /**
  * Starts, reads and stops the processes that run in an agent's container beside its turns.
@@ -12,9 +13,12 @@ use App\Engine\Shell\ProcessStartOptions;
 interface ProcessLauncher
 {
     /**
-     * Whether the actor has a container a process can run in.
+     * Why no process can start for the actor now, such as a container that is not running; none when one can.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
      */
-    public function canStartFor(string $actorId): bool;
+    public function refusalFor(string $actorId): Option;
 
     /**
      * Starts the process in the agent's container, and gives whether the container was there to start it.

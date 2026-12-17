@@ -218,7 +218,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     public function switchTo(Account $account, SwitchAgentAccountData $data): void
     {
         $this->account_id = $account->id;
-        $this->driver = $account->provider->agentDriver();
+        $this->driver = $this->driverOn($account, $data);
         $this->model = $account->provider->modelOf($data->model);
         $this->effort = $account->provider->effortOf($data->effort);
 
@@ -456,6 +456,22 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
+     * The driver the agent works on once it moves to the account: the journal's own on a handover, else the one its
+     * driver keeps there; refused when its driver cannot work on that account.
+     *
+     * @return class-string<Driver>
+     */
+    private function driverOn(Account $account, SwitchAgentAccountData $data): string
+    {
+        if ($data->isHandover) {
+            return $account->provider->agentDriver();
+        }
+
+        return $this->driver::driverOn($account)
+            ->getOrThrow(AgentRefused::accountUnusable($this->name, $account->label));
     }
 
     // ----------[ Asserts ]----------

@@ -397,7 +397,7 @@ final readonly class StartMenuReader
 
     /**
      * The owner's accounts for the program, the one on the machine first, by their id; the machine's login when the owner
-     * has none there yet.
+     * has none there yet, and only that one when the program cannot sign in with an account the journal holds.
      *
      * @param  Project  $project
      * @param  AccountProvider  $provider
@@ -406,12 +406,19 @@ final readonly class StartMenuReader
     private function accountOptionsOf(Project $project, AccountProvider $provider): array
     {
         $local = Account::query()->localOf($project->actor_id, $provider)->option();
-        $held = Account::query()->heldFor($provider)->newestFirst()->get()->all();
 
         $machine = $local->map(self::accountOptionOf(...))->getOrElse([
             'key' => self::MACHINE_LOGIN,
             'label' => __('terminals.menus.start.machine_login'),
         ]);
+
+        if (! $provider->terminalDriver()::signsInWithHeldAccounts()) {
+            return [
+                $machine,
+            ];
+        }
+
+        $held = Account::query()->heldFor($provider)->newestFirst()->get()->all();
 
         return [
             $machine,

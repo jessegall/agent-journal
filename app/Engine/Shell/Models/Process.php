@@ -13,8 +13,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\StopProcessData;
-use App\Engine\Shell\Dto\ContainerReadiness;
 use App\Engine\Shell\Dto\CreateProcess;
+use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -121,7 +121,7 @@ final class Process extends RootModel
     public static function createInBackground(
         Actor $actor,
         DriverRun $run,
-        ContainerReadiness $readiness,
+        ProcessReadiness $readiness,
         CreateBackgroundProcessData $data,
     ): self {
         self::assertStartableIn($actor, $run, $readiness);
@@ -211,18 +211,22 @@ final class Process extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a background process the actor's own run cannot hold, or whose container cannot start one now.
+     * Refuses a background process of a run that is not the actor's own, or one its launcher cannot start now.
      *
      * @param  Actor  $actor
      * @param  DriverRun  $run
-     * @param  ContainerReadiness  $readiness
+     * @param  ProcessReadiness  $readiness
      *
      * @throws ProcessRefused
      */
-    private static function assertStartableIn(Actor $actor, DriverRun $run, ContainerReadiness $readiness): void
+    private static function assertStartableIn(Actor $actor, DriverRun $run, ProcessReadiness $readiness): void
     {
-        if ($run->actor_id !== $actor->getKey() || ! $readiness->canStart) {
-            throw ProcessRefused::noContainer();
+        if ($run->actor_id !== $actor->getKey()) {
+            throw ProcessRefused::noActiveRun();
+        }
+
+        foreach ($readiness->refusal as $reason) {
+            throw ProcessRefused::notReady($reason);
         }
     }
 

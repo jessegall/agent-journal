@@ -175,6 +175,7 @@ return [
     'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
     'refused.busy' => ':name is busy. :reason Delete it with force to end its work.',
+    'refused.account_unusable' => ':name cannot work on :account where it works now. Choose another account.',
 
     // ----------[ Resource ]----------
 

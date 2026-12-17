@@ -17,4 +17,10 @@ interface TerminalProgram extends Driver
      * @return non-empty-list<DeliveryMethod>
      */
     public static function deliveryMethods(): array;
+
+    /**
+     * Whether the program on the user's machine can sign in with an account the journal holds; when it cannot, it works
+     * on the machine's own login, and a start offers no other account.
+     */
+    public static function signsInWithHeldAccounts(): bool;
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\FolderScanWatcher;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -17,6 +18,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Codex as its app server: one long-running program spoken to in JSON-RPC over its standard input and output, with a
@@ -120,6 +122,15 @@ final readonly class AppServerDriver implements Driver
     public static function busyNotice(DriverRun $run): Option
     {
         return Option::fromValue(__('core.drivers.busy_working'))->filter($run->isTurnOpen(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function driverOn(Account $account): Option
+    {
+        return Some::create($account->provider->agentDriver());
     }
 
     /**

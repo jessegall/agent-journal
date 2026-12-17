@@ -62,7 +62,7 @@ final class DockProcessOfChatTest extends EngineTestCase
     {
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
 
         $olderChatId = $this->dockChat();
         $newerChatId = $this->dockChat();
@@ -103,7 +103,7 @@ final class DockProcessOfChatTest extends EngineTestCase
     {
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
 
         $chatId = $this->workingChat();
 

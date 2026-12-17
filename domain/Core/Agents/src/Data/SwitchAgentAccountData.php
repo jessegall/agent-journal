@@ -12,10 +12,17 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  */
 final class SwitchAgentAccountData extends JournalData
 {
+    /**
+     * @param  string  $model
+     * @param  string  $effort
+     * @param  bool  $isHandover  whether the agent moves to the journal's own driver of the account, as when the place it
+     *                            worked in, such as a terminal chat, is closed for good
+     */
     public function __construct(
         #[Max(64)]
         public readonly string $model,
         #[Max(16)]
         public readonly string $effort,
+        public readonly bool $isHandover = false,
     ) {}
 }

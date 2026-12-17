@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\FolderScanWatcher;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -17,6 +18,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Claude in its stream-json mode: one long-running program that takes user messages as JSON lines on its input and
@@ -145,5 +147,14 @@ final readonly class StreamJsonDriver implements Driver
     public static function busyNotice(DriverRun $run): Option
     {
         return Option::fromValue(__('core.drivers.busy_working'))->filter($run->isTurnOpen(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function driverOn(Account $account): Option
+    {
+        return Some::create($account->provider->agentDriver());
     }
 }

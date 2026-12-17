@@ -8,6 +8,7 @@ use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Exceptions\PromptRefused;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\DriverExit;
@@ -22,6 +23,7 @@ use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -33,6 +35,8 @@ use Tests\Drivers\EventRecorder;
 #[Tests(TerminalDriver::class)]
 final class TerminalDriverTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     /**
      * The session.
      */
@@ -245,5 +249,21 @@ final class TerminalDriverTest extends EngineTestCase
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $this->assertContains('--effort', $launcher->starts[0]->arguments);
+    }
+
+    public function test_the_program_on_the_machine_signs_in_with_its_own_login_only(): void
+    {
+        $this->assertFalse(TerminalDriver::signsInWithHeldAccounts());
+    }
+
+    public function test_its_agent_stays_in_a_terminal_on_the_machines_login_and_never_moves_to_another(): void
+    {
+        $this->actor();
+
+        $machine = Account::query()->findOrFail($this->accountId());
+        $held = Account::query()->findOrFail($this->codexAccount('Work'));
+
+        $this->assertSame($machine->provider->terminalDriver(), TerminalDriver::driverOn($machine)->get());
+        $this->assertTrue(TerminalDriver::driverOn($held)->isEmpty());
     }
 }

@@ -40,7 +40,7 @@ final readonly class StartTerminalSessionController
             $provider,
             $request->newLocalAccountId(),
             $request->chat(),
-            $request->chosenAccountId(),
+            $request->chosenAccountId($provider),
         );
 
         /**

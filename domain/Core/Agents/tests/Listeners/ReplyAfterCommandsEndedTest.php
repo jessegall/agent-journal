@@ -23,6 +23,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
+use PhpOption\None;
 
 #[ListenerTest(ReplyAfterCommandsEnded::class)]
 final class ReplyAfterCommandsEndedTest extends EngineTestCase
@@ -42,7 +43,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
 
         $launcher->shouldReceive('start')->andReturnTrue();
 

@@ -12,6 +12,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 
@@ -19,6 +20,7 @@ use Domain\Terminals\Tests\Concerns\LinksFolders;
 final class StartTerminalSessionControllerTest extends EngineTestCase
 {
     use LinksFolders;
+    use SeedsAccounts;
 
     private const string TOKEN = 'a-token-the-terminal-keeps-to-itself-00';
 
@@ -56,6 +58,29 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)->assertOk();
         $this->assertDatabaseHas('terminal_chats', ['start_code' => 'a1b2c3', 'agent_actor_id' => $run->actor_id]);
+    }
+
+    public function test_an_account_the_journal_holds_is_never_given_to_a_program_on_the_machine(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $heldAccountId = $this->codexAccount('Work');
+
+        $chat = [
+            'command' => 'codex',
+            'name' => 'Grace',
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+            'account' => $heldAccountId,
+        ];
+
+        $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
+
+        $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
+
+        $this->assertDatabaseHas('agents', ['actor_id' => $run->actor_id]);
+        $this->assertDatabaseMissing('agents', ['actor_id' => $run->actor_id, 'account_id' => $heldAccountId]);
     }
 
     public function test_a_key_no_folder_holds_starts_nothing(): void

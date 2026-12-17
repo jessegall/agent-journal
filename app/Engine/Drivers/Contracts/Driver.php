@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
@@ -73,4 +74,13 @@ interface Driver
      * @return Option<string>
      */
     public static function busyNotice(DriverRun $run): Option;
+
+    /**
+     * The driver an agent of this driver works on once it moves to the account, in the same place it works now; none
+     * when it cannot work on that account there.
+     *
+     * @param  Account  $account
+     * @return Option<class-string<Driver>>
+     */
+    public static function driverOn(Account $account): Option;
 }

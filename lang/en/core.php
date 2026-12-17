@@ -371,6 +371,7 @@ return [
     'engine.updates.update_step.progressive.build' => 'building',
     'engine.updates.update_step.progressive.install' => 'installing',
     'engine.updates.update_step.progressive.restart' => 'restarting',
+    'engine.shell.process_refused.no_active_run' => 'This agent has no working run to start a process from. Start it from a chat the agent works in.',
 
     // ----------[ File Preview ]----------
 

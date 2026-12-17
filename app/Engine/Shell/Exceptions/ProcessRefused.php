@@ -20,10 +20,18 @@ final class ProcessRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a background process of an agent the journal runs no container for.
+     * Refuses a background process of an agent with no run of its own working now.
      */
-    public static function noContainer(): self
+    public static function noActiveRun(): self
     {
-        return new self('process.no_container', __('core.engine.shell.process_refused.no_container'));
+        return new self('process.no_active_run', __('core.engine.shell.process_refused.no_active_run'));
+    }
+
+    /**
+     * Refuses a background process its launcher cannot start now, for the reason the launcher gives.
+     */
+    public static function notReady(string $reason): self
+    {
+        return new self('process.not_ready', $reason);
     }
 }

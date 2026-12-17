@@ -17,6 +17,7 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use PhpOption\None;
 
 #[ListenerTest(DeleteStorageLockOfIdleActor::class)]
 final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
@@ -43,7 +44,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
-        $launcher->shouldReceive('canStartFor')->andReturnTrue();
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
 
         $launcher->shouldReceive('start')->andReturnTrue();
 

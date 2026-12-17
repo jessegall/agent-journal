@@ -8,6 +8,8 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\ProcessStartOptions;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Runs the background processes of an agent in a terminal on its user's machine: the waiter beside its chat takes each
@@ -21,9 +23,9 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function canStartFor(string $actorId): bool
+    public function refusalFor(string $actorId): Option
     {
-        return true;
+        return None::create();
     }
 
     /**
