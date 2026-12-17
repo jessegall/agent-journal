@@ -2,6 +2,7 @@
 import { usePage, usePoll } from "@inertiajs/vue3";
 import { computed } from "vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import type { UpdateLogDialogData } from "@/generated/types/core";
 
 /**
@@ -40,10 +41,10 @@ const updateLog = computed(() => page.props.updateLog);
         :close-label="dialog.closeLabel"
         @close="emit('close')"
     >
-        <pre
-            class="max-h-[60vh] overflow-auto bg-term px-5 py-4 font-mono text-badge leading-[1.55] text-term-out"
-            data-update-log
-            v-text="updateLog"
-        ></pre>
+        <div class="h-[60vh]" data-update-log>
+            <TerminalScreen :content="updateLog">
+                <pre class="m-0 px-3 whitespace-pre-wrap text-term-out" v-text="updateLog"></pre>
+            </TerminalScreen>
+        </div>
     </ReadingDialog>
 </template>

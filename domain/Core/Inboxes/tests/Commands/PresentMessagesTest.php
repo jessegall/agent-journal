@@ -47,12 +47,14 @@ final class PresentMessagesTest extends EngineTestCase
         ));
 
         $this->assertSame([$question->id], array_column($shown, 'id'));
+
         $this->assertDatabaseHas('message_receipts', [
             'message_id' => $question->id,
             'actor_id' => $agent->getKey(),
             'last_run_id' => $origin->runId,
             'last_turn_id' => self::TURN,
         ]);
+
         $this->assertDatabaseHas('message_readers', ['message_id' => $question->id, 'actor_id' => $agent->getKey()]);
     }
 

@@ -30,3 +30,34 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+/**
+* @see \Domain\Projects\Http\Controllers\CancelLocalProjectSetupController::__invoke
+* @route '/setup/local'
+*/
+export const destroy = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: destroy.url(options),
+    method: 'delete',
+})
+
+destroy.definition = {
+    methods: ["delete"],
+    url: '/setup/local',
+} satisfies RouteDefinition<["delete"]>
+
+/**
+* @see \Domain\Projects\Http\Controllers\CancelLocalProjectSetupController::__invoke
+* @route '/setup/local'
+*/
+destroy.url = (options?: RouteQueryOptions) => {
+    return destroy.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Projects\Http\Controllers\CancelLocalProjectSetupController::__invoke
+* @route '/setup/local'
+*/
+destroy.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: destroy.url(options),
+    method: 'delete',
+})
+

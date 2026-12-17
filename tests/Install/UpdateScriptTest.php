@@ -153,9 +153,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString($this->installedCommit, $run->output);
 
-        $this->assertSame([
-            self::SAMPLE_DETAILS_FORMAT_SERVERVERSION,
-        ], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
 
         $this->assertSame($this->installedCommit, $this->commitFile());
     }
@@ -417,9 +415,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString('Retry', $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
 
-        $this->assertSame([
-            self::SAMPLE_DETAILS_FORMAT_SERVERVERSION,
-        ], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
 
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }

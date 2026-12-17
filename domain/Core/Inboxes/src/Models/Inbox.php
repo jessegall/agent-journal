@@ -194,6 +194,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
 
         foreach ($messages as $message) {
             $message->read($actor);
+
             $message->receiptOf($actor)->present($presentation);
         }
     }

@@ -65,16 +65,27 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             'icon' => Icon::Laptop,
         ]);
 
-        $command = SetupProjectData::fromSession($session)
-            ->flatMap(self::projectOf(...))
-            ->flatMap(static fn (Project $project): Option => $project->linkAndStartCommand());
+        $project = SetupProjectData::fromSession($session)->flatMap(self::projectOf(...));
+        $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndStartCommand());
+        $expiresAt = $command->flatMap(static fn (): Option => $project->get()->linkCodeExpiry());
+        $startedActorId = $project->flatMap(static fn (Project $waiting): Option => $waiting->firstWorkingActorId());
 
-        return LocalProjectStartData::from([
-            'option' => $option,
-            'createHref' => route('setup.connect.local.store'),
-            'command' => $command,
-            'commandLine' => __('projects.choices.local_start_command_line'),
-        ]);
+        return LocalProjectStartData::builder()
+            ->option($option)
+            ->startLabel(__('projects.choices.local_start.start_label'))
+            ->createHref(route('setup.connect.local.store'))
+            ->command($command)
+            ->expiresAt($expiresAt)
+            ->connectingTitle(__('projects.choices.local_start.connecting_title'))
+            ->commandLine(__('projects.choices.local_start_command_line'))
+            ->waitingLabel(__('projects.pages.setups.local.waiting_label'))
+            ->expiresLabel(__('projects.pages.setups.local.expires_label'))
+            ->copyLabel(__('projects.pages.setups.local.copy_label'))
+            ->copiedLabel(__('projects.pages.setups.local.copied_label'))
+            ->cancelLabel(__('projects.choices.local_start.cancel_label'))
+            ->cancelHref(route('setup.connect.local.destroy'))
+            ->startedActorId($startedActorId)
+            ->build();
     }
 
     /**
@@ -278,7 +289,13 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $firstHasGit = self::remoteOf($first)->isDefined();
         $secondHasGit = self::remoteOf($second)->isDefined();
 
-        return [! $firstHasGit, $first->name] <=> [! $secondHasGit, $second->name];
+        return [
+            ! $firstHasGit,
+            $first->name,
+        ] <=> [
+            ! $secondHasGit,
+            $second->name,
+        ];
     }
 
     /**

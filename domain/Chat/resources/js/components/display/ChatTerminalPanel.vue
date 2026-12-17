@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ChatTerminalLine from "./ChatTerminalLine.vue";
-import { reactive, useTemplateRef, watch } from "vue";
-import { useFollowBottom } from "@shared/useFollowBottom";
+import { reactive, watch } from "vue";
+import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { useViewOption } from "@shared/useViewOption";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatLayoutData, ChatPanelData, ChatTerminalLineData } from "@generated/types/chat";
@@ -22,7 +22,6 @@ const props = defineProps<{
 
 // ----------[ State ]----------
 
-const screen = useTemplateRef<HTMLElement>("screen");
 const turnedKeys = reactive(new Set<string>());
 
 // ----------[ Composables ]----------
@@ -40,10 +39,6 @@ const { chosen: detail, option } = useViewOption(
 
 watch(detail, () => turnedKeys.clear());
 
-// ----------[ Lifecycle ]----------
-
-useFollowBottom(screen, () => props.items?.length);
-
 // ----------[ Methods ]----------
 
 function isOpen(line: ChatTerminalLineData): boolean {
@@ -57,37 +52,13 @@ function turn(line: ChatTerminalLineData): void {
 
 <template>
     <PanelViewMenu :options="[option]" />
-    <div
-        ref="screen"
-        class="absolute inset-0 overflow-y-auto bg-term py-2 font-mono text-[12px] leading-[1.65] text-term-text"
-        data-chat-terminal
-    >
-        <ol>
-            <template v-for="line in items" :key="line.key">
-                <ChatTerminalLine :line="line" :is-open="isOpen(line)" @turn="turn(line)" />
-            </template>
-        </ol>
-        <p class="flex items-center gap-2 px-3" data-chat-terminal-prompt>
-            <span class="text-term-dim select-none">$</span>
-            <span class="terminal-cursor h-[1.1em] w-[0.55em] bg-term-text" aria-hidden="true" />
-        </p>
+    <div class="absolute inset-0" data-chat-terminal>
+        <TerminalScreen :content="items?.length" has-prompt>
+            <ol>
+                <template v-for="line in items" :key="line.key">
+                    <ChatTerminalLine :line="line" :is-open="isOpen(line)" @turn="turn(line)" />
+                </template>
+            </ol>
+        </TerminalScreen>
     </div>
 </template>
-
-<style scoped>
-.terminal-cursor {
-    animation: terminal-cursor 1.1s steps(1) infinite;
-}
-
-@keyframes terminal-cursor {
-    50% {
-        opacity: 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .terminal-cursor {
-        animation: none;
-    }
-}
-</style>

@@ -76,6 +76,7 @@ final readonly class ServicesDataResolver implements PageResolver
 
         foreach ($containers as $container) {
             $usage = Option::fromValue($usages[$container->name] ?? null);
+
             $engine[] = $this->engineItemOf($container, $serviceCounts, $usage);
         }
 

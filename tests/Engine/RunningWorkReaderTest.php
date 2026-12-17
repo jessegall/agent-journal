@@ -59,6 +59,7 @@ final class RunningWorkReaderTest extends EngineTestCase
     {
         $actor = $this->actor();
         $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->terminalDriver();
+
         $command = new CreateDriverRunCommand(
             $actor->getKey(),
             'chat:1',

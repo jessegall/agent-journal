@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Setups;
 
 use App\Enums\Icon;
-use App\Http\Data\PageActionData;
+use App\Http\Data\CreationOptionData;
+use App\Http\Data\ProjectChoiceData;
 use App\Http\Support\RoutedSetupOption;
 use Override;
 use PhpOption\Option;
@@ -25,11 +26,17 @@ final readonly class GithubSetupOption extends RoutedSetupOption
      * {@inheritDoc}
      */
     #[Override]
-    public function newChatAction(): Option
+    public function newChatChoice(): Option
     {
-        $label = __('integrations.setups.github_option.new_chat_label');
+        $option = CreationOptionData::from([
+            'value' => 'connect-github',
+            'label' => __('integrations.setups.github_option.new_chat_label'),
+            'note' => __('integrations.setups.github_option.option.line'),
+            'href' => route($this->dialogRoute()),
+            'icon' => Icon::Github,
+        ]);
 
-        return Some::create(PageActionData::visit($label, route($this->dialogRoute())));
+        return Some::create(ProjectChoiceData::withWorkspaces($option, true, true));
     }
 
     /**

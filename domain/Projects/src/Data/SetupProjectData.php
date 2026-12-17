@@ -36,6 +36,14 @@ final class SetupProjectData extends JournalData
     }
 
     /**
+     * Forgets the project the setup was connecting.
+     */
+    public static function forgetIn(Session $session): void
+    {
+        $session->forget(self::SESSION_KEY);
+    }
+
+    /**
      * Keeps the project for the next steps.
      */
     public function keepIn(Session $session): void

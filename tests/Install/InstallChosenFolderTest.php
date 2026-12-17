@@ -461,7 +461,12 @@ final class InstallChosenFolderTest extends EngineTestCase
     {
         $docker = $this->recordedDocker();
 
-        $run = $this->runChosen($docker, 'where', "{$docker->home}/absent", ['server', 'proxy', 'domain-address', 'offered']);
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/absent", [
+            'server',
+            'proxy',
+            'domain-address',
+            'offered',
+        ]);
 
         $note = $this->valuesOfScreen($docker, 4)['reach_note'];
 

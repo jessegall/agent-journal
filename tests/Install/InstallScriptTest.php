@@ -228,6 +228,7 @@ final class InstallScriptTest extends EngineTestCase
         $process = new Process(['jq', '-R', '-s', '-r', '--argjson', 'planned', $plannedSteps, '-f', base_path('installer/build-progress.jq'), $log]);
 
         $process->mustRun();
+
         unlink($log);
 
         return trim($process->getOutput());

@@ -31,6 +31,7 @@ final class FolderSourceResolverTest extends EngineTestCase
     public function test_a_folder_is_refused_where_the_installation_has_no_host_folders(): void
     {
         $this->actor();
+
         $this->exportsFolder();
 
         $folder = $this->projectIn('/srv/work/atlas')->getFolderStorage();

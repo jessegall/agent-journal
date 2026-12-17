@@ -61,6 +61,7 @@ final class TurnDispatcher
             $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND);
 
             $this->workers[] = new TurnWorker($process, $this->round);
+
             $ready--;
         }
     }

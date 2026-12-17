@@ -48,6 +48,7 @@ final class TurnDispatcherRunner extends Command
 
         while (! $this->isStopping) {
             $dispatcher->dispatch();
+
             $heartbeat->touch();
 
             Sleep::for(self::ROUND_MILLISECONDS)->milliseconds();

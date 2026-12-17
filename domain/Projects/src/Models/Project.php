@@ -1019,6 +1019,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * The actor of the oldest checkout an agent still works in; none while no agent works in the project.
+     *
+     * @return Option<string>
+     */
+    public function firstWorkingActorId(): Option
+    {
+        return $this->firstWorkingCheckout()->map(static fn (ProjectCheckout $checkout): string => $checkout->actor_id);
+    }
+
+    /**
      * When the waiting link code stops working, as an ISO 8601 time; none once no code waits.
      *
      * @return Option<string>

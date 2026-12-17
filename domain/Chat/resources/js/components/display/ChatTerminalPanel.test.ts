@@ -61,7 +61,7 @@ describe("ChatTerminalPanel", () => {
             { prompt: "$", text: "ls src", isRefused: false },
             { prompt: "#", text: "journal task list", isRefused: true },
         ]);
-        expect(view.find("[data-chat-terminal-prompt]").exists()).toBe(true);
+        expect(view.find("[data-terminal-prompt]").exists()).toBe(true);
         expect(view.find("[data-chat-terminal-output]").exists()).toBe(false);
         view.unmount();
     });
@@ -88,7 +88,7 @@ describe("ChatTerminalPanel", () => {
         await flushPromises();
 
         expect(view.find("[data-chat-terminal-line]").exists()).toBe(false);
-        expect(view.find("[data-chat-terminal-prompt]").exists()).toBe(true);
+        expect(view.find("[data-terminal-prompt]").exists()).toBe(true);
         view.unmount();
     });
 

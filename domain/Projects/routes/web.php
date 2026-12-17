@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
+use Domain\Projects\Http\Controllers\CancelLocalProjectSetupController;
 use Domain\Projects\Http\Controllers\CompleteProjectTransferController;
 use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
@@ -16,6 +17,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/setup/local', StartLocalProjectSetupController::class)->name('setup.connect.local.store');
+Route::delete('/setup/local', CancelLocalProjectSetupController::class)->name('setup.connect.local.destroy');
 Route::post('/setup/folder', ConnectFolderSetupController::class)->name('setup.connect.folder.store');
 Route::post('/projects/{project}/link', CreateProjectLinkController::class)->name('projects.link');
 Route::post('/projects/checkouts/{checkout}/switch', SwitchProjectCheckoutController::class)->name('projects.checkouts.switch');

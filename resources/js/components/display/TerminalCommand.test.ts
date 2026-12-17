@@ -30,7 +30,6 @@ it("says Copied once the command is copied", async () => {
 
 it("keeps Copy when the browser refuses, so you can try again", async () => {
     stubClipboard(vi.fn().mockRejectedValue(new Error("denied")));
-    Object.defineProperty(document, "execCommand", { value: () => false, configurable: true });
     const box = mount(TerminalCommand, { props });
 
     await box.get("[data-command-copy]").trigger("click");

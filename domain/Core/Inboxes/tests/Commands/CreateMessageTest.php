@@ -61,6 +61,7 @@ final class CreateMessageTest extends EngineTestCase
             'actor_id' => $answerer->getKey(),
             'answer_id' => $answer->id,
         ]);
+
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->deliberateTargetId->get() === $question->id);
     }
 }

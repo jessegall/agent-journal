@@ -100,6 +100,7 @@ final class MenuScreenScriptTest extends EngineTestCase
             ['key' => 'first', 'label' => 'First', 'line' => 'Under first', 'markLabel' => null],
             ['key' => 'second', 'label' => 'Second', 'line' => 'Under second', 'markLabel' => null],
         ];
+
         $list = ['type' => 'list', 'key' => 'list', 'isChoosable' => true, 'hasLinesBelow' => true, 'items' => $items];
         $screen = ['screen' => ['sections' => [$list]], 'focus' => 'first'];
 

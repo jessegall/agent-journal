@@ -947,9 +947,19 @@ readonly href: string,
 };
 export type LocalProjectStartData = {
 readonly option: CreationOptionData,
+readonly startLabel: string,
 readonly createHref: string,
 readonly command: string | null,
+readonly expiresAt: string | null,
+readonly connectingTitle: string,
 readonly commandLine: string,
+readonly waitingLabel: string,
+readonly expiresLabel: string,
+readonly copyLabel: string,
+readonly copiedLabel: string,
+readonly cancelLabel: string,
+readonly cancelHref: string,
+readonly startedActorId: string | null,
 };
 export type LockedFile = {
 readonly url: string,

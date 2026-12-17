@@ -634,6 +634,7 @@ final readonly class InboxesApi implements DomainApi
         CreateMessageData $data,
     ): Option {
         $turn = Some::create($turnId);
+
         $command = new CreateTurnReplyCommand(
             $inboxId,
             $origin,

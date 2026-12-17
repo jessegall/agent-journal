@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Contracts;
 
-use App\Http\Data\PageActionData;
+use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use PhpOption\Option;
 
@@ -24,9 +24,10 @@ interface SetupOption
     public function dialogOption(): SetupOptionData;
 
     /**
-     * The button New chat shows to connect a project this way; none when New chat offers the way already.
+     * The item New chat's project list ends with to connect a project this way; none when the list offers the way
+     * already.
      *
-     * @return Option<PageActionData>
+     * @return Option<ProjectChoiceData>
      */
-    public function newChatAction(): Option;
+    public function newChatChoice(): Option;
 }

@@ -374,7 +374,10 @@ return [
     // ----------[ Choices ]----------
 
     'choices.busy_line' => ':source · Another agent is working here',
-    'choices.local_start_command_line' => 'Run this in your project\'s folder. It links the folder and starts the chat there:',
+    'choices.local_start.cancel_label' => 'Cancel',
+    'choices.local_start.connecting_title' => 'Connecting a local project',
+    'choices.local_start.start_label' => 'Start',
+    'choices.local_start_command_line' => 'Run this in your project\'s folder. It links the folder and starts the chat there.',
     'choices.local_start_label' => 'Start chat for local project',
     'choices.local_start_line' => 'Run one command in your project\'s folder',
     'choices.source.git' => 'Git · :repository',

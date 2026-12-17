@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
+import { router, useForm, usePoll } from "@inertiajs/vue3";
+import { computed, ref, watch } from "vue";
 import { translate } from "@shared/translate";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
 import SettingItem from "@components/display/SettingItem.vue";
@@ -10,8 +10,8 @@ import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
 import NewChatAgent from "./partials/NewChatAgent.vue";
+import LocalProjectConnecting from "./partials/LocalProjectConnecting.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { ChatNewPage } from "@generated/types/chat";
 import type { CreationOptionData } from "@generated/types/core";
 
@@ -28,6 +28,7 @@ const FIRST_ACCOUNT = props.form.accounts[0];
 const NO_PROJECT_ICON = "dash" as const;
 const PROJECT_FOLDER = "project-folder";
 const SEPARATE_COPY = "separate-copy";
+const POLL_INTERVAL = 2000;
 
 // ----------[ State ]----------
 
@@ -40,6 +41,8 @@ const values = useForm({
     model: FIRST_ACCOUNT?.models[0] ?? "",
     effort: FIRST_ACCOUNT?.efforts[0] ?? "",
 });
+
+const isCancelling = ref(false);
 
 // ----------[ Computed ]----------
 
@@ -68,8 +71,8 @@ const projectOptions = computed(() => [
 
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
 const chosenLocalStart = computed(() => props.form.localStarts.find((start) => start.option.value === values.project));
-const startCommand = computed(() => chosenProject.value?.startCommand ?? chosenLocalStart.value?.command ?? null);
-const startCommandLine = computed(() => chosenLocalStart.value?.commandLine ?? props.form.startCommandLine);
+const connecting = computed(() => props.form.localStarts.find((start) => start.command && start.expiresAt));
+const startCommand = computed(() => chosenProject.value?.startCommand ?? null);
 const startsElsewhere = computed(() => Boolean(startCommand.value) || chosenLocalStart.value !== undefined);
 const workspaceOptions = computed(() => props.form.folderOptions.map(workspaceOptionOf));
 const refusal = computed(() => Object.values(values.errors)[0]);
@@ -77,7 +80,13 @@ const refusal = computed(() => Object.values(values.errors)[0]);
 // ----------[ Watchers ]----------
 
 watch(chosenProject, chooseOfferedWorkspace, { immediate: true });
-watch(chosenLocalStart, createLocalProject);
+watch(() => props.form.startedChatHref, openStartedChat);
+
+// ----------[ Composables ]----------
+
+const connectingPoll = usePoll(POLL_INTERVAL, { only: ["form"] }, { autoStart: false, background: "pause" });
+
+watch(connecting, followConnecting, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
@@ -128,7 +137,7 @@ function chooseProfile(value: string | null): void {
 }
 
 function createLocalProject(): void {
-    if (chosenLocalStart.value === undefined || chosenLocalStart.value.command) return;
+    if (chosenLocalStart.value === undefined) return;
 
     const next = window.location.pathname + window.location.search;
 
@@ -139,7 +148,39 @@ function createLocalProject(): void {
     );
 }
 
+function cancelConnecting(): void {
+    if (connecting.value === undefined) return;
+
+    isCancelling.value = true;
+    values.project = "";
+
+    router.delete(connecting.value.cancelHref, {
+        only: ["form"],
+        preserveState: true,
+        preserveScroll: true,
+        onFinish: () => (isCancelling.value = false),
+    });
+}
+
+function followConnecting(start: unknown): void {
+    if (start) {
+        connectingPoll.start();
+    } else {
+        connectingPoll.stop();
+    }
+}
+
+function openStartedChat(href: string | null): void {
+    if (href && connecting.value) router.visit(href);
+}
+
 function start(): void {
+    if (chosenLocalStart.value) {
+        createLocalProject();
+
+        return;
+    }
+
     values
         .transform((data) => ({ ...data, label: data.label === "" ? props.form.namePlaceholder : data.label }))
         .post(props.form.url);
@@ -154,9 +195,13 @@ function start(): void {
             data-new-chat-form
         >
             <h1 id="new-chat-title" class="m-0 text-title font-medium text-text">{{ form.title }}</h1>
-            <form class="flex flex-col" @submit.prevent="start">
+            <template v-if="connecting">
+                <LocalProjectConnecting :start="connecting" :is-cancelling="isCancelling" @cancel="cancelConnecting" />
+            </template>
+            <form v-show="!connecting" class="flex flex-col" @submit.prevent="start">
                 <div class="divide-y divide-border">
                     <Field
+                        v-show="!chosenLocalStart"
                         id="new-chat-name"
                         v-slot="{ id }"
                         inline
@@ -176,6 +221,7 @@ function start(): void {
                         />
                     </Field>
                     <SettingItem
+                        v-show="!chosenLocalStart"
                         v-slot="{ titleId }"
                         compact
                         width="medium"
@@ -201,25 +247,17 @@ function start(): void {
                         class="py-2.5"
                         data-new-chat-row="project"
                     >
-                        <div class="flex items-center gap-2">
-                            <Select
-                                v-model="values.project"
-                                :options="projectOptions"
-                                :placeholder="form.noProjectLabel"
-                                :disabled="values.processing"
-                                :aria-labelledby="titleId"
-                                class="min-w-0 flex-1"
-                                data-new-chat-project
-                            />
-                            <template v-for="action in form.connectActions" :key="action.label">
-                                <SecondaryButton :href="action.href ?? undefined" data-new-chat-connect>
-                                    {{ action.label }}
-                                </SecondaryButton>
-                            </template>
-                        </div>
+                        <Select
+                            v-model="values.project"
+                            :options="projectOptions"
+                            :placeholder="form.noProjectLabel"
+                            :disabled="values.processing"
+                            :aria-labelledby="titleId"
+                            data-new-chat-project
+                        />
                     </SettingItem>
                     <SettingItem
-                        v-if="values.project && !startsElsewhere"
+                        v-show="values.project && !startsElsewhere"
                         v-slot="{ titleId }"
                         compact
                         width="medium"
@@ -237,7 +275,7 @@ function start(): void {
                         />
                     </SettingItem>
                     <NewChatAgent
-                        v-if="!startsElsewhere"
+                        v-show="!startsElsewhere"
                         v-model:account="values.account"
                         v-model:model="values.model"
                         v-model:effort="values.effort"
@@ -251,16 +289,14 @@ function start(): void {
                         {{ refusal }}
                     </FieldNote>
                 </template>
-                <template v-if="startsElsewhere">
+                <template v-if="startCommand">
                     <div class="mt-4 flex flex-col gap-2" data-new-chat-start-command>
-                        <p class="m-0 text-small text-text-2">{{ startCommandLine }}</p>
-                        <template v-if="startCommand">
-                            <TerminalCommand
-                                :command="startCommand"
-                                :copy-label="translate('core.frontend.display.copyable_text.copy')"
-                                :copied-label="translate('core.frontend.display.copyable_text.copied')"
-                            />
-                        </template>
+                        <p class="m-0 text-small text-text-2">{{ form.startCommandLine }}</p>
+                        <TerminalCommand
+                            :command="startCommand"
+                            :copy-label="translate('core.frontend.display.copyable_text.copy')"
+                            :copied-label="translate('core.frontend.display.copyable_text.copied')"
+                        />
                     </div>
                 </template>
                 <template v-else>
@@ -268,10 +304,10 @@ function start(): void {
                         <PrimaryButton
                             type="submit"
                             :pending="values.processing"
-                            :disabled="form.accounts.length === 0"
+                            :disabled="form.accounts.length === 0 && !chosenLocalStart"
                             data-new-chat-start
                         >
-                            {{ form.startLabel }}
+                            {{ chosenLocalStart?.startLabel ?? form.startLabel }}
                         </PrimaryButton>
                     </div>
                 </template>

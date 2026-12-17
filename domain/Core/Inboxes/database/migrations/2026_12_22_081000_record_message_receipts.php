@@ -17,6 +17,7 @@ return new class extends Migration
         Schema::table('messages', function (Blueprint $table): void {
             $table->ulid('turn_id')->nullable();
             $table->ulid('closing_hook_id')->nullable();
+
             $table->unique(['actor_id', 'turn_id']);
             $table->unique(['actor_id', 'closing_hook_id']);
         });
@@ -26,8 +27,10 @@ return new class extends Migration
             $table->foreignUlid('message_id')->constrained('messages')->cascadeOnDelete();
             $table->string('actor_id', 64);
             $table->timestampTz('first_read_at');
+
             $table->ulid('last_run_id')->nullable();
             $table->ulid('last_turn_id')->nullable();
+
             $table->timestampTz('answered_at')->nullable();
             $table->ulid('answer_id')->nullable();
             $table->timestampsTz();

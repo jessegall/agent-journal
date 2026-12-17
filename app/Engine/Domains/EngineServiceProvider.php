@@ -186,11 +186,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([
-                BuildCacheChoiceWriter::class,
-                TurnDispatcherRunner::class,
-                UpdateChangeNotifier::class,
-            ]);
+            $this->commands([BuildCacheChoiceWriter::class, TurnDispatcherRunner::class, UpdateChangeNotifier::class]);
         }
     }
 

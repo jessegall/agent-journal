@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Controllers;
+
+use App\Engine\Bus\CommandBus;
+use App\Http\Responses\PageActionResponder;
+use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Data\DeleteProjectData;
+use Domain\Projects\Data\SetupProjectData;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Withdraws the project the command way was connecting, so its command stops working, and goes back to the page.
+ */
+final readonly class CancelLocalProjectSetupController
+{
+    public function __construct(
+        private CommandBus $commands,
+        private PageActionResponder $responder,
+    ) {}
+
+    /**
+     * Deletes the project that still waits on its folder and forgets it.
+     */
+    public function __invoke(Request $request): RedirectResponse
+    {
+        $session = $request->session();
+
+        foreach (SetupProjectData::fromSession($session) as $setupProject) {
+            $data = DeleteProjectData::from([]);
+
+            $this->commands->dispatch(new DeleteProjectCommand($setupProject->projectId, $data));
+        }
+
+        SetupProjectData::forgetIn($session);
+
+        return $this->responder->back();
+    }
+}

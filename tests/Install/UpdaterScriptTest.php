@@ -73,6 +73,7 @@ final class UpdaterScriptTest extends EngineTestCase
     public function test_a_running_update_beats_and_tells_the_journal_when_it_starts_and_ends(): void
     {
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+
         $folder = $this->installation();
 
         touch("{$folder}/storage/installation/updates/request");
@@ -116,15 +117,21 @@ final class UpdaterScriptTest extends EngineTestCase
     public function test_an_update_clears_the_build_cache_only_when_the_setting_says_so(): void
     {
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+
         $folder = $this->installation();
 
         touch("{$folder}/storage/installation/updates/request");
+
         file_put_contents("{$folder}/storage/installation/updates/build-cache", "keep\n");
+
         $this->round();
+
         $callsAfterKeep = $this->docker->calls();
 
         touch("{$folder}/storage/installation/updates/request");
+
         file_put_contents("{$folder}/storage/installation/updates/build-cache", "clear\n");
+
         $this->round();
 
         $this->assertNotContains('builder prune -af', $callsAfterKeep);

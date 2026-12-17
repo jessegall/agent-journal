@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\PageObject;
 use App\Http\ProjectChoices\ProjectChoiceReader;
@@ -17,6 +19,9 @@ use App\Http\Screens\Contracts\Screen;
 use App\Http\Support\SetupOptionReader;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Http\Requests\NewChatRequest;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Override;
@@ -44,6 +49,12 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(SetupOptionReader::class)]
     public SetupOptionReader $setupOptions;
+
+    #[Hidden, FromContainer(ActorsApi::class)]
+    public ActorsApi $actors;
+
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -100,7 +111,7 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The projects to choose from.
+     * The projects to choose from, then the other ways to connect one.
      *
      * @return list<ProjectChoiceData>
      */
@@ -110,6 +121,7 @@ final class ChatNewPage extends PageObject implements Screen
 
         return [
             ...$this->projectChoices->choicesFor($actor),
+            ...$this->setupOptions->newChatChoices(),
         ];
     }
 
@@ -136,6 +148,33 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
+     * The address of the chat an agent started in the folder a local start linked; none before it started.
+     *
+     * @param  list<LocalProjectStartData>  $localStarts
+     * @return Option<string>
+     */
+    private function startedChatHrefOf(array $localStarts): Option
+    {
+        $startedActorId = Option::fromValue(array_last($localStarts))
+            ->flatMap(static fn (LocalProjectStartData $start): Option => $start->startedActorId);
+
+        return $startedActorId->flatMap($this->actors->find(...))->flatMap($this->newestChatHrefOf(...));
+    }
+
+    /**
+     * The address of the agent's newest chat; none when it is in no chat yet.
+     *
+     * @param  Actor  $agent
+     * @return Option<string>
+     */
+    private function newestChatHrefOf(Actor $agent): Option
+    {
+        $inbox = Option::fromValue($this->inboxes->forActor($agent)->first());
+
+        return $inbox->map(static fn (Inbox $chat): string => route('chats.show', ['inbox' => $chat->id]));
+    }
+
+    /**
      * Builds the new chat form.
      */
     private function formOf(): NewChatFormData
@@ -147,6 +186,7 @@ final class ChatNewPage extends PageObject implements Screen
         $accounts = Account::query()->held()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');
         $url = route('chats.store');
+        $localStarts = $this->projectChoices->localStarts($this->request->session());
 
         return NewChatFormData::builder()
             ->title(__('chat.pages.new.form_of.title'))
@@ -173,8 +213,8 @@ final class ChatNewPage extends PageObject implements Screen
             ->addAccountLabel(__('chat.pages.new.form_of.add_account_label'))
             ->addAccountHref($addAccountHref)
             ->startLabel(__('chat.pages.new.form_of.start_label'))
-            ->localStarts($this->projectChoices->localStarts($this->request->session()))
-            ->connectActions($this->setupOptions->newChatActions())
+            ->localStarts($localStarts)
+            ->startedChatHref($this->startedChatHrefOf($localStarts))
             ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
             ->url($url)
             ->build();

@@ -90,7 +90,11 @@ final class CreateTurnReplyTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $this->dispatch(new PresentMessagesCommand($inbox->id, $questionIds, $this->originOf($inbox, $agent), self::TURN)));
 
-        return [$inbox, $agent, $questionIds];
+        return [
+            $inbox,
+            $agent,
+            $questionIds,
+        ];
     }
 
     /**

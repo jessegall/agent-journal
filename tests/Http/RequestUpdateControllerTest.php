@@ -36,6 +36,7 @@ final class RequestUpdateControllerTest extends EngineTestCase
         file_put_contents("{$folder}/status", "running=yes\nresult=running\nbeat=".time()."\n");
 
         $this->actor();
+
         $this->expectException(UpdateRefused::class);
 
         try {

@@ -134,7 +134,11 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work", 'INSTALLED' => 'none']);
+        $run = $this->step($docker, 'remove', [
+            'USER_ID' => '0',
+            'INSTALL_WORK' => "{$docker->home}/work",
+            'INSTALLED' => 'none',
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertFileDoesNotExist("{$docker->home}/ran");
@@ -144,7 +148,11 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work", 'DOCKER_PRESENT' => 'yes']);
+        $run = $this->step($docker, 'remove', [
+            'USER_ID' => '0',
+            'INSTALL_WORK' => "{$docker->home}/work",
+            'DOCKER_PRESENT' => 'yes',
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertFileDoesNotExist("{$docker->home}/ran");
@@ -154,7 +162,11 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work", 'INSTALLED' => 'apt-compose']);
+        $run = $this->step($docker, 'remove', [
+            'USER_ID' => '0',
+            'INSTALL_WORK' => "{$docker->home}/work",
+            'INSTALLED' => 'apt-compose',
+        ]);
 
         $ran = (string) file_get_contents("{$docker->home}/ran");
 
@@ -167,7 +179,11 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $environment = ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work", 'FAIL_AT' => 'removal'];
+        $environment = [
+            'USER_ID' => '0',
+            'INSTALL_WORK' => "{$docker->home}/work",
+            'FAIL_AT' => 'removal',
+        ];
         $run = $this->step($docker, 'remove', $environment);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
@@ -178,7 +194,11 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $environment = ['USER_ID' => '1000', 'SUDO_REMEMBERS' => 'no', 'INSTALL_WORK' => "{$docker->home}/work"];
+        $environment = [
+            'USER_ID' => '1000',
+            'SUDO_REMEMBERS' => 'no',
+            'INSTALL_WORK' => "{$docker->home}/work",
+        ];
         $run = $this->step($docker, 'remove', $environment);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);

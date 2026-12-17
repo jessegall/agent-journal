@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Domains\DomainObjectResolver;
-use App\Http\Data\PageActionData;
+use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\Setups\Contracts\SetupOption;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Pages\Setups\Data\SetupOptionData;
@@ -38,21 +38,21 @@ final readonly class SetupOptionReader
     }
 
     /**
-     * The buttons New chat shows to connect a project, from each way that New chat does not offer already.
+     * The items New chat's project list ends with to connect a project, from each way it does not offer already.
      *
-     * @return list<PageActionData>
+     * @return list<ProjectChoiceData>
      */
-    public function newChatActions(): array
+    public function newChatChoices(): array
     {
-        $actions = [];
+        $choices = [];
 
         foreach ($this->setupOptions() as $option) {
-            foreach ($option->newChatAction() as $action) {
-                $actions[] = $action;
+            foreach ($option->newChatChoice() as $choice) {
+                $choices[] = $choice;
             }
         }
 
-        return $actions;
+        return $choices;
     }
 
     /**

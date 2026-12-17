@@ -46,9 +46,7 @@ final class CredentialServiceValidatorTest extends EngineTestCase
 
     public function test_an_unreached_service_fails(): void
     {
-        Http::fake([
-            'credentials/seal' => fn () => throw new ConnectionException('no socket'),
-        ]);
+        Http::fake(['credentials/seal' => fn () => throw new ConnectionException('no socket')]);
 
         $this->app->bind(SecretStorage::class, CredentialServiceClient::class);
 

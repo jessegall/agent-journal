@@ -8,9 +8,17 @@ const posts: Record<string, unknown>[] = [];
 const forms: { errors: Record<string, string> }[] = [];
 
 const visits: { url: string; data: Record<string, unknown> }[] = [];
+const deletes: string[] = [];
+const opened: string[] = [];
+const poll = { start: vi.fn(), stop: vi.fn() };
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { post: (url: string, data: Record<string, unknown>) => visits.push({ url, data }) },
+    router: {
+        post: (url: string, data: Record<string, unknown>) => visits.push({ url, data }),
+        delete: (url: string) => deletes.push(url),
+        visit: (url: string) => opened.push(url),
+    },
+    usePoll: () => poll,
     useForm: (data: Record<string, unknown>) => {
         const form = reactive({
             ...data,
@@ -55,7 +63,6 @@ const form = {
     startLabel: "Start chat",
     startCommandLine: "Run this in a terminal to start the chat there:",
     localStarts: [],
-    connectActions: [],
     folderLabel: "Workspace",
     folderOptions: [
         {
@@ -103,6 +110,9 @@ function page(changes: Partial<NewChatFormData> = {}) {
 beforeEach(() => {
     posts.splice(0);
     visits.splice(0);
+    deletes.splice(0);
+    opened.splice(0);
+    poll.start.mockClear();
     forms.splice(0);
 });
 
@@ -201,22 +211,64 @@ it("shows the command that starts the chat for a project on the user's machine, 
 
     expect(view.get("[data-new-chat-start-command]").text()).toContain(form.startCommandLine);
     expect(view.find("[data-new-chat-start]").exists()).toBe(false);
-    expect(view.find("[data-new-chat-folder]").exists()).toBe(false);
+    expect(view.get("[data-new-chat-row='folder']").attributes("style")).toContain("display: none");
 });
 
-it("makes the local project once its item is chosen, and shows its command in place of Start chat", async () => {
-    const start = {
-        option: { value: "local-start", label: "Start chat for local project", note: null, icon: "laptop" },
+function localStart(command: string | null) {
+    return {
+        option: {
+            value: "local-start",
+            parentValue: null,
+            label: "Start chat for local project",
+            note: null,
+            icon: "laptop" as const,
+            isUnavailable: false,
+            href: null,
+        },
+        startLabel: "Start",
         createHref: "/setup/local",
-        command: null,
-        commandLine: "Run this in your project's folder:",
+        command,
+        expiresAt: command ? "2026-12-17T05:00:00+00:00" : null,
+        connectingTitle: "Connecting a local project",
+        commandLine: "Run this in your project's folder.",
+        waitingLabel: "Waiting",
+        expiresLabel: "Expires at",
+        copyLabel: "Copy",
+        copiedLabel: "Copied",
+        cancelLabel: "Cancel",
+        cancelHref: "/setup/local",
+        startedActorId: null,
     };
-    const view = page({ localStarts: [start] } as unknown as Partial<NewChatFormData>);
+}
+
+it("offers Start for a local project, hides the name, profile and agent, and makes the project on Start", async () => {
+    const view = page({ localStarts: [localStart(null)] } as unknown as Partial<NewChatFormData>);
 
     (view.getComponent("[data-new-chat-project]") as VueWrapper).vm.$emit("update:modelValue", "local-start");
     await view.vm.$nextTick();
 
+    expect(view.get("[data-new-chat-row='name']").attributes("style")).toContain("display: none");
+    expect(view.get("[data-new-chat-row='profile']").attributes("style")).toContain("display: none");
+    expect(view.get("[data-new-chat-start]").text()).toBe("Start");
+    expect(visits).toHaveLength(0);
+
+    await view.get("form").trigger("submit");
+
     expect(visits[0]).toMatchObject({ url: "/setup/local", data: { startsChat: true } });
-    expect(view.find("[data-new-chat-start]").exists()).toBe(false);
-    expect(view.get("[data-new-chat-start-command]").text()).toContain(start.commandLine);
+});
+
+it("shows only the command and Cancel while it connects, reads again, and opens the chat once it started", async () => {
+    const view = page({ localStarts: [localStart("curl x | sh")] } as unknown as Partial<NewChatFormData>);
+
+    expect(view.get("form").attributes("style")).toContain("display: none");
+    expect(view.find("local-project-connecting-stub").exists()).toBe(true);
+    expect(poll.start).toHaveBeenCalled();
+
+    (view.getComponent({ name: "LocalProjectConnecting" }) as VueWrapper).vm.$emit("cancel");
+
+    expect(deletes).toEqual(["/setup/local"]);
+
+    await view.setProps({ form: { ...form, localStarts: [localStart("curl x | sh")], startedChatHref: "/chats/1" } });
+
+    expect(opened).toEqual(["/chats/1"]);
 });

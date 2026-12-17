@@ -4,8 +4,9 @@ import IconButton from "@components/button/IconButton.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import { clockTime } from "@shared/format";
 import { useCopy } from "@shared/useCopy";
+import { useFollowBottom } from "@shared/useFollowBottom";
 import type { LogLineData, ServiceLogData, ServicesData } from "@/generated/types/core";
-import { computed, nextTick, useTemplateRef, watch } from "vue";
+import { computed, useTemplateRef } from "vue";
 
 /**
  * The log of the open container in the panel beside the services: its name with the button to copy it, a note when
@@ -34,27 +35,17 @@ const body = useTemplateRef<HTMLDivElement>("body");
 
 const { copy } = useCopy();
 
+useFollowBottom(body, () => props.serviceLog.lines);
+
 // ----------[ Computed ]----------
 
 const text = computed(() => props.serviceLog.lines.map(lineText).join("\n"));
-
-// ----------[ Watchers ]----------
-
-watch(() => props.serviceLog.container, scrollToNewest, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
 usePoll(POLL_INTERVAL, { only: ["serviceLog"] }, { background: "pause" });
 
 // ----------[ Methods ]----------
-
-async function scrollToNewest(): Promise<void> {
-    await nextTick();
-
-    if (body.value) {
-        body.value.scrollTop = body.value.scrollHeight;
-    }
-}
 
 function lineText(line: LogLineData): string {
     return line.text;

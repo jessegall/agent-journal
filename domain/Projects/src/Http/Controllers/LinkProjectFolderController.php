@@ -33,6 +33,9 @@ final readonly class LinkProjectFolderController
 
         $key = $project->refresh()->getLink()->key()->getOrThrow(ProjectRefused::linkCodeRefused());
 
-        return new Response("status=linked\nkey={$key}\n", 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+        return new Response("status=linked\nkey={$key}\n", 200, [
+            'Content-Type' => 'text/plain',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 }

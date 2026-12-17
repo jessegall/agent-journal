@@ -124,18 +124,17 @@ final class ChatNewPageTest extends EngineTestCase
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->where('form.projects', []));
     }
 
-    public function test_the_projects_list_only_projects_and_git_is_connected_from_a_button_of_its_own(): void
+    public function test_the_project_list_ends_with_connecting_a_git_repository(): void
     {
         $this->actor();
 
         $ready = $this->readyProject();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('form.projects', 1)
+            ->has('form.projects', 2)
             ->where('form.projects.0.option.value', $ready->id)
-            ->where('form.connectActions.0.label', __('integrations.setups.github_option.new_chat_label'))
-            ->where('form.connectActions.0.href', route('projects.add.github'))
-            ->has('form.connectActions', 1));
+            ->where('form.projects.1.option.label', __('integrations.setups.github_option.new_chat_label'))
+            ->where('form.projects.1.option.href', route('projects.add.github')));
     }
 
     public function test_a_local_project_can_be_chosen_and_gives_the_command_that_starts_its_chat(): void
@@ -152,7 +151,7 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.projects.0.startCommand', "cd '/Users/someone/it'\\''s mine' && journal"));
     }
 
-    public function test_the_item_for_a_local_project_gives_its_command_once_its_project_is_made(): void
+    public function test_the_item_for_a_local_project_gives_its_command_expiry_and_cancel_once_its_project_is_made(): void
     {
         $this->actor();
 
@@ -163,7 +162,10 @@ final class ChatNewPageTest extends EngineTestCase
         $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.localStarts.0.command', fn (string $command): bool => str_contains($command, '/projects/link/')));
+            ->where('form.localStarts.0.command', fn (string $command): bool => str_contains($command, '/projects/link/'))
+            ->where('form.localStarts.0.expiresAt', fn (string $time): bool => $time !== '')
+            ->where('form.localStarts.0.cancelHref', route('setup.connect.local.destroy'))
+            ->where('form.startedChatHref', null));
     }
 
     /**

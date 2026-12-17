@@ -131,6 +131,7 @@ final class WalkResult
     public function addStartedChild(StartedChild $started): void
     {
         $this->startedChildren[$this->reachedFrames][] = $started;
+
         $this->messages = [
             ...$this->messages,
             ...$started->entered->messages,
