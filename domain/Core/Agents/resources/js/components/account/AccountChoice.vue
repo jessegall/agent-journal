@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onlyWayOf } from "./signInWays";
 import { computed } from "vue";
 import OptionCards from "@components/form/OptionCards.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
@@ -47,7 +48,7 @@ function markOf(value: string) {
 
 function chooseProvider(value: string): void {
     provider.value = value;
-    method.value = null;
+    method.value = onlyWayOf(props.dialog, value);
 }
 </script>
 

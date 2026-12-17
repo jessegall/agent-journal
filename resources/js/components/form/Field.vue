@@ -21,7 +21,8 @@ const props = withDefaults(
         hint?: string;
         placeholder?: string;
         error?: string;
-        size?: "md" | "sm";
+        size?: "lg" | "md" | "sm";
+        isLabelHidden?: boolean;
         inline?: boolean;
         width?: number;
         multiline?: boolean;
@@ -40,6 +41,7 @@ const props = withDefaults(
         placeholder: undefined,
         error: undefined,
         size: "md",
+        isLabelHidden: false,
         width: undefined,
         multiline: false,
         rows: 3,
@@ -78,6 +80,7 @@ const describedBy = computed(
 );
 
 const invalid = computed(() => (props.error ? true : undefined));
+const labelLook = computed(() => labelLookOf(props.isLabelHidden, props.inline));
 
 const inputType = computed(() => {
     if (props.secret) return "password";
@@ -98,6 +101,12 @@ const autocompleteValue = computed(() => {
 });
 
 // ----------[ Methods ]----------
+
+function labelLookOf(isHidden: boolean, isInline: boolean): string | undefined {
+    if (isHidden) return "sr-only";
+
+    return isInline ? "w-16 shrink-0 text-small text-text-3" : undefined;
+}
 
 function submitFromKeys(event: KeyboardEvent): void {
     if (event.key !== "Enter") {
@@ -125,7 +134,7 @@ defineExpose({
         :class="inline ? 'flex items-center gap-3' : 'flex flex-col'"
         :style="width ? { width: `${width}px` } : undefined"
     >
-        <FieldLabel :for="inputId" :class="inline && 'w-16 shrink-0 text-small text-text-3'" data-field-label>
+        <FieldLabel :for="inputId" :class="labelLook" data-field-label>
             {{ label }}
         </FieldLabel>
         <slot :id="inputId" :described-by="describedBy" :invalid="invalid">

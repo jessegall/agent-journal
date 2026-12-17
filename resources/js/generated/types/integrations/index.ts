@@ -87,6 +87,10 @@ readonly repository: string,
 readonly branch: string,
 readonly commit: string,
 };
+export type CreateRepositoryPublicationData = {
+readonly name: string,
+readonly visibility: RepositoryVisibility,
+};
 export type GithubCommandData = {
 continueLabel: string,
 commandLine: string,
@@ -350,6 +354,12 @@ export type ManifestReading = {
 readonly services: Record<string, IntegrationManifestData>,
 readonly diagnostics: ManifestDiagnosticData[],
 };
+export type PushAttempt = {
+readonly containerName: string,
+readonly repository: string,
+readonly volume: string,
+readonly loginToken: string,
+};
 export type RenewIntegrationAccountData = {
 readonly token: string,
 readonly approval: string,
@@ -380,6 +390,18 @@ readonly repository: string,
 readonly branch: string,
 readonly commit: string,
 };
+export type RepositoryPublicationResource = {
+readonly id: string,
+readonly accountId: string,
+readonly projectId: string,
+readonly name: string,
+readonly visibility: RepositoryVisibility,
+readonly status: RepositoryPublicationStatus,
+readonly repository: string | null,
+readonly note: string,
+};
+export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
+export type RepositoryVisibility = 'private' | 'public';
 export type SealedIntegrationToken = {
 readonly identity: IntegrationIdentity,
 readonly reference: string,
@@ -396,6 +418,9 @@ readonly importId: string | null,
 export type StartCloneAttemptData = {
 readonly tokenDigest: string,
 };
+export type StartPushAttemptData = {
+readonly tokenDigest: string,
+};
 export type UpdateIntegrationAccountData = {
 readonly code: string,
 readonly token: string,
@@ -403,5 +428,10 @@ readonly approval?: string,
 };
 export type UpdateRepositoryImportData = {
 readonly status: RepositoryImportStatus,
+readonly note: string,
+};
+export type UpdateRepositoryPublicationData = {
+readonly status: RepositoryPublicationStatus,
+readonly repository?: string,
 readonly note: string,
 };

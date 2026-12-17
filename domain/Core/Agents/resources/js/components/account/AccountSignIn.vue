@@ -3,6 +3,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import AccountChoice from "./AccountChoice.vue";
+import { onlyWayOf } from "./signInWays";
 import AccountLoginStep from "./AccountLoginStep.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
@@ -92,7 +93,9 @@ onBeforeUnmount(cancelRunningLogin);
 // ----------[ Methods ]----------
 
 function firstMethod(): string | null {
-    const ways = props.dialog.providers.find((choice) => choice.value === RUNNING?.provider)?.signIns;
+    if (RUNNING === undefined) return onlyWayOf(props.dialog, provider.value);
+
+    const ways = props.dialog.providers.find((choice) => choice.value === RUNNING.provider)?.signIns;
 
     return ways?.find((choice) => choice.isLogin)?.value ?? null;
 }

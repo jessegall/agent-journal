@@ -53,7 +53,10 @@ const dialog = {
     url: "/setup/accounts",
     loginUrl: "/accounts/logins",
     startingText: "Starting",
+    signInStepTitle: "Sign in",
+    signInStepLine: "It opened in a new tab",
     openLinkLabel: "Open the sign-in page",
+    codeStepTitle: "Paste the code",
     deviceCodeText: "Enter this code",
     codeLabel: "Code",
     codeHint: "Paste the code",
@@ -162,6 +165,22 @@ describe("AddAccountDialog", () => {
         expect(open).toHaveBeenCalledWith("", "_blank");
         expect(tab.location.href).toBe(waitingLogin.challengeUrl);
         expect(tab.close).not.toHaveBeenCalled();
+        open.mockRestore();
+        view.unmount();
+    });
+
+    it("starts a provider's only way to sign in without asking which", async () => {
+        const onlyLogin = { ...dialog, providers: [{ ...dialog.providers[0]!, signIns: [dialog.providers[0]!.signIns[0]!] }] };
+        const open = vi.spyOn(window, "open").mockReturnValue(null);
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: onlyLogin, accountLogins: [] },
+            attachTo: document.body,
+        });
+
+        [...document.body.querySelectorAll("button")].find((button) => button.textContent?.includes("Continue"))?.click();
+        await flushPromises();
+
+        expect(post).toHaveBeenCalledWith("/accounts/logins", expect.anything());
         open.mockRestore();
         view.unmount();
     });

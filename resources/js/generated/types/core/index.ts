@@ -188,9 +188,6 @@ export type ClassificationRuleSetData = {
 readonly programs: Record<string, ProgramRuleSetData>,
 readonly wrappers: Record<string, WrapperRuleData>,
 };
-export type ClaudeAccountStatus = {
-readonly email: string | null,
-};
 export type CodeBlockData = {
 readonly key: string,
 readonly code: string,

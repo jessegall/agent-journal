@@ -2,6 +2,7 @@
 import CopyButton from "@components/button/CopyButton.vue";
 import { useForm } from "@inertiajs/vue3";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
+import NumberedStep from "@components/list/NumberedStep.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Field from "@components/form/Field.vue";
 import CenteredState from "@components/layout/CenteredState.vue";
@@ -55,32 +56,42 @@ function sendCode(loginId: string): void {
         </OutcomeNotice>
     </template>
     <template v-else>
-        <div class="flex flex-1 flex-col gap-3" data-account-login>
-            <template v-if="login.challengeUrl">
-                <SecondaryButton :href="login.challengeUrl" class="self-start" data-open-sign-in>
-                    {{ dialog.openLinkLabel }}
-                </SecondaryButton>
-            </template>
+        <ol class="m-0 flex flex-1 list-none flex-col gap-5 p-0" data-account-login>
+            <NumberedStep :number="1" :title="dialog.signInStepTitle" :line="dialog.signInStepLine">
+                <template v-if="login.challengeUrl">
+                    <SecondaryButton :href="login.challengeUrl" class="self-start" data-open-sign-in>
+                        {{ dialog.openLinkLabel }}
+                    </SecondaryButton>
+                </template>
+            </NumberedStep>
             <template v-if="login.challengeCode">
-                <p class="text-field text-text-2">{{ dialog.deviceCodeText }}</p>
-                <div class="flex items-center gap-2">
-                    <p class="font-mono text-title tracking-[0.2em] text-text" data-device-code>
-                        {{ login.challengeCode }}
-                    </p>
-                    <CopyButton :text="login.challengeCode" data-copy-device-code />
-                </div>
-                <OutcomeText>{{ dialog.waitingText }}</OutcomeText>
+                <NumberedStep :number="2" :title="dialog.deviceCodeText">
+                    <div class="flex items-center gap-2">
+                        <p class="font-mono text-title tracking-[0.2em] text-text" data-device-code>
+                            {{ login.challengeCode }}
+                        </p>
+                        <CopyButton :text="login.challengeCode" data-copy-device-code />
+                    </div>
+                    <div class="flex items-center gap-2 text-small text-text-3">
+                        <Spinner />
+                        {{ dialog.waitingText }}
+                    </div>
+                </NumberedStep>
             </template>
             <template v-else>
-                <form :id="formId" class="flex flex-col gap-3" @submit.prevent="sendCode(login.id)">
-                    <Field
-                        v-model="codeForm.code"
-                        :label="dialog.codeLabel"
-                        :hint="dialog.codeHint"
-                        :error="codeForm.errors.code"
-                    />
-                </form>
+                <NumberedStep :number="2" :title="dialog.codeStepTitle" :line="dialog.codeHint">
+                    <form :id="formId" @submit.prevent="sendCode(login.id)">
+                        <Field
+                            v-model="codeForm.code"
+                            :label="dialog.codeLabel"
+                            :placeholder="dialog.codeLabel"
+                            :error="codeForm.errors.code"
+                            size="lg"
+                            is-label-hidden
+                        />
+                    </form>
+                </NumberedStep>
             </template>
-        </div>
+        </ol>
     </template>
 </template>

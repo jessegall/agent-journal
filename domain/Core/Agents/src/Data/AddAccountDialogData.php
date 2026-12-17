@@ -49,7 +49,10 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $url
      * @param  string  $loginUrl
      * @param  string  $startingText
+     * @param  string  $signInStepTitle
+     * @param  string  $signInStepLine
      * @param  string  $openLinkLabel
+     * @param  string  $codeStepTitle
      * @param  string  $deviceCodeText
      * @param  string  $codeLabel
      * @param  string  $codeHint
@@ -74,7 +77,10 @@ final class AddAccountDialogData extends JournalData
         public readonly string $url,
         public readonly string $loginUrl,
         public readonly string $startingText,
+        public readonly string $signInStepTitle,
+        public readonly string $signInStepLine,
         public readonly string $openLinkLabel,
+        public readonly string $codeStepTitle,
         public readonly string $deviceCodeText,
         public readonly string $codeLabel,
         public readonly string $codeHint,
@@ -139,7 +145,10 @@ final class AddAccountDialogData extends JournalData
             ->url($url)
             ->loginUrl(route('accounts.logins.store'))
             ->startingText(__('agents.add_account_dialog.of_providers.starting_text'))
+            ->signInStepTitle(__('agents.add_account_dialog.of_providers.sign_in_step_title'))
+            ->signInStepLine(__('agents.add_account_dialog.of_providers.sign_in_step_line'))
             ->openLinkLabel(__('agents.add_account_dialog.of_providers.open_link_label'))
+            ->codeStepTitle(__('agents.add_account_dialog.of_providers.code_step_title'))
             ->deviceCodeText(__('agents.add_account_dialog.of_providers.device_code_text'))
             ->codeLabel(__('agents.add_account_dialog.of_providers.code_label'))
             ->codeHint(__('agents.add_account_dialog.of_providers.code_hint'))

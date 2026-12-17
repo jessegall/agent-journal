@@ -77,12 +77,12 @@ return [
     'add_account_dialog.header_actions.label' => 'Add account',
     'add_account_dialog.of_providers.back_label' => 'Back',
     'add_account_dialog.of_providers.choose_hint' => 'Choose a way to sign in to continue.',
-    'add_account_dialog.of_providers.code_hint' => 'Paste the code the sign-in page gives you.',
+    'add_account_dialog.of_providers.code_hint' => 'The sign-in page shows it once you have signed in.',
     'add_account_dialog.of_providers.code_label' => 'Code',
     'add_account_dialog.of_providers.connect_label' => 'Connect',
     'add_account_dialog.of_providers.connected_title' => 'Connected',
     'add_account_dialog.of_providers.continue_label' => 'Continue',
-    'add_account_dialog.of_providers.device_code_text' => 'Enter this code on the sign-in page:',
+    'add_account_dialog.of_providers.device_code_text' => 'Enter this code there',
     'add_account_dialog.of_providers.done_label' => 'Done',
     'add_account_dialog.of_providers.failed_title' => 'Sign-in failed',
     'add_account_dialog.of_providers.method_label' => 'How to sign in',
@@ -94,6 +94,9 @@ return [
     'add_account_dialog.of_providers.try_again_label' => 'Try again',
     'add_account_dialog.of_providers.waiting_text' => 'Waiting for the sign-in to finish…',
     'add_account_dialog.sign_in_again_action.label' => 'Sign in again',
+    'add_account_dialog.of_providers.sign_in_step_title' => 'Sign in',
+    'add_account_dialog.of_providers.sign_in_step_line' => 'The sign-in page opened in a new tab. Open it again if you closed it.',
+    'add_account_dialog.of_providers.code_step_title' => 'Paste the code',
 
     // ----------[ Empty Notice ]----------
 

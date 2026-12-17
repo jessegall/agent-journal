@@ -685,6 +685,7 @@ readonly madeAt: string,
 export type UpdateProjectData = {
 readonly name?: string,
 readonly folder?: string,
+readonly remote?: string,
 };
 export type UpdateProjectLinkData = {
 readonly choice: ProjectLinkChoice,

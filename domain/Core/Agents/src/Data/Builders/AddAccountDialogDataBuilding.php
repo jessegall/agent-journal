@@ -33,7 +33,10 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'url',
         'loginUrl',
         'startingText',
+        'signInStepTitle',
+        'signInStepLine',
         'openLinkLabel',
+        'codeStepTitle',
         'deviceCodeText',
         'codeLabel',
         'codeHint',
@@ -198,6 +201,28 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the sign in step title set.
+     *
+     * @param  string  $signInStepTitle
+     * @return self
+     */
+    public function signInStepTitle(string $signInStepTitle): self
+    {
+        return $this->with('signInStepTitle', $signInStepTitle);
+    }
+
+    /**
+     * The builder with the sign in step line set.
+     *
+     * @param  string  $signInStepLine
+     * @return self
+     */
+    public function signInStepLine(string $signInStepLine): self
+    {
+        return $this->with('signInStepLine', $signInStepLine);
+    }
+
+    /**
      * The builder with the open link label set.
      *
      * @param  string  $openLinkLabel
@@ -206,6 +231,17 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function openLinkLabel(string $openLinkLabel): self
     {
         return $this->with('openLinkLabel', $openLinkLabel);
+    }
+
+    /**
+     * The builder with the code step title set.
+     *
+     * @param  string  $codeStepTitle
+     * @return self
+     */
+    public function codeStepTitle(string $codeStepTitle): self
+    {
+        return $this->with('codeStepTitle', $codeStepTitle);
     }
 
     /**

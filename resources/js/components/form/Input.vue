@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from "vue";
 
 /**
- * A one-line text input in the shared input look, md or sm, or the hidden input files are picked with, whose border turns to danger when invalid; `bare` drops the
+ * A one-line text input in the shared input look, lg, md or sm, or the hidden input files are picked with, whose border turns to danger when invalid; `bare` drops the
  * box for an input inside another control. A parent holding it by ref can focus() it.
  */
 
@@ -10,7 +10,7 @@ import { computed, useTemplateRef } from "vue";
 
 const props = withDefaults(
     defineProps<{
-        size?: "md" | "sm";
+        size?: "lg" | "md" | "sm";
         invalid?: boolean;
         bare?: boolean;
         file?: boolean;
@@ -32,6 +32,12 @@ const emit = defineEmits<{
 
 const value = defineModel<string>({ default: "" });
 
+const SIZES: Record<"lg" | "md" | "sm", string> = {
+    lg: "h-10 text-[15px]",
+    md: "h-7.5",
+    sm: "h-7 min-h-7 px-[9px]",
+};
+
 // ----------[ State ]----------
 
 const element = useTemplateRef<HTMLInputElement>("element");
@@ -43,7 +49,7 @@ const look = computed(() => {
         return "min-w-0 bg-transparent text-field text-text outline-none placeholder:text-text-4";
     }
 
-    return ["input", props.size === "sm" ? "h-7 min-h-7 px-[9px]" : "h-7.5"];
+    return ["input", SIZES[props.size]];
 });
 
 // ----------[ Methods ]----------
