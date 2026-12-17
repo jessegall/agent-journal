@@ -10,11 +10,13 @@ use App\Engine\Testing\MockServer;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Support\Terminal\BundlesWaiter;
 use Tests\Support\Terminal\ReadsRecordedRequests;
 
 #[ScriptTest('resources/terminal/wait-for-work.sh')]
 final class TerminalWaiterScriptTest extends EngineTestCase
 {
+    use BundlesWaiter;
     use ReadsRecordedRequests;
 
     private const string RUN_TOKEN = 'token-of-the-terminal-run';
@@ -38,7 +40,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         File::put("{$folder}/origin", $journal->address()."\n");
 
-        $waiter = base_path('resources/terminal/wait-for-work.sh');
+        $waiter = $this->waiterIn($folder, 'codex');
         $program = 'sh "$0" codex "$1" & sleep '.self::PROGRAM_SECONDS;
 
         $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin", 'JOURNAL_TOKEN' => self::RUN_TOKEN])
@@ -73,7 +75,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         File::put("{$folder}/origin", $journal->address()."\n");
 
-        $waiter = base_path('resources/terminal/wait-for-work.sh');
+        $waiter = $this->waiterIn($folder, 'codex');
         $program = 'sh "$0" codex "$1" & sleep '.self::PROGRAM_SECONDS;
 
         $environment = [

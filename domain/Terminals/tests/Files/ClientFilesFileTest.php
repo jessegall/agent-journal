@@ -13,10 +13,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Terminal\BundlesWaiter;
 
 #[Tests(ClientFilesFile::class)]
 final class ClientFilesFileTest extends EngineTestCase
 {
+    use BundlesWaiter;
+
     /**
      * The sample unanswered origin.
      */
@@ -355,6 +358,16 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringContainsString(self::QUEUED_FOR_THREAD.self::WAKE_LINE, $queued);
     }
 
+    public function test_a_channel_named_for_codex_falls_back_to_its_queue_as_codex_has_no_channel(): void
+    {
+        $result = $this->runWaiter('codex', 'channel', isChannelOpen: true);
+
+        $queued = File::get("{$this->waiterFolder}/codex.log");
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString(self::QUEUED_FOR_THREAD.self::WAKE_LINE, $queued);
+    }
+
     /**
      * Runs a program behind the terminal display with the keys none, switch, paste, around, typing or editing, and gives what the terminal showed.
      */
@@ -480,7 +493,7 @@ final class ClientFilesFileTest extends EngineTestCase
         try {
             return Process::timeout(20)->env($environment)->run([
                 'sh',
-                base_path('resources/terminal/wait-for-work.sh'),
+                $this->waiterIn($folder, $program),
                 $program,
                 $folder,
             ]);

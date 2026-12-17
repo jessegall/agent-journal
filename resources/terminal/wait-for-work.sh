@@ -1,7 +1,7 @@
 #!/bin/sh
-# Waits beside a program in a terminal until work waits for its agent, then reaches the program the way its owner chose:
-# through the exit of Claude's background hook, or a line queued for Codex's conversation. One waiter lives for each chat.
-# Usage: wait-for-work.sh <claude|codex> <chat folder>
+# Waits beside a program in a terminal until work waits for its agent, then reaches the program the way its owner chose,
+# or the program's own way from its wake file. One waiter lives for each chat.
+# Usage: wait-for-work.sh <program> <chat folder>
 set -u
 
 main() {
@@ -9,6 +9,7 @@ main() {
     program=$1
     folder=$2
     program_pid=$PPID
+    load_wake_file "$program" || exit 0
     origin=$(read_origin) || exit 0
     take_lock "$folder" || exit 0
     # shellcheck disable=SC2064
@@ -21,13 +22,22 @@ main() {
         take_processes "$origin" "$folder"
         status=$(ask_wake "$origin" "$answer")
         case "$status" in
-            200) wake_program "$(chosen_way "$program" "$answer.headers" "$folder")" "$folder" "$answer"; delay=2 ;;
+            200) wake_program "$(chosen_way "$answer.headers" "$folder")" "$folder" "$answer"; delay=2 ;;
             204) delay=2 ;;
             401|403|404) mark_disconnected "$folder"; exit 0 ;;
             *) delay=$(longer_delay "$delay") ;;
         esac
         sleep "$delay"
     done
+}
+
+# The program's wake file beside this script says how to reach it; a program without one is not waited for.
+load_wake_file() {
+    local file
+    file="$(dirname "$0")/lib/wake/$1.sh"
+    [ -f "$file" ] || return 1
+    # shellcheck disable=SC1090
+    . "$file"
 }
 
 read_origin() {
@@ -118,21 +128,15 @@ sign_now_and_then() {
     printf '%s\n' $(( $2 + 1 ))
 }
 
-# The way the journal's answer names; the program's own way when it names none or one this waiter cannot take yet.
+# The way the journal's answer names; the program's own way when it names none or one the program cannot take yet.
 chosen_way() {
     local way
-    way=$(tr -d '\r' < "$2" 2> /dev/null | sed -n 's/^[Jj]ournal-[Ww]ake-[Ww]ay: *//p' | head -n 1)
+    way=$(tr -d '\r' < "$1" 2> /dev/null | sed -n 's/^[Jj]ournal-[Ww]ake-[Ww]ay: *//p' | head -n 1)
     case "$way" in
-        background_hook | queue) printf '%s\n' "$way" ;;
-        typing) is_behind_display && printf 'typing\n' || own_way "$1" ;;
-        channel) is_channel_open "$3" && printf 'channel\n' || own_way "$1" ;;
-        *) own_way "$1" ;;
+        typing) is_behind_display && printf 'typing\n' || printf 'own\n' ;;
+        channel) takes_channel "$2" && printf 'channel\n' || printf 'own\n' ;;
+        *) printf 'own\n' ;;
     esac
-}
-
-# The channel beside Claude says it is open once Claude took it.
-is_channel_open() {
-    [ -f "$1/channel-open" ]
 }
 
 # Typing needs the display that owns the program's terminal.
@@ -140,34 +144,12 @@ is_behind_display() {
     [ -d "${JOURNAL_DISPLAY_FOLDER:-}" ]
 }
 
-own_way() {
-    case "$1" in
-        claude) printf 'background_hook\n' ;;
-        *) printf 'queue\n' ;;
-    esac
-}
-
 wake_program() {
     case "$1" in
-        background_hook) wake_claude "$3" ;;
-        queue) wake_codex "$2" "$3" ;;
         typing) leave_line_for_display "$3" ;;
         channel) leave_line_for_channel "$2" "$3" ;;
+        *) wake_by_own_way "$2" "$3" ;;
     esac
-}
-
-# Claude starts a turn with what a background hook writes to its error output when the hook ends with 2.
-wake_claude() {
-    cat "$1" >&2
-    exit 2
-}
-
-# Codex takes a queued line as a turn of its own once it is idle and its prompt is empty.
-wake_codex() {
-    local thread
-    thread=$(cat "$1/session" 2> /dev/null)
-    [ -n "$thread" ] || return 0
-    env CODEX_HOME="$1" codex queue --thread "$thread" --message "$(cat "$2")" > /dev/null 2>&1 || return 0
 }
 
 # The display types the line once nobody types; it is written whole before the display can see it.
