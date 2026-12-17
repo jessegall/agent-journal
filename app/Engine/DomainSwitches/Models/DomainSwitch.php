@@ -109,13 +109,16 @@ final class DomainSwitch extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses switching off a domain the journal cannot run without.
+     * Refuses switching off a domain the journal cannot run without, or one that, with the domains that go off with it,
+     * still runs work.
      */
     private static function assertSwitchable(SwitchedDomain $domain, UpdateDomainSwitchData $data): void
     {
         $isCoreSwitchedOff = $domain->isCore && ! $data->isOn;
+        $isBusySwitchedOff = $domain->runningWork !== [] && ! $data->isOn;
 
         throw_if($isCoreSwitchedOff, DomainSwitchRefused::coreDomain($domain->label));
+        throw_if($isBusySwitchedOff, DomainSwitchRefused::busy($domain->label, $domain->runningWork));
     }
 
     // ----------[ Scopes ]----------

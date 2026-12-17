@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\RunningWorkReader;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Dto\CreateDomainSwitch;
 use App\Engine\DomainSwitches\Dto\SwitchedDomain;
@@ -20,7 +21,10 @@ use Generator;
 #[Handles(UpdateDomainSwitchCommand::class)]
 final readonly class UpdateDomainSwitchHandler extends CommandHandler
 {
-    public function __construct(private DomainRegistry $domains) {}
+    public function __construct(
+        private DomainRegistry $domains,
+        private RunningWorkReader $work,
+    ) {}
 
     /**
      * Switches the domain on or off, creating its switch at its first change; the workers reload after the commit.
@@ -46,16 +50,22 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
     }
 
     /**
-     * The domain as its switch reads it: its name, whether it is a core domain, and the domains it requires.
+     * The domain as its switch reads it: its name, whether it is a core domain, the domains it requires, and the work
+     * it and the domains that go off with it run now.
      */
     private function switchedDomainOf(Domain $domain): SwitchedDomain
     {
         $required = array_map(get_class(...), $this->domains->requirementsOf($domain));
+        $affected = [
+            $domain,
+            ...$this->domains->dependantsOf($domain),
+        ];
 
         return SwitchedDomain::from([
             'label' => $domain->title(),
             'isCore' => $domain instanceof CoreDomain,
             'required' => $required,
+            'runningWork' => $this->work->linesOf($affected),
         ]);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\DomainSwitches;
 
 use App\Engine\Bus\CommandBus;
+use App\Engine\Domains\Contracts\RunningWorkSource;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Events\DomainSwitchUpdated;
@@ -16,6 +17,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Autofill\AutofillDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Memory\MemoryDomain;
+use Domain\Toolkits\Images\RunningToolkitWork;
+use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Bus;
 use Override;
 
@@ -94,6 +97,27 @@ final class UpdateDomainSwitchTest extends EngineTestCase
     /**
      * Switches the domain the key names on or off.
      */
+    public function test_a_domain_that_runs_work_or_whose_dependant_does_is_not_switched_off_until_it_is_done(): void
+    {
+        $this->app->instance(RunningToolkitWork::class, new class implements RunningWorkSource
+        {
+            #[Override]
+            public function runningWork(): array
+            {
+                return ['Building the toolkit of Writer'];
+            }
+        });
+
+        $this->assertThrows(fn () => $this->switch('toolkits', false), DomainSwitchRefused::class);
+        $this->assertThrows(fn () => $this->switch('profiles', false), DomainSwitchRefused::class);
+        $this->assertSame([], $this->switchedOff());
+
+        $this->app->forgetInstance(RunningToolkitWork::class);
+        $this->switch('toolkits', false);
+
+        $this->assertSame([ToolkitsDomain::class], $this->switchedOff());
+    }
+
     private function switch(string $domain, bool $isOn): void
     {
         $data = UpdateDomainSwitchData::from(['isOn' => $isOn]);

@@ -15,6 +15,10 @@ use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Models\Document;
+use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
+use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
+use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
+use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Models\Memory;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -45,11 +49,16 @@ final class RunReaderActionControllerTest extends EngineTestCase
         foreach ([
             CreateChatMarkCommand::class,
             ShowRecordCommand::class,
+            CreateIntegrationAccountCommand::class,
+            UpdateIntegrationAccountCommand::class,
+            StartCloneAttemptCommand::class,
+            UpdateRepositoryImportCommand::class,
         ] as $command) {
             $this->withExceptionHandling()->post(ReaderActionAddress::of($command, 'nothing'))->assertNotFound();
         }
 
         $this->assertDatabaseCount('chat_marks', 0);
+        $this->assertDatabaseCount('integration_accounts', 0);
     }
 
     public function test_an_action_runs_its_command_on_the_record_and_goes_back_with_its_notice(): void

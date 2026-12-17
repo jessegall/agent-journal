@@ -22,6 +22,21 @@ final class DomainSwitchRefused extends DomainRefusal
     }
 
     /**
+     * Refuses switching off a domain while it, or a domain that goes off with it, still runs work.
+     *
+     * @param  string  $label
+     * @param  list<string>  $runningWork
+     * @return self
+     */
+    public static function busy(string $label, array $runningWork): self
+    {
+        $work = implode(', ', $runningWork);
+        $message = __('core.engine.domain_switches.refused.busy', ['label' => $label, 'work' => $work]);
+
+        return new self('domain_switch.busy', $message);
+    }
+
+    /**
      * Refuses a key no listed domain has.
      */
     public static function unknown(string $key): self

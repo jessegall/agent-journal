@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\RunningWorkSource;
 use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Sessions\DriverRunStore;
@@ -39,6 +40,30 @@ final readonly class RunningWorkReader
                 ...$lines,
                 ...$this->sourceOf($source)->runningWork(),
             ];
+        }
+
+        return $lines;
+    }
+
+    /**
+     * One line per piece of work the domains run now; none while they run nothing.
+     *
+     * @param  list<Domain>  $domains
+     * @return list<string>
+     */
+    public function linesOf(array $domains): array
+    {
+        $lines = [];
+
+        foreach ($domains as $domain) {
+            if ($domain instanceof RunningWorkSourceProvider) {
+                foreach (self::sourcesOf($domain) as $source) {
+                    $lines = [
+                        ...$lines,
+                        ...$this->sourceOf($source)->runningWork(),
+                    ];
+                }
+            }
         }
 
         return $lines;

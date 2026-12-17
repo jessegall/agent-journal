@@ -249,6 +249,7 @@ return [
     'engine.bus.actor_type_refused' => ':command can only be run by a :type.',
     'engine.bus.command_value_missing.named' => ':short_name needs :name. Fill it in and try again.',
     'engine.bus.refused_by_state' => 'A script blocked this.',
+    'engine.domain_switches.refused.busy' => ':label is still busy: :work. Switch it off once that work is done.',
     'engine.domain_switches.refused.core_domain' => 'The journal cannot run without :label, so it stays on.',
     'engine.domain_switches.refused.unknown' => 'The journal has no domain called :key. Choose one in the settings.',
     'engine.domains.running_work_reader.agent' => ':name is working',

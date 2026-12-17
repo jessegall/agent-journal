@@ -17,10 +17,12 @@ final class SwitchedDomain extends JournalDto
      * @param  string  $label
      * @param  bool  $isCore
      * @param  list<class-string<Domain>>  $required
+     * @param  list<string>  $runningWork
      */
     public function __construct(
         public readonly string $label,
         public readonly bool $isCore,
         public readonly array $required,
+        public readonly array $runningWork,
     ) {}
 }
