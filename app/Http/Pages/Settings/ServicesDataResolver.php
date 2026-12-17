@@ -133,7 +133,7 @@ final readonly class ServicesDataResolver implements PageResolver
         return AgentContainerItemData::from([
             'container' => $name,
             'purpose' => $this->purposeOf($name),
-            'owner' => $this->ownerOf($name),
+            'owner' => $this->ownerOf($container),
             'isRunning' => $container->state === 'running',
             'statusLabel' => $this->stateLabel($container->state),
             'createdAt' => $createdAt,
@@ -154,17 +154,11 @@ final readonly class ServicesDataResolver implements PageResolver
     }
 
     /**
-     * The name of the agent whose container it is; empty for a container of no agent.
+     * The name of the agent whose program the container runs; empty for a container of no agent.
      */
-    private function ownerOf(string $name): string
+    private function ownerOf(ContainerSummary $container): string
     {
-        if (! str_starts_with($name, AgentContainer::NAME_PREFIX)) {
-            return '';
-        }
-
-        $actorId = strtoupper(substr($name, strlen(AgentContainer::NAME_PREFIX)));
-
-        return $this->names->nameOf($actorId);
+        return $container->actorId()->map($this->names->nameOf(...))->getOrElse('');
     }
 
     /**

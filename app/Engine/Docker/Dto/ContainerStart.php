@@ -21,6 +21,11 @@ final class ContainerStart extends JournalDto
     public const string TEMPORARY_LABEL = 'journal.temporary';
 
     /**
+     * The label of a container that runs an actor's program, holding the actor's id.
+     */
+    public const string ACTOR_LABEL = 'journal.actor';
+
+    /**
      * The label of a container that only checks an image for a few seconds; no page lists it or shows its log.
      */
     public const string PROBE_LABEL = 'journal.check';

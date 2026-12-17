@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -80,6 +81,23 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('services.agents', 1)
             ->where('services.agents.0.container', fn (string $name): bool => str_starts_with($name, 'journal-agent-'))
+            ->etc());
+    }
+
+    public function test_a_container_running_an_agents_program_names_that_agent_whatever_its_name(): void
+    {
+        $user = $this->actor();
+        $docker = new SeenDocker();
+        $label = [ContainerStart::ACTOR_LABEL => $user->getKey()];
+
+        $docker->startContainer(ContainerStart::shortLived('journal-program', [], [])->withLabels($label));
+
+        $this->app->instance(DockerService::class, $docker);
+
+        $this->writeReport(time());
+
+        $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('services.agents.0.owner', $this->app->make(ActorNameReader::class)->nameOf($user->getKey()))
             ->etc());
     }
 

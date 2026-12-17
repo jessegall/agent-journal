@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Records\Attributes\ExternalId;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -52,6 +53,16 @@ final class ContainerSummary extends JournalDto
     public function isTemporary(): bool
     {
         return isset($this->labels[ContainerStart::TEMPORARY_LABEL]);
+    }
+
+    /**
+     * The actor whose program the container runs; none for a container of no actor.
+     *
+     * @return Option<string>
+     */
+    public function actorId(): Option
+    {
+        return Option::fromValue($this->labels[ContainerStart::ACTOR_LABEL] ?? null);
     }
 
     /**

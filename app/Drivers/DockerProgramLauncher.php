@@ -396,7 +396,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         array $mounts,
         ProgramStartOptions $start,
     ): ContainerStart {
-        return ContainerStart::from([
+        $container = ContainerStart::from([
             'image' => $imageId,
             'name' => $name,
             'command' => $command,
@@ -406,6 +406,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             'mounts' => $mounts,
             'workingFolder' => $start->workingFolder,
         ]);
+
+        return $container->withLabels([ContainerStart::ACTOR_LABEL => $start->actorId]);
     }
 
     /**
