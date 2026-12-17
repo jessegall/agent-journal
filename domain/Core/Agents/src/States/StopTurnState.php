@@ -56,6 +56,20 @@ final class StopTurnState extends ActorState
     }
 
     /**
+     * Ends once the agent resumes its session for a new turn.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::SessionResumed)]
+    public function onSessionResumed(HookCall $call): array
+    {
+        $this->isDone = true;
+
+        return [];
+    }
+
+    /**
      * Interrupts the turn of a program in a terminal at the waiter's next question, as a person pressing Escape would.
      *
      * @param  HookCall  $call

@@ -103,6 +103,20 @@ final class WaitingState extends ActorState
     }
 
     /**
+     * Ends the wait when the agent resumes its session for a new turn.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::SessionResumed)]
+    public function onSessionResumed(HookCall $call): array
+    {
+        $this->isDone = true;
+
+        return [];
+    }
+
+    /**
      * Adds a notice that the command ended to the next tool the agent uses while it still works.
      *
      * @param  HookCall  $call

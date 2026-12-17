@@ -63,6 +63,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Agents\Scripting\PromptSubmittedTrigger;
 use Domain\Core\Agents\Scripting\SessionEndedTrigger;
+use Domain\Core\Agents\Scripting\SessionResumedTrigger;
 use Domain\Core\Agents\Scripting\SessionStartedTrigger;
 use Domain\Core\Agents\Scripting\StopRequestedTrigger;
 use Domain\Core\Agents\Scripting\SubagentStartedTrigger;
@@ -318,6 +319,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     {
         return [
             SessionStartedTrigger::class,
+            SessionResumedTrigger::class,
             PromptSubmittedTrigger::class,
             ToolRequestedTrigger::class,
             ToolFinishedTrigger::class,

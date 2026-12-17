@@ -38,6 +38,18 @@ final class ScriptHooksState extends ActorState
     }
 
     /**
+     * Runs the scripts that wait for a resumed session.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, mixed>
+     */
+    #[Hook(HookType::SessionResumed)]
+    public function onSessionResumed(HookCall $call): Generator
+    {
+        yield from $this->inReply(HookType::SessionResumed, $call);
+    }
+
+    /**
      * Runs the scripts that wait for a prompt.
      *
      * @param  HookCall  $call

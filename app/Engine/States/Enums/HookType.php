@@ -16,6 +16,7 @@ enum HookType: string
 {
     use ComparesSelf;
     case SessionStarted = 'SessionStart';
+    case SessionResumed = 'SessionResume';
     case PromptSubmitted = 'UserPromptSubmit';
     case ToolRequested = 'PreToolUse';
     case ToolFinished = 'PostToolUse';

@@ -285,7 +285,7 @@ final class DriverRun extends RootModel
 
     /**
      * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
-     * no compaction or a call between turns, and the turn in hand for every other call.
+     * no compaction, a resumed session or a call between turns, and the turn in hand for every other call.
      */
     public function turnIdFor(HookCall $call): string
     {
@@ -294,8 +294,9 @@ final class DriverRun extends RootModel
         }
 
         $isFreshSession = $call->isOf(HookType::SessionStarted) && ! $call->isAfterCompaction();
+        $isNewTurn = $isFreshSession || $call->isOf(HookType::SessionResumed);
 
-        if ($isFreshSession) {
+        if ($isNewTurn) {
             return (string) Str::ulid();
         }
 

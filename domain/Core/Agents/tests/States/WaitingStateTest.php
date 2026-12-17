@@ -135,6 +135,16 @@ final class WaitingStateTest extends EngineTestCase
         $this->assertTrue($agents->waitOf($actorId)->isEmpty());
     }
 
+    public function test_a_new_turn_on_a_resumed_session_ends_the_wait_too(): void
+    {
+        $actorId = $this->waitingActor();
+        $agents = $this->domain(AgentsApi::class);
+
+        $this->hookOf($actorId, 'SessionResume');
+
+        $this->assertTrue($agents->waitOf($actorId)->isEmpty());
+    }
+
     public function test_two_waits_for_one_command_share_one_wait_and_one_end(): void
     {
         $actorId = $this->waitingActor();

@@ -7,6 +7,7 @@ namespace Tests\Drivers\Codex;
 use App\Drivers\Codex\HookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use PhpOption\None;
@@ -16,6 +17,23 @@ use PhpOption\Some;
 final class HookProtocolTest extends EngineTestCase
 {
     private const string SAMPLE_CLASSIFY_IT = 'Classify the command';
+
+    public function test_a_resumed_session_is_heard_as_a_resume_and_every_other_start_as_a_start(): void
+    {
+        $hooks = new HookProtocol();
+        $events = [];
+
+        foreach (['startup', 'resume', 'compact', 'clear'] as $source) {
+            $events[$source] = $hooks->callOf(['hook_event_name' => 'SessionStart', 'source' => $source], None::create())->event;
+        }
+
+        $this->assertSame([
+            'startup' => HookType::SessionStarted->value,
+            'resume' => HookType::SessionResumed->value,
+            'compact' => HookType::SessionStarted->value,
+            'clear' => HookType::SessionStarted->value,
+        ], $events);
+    }
 
     public function test_a_finished_tools_context_lines_go_to_the_hooks_json_output(): void
     {

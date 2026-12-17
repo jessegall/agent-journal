@@ -51,6 +51,28 @@ final class MarkSessionStartTest extends EngineTestCase
         $this->assertSame($reply, $this->dialogOf($marks[0])->content->get()->hook);
     }
 
+    public function test_a_resumed_session_marks_no_start_and_is_given_no_start_context_again(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chatId = $this->chatOf($user, $agent);
+
+        $resumed = [
+            ...$this->recorded('session start'),
+            'source' => 'resume',
+        ];
+
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), $chatId, DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk();
+        $reply = $this->withToken(self::TOKEN)->postJson('/hooks/claude', $resumed)->assertOk()->json('stdout');
+
+        $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($chatId));
+
+        $this->assertSame([MarkRegistry::START], $keys);
+        $this->assertSame('', $reply);
+    }
+
     public function test_a_start_after_a_compaction_draws_the_compaction_line_and_then_the_start(): void
     {
         $user = $this->actor();

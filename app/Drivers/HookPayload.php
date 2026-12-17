@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\States\Enums\HookType;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -64,6 +65,16 @@ final readonly class HookPayload
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**
+     * The key of the reason a session started, such as startup, resume or compact.
+     */
+    private const string SESSION_SOURCE = 'source';
+
+    /**
+     * The reason a session started when the program resumed an earlier one.
+     */
+    private const string RESUME_SOURCE = 'resume';
+
+    /**
      * The stdout.
      */
     private const string STDOUT = 'stdout';
@@ -92,6 +103,22 @@ final readonly class HookPayload
     public function eventName(): string
     {
         return $this->line->text(self::EVENT);
+    }
+
+    /**
+     * The event the journal answers: a session start that resumes the same session is a resume, as the session keeps
+     * everything it was given at its start.
+     */
+    public function callEvent(): string
+    {
+        $isResume = $this->eventName() === HookType::SessionStarted->value
+            && $this->line->text(self::SESSION_SOURCE) === self::RESUME_SOURCE;
+
+        if ($isResume) {
+            return HookType::SessionResumed->value;
+        }
+
+        return $this->eventName();
     }
 
     /**
