@@ -12,6 +12,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Messages\MessageTextWriter;
@@ -92,10 +93,11 @@ final class TurnMessagesState extends ActorState
     }
 
     /**
-     * Keeps the agent working on messages that came in after its last tool.
+     * Keeps the agent working on messages that came in after its last tool, and records them read only when that refusal
+     * is the answer the agent is shown.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse|ReadMessagesCommand>
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -103,8 +105,10 @@ final class TurnMessagesState extends ActorState
         $messages = $this->pendingMessages();
 
         if ($messages !== []) {
-            yield StateResponse::deny($this->textAfter(__('agents.states.turn_messages.at_a_stop'), $messages));
-            yield from $this->read($messages);
+            $refusal = StateResponse::deny($this->textAfter(__('agents.states.turn_messages.at_a_stop'), $messages));
+
+            yield $refusal;
+            yield new OnDelivery(fn (): Generator => $this->read($messages), $refusal);
         }
     }
 
