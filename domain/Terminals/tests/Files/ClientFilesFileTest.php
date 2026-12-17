@@ -83,10 +83,12 @@ final class ClientFilesFileTest extends EngineTestCase
             'claude',
             'sonnet',
             'medium',
+            'off',
         ], [
             $report['fields']['command'],
             $report['fields']['model'],
             $report['fields']['effort'],
+            $report['fields']['skip'],
         ]);
 
         $ran = explode("\n", trim(File::get("{$home}/program-ran")));

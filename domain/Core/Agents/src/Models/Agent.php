@@ -84,6 +84,8 @@ use PhpOption\Some;
  * @property-read Account $account
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
+ * @property-read Collection<int, DriverRun> $openRuns
+ * @property-read int|null $open_runs_count
  * @property-read AgentPublication|null $publication
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)

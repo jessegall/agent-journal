@@ -23,9 +23,10 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
     private const string TOKEN = 'a-terminal-token';
 
     /**
-     * The key of a linked folder with a chat started from it and closed again.
+     * The key of a linked folder with a chat started from it, with its permission questions skipped or asked, and closed
+     * again.
      */
-    private function folderWithClosedChat(): string
+    private function folderWithClosedChat(string $skip = 'on'): string
     {
         $key = $this->linkedFolderKey($this->actor());
 
@@ -36,6 +37,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
             'effort' => 'high',
             'token_digest' => DriverRun::hashOf(self::TOKEN),
             'start' => 'a1b2c3',
+            'skip' => $skip,
         ];
 
         $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
@@ -69,6 +71,17 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertSame('codex', $response->json('values.program'));
         $this->assertSame('high', $response->json('values.effort'));
         $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag()->get(), $response->json('values.skipFlag'));
+    }
+
+    public function test_a_chat_started_with_its_permission_questions_goes_on_asking_them(): void
+    {
+        $key = $this->folderWithClosedChat('off');
+        $chat = self::closedChat();
+
+        $continueAddress = route('terminals.chats.continue', $chat->id);
+        $response = $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->assertOk();
+
+        $this->assertSame('', $response->json('values.skipFlag'));
     }
 
     public function test_a_model_changed_while_the_program_ran_is_used_when_the_chat_goes_on(): void

@@ -15,7 +15,7 @@ if ($path === '/up') {
     $isCodex = ($_GET['program'] ?? '') === 'codex';
     $values = $isCodex
         ? ['program' => 'codex', 'account' => 'local', 'model' => 'gpt-6-luna', 'effort' => 'medium']
-        : ['program' => 'claude', 'account' => 'local', 'model' => 'sonnet', 'effort' => 'medium'];
+        : ['program' => 'claude', 'account' => 'local', 'model' => 'sonnet', 'effort' => 'medium', 'skip' => 'off'];
     header('Content-Type: application/json');
     echo json_encode(['key' => 'start', 'title' => 'Journal', 'sections' => [], 'refreshAddress' => null, 'values' => $values]);
 } elseif ($path === '/terminal/sessions') {

@@ -87,14 +87,15 @@ final class StartTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The chat's start code, which the launcher sends again when it retries the same start, and what was chosen on the tabs
-     * of the start screen.
+     * The chat's start code, which the launcher sends again when it retries the same start, what was chosen on the tabs
+     * of the start screen, and whether the program skips its permission questions.
      */
     public function chat(): CreateTerminalChatData
     {
         return CreateTerminalChatData::from([
             'startCode' => $this->string('start')->toString(),
             'tabChoices' => StartSelection::tabChoicesIn($this->all()),
+            'skipsPermissions' => $this->string('skip')->toString() === 'on',
         ]);
     }
 

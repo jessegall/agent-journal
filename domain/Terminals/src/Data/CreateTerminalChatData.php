@@ -17,11 +17,13 @@ final class CreateTerminalChatData extends JournalData
     /**
      * @param  string  $startCode
      * @param  array<string, string>  $tabChoices
+     * @param  bool  $skipsPermissions  whether the program starts without asking permission for each tool
      */
     public function __construct(
         #[Max(64), Regex('/^[0-9a-z]+$/')]
         public readonly string $startCode,
         #[ChildValue]
         public readonly array $tabChoices = [],
+        public readonly bool $skipsPermissions = false,
     ) {}
 }

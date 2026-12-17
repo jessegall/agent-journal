@@ -74,7 +74,7 @@ final readonly class ChatAgentReader
 
     /**
      * The program, account, model and effort the conversation's agent runs on, and its program's own flag to skip
-     * permission questions, as a new chat starts with it.
+     * permission questions when the chat was started without them, as a new chat starts with it.
      *
      * @param  TerminalChat  $chat
      * @return array<string, string>
@@ -82,7 +82,7 @@ final readonly class ChatAgentReader
     public function valuesOf(TerminalChat $chat): array
     {
         $selection = $this->selectionOf($this->agentOf($chat));
-        $skipFlag = $this->providers->of($selection->program)->skipPermissionsFlag()->getOrElse('');
+        $skipFlag = $this->providers->of($selection->program)->skipFlagWhen($chat->skips_permissions);
 
         return [
             ...$selection->values(),

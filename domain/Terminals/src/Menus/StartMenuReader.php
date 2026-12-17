@@ -228,11 +228,11 @@ final readonly class StartMenuReader
      */
     public function valuesOf(Project $project, StartSelection $resolved): array
     {
-        $skipFlag = $this->providers->of($resolved->program)->skipPermissionsFlag()->getOrElse('');
+        $isSkipping = $resolved->skip === 'on';
 
         return [
             ...$resolved->values(),
-            'skipFlag' => $resolved->skip === 'on' ? $skipFlag : '',
+            'skipFlag' => $this->providers->of($resolved->program)->skipFlagWhen($isSkipping),
             'revision' => $this->revisionOf($project, $resolved),
         ];
     }
