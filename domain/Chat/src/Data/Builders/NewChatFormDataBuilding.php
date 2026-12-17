@@ -42,6 +42,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'effortLabel',
         'noAccountText',
         'addAccountLabel',
+        'addAccountLine',
         'addAccountHref',
         'startLabel',
         'localStarts',
@@ -290,6 +291,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function addAccountLabel(string $addAccountLabel): self
     {
         return $this->with('addAccountLabel', $addAccountLabel);
+    }
+
+    /**
+     * The builder with the add account line set.
+     *
+     * @param  string  $addAccountLine
+     * @return self
+     */
+    public function addAccountLine(string $addAccountLine): self
+    {
+        return $this->with('addAccountLine', $addAccountLine);
     }
 
     /**

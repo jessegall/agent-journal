@@ -250,6 +250,7 @@ return [
     'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
     'pages.new.form_of.add_account_label' => 'Add an account',
+    'pages.new.form_of.add_account_line' => 'Sign in to another driver',
     'pages.new.form_of.agent_label' => 'Agent',
     'pages.new.form_of.busy_folder_note' => 'Another agent is working here',
     'pages.new.form_of.copy_unavailable_note' => 'Only for a project with Git',

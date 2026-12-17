@@ -159,10 +159,15 @@ export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type ReadMessageInput = {
 readonly messageId: string,
 };
+export type TaggedReplyParts = {
+readonly lead: string,
+readonly replies: TaggedReplyWords[],
+};
 export type TaggedReplyWords = {
 readonly inboxId: string,
 readonly messageNumber: number,
 readonly body: string,
+readonly written: string,
 };
 export type TurnPresentation = {
 readonly origin: undefined,

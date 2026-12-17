@@ -48,6 +48,7 @@ final class NewChatFormData extends JournalData
      * @param  string  $effortLabel
      * @param  string  $noAccountText
      * @param  string  $addAccountLabel
+     * @param  string  $addAccountLine
      * @param  string  $addAccountHref
      * @param  string  $startLabel
      * @param  list<LocalProjectStartData>  $localStarts  the items that start a chat for a folder on the user's machine
@@ -85,6 +86,7 @@ final class NewChatFormData extends JournalData
         public readonly string $effortLabel,
         public readonly string $noAccountText,
         public readonly string $addAccountLabel,
+        public readonly string $addAccountLine,
         public readonly string $addAccountHref,
         public readonly string $startLabel,
         #[DataCollectionOf(LocalProjectStartData::class)]

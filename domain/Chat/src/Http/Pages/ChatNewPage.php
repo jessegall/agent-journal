@@ -211,6 +211,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->effortLabel(__('chat.pages.new.form_of.effort_label'))
             ->noAccountText(__('chat.pages.new.form_of.no_account_text'))
             ->addAccountLabel(__('chat.pages.new.form_of.add_account_label'))
+            ->addAccountLine(__('chat.pages.new.form_of.add_account_line'))
             ->addAccountHref($addAccountHref)
             ->startLabel(__('chat.pages.new.form_of.start_label'))
             ->localStarts($localStarts)
