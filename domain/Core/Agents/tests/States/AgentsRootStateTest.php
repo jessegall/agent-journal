@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\States\AgentsRootState;
@@ -27,6 +28,40 @@ final class AgentsRootStateTest extends EngineTestCase
         foreach (['agents.shell_line', 'agents.messages', 'agents.published_text'] as $type) {
             $this->assertDatabaseHas('actor_frames', ['actor_id' => $actorId, 'type' => $type]);
         }
+    }
+
+    public function test_a_stack_saved_before_the_split_answers_its_next_hooks_as_before(): void
+    {
+        $actorId = $this->agentActor()->getKey();
+        $notice = 'Message 7 waits for you.';
+
+        ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.published_text'])->delete();
+        ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.root'])->update(['data' => json_encode([
+            'heldNotices' => [
+                'message:7' => $notice,
+            ],
+            'heldInboxIds' => [],
+            'isHeldWorkAnnounced' => false,
+            'isStopRequested' => false,
+            'sentTextDigest' => '',
+        ])]);
+        ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.shell_line'])->update(['data' => json_encode([
+            'unclassified' => [
+                'zork' => 'zork --fast',
+            ],
+            'toolUses' => 2,
+            'unannounced' => [],
+        ])]);
+
+        $migration = require base_path('domain/Core/Agents/database/migrations/2026_12_24_100000_split_agent_frames.php');
+
+        $migration->up();
+
+        $converted = ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.published_text', 'agents.classify_commands'])->count();
+
+        $this->assertSame(2, $converted);
+        $this->assertSame(__('agents.states.held_notices.wake'), $this->wakeOf($actorId)->context);
+        $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context);
     }
 
     /**
