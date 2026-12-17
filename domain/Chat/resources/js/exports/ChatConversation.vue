@@ -397,21 +397,9 @@ async function openChat(): Promise<void> {
                 </template>
             </InfiniteScroll>
         </div>
-        <div class="flex flex-col gap-1.5 pb-3.5" data-chat-footer>
+        <div class="flex flex-col gap-1.5" :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
             <template v-if="dock">
                 <ChatDock :dock="dock" @emptied="composer?.focus()" />
-            </template>
-            <template v-if="agentBar || agentMenu">
-                <div class="flex h-7 min-w-0 items-center gap-3 px-1" data-chat-agent-line>
-                    <template v-if="agentBar">
-                        <ChatAgentBar :bar="agentBar" :activity="agentActivity" />
-                    </template>
-                    <template v-if="agentMenu">
-                        <span class="ml-auto flex flex-none" data-chat-agent-menu>
-                            <ChatAgentMenu :menu="agentMenu" />
-                        </span>
-                    </template>
-                </div>
             </template>
             <ChatComposer
                 ref="composer"
@@ -426,6 +414,18 @@ async function openChat(): Promise<void> {
                 @cancel-reply="replyingTo = null"
                 @stop="stopTurn"
             />
+            <template v-if="agentBar || agentMenu">
+                <div class="flex h-7 min-w-0 items-center gap-3 px-1" data-chat-agent-line>
+                    <template v-if="agentBar">
+                        <ChatAgentBar :bar="agentBar" :activity="agentActivity" />
+                    </template>
+                    <template v-if="agentMenu">
+                        <span class="ml-auto flex flex-none" data-chat-agent-menu>
+                            <ChatAgentMenu :menu="agentMenu" />
+                        </span>
+                    </template>
+                </div>
+            </template>
         </div>
     </div>
     <template v-if="selectedMark">

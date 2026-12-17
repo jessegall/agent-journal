@@ -123,7 +123,7 @@ trait HasConversation
     }
 
     /**
-     * The menu of the chat's agent above the message box, read again when the agent or its runs change; none for a chat
+     * The menu of the chat's agent below the message box, read again when the agent or its runs change; none for a chat
      * without an agent.
      */
     #[Computed]

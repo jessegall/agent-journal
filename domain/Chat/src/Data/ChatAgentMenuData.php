@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The menu of a chat's agent above its message box: the agent with its driver, model and effort, and its own menu.
+ * The menu of a chat's agent below its message box: the agent with its driver, model and effort, and its own menu.
  */
 #[TypeScript]
 final class ChatAgentMenuData extends JournalData

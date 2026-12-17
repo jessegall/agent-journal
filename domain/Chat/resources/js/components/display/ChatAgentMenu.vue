@@ -9,7 +9,7 @@ import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
 import type { ChatAgentMenuData } from "@generated/types/chat";
 
 /**
- * The chat's agent at the right above the message box, whose menu opens above it: the agent with its driver and model and
+ * The chat's agent at the right below the message box, whose menu opens above it: the agent with its driver and model and
  * its own menu, and dropdowns of its model and effort.
  */
 
