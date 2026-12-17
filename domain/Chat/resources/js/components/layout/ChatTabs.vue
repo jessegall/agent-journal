@@ -6,8 +6,7 @@ import TabCount from "@components/tabs/TabCount.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import type { AgentState } from "@components/display/agentState";
-import type { ChatAgentMenuData, ChatLayoutData, ChatTabData } from "@generated/types/chat";
-import ChatAgentMenu from "../display/ChatAgentMenu.vue";
+import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 
 /**
  * The open chats, each a tab that can be closed or dragged to another place, and at the right the chat's agent with its
@@ -18,7 +17,6 @@ import ChatAgentMenu from "../display/ChatAgentMenu.vue";
 
 defineProps<{
     layout: ChatLayoutData;
-    agentMenu?: ChatAgentMenuData | null;
 }>();
 
 const emit = defineEmits<{
@@ -74,9 +72,6 @@ function stateOf(tab: ChatTabData): AgentState | undefined {
         </template>
     </Tabs>
     <span class="flex flex-none items-center gap-0.5 px-1.5" data-chat-bar-actions>
-        <template v-if="agentMenu">
-            <ChatAgentMenu :menu="agentMenu" :open-key="layout.panel.openKey" />
-        </template>
         <IconButton icon="plus" :label="layout.newChatLabel" size="sm" :href="layout.newChatHref" data-new-chat />
         <IconButton icon="list" :label="layout.listLabel" size="sm" :href="layout.listHref" data-all-chats />
     </span>

@@ -9,9 +9,10 @@ import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 
 /**
- * The box a chat message is written in, with the agent's status in its foot. Its one button sends what is written or,
- * with nothing written, stops the turn that runs. Enter sends only when the button would, and never stops; Escape cancels
- * the reply first and, pressed twice, stops the turn, its hint standing in the status's place while it shows.
+ * The box a chat message is written in: one slim line until the text needs more room, then the text above its buttons
+ * until it is emptied. Its one button sends what is written or, with nothing written, stops the turn that runs, and shows
+ * only while it can. Enter sends only when the button would, and never stops; Escape cancels the reply first and, pressed
+ * twice, stops the turn, its hint showing above the text while it shows.
  */
 
 // ----------[ Setup ]----------
@@ -53,6 +54,7 @@ const picker = useTemplateRef<InstanceType<typeof Input>>("picker");
 const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
 const isStopReady = ref(false);
 const isHintShown = ref(false);
+const isExpanded = ref(false);
 let readyTimer: number | undefined;
 let hintTimer: number | undefined;
 
@@ -68,6 +70,7 @@ const action = computed(() => {
     return props.stop.isRequested ? "stopping" : "stop";
 });
 
+const isActionShown = computed(() => action.value !== "rest");
 const isStop = computed(() => action.value === "stop" || action.value === "stopping");
 const isBusy = computed(() => action.value === "sending" || action.value === "stopping");
 const buttonLabel = computed(() => (isStop.value ? (props.stop?.label ?? "") : props.sendLabel));
@@ -76,6 +79,7 @@ const shownPlaceholder = computed(() => (files.value.length > 0 ? FILES_NEED_TEX
 // ----------[ Watchers ]----------
 
 watch(action, holdStop);
+watch(body, fitLayout, { flush: "post" });
 
 watch(
     () => props.stop,
@@ -120,6 +124,26 @@ function holdStop(): void {
     if (action.value === "stop") readyTimer = window.setTimeout(() => (isStopReady.value = true), STOP_READY_AFTER_MS);
 }
 
+function fitLayout(text: string): void {
+    if (text === "") {
+        isExpanded.value = false;
+
+        return;
+    }
+
+    isExpanded.value = isExpanded.value || text.includes("\n") || isFieldWrapped();
+}
+
+function isFieldWrapped(): boolean {
+    const element = field.value?.element;
+
+    if (!element) return false;
+
+    const lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight);
+
+    return element.scrollHeight > lineHeight * 1.5;
+}
+
 function hideHint(): void {
     window.clearTimeout(hintTimer);
     isHintShown.value = false;
@@ -156,13 +180,14 @@ defineExpose({
 <template>
     <form
         :aria-label="placeholder"
-        class="flex flex-col rounded-composer border border-border-3 bg-bg pt-2.5 pr-2.5 pb-1.5 pl-3"
+        class="flex flex-col rounded-composer border border-border-3 bg-bg py-1.5 pr-1.5 pl-2"
         data-chat-composer
+        :data-expanded="isExpanded || undefined"
         @click="focusField"
         @submit.prevent="send"
     >
         <template v-if="replyTo">
-            <ComposerLine class="mb-2" data-chat-replying-to>
+            <ComposerLine class="mx-1 mt-1 mb-2" data-chat-replying-to>
                 <span class="flex-none">{{ REPLYING_TO_LABEL }}</span>
                 <span class="flex-none font-medium text-text-2">{{ replyTo.authorName }}</span>
                 <span class="min-w-0 flex-1 truncate">{{ replyTo.text }}</span>
@@ -175,45 +200,45 @@ defineExpose({
                 />
             </ComposerLine>
         </template>
+        <template v-if="isHintShown">
+            <ComposerLine class="mx-1 mt-1 mb-2" role="status" data-chat-stop-hint>{{ STOP_HINT }}</ComposerLine>
+        </template>
         <template v-if="files.length > 0">
             <ComposerFiles :files="files" @remove-file="removeFile" />
         </template>
-        <Textarea
-            ref="field"
-            v-model="body"
-            bare
-            grows
-            size="body"
-            name="body"
-            :rows="1"
-            :placeholder="shownPlaceholder"
-            :aria-label="placeholder"
-            class="block w-full border-0 p-0.5"
-            @keydown.enter.exact.prevent="send"
-            @keydown.escape="pressEscape"
-        />
-        <div class="-mx-1 mt-2 flex h-7 items-center gap-1.5">
-            <IconButton icon="attach" size="lg" :label="ATTACH_LABEL" data-chat-attach @click.stop="pickFiles" />
+        <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5" :class="{ 'gap-y-2': isExpanded }">
+            <span class="col-start-1 flex" :class="{ 'row-start-2': isExpanded }">
+                <IconButton icon="attach" size="lg" :label="ATTACH_LABEL" data-chat-attach @click.stop="pickFiles" />
+            </span>
             <Input ref="picker" file multiple class="hidden" data-chat-file-picker @files="addPicked" />
-            <div class="flex min-w-0 flex-1 items-center" data-chat-composer-status>
-                <template v-if="isHintShown">
-                    <span class="min-w-0 truncate text-small text-text-3" role="status" data-chat-stop-hint>
-                        {{ STOP_HINT }}
-                    </span>
-                </template>
-                <template v-else>
-                    <slot name="status" />
-                </template>
-            </div>
-            <IconButton
-                :icon="isStop ? 'stop-filled' : 'enter'"
-                size="lg"
-                :label="buttonLabel"
-                :strong="action === 'send'"
-                :busy="isBusy"
-                :data-chat-action="action"
-                @click.stop="act"
+            <Textarea
+                ref="field"
+                v-model="body"
+                bare
+                grows
+                size="body"
+                name="body"
+                :rows="1"
+                :placeholder="shownPlaceholder"
+                :aria-label="placeholder"
+                class="block w-full border-0 p-0.5"
+                :class="isExpanded ? 'col-span-3 col-start-1 row-start-1' : 'col-start-2'"
+                @keydown.enter.exact.prevent="send"
+                @keydown.escape="pressEscape"
             />
+            <template v-if="isActionShown">
+                <span class="col-start-3 flex" :class="{ 'row-start-2': isExpanded }">
+                    <IconButton
+                        :icon="isStop ? 'stop-filled' : 'enter'"
+                        size="lg"
+                        :label="buttonLabel"
+                        :strong="action === 'send'"
+                        :busy="isBusy"
+                        :data-chat-action="action"
+                        @click.stop="act"
+                    />
+                </span>
+            </template>
         </div>
     </form>
 </template>

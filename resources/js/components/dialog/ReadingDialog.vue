@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettledContent from "@components/layout/SettledContent.vue";
 import DialogLoading from "@components/dialog/DialogLoading.vue";
 import { router } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -178,7 +179,9 @@ function fail(): void {
                     <SecondaryButton data-reading-retry @click="read">{{ TRY_AGAIN }}</SecondaryButton>
                 </div>
             </template>
-            <template #read><slot :is-reading="isReading" /></template>
+            <template #read>
+                <SettledContent><slot :is-reading="isReading" /></SettledContent>
+            </template>
         </SwitchCase>
         <template v-if="$slots.summary && state === 'read'" #secondary><slot name="summary" /></template>
         <template v-if="closeLabel" #footer>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -7,36 +6,26 @@ import Popover from "@components/menu/Popover.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
-import ChatAgentPanels from "./ChatAgentPanels.vue";
-import type { ChildScreenTabData } from "@/generated/types/core";
 import type { ChatAgentMenuData } from "@generated/types/chat";
 
 /**
- * The chat's agent at the right of the chat's bar, whose menu opens below it: the agent with its driver and model and its
- * own menu, the panels that open beside the chat with the open one ticked, and dropdowns of its model and effort.
+ * The chat's agent at the right above the message box, whose menu opens above it: the agent with its driver and model and
+ * its own menu, and dropdowns of its model and effort.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     menu: ChatAgentMenuData;
-    openKey?: string;
 }>();
 
 // ----------[ State ]----------
 
 const isOpen = ref(false);
-
-// ----------[ Methods ]----------
-
-function openPanel(panel: ChildScreenTabData): void {
-    isOpen.value = false;
-    router.visit(panel.href, { preserveScroll: true, preserveState: true });
-}
 </script>
 
 <template>
-    <Popover v-model:open="isOpen" :label="menu.label" align="right" :width="300">
+    <Popover v-model:open="isOpen" :label="menu.label" align="right" side="above" :width="300">
         <template #trigger="{ open, toggle }">
             <GhostButton
                 size="small"
@@ -52,9 +41,6 @@ function openPanel(panel: ChildScreenTabData): void {
         </template>
         <div class="flex flex-col" data-agent-menu>
             <ChatAgentMenuHead :agent="menu.agent" />
-            <template v-if="menu.panels.length > 0">
-                <ChatAgentPanels :menu="menu" :open-key="openKey" @open-panel="openPanel" />
-            </template>
             <template v-if="menu.agent.settings.length > 0">
                 <div class="flex flex-col px-3 py-1" data-agent-settings>
                     <template v-for="setting in menu.agent.settings" :key="setting.title">

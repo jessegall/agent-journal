@@ -7,10 +7,8 @@ namespace Domain\Chat\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Shell\Dto\ProcessObservation;
-use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Carbon\CarbonInterface;
 use PhpOption\Option;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

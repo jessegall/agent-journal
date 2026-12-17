@@ -24,6 +24,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
+use App\Http\Menus\PageMenu;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\PageRouteRegistrar;
 use App\Mcp\ToolLabelReader;
@@ -690,21 +691,27 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.panel.openLabel', __('core.child_pages.panel.open_label')));
     }
 
-    public function test_a_chat_with_an_agent_offers_its_panels_in_the_agents_menu_and_heads_the_open_one_by_its_name(): void
+    public function test_a_chat_with_an_agent_offers_its_panels_in_the_page_menu_and_heads_the_open_one_by_its_name(): void
     {
         $chat = $this->chatWithAgentOn(StreamJsonDriver::class)['chat'];
         $activityHref = route('chats.activity', ['inbox' => $chat]);
+        $address = route('chats.show', $chat, false);
+        $mark = 'page/'.rawurlencode($address);
 
         $this->get(route('chats.show', $chat))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentMenu.agent.name', 'Ada')
             ->where('agentMenu.label', __('chat.agent_bar.menu_label'))
-            ->where('agentMenu.panelsLabel', __('chat.agent_bar.panels_label'))
-            ->has('agentMenu.panels', $this->panelTabCount())
-            ->where('agentMenu.panels.0.key', ChatActivityPage::key())
-            ->where('agentMenu.panels.0.href', $activityHref)
-            ->where('agentMenu.panels.1.key', ChatTerminalPage::key())
+            ->missing('agentMenu.panels')
             ->has('layout.panel.tabs', 0)
             ->missing('layout.panel.heading'));
+
+        $this->get("{$address}?menuTarget={$mark}&menuOpening=first")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
+                ->where('menuReply.menu.key', PageMenu::KEY)
+                ->where('menuReply.menu.groups.0.key', 'panels')
+                ->has('menuReply.menu.groups.0.items', $this->panelTabCount())
+                ->where('menuReply.menu.groups.0.items.0.label', ChatActivityPage::label())
+                ->where('menuReply.menu.groups.0.items.1.label', ChatTerminalPage::label())));
 
         $this->get($activityHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChatActivityPage::key())

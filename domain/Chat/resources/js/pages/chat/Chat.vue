@@ -24,12 +24,13 @@ defineOptions({
 </script>
 
 <template>
-    <ChatPageLayout :layout="layout" :agent-menu="agentMenu">
+    <ChatPageLayout :layout="layout">
         <ChatConversation
             :conversation="conversation"
             :entries="entries"
             :newest-entries="newestEntries"
             :agent-bar="agentBar"
+            :agent-menu="agentMenu"
             :agent-activity="agentActivity"
             :dock="dock"
             :mark-dialog="markDialog"

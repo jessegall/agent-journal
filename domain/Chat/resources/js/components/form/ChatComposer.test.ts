@@ -32,9 +32,9 @@ function actionOf(view: ReturnType<typeof mount>): string | undefined {
     return view.get("[data-chat-action]").attributes("data-chat-action");
 }
 
-it("shows the one thing the button does in each state", async () => {
+it("shows the one thing the button does in each state, and no button while it can do nothing", async () => {
     const view = mount(ChatComposer, { props });
-    expect(actionOf(view)).toBe("rest");
+    expect(view.find("[data-chat-action]").exists()).toBe(false);
 
     await view.setProps({ stop });
     expect(actionOf(view)).toBe("stop");
@@ -110,21 +110,34 @@ it("cancels the reply with Escape first, then stops on the second press, with a 
     vi.useRealTimers();
 });
 
-it("shows the agent's status in its foot, and the hint to press Escape again in its place while it shows", async () => {
-    const slots = { status: "<span data-status>Working</span>" };
-    const view = mount(ChatComposer, { props: { ...props, stop }, slots });
+it("shows the hint to press Escape again above the text while it shows", async () => {
+    const view = mount(ChatComposer, { props: { ...props, stop } });
 
-    expect(view.find("[data-chat-composer-status] [data-status]").exists()).toBe(true);
+    expect(view.find("[data-chat-stop-hint]").exists()).toBe(false);
 
     await view.get("textarea").trigger("keydown", { key: "Escape" });
 
-    expect(view.find("[data-chat-composer-status] [data-chat-stop-hint]").exists()).toBe(true);
-    expect(view.find("[data-status]").exists()).toBe(false);
+    expect(view.find("[data-chat-stop-hint]").exists()).toBe(true);
+});
+
+it("is one slim line until the text takes a second line, and stays open until it is emptied", async () => {
+    const view = mount(ChatComposer, { props });
+
+    expect(view.attributes("data-expanded")).toBeUndefined();
+
+    await view.setProps({ modelValue: "First line\nsecond line" });
+    expect(view.attributes("data-expanded")).toBe("true");
+
+    await view.setProps({ modelValue: "First line" });
+    expect(view.attributes("data-expanded")).toBe("true");
+
+    await view.setProps({ modelValue: "" });
+    expect(view.attributes("data-expanded")).toBeUndefined();
 });
 
 it("asks for a message when only files were chosen", () => {
     const view = mount(ChatComposer, { props: { ...props, files: [new File(["a"], "a.txt")] } });
 
     expect(view.get("textarea").attributes("placeholder")).not.toBe(props.placeholder);
-    expect(actionOf(view)).toBe("rest");
+    expect(view.find("[data-chat-action]").exists()).toBe(false);
 });

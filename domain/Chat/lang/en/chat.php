@@ -19,7 +19,6 @@ return [
     'agent_bar.local_line' => ':driver · :model · local',
     'agent_bar.menu_label' => 'Agent menu',
     'agent_bar.offline' => 'Offline',
-    'agent_bar.panels_label' => 'Beside the chat',
     'agent_bar.starting' => 'Starting',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',

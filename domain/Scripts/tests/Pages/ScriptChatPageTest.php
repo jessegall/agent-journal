@@ -44,7 +44,6 @@ final class ScriptChatPageTest extends EngineTestCase
             ->where('entries.items.0.text', 'Hello')
             ->where('script.id', $script->id)
             ->has('agentMenu.agent.name')
-            ->has('agentMenu.panels', 0)
             ->etc());
     }
 

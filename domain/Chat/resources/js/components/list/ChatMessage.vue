@@ -116,7 +116,7 @@ function run(item: MenuItemData): void {
             </span>
         </template>
         <span
-            class="absolute -top-3 right-2 items-center gap-0.5 rounded-field border border-line bg-bg p-0.5 transition-[width] group-focus-within/message:flex group-hover/message:flex"
+            class="absolute -top-6 right-2 items-center gap-0.5 rounded-field border border-line bg-bg p-0.5 transition-[width] group-focus-within/message:flex group-hover/message:flex"
             :class="reactionChoices.length > 0 ? 'flex' : 'hidden'"
             data-chat-message-actions
         >

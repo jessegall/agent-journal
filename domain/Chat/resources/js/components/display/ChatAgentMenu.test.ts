@@ -39,7 +39,6 @@ const modelAction = {
 
 const menu = {
     label: "Agent menu",
-    panelsLabel: "Beside the chat",
     agent: {
         actorId: "01JACTORAAAAAAAAAAAAAAAAAA",
         name: "Ada",
@@ -55,33 +54,14 @@ const menu = {
         ],
         settingsNote: null,
     },
-    panels: [
-        { key: "activity", label: "Activity", icon: "activity" as const, href: "/chats/c1/activity" },
-        { key: "terminal", label: "Terminal", icon: "term" as const, href: "/chats/c1/terminal" },
-    ],
 };
 
-it("opens below the agent with its settings and the panels beside the chat, the open one ticked", async () => {
-    const page = mount(hosted(ChatAgentMenu), { props: { menu, openKey: "terminal" }, attachTo: document.body });
-
-    await page.get("[data-agent-menu-trigger]").trigger("click");
-
-    const panels = [...document.querySelectorAll<HTMLElement>("[data-agent-panel]")];
-
-    expect(document.querySelector("[data-agent-setting='model']")?.textContent).toContain("sonnet");
-    expect(panels.map((panel) => panel.dataset.agentPanel)).toEqual(["activity", "terminal"]);
-    expect(panels.map((panel) => panel.getAttribute("aria-checked"))).toEqual(["false", "true"]);
-    page.unmount();
-});
-
-it("switches to the panel chosen and closes", async () => {
+it("opens with the agent's settings and no panels, which open from the page's menu", async () => {
     const page = mount(hosted(ChatAgentMenu), { props: { menu }, attachTo: document.body });
 
     await page.get("[data-agent-menu-trigger]").trigger("click");
-    document.querySelector<HTMLElement>("[data-agent-panel='activity']")?.click();
-    await page.vm.$nextTick();
 
-    expect(visit).toHaveBeenCalledWith("/chats/c1/activity", expect.objectContaining({ preserveState: true }));
-    expect(document.querySelector("[data-agent-menu]")).toBeNull();
+    expect(document.querySelector("[data-agent-setting='model']")?.textContent).toContain("sonnet");
+    expect(document.querySelector("[data-agent-panel]")).toBeNull();
     page.unmount();
 });

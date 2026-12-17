@@ -10,7 +10,6 @@ use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\RecordCards\RecordCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
-use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
@@ -124,8 +123,8 @@ trait HasConversation
     }
 
     /**
-     * The menu of the chat's agent with the panels that open beside the chat, read again when the agent or its runs
-     * change; none for a chat without an agent.
+     * The menu of the chat's agent above the message box, read again when the agent or its runs change; none for a chat
+     * without an agent.
      */
     #[Computed]
     public LiveProp|ChatAgentMenuData|null $agentMenu {
@@ -137,21 +136,11 @@ trait HasConversation
     }
 
     /**
-     * Which chat the conversation is, its texts and the panels its agent's menu opens.
+     * Which chat the conversation is and its texts.
      */
     #[Computed]
     public ClosureLazy|ChatConversationData $conversation {
         get => Lazy::closure($this->conversationOf(...));
-    }
-
-    /**
-     * The child pages that open beside the chat on this page; none where the page has no room for them.
-     *
-     * @return list<ChildScreenTabData>
-     */
-    protected function agentPanels(): array
-    {
-        return [];
     }
 
     /**
@@ -160,10 +149,7 @@ trait HasConversation
     private function agentMenuOf(): ChatAgentMenuData|null
     {
         return $this->agentBars->agent()
-            ->map(fn (ChatAgentData $agent): ChatAgentMenuData => ChatAgentMenuData::from([
-                'agent' => $agent,
-                'panels' => $this->agentPanels(),
-            ]))
+            ->map(static fn (ChatAgentData $agent): ChatAgentMenuData => ChatAgentMenuData::from(['agent' => $agent]))
             ->getOrElse(null);
     }
 

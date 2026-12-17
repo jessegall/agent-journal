@@ -211,4 +211,12 @@ final class PageActionData extends JournalData
     {
         return clone ($this, ['confirm' => $confirm]);
     }
+
+    /**
+     * The action shown with an icon.
+     */
+    public function withIcon(Icon $icon): self
+    {
+        return clone ($this, ['icon' => $icon]);
+    }
 }

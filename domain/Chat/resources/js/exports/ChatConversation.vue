@@ -322,11 +322,6 @@ async function openChat(): Promise<void> {
         class="@container relative flex h-full min-h-0 flex-1 flex-col gap-2 px-[clamp(12px,4%,24px)]"
         data-chat-conversation
     >
-        <template v-if="agentMenu">
-            <div class="flex flex-none justify-end pt-2" data-chat-agent-head>
-                <ChatAgentMenu :menu="agentMenu" />
-            </div>
-        </template>
         <div
             ref="messageLog"
             class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
@@ -391,6 +386,18 @@ async function openChat(): Promise<void> {
             <template v-if="refused">
                 <ChatRefusedMessage :text="refused.body" @put-back="putBackRefused" @discard="refused = null" />
             </template>
+            <template v-if="agentBar || agentMenu">
+                <div class="flex h-7 min-w-0 items-center gap-3 px-1" data-chat-agent-line>
+                    <template v-if="agentBar">
+                        <ChatAgentBar :bar="agentBar" :activity="agentActivity" />
+                    </template>
+                    <template v-if="agentMenu">
+                        <span class="ml-auto flex flex-none" data-chat-agent-menu>
+                            <ChatAgentMenu :menu="agentMenu" />
+                        </span>
+                    </template>
+                </div>
+            </template>
             <ChatComposer
                 ref="composer"
                 v-model="form.body"
@@ -403,11 +410,7 @@ async function openChat(): Promise<void> {
                 @send="writeMessage"
                 @cancel-reply="replyingTo = null"
                 @stop="stopTurn"
-            >
-                <template v-if="agentBar" #status>
-                    <ChatAgentBar :bar="agentBar" :activity="agentActivity" />
-                </template>
-            </ChatComposer>
+            />
         </div>
     </div>
     <template v-if="selectedMark">

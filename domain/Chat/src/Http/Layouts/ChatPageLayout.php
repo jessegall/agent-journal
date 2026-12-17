@@ -12,6 +12,8 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageActionData;
+use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
@@ -117,7 +119,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $viewer = $this->current->actor();
         $tabs = $this->tabsOf($viewer, $inbox->id);
         $listHref = route('chats.index');
-        $panels = $this->agentPanels();
+        $panels = $this->panels();
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -152,11 +154,25 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The page's own menu with the chat's panels, so they open beside the chat from a right click.
+     */
+    #[Override]
+    public function menuGroups(): array
+    {
+        $panels = array_map(self::panelActionOf(...), $this->panels());
+
+        return [
+            ...parent::menuGroups(),
+            MenuGroupData::ofActions('panels', $panels),
+        ];
+    }
+
+    /**
      * The chat's child pages, which open beside it on its own page.
      *
      * @return list<ChildScreenTabData>
      */
-    protected function agentPanels(): array
+    private function panels(): array
     {
         $inboxId = $this->chatRequest->recordId();
 
@@ -164,8 +180,16 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The action that opens a panel beside the chat.
+     */
+    private static function panelActionOf(ChildScreenTabData $panel): PageActionData
+    {
+        return PageActionData::visit($panel->label, $panel->href)->withIcon($panel->icon);
+    }
+
+    /**
      * The panel beside the conversation, headed by the open panel's name, with the child pages of the chat as its tabs
-     * only while no agent's menu lists them.
+     * only in a chat without an agent; an agent's chat opens them from the page's menu.
      *
      * @param  string  $inboxId
      * @param  list<ChildScreenTabData>  $panels

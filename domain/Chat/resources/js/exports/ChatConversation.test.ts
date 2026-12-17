@@ -341,18 +341,15 @@ it("names an author only where another than the last one speaks, and ends a run 
     expect(turns[6]).toMatchObject({ continuesRun: false });
 });
 
-it("draws the agent's menu at its top only when the page hands it one", () => {
-    const agentMenu = {
-        label: "Agent",
-        panelsLabel: "Beside the chat",
-        agent: { name: "Ada" },
-        panels: [],
-    } as unknown as ChatAgentMenuData;
+it("draws the agent's menu in the line above the message box only when the page hands it one", () => {
+    const agentMenu = { label: "Agent", agent: { name: "Ada" } } as unknown as ChatAgentMenuData;
     const handed = shallowMount(ChatConversation, { props: { conversation, entries: list(), agentMenu } });
     const plain = shallowMount(ChatConversation, { props: { conversation, entries: list() } });
+    const line = handed.get("[data-chat-agent-line]");
 
-    expect(handed.find("[data-chat-agent-head]").exists()).toBe(true);
-    expect(plain.find("[data-chat-agent-head]").exists()).toBe(false);
+    expect(line.element.nextElementSibling).toBe(handed.findComponent(ChatComposer).element);
+    expect(line.find("[data-chat-agent-menu]").exists()).toBe(true);
+    expect(plain.find("[data-chat-agent-line]").exists()).toBe(false);
 });
 
 it("shows a sent message as it rises until the chat holds it, without a gap after the post returns", async () => {
