@@ -360,8 +360,14 @@ roll_app() {
         return 1
     fi
     for container in $old; do
+        hand_over_requests "$container"
         docker stop "$container" >/dev/null && docker rm "$container" >/dev/null || return 1
     done
+}
+
+# Sends the requests the old app holds for the update back through the front door, which passes them to the new app.
+hand_over_requests() {
+    docker exec "$1" php artisan journal:hand-over >/dev/null 2>&1 || :
 }
 
 # Gives the old release back (its files and the images it was built from) and ends the update, naming what failed.

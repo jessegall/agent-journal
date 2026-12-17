@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from "vue";
-import FloatingIconButton from "@components/button/FloatingIconButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import { notePanelOpen, wasPanelClosed } from "@shared/panelOpenState";
@@ -44,7 +43,6 @@ const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.ke
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => props.panel.openKey !== undefined);
-const opener = computed(() => (isOpen.value ? undefined : props.panel.tabs[0]));
 const pageShare = computed(() => (isOpen.value && !props.isPanelAlone && !isEntering.value ? share.value : 1));
 
 // ----------[ Watchers ]----------
@@ -91,16 +89,6 @@ function visit(href: string | undefined): void {
         >
             <slot />
         </div>
-        <template v-if="opener">
-            <div class="absolute top-3 right-3 z-10">
-                <FloatingIconButton
-                    icon="sidebar-expand"
-                    :label="panel.openLabel"
-                    :href="opener.href"
-                    data-panel-opener
-                />
-            </div>
-        </template>
         <template v-if="isOpen && !isPanelAlone">
             <Splitter v-model="share" axis="x" :span="frame?.clientWidth ?? 1000" :aria-label="panel.widthLabel" />
         </template>

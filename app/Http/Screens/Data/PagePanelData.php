@@ -31,14 +31,6 @@ final class PagePanelData extends JournalData
     }
 
     /**
-     * What the button that opens the closed panel does.
-     */
-    #[Computed]
-    public string $openLabel {
-        get => __('core.child_pages.panel.open_label');
-    }
-
-    /**
      * What the splitter beside the panel does.
      */
     #[Computed]

@@ -1320,7 +1320,6 @@ hasTopBar: boolean,
 };
 export type PagePanelData = {
 closeLabel: string,
-openLabel: string,
 widthLabel: string,
 menu: MenuData | null,
 readonly key: string,

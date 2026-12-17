@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Middleware\ActAsSignedInUser;
+use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\RecordActorSign;
 use App\Http\Middleware\ResumeUnfinishedSetup;
@@ -16,6 +17,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -39,6 +41,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Only a form's fields are trimmed: a program's call keeps its text as it was sent.
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
+
+        // A request made while an update holds the journal waits for it, in place of a refusal.
+        $middleware->replace(PreventRequestsDuringMaintenance::class, HoldRequestsDuringUpdate::class);
 
         $middleware->web(
             append: [

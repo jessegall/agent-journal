@@ -341,6 +341,7 @@ return [
 
     'updates' => [
         'folder' => env('JOURNAL_UPDATES_FOLDER', storage_path('installation/updates')),
+        'hand_over_file' => storage_path('framework/handed-over'),
     ],
 
 ];

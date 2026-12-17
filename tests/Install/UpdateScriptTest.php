@@ -449,11 +449,13 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
 
         $rolled = array_search(self::ROLL_APP, $calls, true);
+        $handedOver = array_search('exec '.self::OLD_APP.' php artisan journal:hand-over', $calls, true);
         $stopped = array_search('stop '.self::OLD_APP, $calls, true);
         $started = array_search(self::SAMPLE_COMPOSE_UP_D, $calls, true);
 
         $this->assertIsInt($rolled);
-        $this->assertGreaterThan($rolled, $stopped);
+        $this->assertGreaterThan($rolled, $handedOver);
+        $this->assertGreaterThan($handedOver, $stopped);
         $this->assertGreaterThan($stopped, $started);
         $this->assertContains('rm '.self::OLD_APP, $calls);
     }

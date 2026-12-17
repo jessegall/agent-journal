@@ -703,8 +703,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->get(route('chats.show', $chat->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('layout.panel.openKey')
-            ->where('layout.panel.tabs.0.href', route('chats.activity', ['inbox' => $chat->id]))
-            ->where('layout.panel.openLabel', __('core.child_pages.panel.open_label')));
+            ->where('layout.panel.tabs.0.href', route('chats.activity', ['inbox' => $chat->id])));
     }
 
     public function test_a_chat_with_an_agent_offers_its_panels_in_the_page_menu_and_heads_the_open_one_by_its_name(): void

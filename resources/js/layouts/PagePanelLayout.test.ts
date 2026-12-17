@@ -25,7 +25,6 @@ const panel: PagePanelData = {
         { key: "second", label: "Second", icon: "file", href: "/pages/1/second" },
     ],
     closeLabel: "Close the panel",
-    openLabel: "Open panel",
     widthLabel: "Resize the panel",
     menu: null,
 };
@@ -46,14 +45,12 @@ describe("PagePanelLayout", () => {
         window.localStorage.clear();
     });
 
-    it("draws the page alone while no child page is open, with one button that opens the first", () => {
+    it("draws the page alone while no child page is open, with nothing of the panel over it", () => {
         const view = draw();
-        const opener = view.get("[data-panel-opener]");
 
         expect(view.text()).toBe("The page");
-        expect(opener.attributes("href")).toBe("/pages/1/first");
-        expect(opener.attributes("aria-label")).toBe("Open panel");
-        expect(draw({ openKey: "first" }).find("[data-panel-opener]").exists()).toBe(false);
+        expect(view.find("[data-page-panel]").exists()).toBe(false);
+        expect(view.find("a").exists()).toBe(false);
     });
 
     it("draws the open child page beside the page, with every child page a link on its tab", () => {
@@ -127,14 +124,13 @@ describe("PagePanelLayout", () => {
         view.unmount();
     });
 
-    it("heads a panel without tabs with the open page's name, and offers no opener while it is closed", () => {
+    it("heads a panel without tabs with the open page's name", () => {
         const untabbed = { tabs: [], heading: "First", closeHref: "/pages/1" };
         const view = draw({ ...untabbed, openKey: "first" });
 
         expect(view.get("[data-page-panel-heading]").text()).toBe("First");
         expect(view.find("[data-page-panel-tabs]").exists()).toBe(false);
         expect(view.find("[data-panel-close]").exists()).toBe(true);
-        expect(draw(untabbed).find("[data-panel-opener]").exists()).toBe(false);
     });
 
     it("marks its header with Close panel when it can close, and offers no menu where there is nothing in it", () => {
