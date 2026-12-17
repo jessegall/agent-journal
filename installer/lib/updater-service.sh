@@ -28,7 +28,9 @@ install_systemd_updater() {
     fi
     mkdir -p "$units"
     fill_template "$folder/installer/updater/journal-updater.service.in" folder="$folder" target="$target" > "$units/$name.service"
-    systemctl "$scope" daemon-reload && systemctl "$scope" enable --now "$name.service" > /dev/null 2>&1
+    systemctl "$scope" daemon-reload && systemctl "$scope" enable "$name.service" > /dev/null 2>&1
+    # A restart, not a start: an updater that already runs takes up the script of this release.
+    systemctl "$scope" restart "$name.service" > /dev/null 2>&1
 }
 
 install_launchd_updater() {

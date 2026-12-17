@@ -164,7 +164,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertStringContainsString('newest='.self::NEWEST, (string) file_get_contents("{$folder}/storage/installation/updates/status"));
     }
 
-    public function test_a_round_reports_each_container_and_the_end_of_its_log(): void
+    public function test_a_round_reports_each_container_what_it_uses_and_the_end_of_its_log(): void
     {
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/services-reported.json');
 
@@ -177,6 +177,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertSame(['/journal-fake-app-1', '/journal-fake-web-1'], $this->containerNames("{$updates}/services"));
         $this->assertStringContainsString('/up', (string) file_get_contents("{$updates}/logs/journal-fake-app-1"));
         $this->assertFileExists("{$updates}/logs/journal-fake-web-1");
+        $this->assertStringContainsString("journal-fake-app-1\t13.02%\t356MiB / 13.7GiB", (string) file_get_contents("{$updates}/usage"));
         $this->assertFileExists("{$updates}/reported");
     }
 

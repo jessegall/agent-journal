@@ -120,7 +120,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringContainsString('@198.51.100.2', $run->output);
     }
 
-    public function test_a_fresh_install_sets_up_the_updater_as_a_service_of_the_machine(): void
+    public function test_an_install_sets_up_the_updater_as_a_service_and_restarts_one_that_runs(): void
     {
         $docker = $this->installedDocker();
 
@@ -135,7 +135,7 @@ final class InstallScriptTest extends EngineTestCase
         $calls = (string) file_get_contents("{$docker->home}/systemctl-calls");
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertStringContainsString('--now', $calls);
+        $this->assertStringContainsString('restart journal-updater-', $calls);
         $this->assertStringContainsString('journal-updater-', $calls);
         $this->assertDirectoryExists($this->folder($docker).'/storage/installation/updates');
     }
