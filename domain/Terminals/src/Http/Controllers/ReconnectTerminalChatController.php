@@ -10,6 +10,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Http\Requests\ReconnectTerminalChatRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
+use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Http\JsonResponse;
 
@@ -23,6 +24,7 @@ final readonly class ReconnectTerminalChatController
         private CurrentActor $current,
         private CommandBus $commands,
         private ChatAgentReader $chatAgents,
+        private SettingsMenuReader $settings,
     ) {}
 
     /**
@@ -42,6 +44,7 @@ final readonly class ReconnectTerminalChatController
         return new JsonResponse([
             'session' => strtolower($run->id),
             'programLabel' => $this->chatAgents->programLabelOf($chat),
+            'deliveryMethod' => $this->settings->deliveryMethodOf($run->id)->get(),
         ]);
     }
 

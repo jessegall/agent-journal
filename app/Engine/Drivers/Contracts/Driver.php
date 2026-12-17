@@ -88,4 +88,10 @@ interface Driver
      * Whether the background processes of the driver's agent run in its container and end when that container stops.
      */
     public static function endsProcessesWithContainer(): bool;
+
+    /**
+     * Whether a requested stop ends the turn by stopping the turn's program in the agent's container; a driver whose
+     * program stops at its next hook call answers no.
+     */
+    public static function stopsTurnInContainer(): bool;
 }

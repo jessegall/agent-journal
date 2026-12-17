@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Listeners\StopRequestedTurn;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ListenerTest;
+use PhpOption\None;
 
 #[ListenerTest(StopRequestedTurn::class)]
 final class StopRequestedTurnTest extends AgentContainerTestCase
@@ -25,5 +29,16 @@ final class StopRequestedTurnTest extends AgentContainerTestCase
             'turn',
             '/run/journal-driver/processes',
         ], $this->lastExec()->command);
+    }
+
+    public function test_a_requested_stop_of_a_terminal_run_leaves_the_container_alone(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $token = DriverRun::hashOf('terminal-token');
+        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', $token, TerminalDriver::class, None::create()));
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $this->assertSame([], $this->docker->execs);
     }
 }

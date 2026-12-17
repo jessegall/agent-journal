@@ -243,13 +243,15 @@ action_start_transfer() {
     return 3
 }
 
-# Goes on with the chat once the journal and its owner allow it; prints its values with the new run's session and token.
+# Goes on with the chat once the journal and its owner allow it; prints its values with the new run's session, its way
+# of waking the program and its token.
 go_on_with_chat() {
     local origin=$1 key=$2 chat=$3 folder=$4
     request_continuation "$origin" "$key" "$chat" "$folder" || return 1
     wait_for_owner "$origin" "$key" "$chat" "$folder" || return 1
     jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
-        '.values + {session: $run[0].session, programLabel: $run[0].programLabel, token: $token}' "$folder/continue.json"
+        '.values + {session: $run[0].session, programLabel: $run[0].programLabel,
+            deliveryMethod: $run[0].deliveryMethod, token: $token}' "$folder/continue.json"
 }
 
 # journal --continue or journal resume --last, with either program's spelling: the newest chat of this folder, on the

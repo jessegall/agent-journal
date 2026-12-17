@@ -166,4 +166,13 @@ final readonly class StreamJsonDriver implements Driver
     {
         return true;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function stopsTurnInContainer(): bool
+    {
+        return true;
+    }
 }

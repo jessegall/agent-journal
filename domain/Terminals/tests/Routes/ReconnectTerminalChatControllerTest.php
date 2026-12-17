@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -77,7 +78,10 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
 
         $reconnectAddress = route('terminals.chats.reconnect', $chat->id);
 
-        $this->withToken($key)->postJson($reconnectAddress, $reconnect)->assertOk()->assertJson(['programLabel' => 'Codex']);
+        $this->withToken($key)->postJson($reconnectAddress, $reconnect)->assertOk()->assertJson([
+            'programLabel' => 'Codex',
+            'deliveryMethod' => DeliveryMethod::Queue->value,
+        ]);
 
         $run = DriverRun::query()->withToken(self::NEW_TOKEN)->firstOrFail();
 
