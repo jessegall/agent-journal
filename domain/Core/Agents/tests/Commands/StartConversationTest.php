@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -38,7 +39,7 @@ final class StartConversationTest extends EngineTestCase
     {
         $this->actor();
 
-        $local = $this->dispatch(new StartConversationCommand($this->accountId(), $this->nameless()));
+        $local = $this->dispatch(new StartConversationCommand($this->accountId(), $this->nameless(Claude\TerminalDriver::class)));
         $held = $this->dispatch(new StartConversationCommand($this->codexAccount('Held'), $this->nameless(Codex\AppServerDriver::class)));
 
         $localAgent = $this->domain(AgentsApi::class)->forActorIds([$local->agentActorId])->firstOrFail();
@@ -81,7 +82,7 @@ final class StartConversationTest extends EngineTestCase
             'label' => 'Talk',
             'agent' => [
                 'driver' => $driver,
-                'model' => $driver === StreamJsonDriver::class ? 'haiku' : 'gpt-6-luna',
+                'model' => $driver === Codex\AppServerDriver::class ? 'gpt-6-luna' : 'haiku',
                 'effort' => 'low',
             ],
         ]);

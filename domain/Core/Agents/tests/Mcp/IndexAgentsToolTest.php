@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Mcp;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
@@ -29,5 +33,24 @@ final class IndexAgentsToolTest extends EngineTestCase
 
         JournalServer::tool(IndexAgentsTool::class, ['filter' => 'journal'])->assertSee('"total":2');
         JournalServer::tool(IndexAgentsTool::class, ['filter' => 'terminal'])->assertSee('"total":0');
+    }
+
+    public function test_the_terminal_filter_lists_the_agents_on_the_users_machine_and_the_journal_filter_the_others(): void
+    {
+        $this->actor();
+
+        $this->agentOn($this->codexAccount('Work'));
+
+        $actors = $this->domain(ActorsApi::class);
+        $actor = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
+            'driver' => TerminalDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        JournalServer::tool(IndexAgentsTool::class, ['filter' => 'journal'])->assertSee('"total":1');
+        JournalServer::tool(IndexAgentsTool::class, ['filter' => 'terminal'])->assertSee('"total":1');
     }
 }

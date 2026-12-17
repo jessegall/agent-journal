@@ -98,8 +98,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
- * @method static \App\Engine\Domains\ModelQuery<static> onHeldAccounts()
- * @method static \App\Engine\Domains\ModelQuery<static> onLocalAccounts()
+ * @method static \App\Engine\Domains\ModelQuery<static> onDrivers(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -164,7 +163,8 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         $agent->number = NumberAllocator::of(self::class)->next();
 
         if (! $agent->hasAttribute('name')) {
-            $nameKey = $account->isLocal() ? 'agents.model.agent.default_local_name' : 'agents.model.agent.default_name';
+            $isLocal = ! $agent->driver::worksInAgentContainer();
+            $nameKey = $isLocal ? 'agents.model.agent.default_local_name' : 'agents.model.agent.default_name';
 
             $agent->name = __($nameKey, ['number' => $agent->number]);
         }
@@ -583,25 +583,16 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     /**
-     * Limits the agents to those on an account of a user's own machine, which work in a terminal there.
+     * Limits the agents to those on one of the drivers, by their keys.
      *
      * @param  Builder<self>  $query
+     * @param  list<string>  $driverKeys
+     * @return void
      */
     #[Scope]
-    protected function onLocalAccounts(Builder $query): void
+    protected function onDrivers(Builder $query, array $driverKeys): void
     {
-        $query->whereHas('account', static fn (Builder $accounts) => $accounts->whereNotNull('actor_id'));
-    }
-
-    /**
-     * Limits the agents to those on an account the journal holds the login of.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function onHeldAccounts(Builder $query): void
-    {
-        $query->whereHas('account', static fn (Builder $accounts) => $accounts->whereNull('actor_id'));
+        $query->whereIn('driver', $driverKeys);
     }
 
     /**

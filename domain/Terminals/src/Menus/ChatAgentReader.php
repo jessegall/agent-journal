@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Dto\StartSelection;
@@ -42,34 +41,22 @@ final readonly class ChatAgentReader
     }
 
     /**
-     * The agent's account, model and effort, with the program of its account.
+     * The agent's account, model and effort, with the program its driver runs.
      */
     public function selectionOf(Agent $agent): StartSelection
     {
-        $account = Account::query()->findOrFail($agent->account_id);
-
-        return StartSelection::ofAgent($agent, $account->provider);
+        return StartSelection::ofAgent($agent, $this->providers->ofDriver($agent->driver));
     }
 
     /**
-     * What each agent runs on, its accounts read at once, by the same keys as the agents.
+     * What each agent runs on, by the same keys as the agents.
      *
      * @param  array<string, Agent>  $agents
      * @return array<string, StartSelection>
      */
     public function selectionsOf(array $agents): array
     {
-        $accountIds = self::accountIdsOf($agents);
-        $accounts = Account::query()->findMany($accountIds)->keyBy('id');
-        $selections = [];
-
-        foreach ($agents as $key => $agent) {
-            $provider = $accounts[$agent->account_id]->provider;
-
-            $selections[$key] = StartSelection::ofAgent($agent, $provider);
-        }
-
-        return $selections;
+        return array_map($this->selectionOf(...), $agents);
     }
 
     /**
@@ -106,27 +93,5 @@ final readonly class ChatAgentReader
     private static function agentActorIdOf(TerminalChat $chat): string
     {
         return $chat->agent_actor_id;
-    }
-
-    /**
-     * The ids of the accounts the agents run on, each once.
-     *
-     * @param  array<string, Agent>  $agents
-     * @return list<string>
-     */
-    private static function accountIdsOf(array $agents): array
-    {
-        $agentAccountIds = array_map(self::accountIdOf(...), $agents);
-        $uniqueAccounts = array_unique($agentAccountIds);
-
-        return array_values($uniqueAccounts);
-    }
-
-    /**
-     * The account the agent runs on.
-     */
-    private static function accountIdOf(Agent $agent): string
-    {
-        return $agent->account_id;
     }
 }

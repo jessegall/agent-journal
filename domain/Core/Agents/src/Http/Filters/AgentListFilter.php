@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Filters;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Drivers\DriverRegistry;
 use App\Http\Filters\Contracts\ListFilter;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
 
@@ -33,10 +35,12 @@ enum AgentListFilter: string implements ListFilter
     #[Override]
     public function filter(Builder $query): void
     {
+        $drivers = Container::getInstance()->make(DriverRegistry::class);
+
         match ($this) {
             self::All => null,
-            self::Journal => $query->scopes(['onHeldAccounts']),
-            self::Terminal => $query->scopes(['onLocalAccounts']),
+            self::Journal => $query->scopes(['onDrivers' => [$drivers->containerKeys()]]),
+            self::Terminal => $query->scopes(['onDrivers' => [$drivers->machineKeys()]]),
         };
     }
 }

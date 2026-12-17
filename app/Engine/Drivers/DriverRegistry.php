@@ -64,6 +64,26 @@ final readonly class DriverRegistry
     }
 
     /**
+     * The keys of the drivers whose agent works in its container on the journal's server.
+     *
+     * @return list<string>
+     */
+    public function containerKeys(): array
+    {
+        return array_keys(array_filter($this->classes, self::worksInAgentContainer(...)));
+    }
+
+    /**
+     * The keys of the drivers whose agent works outside the journal's containers, on the user's machine.
+     *
+     * @return list<string>
+     */
+    public function machineKeys(): array
+    {
+        return array_keys(array_filter($this->classes, self::worksOnMachine(...)));
+    }
+
+    /**
      * The file watcher of the driver.
      *
      * @param  class-string<Driver>  $class
@@ -116,5 +136,27 @@ final readonly class DriverRegistry
     private static function keyOf(string $class): string
     {
         return $class::key();
+    }
+
+    /**
+     * Whether the driver's agent works in its container.
+     *
+     * @param  class-string<Driver>  $class
+     * @return bool
+     */
+    private static function worksInAgentContainer(string $class): bool
+    {
+        return $class::worksInAgentContainer();
+    }
+
+    /**
+     * Whether the driver's agent works on the user's machine.
+     *
+     * @param  class-string<Driver>  $class
+     * @return bool
+     */
+    private static function worksOnMachine(string $class): bool
+    {
+        return ! $class::worksInAgentContainer();
     }
 }
