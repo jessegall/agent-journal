@@ -74,6 +74,53 @@ final class SecretStorageTest extends EngineTestCase
         $this->assertThrows(fn () => $store->open($reference, self::OWNER), SecretUnreadable::class);
     }
 
+    public function test_a_secret_the_disk_did_not_keep_whole_is_refused_and_leaves_no_file(): void
+    {
+        $this->app->instance(Filesystem::class, new class extends Filesystem
+        {
+            /**
+             * {@inheritDoc}
+             */
+            #[Override]
+            public function put($path, $contents, $lock = false): int
+            {
+                parent::put($path, $contents, $lock);
+
+                return 1;
+            }
+        });
+
+        $store = $this->app->make(SealedFileStorage::class);
+
+        $this->assertThrows(fn () => $store->seal(self::FAKE_SECRET, self::OWNER), SecretServiceUnreachable::class);
+        $this->assertSame([], glob("{$this->folder}/*"));
+    }
+
+    public function test_a_secret_whose_file_cannot_be_deleted_is_not_called_erased(): void
+    {
+        $store = $this->app->make(SealedFileStorage::class);
+        $reference = $store->seal(self::FAKE_SECRET, self::OWNER);
+
+        $this->app->instance(Filesystem::class, new class extends Filesystem
+        {
+            /**
+             * {@inheritDoc}
+             *
+             * @param  string|list<string>  $paths
+             * @return bool
+             */
+            #[Override]
+            public function delete($paths): bool
+            {
+                return false;
+            }
+        });
+
+        $stuck = $this->app->make(SealedFileStorage::class);
+
+        $this->assertThrows(fn () => $stuck->erase($reference), SecretServiceUnreachable::class);
+    }
+
     public function test_a_missing_key_refuses_to_seal(): void
     {
         config(['journal.secrets.key' => 'not-a-key']);
@@ -141,5 +188,34 @@ final class SecretStorageTest extends EngineTestCase
 
         $this->assertThrows(fn () => $client->open('k2-00000000000000000000000001', self::OWNER), SecretUnreadable::class);
         $this->assertThrows(fn () => $client->erase('k2-00000000000000000000000001'), SecretServiceUnreachable::class);
+    }
+
+    public function test_the_client_refuses_a_bad_reference_an_empty_secret_a_lost_erase_and_a_redirect(): void
+    {
+        Http::fake([
+            'credentials/seal' => Http::response(['reference' => '../elsewhere']),
+            'credentials/open' => Http::response(['secret' => '']),
+            'credentials/erase' => Http::response(null, 200),
+        ]);
+
+        $client = $this->app->make(CredentialServiceClient::class);
+
+        $this->assertThrows(fn () => $client->seal(self::FAKE_SECRET, self::OWNER), SecretServiceUnreachable::class);
+        $this->assertThrows(fn () => $client->open('k2-00000000000000000000000001', self::OWNER), SecretServiceUnreachable::class);
+        $this->assertThrows(fn () => $client->erase('k2-00000000000000000000000001'), SecretServiceUnreachable::class);
+    }
+
+    public function test_the_client_follows_no_redirect(): void
+    {
+        Http::fake([
+            'credentials/seal' => Http::response(null, 302, ['Location' => 'http://elsewhere/take']),
+            'elsewhere/*' => Http::response(['reference' => 'k2-00000000000000000000000001']),
+        ]);
+
+        $client = $this->app->make(CredentialServiceClient::class);
+
+        $this->assertThrows(fn () => $client->seal(self::FAKE_SECRET, self::OWNER), SecretServiceUnreachable::class);
+
+        Http::assertSentCount(1);
     }
 }

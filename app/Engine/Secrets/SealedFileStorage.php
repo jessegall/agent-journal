@@ -6,6 +6,7 @@ namespace App\Engine\Secrets;
 
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretKeyMissing;
+use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -28,6 +29,11 @@ final readonly class SealedFileStorage implements SecretStorage
      * The file mode.
      */
     private const int FILE_MODE = 0600;
+
+    /**
+     * The file mode a sealed secret has, as the filesystem reports it.
+     */
+    private const string FILE_MODE_TEXT = '0600';
 
     public function __construct(
         private Filesystem $files,
@@ -95,15 +101,23 @@ final readonly class SealedFileStorage implements SecretStorage
     }
 
     /**
-     * Writes the sealed bytes to the reference's file, readable by this service alone.
+     * Writes the sealed bytes to the reference's file, readable by this service alone; a file that was not written whole
+     * or not made private is removed, and the seal refused.
      */
     private function write(string $reference, string $bytes): void
     {
         $path = $this->pathOf($reference);
 
         $this->files->ensureDirectoryExists($this->folder, 0700);
-        $this->files->put($path, $bytes);
-        $this->files->chmod($path, self::FILE_MODE);
+        $written = $this->files->put($path, $bytes);
+        $isWhole = $written === strlen($bytes);
+        $isPrivate = $isWhole && $this->files->chmod($path, self::FILE_MODE);
+
+        if (! $isPrivate || $this->files->chmod($path) !== self::FILE_MODE_TEXT) {
+            $this->files->delete($path);
+
+            throw SecretServiceUnreachable::failedWith('seal', 500);
+        }
     }
 
     /**
@@ -124,12 +138,17 @@ final readonly class SealedFileStorage implements SecretStorage
     }
 
     /**
-     * Deletes the secret's file; a reference already gone is fine.
+     * Deletes the secret's file; a reference already gone is fine, a file that stays is refused.
      */
     #[Override]
     public function erase(string $reference): void
     {
-        $this->files->delete($this->pathOf($reference));
+        $path = $this->pathOf($reference);
+        $isLeft = $this->files->exists($path) && ! $this->files->delete($path);
+
+        if ($isLeft) {
+            throw SecretServiceUnreachable::failedWith('erase', 500);
+        }
     }
 
     /**

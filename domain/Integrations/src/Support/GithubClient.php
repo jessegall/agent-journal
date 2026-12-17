@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Http\Contracts\PrivateHttpClient;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\GithubIdentity;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
-use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use SensitiveParameter;
 
@@ -33,7 +33,7 @@ final readonly class GithubClient
      */
     private const int REPOSITORY_COUNT_LIMIT = 100;
 
-    public function __construct(private Factory $http) {}
+    public function __construct(private PrivateHttpClient $http) {}
 
     /**
      * Who GitHub says the token belongs to; refused when GitHub does not accept the token.
@@ -156,7 +156,7 @@ final readonly class GithubClient
      */
     private function request(#[SensitiveParameter] string $token): PendingRequest
     {
-        return $this->http->baseUrl(self::API)
+        return $this->http->request()->baseUrl(self::API)
             ->withToken($token)
             ->accept('application/vnd.github+json')
             ->timeout(self::SECONDS_LIMIT);

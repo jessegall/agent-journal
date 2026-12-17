@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets;
 
+use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Override;
@@ -32,12 +32,17 @@ final readonly class CredentialServiceClient implements SecretStorage
     public const string UNREADABLE = 'unreadable';
 
     /**
+     * The shape of a reference the container gives a sealed secret.
+     */
+    private const string REFERENCE_FORMAT = '/\Ak[0-9]+-[0-9a-z]{26}\z/';
+
+    /**
      * The seconds limit.
      */
     private const int SECONDS_LIMIT = 20;
 
     public function __construct(
-        private Factory $http,
+        private PrivateHttpClient $http,
         #[Config('journal.secrets.socket')]
         private string $socket,
     ) {}
@@ -54,8 +59,13 @@ final readonly class CredentialServiceClient implements SecretStorage
         ];
 
         $response = $this->send('seal', $sent);
+        $reference = $response->json('reference');
 
-        return (string) $response->json('reference');
+        if (! is_string($reference) || preg_match(self::REFERENCE_FORMAT, $reference) !== 1) {
+            throw SecretServiceUnreachable::failedWith('seal', 502);
+        }
+
+        return $reference;
     }
 
     /**
@@ -75,7 +85,13 @@ final readonly class CredentialServiceClient implements SecretStorage
             throw SecretUnreadable::at($reference);
         }
 
-        return (string) $response->json('secret');
+        $secret = $response->json('secret');
+
+        if (! is_string($secret) || $secret === '') {
+            throw SecretServiceUnreachable::failedWith('open', 502);
+        }
+
+        return $secret;
     }
 
     /**
@@ -84,7 +100,11 @@ final readonly class CredentialServiceClient implements SecretStorage
     #[Override]
     public function erase(string $reference): void
     {
-        $this->send('erase', ['reference' => $reference]);
+        $response = $this->send('erase', ['reference' => $reference]);
+
+        if ($response->status() !== 204) {
+            throw SecretServiceUnreachable::failedWith('erase', $response->status());
+        }
     }
 
     /**
@@ -116,7 +136,7 @@ final readonly class CredentialServiceClient implements SecretStorage
      */
     private function service(): PendingRequest
     {
-        return $this->http->baseUrl('http://credentials')
+        return $this->http->request()->baseUrl('http://credentials')
             ->acceptJson()
             ->timeout(self::SECONDS_LIMIT)
             ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
