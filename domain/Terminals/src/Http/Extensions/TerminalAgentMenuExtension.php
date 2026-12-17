@@ -101,7 +101,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
 
         $item = MenuItemData::fromPageActionData($action);
 
-        if ($chat->is_connected) {
+        if ($chat->isOpen()) {
             return $item->withDisabledReason(__('terminals.run_without.still_open'));
         }
 

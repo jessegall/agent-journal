@@ -260,6 +260,14 @@ final class TerminalChat extends RootModel
         return $this->isRequested() && ! $this->is_continue_allowed;
     }
 
+    /**
+     * Whether a terminal has the chat open: it is connected and its program gave a sign within the quiet minutes.
+     */
+    public function isOpen(): bool
+    {
+        return $this->is_connected && $this->connected_until->isFuture();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -278,7 +286,7 @@ final class TerminalChat extends RootModel
      */
     private function assertOffline(): void
     {
-        if ($this->is_connected) {
+        if ($this->isOpen()) {
             throw TerminalChatContinuationRefused::stillOpen();
         }
     }
@@ -288,7 +296,7 @@ final class TerminalChat extends RootModel
      */
     private function assertClosed(): void
     {
-        if ($this->is_connected) {
+        if ($this->isOpen()) {
             throw TerminalChatRefused::stillOpen();
         }
     }

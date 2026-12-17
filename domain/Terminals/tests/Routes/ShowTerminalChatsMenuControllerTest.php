@@ -42,6 +42,19 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['markLabel']);
     }
 
+    public function test_a_conversation_whose_terminal_went_quiet_is_no_longer_open_elsewhere(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
+
+        $this->travel(TerminalChat::QUIET_MINUTES + 1)->minutes();
+
+        $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk()->json('sections.1.items');
+
+        $this->assertNotSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['markLabel']);
+    }
+
     public function test_the_time_of_a_conversation_is_that_of_the_terminals_machine(): void
     {
         $this->travelTo('2026-12-14 23:30:00');

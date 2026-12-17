@@ -114,7 +114,7 @@ final readonly class TerminalChatsMenuReader
      */
     private static function lineOf(TerminalChat $chat, string $timeZone): string
     {
-        if ($chat->is_connected) {
+        if ($chat->isOpen()) {
             return __('terminals.menus.chats.open_elsewhere');
         }
 
