@@ -196,6 +196,7 @@ return [
     'states.classify_commands.on_tool_finished.text' => 'The journal could not classify the command `:text`. Classify it with :tool (the command as shown here and every action it takes) within your next :limit tool uses.',
     'states.classify_commands.refusal' => 'Classify these shell commands with :tool first, each as shown: :commands.',
     'states.waiting.notice' => 'The command you waited for, :title (:command), ended with exit code :exit_code. Read its output and carry on.',
+    'states.subagent_results.answer' => "Your subagent :name answered in its inbox [inbox=:inbox, message=:number]:\n\n:body",
 
     // ----------[ Title ]----------
 

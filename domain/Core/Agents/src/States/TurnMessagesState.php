@@ -16,9 +16,9 @@ use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
+use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Events\MessageDeleted;
-use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
 use Generator;
@@ -32,6 +32,7 @@ use Override;
 final class TurnMessagesState extends ActorState
 {
     use ForgetsLeftInboxes;
+    use ForgetsReadMessages;
 
     /**
      * The inbox of the running turn.
@@ -108,21 +109,6 @@ final class TurnMessagesState extends ActorState
     }
 
     // ----------[ Events ]----------
-
-    /**
-     * Lets go of a message the agent read.
-     *
-     * @param  MessageRead  $event
-     * @return list<never>
-     */
-    public function onMessageRead(MessageRead $event): array
-    {
-        if ($event->readerId === $this->actorId) {
-            unset($this->numbers[$event->messageId]);
-        }
-
-        return [];
-    }
 
     /**
      * Lets go of a message that was deleted.
@@ -208,5 +194,13 @@ final class TurnMessagesState extends ActorState
         $messageIds = array_map(static fn (Message $message): string => $message->id, $messages);
 
         yield new ReadMessagesCommand($this->inboxId, $messageIds);
+    }
+
+    /**
+     * Lets go of the message of a message the agent read.
+     */
+    private function forgetReadMessage(string $messageId): void
+    {
+        unset($this->numbers[$messageId]);
     }
 }

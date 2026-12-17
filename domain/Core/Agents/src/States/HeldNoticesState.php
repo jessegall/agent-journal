@@ -12,9 +12,9 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
+use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Events\MessageDeleted;
-use Domain\Core\Inboxes\Events\MessageRead;
 use Generator;
 use Override;
 
@@ -25,6 +25,7 @@ use Override;
 final class HeldNoticesState extends ActorState
 {
     use ForgetsLeftInboxes;
+    use ForgetsReadMessages;
 
     /**
      * The text of each held notice, by its source.
@@ -136,21 +137,6 @@ final class HeldNoticesState extends ActorState
     // ----------[ Events ]----------
 
     /**
-     * Lets go of the notice of a message the agent read.
-     *
-     * @param  MessageRead  $event
-     * @return list<never>
-     */
-    public function onMessageRead(MessageRead $event): array
-    {
-        if ($event->readerId === $this->actorId) {
-            $this->forget("message:{$event->messageId}");
-        }
-
-        return [];
-    }
-
-    /**
      * Lets go of the notice of a deleted message.
      *
      * @param  MessageDeleted  $event
@@ -203,5 +189,13 @@ final class HeldNoticesState extends ActorState
         foreach (array_keys($this->heldInboxIds, $inboxId, true) as $source) {
             $this->forget($source);
         }
+    }
+
+    /**
+     * Lets go of the notice of a message the agent read.
+     */
+    private function forgetReadMessage(string $messageId): void
+    {
+        $this->forget("message:{$messageId}");
     }
 }

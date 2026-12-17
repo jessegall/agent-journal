@@ -13,13 +13,16 @@ use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesApi;
 use Generator;
+use PhpOption\Option;
 
 /**
- * Takes in each message written in an agent's inboxes: a message for the turn it runs goes to that turn, and a message
- * a user wrote becomes an answer the agent owes, with its reply queued.
+ * Takes in each message written in an agent's inboxes: a message for the turn it runs goes to that turn, a subagent's
+ * answer waits to be quoted in the subject it was started in, and a message a user or the agent's parent wrote becomes
+ * an answer the agent owes, with its reply queued.
  */
 #[State(Actor::class, 'agents.messages')]
 final class MessagesState extends ActorState
@@ -56,6 +59,17 @@ final class MessagesState extends ActorState
             yield $this->states->build(TurnMessagesState::class, $values, $this->actorId);
         }
 
+        foreach ($this->assignmentAnsweredBy($event) as $assignment) {
+            $values = [
+                'subject' => $assignment->subject,
+                'answers' => [
+                    $event->messageId => $event->inboxId,
+                ],
+            ];
+
+            yield $this->states->build(SubagentResultState::class, $values, $this->actorId);
+        }
+
         if ($this->isAskedToReply($event)) {
             $values = [
                 'inboxId' => $event->inboxId,
@@ -81,6 +95,21 @@ final class MessagesState extends ActorState
         $isMember = in_array($this->actorId, $memberIds, true);
 
         return $isMember && $this->triggers->isTriggeredBy($event->writerId, $event->inboxId, $this->actorId);
+    }
+
+    /**
+     * The assignment the agent gave whose subagent wrote the message in its inbox; none for any other message.
+     *
+     * @param  MessageCreated  $event
+     * @return Option<AgentAssignment>
+     */
+    private function assignmentAnsweredBy(MessageCreated $event): Option
+    {
+        return AgentAssignment::query()
+            ->ofInbox($event->inboxId)
+            ->ofParentActor($this->actorId)
+            ->ofChildActor($event->writerId)
+            ->option();
     }
 
     /**
