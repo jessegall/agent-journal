@@ -24,6 +24,9 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Support\IntegrationManifestReader;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\ProjectsApi;
+use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
@@ -80,6 +83,11 @@ trait SeedsIntegrations
     protected const string LINEAR_ISSUE = 'APP-42';
 
     /**
+     * The repository name the fake login has already.
+     */
+    protected const string TAKEN_NAME = 'taken';
+
+    /**
      * The readable commit.
      */
     protected const string READABLE_COMMIT = '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d';
@@ -125,6 +133,33 @@ trait SeedsIntegrations
             ]),
             'api.github.com/*' => Http::response(['message' => 'Not Found'], 404),
         ]);
+    }
+
+    /**
+     * Plays GitHub's API for a publication: the token belongs to the fake login, and a new repository of any name is
+     * made for it, except one of the taken name.
+     */
+    protected function fakeGithubRepositories(): void
+    {
+        Http::fake([
+            'api.github.com/user' => Http::response(['id' => 4242, 'login' => self::FAKE_LOGIN]),
+            'api.github.com/user/repos' => static fn (Request $request) => $request['name'] === self::TAKEN_NAME
+                ? Http::response(['message' => 'Repository creation failed.'], 422)
+                : Http::response(['full_name' => self::FAKE_LOGIN.'/'.$request['name'], 'private' => $request['private']], 201),
+            'api.github.com/*' => Http::response(['message' => 'Not Found'], 404),
+        ]);
+    }
+
+    /**
+     * A project whose files the journal keeps in a new Git repository, ready to be published.
+     */
+    protected function publishableProject(): ProjectResource
+    {
+        $this->agentsDisk();
+
+        $created = $this->domain(ProjectsApi::class)->create(CreateProjectData::newRepository('Garden planner'));
+
+        return $this->domain(ProjectsApi::class)->findOrFail($created->id)->asResource();
     }
 
     /**

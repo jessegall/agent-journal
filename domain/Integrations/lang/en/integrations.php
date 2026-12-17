@@ -277,4 +277,28 @@ return [
     // ----------[ Release Check ]----------
 
     'release_check.problem' => 'Service file :problem',
+
+    // ----------[ Publication ]----------
+
+    'publication.failed' => 'The project could not be published. Try again.',
+    'publication.push_failed' => 'The repository was made, but the project files could not be pushed to it. Try again from a chat.',
+
+    // ----------[ Publish Form ]----------
+
+    'publish_form.account_label' => 'Account',
+    'publish_form.label' => 'Publish to GitHub',
+    'publish_form.name_label' => 'Repository name',
+    'publish_form.submit_label' => 'Publish',
+    'publish_form.visibility_label' => 'Visibility',
+
+    // ----------[ Repository Publication Refused ]----------
+
+    'repository_publication_refused.ended' => 'This publication has ended.',
+    'repository_publication_refused.name_taken' => 'You have a repository named :name already. Choose another name.',
+    'repository_publication_refused.not_publishable' => 'This project has a repository already, or its files are on your machine.',
+
+    // ----------[ Repository Visibility ]----------
+
+    'repository_visibility.private' => 'Private',
+    'repository_visibility.public' => 'Public',
 ];

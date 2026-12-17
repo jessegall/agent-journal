@@ -86,6 +86,19 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
+     * The name of the volume that holds the project's files; none for files elsewhere.
+     *
+     * @param  string  $projectId
+     * @return Option<string>
+     */
+    public function repositoryVolumeOf(string $projectId): Option
+    {
+        $project = Project::query()->findOrFail($projectId);
+
+        return $project->repositoryVolume();
+    }
+
+    /**
      * The volume one try of an import fills: being made, waiting for its files at its location, or failed with why.
      */
     public function importDestinationOf(string $projectId, string $operationId): ImportDestination

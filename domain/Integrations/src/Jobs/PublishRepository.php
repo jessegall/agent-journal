@@ -1,0 +1,203 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Jobs;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
+use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
+use Domain\Integrations\Data\StartPushAttemptData;
+use Domain\Integrations\Data\UpdateRepositoryPublicationData;
+use Domain\Integrations\Dto\PushAttempt;
+use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
+use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Integrations\Support\GithubClient;
+use Domain\Integrations\Support\IntegrationCredentials;
+use Domain\Integrations\Support\RepositoryCloner;
+use Domain\Projects\ProjectsApi;
+use Illuminate\Bus\Queueable;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Str;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * Makes the publication's repository on GitHub, unless it is made already, and pushes the project's files to it.
+ */
+final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
+{
+    use InteractsWithQueue;
+    use Queueable;
+
+    /**
+     * The length of the one-time token a push container asks for its login with.
+     */
+    private const int TOKEN_LENGTH = 48;
+
+    /**
+     * How often the queue tries the publication before it gives up.
+     */
+    public int $tries = 3;
+
+    public function __construct(public readonly string $publicationId) {}
+
+    /**
+     * One publication runs at a time.
+     */
+    public function uniqueId(): string
+    {
+        return $this->publicationId;
+    }
+
+    /**
+     * Goes on with the publication where it stands: makes the repository, then pushes.
+     */
+    public function handle(
+        CommandBus $commands,
+        GithubClient $github,
+        IntegrationCredentials $credentials,
+        RepositoryCloner $git,
+        ProjectsApi $projects,
+    ): void {
+        foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isGoingOn(...)) as $publication) {
+            try {
+                $this->makeRepository($publication, $github, $credentials, $commands);
+                $this->pushFiles($publication->refresh(), $git, $projects, $commands);
+            } catch (DomainRefusal $refusal) {
+                self::fail($publication, $refusal->getMessage(), $commands);
+            }
+        }
+    }
+
+    /**
+     * Fails the publication the queue gave up on.
+     */
+    public function failed(): void
+    {
+        $commands = Container::getInstance()->make(CommandBus::class);
+        $reason = __('integrations.publication.failed');
+
+        foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isGoingOn(...)) as $publication) {
+            self::fail($publication, $reason, $commands);
+        }
+    }
+
+    /**
+     * Makes the repository with the account's token, unless an earlier try made it.
+     */
+    private function makeRepository(
+        RepositoryPublication $publication,
+        GithubClient $github,
+        IntegrationCredentials $credentials,
+        CommandBus $commands,
+    ): void {
+        if ($publication->repository->isDefined()) {
+            return;
+        }
+
+        $account = $publication->account;
+        $token = $credentials->open($account->githubReference(), $account->secretOwner());
+        $isPrivate = $publication->visibility->isPrivate();
+        $repository = $github->createRepository($token, $publication->name, $isPrivate);
+        $data = UpdateRepositoryPublicationData::made($repository);
+
+        $commands->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $data));
+    }
+
+    /**
+     * Pushes the project's volume to the repository and ends the publication with what came of it.
+     */
+    private function pushFiles(
+        RepositoryPublication $publication,
+        RepositoryCloner $git,
+        ProjectsApi $projects,
+        CommandBus $commands,
+    ): void {
+        $refusal = RepositoryPublicationRefused::notPublishable();
+        $volume = $projects->repositoryVolumeOf($publication->project_id)->getOrThrow($refusal);
+        $exitCode = $this->runAttempt($publication, $volume, $git, $commands);
+        $data = self::outcomeOf($exitCode);
+
+        $commands->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $data));
+    }
+
+    /**
+     * Runs one push, or reads the result of the push a crash left behind.
+     */
+    private function runAttempt(
+        RepositoryPublication $publication,
+        string $volume,
+        RepositoryCloner $git,
+        CommandBus $commands,
+    ): int {
+        foreach (self::leftContainerOf($publication, $git) as $containerId) {
+            return $git->resultOf($containerId);
+        }
+
+        $token = Str::random(self::TOKEN_LENGTH);
+        $data = StartPushAttemptData::from(['tokenDigest' => hash('sha256', $token)]);
+
+        $commands->dispatch(new StartPushAttemptCommand($publication->id, $data));
+
+        $publication->refresh();
+
+        $attempt = PushAttempt::from([
+            'containerName' => $publication->containerName(),
+            'repository' => $publication->repository->get(),
+            'volume' => $volume,
+            'loginToken' => $token,
+        ]);
+
+        return $git->resultOf($git->startPush($attempt));
+    }
+
+    /**
+     * The container of the publication's current push, when one ran before a crash.
+     *
+     * @return Option<string>
+     */
+    private static function leftContainerOf(RepositoryPublication $publication, RepositoryCloner $git): Option
+    {
+        if ($publication->attempt === 0) {
+            return None::create();
+        }
+
+        return $git->findAttempt($publication->containerName());
+    }
+
+    /**
+     * What the push's exit code says of the publication.
+     */
+    private static function outcomeOf(int $exitCode): UpdateRepositoryPublicationData
+    {
+        if ($exitCode === 0) {
+            return UpdateRepositoryPublicationData::published();
+        }
+
+        return UpdateRepositoryPublicationData::failed(__('integrations.publication.push_failed'));
+    }
+
+    /**
+     * Ends the publication with why it failed.
+     */
+    private static function fail(RepositoryPublication $publication, string $reason, CommandBus $commands): void
+    {
+        $data = UpdateRepositoryPublicationData::failed($reason);
+
+        $commands->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $data));
+    }
+
+    /**
+     * Whether the publication still goes on.
+     */
+    private static function isGoingOn(RepositoryPublication $publication): bool
+    {
+        return $publication->isGoingOn();
+    }
+}

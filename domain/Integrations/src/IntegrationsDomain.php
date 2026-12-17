@@ -27,13 +27,17 @@ use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
+use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
+use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
+use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubAccountsPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubCommandPage;
@@ -115,6 +119,9 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
             UpdateRepositoryImportCommand::class,
             StartCloneAttemptCommand::class,
             StartRepositoryReimportCommand::class,
+            CreateRepositoryPublicationCommand::class,
+            UpdateRepositoryPublicationCommand::class,
+            StartPushAttemptCommand::class,
         ];
     }
 
@@ -247,6 +254,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     {
         return [
             RecloneMenuExtension::class,
+            PublishProjectMenuExtension::class,
         ];
     }
 

@@ -434,7 +434,8 @@ final class CloneRepositoryTest extends EngineTestCase
             'BRANCH' => 'main',
             'COMMIT' => $commit,
             'CLONE_FOLDER' => $folder,
-            'CLONE_TOKEN' => self::TOKEN,
+            'LOGIN_TOKEN' => self::TOKEN,
+            'LOGIN_URL' => 'http://journal.invalid/integrations/imports/credentials',
             'CREDENTIAL_HELPER' => base_path('domain/Integrations/resources/git-clone/credential.sh'),
             'AGENT_OWNER' => $owner,
         ];

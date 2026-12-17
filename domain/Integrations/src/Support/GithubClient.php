@@ -10,6 +10,7 @@ use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
+use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\IntegrationRegistry;
 use SensitiveParameter;
 
@@ -28,6 +29,16 @@ final readonly class GithubClient
      * The most characters of a branch's name.
      */
     private const int BRANCH_CHARACTER_LIMIT = 255;
+
+    /**
+     * The status GitHub answers a repository name the user has already with.
+     */
+    private const int NAME_TAKEN_STATUS = 422;
+
+    /**
+     * The most characters an owner/name of a repository holds.
+     */
+    private const int REPOSITORY_CHARACTER_LIMIT = 200;
 
     /**
      * A full commit hash, SHA-1 or SHA-256.
@@ -62,6 +73,34 @@ final readonly class GithubClient
             'branch' => $branch,
             'commit' => $this->tipOf($token, $repository, $branch),
         ]);
+    }
+
+    /**
+     * Creates an empty repository of the name for the token's user and gives its owner/name; refused when the user has
+     * one of that name already.
+     */
+    public function createRepository(#[SensitiveParameter] string $token, string $name, bool $isPrivate): string
+    {
+        $github = $this->github();
+        $values = [
+            'name' => $name,
+            'private' => $isPrivate,
+            'auto_init' => false,
+        ];
+
+        $response = $this->client->post($github, ServiceRequest::record('user/repos'), $token, $values);
+
+        if ($response->status() === self::NAME_TAKEN_STATUS) {
+            throw RepositoryPublicationRefused::nameTaken($name);
+        }
+
+        if (! $response->successful()) {
+            throw IntegrationAccountRefused::tokenRefused($github->name);
+        }
+
+        $made = $this->client->objectOf($github, $response);
+
+        return $this->client->textOf($github, $made['full_name'] ?? null, self::REPOSITORY_CHARACTER_LIMIT, $token);
     }
 
     /**

@@ -172,6 +172,29 @@ final readonly class IntegrationClient
     }
 
     /**
+     * The service's answer to a record it is asked to create with the token, its values sent as JSON; refused as a read
+     * is.
+     *
+     * @param  IntegrationManifestData  $service
+     * @param  ServiceRequest  $write
+     * @param  string  $token
+     * @param  array<string, mixed>  $values
+     * @return Response
+     */
+    public function post(
+        IntegrationManifestData $service,
+        ServiceRequest $write,
+        #[SensitiveParameter] string $token,
+        array $values,
+    ): Response {
+        return $this->send(
+            $service,
+            $write,
+            static fn (PendingRequest $request): Response => $request->withToken($token)->post($write->path, $values),
+        );
+    }
+
+    /**
      * The answer's JSON object as an array; refused as a wrong answer for anything else.
      *
      * @return array<array-key, mixed>

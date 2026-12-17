@@ -980,6 +980,17 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the project's files are a volume the journal keeps, with no repository elsewhere and no folder on a
+     * user's machine, so it can be published to a new repository.
+     */
+    public function isPublishable(): bool
+    {
+        $hasVolume = $this->repositoryVolume()->isDefined();
+
+        return $hasVolume && $this->remoteAddress()->isEmpty() && $this->linkedFolder()->isEmpty();
+    }
+
+    /**
      * Whether the project's current files are in a volume; refused when none are ready.
      */
     public function hasFilesInVolume(): bool
@@ -1475,6 +1486,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * The name of the ready volume that holds the project's files; none while they are elsewhere.
+     *
+     * @return Option<string>
+     */
+    public function repositoryVolume(): Option
+    {
+        return $this->firstReadySource()->filter(self::isVolume(...))->map(self::locationOf(...));
+    }
+
+    /**
      * The folder the project is linked to, once it is.
      *
      * @return Option<string>
@@ -1504,6 +1525,22 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     private static function linkCommandFor(string $code): string
     {
         return 'curl -fsSL "'.route('projects.link-script', $code).'" | sh';
+    }
+
+    /**
+     * Whether the storage is a volume of the journal.
+     */
+    private static function isVolume(ProjectStorage $storage): bool
+    {
+        return $storage->type->is(StorageType::Volume);
+    }
+
+    /**
+     * Where the storage keeps the files: a volume's name or a folder's path.
+     */
+    private static function locationOf(ProjectStorage $storage): string
+    {
+        return $storage->location;
     }
 
     /**

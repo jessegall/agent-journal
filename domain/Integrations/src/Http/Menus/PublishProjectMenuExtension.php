@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Menus;
+
+use App\Engine\Records\RecordReference;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\CreationOptionData;
+use App\Http\Menus\Contracts\MenuExtension;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\MenuRequest;
+use App\Http\Menus\RecordMenu;
+use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Enums\RepositoryVisibility;
+use Domain\Integrations\IntegrationRegistry;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectsApi;
+use Illuminate\Support\Str;
+use Override;
+use PhpOption\Option;
+
+/**
+ * Adds Publish to GitHub to the menu of a project the journal keeps that has no repository elsewhere yet.
+ */
+final readonly class PublishProjectMenuExtension implements MenuExtension
+{
+    /**
+     * The name of the form's dialog.
+     */
+    public const string DIALOG = 'integrations.publish';
+
+    public function __construct(
+        private ProjectsApi $projects,
+        private IntegrationRegistry $services,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function menuKey(): string
+    {
+        return RecordMenu::KEY;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(MenuData $menu, MenuRequest $request): MenuData
+    {
+        $reference = RecordReference::findInText($request->subject)->filter(self::isProject(...));
+        $project = $reference->flatMap($this->projectOf(...))->filter(self::isPublishable(...));
+        $accounts = $this->githubAccounts();
+
+        foreach ($project as $publishable) {
+            if ($accounts !== []) {
+                return $menu->withForm(__('integrations.publish_form.label'), self::formOf($publishable, $accounts));
+            }
+        }
+
+        return $menu;
+    }
+
+    /**
+     * The form that publishes the project: the account, the repository's name and who can see it.
+     *
+     * @param  Project  $project
+     * @param  list<IntegrationAccount>  $accounts
+     * @return CreationFormData
+     */
+    private static function formOf(Project $project, array $accounts): CreationFormData
+    {
+        $label = __('integrations.publish_form.label');
+        $url = ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]);
+        $accountOptions = array_map(self::accountOptionOf(...), $accounts);
+        $visibilityOptions = array_map(self::visibilityOptionOf(...), RepositoryVisibility::cases());
+        $name = Str::slug($project->name);
+
+        $fields = [
+            CreationFieldData::choice('account', __('integrations.publish_form.account_label'), $accountOptions, $accounts[0]->id),
+            CreationFieldData::text('name', __('integrations.publish_form.name_label'), $name, $name),
+            CreationFieldData::choice('visibility', __('integrations.publish_form.visibility_label'), $visibilityOptions, RepositoryVisibility::Private->value),
+        ];
+
+        return CreationFormData::of(self::DIALOG, $label, $fields, __('integrations.publish_form.submit_label'), $url);
+    }
+
+    /**
+     * The connected GitHub accounts that give Git access, newest first.
+     *
+     * @return list<IntegrationAccount>
+     */
+    private function githubAccounts(): array
+    {
+        return $this->services->find(IntegrationManifestData::GITHUB)->map(self::accountsOf(...))->getOrElse([]);
+    }
+
+    /**
+     * The connected accounts the service's file grants, newest first.
+     *
+     * @return list<IntegrationAccount>
+     */
+    private static function accountsOf(IntegrationManifestData $service): array
+    {
+        return array_values(IntegrationAccount::query()->approvedFor($service)->latest()->get()->all());
+    }
+
+    /**
+     * The project the reference names; none when it is gone.
+     *
+     * @return Option<Project>
+     */
+    private function projectOf(RecordReference $record): Option
+    {
+        return $this->projects->find($record->id);
+    }
+
+    /**
+     * The account as a choice of the form.
+     */
+    private static function accountOptionOf(IntegrationAccount $account): CreationOptionData
+    {
+        return CreationOptionData::from(['value' => $account->id, 'label' => $account->title()]);
+    }
+
+    /**
+     * Who can see the repository, as a choice of the form.
+     */
+    private static function visibilityOptionOf(RepositoryVisibility $visibility): CreationOptionData
+    {
+        return CreationOptionData::from(['value' => $visibility->value, 'label' => $visibility->label()]);
+    }
+
+    /**
+     * Whether the reference names a project.
+     */
+    private static function isProject(RecordReference $record): bool
+    {
+        return $record->isOf(Project::class);
+    }
+
+    /**
+     * Whether the project can be published and is not being published now.
+     */
+    private static function isPublishable(Project $project): bool
+    {
+        return $project->isPublishable() && RepositoryPublication::query()->goingOnFor($project->id)->doesntExist();
+    }
+}

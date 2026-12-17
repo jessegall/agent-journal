@@ -1,0 +1,263 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use Domain\Integrations\Data\CreateRepositoryPublicationData;
+use Domain\Integrations\Data\StartPushAttemptData;
+use Domain\Integrations\Data\UpdateRepositoryPublicationData;
+use Domain\Integrations\Enums\RepositoryPublicationStatus;
+use Domain\Integrations\Enums\RepositoryVisibility;
+use Domain\Integrations\Events\RepositoryPublicationCreated;
+use Domain\Integrations\Events\RepositoryPublicationUpdated;
+use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
+use Domain\Integrations\Resources\RepositoryPublicationResource;
+use Domain\Projects\Models\Project;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * One project being published to a new repository of a connected account: the repository is made, the project's
+ * files are pushed to it, and then the project's remote is that repository.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property string $account_id
+ * @property string $project_id
+ * @property string $name
+ * @property RepositoryVisibility $visibility
+ * @property RepositoryPublicationStatus $status
+ * @property Option<string> $repository
+ * @property string $note
+ * @property int $attempt
+ * @property Option<string> $token_digest
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read IntegrationAccount $account
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> goingOnFor(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> pushingWithToken(string $tokenDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('repository_publications')]
+final class RepositoryPublication extends RootModel
+{
+    /**
+     * The address of every repository the journal publishes to, before its owner and name.
+     */
+    public const string GITHUB_ADDRESS = 'https://github.com/';
+
+    /**
+     * {@inheritDoc}
+     */
+    protected $attributes = [
+        'attempt' => 0,
+        'note' => '',
+        'status' => RepositoryPublicationStatus::Creating->value,
+    ];
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'status' => RepositoryPublicationStatus::class,
+            'visibility' => RepositoryVisibility::class,
+            'repository' => OptionCast::class,
+            'token_digest' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A publication of the project to a new repository of the account; refused for an account without Git access or a
+     * project that has a repository already.
+     */
+    public static function create(
+        IntegrationAccount $account,
+        Actor $actor,
+        Project $project,
+        CreateRepositoryPublicationData $data,
+    ): self {
+        $account->assertCanClone();
+
+        if (! $project->isPublishable()) {
+            throw RepositoryPublicationRefused::notPublishable();
+        }
+
+        $publication = new self();
+
+        $publication->fillFromData($data);
+
+        $publication->actor_id = $actor->getKey();
+        $publication->account_id = $account->id;
+        $publication->project_id = $project->id;
+
+        $publication->save();
+
+        $publication->raise(new RepositoryPublicationCreated($publication->id, $publication->project_id));
+
+        return $publication;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Writes how far the publication came; refused once it ended.
+     */
+    public function updateWith(UpdateRepositoryPublicationData $data): void
+    {
+        $this->assertGoingOn();
+
+        $this->fillFromData($data, $this->repositoryOf(...));
+
+        $this->token_digest = None::create();
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
+    /**
+     * Starts one more push, whose container asks for its login with the token of the digest.
+     */
+    public function startAttempt(StartPushAttemptData $data): void
+    {
+        $this->assertGoingOn();
+
+        $this->attempt++;
+        $this->token_digest = new Some($data->tokenDigest);
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): RepositoryPublicationResource
+    {
+        return RepositoryPublicationResource::from($this);
+    }
+
+    /**
+     * The name of the container of the current push.
+     */
+    public function containerName(): string
+    {
+        return "journal-push-{$this->id}-{$this->attempt}";
+    }
+
+    /**
+     * The address of the repository once it is made; none before.
+     *
+     * @return Option<string>
+     */
+    public function remoteAddress(): Option
+    {
+        return $this->repository->map(static fn (string $repository): string => self::GITHUB_ADDRESS."{$repository}.git");
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the publication still goes on.
+     */
+    public function isGoingOn(): bool
+    {
+        return $this->status->isOneOf(RepositoryPublicationStatus::Creating, RepositoryPublicationStatus::Pushing);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<IntegrationAccount, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the publication whose push asks with the token of the digest.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $tokenDigest
+     */
+    #[Scope]
+    protected function pushingWithToken(Builder $query, string $tokenDigest): void
+    {
+        $query->where('token_digest', $tokenDigest)->where('status', RepositoryPublicationStatus::Pushing);
+    }
+
+    /**
+     * Keeps the publications of the project that still go on.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function goingOnFor(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId)
+            ->whereIn('status', [RepositoryPublicationStatus::Creating, RepositoryPublicationStatus::Pushing]);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Refuses a change once the publication ended.
+     */
+    private function assertGoingOn(): void
+    {
+        if (! $this->isGoingOn()) {
+            throw RepositoryPublicationRefused::ended();
+        }
+    }
+
+    /**
+     * The repository as the column keeps it.
+     *
+     * @return Option<string>
+     */
+    private function repositoryOf(mixed $value, string $property): mixed
+    {
+        if ($property === 'repository') {
+            return new Some($value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * The event that says how far the publication came.
+     */
+    private function updatedEvent(): RepositoryPublicationUpdated
+    {
+        return new RepositoryPublicationUpdated($this->id, $this->project_id, $this->status);
+    }
+}

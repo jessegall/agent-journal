@@ -10,6 +10,7 @@ use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
+use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -28,6 +29,12 @@ Route::post('/integrations/imports/credentials', ShowCloneCredentialsController:
     ->middleware('throttle:60,1')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.imports.credentials');
+
+Route::post('/integrations/publications/credentials', ShowPushCredentialsController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:60,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('integrations.publications.credentials');
 
 // Git in an agent's container asks with the token of its run; the run's actor decides whose account it may use.
 Route::post('/integrations/git/credentials', ShowAgentGitCredentialsController::class)

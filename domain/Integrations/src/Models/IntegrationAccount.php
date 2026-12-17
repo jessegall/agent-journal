@@ -78,8 +78,12 @@ use PhpOption\Some;
  * @property-read int|null $imports_count
  * @property-read Collection<int, RepositoryImport> $newestImports
  * @property-read int|null $newest_imports_count
+ * @property-read string $recipient_name
  * @property-read string $service_name
+ * @property-read Collection<int, RepositoryImport> $waitingImports
+ * @property-read int|null $waiting_imports_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

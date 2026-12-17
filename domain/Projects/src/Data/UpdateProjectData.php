@@ -26,7 +26,17 @@ final class UpdateProjectData extends JournalData
         #[Max(400)]
         #[ChildValue]
         public readonly string|Optional $folder = new Optional(),
+        #[Max(1000)]
+        public readonly string|Optional $remote = new Optional(),
     ) {}
+
+    /**
+     * The project's files now also live in the repository at the address.
+     */
+    public static function withRemote(string $remote): self
+    {
+        return self::from(['remote' => $remote]);
+    }
 
     /**
      * The folder to point the project to; none when it stays where it is.
