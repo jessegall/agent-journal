@@ -98,6 +98,8 @@ return [
     'menus.transfer.unsupported' => 'These files cannot be moved',
     'menus.choice.skip.title' => 'Permission questions',
     'menus.choice.skip.hint' => 'On, the program asks nothing before it uses a tool.',
+    'menus.start.chats' => 'Earlier chats',
+    'menus.start.chats_line' => 'Continue one',
 
     // ----------[ Continuation ]----------
 

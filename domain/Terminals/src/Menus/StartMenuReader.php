@@ -112,6 +112,7 @@ final readonly class StartMenuReader
                 ...$choiceItems,
                 ...$this->skipItemsOf($resolved, $startAddress),
                 self::folderItemOf($resolved, $startAddress),
+                self::chatsItem(),
                 ...$tabItems,
             ],
             'keys' => self::startKeys(),
@@ -277,6 +278,17 @@ final readonly class StartMenuReader
             TerminalMenuItemData::choosing('model', __('terminals.menus.start.model'), $resolved->model, $modelChoice),
             TerminalMenuItemData::choosing('effort', __('terminals.menus.start.effort'), $resolved->effort, $effortChoice),
         ];
+    }
+
+    /**
+     * The item of the start screen that lists this folder's earlier chats, one of which can go on here.
+     */
+    private static function chatsItem(): TerminalMenuItemData
+    {
+        $label = __('terminals.menus.start.chats');
+        $line = __('terminals.menus.start.chats_line');
+
+        return TerminalMenuItemData::choosing('chats', $label, $line, new ContinueConversation());
     }
 
     /**
