@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerProgramLauncher;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
@@ -38,6 +39,19 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
 
         $this->assertSame(['container-1'], $docker->removedContainers);
+    }
+
+    public function test_an_agent_on_the_users_machine_that_goes_offline_leaves_every_container_alone(): void
+    {
+        $docker = $this->seenDocker();
+        $actorId = $this->agentWithContainer();
+        $tokenHash = DriverRun::hashOf('terminal-token');
+
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', $tokenHash, TerminalDriver::class, None::create()));
+        $this->travel(16)->minutes();
+        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+
+        $this->assertSame([], $docker->removedContainers);
     }
 
     public function test_an_agent_whose_command_still_runs_keeps_its_container_until_the_command_ends(): void

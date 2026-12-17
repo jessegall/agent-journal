@@ -184,6 +184,17 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * The newest run of the actor, ended or not; none for an actor that never ran.
+     *
+     * @param  string  $actorId
+     * @return Option<DriverRun>
+     */
+    public function newestRunOf(string $actorId): Option
+    {
+        return DriverRun::query()->ofActors([$actorId])->newestFirst()->option();
+    }
+
+    /**
      * Where the run that made a shell call works: the run of the saved tool request, or of the background process, of
      * that id; none for an id the journal does not know.
      *
