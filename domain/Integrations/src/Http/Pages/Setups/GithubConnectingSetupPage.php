@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\StepLineData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\CloneProgressData;
@@ -13,6 +14,7 @@ use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
@@ -44,6 +46,17 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     #[Computed]
     public LiveProp|string $importStatus {
         get => DataResolver::liveReadOf($this->setup->importStatus(...), [RepositoryImportEvent::class]);
+    }
+
+    /**
+     * The steps of the clone, each with where it stands, reloaded when an import changes.
+     *
+     * @var LiveProp|list<StepLineData>
+     */
+    #[Computed]
+    #[DataCollectionOf(StepLineData::class)]
+    public LiveProp|array $importSteps {
+        get => DataResolver::liveReadOf($this->setup->importSteps(...), [RepositoryImportEvent::class]);
     }
 
     /**

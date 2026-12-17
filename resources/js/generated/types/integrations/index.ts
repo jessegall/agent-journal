@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupHeaderData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, StepLineData, SetupHeaderData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
@@ -15,6 +15,7 @@ body?: PageComponentData,
 export type AddGithubConnectingPage = {
 progress?: CloneProgressData,
 importStatus?: string,
+importSteps?: StepLineData[],
 nextHref: string,
 retryHref: string,
 layout?: SetupStepLayoutData,
@@ -98,6 +99,7 @@ layout?: SetupStepLayoutData,
 export type GithubConnectingSetupPage = {
 progress?: CloneProgressData,
 importStatus?: string,
+importSteps?: StepLineData[],
 nextHref: string,
 retryHref: string,
 header?: SetupHeaderData,

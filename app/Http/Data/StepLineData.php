@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use App\Engine\Data\JournalData;
+use App\Http\Enums\StepState;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One step of a piece of work a waiting screen shows, with where it stands.
+ */
+#[TypeScript]
+final class StepLineData extends JournalData
+{
+    public function __construct(
+        public readonly string $label,
+        public readonly StepState $state,
+    ) {}
+}

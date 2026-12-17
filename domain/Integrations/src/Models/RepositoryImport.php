@@ -181,6 +181,14 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     // ----------[ Predicates ]----------
 
     /**
+     * Whether a clone of the repository was started: its folder was ready.
+     */
+    public function hasStartedCloning(): bool
+    {
+        return $this->attempt > 0;
+    }
+
+    /**
      * Whether the import still waits to be cloned.
      */
     public function isWaiting(): bool

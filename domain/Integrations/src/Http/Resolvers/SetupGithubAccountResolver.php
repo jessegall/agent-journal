@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
+use App\Http\Data\StepLineData;
+use App\Http\Enums\StepState;
 use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -65,5 +67,58 @@ final readonly class SetupGithubAccountResolver
     private function kept(): SetupGithubData
     {
         return SetupGithubData::fromSession($this->request->session())->getOrCall(static fn (): never => abort(404));
+    }
+
+    /**
+     * The steps of the import of the chosen repository, each with where it stands: the folder, then the clone.
+     *
+     * @return list<StepLineData>
+     */
+    public function importSteps(): array
+    {
+        $import = $this->import();
+        $folderLabel = __('integrations.pages.setups.github_connecting.folder_step');
+        $cloneLabel = __('integrations.pages.setups.github_connecting.clone_step', ['repository' => $import->repository]);
+
+        return [
+            StepLineData::from(['label' => $folderLabel, 'state' => self::folderStateOf($import)]),
+            StepLineData::from(['label' => $cloneLabel, 'state' => self::cloneStateOf($import)]),
+        ];
+    }
+
+    /**
+     * Where preparing the import's folder stands: done once the clone started or the import is cloned.
+     */
+    private static function folderStateOf(RepositoryImport $import): StepState
+    {
+        if ($import->hasStartedCloning() || $import->status->is(RepositoryImportStatus::Cloned)) {
+            return StepState::Done;
+        }
+
+        if ($import->hasFailed()) {
+            return StepState::Failed;
+        }
+
+        return StepState::Current;
+    }
+
+    /**
+     * Where cloning the repository stands: still to come until its folder is ready.
+     */
+    private static function cloneStateOf(RepositoryImport $import): StepState
+    {
+        if ($import->status->is(RepositoryImportStatus::Cloned)) {
+            return StepState::Done;
+        }
+
+        if (! $import->hasStartedCloning()) {
+            return StepState::Waiting;
+        }
+
+        if ($import->hasFailed()) {
+            return StepState::Failed;
+        }
+
+        return StepState::Current;
     }
 }

@@ -2008,6 +2008,11 @@ export type StartAccountLoginData = {
 readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
+export type StepLineData = {
+readonly label: string,
+readonly state: StepState,
+};
+export type StepState = 'waiting' | 'current' | 'done' | 'failed';
 export type StopProcessData = {
 readonly output: string,
 };
