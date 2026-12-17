@@ -53,12 +53,27 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::NODE_ADDRESS.'/setup', $run->output);
     }
 
+    public function test_an_address_given_is_where_the_journal_is_opened_such_as_through_a_tunnel(): void
+    {
+        $docker = $this->clusterOnThisMachine();
+
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker, ['JOURNAL_ADDRESS' => 'http://localhost:30700/']);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('http://localhost:30700/setup', $run->output);
+        $this->assertStringNotContainsString(self::NODE_ADDRESS, $run->output);
+    }
+
     public function test_a_cluster_that_does_not_answer_stops_before_anything_is_built(): void
     {
         $docker = RecordedDocker::fromFile($this->recording('docker'));
+
         $this->docker = $docker;
 
         $docker->addRecordedProgram('kubectl', $this->recording('kubectl-silent'));
+
         $this->publishRelease($docker);
 
         $run = $this->install($docker);
@@ -73,6 +88,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $docker = $this->clusterOnThisMachine();
 
         $docker->removeTool('k3s');
+
         $this->publishRelease($docker);
 
         $run = $this->install($docker);
@@ -88,6 +104,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     private function clusterOnThisMachine(): RecordedDocker
     {
         $docker = RecordedDocker::fromFile($this->recording('docker'));
+
         $this->docker = $docker;
 
         $docker->addRecordedProgram('kubectl', $this->recording('kubectl'));
@@ -116,14 +133,18 @@ final class ClusterInstallScriptTest extends EngineTestCase
     }
 
     /**
-     * Runs install.sh in the world for a cluster, from the repository it published.
+     * Runs install.sh in the world for a cluster, from the repository it published, with the settings given.
+     *
+     * @param  RecordedDocker  $docker
+     * @param  array<string, string>  $settings
+     * @return ShellRun
      */
-    private function install(RecordedDocker $docker): ShellRun
+    private function install(RecordedDocker $docker, array $settings = []): ShellRun
     {
         $script = dirname(__DIR__, 2).'/install.sh';
         $address = $this->repository?->address() ?? '';
 
-        return $docker->run($script, [
+        return $docker->run($script, $settings + [
             'JOURNAL_PLACE' => 'cluster',
             'JOURNAL_REPOSITORY' => $address,
             'JOURNAL_BRANCH' => 'version-6',

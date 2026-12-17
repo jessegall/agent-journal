@@ -130,9 +130,13 @@ make_cluster_namespace() {
         kubectl --request-timeout=15s create namespace "$1" > /dev/null
 }
 
-# Where people open the journal: its domain, or the first node's address on the journal's node port.
+# Where people open the journal: the address given, its domain, or the first node's address on the journal's node port.
 cluster_address() {
     local node
+    if [ -n "${JOURNAL_ADDRESS:-}" ]; then
+        echo "${JOURNAL_ADDRESS%/}"
+        return 0
+    fi
     if [ -n "${JOURNAL_DOMAIN:-}" ]; then
         echo "https://$JOURNAL_DOMAIN"
         return 0
