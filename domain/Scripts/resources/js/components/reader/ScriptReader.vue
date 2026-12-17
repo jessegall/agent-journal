@@ -83,7 +83,8 @@ const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]
 
 // ----------[ Computed ]----------
 
-const problems = computed(() => checked.value?.problems ?? PROPS.compilation.problems);
+const shownCompilation = computed(() => checked.value ?? PROPS.compilation);
+const problems = computed(() => shownCompilation.value.problems);
 const problemCount = computed(() => problems.value.length);
 const isChanged = computed(() => typedText.value !== PROPS.script.source);
 
@@ -451,7 +452,7 @@ function writeExample(): void {
             <template v-if="panel.component" #panel>
                 <component
                     :is="pageComponent(panel.component)"
-                    v-bind="{ ...$attrs, script, compilation, isLarge: isFlowLarge }"
+                    v-bind="{ ...$attrs, script, compilation: shownCompilation, isLarge: isFlowLarge }"
                     @line="goToLine"
                     @large="(isLarge: boolean) => (flowPosition = isLarge ? 'large' : 'beside')"
                 />

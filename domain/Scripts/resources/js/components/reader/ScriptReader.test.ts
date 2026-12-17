@@ -9,6 +9,7 @@ const posts: string[] = [];
 const sent: unknown[] = [];
 const pending: { onSuccess?: (page: unknown) => void; onError?: () => void; onFinish?: () => void }[] = [];
 let holdUpdates = false;
+let checkedFlows: unknown[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { viewer: { id: "ann", type: "user" } } }),
@@ -27,7 +28,7 @@ vi.mock("@inertiajs/vue3", () => ({
             }
 
             if (url.endsWith("/scripts/compile")) {
-                options?.onSuccess?.({ flash: { scriptCompilation: { problems: [], flows: [] } } });
+                options?.onSuccess?.({ flash: { scriptCompilation: { problems: [], flows: checkedFlows } } });
             }
         },
     }),
@@ -135,6 +136,8 @@ async function editor(problems: { line: number; message: string }[] = [], opened
 }
 
 afterEach(() => {
+    vi.useRealTimers();
+    checkedFlows = [];
     holdUpdates = false;
     pending.length = 0;
     posts.length = 0;
@@ -289,6 +292,22 @@ it("shows the flow large in the editor's place, and goes back to the editor for 
     view.unmount();
 });
 
+it("draws the flow of the typed script, also before it is saved", async () => {
+    vi.useFakeTimers();
+    const view = await editor([], { openKey: "flow" });
+    await view.setProps({ compilation: { problems: [], flows: [] } });
+
+    expect(view.find('[data-script-flow-step="2"]').exists()).toBe(false);
+
+    checkedFlows = [flow];
+    await typeInto(view, "\n", source.length);
+    await vi.runAllTimersAsync();
+    await flushPromises();
+
+    expect(view.find('[data-script-flow-step="2"]').exists()).toBe(true);
+    view.unmount();
+});
+
 it("keeps the flow of before a problem in view", async () => {
     const view = await editor([], { openKey: "flow" });
     await view.setProps({ compilation: { problems: [{ line: 1, message: "Unknown trigger Nowhere." }], flows: [] } });
@@ -331,7 +350,9 @@ it("keeps what was typed when the saved text changes after the local copy was ke
     const view = await editor();
     await typeInto(view, "ON ");
     await new Promise((resolve) => setTimeout(resolve, 700));
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" } });
+    await view.setProps({
+        script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" },
+    });
 
     expect(content(view)).toContain("ON ON PromptSubmitted AS hook");
     expect(view.find("[data-script-offered]").exists()).toBe(true);
@@ -374,7 +395,9 @@ it("shows a save over a newer version as a conflict and keeps the typing", async
     const view = await editor();
     await typeInto(view, "\n", source.length);
     await view.get("[data-script-save]").trigger("click");
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" } });
+    await view.setProps({
+        script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" },
+    });
     pending[0].onError?.();
     pending[0].onFinish?.();
     await flushPromises();
