@@ -20,7 +20,7 @@ main() {
     remote=$(git_remote)
     private=$(mktemp -d)
     # shellcheck disable=SC2064
-    trap "rm -rf -- '$private'" EXIT
+    trap "rm -rf -- '$private'; release_held_screen" EXIT
     if ! command -v jq > /dev/null 2>&1; then
         jq_tools=$(fetch_jq "$private")
         [ -z "$jq_tools" ] || PATH=$jq_tools:$PATH
@@ -36,7 +36,7 @@ main() {
     remove_old_journal_function
     install_journal_command
     has_current_client || install_client_from_release "$private" "$jq_tools"
-    printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
+    is_screen_held || printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
     [ -z "$STARTS_CHAT" ] || start_chat
 }
 
@@ -46,6 +46,23 @@ has_terminal() {
 }
 
 # Starts a chat in the folder at once, as the journal command would; a run without a terminal only links.
+# A link that starts a chat keeps the confirm screen, its chosen row turning, until the journal's first screen draws
+# over it; the journal runs in this same process, so it finds the screen held.
+hold_for_chat() {
+    [ -z "$STARTS_CHAT" ] || menu_hold
+}
+
+is_screen_held() {
+    [ -f "${TMPDIR:-/tmp}/journal-held.$$" ]
+}
+
+# A link that stops before the journal takes over gives the terminal back.
+release_held_screen() {
+    is_screen_held || return 0
+    { printf '\033[?25h\033[?1049l' > /dev/tty; } 2> /dev/null || :
+    rm -f -- "${TMPDIR:-/tmp}/journal-held.$$"
+}
+
 start_chat() {
     has_terminal || return 0
     exec sh .journal/journal < /dev/tty
@@ -107,7 +124,7 @@ confirm_folder() {
         return 0
     fi
     jq -n --arg journal "$JOURNAL_ADDRESS" --arg folder "$3" '{journal: $journal, folder: $folder}' > "$2/screen.json"
-    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && screen_run "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
+    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && hold_for_chat && screen_run "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
         status=$?
     [ "$status" -eq 0 ] || fail "the folder was not linked: run the line again to link it"
 }
