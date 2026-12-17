@@ -26,7 +26,9 @@ spec:
     spec:
       {{- include "journal.pod" . | nindent 6 }}
       securityContext:
-        appArmorProfile: {type: {{ .Values.appArmor }}}
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
       terminationGracePeriodSeconds: 1950
       nodeSelector: {{ .Values.nodeSelector | toJson }}
       volumes:

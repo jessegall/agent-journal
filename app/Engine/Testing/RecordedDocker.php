@@ -139,6 +139,19 @@ final class RecordedDocker
     }
 
     /**
+     * Puts a program on this world's PATH that answers from the recording as docker does, each recorded call's first
+     * argument being the program's name, such as kubectl or helm.
+     */
+    #[DecodesAnyJson]
+    public function addRecordedProgram(string $name, string $path): void
+    {
+        $this->files->copy(__DIR__.'/Docker/fake-docker.sh', $this->bin.'/'.$name);
+        $this->files->chmod($this->bin.'/'.$name, 0755);
+
+        $this->record(json_decode($this->files->get($path), true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    /**
      * Takes a tool off this world's PATH, as on a machine that lacks it.
      */
     public function removeTool(string $tool): void

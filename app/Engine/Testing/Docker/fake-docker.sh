@@ -1,11 +1,12 @@
 #!/bin/sh
 # A docker that answers from a recording: each recorded call is a numbered folder in FAKE_DOCKER_STATE/answers.
 # Its marker files (serves, stops, cuts, once, while, holds) say how the call is answered; @FOLDER@ in an output is
-# the folder the call ran in.
+# the folder the call ran in, and a recorded argument @ANY@ matches any value, such as a temporary path. Installed under another name, such as kubectl, a call's first argument is that name.
 set -eu
 
 main() {
     local state=${FAKE_DOCKER_STATE:?Name the fake docker state folder in FAKE_DOCKER_STATE.} response
+    [ "${0##*/}" = docker ] || set -- "${0##*/}" "$@"
     printf '%s\n' "$*" >> "$state/calls.log"
     response=$(find_response "$state" "$@") || refuse_call "$@"
     if [ -f "$response/holds" ]; then
@@ -32,7 +33,7 @@ find_response() {
     shift
     requested=$(printf '%s\n' "$@")
     for folder in "$state"/answers/*; do
-        [ "$(cat "$folder/arguments")" = "$requested" ] || continue
+        arguments_match "$(cat "$folder/arguments")" "$requested" || continue
         [ ! -f "$folder/while" ] || [ -e "$(cat "$folder/while")" ] || continue
         echo "$folder"
         return 0
@@ -40,8 +41,30 @@ find_response() {
     return 1
 }
 
+# Whether the recorded arguments are the requested ones, each @ANY@ standing for any one argument.
+arguments_match() {
+    local recorded=$1 requested=$2 count place
+    [ "$recorded" != "$requested" ] || return 0
+    case $recorded in *@ANY@*) ;; *) return 1 ;; esac
+    count=$(printf '%s\n' "$recorded" | wc -l)
+    [ "$count" -eq "$(printf '%s\n' "$requested" | wc -l)" ] || return 1
+    place=1
+    while [ "$place" -le "$count" ]; do
+        argument_matches "$(line_at "$recorded" "$place")" "$(line_at "$requested" "$place")" || return 1
+        place=$((place + 1))
+    done
+}
+
+argument_matches() {
+    [ "$1" = @ANY@ ] || [ "$1" = "$2" ]
+}
+
+line_at() {
+    printf '%s\n' "$1" | sed -n "$2p"
+}
+
 refuse_call() {
-    echo "The recording has no response for: docker $*" >&2
+    echo "The recording has no response for: ${0##*/} $*" >&2
     exit 99
 }
 

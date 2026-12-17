@@ -53,6 +53,19 @@ spec:
           podSelector: {matchLabels: {{ $.Values.network.controllerPods | toJson }}}
       ports: [{protocol: TCP, port: 54708}]
 {{- end }}
+{{- if .Values.webNodePort }}
+---
+# Without an Ingress, people reach the front door through the node port, from any address.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: journal-node-port-in}
+spec:
+  podSelector: {matchLabels: {journal-role: web}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ipBlock: {cidr: 0.0.0.0/0}}]
+      ports: [{protocol: TCP, port: 54708}]
+{{- end }}
 ---
 # The journal's pod and its agents reach public HTTPS only, never a private, cluster or metadata address.
 apiVersion: networking.k8s.io/v1

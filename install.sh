@@ -31,6 +31,10 @@ main() {
     PATH=$(docker_search_path)
     commit=$(commit_of_release "$private/branch.tar.gz")
     [ -n "$commit" ] || fail "$(text_of install.no_commit)"
+    if [ "${JOURNAL_PLACE:-}" = cluster ]; then
+        install_into_cluster "$private/release" "$commit"
+        exit 0
+    fi
     if can_show_menu; then
         command -v jq > /dev/null 2>&1 ||
             fail "$(text_of install.no_jq)"
@@ -84,6 +88,69 @@ main() {
     print_address "$(read_setting APP_URL)" "$folder"
 }
 
+# A journal in the cluster kubectl names: its namespace and keys, then the chart's three stages, each waited for, and
+# the address it answers at.
+install_into_cluster() {
+    local release=$1 commit=$2 context namespace registry values stage address dns
+    context=$(current_cluster) || fail "$(text_of install.cluster_silent)"
+    echo "$(text_of install.cluster_named context "$context")"
+    provide_cluster_helm
+    namespace=${JOURNAL_NAMESPACE:-agent-journal}
+    registry=${JOURNAL_IMAGE_REGISTRY:-docker.io/journal}
+    address=$(cluster_address) || fail "$(text_of install.cluster_no_address)"
+    require_docker_engine
+    echo "$(text_of install.cluster_step_images)"
+    build_cluster_images "$release" "$registry" "$commit" || fail "$(text_of install.cluster_images_unbuilt)"
+    deliver_cluster_images "$registry" "$commit" "$context" || fail "$(text_of install.cluster_images_unloaded)"
+    mkdir -p "$INSTALL_WORK"
+    make_cluster_namespace "$namespace" || fail "$(text_of install.cluster_refused namespace "$namespace")"
+    write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(text_of install.cluster_refused namespace "$namespace")"
+    dns=$(cluster_dns_address) || fail "$(text_of install.cluster_no_dns)"
+    values=$(write_cluster_values "$INSTALL_WORK" "$commit" "$address" "$dns")
+    for stage in data schema serve; do
+        echo "$(text_of "install.cluster_step_$stage")"
+        install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$stage" ||
+            fail "$(text_of install.cluster_stage_failed namespace "$namespace")"
+    done
+    echo
+    text_of install.running address "$address"
+    text_of install.open_setup address "$address"
+}
+
+# A helm 3 on the PATH, downloaded for the install when the machine has none.
+provide_cluster_helm() {
+    local tools
+    tools=$(provide_helm "$private")
+    [ -z "$tools" ] || PATH=$tools:$PATH
+    helm_is_three || fail "$(text_of install.helm_needed)"
+}
+
+make_cluster_namespace() {
+    kubectl --request-timeout=15s get namespace "$1" > /dev/null 2>&1 ||
+        kubectl --request-timeout=15s create namespace "$1" > /dev/null
+}
+
+# Where people open the journal: its domain, or the first node's address on the journal's node port.
+cluster_address() {
+    local node
+    if [ -n "${JOURNAL_DOMAIN:-}" ]; then
+        echo "https://$JOURNAL_DOMAIN"
+        return 0
+    fi
+    node=$(node_address) || return 1
+    echo "http://$node:${JOURNAL_NODE_PORT:-30700}"
+}
+
+# The chart's values of this install as a file, which Helm reads as YAML.
+write_cluster_values() {
+    local folder=$1 commit=$2 address=$3 dns=$4
+    jq -n --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
+        --arg address "$address" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
+        --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
+        -f "$JOURNAL_COMMANDS/installer/cluster-values.jq" > "$folder/values.json"
+    echo "$folder/values.json"
+}
+
 # The journal runs in Docker with Compose; nothing is installed without both, nor without the tools that fetch it.
 require_tools() {
     local tool
@@ -97,9 +164,14 @@ require_tools() {
 
 # Without a user at the screen Docker is checked here; with one, the check screen shows each check as it runs.
 require_docker() {
+    require_docker_engine
+    docker compose version --short >/dev/null 2>&1 || fail "$(text_of install.compose_needed)"
+}
+
+# Docker itself, which builds the journal's images also for a cluster.
+require_docker_engine() {
     command -v docker >/dev/null 2>&1 || fail "$(text_of install.docker_needed)"
     docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "$(text_of install.docker_silent)"
-    docker compose version --short >/dev/null 2>&1 || fail "$(text_of install.compose_needed)"
 }
 
 # A folder only the installing user reads, for the download; it is removed on every exit.

@@ -25,7 +25,9 @@ spec:
         runAsUser: 70
         runAsGroup: 70
         fsGroup: 70
-        appArmorProfile: {type: {{ .Values.appArmor }}}
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
       containers:
         - name: postgres
           image: {{ .Values.images.postgres | quote }}
@@ -66,7 +68,9 @@ spec:
     spec:
       {{- include "journal.pod" . | nindent 6 }}
       securityContext:
-        appArmorProfile: {type: {{ .Values.appArmor }}}
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
       volumes:
         - name: redis-config
           secret: {secretName: journal-redis, items: [{key: redis.conf, path: redis.conf}]}

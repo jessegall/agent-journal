@@ -1,0 +1,68 @@
+[
+  {
+    "arguments": [
+      "build",
+      "-f",
+      "@ANY@",
+      "--target",
+      "app",
+      "--build-arg",
+      "VITE_REVERB_APP_KEY=journal6",
+      "-t",
+      "@ANY@",
+      "@ANY@"
+    ],
+    "output": "",
+    "error": "#40 DONE 0.9s\n \u001b[33m1 warning found (use docker --debug to expand):\n\u001b[0m - SecretsUsedInArgOrEnv: Do not use ARG or ENV instructions for sensitive data (ARG \"VITE_REVERB_APP_KEY\") (line 85)\n",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "build",
+      "-f",
+      "@ANY@",
+      "--target",
+      "credentials",
+      "-t",
+      "@ANY@",
+      "@ANY@"
+    ],
+    "output": "",
+    "error": "#31 unpacking to docker.io/journal/credentials:0123456789abcdef0123456789abcdef01234567\n#31 unpacking to docker.io/journal/credentials:0123456789abcdef0123456789abcdef01234567 0.3s done\n#31 DONE 0.7s\n",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "build",
+      "-f",
+      "@ANY@",
+      "-t",
+      "@ANY@",
+      "@ANY@"
+    ],
+    "output": "",
+    "error": "#0 building with \"orbstack\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 245B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/caddy:2.10-alpine\n#2 DONE 0.1s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 926B done\n#3 DONE 0.0s\n\n#4 [1/2] FROM docker.io/library/caddy:2.10-alpine@sha256:0123456789abcdef0123456789abcdef01234567d06ac5235a779726618e530d\n#4 resolve docker.io/library/caddy:2.10-alpine@sha256:0123456789abcdef0123456789abcdef01234567d06ac5235a779726618e530d 0.0s done\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 101B 0.1s done\n#5 DONE 0.1s\n\n#6 [2/2] COPY .docker/web/Caddyfile /etc/caddy/Caddyfile\n#6 CACHED\n\n#7 exporting to image\n#7 exporting layers done\n#7 exporting manifest sha256:0123456789abcdef0123456789abcdef012345673ee071a55873c2dcab1b6466 done\n#7 exporting config sha256:0123456789abcdef0123456789abcdef012345672a49d1e8ec43cb719c7155f0 done\n#7 exporting attestation manifest sha256:0123456789abcdef0123456789abcdef012345677f46e6ff064e440c83e73ffd 0.0s done\n#7 exporting manifest list sha256:0123456789abcdef0123456789abcdef012345673191a1be979a9c4a953213fb 0.0s done\n#7 naming to docker.io/journal/web:0123456789abcdef0123456789abcdef01234567 done\n#7 unpacking to docker.io/journal/web:0123456789abcdef0123456789abcdef01234567 0.0s done\n#7 DONE 0.1s\n",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "info",
+      "--format",
+      "{{.ServerVersion}}"
+    ],
+    "output": "29.8.2\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "save",
+      "@ANY@",
+      "@ANY@",
+      "@ANY@"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  }
+]

@@ -1,0 +1,149 @@
+# The installer's steps for a journal in a Kubernetes cluster: the cluster kubectl names now, a helm of the pinned
+# version, the journal's keys as Secrets and the chart's stages one after the other.
+
+# The context kubectl names now, when the cluster it names answers; nothing otherwise.
+current_cluster() {
+    local context
+    command -v kubectl > /dev/null 2>&1 || return 1
+    context=$(kubectl config current-context 2> /dev/null) || return 1
+    [ -n "$context" ] || return 1
+    kubectl --request-timeout=15s version > /dev/null 2>&1 || return 1
+    echo "$context"
+}
+
+# The folder of a helm 3 for the install; nothing when the machine has one already, or no release file fits it.
+provide_helm() {
+    local asset sum
+    ! helm_is_three || return 0
+    asset=$(helm_asset) || return 0
+    sum=$(helm_sum "$asset")
+    mkdir -p "$1/helm"
+    curl -fsSL --retry 3 --connect-timeout 15 "https://get.helm.sh/helm-v3.19.0-$asset.tar.gz" -o "$1/helm/helm.tar.gz" ||
+        return 0
+    [ "$(sha256_of "$1/helm/helm.tar.gz")" = "$sum" ] || return 0
+    tar -xzf "$1/helm/helm.tar.gz" -C "$1/helm" "$asset/helm" || return 0
+    mkdir -p "$1/bin"
+    mv "$1/helm/$asset/helm" "$1/bin/helm"
+    echo "$1/bin"
+}
+
+helm_is_three() {
+    command -v helm > /dev/null 2>&1 && helm version --short 2> /dev/null | grep -q '^v3\.'
+}
+
+# The name of helm's release file for this system; none for a system it has no file for.
+helm_asset() {
+    local system machine
+    case "$(uname -s)" in Linux) system=linux ;; Darwin) system=darwin ;; *) return 1 ;; esac
+    case "$(uname -m)" in x86_64 | amd64) machine=amd64 ;; aarch64 | arm64) machine=arm64 ;; *) return 1 ;; esac
+    echo "$system-$machine"
+}
+
+# The SHA-256 sum helm 3.19.0 publishes for the release file.
+helm_sum() {
+    case "$1" in
+    linux-amd64) echo a7f81ce08007091b86d8bd696eb4d86b8d0f2e1b9f6c714be62f82f96a594496 ;;
+    linux-arm64) echo 440cf7add0aee27ebc93fada965523c1dc2e0ab340d4348da2215737fc0d76ad ;;
+    darwin-amd64) echo 09a108c0abda42e45af172be65c49125354bf7cd178dbe10435e94540e49c7b9 ;;
+    darwin-arm64) echo 31513e1193da4eb4ae042eb5f98ef9aca7890cfa136f4707c8d4f70e2115bef6 ;;
+    esac
+}
+
+# The journal's keys, each a Secret made once: an install that goes on keeps the keys its data was made with.
+write_cluster_keys() {
+    local namespace=$1 folder=$2 redis_password
+    redis_password=$(random_hex 16)
+    write_cluster_key "$namespace" "$folder" journal-app \
+        "APP_KEY=base64:$(random_base64 32)" "REVERB_APP_ID=$(random_hex 4)" "REVERB_APP_SECRET=$(random_hex 16)"
+    write_cluster_key "$namespace" "$folder" journal-runtime "DB_USERNAME=journal" "DB_PASSWORD=$(random_hex 16)"
+    write_cluster_key "$namespace" "$folder" journal-migrator "DB_USERNAME=journal_migrate" "DB_PASSWORD=$(random_hex 16)"
+    write_cluster_key "$namespace" "$folder" journal-bootstrap "POSTGRES_PASSWORD=$(random_hex 16)"
+    write_cluster_key "$namespace" "$folder" journal-redis "REDIS_PASSWORD=$redis_password" \
+        "redis.conf=requirepass $redis_password"
+    write_cluster_key "$namespace" "$folder" journal-credentials "INTEGRATION_CREDENTIALS_KEY=$(random_base64 32)"
+}
+
+# One Secret from the values given, through a private file, so no value stands on a command line.
+write_cluster_key() {
+    local namespace=$1 folder=$2 name=$3 file
+    shift 3
+    kubectl --request-timeout=15s -n "$namespace" get secret "$name" > /dev/null 2>&1 && return 0
+    file=$folder/$name.env
+    printf '%s\n' "$@" > "$file"
+    kubectl --request-timeout=15s -n "$namespace" create secret generic "$name" --from-env-file="$file" > /dev/null || {
+        rm -f -- "$file"
+        return 1
+    }
+    rm -f -- "$file"
+}
+
+# Installs one stage of the chart and waits until its pods run and its jobs finished.
+install_chart_stage() {
+    local chart=$1 namespace=$2 values=$3 stage=$4
+    helm upgrade --install journal "$chart" --namespace "$namespace" --values "$values" --set-string "stage=$stage" \
+        --wait --wait-for-jobs --timeout 20m
+}
+
+# The address of the first node, where the journal answers on its node port without a domain.
+node_address() {
+    local addresses
+    addresses=$(kubectl --request-timeout=15s get nodes -o jsonpath='{range .items[0].status.addresses[*]}{.type}={.address}{"\n"}{end}') ||
+        return 1
+    printf '%s\n' "$addresses" | sed -n 's/^ExternalIP=//p' | head -n 1 | grep . ||
+        printf '%s\n' "$addresses" | sed -n 's/^InternalIP=//p' | head -n 1 | grep .
+}
+
+# The address of the cluster's DNS service, which agents' containers may ask.
+cluster_dns_address() {
+    kubectl --request-timeout=15s -n kube-system get service kube-dns -o jsonpath='{.spec.clusterIP}' 2> /dev/null | grep .
+}
+
+# Builds the journal's three images of the release with Docker on this machine, named by the registry and the commit.
+build_cluster_images() {
+    local release=$1 registry=$2 commit=$3
+    docker build -f "$release/.docker/app/Dockerfile" --target app --build-arg VITE_REVERB_APP_KEY=journal6 \
+        -t "$registry/app:$commit" "$release" &&
+        docker build -f "$release/.docker/app/Dockerfile" --target credentials -t "$registry/credentials:$commit" "$release" &&
+        docker build -f "$release/.docker/web/Dockerfile" -t "$registry/web:$commit" "$release"
+}
+
+# Gives the cluster the images: pushed to the registry the install names, or loaded into the single-node cluster on
+# this machine that kubectl's context names; nothing when it is neither.
+deliver_cluster_images() {
+    local registry=$1 commit=$2 context=$3 image
+    if [ -n "${JOURNAL_IMAGE_REGISTRY:-}" ]; then
+        for image in app credentials web; do
+            docker push "$registry/$image:$commit" || return 1
+        done
+        return 0
+    fi
+    case "$context" in
+        kind-*) load_into_kind "$registry" "$commit" "${context#kind-}" ;;
+        k3d-*) load_into_k3d "$registry" "$commit" "${context#k3d-}" ;;
+        minikube) load_into_minikube "$registry" "$commit" ;;
+        *) load_into_k3s "$registry" "$commit" ;;
+    esac
+}
+
+load_into_kind() {
+    kind load docker-image "$1/app:$2" "$1/credentials:$2" "$1/web:$2" --name "$3"
+}
+
+load_into_k3d() {
+    k3d image import "$1/app:$2" "$1/credentials:$2" "$1/web:$2" -c "$3"
+}
+
+load_into_minikube() {
+    local image
+    for image in app credentials web; do
+        minikube image load "$1/$image:$2" || return 1
+    done
+}
+
+# A k3s on this machine takes the images into its own store, as root.
+load_into_k3s() {
+    local root=
+    command -v k3s > /dev/null 2>&1 || return 1
+    [ "$(id -u)" -eq 0 ] || root=sudo
+    docker save "$1/app:$2" "$1/credentials:$2" "$1/web:$2" | $root k3s ctr images import - > /dev/null
+}

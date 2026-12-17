@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\Attributes\ScriptTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\RecordedDocker;
+use App\Engine\Testing\ShellRun;
+use Override;
+
+/**
+ * The one-line installer's cluster install, run for real as a shell script against docker, kubectl, helm and k3s that
+ * answer from a recording of an install on k3s, with the branch's tarball served from a local folder.
+ */
+#[ScriptTest('installer/lib/cluster.sh')]
+final class ClusterInstallScriptTest extends EngineTestCase
+{
+    /**
+     * The address the recorded cluster's node answers on, with the journal's node port.
+     */
+    private const string NODE_ADDRESS = 'http://198.51.100.20:30700';
+
+    private RecordedDocker|null $docker = null;
+
+    private ReleaseRepository|null $repository = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    public function test_a_cluster_install_builds_the_images_of_its_commit_loads_them_and_starts_the_three_stages_in_order(): void
+    {
+        $docker = $this->clusterOnThisMachine();
+        $commit = $this->publishRelease($docker);
+
+        $run = $this->install($docker);
+        $calls = $docker->calls();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertContains("save journal/app:$commit journal/credentials:$commit journal/web:$commit", $this->withoutRegistry($calls));
+        $this->assertContains('k3s ctr images import -', $calls);
+        $this->assertLessThan($this->stageAt($calls, 'schema'), $this->stageAt($calls, 'data'));
+        $this->assertLessThan($this->stageAt($calls, 'serve'), $this->stageAt($calls, 'schema'));
+        $this->assertStringContainsString(self::NODE_ADDRESS.'/setup', $run->output);
+    }
+
+    public function test_a_cluster_that_does_not_answer_stops_before_anything_is_built(): void
+    {
+        $docker = RecordedDocker::fromFile($this->recording('docker'));
+        $this->docker = $docker;
+
+        $docker->addRecordedProgram('kubectl', $this->recording('kubectl-silent'));
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString($this->terminalText('install.cluster_silent'), $run->output.$run->errorOutput);
+        $this->assertSame([], $this->builds($docker->calls()));
+    }
+
+    public function test_without_a_registry_or_a_single_node_cluster_here_the_images_are_refused_before_the_cluster_changes(): void
+    {
+        $docker = $this->clusterOnThisMachine();
+
+        $docker->removeTool('k3s');
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString($this->terminalText('install.cluster_images_unloaded'), $run->output.$run->errorOutput);
+        $this->assertNotContains('kubectl --request-timeout=15s create namespace agent-journal', $docker->calls());
+    }
+
+    /**
+     * A world whose docker, kubectl, helm and k3s answer as the recorded k3s on this machine did.
+     */
+    private function clusterOnThisMachine(): RecordedDocker
+    {
+        $docker = RecordedDocker::fromFile($this->recording('docker'));
+        $this->docker = $docker;
+
+        $docker->addRecordedProgram('kubectl', $this->recording('kubectl'));
+        $docker->addRecordedProgram('helm', $this->recording('helm'));
+        $docker->addRecordedProgram('k3s', $this->recording('k3s'));
+        $docker->addProgram('sudo', "#!/bin/sh\nexec \"\$@\"\n");
+
+        return $docker;
+    }
+
+    /**
+     * Serves the branch's tarball from the world's home folder and gives its commit.
+     */
+    private function publishRelease(RecordedDocker $docker): string
+    {
+        $this->repository = new ReleaseRepository($docker->home);
+
+        return $this->repository->addProjectFiles([
+            '.env.example',
+            'compose.yaml',
+            'scripts/lib',
+            'installer',
+            'resources/terminal/lib/texts.sh',
+            'resources/terminal/texts.tsv',
+        ])->publish();
+    }
+
+    /**
+     * Runs install.sh in the world for a cluster, from the repository it published.
+     */
+    private function install(RecordedDocker $docker): ShellRun
+    {
+        $script = dirname(__DIR__, 2).'/install.sh';
+        $address = $this->repository?->address() ?? '';
+
+        return $docker->run($script, [
+            'JOURNAL_PLACE' => 'cluster',
+            'JOURNAL_REPOSITORY' => $address,
+            'JOURNAL_BRANCH' => 'version-6',
+        ]);
+    }
+
+    /**
+     * The place among the calls of the helm install of the chart's stage.
+     *
+     * @param  list<string>  $calls
+     * @param  string  $stage
+     * @return int
+     */
+    private function stageAt(array $calls, string $stage): int
+    {
+        $found = preg_grep("/^helm upgrade --install journal .* --set-string stage=$stage /", $calls) ?: [];
+
+        $this->assertNotEmpty($found, $stage);
+
+        return (int) array_key_first($found);
+    }
+
+    /**
+     * The docker builds among the calls.
+     *
+     * @param  list<string>  $calls
+     * @return list<string>
+     */
+    private function builds(array $calls): array
+    {
+        return array_values(preg_grep('/^build /', $calls) ?: []);
+    }
+
+    /**
+     * The calls with the default registry's name left out of each image.
+     *
+     * @param  list<string>  $calls
+     * @return list<string>
+     */
+    private function withoutRegistry(array $calls): array
+    {
+        return str_replace('docker.io/', '', $calls);
+    }
+
+    /**
+     * The text the installer prints for the key, as the terminal texts hold it.
+     */
+    private function terminalText(string $key): string
+    {
+        $texts = (string) file_get_contents(dirname(__DIR__, 2).'/resources/terminal/texts.tsv');
+
+        preg_match('/^'.preg_quote($key, '/')."\t(.*)$/m", $texts, $found);
+
+        return $found[1] ?? '';
+    }
+
+    /**
+     * The path of a recording of the cluster install's programs.
+     */
+    private function recording(string $name): string
+    {
+        return dirname(__DIR__)."/Recordings/Cluster/$name.json";
+    }
+}

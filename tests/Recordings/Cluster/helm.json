@@ -1,0 +1,78 @@
+[
+  {
+    "arguments": [
+      "helm",
+      "upgrade",
+      "--install",
+      "journal",
+      "@ANY@",
+      "--namespace",
+      "agent-journal",
+      "--values",
+      "@ANY@",
+      "--set-string",
+      "stage=data",
+      "--wait",
+      "--wait-for-jobs",
+      "--timeout",
+      "20m"
+    ],
+    "output": "Release \"journal\" does not exist. Installing it now.\nNAME: journal\nLAST DEPLOYED: Thu Dec 17 22:35:57 2026\nNAMESPACE: agent-journal\nSTATUS: deployed\nREVISION: 1\nTEST SUITE: None\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "helm",
+      "upgrade",
+      "--install",
+      "journal",
+      "@ANY@",
+      "--namespace",
+      "agent-journal",
+      "--values",
+      "@ANY@",
+      "--set-string",
+      "stage=schema",
+      "--wait",
+      "--wait-for-jobs",
+      "--timeout",
+      "20m"
+    ],
+    "output": "Release \"journal\" has been upgraded. Happy Helming!\nNAME: journal\nLAST DEPLOYED: Thu Dec 17 22:36:07 2026\nNAMESPACE: agent-journal\nSTATUS: deployed\nREVISION: 2\nTEST SUITE: None\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "helm",
+      "upgrade",
+      "--install",
+      "journal",
+      "@ANY@",
+      "--namespace",
+      "agent-journal",
+      "--values",
+      "@ANY@",
+      "--set-string",
+      "stage=serve",
+      "--wait",
+      "--wait-for-jobs",
+      "--timeout",
+      "20m"
+    ],
+    "output": "Release \"journal\" has been upgraded. Happy Helming!\nNAME: journal\nLAST DEPLOYED: Thu Dec 17 22:36:17 2026\nNAMESPACE: agent-journal\nSTATUS: deployed\nREVISION: 3\nTEST SUITE: None\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "helm",
+      "version",
+      "--short"
+    ],
+    "output": "v3.19.0+g3d8990f\n",
+    "error": "",
+    "exit": 0
+  }
+]

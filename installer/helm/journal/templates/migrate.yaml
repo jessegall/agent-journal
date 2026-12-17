@@ -15,7 +15,9 @@ spec:
     spec:
       {{- include "journal.pod" . | nindent 6 }}
       securityContext:
-        appArmorProfile: {type: {{ .Values.appArmor }}}
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
       restartPolicy: Never
       containers:
         - name: migrate

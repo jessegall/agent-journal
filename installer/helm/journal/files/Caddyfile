@@ -8,8 +8,8 @@
 (canonical) {
 	header_up -Forwarded
 	header_up -X-Forwarded-*
-	header_up Host {$JOURNAL_HOST}
-	header_up X-Forwarded-Host {$JOURNAL_HOST}
+	header_up Host {$JOURNAL_AUTHORITY}
+	header_up X-Forwarded-Host {$JOURNAL_AUTHORITY}
 	header_up X-Forwarded-Proto {$JOURNAL_SCHEME}
 	header_up X-Forwarded-For {remote_host}
 }

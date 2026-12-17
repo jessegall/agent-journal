@@ -15,7 +15,9 @@ spec:
     spec:
       {{- include "journal.pod" $ | nindent 6 }}
       securityContext:
-        appArmorProfile: {type: {{ $.Values.appArmor }}}
+        {{- with $.Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
       {{- if eq $name "web" }}
       volumes:
         - {name: front, configMap: {name: journal-front}}
@@ -27,6 +29,7 @@ spec:
           imagePullPolicy: {{ $.Values.pullPolicy }}
           env:
             - {name: JOURNAL_HOST, value: {{ include "journal.host" $ | quote }}}
+            - {name: JOURNAL_AUTHORITY, value: {{ include "journal.authority" $ | quote }}}
             - {name: JOURNAL_SCHEME, value: {{ include "journal.scheme" $ | quote }}}
           ports: [{containerPort: 54700}, {containerPort: 54708}]
           resources: {{ $.Values.resources.web | toJson }}

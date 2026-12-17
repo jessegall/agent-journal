@@ -1,0 +1,12 @@
+[
+  {
+    "arguments": [
+      "kubectl",
+      "config",
+      "current-context"
+    ],
+    "output": "",
+    "error": "error: current-context is not set\n",
+    "exit": 1
+  }
+]

@@ -1,0 +1,255 @@
+[
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-app",
+      "@ANY@"
+    ],
+    "output": "secret/journal-app created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-bootstrap",
+      "@ANY@"
+    ],
+    "output": "secret/journal-bootstrap created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-credentials",
+      "@ANY@"
+    ],
+    "output": "secret/journal-credentials created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-migrator",
+      "@ANY@"
+    ],
+    "output": "secret/journal-migrator created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-redis",
+      "@ANY@"
+    ],
+    "output": "secret/journal-redis created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-runtime",
+      "@ANY@"
+    ],
+    "output": "secret/journal-runtime created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "secret",
+      "journal-app"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): secrets \"journal-app\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "secret",
+      "journal-bootstrap"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): secrets \"journal-bootstrap\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "secret",
+      "journal-credentials"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): secrets \"journal-credentials\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "secret",
+      "journal-migrator"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): secrets \"journal-migrator\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "secret",
+      "journal-redis"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): secrets \"journal-redis\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "secret",
+      "journal-runtime"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): secrets \"journal-runtime\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "kube-system",
+      "get",
+      "service",
+      "kube-dns",
+      "-o",
+      "jsonpath={.spec.clusterIP}"
+    ],
+    "output": "10.43.0.10",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "create",
+      "namespace",
+      "agent-journal"
+    ],
+    "output": "namespace/agent-journal created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "get",
+      "namespace",
+      "agent-journal"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): namespaces \"agent-journal\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "get",
+      "nodes",
+      "-o",
+      "jsonpath={range .items[0].status.addresses[*]}{.type}={.address}{\"\\n\"}{end}"
+    ],
+    "output": "InternalIP=198.51.100.20\nHostname=1c7d052d010f\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "version"
+    ],
+    "output": "Client Version: v1.33.9\nKustomize Version: v5.6.0\nServer Version: v1.37.3+k3s1\n",
+    "error": "WARNING: version difference between client (1.33) and server (1.37) exceeds the supported minor version skew of +/-1\n",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "config",
+      "current-context"
+    ],
+    "output": "default\n",
+    "error": "",
+    "exit": 0
+  }
+]

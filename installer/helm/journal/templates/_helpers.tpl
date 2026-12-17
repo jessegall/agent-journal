@@ -23,6 +23,10 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{- define "journal.host" -}}
 {{- if .Values.ingress.host }}{{ .Values.ingress.host }}{{ else }}{{ .Values.address | trimPrefix "http://" | trimPrefix "https://" | splitList ":" | first }}{{ end -}}
 {{- end }}
+{{/* The host with the port people reach it on, as the app writes it into its own addresses. */}}
+{{- define "journal.authority" -}}
+{{- if .Values.ingress.host }}{{ .Values.ingress.host }}{{ else }}{{ .Values.address | trimPrefix "http://" | trimPrefix "https://" | trimSuffix "/" }}{{ end -}}
+{{- end }}
 {{- define "journal.scheme" -}}
 {{- if or .Values.ingress.host (hasPrefix "https:" .Values.address) }}https{{ else }}http{{ end -}}
 {{- end }}
