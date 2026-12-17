@@ -70,15 +70,15 @@ final class ShellLineStateTest extends EngineTestCase
 
         $reply = $this->shellRequestOf($actorId, 'toolu_2', 'npm ci && npm test');
 
-        $segments = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_2');
+        $cache = $this->app->make(ShellSegmentCache::class);
+        $this->startSegmentsOf($reply);
+        $install = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_CI)->get();
+        $test = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_TEST)->get();
+        $wrapped = $reply->shellCommand->get();
 
-        $this->assertSame([
-            self::SAMPLE_NPM_CI,
-            self::SAMPLE_NPM_TEST,
-        ], array_map(fn ($segment) => $segment->text, $segments));
-
-        $this->assertStringContainsString($segments[1]->id, $reply->shellCommand->get());
-        $this->assertSame($actorId, $this->app->make(ShellSegmentCache::class)->actorOf($segments[0]->id)->get());
+        $this->assertLessThan(strpos($wrapped, $test->id), strpos($wrapped, $install->id));
+        $this->assertSame($actorId, $cache->actorOf($install->id)->get());
+        $this->assertSame($actorId, $cache->actorOf($test->id)->get());
     }
 
     public function test_a_line_with_nothing_to_wrap_is_left_as_requested(): void
@@ -88,7 +88,6 @@ final class ShellLineStateTest extends EngineTestCase
         $reply = $this->shellRequestOf($actorId, 'toolu_3', 'cd src');
 
         $this->assertTrue($reply->shellCommand->isEmpty());
-        $this->assertSame([], $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_3'));
     }
 
     public function test_a_tool_that_is_not_the_shell_is_left_as_requested(): void
@@ -107,33 +106,30 @@ final class ShellLineStateTest extends EngineTestCase
         $shell = ShellCall::requested('toolu_6', 'cat /work/app/notes.md');
         $call = new HookCall('PreToolUse', 'Bash', new Some($shell), ['cwd' => '/work/app'], ToolType::Shell, None::create());
 
-        $this->dispatch(new ListenHookCommand($actorId, $call));
+        $reply = $this->dispatch(new ListenHookCommand($actorId, $call));
 
-        $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_6')[0];
+        $this->startSegmentsOf($reply);
+        $segment = $this->app->make(ShellSegmentCache::class)->awaitableSegmentOf($actorId, self::SAMPLE_CAT_NOTES);
 
-        $this->assertSame(self::SAMPLE_CAT_NOTES, $segment->text);
+        $this->assertSame(self::SAMPLE_CAT_NOTES, $segment->get()->text);
     }
 
     public function test_two_requests_with_one_driver_id_keep_their_segments_apart_under_the_journals_ids(): void
     {
         $actorId = $this->claudeAgentId();
 
-        $first = $this->identifiedRequestOf($actorId, self::SAMPLE_NPM_CI);
-        $second = $this->identifiedRequestOf($actorId, self::SAMPLE_NPM_TEST);
+        $first = (string) Str::ulid();
+        $second = (string) Str::ulid();
+
+        $this->startSegmentsOf($this->identifiedRequestOf($actorId, $first, self::SAMPLE_NPM_CI));
+        $this->startSegmentsOf($this->identifiedRequestOf($actorId, $second, self::SAMPLE_NPM_TEST));
 
         $segments = $this->app->make(ShellSegmentCache::class);
-        $firstSegments = $segments->segmentsOf($first);
 
-        $this->assertSame([self::SAMPLE_NPM_CI], array_map(fn ($segment) => $segment->text, $firstSegments));
-        $this->assertSame([self::SAMPLE_NPM_TEST], array_map(fn ($segment) => $segment->text, $segments->segmentsOf($second)));
-        $this->assertSame($first, $firstSegments[0]->callId);
-        $this->assertSame([], $segments->segmentsOf(self::REUSED_DRIVER_ID));
+        $this->assertSame($first, $segments->awaitableSegmentOf($actorId, self::SAMPLE_NPM_CI)->get()->callId);
+        $this->assertSame($second, $segments->awaitableSegmentOf($actorId, self::SAMPLE_NPM_TEST)->get()->callId);
     }
 
-    /**
-     * Asks to run a shell line under the reused driver id, with the id the journal gives a hook request, and gives that
-     * id.
-     */
     public function test_a_shell_line_of_a_program_that_cannot_run_a_rewritten_line_is_left_as_requested(): void
     {
         $actorId = $this->agentActor()->getKey();
@@ -141,7 +137,6 @@ final class ShellLineStateTest extends EngineTestCase
         $reply = $this->shellRequestOf($actorId, 'toolu_1', self::SAMPLE_NPM_TEST);
 
         $this->assertTrue($reply->shellCommand->isEmpty());
-        $this->assertSame([], $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_1'));
     }
 
     /**
@@ -164,18 +159,28 @@ final class ShellLineStateTest extends EngineTestCase
     }
 
     /**
-     * @return string
+     * Asks to run a shell line under the reused driver id, with the id the journal gives a hook request, and gives the
+     * answer.
      */
-    private function identifiedRequestOf(string $actorId, string $command): string
+    private function identifiedRequestOf(string $actorId, string $hookId, string $command): HookResponse
     {
-        $hookId = (string) Str::ulid();
         $shell = ShellCall::requested(self::REUSED_DRIVER_ID, $command);
         $payload = ['tool_use_id' => self::REUSED_DRIVER_ID];
         $call = new HookCall('PreToolUse', 'Bash', new Some($shell), $payload, ToolType::Shell, None::create());
 
-        $this->dispatch(new ListenHookCommand($actorId, $call->withHookId($hookId)));
+        return $this->dispatch(new ListenHookCommand($actorId, $call->withHookId($hookId)));
+    }
 
-        return $hookId;
+    /**
+     * Starts each segment the wrapped line names, as the line does once it runs.
+     */
+    private function startSegmentsOf(HookResponse $reply): void
+    {
+        preg_match_all('/journal-segment (\w+) /', $reply->shellCommand->get(), $matches);
+
+        foreach ($matches[1] as $segmentId) {
+            $this->app->make(ShellSegmentCache::class)->start($segmentId, microtime(true));
+        }
     }
 
     /**

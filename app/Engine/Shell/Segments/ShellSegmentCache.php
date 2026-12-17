@@ -43,8 +43,6 @@ final readonly class ShellSegmentCache
     {
         $ids = array_map(self::idOf(...), $segments);
 
-        $this->cache->put($this->toolCallKey($toolCallId), $ids, self::KEPT_SECONDS_LIMIT);
-
         foreach ($segments as $segment) {
             $record = [
                 'actorId' => $actorId,
@@ -205,23 +203,6 @@ final readonly class ShellSegmentCache
     }
 
     /**
-     * The segments of a tool request or background process in the order of its line, with their times; none when it has
-     * none.
-     *
-     * @param  string  $toolCallId  the id the journal saved the request under, or the background process's id
-     * @return list<ShellSegmentTime>
-     */
-    public function segmentsOf(string $toolCallId): array
-    {
-        $ids = $this->cache->get($this->toolCallKey($toolCallId), []);
-
-        $times = array_map($this->timeOf(...), $ids);
-        $kept = array_filter($times);
-
-        return array_values($kept);
-    }
-
-    /**
      * Writes values into a kept segment's record; a segment no longer kept stays unknown.
      *
      * @param  string  $segmentId
@@ -322,14 +303,6 @@ final readonly class ShellSegmentCache
     private function runningKey(string $actorId): string
     {
         return "shell-actor-running:{$actorId}";
-    }
-
-    /**
-     * The cache key of the segment ids of a tool request or background process.
-     */
-    private function toolCallKey(string $toolCallId): string
-    {
-        return "shell-call-segments:{$toolCallId}";
     }
 
     /**
