@@ -59,6 +59,16 @@ final class ReflectedProperty
     }
 
     /**
+     * Whether the property is a public string property of each instance.
+     */
+    public function isPublicString(): bool
+    {
+        $isString = $this->namedType()->filter(static fn (string $type): bool => $type === 'string')->isDefined();
+
+        return $this->isPublic() && ! $this->isStatic() && $isString;
+    }
+
+    /**
      * Whether the property is static.
      */
     public function isStatic(): bool

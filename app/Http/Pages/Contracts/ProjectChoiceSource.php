@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
+use Illuminate\Contracts\Session\Session;
 
 /**
  * The projects an actor can choose from, such as one for a new agent to work in.
@@ -24,6 +26,12 @@ interface ProjectChoiceSource
      * The option that opens the way to connect a project, offered while there is none to choose.
      */
     public function connectOption(): ProjectChoiceData;
+
+    /**
+     * The item that starts a chat for a folder on the user's machine that is no project yet, with the command of the
+     * project the session made for it.
+     */
+    public function localStart(Session $session): LocalProjectStartData;
 
     /**
      * Whether the actor can choose the project, checked for the one project alone.

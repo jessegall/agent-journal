@@ -7,7 +7,10 @@ import type { NewChatFormData } from "@generated/types/chat";
 const posts: Record<string, unknown>[] = [];
 const forms: { errors: Record<string, string> }[] = [];
 
+const visits: { url: string; data: Record<string, unknown> }[] = [];
+
 vi.mock("@inertiajs/vue3", () => ({
+    router: { post: (url: string, data: Record<string, unknown>) => visits.push({ url, data }) },
     useForm: (data: Record<string, unknown>) => {
         const form = reactive({
             ...data,
@@ -51,9 +54,15 @@ const form = {
     addAccountHref: "/accounts",
     startLabel: "Start chat",
     startCommandLine: "Run this in a terminal to start the chat there:",
+    localStarts: [],
     folderLabel: "Workspace",
     folderOptions: [
-        { value: "project-folder", label: "Project folder", note: "Work directly in the project's files", icon: "folder" },
+        {
+            value: "project-folder",
+            label: "Project folder",
+            note: "Work directly in the project's files",
+            icon: "folder",
+        },
         { value: "separate-copy", label: "Separate copy", note: "Work in a copy on its own branch", icon: "copy" },
     ],
     busyFolderNote: "Another agent is working here",
@@ -92,6 +101,7 @@ function page(changes: Partial<NewChatFormData> = {}) {
 
 beforeEach(() => {
     posts.splice(0);
+    visits.splice(0);
     forms.splice(0);
 });
 
@@ -191,4 +201,21 @@ it("shows the command that starts the chat for a project on the user's machine, 
     expect(view.get("[data-new-chat-start-command]").text()).toContain(form.startCommandLine);
     expect(view.find("[data-new-chat-start]").exists()).toBe(false);
     expect(view.find("[data-new-chat-folder]").exists()).toBe(false);
+});
+
+it("makes the local project once its item is chosen, and shows its command in place of Start chat", async () => {
+    const start = {
+        option: { value: "local-start", label: "Start chat for local project", note: null, icon: "laptop" },
+        createHref: "/setup/local",
+        command: null,
+        commandLine: "Run this in your project's folder:",
+    };
+    const view = page({ localStarts: [start] } as unknown as Partial<NewChatFormData>);
+
+    (view.getComponent("[data-new-chat-project]") as VueWrapper).vm.$emit("update:modelValue", "local-start");
+    await view.vm.$nextTick();
+
+    expect(visits[0]).toMatchObject({ url: "/setup/local", data: { startsChat: true } });
+    expect(view.find("[data-new-chat-start]").exists()).toBe(false);
+    expect(view.get("[data-new-chat-start-command]").text()).toContain(start.commandLine);
 });

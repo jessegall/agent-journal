@@ -155,7 +155,6 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertSame([
             self::SAMPLE_DETAILS_FORMAT_SERVERVERSION,
-            self::SAMPLE_COMPOSE_EXEC_RUNNING_WORK,
         ], array_slice($this->docker()->calls(), $calls));
 
         $this->assertSame($this->installedCommit, $this->commitFile());
@@ -420,7 +419,6 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertSame([
             self::SAMPLE_DETAILS_FORMAT_SERVERVERSION,
-            self::SAMPLE_COMPOSE_EXEC_RUNNING_WORK,
         ], array_slice($this->docker()->calls(), $calls));
 
         $this->assertFileExists($this->folder().'/services/web/old.txt');
@@ -494,11 +492,9 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
 
-    public function test_work_that_starts_while_the_update_downloads_stops_it_before_a_file_changes(): void
+    public function test_work_that_still_runs_after_the_build_puts_the_old_release_back(): void
     {
         $this->installation('work-running');
-
-        $this->docker()->respondOnceFrom($this->recording('updated'), self::SAMPLE_COMPOSE_EXEC_RUNNING_WORK);
 
         $this->publishWebChange();
 

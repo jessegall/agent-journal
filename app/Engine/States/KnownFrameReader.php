@@ -28,8 +28,28 @@ final readonly class KnownFrameReader
     public function framesOf(Actor $actor): array
     {
         $frames = ActorFrame::query()->ofActor($actor->getKey())->topFirst()->get()->reverse();
+        $known = $this->knownAmong($frames->values()->all());
 
-        return $this->knownAmong($frames->values()->all());
+        return $this->besideParentsPlaced($known);
+    }
+
+    /**
+     * How many frames came from each frame of the actor's stack, whichever domain they belong to, by the frame's id; 0 for
+     * a frame no other came from.
+     *
+     * @param  Actor  $actor
+     * @return array<string, int>
+     */
+    public function childCountsOf(Actor $actor): array
+    {
+        $frames = ActorFrame::query()->ofActor($actor->getKey())->get();
+        $parentIds = $frames->map(self::parentIdOf(...))->filter()->all();
+        $none = array_fill_keys($frames->modelKeys(), 0);
+
+        return [
+            ...$none,
+            ...array_count_values($parentIds),
+        ];
     }
 
     /**
@@ -71,6 +91,72 @@ final readonly class KnownFrameReader
         $class = $this->types->classOf($frame->type);
 
         return $this->builder->build($class, $frame->data, $frame->actor_id);
+    }
+
+    /**
+     * The frames top first with each state that stands beside its parent moved to just before that parent, newest first.
+     *
+     * @param  list<ActorFrame>  $frames
+     * @return list<ActorFrame>
+     */
+    private function besideParentsPlaced(array $frames): array
+    {
+        $frameIds = array_map(static fn (ActorFrame $frame): string => $frame->id, $frames);
+        $besideParent = array_fill_keys($frameIds, []);
+        $placed = [];
+
+        foreach ($frames as $frame) {
+            if ($this->standsBesideParent($frame)) {
+                $besideParent[$frame->parent_id->get()][] = $frame;
+
+                continue;
+            }
+
+            $placed[] = $frame;
+        }
+
+        $groups = array_map(fn (ActorFrame $frame): array => $this->withBesideChildren($frame, $besideParent), $placed);
+
+        return array_merge(...$groups);
+    }
+
+    /**
+     * The frame with the frames that stand beside it before it, each with its own in turn.
+     *
+     * @param  ActorFrame  $frame
+     * @param  array<string, list<ActorFrame>>  $besideParent
+     * @return list<ActorFrame>
+     */
+    private function withBesideChildren(ActorFrame $frame, array $besideParent): array
+    {
+        $groups = [];
+
+        foreach ($besideParent[$frame->id] as $child) {
+            $groups[] = $this->withBesideChildren($child, $besideParent);
+        }
+
+        return [
+            ...array_merge(...$groups),
+            $frame,
+        ];
+    }
+
+    /**
+     * Whether the frame came from another and its state stands beside that state rather than on top.
+     */
+    private function standsBesideParent(ActorFrame $frame): bool
+    {
+        $class = $this->types->classOf($frame->type);
+
+        return $frame->parent_id->isDefined() && $this->types->declarationOf($class)->besideParent;
+    }
+
+    /**
+     * The id of the frame the frame came from; an empty string for a frame no other frame yielded.
+     */
+    private static function parentIdOf(ActorFrame $frame): string
+    {
+        return $frame->parent_id->getOrElse('');
     }
 
     /**

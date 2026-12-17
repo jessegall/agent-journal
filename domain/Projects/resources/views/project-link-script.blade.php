@@ -1,7 +1,7 @@
 #!/bin/sh
 # Links the folder it runs in to a journal project once the person says yes in the terminal: reports the machine and folder,
-# keeps the key the journal answers with, installs the journal's client from its release when this machine has none,
-# adds the journal command that starts a chat here, and starts one.
+# keeps the key the journal answers with, installs the journal's client from its release when this machine has none, and
+# adds the journal command that starts a chat here; fetched from the start address, it then starts that chat.
 set -eu
 
 LINK_ADDRESS='{{ $linkAddress }}'
@@ -11,6 +11,7 @@ SERVER='{{ $serverName }}'
 REPOSITORY='{{ $repository }}'
 BRANCH='{{ $branch }}'
 COMMIT='{{ $commit }}'
+STARTS_CHAT='{{ $startsChat ? 'yes' : '' }}'
 
 main() {
     local folder remote answer key private bundle jq_tools=
@@ -35,7 +36,7 @@ main() {
     install_journal_command
     has_current_client || install_client_from_release "$private" "$jq_tools"
     printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
-    start_chat
+    [ -z "$STARTS_CHAT" ] || start_chat
 }
 
 # Whether a person sits at a terminal this script can ask, also when the script came through a pipe.
@@ -63,7 +64,8 @@ screen_bundle() {
     local clients
     has_terminal && [ -t 2 ] && command -v jq > /dev/null 2>&1 || return 0
     clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
-    if has_client; then
+    # An older client lacks the journal's newer screens, so only a client of the journal's own version draws them.
+    if has_current_client; then
         printf '%s/%s\n' "$clients" "$(cat "$clients/current")"
         return 0
     fi

@@ -943,6 +943,12 @@ readonly clearLabel: string,
 readonly parameter: string,
 readonly href: string,
 };
+export type LocalProjectStartData = {
+readonly option: CreationOptionData,
+readonly createHref: string,
+readonly command: string | null,
+readonly commandLine: string,
+};
 export type LockedFile = {
 readonly url: string,
 readonly path: string,

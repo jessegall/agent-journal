@@ -26,6 +26,11 @@ abstract class ActorState extends StateReceiver
     }
 
     /**
+     * Takes the values of the same keyed child pushed again while this one is active; the default keeps its own.
+     */
+    public function combine(self $incoming): void {}
+
+    /**
      * Whether the state is done, so the stack lets it go.
      */
     public function isFinished(): bool

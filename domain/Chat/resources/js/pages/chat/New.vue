@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
 import CopyableText from "@components/display/CopyableText.vue";
 import SettingItem from "@components/display/SettingItem.vue";
@@ -56,16 +56,26 @@ const projectOptions = computed(() => [
         href: choice.option.href,
         icon: choice.option.icon,
     })),
+    ...props.form.localStarts.map((start) => ({
+        value: start.option.value,
+        label: start.option.label,
+        note: start.option.note,
+        icon: start.option.icon,
+    })),
 ]);
 
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
-const startCommand = computed(() => chosenProject.value?.startCommand);
+const chosenLocalStart = computed(() => props.form.localStarts.find((start) => start.option.value === values.project));
+const startCommand = computed(() => chosenProject.value?.startCommand ?? chosenLocalStart.value?.command ?? null);
+const startCommandLine = computed(() => chosenLocalStart.value?.commandLine ?? props.form.startCommandLine);
+const startsElsewhere = computed(() => Boolean(startCommand.value) || chosenLocalStart.value !== undefined);
 const workspaceOptions = computed(() => props.form.folderOptions.map(workspaceOptionOf));
 const refusal = computed(() => Object.values(values.errors)[0]);
 
 // ----------[ Watchers ]----------
 
 watch(chosenProject, chooseOfferedWorkspace, { immediate: true });
+watch(chosenLocalStart, createLocalProject);
 
 // ----------[ Lifecycle ]----------
 
@@ -113,6 +123,18 @@ function chooseProfile(value: string | null): void {
     if (account.models.includes(chosen.model)) values.model = chosen.model;
 
     if (account.efforts.includes(chosen.effort)) values.effort = chosen.effort;
+}
+
+function createLocalProject(): void {
+    if (chosenLocalStart.value === undefined || chosenLocalStart.value.command) return;
+
+    const next = window.location.pathname + window.location.search;
+
+    router.post(
+        chosenLocalStart.value.createHref,
+        { next, startsChat: true },
+        { only: ["form"], preserveState: true, preserveScroll: true },
+    );
 }
 
 function start(): void {
@@ -187,7 +209,7 @@ function start(): void {
                         />
                     </SettingItem>
                     <SettingItem
-                        v-if="values.project && !startCommand"
+                        v-if="values.project && !startsElsewhere"
                         v-slot="{ titleId }"
                         compact
                         width="medium"
@@ -205,7 +227,7 @@ function start(): void {
                         />
                     </SettingItem>
                     <NewChatAgent
-                        v-if="!startCommand"
+                        v-if="!startsElsewhere"
                         v-model:account="values.account"
                         v-model:model="values.model"
                         v-model:effort="values.effort"
@@ -219,10 +241,12 @@ function start(): void {
                         {{ refusal }}
                     </FieldNote>
                 </template>
-                <template v-if="startCommand">
+                <template v-if="startsElsewhere">
                     <div class="mt-4 flex flex-col gap-2" data-new-chat-start-command>
-                        <p class="m-0 text-small text-text-2">{{ form.startCommandLine }}</p>
-                        <CopyableText :text="startCommand" />
+                        <p class="m-0 text-small text-text-2">{{ startCommandLine }}</p>
+                        <template v-if="startCommand">
+                            <CopyableText :text="startCommand" />
+                        </template>
                     </div>
                 </template>
                 <template v-else>

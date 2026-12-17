@@ -29,19 +29,16 @@ final readonly class StackWalk
         $result = new WalkResult();
 
         foreach ($states as $state) {
-            $receivers = [
-                $state,
-                ...$state->behaviours(),
-            ];
-
-            foreach ($receivers as $receiver) {
-                $this->callReceiver($result, $receiver, $handler, $input);
+            if (! $state->isFinished()) {
+                $this->callFrame($result, $state, $handler, $input);
             }
 
             if ($result->finishFrame()) {
                 break;
             }
         }
+
+        $result->settle();
 
         return $result;
     }
@@ -68,6 +65,29 @@ final readonly class StackWalk
         $this->addYields($result, $state, $state->onExit());
 
         return $result;
+    }
+
+    /**
+     * Gives the input to the state and its behaviors, then to each child they started with it, entered first.
+     */
+    private function callFrame(WalkResult $result, ActorState $state, string|HookType $handler, object $input): void
+    {
+        $receivers = [
+            $state,
+            ...$state->behaviours(),
+        ];
+
+        foreach ($receivers as $receiver) {
+            $this->callReceiver($result, $receiver, $handler, $input);
+        }
+
+        foreach ($result->takeChildrenToStart() as $child) {
+            $entered = $this->enter($child);
+
+            $result->addStartedChild(new StartedChild($child, $entered));
+
+            $this->callFrame($result, $child, $handler, $input);
+        }
     }
 
     /**

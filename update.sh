@@ -22,7 +22,6 @@ main() {
     trap 'exit 143' TERM
     trap 'exit 129' HUP
     recover_interrupted_update "$work" "$installed" "$stopped"
-    ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || exit 1
     clear_work "$work"
     mark_phase "$lock" download
     tip=$(fetch_tip "$work/branch.tar.gz") || fail "$(text_of update.download_failed)"
@@ -42,9 +41,10 @@ main() {
     rebuilt=$(changed_images "$config" "$work/previous")
     mark_phase "$lock" "build $tip"
     build_images "$work" "$rebuilt"
-    # The old release serves until here, while the new one builds; only the backup and the migration hold new work.
+    # The old release serves until here, while the new one downloads and builds; then new work waits, and the work that
+    # runs may end before the backup and the migration.
     hold_new_work
-    ensure_idle 0 || abort_update "$work" "$(text_of update.work_started)"
+    ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || abort_update "$work" "$(text_of update.work_started)"
     mark_phase "$lock" "backup $tip"
     back_up_database "$folder/backups" "$installed" "$work"
     mark_phase "$lock" "migrate $tip"
@@ -296,17 +296,20 @@ print_built_service() {
 
 # Builds each changed image, one by one so a failure names its service, keeping the image it replaces as :previous.
 build_images() {
-    local service image
+    local service image services=
     while read -r service image; do
         [ -n "$service" ] || continue
         echo "$service $image" >> "$1/rebuilt"
         docker tag "$image" "$image:previous" 2>/dev/null || true
         text_of update.building service "$service"
-        docker compose build "$service" || abort_update "$1" "$(text_of update.image_not_built service "$service")"
+        services="$services $service"
     done <<EOF_IMAGES
 $2
 EOF_IMAGES
-    [ -n "$2" ] || text_of update.no_image_changed
+    [ -n "$2" ] || { text_of update.no_image_changed; return 0; }
+    # One build of every changed image reads the folder once and builds their shared stages once, side by side.
+    # shellcheck disable=SC2086
+    docker compose build $services || abort_update "$1" "$(text_of update.image_not_built service "${services# }")"
 }
 
 # A database dump of what the old release left, kept in the backups folder.

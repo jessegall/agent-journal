@@ -11,12 +11,14 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use App\Engine\States\KnownFrameReader;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackWalk;
 use App\Engine\Testing\Attributes\EngineTest;
 use Override;
 use PhpOption\None;
 use Tests\Engine\Fixtures\BoxPackingState;
+use Tests\Engine\Fixtures\BoxTagState;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
 
@@ -137,6 +139,50 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertSame($stack, $this->stackTypes());
     }
 
+    public function test_a_keyed_child_pushed_again_hands_its_values_to_the_active_one_beside_its_parent(): void
+    {
+        $this->listen('SessionStart');
+
+        $this->dispatch(new StockBoxCommand('tag:red'));
+        $this->dispatch(new StockBoxCommand('tag:red'));
+        $this->dispatch(new StockBoxCommand('tag:blue'));
+        $this->dispatch(new StockBoxCommand(BoxPackingState::LABEL));
+
+        $tags = ActorFrame::query()->ofTypes(['boxes.tag'])->get()->mapWithKeys(self::stockedOf(...))->sortKeys()->all();
+
+        $this->assertSame(['tag:blue' => 1, 'tag:red' => 2], $tags);
+        $this->assertSame(
+            ['boxes.check', 'boxes.note', 'boxes.packing', 'boxes.tag', 'boxes.tag', 'boxes.root'],
+            $this->walkedTypes(),
+        );
+    }
+
+    public function test_a_child_started_with_a_hook_call_answers_that_call(): void
+    {
+        $this->listen('SessionStart');
+
+        $this->dispatch(new StockBoxCommand('tag:red'));
+
+        $response = $this->listen('PreToolUse', BoxTagState::NOTE_TOOL);
+
+        $this->assertSame(HookDecision::Allow, $response->decision);
+        $this->assertContains('boxes.note', $this->stackTypes());
+    }
+
+    public function test_an_effect_on_delivery_runs_only_when_its_answer_lets_the_call_through(): void
+    {
+        $this->listen('SessionStart');
+
+        $this->dispatch(new StockBoxCommand('tag:red'));
+
+        $this->listen('PreToolUse', BoxTagState::REFUSED_SHIP_TOOL);
+        $this->listen('PreToolUse', BoxTagState::SHIP_TOOL);
+
+        $tag = ActorFrame::query()->ofTypes(['boxes.tag'])->get()->first();
+
+        $this->assertSame(1, $tag->data['shipped']);
+    }
+
     /**
      * @param  string  $event
      * @param  string  $toolName
@@ -158,6 +204,27 @@ final class StackWalkTest extends TestDomainTestCase
 
         $this->dispatch(new StockBoxCommand('First'));
         $this->dispatch(new StockBoxCommand('Second'));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function walkedTypes(): array
+    {
+        $frames = $this->app->make(KnownFrameReader::class)->framesOf($this->someone);
+
+        return array_map(static fn (ActorFrame $frame): string => $frame->type, $frames);
+    }
+
+    /**
+     * @param  ActorFrame  $frame
+     * @return array<string, int>
+     */
+    private static function stockedOf(ActorFrame $frame): array
+    {
+        return [
+            $frame->data['tag'] => $frame->data['stocked'],
+        ];
     }
 
     /**

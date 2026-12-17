@@ -52,6 +52,7 @@ use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\Scripting\ProfileScriptBinding;
+use Domain\Profiles\States\CheckChangesState;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Support\ProfileDockerAccess;
 use Override;
@@ -177,6 +178,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     {
         return [
             ProfileRootState::class,
+            CheckChangesState::class,
         ];
     }
 

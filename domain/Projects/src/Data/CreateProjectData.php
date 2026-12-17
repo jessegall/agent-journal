@@ -22,5 +22,7 @@ final class CreateProjectData extends JournalData
         #[ChildValue]
         #[Present, Max(400)]
         public readonly string $folder,
+        #[ChildValue]
+        public readonly bool $startsChat = false,
     ) {}
 }

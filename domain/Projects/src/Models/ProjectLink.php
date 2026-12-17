@@ -39,6 +39,7 @@ use PhpOption\Some;
  * @property Option<string> $key_issued_at
  * @property Option<string> $machine
  * @property bool $keeps_files
+ * @property bool $starts_chat
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -67,6 +68,7 @@ final class ProjectLink extends ChildModel
      */
     protected $attributes = [
         'keeps_files' => false,
+        'starts_chat' => false,
         'status' => 'waiting',
     ];
 
@@ -85,6 +87,7 @@ final class ProjectLink extends ChildModel
             'key_digest' => OptionCast::class,
             'machine' => OptionCast::class,
             'keeps_files' => 'boolean',
+            'starts_chat' => 'boolean',
             'key_issued_at' => OptionCast::class,
         ];
     }
@@ -117,12 +120,25 @@ final class ProjectLink extends ChildModel
     public function waitOnNewCode(Project $project): void
     {
         $this->status = ProjectLinkStatus::Waiting;
+        $this->starts_chat = false;
         $this->code_expires_at = $this->newExpiry();
         $this->code_digest = Some::create(self::digestOf($this->codeValue()));
 
         $this->save();
 
         $this->raise(new ProjectLinkCreated($project->id, $project->number));
+    }
+
+    /**
+     * Makes the script of the link's code start a chat in the folder once it linked it.
+     */
+    public function startChatOnceLinked(Project $project): void
+    {
+        $this->starts_chat = true;
+
+        $this->save();
+
+        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
     }
 
     /**

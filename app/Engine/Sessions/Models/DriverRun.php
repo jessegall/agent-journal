@@ -70,6 +70,7 @@ use PhpOption\Option;
  * @property-read int|null $refused_stops_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
+ * @method static \App\Engine\Domains\ModelQuery<static> inTurn()
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -95,6 +96,18 @@ use PhpOption\Option;
 #[Table('driver_runs')]
 final class DriverRun extends RootModel
 {
+    /**
+     * The hook calls that keep a turn open, beside a stop the journal refused; isTurnOpen and the inTurn scope both read
+     * them, so the two agree.
+     *
+     * @var list<HookType>
+     */
+    private const array TURN_EVENTS = [
+        HookType::PromptSubmitted,
+        HookType::ToolRequested,
+        HookType::ToolFinished,
+    ];
+
     use DriverRunRelationApi;
     use UsesProgramImage;
 
@@ -606,18 +619,15 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those whose turn runs now: the newest run of its subject, not ended, of an actor that is
-     * online. A run a lost worker left open is none of these once its agent is offline or runs again.
+     * Limits the runs to those whose turn runs now: the newest run of its subject, in the middle of a turn.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function working(Builder $query): void
     {
-        $query->where('is_ended', false)->whereNotExists(
+        $query->inTurn()->whereNotExists(
             static fn (Query\Builder $newer) => $newer->from('driver_runs as newer')->whereColumn('newer.subject', 'driver_runs.subject')->whereColumn('newer.id', '>', 'driver_runs.id'),
-        )->whereExists(
-            static fn (Query\Builder $presence) => $presence->from('actor_presences')->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')->where('is_online', true),
         );
     }
 
@@ -705,6 +715,46 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Limits the runs to those in the middle of a turn: a headless run until it ends, while its agent gives signs (a run a
+     * lost worker left open is in none), and a terminal run from a prompt until a stop it was let through, however long
+     * its terminal stays open between turns.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inTurn(Builder $query): void
+    {
+        $lastCallKeepsTurnOpen = 'select h.event in (?, ?, ?) or (h.event = ? and h.refusal is not null) from driver_run_hook_calls h'
+            .' where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
+        $events = [
+            ...array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS),
+            HookType::StopRequested->value,
+        ];
+
+        $query->where('is_ended', false)->where(static fn (Builder $run) => $run
+            ->where(self::headlessTurnOfOnlineActor(...))
+            ->orWhereRaw("({$lastCallKeepsTurnOpen}) = true", $events));
+    }
+
+    /**
+     * Limits the runs to headless turns whose agent gives signs.
+     *
+     * @param  Builder<self>  $run
+     */
+    private static function headlessTurnOfOnlineActor(Builder $run): void
+    {
+        $run->where('type', DriverRunType::Turn)->whereExists(self::onlineActorOf(...));
+    }
+
+    /**
+     * Limits the presences to the run's actor while it is online.
+     */
+    private static function onlineActorOf(Query\Builder $presence): void
+    {
+        $presence->from('actor_presences')->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')->where('is_online', true);
+    }
+
+    /**
      * Limits the runs to those that have not ended.
      *
      * @param  Builder<self>  $query
@@ -771,7 +821,7 @@ final class DriverRun extends RootModel
         $event = HookType::from($call->event);
         $isRefusedStop = $event->is(HookType::StopRequested) && $call->refusal->isDefined();
 
-        return $isRefusedStop || $event->isOneOf(HookType::PromptSubmitted, HookType::ToolRequested, HookType::ToolFinished);
+        return $isRefusedStop || $event->isOneOf(...self::TURN_EVENTS);
     }
 
     /**

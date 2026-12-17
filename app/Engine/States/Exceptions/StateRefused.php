@@ -36,6 +36,22 @@ final class StateRefused extends LogicException
     }
 
     /**
+     * Fails for a state that names a key field it has no public string property for.
+     */
+    public static function badKeyField(string $class, string $field): self
+    {
+        return new self("{$class} keys its children by {$field}, which is no public string property of it.");
+    }
+
+    /**
+     * Refuses a keyed child whose key field is blank.
+     */
+    public static function blankKey(string $class, string $field): self
+    {
+        return new self("{$class} was pushed with a blank {$field}, which keys it.");
+    }
+
+    /**
      * Refuses a state that yielded something a state may not yield.
      */
     public static function strangeYield(string $receiver, string $yielded): self

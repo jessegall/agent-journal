@@ -139,7 +139,6 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> reportedWithLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withActiveCheckoutOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
@@ -202,6 +201,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         if ($data->folder === '') {
             $project->issueLinkCode();
+        }
+
+        if ($data->startsChat) {
+            $project->getLink()->startChatOnceLinked($project);
         }
 
         return $project;
@@ -1399,6 +1402,20 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function linkedFolder(): Option
     {
         return $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->folder);
+    }
+
+    /**
+     * The line the user runs in a folder to link it and start a chat there, while the project's link was made for that and
+     * waits on its code.
+     *
+     * @return Option<string>
+     */
+    public function linkAndStartCommand(): Option
+    {
+        return $this->findLink()
+            ->filter(static fn (ProjectLink $link): bool => $link->starts_chat)
+            ->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode())
+            ->map(self::linkCommandFor(...));
     }
 
     /**

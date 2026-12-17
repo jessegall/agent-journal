@@ -19,10 +19,20 @@ final class BoxRootState extends ActorState
 
     /**
      * @param  BoxStocked  $event
-     * @return Generator<mixed, BoxValidationState|BoxPackingState>
+     * @return Generator<mixed, BoxValidationState|BoxPackingState|BoxTagState>
      */
     public function onBoxStocked(BoxStocked $event): Generator
     {
+        if (str_starts_with($event->label, BoxTagState::PREFIX)) {
+            $tag = new BoxTagState();
+
+            $tag->tag = $event->label;
+
+            yield $tag;
+
+            return;
+        }
+
         if ($event->label === BoxPackingState::LABEL) {
             yield new BoxPackingState();
 

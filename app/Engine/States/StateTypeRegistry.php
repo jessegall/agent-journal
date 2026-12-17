@@ -33,6 +33,13 @@ final class StateTypeRegistry
      */
     private array|null $classesByName = null;
 
+    /**
+     * The State attribute of each state class read so far.
+     *
+     * @var array<class-string<ActorState>, State>
+     */
+    private array $declarations = [];
+
     public function __construct(private readonly DomainRegistry $domains) {}
 
     /**
@@ -44,6 +51,17 @@ final class StateTypeRegistry
     public function classOf(string $name): string
     {
         return $this->classesByName()[$name] ?? throw StateRefused::unknownType($name);
+    }
+
+    /**
+     * The State attribute of the state class: its name, whether it is a root, where it stands and what keys it.
+     *
+     * @param  class-string<ActorState>  $class
+     * @return State
+     */
+    public function declarationOf(string $class): State
+    {
+        return $this->declarations[$class] ??= Reflector::of($class)->attribute(State::class);
     }
 
     /**
@@ -165,6 +183,8 @@ final class StateTypeRegistry
 
             self::assertOneRootPerActorType($domain::class, $registered);
 
+            array_map(self::assertKeyFields(...), $registered);
+
             $states = [
                 ...$states,
                 ...$registered,
@@ -211,6 +231,29 @@ final class StateTypeRegistry
 
         foreach ($repeated as $actorType) {
             throw StateRefused::secondRoot($domain, $actorType);
+        }
+    }
+
+    /**
+     * Fails for a state that keys its children by a field that is no public string property of it.
+     *
+     * @param  class-string<ActorState>  $class
+     */
+    private static function assertKeyFields(string $class): void
+    {
+        $reflector = Reflector::of($class);
+        $fields = $reflector->attribute(State::class)->uniqueBy;
+
+        if ($fields === null) {
+            return;
+        }
+
+        foreach ($fields as $field) {
+            $isKeyField = $reflector->hasProperty($field) && $reflector->property($field)->isPublicString();
+
+            if (! $isKeyField) {
+                throw StateRefused::badKeyField($class, $field);
+            }
         }
     }
 

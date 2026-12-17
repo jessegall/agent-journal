@@ -282,13 +282,13 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The actors whose turn has not ended.
+     * The actors in the middle of a turn now: a terminal that is open between turns counts as idle.
      *
      * @return list<string>
      */
     public function workingActorIds(): array
     {
-        return DriverRun::query()->notEnded()->pluck('actor_id')->unique()->values()->all();
+        return DriverRun::query()->inTurn()->pluck('actor_id')->unique()->values()->all();
     }
 
     /**

@@ -163,6 +163,20 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.projects.1.option.href', route('projects.add')));
     }
 
+    public function test_the_item_for_a_local_project_gives_its_command_once_its_project_is_made(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.localStarts.0.createHref', route('setup.connect.local.store'))
+            ->where('form.localStarts.0.command', null));
+
+        $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.localStarts.0.command', fn (string $command): bool => str_contains($command, '/projects/link/')));
+    }
+
     /**
      * Whether the project of the id offers its own folder, as the form sends it.
      *

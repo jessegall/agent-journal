@@ -9,6 +9,7 @@ use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\Models\ActorFrame;
 use Closure;
 use Generator;
@@ -52,6 +53,10 @@ abstract readonly class StateStackHandler extends CommandHandler
         }
 
         yield from $result->messages;
+
+        foreach ($result->startedChildren as $position => $startedChildren) {
+            yield from $this->saveStartedChildren($actor, $startedChildren, $frames[$position]);
+        }
 
         foreach ($result->children as $position => $children) {
             yield from $this->pushChildren($actor, $children, $frames[$position]);
@@ -147,6 +152,36 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
+     * Saves the children a frame started with the hook call above it, each already entered and given the call; a keyed
+     * child whose twin is active hands its values to the twin instead.
+     *
+     * @param  Actor  $actor
+     * @param  list<StartedChild>  $startedChildren
+     * @param  ActorFrame  $parent
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
+     */
+    private function saveStartedChildren(Actor $actor, array $startedChildren, ActorFrame $parent): Generator
+    {
+        $parentId = new Some($parent->id);
+
+        foreach ($startedChildren as $started) {
+            if ($this->combineWithTwin($actor, $started->state, $parentId)) {
+                continue;
+            }
+
+            $started->state->actorId = $actor->getKey();
+
+            $name = $this->types->nameOf($started->state);
+            $values = $this->builder->valuesOf($started->state);
+            $frame = $this->pushedOn($actor, $name, $values, $parentId);
+
+            foreach ($started->entered->children as $children) {
+                yield from $this->pushChildren($actor, $children, $frame);
+            }
+        }
+    }
+
+    /**
      * Enters a state and puts it on top of the stack, with the frame that yielded it when there is one.
      *
      * @param  Actor  $actor
@@ -156,6 +191,10 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function pushFrom(Actor $actor, ActorState $state, Option $parentId): Generator
     {
+        if ($this->combineWithTwin($actor, $state, $parentId)) {
+            return;
+        }
+
         $state->actorId = $actor->getKey();
 
         yield from $this->enterState(
@@ -197,23 +236,101 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
-     * Removes the finished states at the top of the stack, each with what it yields on leaving.
+     * Hands a keyed child's values to the active child of the same class and key under the same parent, when there is
+     * one, and saves it; whether it did.
+     *
+     * @param  Actor  $actor
+     * @param  ActorState  $state
+     * @param  Option<string>  $parentId
+     * @return bool
+     */
+    private function combineWithTwin(Actor $actor, ActorState $state, Option $parentId): bool
+    {
+        $key = $this->keyOf($state);
+
+        if ($key === null) {
+            return false;
+        }
+
+        foreach ($this->knownFrames->framesOf($actor) as $frame) {
+            $twin = $this->stateOf($frame);
+            $isSameParent = $frame->parent_id->getOrElse('') === $parentId->getOrElse('');
+            $isActiveTwin = $isSameParent && $this->keyOf($twin) === $key && ! $twin->isFinished();
+
+            if ($isActiveTwin) {
+                $twin->combine($state);
+
+                $frame->saveData($this->builder->valuesOf($twin));
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The class and key values that make a keyed child one of its kind under its parent; null for a state without key
+     * fields.
+     *
+     * @return list<string>|null
+     */
+    private function keyOf(ActorState $state): array|null
+    {
+        $fields = $this->types->declarationOf($state::class)->uniqueBy;
+
+        if ($fields === null) {
+            return null;
+        }
+
+        $values = array_map(static fn (string $field): string => self::keyValueOf($state, $field), $fields);
+
+        return [
+            $state::class,
+            ...$values,
+        ];
+    }
+
+    /**
+     * The value of one key field of the state; a blank one is refused.
+     */
+    private static function keyValueOf(ActorState $state, string $field): string
+    {
+        $value = $state->{$field};
+
+        if (trim($value) === '') {
+            throw StateRefused::blankKey($state::class, $field);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Removes every finished state no other frame came from, leaves before their parents, each with what it yields on
+     * leaving; a finished state with work still open above it stays, silent.
      *
      * @param  Actor  $actor
      * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     private function removeFinishedStates(Actor $actor): Generator
     {
+        $childCounts = $this->knownFrames->childCountsOf($actor);
+
         foreach ($this->knownFrames->framesOf($actor) as $frame) {
             $state = $this->stateOf($frame);
+            $isLeaf = $childCounts[$frame->id] === 0;
 
-            if (! $state->isFinished()) {
-                return;
+            if (! $isLeaf || ! $state->isFinished()) {
+                continue;
             }
 
             $left = $this->walk->leave($state);
 
             $frame->delete();
+
+            foreach ($frame->parent_id as $parentId) {
+                $childCounts[$parentId]--;
+            }
 
             yield from $left->messages;
         }

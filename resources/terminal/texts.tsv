@@ -234,5 +234,5 @@ update.tool_needed	:tool is needed to update the journal: install it first.
 update.updated	Updated to :tip
 update.updating	Updating :installed to :tip
 update.work_runs	Work still runs, so nothing changed: :answer. Run the update again once it has ended.
-update.work_started	Work started while the new version was built, so the old one is back. Run the update again once it has ended.
+update.work_started	Work still runs after the new version was built, so the old one is back. Run the update again once it has ended.
 update.work_unknown	The journal could not say whether work runs, so nothing changed: :answer. Start it with docker compose up -d, then run the update again.

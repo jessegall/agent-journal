@@ -1085,7 +1085,7 @@ return [
     'terminal_texts.update.tool_needed' => ':tool is needed to update the journal: install it first.',
     'terminal_texts.update.updated' => 'Updated to :tip',
     'terminal_texts.update.updating' => 'Updating :installed to :tip',
-    'terminal_texts.update.work_started' => 'Work started while the new version was built, so the old one is back. Run the update again once it has ended.',
+    'terminal_texts.update.work_started' => 'Work still runs after the new version was built, so the old one is back. Run the update again once it has ended.',
     'terminal_texts.update.work_runs' => 'Work still runs, so nothing changed: :answer. Run the update again once it has ended.',
     'terminal_texts.update.work_unknown' => 'The journal could not say whether work runs, so nothing changed: :answer. Start it with docker compose up -d, then run the update again.',
 

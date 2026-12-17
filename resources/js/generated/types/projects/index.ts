@@ -106,6 +106,7 @@ readonly mode: FolderMode,
 export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
+readonly startsChat: boolean,
 };
 export type CreateProjectLeftover = {
 readonly projectName: string,

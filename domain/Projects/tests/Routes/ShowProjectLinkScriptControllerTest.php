@@ -37,6 +37,20 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->get("/projects/link/{$code}.sh")->assertOk()->assertSee($code, false);
     }
 
+    public function test_only_a_link_made_to_start_a_chat_gets_a_script_that_starts_it(): void
+    {
+        $code = $this->waitingCode();
+
+        $this->get("/projects/link/{$code}.sh")->assertSee("STARTS_CHAT=''", false);
+
+        $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
+
+        $project = Project::query()->newestNumberFirst()->firstOrFail();
+        $startingCode = $project->findLink()->get()->oneTimeCode()->get();
+
+        $this->get("/projects/link/{$startingCode}.sh")->assertSee("STARTS_CHAT='yes'", false);
+    }
+
     public function test_an_unknown_code_is_not_found(): void
     {
         $this->actor();
@@ -365,6 +379,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             'repository' => $repository,
             'branch' => 'version-6',
             'commit' => $commit,
+            'startsChat' => false,
         ];
 
         return $this->app->make(Factory::class)->file($view, $data)->render();

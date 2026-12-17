@@ -7,13 +7,16 @@ namespace Domain\Projects\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
+use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
+use Illuminate\Contracts\Session\Session;
 use Override;
 use PhpOption\Option;
 
@@ -70,9 +73,44 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * {@inheritDoc}
      */
     #[Override]
+    public function localStart(Session $session): LocalProjectStartData
+    {
+        $option = CreationOptionData::from([
+            'value' => 'local-start',
+            'label' => __('projects.choices.local_start_label'),
+            'note' => __('projects.choices.local_start_line'),
+            'icon' => Icon::Laptop,
+        ]);
+
+        $command = SetupProjectData::fromSession($session)
+            ->flatMap(self::projectOf(...))
+            ->flatMap(static fn (Project $project): Option => $project->linkAndStartCommand());
+
+        return LocalProjectStartData::from([
+            'option' => $option,
+            'createHref' => route('setup.connect.local.store'),
+            'command' => $command,
+            'commandLine' => __('projects.choices.local_start_command_line'),
+        ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function offers(Actor $actor, string $projectId): bool
     {
         return Project::query()->withReadySource()->whereKey($projectId)->exists();
+    }
+
+    /**
+     * The project the session keeps for its setup, while it exists.
+     *
+     * @return Option<Project>
+     */
+    private static function projectOf(SetupProjectData $kept): Option
+    {
+        return Project::query()->whereKey($kept->projectId)->option();
     }
 
     /**

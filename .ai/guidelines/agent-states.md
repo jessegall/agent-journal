@@ -8,6 +8,29 @@
 - Nothing outside a state tells, reminds or steers an agent: text the journal gives an agent at a session start, after a compaction or on any hook call is the answer of a state on its stack that answers that hook type, never of a handler, pipe, listener or service.
 - An architecture test fails on a state handed a worked-out flag, count or list.
 
+## A root holds its core and pushes a small state per piece of work
+
+- A root state holds only what always applies to its subject, such as the start of an agent or the access its profile
+  gives. Each piece of work with a life of its own is a small state the root, or another state, pushes for it: a
+  `ReplyToMessageState` per message that needs an answer, a `WaitingState` per wait, a `CheckChangesState` from an edit
+  until its checks pass. It keeps the values of that one piece and leaves when the piece is done.
+- One state per piece of work, never one state that branches on which piece is active. A state that would keep a list of
+  pieces with their progress pushes a child per piece instead.
+- Only a state pushes a child, and only a state keeps progress. No job, listener, behavior or service decides what an
+  agent owes or pushes a state for it: a fact reaches the stack, and the state that hears it pushes the child.
+- A child that must exist at most once per subject declares its key in its attribute:
+  `#[State(Actor::class, 'agents.reply', uniqueBy: ['inboxId', 'messageNumber'])]`. Pushing it again while one is active
+  hands the new values to the active one through `combine()`, and never starts a second one.
+- A child that stands beside its parent rather than above the stack says `besideParent: true`: it answers just before its
+  parent, so a parent that pushes it keeps its place under newer work.
+- A state that pushes a child while it answers a hook yields `StartWithHook`: the child enters at once and answers that
+  same hook call, before the walk goes on.
+- An effect that only holds when the agent is shown the answer, such as marking a notice delivered, is yielded as
+  `OnDelivery`: it runs only when the answer it belongs to is the one the walk chose, and is dropped when another state
+  refused the hook call.
+- A state that finished stays silent until it leaves. Children leave before their parents, so a parent with work still
+  open beneath it stays.
+
 ## Behaviors belong to their state
 
 - A state declares its reusable receivers in `behaviors()`. Return a list of fresh named behaviors in call order. A state may choose a different list on each call.
@@ -19,7 +42,7 @@
 
 ## What a profile lets its agent do
 
-- What an agent on a profile may use, where it may edit and which checks must pass before it stops is enforced by the Profiles domain's root state, on every hook call, from the profile as it is then. A changed profile holds from the next tool call on.
+- What an agent on a profile may use and where it may edit is enforced by the Profiles domain's root state, on every hook call, from the profile as it is then. A changed profile holds from the next tool call on. The checks that must pass before it stops are kept by a `CheckChangesState` the root pushes at the first edit, which leaves once they pass.
 - Only the profile says it. No other state, tool, driver or page asks which profile an agent is on to allow or refuse something.
 - A refusal names what is allowed and what to do instead. An agent it keeps refusing to let stop is let go after a fixed number of refusals, and the profile's owner is notified.
 - A part of the journal that brings an agent of its own gives it a hidden profile: `CreateHiddenProfileCommand` with a key

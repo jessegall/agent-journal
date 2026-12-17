@@ -126,6 +126,7 @@ final readonly class TestDomain implements Domain
             BoxValidationState::class,
             BoxNoteState::class,
             BoxPackingState::class,
+            BoxTagState::class,
         ];
     }
 

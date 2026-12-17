@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Fixtures;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\HookCall;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\State;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
+use App\Engine\States\StartWithHook;
+use App\Engine\States\StateResponse;
+use Generator;
+use Override;
+
+/**
+ * A test state kept once per tag, beside the root that pushed it: it counts how often its tag was stocked, starts a note
+ * with the tool Note, and ships on the tool Ship only when the tool is let through.
+ */
+#[State(Actor::class, 'boxes.tag', besideParent: true, uniqueBy: ['tag'])]
+final class BoxTagState extends ActorState
+{
+    /**
+     * The start of a box label that tags the box.
+     */
+    public const string PREFIX = 'tag:';
+
+    /**
+     * The tool that ships the tagged boxes when it is let through.
+     */
+    public const string SHIP_TOOL = 'Ship';
+
+    /**
+     * The tool that would ship the tagged boxes but is refused.
+     */
+    public const string REFUSED_SHIP_TOOL = 'ShipLater';
+
+    /**
+     * The tool that starts a note with the same hook call.
+     */
+    public const string NOTE_TOOL = 'Note';
+
+    public string $tag = '';
+
+    public int $stocked = 1;
+
+    public int $shipped = 0;
+
+    /**
+     * Counts the same tag stocked again.
+     */
+    #[Override]
+    public function combine(ActorState $incoming): void
+    {
+        $this->stocked++;
+    }
+
+    /**
+     * @param  HookCall  $call
+     * @return Generator<mixed, StateResponse|StartWithHook|OnDelivery>
+     */
+    #[Hook(HookType::ToolRequested)]
+    public function onToolRequested(HookCall $call): Generator
+    {
+        if ($call->toolName === self::NOTE_TOOL) {
+            yield new StartWithHook(new BoxNoteState());
+
+            return;
+        }
+
+        if ($call->toolName === self::SHIP_TOOL) {
+            yield new OnDelivery($this->ship(...));
+        }
+
+        if ($call->toolName === self::REFUSED_SHIP_TOOL) {
+            yield new OnDelivery($this->ship(...));
+            yield StateResponse::deny(self::REFUSED_SHIP_TOOL);
+        }
+    }
+
+    /**
+     * Counts a shipment.
+     *
+     * @return Generator<mixed, never>
+     */
+    private function ship(): Generator
+    {
+        $this->shipped++;
+
+        yield from [];
+    }
+}

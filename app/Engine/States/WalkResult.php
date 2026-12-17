@@ -41,6 +41,18 @@ final class WalkResult
     public array $children = [];
 
     /**
+     * The children a frame started with the hook call, each entered and given the call, by the frame's place from the top.
+     *
+     * @var array<int, list<StartedChild>>
+     */
+    public array $startedChildren = [];
+
+    /**
+     * The answer that decided the walk; null while no state allowed or refused.
+     */
+    public StateResponse|null $winner = null;
+
+    /**
      * The line the requested shell tool runs in place of the one requested, when a state rewrote it.
      *
      * @var Option<string>
@@ -55,6 +67,22 @@ final class WalkResult
     public array $messages = [];
 
     private HookDecision $frameDecision = HookDecision::Neutral;
+
+    private StateResponse|null $frameWinner = null;
+
+    /**
+     * The children the frame in hand yielded to start with the hook call, until the walk starts them.
+     *
+     * @var list<ActorState>
+     */
+    private array $childrenToStart = [];
+
+    /**
+     * The effects that hold only when their answer is chosen, each with the place of the frame that yielded it.
+     *
+     * @var list<array{0: int, 1: OnDelivery}>
+     */
+    private array $deliveries = [];
 
     /**
      * @var Option<string>
@@ -77,10 +105,50 @@ final class WalkResult
             $yielded instanceof StateResponse => $this->decideFrame($yielded),
             $yielded instanceof ContextLine => $this->context[] = $yielded->text,
             $yielded instanceof ShellLineRewrite => $this->shellCommand = new Some($yielded->command),
-            $yielded instanceof ActorState => $this->children[$this->reachedFrames][] = $yielded,
-            $yielded instanceof BusMessage, $yielded instanceof AtomicCommandBatch => $this->messages[] = $yielded,
-            default => throw StateRefused::strangeYield($receiver::class, get_debug_type($yielded)),
+            $yielded instanceof StartWithHook => $this->childrenToStart[] = $this->stateOwnedChild($receiver, $yielded),
+            $yielded instanceof OnDelivery => $this->deliveries[] = $this->stateOwnedDelivery($receiver, $yielded),
+            default => $this->addAt($this->reachedFrames, $receiver::class, $yielded),
         };
+    }
+
+    /**
+     * Takes the children the frame in hand yielded to start with the hook call, so the walk starts each once.
+     *
+     * @return list<ActorState>
+     */
+    public function takeChildrenToStart(): array
+    {
+        $children = $this->childrenToStart;
+
+        $this->childrenToStart = [];
+
+        return $children;
+    }
+
+    /**
+     * Keeps a child the frame in hand started with the hook call, with what entering it yielded.
+     */
+    public function addStartedChild(StartedChild $started): void
+    {
+        $this->startedChildren[$this->reachedFrames][] = $started;
+        $this->messages = [
+            ...$this->messages,
+            ...$started->entered->messages,
+        ];
+    }
+
+    /**
+     * Runs the effects whose answer the walk chose, taking the states and messages they yield; drops the others.
+     */
+    public function settle(): void
+    {
+        foreach ($this->deliveries as [$position, $delivery]) {
+            if ($delivery->isSelectedBy($this)) {
+                $this->addDelivered($position, $delivery);
+            }
+        }
+
+        $this->deliveries = [];
     }
 
     /**
@@ -95,6 +163,7 @@ final class WalkResult
         if ($hasDecided) {
             $this->decision = $this->frameDecision;
             $this->reason = $this->frameReason;
+            $this->winner = $this->frameWinner;
         }
 
         return $hasDecided;
@@ -126,5 +195,57 @@ final class WalkResult
 
         $this->frameDecision = $response->decision;
         $this->frameReason = $response->reason;
+        $this->frameWinner = $response;
+    }
+
+    /**
+     * The child a state yielded to start with the hook call; a behavior never pushes a state.
+     */
+    private function stateOwnedChild(StateReceiver $receiver, StartWithHook $start): ActorState
+    {
+        if ($receiver instanceof Behaviour) {
+            throw StateRefused::strangeYield($receiver::class, StartWithHook::class);
+        }
+
+        return $start->child;
+    }
+
+    /**
+     * The effect a state yielded with the place of its frame; a behavior never yields one.
+     *
+     * @return array{0: int, 1: OnDelivery}
+     */
+    private function stateOwnedDelivery(StateReceiver $receiver, OnDelivery $delivery): array
+    {
+        if ($receiver instanceof Behaviour) {
+            throw StateRefused::strangeYield($receiver::class, OnDelivery::class);
+        }
+
+        return [
+            $this->reachedFrames,
+            $delivery,
+        ];
+    }
+
+    /**
+     * Runs a chosen effect and takes what it yields as if the frame that yielded it had.
+     */
+    private function addDelivered(int $position, OnDelivery $delivery): void
+    {
+        foreach (($delivery->commit)() as $yielded) {
+            $this->addAt($position, OnDelivery::class, $yielded);
+        }
+    }
+
+    /**
+     * Takes a state as a child of the frame at the place, and a message as a message; refuses anything else.
+     */
+    private function addAt(int $position, string $source, mixed $yielded): void
+    {
+        match (true) {
+            $yielded instanceof ActorState => $this->children[$position][] = $yielded,
+            $yielded instanceof BusMessage, $yielded instanceof AtomicCommandBatch => $this->messages[] = $yielded,
+            default => throw StateRefused::strangeYield($source, get_debug_type($yielded)),
+        };
     }
 }

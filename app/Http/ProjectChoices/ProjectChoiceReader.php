@@ -6,10 +6,12 @@ namespace App\Http\ProjectChoices;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
+use App\Http\Data\LocalProjectStartData;
 use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Session\Session;
 
 /**
  * Reads the projects an actor can choose from the enabled domains that offer them; none while no domain does.
@@ -62,6 +64,28 @@ final readonly class ProjectChoiceReader
         }
 
         return $options;
+    }
+
+    /**
+     * The items that start a chat for a folder on the user's machine, one from each domain that offers projects.
+     *
+     * @param  Session  $session
+     * @return list<LocalProjectStartData>
+     */
+    public function localStarts(Session $session): array
+    {
+        $starts = [];
+
+        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
+            /**
+             * @var ProjectChoiceSource $source
+             */
+            $source = $this->container->make($domain->projectChoiceSource());
+
+            $starts[] = $source->localStart($session);
+        }
+
+        return $starts;
     }
 
     /**

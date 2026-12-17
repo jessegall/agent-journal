@@ -45,11 +45,12 @@ final readonly class ShowProjectLinkScriptController
     ) {}
 
     /**
-     * Answers the script that reports its folder to the link route and keeps what the journal answers.
+     * Answers the script that reports its folder to the link route and keeps what the journal answers, and that starts a
+     * chat in the folder afterwards when the link was made for that.
      */
     public function __invoke(string $code): Response
     {
-        Project::query()->waitingOnLinkCode($code)->option()->getOrThrow(new NotFoundHttpException());
+        $project = Project::query()->waitingOnLinkCode($code)->option()->getOrThrow(new NotFoundHttpException());
 
         $data = [
             'linkAddress' => route('projects.link-folder'),
@@ -61,6 +62,7 @@ final readonly class ShowProjectLinkScriptController
             'repository' => $this->repository,
             'branch' => $this->branch,
             'commit' => $this->updates->status()->installed->getOrElse(''),
+            'startsChat' => $project->getLink()->starts_chat,
         ];
 
         $script = $this->views->file(dirname(__DIR__, 3).'/'.self::SCRIPT_VIEW_PATH, $data)->render();

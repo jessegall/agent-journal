@@ -44,6 +44,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'addAccountLabel',
         'addAccountHref',
         'startLabel',
+        'localStarts',
         'startCommandLine',
         'url',
     ];
@@ -310,6 +311,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function startLabel(string $startLabel): self
     {
         return $this->with('startLabel', $startLabel);
+    }
+
+    /**
+     * The builder with the local starts set.
+     *
+     * @param  array<mixed>  $localStarts
+     * @return self
+     */
+    public function localStarts(array $localStarts): self
+    {
+        return $this->with('localStarts', $localStarts);
     }
 
     /**

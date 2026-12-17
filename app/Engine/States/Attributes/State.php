@@ -19,6 +19,15 @@ final readonly class State
      * @param  class-string<Actor>|class-string<ActorType>  $actorType  the actors the state is for: a class of actor, or a type of actor
      * @param  string  $name
      * @param  bool  $isRoot
+     * @param  bool  $besideParent  whether the state answers just before the state that pushed it, rather than on top
+     * @param  list<string>|null  $uniqueBy  the string fields that make one child of this class under one parent; null
+     *                                       lets the state be pushed any number of times, [] once per parent
      */
-    public function __construct(public string $actorType, public string $name, public bool $isRoot = false) {}
+    public function __construct(
+        public string $actorType,
+        public string $name,
+        public bool $isRoot = false,
+        public bool $besideParent = false,
+        public array|null $uniqueBy = null,
+    ) {}
 }
