@@ -312,7 +312,13 @@ print_new_lines() {
 # How far the downloads and the build are, in hundredths, from what Docker printed: the images downloaded of those it
 # began to download fill the first fifth, and the build steps Docker finished of those its stages count fill the rest.
 build_progress() {
-    jq -R -s -r -f "$JOURNAL_COMMANDS/installer/build-progress.jq" "$1" 2> /dev/null || echo 0
+    jq -R -s -r --argjson planned "$(planned_build_steps)" -f "$JOURNAL_COMMANDS/installer/build-progress.jq" "$1" 2> /dev/null ||
+        echo 0
+}
+
+# The build steps the journal's Dockerfiles plan, known before Docker starts the stages that hold them.
+planned_build_steps() {
+    cat .docker/app/Dockerfile .docker/web/Dockerfile 2> /dev/null | grep -cE '^(FROM|RUN|COPY|ADD|WORKDIR)[[:space:]]' || :
 }
 
 # Downloads the images and builds the journal's own, as one run the bar follows.
@@ -325,9 +331,17 @@ print_warnings() {
     [ ! -f "$INSTALL_WORK/warnings" ] || cat "$INSTALL_WORK/warnings"
 }
 
+# The images Docker held before the install downloads or builds any, so a stopped install removes only those it added;
+# a try again keeps the record of the first try.
+remember_images_before() {
+    [ ! -f "$INSTALL_WORK/images-before" ] || return 0
+    mkdir -p "$INSTALL_WORK" && docker image ls -q --no-trunc > "$INSTALL_WORK/images-before" 2> /dev/null || :
+}
+
 # What the journal downloads and builds once.
 download_services() {
     prepare_backups_folder || fail "$(text_of install.no_backups_folder)"
+    remember_images_before
     report_while fetch_images || fail "$(download_failure)"
 }
 

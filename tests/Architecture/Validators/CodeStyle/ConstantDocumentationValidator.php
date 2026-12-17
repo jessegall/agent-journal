@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\CodeStyle;
 
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\CodeValidator;
@@ -90,7 +91,7 @@ final readonly class ConstantDocumentationValidator extends CodeValidator
      */
     public static function isDocumented(ClassLike $class): bool
     {
-        $hasComment = static fn (object $node): bool => $node->getDocComment() !== null;
+        $hasComment = static fn (Node $node): bool => $node->getDocComment() !== null;
 
         return $class->getDocComment() !== null || array_any($class->stmts, $hasComment);
     }

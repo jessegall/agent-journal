@@ -6,8 +6,6 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
@@ -60,7 +58,7 @@ final class DockerAccessMenu extends TerminalMenu
             Menu::header($this->title(), $this->text('line')),
             Menu::notice($refusal, MenuRole::Warning),
             Menu::lead([$this->text('add_user'), '{state.access_command}', '{state.access_address}']),
-            Menu::keys([new Close(), new Quit()]),
+            Menu::closeKeys(),
         ];
     }
 }

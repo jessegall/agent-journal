@@ -6,9 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -63,7 +61,7 @@ final class OldLoginsMenu extends TerminalMenu
             Menu::header($this->title(), '{state.project}'),
             Menu::repeatedReport('folders', 'folders', $folder),
             Menu::confirm($this->text('question'), $this->text('removed'), $keep, $remove),
-            Menu::keys([new Choose(), new Next(), new Cancel()]),
+            Menu::questionKeys(),
         ];
     }
 }

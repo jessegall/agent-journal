@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -48,7 +45,7 @@ final class InstallLocationMenu extends TerminalMenu
             Menu::stateField('folder', __('core.terminal_menus.offline.install_location_menu.folder')),
             Menu::stateField('address', __('core.terminal_menus.offline.install_location_menu.address')),
             Menu::stateField('name', __('core.terminal_menus.offline.install_location_menu.name')),
-            Menu::keys([new Next(), new GoOn(), new GoBack()]),
+            Menu::formKeys(),
         ];
     }
 }

@@ -6,8 +6,6 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -58,7 +56,7 @@ final class RunningConversationsMenu extends TerminalMenu
             Menu::header($this->title(), '{state.project}'),
             Menu::repeatedList('running', 'running', $this->conversationItem()),
             Menu::note([$this->text('hint')]),
-            Menu::keys([new Move(), new Choose(), new GoBack()]),
+            Menu::choiceKeys(),
         ];
     }
 

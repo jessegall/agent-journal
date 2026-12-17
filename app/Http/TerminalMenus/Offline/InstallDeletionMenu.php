@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
 use Override;
@@ -43,7 +40,7 @@ abstract class InstallDeletionMenu extends InstallChoiceMenu
         return [
             Menu::text([$folder]),
             Menu::confirm($this->title(), $deleted, $keep, $delete),
-            Menu::keys([new Choose(), new Next(), new Cancel()]),
+            Menu::questionKeys(),
         ];
     }
 }

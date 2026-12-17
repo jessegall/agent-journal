@@ -7,10 +7,15 @@ namespace App\Http\TerminalMenus;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
+use App\Http\TerminalMenus\Actions\Cancel;
 use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\Close;
 use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\Next;
+use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Data\MenuButtonData;
 use App\Http\TerminalMenus\Data\MenuConfirmData;
 use App\Http\TerminalMenus\Data\MenuDetailsData;
@@ -327,6 +332,30 @@ final class Menu
     public static function choiceKeys(): MenuKeysData
     {
         return self::keys([new Move(), new Choose(), new GoBack()]);
+    }
+
+    /**
+     * The key line of a form: Tab to the next field, Enter to go on, Esc back.
+     */
+    public static function formKeys(): MenuKeysData
+    {
+        return self::keys([new Next(), new GoOn(), new GoBack()]);
+    }
+
+    /**
+     * The key line of a question with buttons: Enter chooses, Tab moves to the next button, Esc cancels.
+     */
+    public static function questionKeys(): MenuKeysData
+    {
+        return self::keys([new Choose(), new Next(), new Cancel()]);
+    }
+
+    /**
+     * The key line of a screen that only tells: close it, or quit.
+     */
+    public static function closeKeys(): MenuKeysData
+    {
+        return self::keys([new Close(), new Quit()]);
     }
 
     /**

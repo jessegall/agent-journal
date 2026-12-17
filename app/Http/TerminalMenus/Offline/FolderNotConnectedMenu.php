@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -47,7 +45,7 @@ final class FolderNotConnectedMenu extends TerminalMenu
                 __('core.terminal_menus.offline.folder_not_connected_menu.open_project'),
                 __('core.terminal_menus.offline.folder_not_connected_menu.run_line'),
             ]),
-            Menu::keys([new Close(), new Quit()]),
+            Menu::closeKeys(),
         ];
     }
 }

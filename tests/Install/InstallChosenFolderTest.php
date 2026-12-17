@@ -171,16 +171,22 @@ final class InstallChosenFolderTest extends EngineTestCase
         $this->assertStringContainsString('name='.json_encode(self::SAMPLE_JOURNAL_NAME), $run->output);
     }
 
-    public function test_starting_over_deletes_the_unfinished_install_after_one_question(): void
+    public function test_starting_over_deletes_the_unfinished_install_with_its_images_and_build_cache_after_one_question(): void
     {
         $docker = $this->recordedDocker();
         $folder = $this->unfinishedJournalIn($docker);
 
         $run = $this->clear($docker, $folder, ['start_over', 'delete']);
 
+        $imageRemovals = array_filter($docker->calls(), static fn (string $call): bool => str_starts_with($call, 'image rm -f '));
+
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame(['install-unfinished', 'install-start-over'], $this->shownScreens($docker));
         $this->assertDirectoryDoesNotExist($folder);
+        $this->assertContains(self::DOWN, $docker->calls());
+        $this->assertCount(1, $imageRemovals);
+        $this->assertStringEndsWith('-web', array_values($imageRemovals)[0]);
+        $this->assertContains('builder prune -f', $docker->calls());
     }
 
     public function test_keeping_it_goes_back_to_the_unfinished_install_question(): void

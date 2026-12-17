@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Actions\SetSwitchKey;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -80,7 +77,7 @@ final class SwitchKeyMenu extends TerminalMenu
             Menu::header($this->title(), ''),
             Menu::lead([$this->text('explain'), $this->text('off_explain')]),
             Menu::list('keys', array_map($this->keyItem(...), self::KEYS)),
-            Menu::keys([new Move(), new Choose(), new GoBack()]),
+            Menu::choiceKeys(),
         ];
     }
 

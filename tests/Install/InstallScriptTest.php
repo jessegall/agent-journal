@@ -192,7 +192,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertFileExists($first.'/.env');
     }
 
-    public function test_the_build_bar_counts_downloads_for_a_fifth_and_docker_s_build_steps_for_the_rest(): void
+    public function test_the_build_bar_counts_downloads_for_a_fifth_and_the_planned_build_steps_for_the_rest_below_100(): void
     {
         $halfBuilt = implode("\n", [
             ' Image postgres:18 Pulling ',
@@ -208,21 +208,24 @@ final class InstallScriptTest extends EngineTestCase
             '#8 [app php 3/4] RUN b',
         ]);
 
-        $this->assertSame('0', $this->buildProgressOf(''));
-        $this->assertSame('10', $this->buildProgressOf(" Image a Pulling \n Image b Pulling \n Image a Pulled "));
-        $this->assertSame('60', $this->buildProgressOf($halfBuilt));
+        $this->assertSame('0', $this->buildProgressOf('', 0));
+        $this->assertSame('10', $this->buildProgressOf(" Image a Pulling \n Image b Pulling \n Image a Pulled ", 0));
+        $this->assertSame('60', $this->buildProgressOf($halfBuilt, 0));
+        $this->assertSame('24', $this->buildProgressOf($halfBuilt, 50));
+        $this->assertSame('99', $this->buildProgressOf($halfBuilt."\n#8 DONE 1s\n#9 [app php 4/4] RUN c\n#9 DONE 1s\n#10 [web 2/2] COPY x\n#10 DONE 0s", 0));
     }
 
     /**
-     * The build bar's hundredths for what Docker printed.
+     * The build bar's hundredths for what Docker printed, with the steps the Dockerfiles plan.
      */
-    private function buildProgressOf(string $printed): string
+    private function buildProgressOf(string $printed, int $planned): string
     {
         $log = tempnam(sys_get_temp_dir(), 'build-log');
 
         file_put_contents($log, $printed);
 
-        $process = new Process(['jq', '-R', '-s', '-r', '-f', base_path('installer/build-progress.jq'), $log]);
+        $plannedSteps = (string) $planned;
+        $process = new Process(['jq', '-R', '-s', '-r', '--argjson', 'planned', $plannedSteps, '-f', base_path('installer/build-progress.jq'), $log]);
 
         $process->mustRun();
         unlink($log);

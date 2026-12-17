@@ -80,11 +80,37 @@ remove_made_folder() {
     remove_made_parents "$folder" "${top:-$folder}"
 }
 
-# Takes the unfinished install in the folder down with its containers and volumes, and deletes the folder.
+# Takes the unfinished install in the folder down with its containers, volumes, the images it built and the build cache
+# they left, and deletes the folder.
 remove_unfinished_journal() {
     holds_unfinished_journal "$1" || return 1
     (cd "$1" && docker compose down --volumes --remove-orphans) > /dev/null 2>&1 || :
+    remove_built_images "$1"
     rm -rf -- "${1:?}"
+}
+
+# The images the install in the folder added: the journal's own, and every image its services use that Docker did not
+# hold before the install began; then the build cache no image uses any more. An image that was there before stays.
+remove_built_images() {
+    local project image
+    project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$1/.env" 2> /dev/null | tail -n 1)
+    [ -n "$project" ] || return 0
+    docker image rm -f "$project-app" "$project-credentials" "$project-web" > /dev/null 2>&1 || :
+    for image in $(added_images "$1"); do
+        docker image rm "$image" > /dev/null 2>&1 || :
+    done
+    docker builder prune -f > /dev/null 2>&1 || :
+}
+
+# The images the services of the install in the folder use that Docker did not hold before the install, by their ids;
+# none when the install kept no record of what was there.
+added_images() {
+    local image id
+    [ -f "${INSTALL_WORK:-}/images-before" ] || return 0
+    for image in $( (cd "$1" && docker compose config --images) 2> /dev/null); do
+        id=$(docker image inspect -f '{{.Id}}' "$image" 2> /dev/null) || continue
+        grep -qx "$id" "$INSTALL_WORK/images-before" || printf '%s\n' "$image"
+    done
 }
 
 # Start over here, on the unfinished install screen: asks once, then deletes the unfinished install, so the folder is
