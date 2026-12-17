@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -32,8 +34,19 @@ final readonly class StateBuilder
     {
         $state = $this->container->make($class);
 
-        foreach (array_intersect_key($values, $this->valuesOf($state)) as $name => $value) {
-            $state->{$name} = $value;
+        foreach ($this->valuePropertiesOf($state) as $property) {
+            $name = $property->name();
+
+            $value = $values[$name] ?? null;
+            $isRequired = ! $property->hasDefault();
+
+            if ($isRequired && ($value === null || ($value === '' && $property->isPublicString()))) {
+                throw StateRefused::missingValue($class, $name);
+            }
+
+            if (array_key_exists($name, $values)) {
+                $property->writeTo($state, $value);
+            }
         }
 
         $state->actorId = $actorId;
@@ -51,14 +64,28 @@ final readonly class StateBuilder
     {
         $values = [];
 
-        foreach ($this->reflectors->make($state)->properties() as $property) {
-            $isValue = $property->isPublic() && ! $property->isStatic() && $property->name() !== self::ACTOR_ID;
-
-            if ($isValue) {
-                $values[$property->name()] = $property->readFrom($state);
-            }
+        foreach ($this->valuePropertiesOf($state) as $property) {
+            $values[$property->name()] = $property->readFrom($state);
         }
 
         return $values;
+    }
+
+    /**
+     * The public properties that hold the state's own values.
+     *
+     * @return list<ReflectedProperty>
+     */
+    private function valuePropertiesOf(ActorState $state): array
+    {
+        $properties = [];
+
+        foreach ($this->reflectors->make($state)->properties() as $property) {
+            if ($property->isPublic() && ! $property->isStatic() && $property->name() !== self::ACTOR_ID) {
+                $properties[] = $property;
+            }
+        }
+
+        return $properties;
     }
 }

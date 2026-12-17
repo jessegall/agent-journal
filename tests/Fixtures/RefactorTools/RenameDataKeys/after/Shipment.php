@@ -28,8 +28,38 @@ final class Box
     }
 }
 
+final class Builder
+{
+    /**
+     * @param  class-string  $class
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    public function build(string $class, array $values): array
+    {
+        return $values;
+    }
+}
+
 final class Shipper
 {
+    public function __construct(private Builder $builder) {}
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function build(): array
+    {
+        $values = [
+            'weight' => 3,
+        ];
+
+        return [
+            $this->builder->build(Crate::class, $values),
+            $this->builder->build(Box::class, ['mass' => 4]),
+        ];
+    }
+
     /**
      * @return list<array<string, mixed>>
      */

@@ -33,27 +33,27 @@ final class SubagentState extends ActorState
     /**
      * The inbox of the assignment.
      */
-    public string $inboxId = '';
+    public string $inboxId;
 
     /**
      * The actor of the parent that gave the work.
      */
-    public string $parentActorId = '';
+    public string $parentActorId;
 
     /**
      * The parent's brief, the first message of the inbox.
      */
-    public string $briefId = '';
+    public string $briefId;
 
     /**
      * The parent's newest message, which a reply has to cover.
      */
-    public string $questionId = '';
+    public string $owedMessageId;
 
     /**
      * The newest message's number in the inbox.
      */
-    public int $questionNumber = 0;
+    public int $owedMessageNumber = 0;
 
     /**
      * Whether the assignment is answered or withdrawn.
@@ -68,9 +68,9 @@ final class SubagentState extends ActorState
     #[Override]
     public function combine(ActorState $incoming): void
     {
-        if ($incoming instanceof self && $incoming->questionNumber > $this->questionNumber) {
-            $this->questionId = $incoming->questionId;
-            $this->questionNumber = $incoming->questionNumber;
+        if ($incoming instanceof self && $incoming->owedMessageNumber > $this->owedMessageNumber) {
+            $this->owedMessageId = $incoming->owedMessageId;
+            $this->owedMessageNumber = $incoming->owedMessageNumber;
         }
     }
 
@@ -99,7 +99,7 @@ final class SubagentState extends ActorState
         if ($isInInbox) {
             yield new ContextLine(__('agents.states.subagent.brief', [
                 'inbox' => $this->inboxId,
-                'number' => $this->questionNumber,
+                'number' => $this->owedMessageNumber,
             ]));
         }
     }
@@ -131,8 +131,8 @@ final class SubagentState extends ActorState
     {
         if ($event->messageId === $this->briefId) {
             $this->isDone = true;
-        } elseif ($event->messageId === $this->questionId) {
-            $this->questionId = $this->briefId;
+        } elseif ($event->messageId === $this->owedMessageId) {
+            $this->owedMessageId = $this->briefId;
         }
 
         return [];
@@ -153,6 +153,6 @@ final class SubagentState extends ActorState
      */
     private function owedMessageId(): string
     {
-        return $this->questionId;
+        return $this->owedMessageId;
     }
 }

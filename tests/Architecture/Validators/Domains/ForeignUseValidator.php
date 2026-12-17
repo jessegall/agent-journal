@@ -106,6 +106,10 @@ final readonly class ForeignUseValidator extends CodeValidator
                 continue;
             }
 
+            if (DomainDependencyReader::isDomain($class)) {
+                $facts[] = self::fact('requires', $domain, self::requiredDomainsOf($class));
+            }
+
             if (str_starts_with($path, 'Models\\')) {
                 $relations = self::relationNamesOf($class);
 
@@ -131,6 +135,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     public function validate(array $facts): array
     {
         $children = [];
+        $required = [];
         $faults = [];
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
@@ -140,6 +145,10 @@ final readonly class ForeignUseValidator extends CodeValidator
                     ...$fact['names'],
                 ];
             }
+
+            if ($fact['type'] === 'requires') {
+                $required[$fact['domain']] = $fact['names'];
+            }
         }
 
         foreach ($facts as $fileFacts) {
@@ -148,6 +157,13 @@ final readonly class ForeignUseValidator extends CodeValidator
 
                 if ($fact['type'] === 'fault') {
                     $faults[] = "{$fact['location']}\t{$fact['domain']} {$fact['names'][0]}";
+                }
+
+                $isForeignRelation = $fact['type'] === 'relation'
+                    && ! in_array($fact['names'][0], $required[$fact['domain']] ?? [], true);
+
+                if ($isForeignRelation) {
+                    $faults[] = "{$fact['location']}\t{$fact['domain']} relates its records to {$fact['names'][0]}'s {$fact['names'][1]}, a domain it does not require";
                 }
 
                 if ($isChildRead) {
@@ -166,7 +182,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     public function message(): string
     {
         return 'Ask the other domain\'s API for what you need, or let it do the work: a helper, a status, a command and the '
-            .'records below a record are its own. Keep a link to its record as an id, never as a relation.';
+            .'records below a record are its own. A model relates its records only to those of a domain it requires.';
     }
 
     /**
@@ -198,7 +214,24 @@ final readonly class ForeignUseValidator extends CodeValidator
     }
 
     /**
-     * The relations from a model of the domain to one of another domain.
+     * The names of the domains the domain class requires, as the domain of each class is named.
+     *
+     * @param  ClassLike  $class
+     * @return list<string>
+     */
+    private static function requiredDomainsOf(ClassLike $class): array
+    {
+        $names = [];
+
+        foreach (DomainDependencyReader::requiredOf($class) as $fetch) {
+            $names[] = self::pathOf(DomainDependencyReader::classNamedBy($fetch))[0];
+        }
+
+        return $names;
+    }
+
+    /**
+     * The relations from a model of the domain to one of another domain, as [the other domain, the related model].
      *
      * @param  ClassLike  $class
      * @param  string  $domain
@@ -221,7 +254,7 @@ final readonly class ForeignUseValidator extends CodeValidator
             if ($relatedDomain !== '' && $relatedDomain !== $domain) {
                 $record = class_basename($path);
 
-                $facts[] = self::fact('fault', $domain, ["relates its records to {$relatedDomain}'s {$record}"], (string) $call->getStartLine());
+                $facts[] = self::fact('relation', $domain, [$relatedDomain, $record], (string) $call->getStartLine());
             }
         }
 
@@ -513,12 +546,12 @@ final readonly class ForeignUseValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a helper, a status, a command, a relation and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column and a command a state yields are not',
+                        'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain and a command a state yields are not',
                         [
                             'tests/Fixtures/ForeignUses',
                         ],
                         [
-                            "16\tShades relates its records to Lamps's Lamp",
+                            "16\tShades relates its records to Lamps's Lamp, a domain it does not require",
                             "22\tShades uses Lamps's Support\\WattReader",
                             "27\tShades uses Lamps's Enums\\LampStatus",
                             "32\tShades uses Lamps's Commands\\DimLampCommand",

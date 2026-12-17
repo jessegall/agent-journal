@@ -12,6 +12,14 @@ use LogicException;
 final class StateRefused extends LogicException
 {
     /**
+     * Refuses a state built without a value it has no default for, or with a blank string for it.
+     */
+    public static function missingValue(string $class, string $name): self
+    {
+        return new self("{$class} is built without its value {$name}, which it has no default for and may not be blank.");
+    }
+
+    /**
      * Refuses a state name no domain registers.
      */
     public static function unknownType(string $name): self

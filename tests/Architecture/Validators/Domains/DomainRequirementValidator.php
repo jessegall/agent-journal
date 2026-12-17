@@ -25,8 +25,8 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A domain uses only core and the domains it requires, and holds no id of another domain's record in a property or a
- * column; a class marked for an optional domain may use it. Each fault is "path:line<TAB>Domain uses Other without
+ * A domain uses only core and the domains it requires, and holds no id of a record of a domain it does not require
+ * in a property or a column, also when that domain is optional; a class marked for an optional domain may use it. Each fault is "path:line<TAB>Domain uses Other without
  * requiring it" or "path:line<TAB>Domain holds an id of Other's Model".
  *
  * @phpstan-type Fact array{
@@ -179,13 +179,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
         foreach ($holds as $hold) {
             $model = self::modelHeldBy($hold['named'][0] ?? '', $models);
             $owner = $models[$model] ?? $hold['domain'];
-            $optional = array_intersect($hold['marks'], $named['optional'][$hold['domain']] ?? []);
-
-            $usableDomains = [
-                ...$named['requires'][$hold['domain']] ?? [],
-                ...$optional,
-            ];
-
+            $usableDomains = $named['requires'][$hold['domain']] ?? [];
             $isCore = ($coreModels[$model] ?? false) || isset($contractIds[$model]);
 
             if (! $isCore && $owner !== $hold['domain'] && ! in_array($owner, $usableDomains, true)) {

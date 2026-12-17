@@ -1,0 +1,428 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Models;
+
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use Override;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\TraitUse;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * A model that holds the id of a record declares its relation to that record, so the generated relation API reads
+ * and sets it; an actor_id is declared by using BelongsToOneActor. The record an id column holds is the table a
+ * migration constrains it to, or else the model its last words name. Each fault is "path:line<TAB>Model holds column,
+ * the id of Record, without its relation".
+ *
+ * @phpstan-type Fact array{
+ *     type: 'model'|'constraint',
+ *     class: string,
+ *     table: string,
+ *     columns: list<string>,
+ *     keys: list<string>,
+ *     location: string,
+ * }
+ *
+ * @extends CodeValidator<Fact>
+ */
+final readonly class IdRelationValidator extends CodeValidator
+{
+    /**
+     * The column of the actor a row belongs to.
+     */
+    private const string ACTOR_COLUMN = 'actor_id';
+
+    /**
+     * A column a model's generated doc comment declares, holding an id.
+     */
+    private const string ID_PROPERTY = '/@property(?:-read)?\s+\S+\s+\$([a-z][a-z0-9_]*_id)\b/';
+
+    /**
+     * The Schema methods whose closure declares the columns of the table their first argument names.
+     */
+    private const array SCHEMA_METHODS = [
+        'create',
+        'table',
+    ];
+
+    // ----------[ Rule ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return 'id-relations:1';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function collect(ParsedFile $file): array
+    {
+        $relative = ltrim(substr($file->path, strlen(base_path())), '/');
+
+        if (str_contains($file->path, '/database/migrations/')) {
+            return self::constraintFactsOf($file, $relative);
+        }
+
+        if (! str_contains($file->path, '/Models/')) {
+            return [];
+        }
+
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            $name = $class->namespacedName?->toString() ?? '';
+
+            if ($name !== '' && ! $class->isAbstract() && ParsedFile::extendsType($name, Model::class)) {
+                $facts[] = self::modelFactOf($class, $name, "{$relative}:{$class->getStartLine()}");
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function validate(array $facts): array
+    {
+        $models = [];
+        $constraints = [];
+
+        foreach (array_merge([], ...array_values($facts)) as $fact) {
+            match ($fact['type']) {
+                'model' => $models[] = $fact,
+                'constraint' => $constraints["{$fact['table']}.{$fact['columns'][0]}"] = $fact['keys'][0],
+            };
+        }
+
+        $classesByTable = array_column($models, 'class', 'table');
+        $classesByName = [];
+
+        foreach ($models as $model) {
+            $classesByName[class_basename($model['class'])][] = $model['class'];
+        }
+
+        $faults = [];
+
+        foreach ($models as $model) {
+            foreach ($model['columns'] as $column) {
+                $record = self::recordOf($column, $model['table'], $constraints, $classesByTable, $classesByName);
+
+                if ($record !== '' && ! in_array($column, $model['keys'], true)) {
+                    $faults[] = "{$model['location']}\t{$model['class']} holds {$column}, the id of {$record}, without its relation";
+                }
+            }
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function message(): string
+    {
+        return 'A model that holds the id of a record declares its relation to it (a belongsTo, or BelongsToOneActor for '
+            .'actor_id), so the generated relation API reads and sets it. A record of a domain the model may not hold '
+            .'is untangled by hand: turn the link around, a plain refactor, or an abstraction. Write the missing '
+            .'relations with php tools/refactor id-relations --apply';
+    }
+
+    /**
+     * The fact of a model: its table, the id columns its doc comment declares and the columns its relations cover.
+     *
+     * @return Fact
+     */
+    private static function modelFactOf(Class_ $class, string $name, string $location): array
+    {
+        $doc = $class->getDocComment()?->getText() ?? '';
+
+        self::regexMatchAll(self::ID_PROPERTY, $doc, $found);
+
+        return [
+            'type' => 'model',
+            'class' => $name,
+            'table' => self::tableOf($class),
+            'columns' => array_values(array_unique($found[1])),
+            'keys' => self::coveredColumnsOf($class),
+            'location' => $location,
+        ];
+    }
+
+    /**
+     * The table of the model: its $table, or the plural of its name in snake case.
+     */
+    private static function tableOf(Class_ $class): string
+    {
+        foreach ($class->getProperties() as $property) {
+            $declared = $property->props[0];
+
+            if ($declared->name->toString() === 'table' && $declared->default instanceof String_) {
+                return $declared->default->value;
+            }
+        }
+
+        $short = $class->name?->toString() ?? '';
+
+        return Str::snake(Str::pluralStudly($short));
+    }
+
+    /**
+     * The id columns the model's relations hold: the foreign key of each belongsTo, and actor_id when it uses
+     * BelongsToOneActor.
+     *
+     * @return list<string>
+     */
+    private static function coveredColumnsOf(Class_ $class): array
+    {
+        $columns = [];
+
+        foreach ($class->getMethods() as $method) {
+            foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
+                if ($call->name instanceof Identifier && $call->name->toString() === 'belongsTo') {
+                    $columns[] = self::foreignKeyOf($call, $method);
+                }
+            }
+        }
+
+        if (self::usesActorTrait($class)) {
+            $columns[] = self::ACTOR_COLUMN;
+        }
+
+        return $columns;
+    }
+
+    /**
+     * The column a belongsTo call holds: its second argument, or the relation's name in snake case with _id.
+     */
+    private static function foreignKeyOf(MethodCall $call, ClassMethod $method): string
+    {
+        $key = $call->isFirstClassCallable() ? null : ($call->getArgs()[1] ?? null);
+
+        if ($key instanceof Arg && $key->value instanceof String_) {
+            return $key->value->value;
+        }
+
+        $relation = Str::snake($method->name->toString());
+
+        return "{$relation}_id";
+    }
+
+    /**
+     * Whether the class uses BelongsToOneActor.
+     */
+    private static function usesActorTrait(Class_ $class): bool
+    {
+        foreach (NodeIndex::findInstanceOf($class->stmts, TraitUse::class) as $use) {
+            foreach ($use->traits as $trait) {
+                if ($trait->toString() === BelongsToOneActor::class) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The name of the record the column holds: an actor, the model of the table a migration constrains it to, or the
+     * one model its last words name; empty when it holds no record of a model.
+     *
+     * @param  array<string, string>  $constraints
+     * @param  array<string, string>  $classesByTable
+     * @param  array<string, list<string>>  $classesByName
+     */
+    private static function recordOf(
+        string $column,
+        string $table,
+        array $constraints,
+        array $classesByTable,
+        array $classesByName,
+    ): string {
+        if ($column === self::ACTOR_COLUMN) {
+            return 'Actor';
+        }
+
+        $constrainedTable = $constraints["{$table}.{$column}"] ?? '';
+        $constrained = $classesByTable[$constrainedTable] ?? self::recordNamedBy($column, $classesByName);
+
+        return class_basename($constrained);
+    }
+
+    /**
+     * The one model the column's last words name, such as Message for replies_to_message_id; empty when none or more
+     * than one model has that name.
+     *
+     * @param  array<string, list<string>>  $classesByName
+     */
+    private static function recordNamedBy(string $column, array $classesByName): string
+    {
+        $words = explode('_', Str::beforeLast($column, '_id'));
+
+        foreach (array_keys($words) as $start) {
+            $name = Str::studly(implode('_', array_slice($words, $start)));
+            $classes = $classesByName[$name] ?? [];
+
+            if (count($classes) === 1) {
+                return $classes[0];
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * The facts of the id columns a migration constrains to a table: [owning table, column, constrained table].
+     *
+     * @return list<Fact>
+     */
+    private static function constraintFactsOf(ParsedFile $file, string $relative): array
+    {
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, StaticCall::class) as $schema) {
+            $table = self::schemaTableOf($schema);
+            $closure = $schema->isFirstClassCallable() ? null : ($schema->getArgs()[1]->value ?? null);
+
+            if ($table === '' || ! $closure instanceof Closure) {
+                continue;
+            }
+
+            foreach (NodeIndex::findInstanceOf($closure->stmts, MethodCall::class) as $call) {
+                $constrained = self::constrainedColumnOf($call);
+
+                if ($constrained !== []) {
+                    $facts[] = [
+                        'type' => 'constraint',
+                        'class' => '',
+                        'table' => $table,
+                        'columns' => [$constrained[0]],
+                        'keys' => [$constrained[1]],
+                        'location' => "{$relative}:{$call->getStartLine()}",
+                    ];
+                }
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The table a Schema::create or Schema::table call names, empty for any other call.
+     */
+    private static function schemaTableOf(StaticCall $call): string
+    {
+        $isSchema = $call->name instanceof Identifier && in_array($call->name->toString(), self::SCHEMA_METHODS, true);
+        $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
+
+        if ($isSchema && $first instanceof Arg && $first->value instanceof String_) {
+            return $first->value->value;
+        }
+
+        return '';
+    }
+
+    /**
+     * [column, table] of a ->constrained('table') or ->references(...)->on('table') chain, empty for any other call.
+     *
+     * @return list<string>
+     */
+    private static function constrainedColumnOf(MethodCall $call): array
+    {
+        $method = $call->name instanceof Identifier ? $call->name->toString() : '';
+        $table = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
+
+        if (! in_array($method, ['constrained', 'on'], true) || ! $table instanceof Arg || ! $table->value instanceof String_) {
+            return [];
+        }
+
+        $column = self::firstColumnOf($call->var);
+
+        if ($column === '') {
+            return [];
+        }
+
+        return [
+            $column,
+            $table->value->value,
+        ];
+    }
+
+    /**
+     * The column the chain starts with: the first string argument of the call on $table at its start.
+     */
+    private static function firstColumnOf(mixed $expression): string
+    {
+        while ($expression instanceof MethodCall) {
+            $first = $expression->isFirstClassCallable() ? null : ($expression->getArgs()[0] ?? null);
+            $isStart = ! $expression->var instanceof MethodCall;
+
+            if ($isStart && $first instanceof Arg && $first->value instanceof String_) {
+                return $first->value->value;
+            }
+
+            $expression = $expression->var;
+        }
+
+        return '';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tests(): CodeValidatorTestCase
+    {
+        return new class($this) extends CodeValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                $bulb = 'Tests\\Fixtures\\IdRelationValidator\\Models\\Bulb';
+
+                return [
+                    new FixtureCase(
+                        'an id column without its relation is found, by its constraint or by the model its last words name',
+                        [
+                            'tests/Fixtures/IdRelationValidator',
+                        ],
+                        [
+                            "tests/Fixtures/IdRelationValidator/Models/Bulb.php:20\t{$bulb} holds actor_id, the id of Actor, without its relation",
+                            "tests/Fixtures/IdRelationValidator/Models/Bulb.php:20\t{$bulb} holds fitting_id, the id of Room, without its relation",
+                            "tests/Fixtures/IdRelationValidator/Models/Bulb.php:20\t{$bulb} holds spare_room_id, the id of Room, without its relation",
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

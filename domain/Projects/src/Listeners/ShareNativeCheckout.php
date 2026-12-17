@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 
@@ -21,7 +20,7 @@ final readonly class ShareNativeCheckout
      */
     public function handle(NativeOccurrenceChanged $changed): void
     {
-        if ($changed->status->is(NativeStatus::Running)) {
+        if ($changed->isRunning()) {
             $command = new ShareNativeCheckoutCommand($changed->runId, $changed->actorId, $changed->occurrence);
 
             $this->commands->dispatch($command);

@@ -1001,6 +1001,12 @@ final readonly class RenameMembersStep implements RefactorStep
             return null;
         }
 
+        $narrowed = self::narrowedType($at, $name);
+
+        if ($narrowed !== null) {
+            return $narrowed;
+        }
+
         foreach ($function->getParams() as $parameter) {
             if ($parameter->var instanceof Node\Expr\Variable && $parameter->var->name === $name) {
                 return self::typeName($parameter->type, self::enclosingClass($function));
@@ -1019,6 +1025,71 @@ final readonly class RenameMembersStep implements RefactorStep
             1 => self::assignedType($given[0], $index),
             default => null,
         };
+    }
+
+    /**
+     * The class an instanceof test gives the variable where it is read: inside an if whose condition tests it, or to
+     * the right of an && whose left side does; null when no test around the read names a class.
+     */
+    private static function narrowedType(Node $at, string $name): string|null
+    {
+        $child = $at;
+
+        for ($node = $at->getAttribute('parent'); $node instanceof Node; $node = $node->getAttribute('parent')) {
+            if ($node instanceof Node\FunctionLike) {
+                return null;
+            }
+
+            $test = self::narrowingTestOf($node, $child);
+            $tested = $test === null ? null : self::testedClass($test, $name);
+
+            if ($tested !== null) {
+                return $tested;
+            }
+
+            $child = $node;
+        }
+
+        return null;
+    }
+
+    /**
+     * The condition that holds wherever the child of the node runs: an if's condition for its body, the left side of
+     * an && for its right side.
+     */
+    private static function narrowingTestOf(Node $node, Node $child): Node\Expr|null
+    {
+        $isIfBody = ($node instanceof Node\Stmt\If_ || $node instanceof Node\Stmt\ElseIf_)
+            && in_array($child, $node->stmts, true);
+
+        if ($isIfBody) {
+            return $node->cond;
+        }
+
+        if ($node instanceof Node\Expr\BinaryOp\BooleanAnd && $node->right === $child) {
+            return $node->left;
+        }
+
+        return null;
+    }
+
+    /**
+     * The class a condition, or one side of its &&, tests the variable to be an instance of.
+     */
+    private static function testedClass(Node\Expr $test, string $name): string|null
+    {
+        if ($test instanceof Node\Expr\BinaryOp\BooleanAnd) {
+            return self::testedClass($test->left, $name) ?? self::testedClass($test->right, $name);
+        }
+
+        $isTest = $test instanceof Node\Expr\Instanceof_ && $test->class instanceof Node\Name
+            && self::isVariableNamed($test->expr, $name);
+
+        if ($isTest) {
+            return self::typeName($test->class, self::enclosingClass($test));
+        }
+
+        return null;
     }
 
     /**

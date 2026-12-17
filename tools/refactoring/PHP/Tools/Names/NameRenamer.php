@@ -463,6 +463,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             {
                 return [
                     $this->receiverCase('TypedProperty', 'a call through a typed property is renamed'),
+                    $this->receiverCase('NarrowedVariable', 'a call on a variable an instanceof test narrows is renamed only for its class'),
                     $this->receiverCase('TypedParameter', 'a call on a typed parameter is renamed'),
                     $this->receiverCase('LocalFromNew', 'a call on a local made with new is renamed'),
                     $this->receiverCase('LocalFromCall', 'a call on a local given by a typed return is renamed'),

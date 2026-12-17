@@ -171,6 +171,14 @@ final class ReflectedProperty
     }
 
     /**
+     * Whether the declaration gives the property a value.
+     */
+    public function hasDefault(): bool
+    {
+        return $this->property->hasDefaultValue();
+    }
+
+    /**
      * The value the declaration gives the property; null when it gives none.
      */
     public function defaultValue(): mixed

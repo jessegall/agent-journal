@@ -20,4 +20,12 @@ final readonly class NativeOccurrenceChanged implements AgentEvent
         public string $occurrence,
         public NativeStatus $status,
     ) {}
+
+    /**
+     * Whether the child is running now.
+     */
+    public function isRunning(): bool
+    {
+        return $this->status->is(NativeStatus::Running);
+    }
 }

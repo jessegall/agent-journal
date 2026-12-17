@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 
@@ -21,7 +20,7 @@ final readonly class EndNativeCheckout
      */
     public function handle(NativeOccurrenceChanged $changed): void
     {
-        if ($changed->status->isNot(NativeStatus::Running)) {
+        if (! $changed->isRunning()) {
             $this->commands->dispatch(new EndNativeCheckoutCommand($changed->actorId, $changed->occurrence));
         }
     }
