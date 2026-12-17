@@ -834,6 +834,19 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function inTurn(Builder $query): void
     {
+        $query->where('is_ended', false)->where(static fn (Builder $run) => $run
+            ->where(self::headlessTurnOfOnlineActor(...))
+            ->orWhere(self::terminalRunInTurn(...)));
+    }
+
+    /**
+     * Limits the runs to terminal runs whose last hook call keeps a turn open: a prompt or a tool call, or a stop it
+     * refused.
+     *
+     * @param  Builder<self>  $run
+     */
+    private static function terminalRunInTurn(Builder $run): void
+    {
         $turnEvents = array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS);
         $placeholders = implode(', ', array_fill(0, count($turnEvents), '?'));
 
@@ -845,9 +858,7 @@ final class DriverRun extends RootModel
             HookType::StopRequested->value,
         ];
 
-        $query->where('is_ended', false)->where(static fn (Builder $run) => $run
-            ->where(self::headlessTurnOfOnlineActor(...))
-            ->orWhereRaw("({$lastCallKeepsTurnOpen}) = true", $events));
+        $run->where('type', DriverRunType::Terminal)->whereRaw("({$lastCallKeepsTurnOpen}) = true", $events);
     }
 
     /**

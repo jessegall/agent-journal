@@ -6,10 +6,12 @@ namespace Tests\Engine;
 
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -53,6 +55,19 @@ final class RunningWorkReaderTest extends EngineTestCase
             'type' => 'backup',
             'number' => $project->number,
         ]), $lines);
+    }
+
+    public function test_a_headless_turn_whose_agent_went_offline_is_no_running_work_even_after_a_tool_call(): void
+    {
+        $this->mock(ProgramLauncher::class)->shouldIgnoreMissing();
+
+        $actor = $this->actor();
+        $run = $this->workInRun($actor, 'chat:1');
+
+        $this->record($run->id, 'PreToolUse', HookResponse::neutral());
+        $this->dispatch(new MarkActorOfflineCommand($actor->getKey()));
+
+        $this->assertSame([], $this->app->make(RunningWorkReader::class)->lines());
     }
 
     public function test_a_terminal_counts_as_running_work_only_from_a_prompt_until_its_stop_goes_through(): void
