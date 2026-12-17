@@ -33,6 +33,7 @@ main() {
     keep_older_journal_folder
     keep_journal_files "$key"
     install_project_command
+    remove_old_journal_function
     install_journal_command
     has_current_client || install_client_from_release "$private" "$jq_tools"
     printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
@@ -163,6 +164,20 @@ install_project_command() {
     cat > .journal/journal <<'JOURNAL_PROJECT_COMMAND'
 {!! $projectCommand !!}JOURNAL_PROJECT_COMMAND
     chmod 700 .journal/journal
+}
+
+# The first way of linking put a journal function in the shell's start files that runs a stub this journal no longer
+# serves, and that function would run before the journal command; it is taken out with its stub.
+remove_old_journal_function() {
+    local file
+    for file in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.profile"; do
+        [ -f "$file" ] && grep -q '^# >>> agent journal >>>$' "$file" || continue
+        sed '/^# >>> agent journal >>>$/,/^# <<< agent journal <<<$/d' "$file" > "$file.journal-new" || continue
+        cat "$file.journal-new" > "$file"
+        rm -f -- "$file.journal-new"
+        printf 'Removed the old journal function from %s; open a new terminal before you run journal.\n' "$file"
+    done
+    rm -rf -- "$HOME/.agent-journal/stub"
 }
 
 # The journal command on the path runs the project command of the nearest linked folder; another program of that name

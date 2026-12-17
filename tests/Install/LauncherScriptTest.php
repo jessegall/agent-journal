@@ -245,6 +245,24 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame((string) self::LEFT, $this->written($home, 'status'));
     }
 
+    public function test_a_journal_that_answers_lets_a_continued_start_go_on_quietly(): void
+    {
+        $home = $this->runStartScreen('reachable');
+
+        $this->assertSame('0', $this->written($home, 'status'));
+        $this->assertSame('', $this->written($home, 'stderr'));
+    }
+
+    public function test_a_journal_that_cannot_be_reached_without_a_terminal_names_its_address_and_why(): void
+    {
+        $home = $this->runStartScreen('unreached_plain');
+        $stderr = $this->written($home, 'stderr');
+
+        $this->assertSame('1', $this->written($home, 'status'));
+        $this->assertStringContainsString('http://127.0.0.1:1', $stderr);
+        $this->assertMatchesRegularExpression('/curl\serror\s7\b/', $stderr);
+    }
+
     // ----------[ Runs ]----------
 
     /**

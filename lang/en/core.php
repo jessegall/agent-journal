@@ -984,7 +984,7 @@ return [
     'terminal_texts.launcher.settings_elsewhere' => ':key cannot open the settings in this terminal. Open them with journal settings in another terminal.',
     'terminal_texts.launcher.unconfigured' => 'journal: the chat configuration could not be written. No driver was started.',
     'terminal_texts.launcher.unlinked' => 'this folder is no longer linked to the journal; link it again from its project page',
-    'terminal_texts.launcher.unreached' => 'journal: the journal at :address could not be reached; nothing was started.',
+    'terminal_texts.launcher.unreached' => 'journal: the journal at :address could not be reached (:reason); nothing was started.',
     'terminal_texts.launcher.unregistered' => 'journal: the journal did not register this chat; nothing was started.',
     'terminal_texts.menu.address_elsewhere' => 'The journal answers only on this machine: keep localhost and change the port.',
     'terminal_texts.menu.address_not_here' => ':host does not point at this server. Use its address or a name that leads to it.',

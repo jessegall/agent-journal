@@ -1,8 +1,9 @@
 #!/bin/sh
 # Loads the launcher's functions with the screen drawing and the journal's answers replaced by small stand-ins, runs the
 # part of the start screen that STEP names, and writes what happened to files in the home folder: stale_refresh (a read
-# overtaken by a choice), esc (the person leaves), refused (a start the journal refuses once) and unreachable (a start
-# the journal cannot be reached for).
+# overtaken by a choice), esc (the person leaves), refused (a start the journal refuses once), unreachable (a start
+# the journal cannot be reached for), reachable (a journal that answers lets the start go on quietly) and unreached_plain
+# (a journal that cannot be reached, without a person at the terminal, names the address and why).
 set -u
 
 SCREEN_JSON='{"key":"start","title":"Start","refreshAddress":"/terminal/menus/v1/start","sections":[],"values":{"model":"old","revision":"first"}}'
@@ -101,6 +102,22 @@ unreachable() {
     show_start_screen http://127.0.0.1:1 key /terminal/menus/v1/start > "$HOME/stdout" 2> "$HOME/stderr"
     printf '%s\n' "$?" > "$HOME/status"
     printf '%s\n' "$POSTS" > "$HOME/posts"
+}
+
+reachable() {
+    curl() {
+        return 0
+    }
+    (wait_for_journal https://journal.test --continue) > "$HOME/stdout" 2> "$HOME/stderr"
+    printf '%s\n' "$?" > "$HOME/status"
+}
+
+unreached_plain() {
+    menu_has_terminal() {
+        return 1
+    }
+    (wait_for_journal http://127.0.0.1:1) > "$HOME/stdout" 2> "$HOME/stderr"
+    printf '%s\n' "$?" > "$HOME/status"
 }
 
 load_launcher

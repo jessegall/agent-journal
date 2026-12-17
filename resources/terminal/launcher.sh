@@ -88,7 +88,7 @@ wait_for_journal() {
     local values
     journal_answers "$1" && return 0
     if ! menu_has_terminal; then
-        text_of launcher.unreached address "$1" >&2
+        text_of launcher.unreached address "$1" reason "$(reach_failure "$1")" >&2
         exit 1
     fi
     values=$(mktemp) || exit 1
@@ -486,6 +486,17 @@ stop_screen() {
 
 journal_answers() {
     curl -q --silent --fail --max-time 10 --output /dev/null "$1/up"
+}
+
+# Why the journal did not answer: the HTTP status it gave, or the error number of curl.
+reach_failure() {
+    local status code=0
+    status=$(curl -q --silent --max-time 10 --output /dev/null --write-out '%{http_code}' "$1/up") || code=$?
+    if [ "$code" -ne 0 ]; then
+        printf 'curl error %s' "$code"
+    else
+        printf 'HTTP %s' "$status"
+    fi
 }
 
 # What the start screen would start with, for a start without a user at the terminal; a program the journal does not

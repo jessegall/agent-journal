@@ -296,6 +296,26 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertStringNotContainsString('PATH', $result->output());
     }
 
+    public function test_the_old_journal_function_and_its_stub_are_taken_out_and_the_rest_of_the_shell_file_stays(): void
+    {
+        $home = $this->homeWithClient();
+        $folder = "{$home}/project";
+        $kept = "export PATH=\"\$HOME/.local/bin:\$PATH\"\n";
+        $old = "# >>> agent journal >>>\njournal() { \"\$HOME/.agent-journal/stub/journal\" \"\$@\"; }\n# <<< agent journal <<<\n";
+
+        File::ensureDirectoryExists($folder);
+        File::ensureDirectoryExists("{$home}/.agent-journal/stub");
+        File::put("{$home}/.agent-journal/stub/journal", "#!/bin/sh\n");
+        File::put("{$home}/.zshrc", $kept.$old.$kept);
+
+        $result = $this->linkFrom($home, $folder, []);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame($kept.$kept, File::get("{$home}/.zshrc"));
+        $this->assertDirectoryDoesNotExist("{$home}/.agent-journal/stub");
+        $this->assertStringContainsString("{$home}/.zshrc", $result->output());
+    }
+
     /**
      * A home whose machine already has the journal's client, so linking downloads nothing.
      */
