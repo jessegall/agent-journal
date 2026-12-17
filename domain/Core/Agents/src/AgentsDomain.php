@@ -16,6 +16,8 @@ use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\NativeSubagentReported;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -32,6 +34,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
+use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
@@ -46,7 +49,9 @@ use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
+use Domain\Core\Agents\Listeners\InterruptNativeSubagents;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
+use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -114,6 +119,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     {
         return [
             AssignSubagentCommand::class,
+            ObserveNativeSubagentCommand::class,
             CreateAgentCommand::class,
             StartConversationCommand::class,
             UpdateAgentCommand::class,
@@ -158,6 +164,12 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
             ],
             ProcessFinished::class => [
                 ReplyAfterCommandsEnded::class,
+            ],
+            NativeSubagentReported::class => [
+                ObserveNativeSubagent::class,
+            ],
+            DriverRunEnded::class => [
+                InterruptNativeSubagents::class,
             ],
         ];
     }

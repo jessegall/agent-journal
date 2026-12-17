@@ -10,9 +10,9 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Commands\Concerns\CreatesAgents;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Generator;
@@ -20,6 +20,8 @@ use Generator;
 #[Handles(StartConversationCommand::class)]
 final readonly class StartConversationHandler extends CommandHandler
 {
+    use CreatesAgents;
+
     public function __construct(private ActorsApi $actors, private InboxesApi $inboxes) {}
 
     /**
@@ -33,12 +35,8 @@ final readonly class StartConversationHandler extends CommandHandler
      */
     public function handle(Account $account, Actor $actor, StartConversationData $data): Generator
     {
-        $created = $this->actors->create();
-        $participant = $this->actors->findOrFail($created->id);
-        $agent = Agent::create($participant, $account, $data->agent);
-
-        $this->actors->update($agent->actor_id, $agent->actorData());
-
+        $agent = $this->createAgentWithActor($this->actors, $account, $data->agent);
+        $participant = $this->actors->findOrFail($agent->actor_id);
         $inboxData = CreateInboxData::from(['label' => $data->label]);
         $inbox = $this->inboxes->create($inboxData, [$actor, $participant]);
 

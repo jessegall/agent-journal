@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Commands\ObserveNativeSubagent;
+
+use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Contracts\InternalCommand;
+use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Commands\AgentCommand;
+use PhpOption\Option;
+
+/**
+ * Records what a run's driver reported about a native child of its agent, or, without a report, that the run ended
+ * while children were still running in it.
+ */
+#[Atomic]
+final readonly class ObserveNativeSubagentCommand extends AgentCommand implements InternalCommand
+{
+    /**
+     * @param  string  $runId
+     * @param  Option<NativeSubagentData>  $report
+     */
+    public function __construct(
+        #[Target(DriverRun::class)]
+        public string $runId,
+        public Option $report,
+    ) {}
+}

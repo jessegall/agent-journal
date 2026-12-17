@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Support;
+
+use App\Drivers\Claude;
+use App\Drivers\Codex;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Resources\AgentResource;
+use PhpOption\None;
+
+/**
+ * Seeds a host agent with a run of Claude Code or Codex, and plays the hook calls those programs were recorded making
+ * when they started and stopped a native child.
+ */
+trait RecordsNativeChildren
+{
+    use SeedsAccounts;
+
+    /**
+     * A new host agent.
+     */
+    private function host(): AgentResource
+    {
+        return $this->agentOn($this->codexAccount('Host'));
+    }
+
+    /**
+     * The id of a terminal run of the host's program, Claude Code or Codex.
+     */
+    private function runOf(AgentResource $host, string $program): string
+    {
+        $driver = $program === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
+        $token = DriverRun::hashOf('token-'.$program);
+        $command = new CreateDriverRunCommand($host->actorId, 'task:7', $token, $driver, None::create(), DriverRunType::Terminal);
+
+        return $this->dispatch($command)->id;
+    }
+
+    /**
+     * Plays the recorded hook call of the program on the run, for the child the id names.
+     */
+    private function play(string $runId, string $program, string $name, string $childId = 'agent-redacted'): void
+    {
+        $recording = json_decode((string) file_get_contents(base_path("tests/Recordings/Hooks/{$program}-hooks.json")), true);
+        $payload = $recording['payloads'][$name];
+
+        if (array_key_exists('agent_id', $payload)) {
+            $payload['agent_id'] = $childId;
+        }
+
+        $call = $this->protocolOf($program)->callOf($payload, None::create());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+    }
+
+    /**
+     * The hook protocol of the program.
+     */
+    private function protocolOf(string $program): ProviderHookProtocol
+    {
+        return $program === 'claude' ? new Claude\HookProtocol() : new Codex\HookProtocol();
+    }
+}

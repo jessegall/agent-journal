@@ -80,6 +80,7 @@ use PhpOption\Some;
  * @property-read AgentPublication|null $publication
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> nativeChildOf(Agent $parent, string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -407,6 +408,19 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the native child of the parent the driver reports by the key.
+     *
+     * @param  Builder<self>  $query
+     * @param  Agent  $parent
+     * @param  string  $nativeKey
+     */
+    #[Scope]
+    protected function nativeChildOf(Builder $query, Agent $parent, string $nativeKey): void
+    {
+        $query->where('parent_id', $parent->id)->where('native_key', $nativeKey);
+    }
 
     /**
      * Limits the agents to those on an account of a user's own machine, which work in a terminal there.

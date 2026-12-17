@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Commands;
+
+use App\Engine\Testing\Attributes\CommandTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
+use Domain\Core\Agents\Enums\NativeStatus;
+use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use PhpOption\None;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+#[CommandTest(ObserveNativeSubagentCommand::class)]
+final class ObserveNativeSubagentTest extends EngineTestCase
+{
+    use RecordsNativeChildren;
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function programs(): array
+    {
+        return [
+            'Claude Code' => [
+                'claude',
+            ],
+            'Codex' => [
+                'codex',
+            ],
+        ];
+    }
+
+    #[DataProvider('programs')]
+    public function test_a_reported_start_makes_one_native_child_of_the_host_and_its_stop_finishes_it(string $program): void
+    {
+        $host = $this->host();
+        $runId = $this->runOf($host, $program);
+
+        $this->play($runId, $program, 'subagent launch');
+        $this->play($runId, $program, 'subagent start');
+        $this->play($runId, $program, 'subagent stop');
+
+        $this->assertDatabaseHas('agents', ['parent_id' => $host->id, 'subagent_type' => SubagentType::Native->value, 'origin_subject' => 'task:7']);
+        $this->assertDatabaseCount('agents', 2);
+        $this->assertDatabaseHas('native_occurrences', ['host_actor_id' => $host->actorId, 'status' => NativeStatus::Finished->value]);
+    }
+
+    #[DataProvider('programs')]
+    public function test_a_repeated_start_keeps_one_child(string $program): void
+    {
+        $host = $this->host();
+        $runId = $this->runOf($host, $program);
+
+        $this->play($runId, $program, 'subagent start');
+        $this->play($runId, $program, 'subagent start');
+
+        $this->assertDatabaseCount('agents', 2);
+        $this->assertDatabaseCount('native_occurrences', 1);
+    }
+
+    #[DataProvider('programs')]
+    public function test_two_children_at_once_each_end_by_their_own_stop(string $program): void
+    {
+        $host = $this->host();
+        $runId = $this->runOf($host, $program);
+
+        $this->play($runId, $program, 'subagent start', 'reviewer-one');
+        $this->play($runId, $program, 'subagent start', 'reviewer-two');
+        $this->play($runId, $program, 'subagent stop', 'reviewer-two');
+
+        $this->assertDatabaseCount('agents', 3);
+        $this->assertDatabaseHas('native_occurrences', ['occurrence' => 'reviewer-one', 'status' => NativeStatus::Running->value]);
+        $this->assertDatabaseHas('native_occurrences', ['occurrence' => 'reviewer-two', 'status' => NativeStatus::Finished->value]);
+    }
+
+    public function test_a_stop_without_a_start_makes_no_child(): void
+    {
+        $runId = $this->runOf($this->host(), 'claude');
+
+        $this->play($runId, 'claude', 'subagent stop');
+
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('native_occurrences', 0);
+    }
+
+    public function test_a_run_that_ends_first_leaves_its_running_child_interrupted_and_a_finished_one_alone(): void
+    {
+        $runId = $this->runOf($this->host(), 'codex');
+
+        $this->play($runId, 'codex', 'subagent start', 'finished');
+        $this->play($runId, 'codex', 'subagent stop', 'finished');
+        $this->play($runId, 'codex', 'subagent start', 'running');
+
+        $this->dispatch(new ObserveNativeSubagentCommand($runId, None::create()));
+
+        $this->assertDatabaseHas('native_occurrences', ['occurrence' => 'finished', 'status' => NativeStatus::Finished->value]);
+        $this->assertDatabaseHas('native_occurrences', ['occurrence' => 'running', 'status' => NativeStatus::Interrupted->value]);
+    }
+
+    public function test_a_new_start_in_the_same_session_brings_the_finished_child_back(): void
+    {
+        $host = $this->host();
+        $runId = $this->runOf($host, 'claude');
+
+        $this->play($runId, 'claude', 'subagent start');
+        $this->play($runId, 'claude', 'subagent stop');
+        $this->play($runId, 'claude', 'subagent start');
+
+        $this->assertDatabaseCount('agents', 2);
+        $this->assertDatabaseHas('native_occurrences', ['host_actor_id' => $host->actorId, 'status' => NativeStatus::Running->value]);
+    }
+}

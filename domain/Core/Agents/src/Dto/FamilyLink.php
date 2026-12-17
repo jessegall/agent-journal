@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Data\AssignmentData;
 use Domain\Core\Agents\Enums\SubagentType;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * How a subagent belongs to its parent: how it was started, the subject it was started in, and the key of a native child.
@@ -32,5 +35,13 @@ final class FamilyLink extends JournalDto
     public static function journal(AssignmentData $job): self
     {
         return new self(SubagentType::Journal, $job->receipt->subject, None::create());
+    }
+
+    /**
+     * The link of a native child, kept in the subject of the run it started in, with the key its driver reports it by.
+     */
+    public static function native(DriverRun $run, NativeSubagentData $report): self
+    {
+        return new self(SubagentType::Native, $run->subject, Some::create($report->key));
     }
 }
