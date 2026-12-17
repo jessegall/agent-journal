@@ -49,6 +49,7 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $url
      * @param  string  $loginUrl
      * @param  string  $startingText
+     * @param  string  $openingText
      * @param  string  $signInStepTitle
      * @param  string  $signInStepLine
      * @param  string  $openLinkLabel
@@ -77,6 +78,7 @@ final class AddAccountDialogData extends JournalData
         public readonly string $url,
         public readonly string $loginUrl,
         public readonly string $startingText,
+        public readonly string $openingText,
         public readonly string $signInStepTitle,
         public readonly string $signInStepLine,
         public readonly string $openLinkLabel,
@@ -145,6 +147,7 @@ final class AddAccountDialogData extends JournalData
             ->url($url)
             ->loginUrl(route('accounts.logins.store'))
             ->startingText(__('agents.add_account_dialog.of_providers.starting_text'))
+            ->openingText(__('agents.add_account_dialog.of_providers.opening_text'))
             ->signInStepTitle(__('agents.add_account_dialog.of_providers.sign_in_step_title'))
             ->signInStepLine(__('agents.add_account_dialog.of_providers.sign_in_step_line'))
             ->openLinkLabel(__('agents.add_account_dialog.of_providers.open_link_label'))

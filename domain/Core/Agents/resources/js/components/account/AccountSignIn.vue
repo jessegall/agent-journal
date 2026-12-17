@@ -3,6 +3,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import AccountChoice from "./AccountChoice.vue";
+import { openSignInTab } from "./signInTab";
 import { onlyWayOf } from "./signInWays";
 import AccountLoginStep from "./AccountLoginStep.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
@@ -115,7 +116,7 @@ function connect(): void {
 }
 
 function startLogin(): void {
-    signInTab.value = window.open("", "_blank");
+    signInTab.value = openSignInTab(props.dialog.openingText);
     isStarting.value = true;
     loginForm.post(props.dialog.loginUrl, {
         preserveScroll: true,

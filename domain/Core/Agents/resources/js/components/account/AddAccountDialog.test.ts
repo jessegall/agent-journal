@@ -53,6 +53,7 @@ const dialog = {
     url: "/setup/accounts",
     loginUrl: "/accounts/logins",
     startingText: "Starting",
+    openingText: "Opening",
     signInStepTitle: "Sign in",
     signInStepLine: "It opened in a new tab",
     openLinkLabel: "Open the sign-in page",
@@ -146,7 +147,7 @@ describe("AddAccountDialog", () => {
     });
 
     it("opens the sign-in page by itself once the login gives its address", async () => {
-        const tab = { location: { href: "" }, close: vi.fn() };
+        const tab = { location: { href: "" }, close: vi.fn(), document: document.implementation.createHTMLDocument() };
         const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
         const view = mount(AddAccountDialog, {
             props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[] },
@@ -163,6 +164,7 @@ describe("AddAccountDialog", () => {
         await flushPromises();
 
         expect(open).toHaveBeenCalledWith("", "_blank");
+        expect(tab.document.body.textContent).toBe(dialog.openingText);
         expect(tab.location.href).toBe(waitingLogin.challengeUrl);
         expect(tab.close).not.toHaveBeenCalled();
         open.mockRestore();

@@ -97,6 +97,7 @@ return [
     'add_account_dialog.of_providers.sign_in_step_title' => 'Sign in',
     'add_account_dialog.of_providers.sign_in_step_line' => 'The sign-in page opened in a new tab. Open it again if you closed it.',
     'add_account_dialog.of_providers.code_step_title' => 'Paste the code',
+    'add_account_dialog.of_providers.opening_text' => 'Opening the sign-in page…',
 
     // ----------[ Empty Notice ]----------
 

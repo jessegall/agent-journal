@@ -33,6 +33,7 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'url',
         'loginUrl',
         'startingText',
+        'openingText',
         'signInStepTitle',
         'signInStepLine',
         'openLinkLabel',
@@ -198,6 +199,17 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function startingText(string $startingText): self
     {
         return $this->with('startingText', $startingText);
+    }
+
+    /**
+     * The builder with the opening text set.
+     *
+     * @param  string  $openingText
+     * @return self
+     */
+    public function openingText(string $openingText): self
+    {
+        return $this->with('openingText', $openingText);
     }
 
     /**
