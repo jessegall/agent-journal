@@ -1,0 +1,15 @@
+import { DispatchMode, ProjectCheckoutResource } from '../projects';
+export type DispatchAgentData = {
+readonly name: string,
+readonly work: string,
+readonly workspaceMode?: DispatchMode,
+readonly requestKey?: string,
+};
+export type DispatchedAgentData = {
+readonly agent: number,
+readonly parent: number,
+readonly inboxId: string,
+readonly workspaceMode: DispatchMode,
+readonly readOnly: boolean,
+readonly checkout: ProjectCheckoutResource,
+};

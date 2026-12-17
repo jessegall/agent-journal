@@ -30,9 +30,9 @@ final class None extends Option
      * {@inheritDoc}
      */
     #[Override]
-    public function get(): never
+    public function get()
     {
-        self::library()->get();
+        return self::library()->get();
     }
 
     /**
@@ -57,9 +57,9 @@ final class None extends Option
      * {@inheritDoc}
      */
     #[Override]
-    public function getOrThrow(Exception $ex): never
+    public function getOrThrow(Exception $ex)
     {
-        self::library()->getOrThrow($ex);
+        return self::library()->getOrThrow($ex);
     }
 
     /**

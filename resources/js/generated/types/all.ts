@@ -4,6 +4,7 @@ export * from "./autofill";
 export * from "./chat";
 export * from "./comments";
 export * from "./core";
+export * from "./dispatch";
 export * from "./documents";
 export * from "./inboxes";
 export * from "./instructions";

@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Dispatch;
+
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
+use App\Engine\Domains\Navigation;
+use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\NothingToSearch;
+use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
+use App\Http\Pages\Contracts\ActionMarkProvider;
+use App\Http\Pages\Dto\MarkPreview;
+use App\Http\Pages\Enums\MarkStep;
+use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Dispatch\Commands\DispatchAgent\DispatchAgentCommand;
+use Domain\Dispatch\Instructions\DispatchInstructionSource;
+use Domain\Dispatch\Mcp\Tools\DispatchAgentTool;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\ProjectsDomain;
+use Override;
+
+/**
+ * Agents start subagents of their own on a profile, each with one job, in their project folder or a copy of it.
+ */
+final readonly class DispatchDomain implements ActionMarkProvider, Domain, InstructionSourceProvider
+{
+    #[Override]
+    public function title(): string
+    {
+        return __('dispatch.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('dispatch.domain.description');
+    }
+
+    #[Override]
+    public function dependencies(): DependencyDeclaration
+    {
+        return new DependencyDeclaration(
+            required: [
+                ActorsDomain::class,
+                AgentsDomain::class,
+                InboxesDomain::class,
+                ProfilesDomain::class,
+                ProjectsDomain::class,
+            ],
+        );
+    }
+
+    #[Override]
+    public function api(): string
+    {
+        return DispatchApi::class;
+    }
+
+    #[Override]
+    public function commands(): array
+    {
+        return [
+            DispatchAgentCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function actionMarks(): array
+    {
+        $line = new MarkPreview(__('dispatch.mark.request'), Icon::Agents);
+
+        return [
+            new ActionDefinition('dispatch', MarkStep::Request, $line, isDefault: true),
+        ];
+    }
+
+    #[Override]
+    public function tools(): array
+    {
+        return [
+            DispatchAgentTool::class,
+        ];
+    }
+
+    #[Override]
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    #[Override]
+    public function routes(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function recordTypes(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function searchProvider(): SearchProvider
+    {
+        return new NothingToSearch();
+    }
+
+    #[Override]
+    public function settings(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function states(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function navigation(): Navigation
+    {
+        return Navigation::of();
+    }
+
+    #[Override]
+    public function instructionSources(): array
+    {
+        return [
+            DispatchInstructionSource::class,
+        ];
+    }
+}

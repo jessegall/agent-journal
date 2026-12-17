@@ -115,6 +115,9 @@ export type CreateStorageOperation = {
 readonly type: StorageOperationType,
 readonly reservedBytes: number,
 };
+export type CreateSubagentCheckoutData = {
+readonly mode: DispatchMode,
+};
 export type DeleteProjectData = {
 readonly agreedDigest: string,
 };
@@ -138,24 +141,7 @@ export type DiskReservation = {
 readonly freeBytes: number,
 readonly keptBytes: number,
 };
-export type DispatchAgentData = {
-readonly name: string,
-readonly work: string,
-readonly workspaceMode?: DispatchMode,
-readonly requestKey?: string,
-};
 export type DispatchMode = 'direct' | 'worktree';
-export type DispatchedAgentData = {
-readonly agent: number,
-readonly parent: number,
-readonly inboxId: string,
-readonly projectId: string,
-readonly checkoutId: string,
-readonly workspaceMode: DispatchMode,
-readonly readOnly: boolean,
-readonly status: ProjectCheckoutStatus,
-readonly branchAtStart: string,
-};
 export type DockerAction = 'enable' | 'disable';
 export type DockerFolderData = {
 readonly heading: string,

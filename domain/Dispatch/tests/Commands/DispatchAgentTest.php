@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Tests\Commands;
+namespace Domain\Dispatch\Tests\Commands;
 
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -12,9 +12,9 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Projects\Commands\DispatchAgent\DispatchAgentCommand;
-use Domain\Projects\Data\DispatchAgentData;
-use Domain\Projects\Data\DispatchedAgentData;
+use Domain\Dispatch\Commands\DispatchAgent\DispatchAgentCommand;
+use Domain\Dispatch\Data\DispatchAgentData;
+use Domain\Dispatch\Data\DispatchedAgentData;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -70,9 +70,9 @@ final class DispatchAgentTest extends EngineTestCase
         ], [
             $receipt->workspaceMode,
             $receipt->readOnly,
-            $receipt->status,
+            $receipt->checkout->status,
         ]);
 
-        $this->assertSame([$checkout->project_id, $checkout->branch], [$receipt->projectId, $receipt->branchAtStart]);
+        $this->assertSame([$checkout->project_id, $checkout->branch], [$receipt->checkout->projectId, $receipt->checkout->branch]);
     }
 }

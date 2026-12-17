@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Tests\Instructions;
+namespace Domain\Dispatch\Tests\Instructions;
 
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Dispatch\Instructions\DispatchInstructionSource;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Projects\Instructions\DispatchInstructionSource;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 
 #[Tests(DispatchInstructionSource::class)]

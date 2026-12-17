@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Domain\Autofill\AutofillDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
+use Domain\Dispatch\DispatchDomain;
 use Domain\Documents\DocumentsDomain;
 use Domain\Instructions\InstructionsDomain;
 use Domain\Integrations\IntegrationsDomain;
@@ -86,6 +87,7 @@ return [
         ScriptsDomain::class,
         TerminalsDomain::class,
         AutofillDomain::class,
+        DispatchDomain::class,
     ],
 
     'accounts' => [

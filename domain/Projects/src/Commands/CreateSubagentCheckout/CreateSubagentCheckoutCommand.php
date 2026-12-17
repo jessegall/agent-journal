@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\CreateSubagentCheckout;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Contracts\InternalCommand;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Data\CreateSubagentCheckoutData;
+
+/**
+ * Gives a subagent the folder it works in: a share of the checkout its parent's run mounted, or a copy of that
+ * project on a branch of its own.
+ */
+final readonly class CreateSubagentCheckoutCommand extends ProjectCommand implements InternalCommand
+{
+    public function __construct(
+        public string $runId,
+        #[Target(Actor::class)]
+        public string $childActorId,
+        #[Target(Inbox::class)]
+        public string $inboxId,
+        public CreateSubagentCheckoutData $data,
+    ) {}
+}

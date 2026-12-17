@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Data;
+namespace Domain\Dispatch\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use Domain\Dispatch\Exceptions\DispatchRefused;
 use Domain\Projects\Enums\DispatchMode;
-use Domain\Projects\Exceptions\ProjectRefused;
 use Laravel\Mcp\Request;
 use Override;
 use PhpOption\None;
@@ -57,7 +57,7 @@ final class DispatchAgentData extends JournalData
         $unknown = array_diff(array_keys($values), self::ARGUMENTS);
 
         if ($unknown !== []) {
-            throw ProjectRefused::dispatch('arguments');
+            throw DispatchRefused::unknownArguments();
         }
 
         return self::validateAndCreate($values);
@@ -114,7 +114,7 @@ final class DispatchAgentData extends JournalData
     private static function assertModeFits(DispatchMode $mode, bool $writes): void
     {
         if ($writes && $mode->is(DispatchMode::Direct)) {
-            throw ProjectRefused::dispatch('writer_needs_tree');
+            throw DispatchRefused::writerNeedsTree();
         }
     }
 }

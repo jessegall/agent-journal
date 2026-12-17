@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Tests\Mcp;
+namespace Domain\Dispatch\Tests\Mcp;
 
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Sessions\CurrentRun;
@@ -16,12 +16,13 @@ use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Dispatch\Exceptions\DispatchRefused;
+use Domain\Dispatch\Mcp\Tools\DispatchAgentTool;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
-use Domain\Projects\Mcp\Tools\DispatchAgentTool;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Server\Testing\TestResponse;
@@ -131,7 +132,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'workspaceMode' => 'direct',
         ];
 
-        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([ProjectRefused::dispatch('writer_needs_tree')->getMessage()]);
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([DispatchRefused::writerNeedsTree()->getMessage()]);
 
         $this->assertDatabaseCount('agents', 1);
         $this->assertDatabaseCount('messages', 0);
@@ -155,7 +156,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $agents->delete($agents->subagents(InboxSubject::of('7'), 1)->items()[0]->id);
 
-        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([ProjectRefused::dispatch('assignment_gone')->getMessage()]);
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([DispatchRefused::assignmentGone()->getMessage()]);
         $this->dispatchAs($host, $runId, [...$arguments, 'requestKey' => 'review-again'])->assertHasNoErrors();
     }
 
@@ -189,7 +190,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'work' => self::WORK,
             'project' => '7',
         ])
-            ->assertHasErrors([ProjectRefused::dispatch('arguments')->getMessage()]);
+            ->assertHasErrors([DispatchRefused::unknownArguments()->getMessage()]);
 
         $this->assertDatabaseCount('agents', 1);
     }

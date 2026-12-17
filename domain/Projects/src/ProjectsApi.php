@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Commands\CreateSubagentCheckout\CreateSubagentCheckoutCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
@@ -16,6 +17,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\CreateSubagentCheckoutData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -23,8 +25,11 @@ use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Dto\TransferState;
+use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
+use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Collection;
@@ -196,6 +201,30 @@ final readonly class ProjectsApi implements DomainApi
     public function delete(string $projectId): void
     {
         $this->commands->dispatch(new DeleteProjectCommand($projectId, DeleteProjectData::from([])));
+    }
+
+    /**
+     * Gives a subagent its folder from the checkout its parent's run mounted: a share to read, or a copy of its own.
+     */
+    public function createSubagentCheckout(
+        string $runId,
+        string $childActorId,
+        string $inboxId,
+        DispatchMode $mode,
+    ): ProjectCheckoutResource {
+        $data = CreateSubagentCheckoutData::from(['mode' => $mode]);
+
+        return $this->commands->dispatch(new CreateSubagentCheckoutCommand($runId, $childActorId, $inboxId, $data));
+    }
+
+    /**
+     * The checkout of the subagent the assignment in the inbox started; none once it is gone.
+     *
+     * @return Option<ProjectCheckout>
+     */
+    public function subagentCheckout(string $inboxId): Option
+    {
+        return ProjectCheckout::query()->ofAssignment($inboxId)->option();
     }
 
     /**
