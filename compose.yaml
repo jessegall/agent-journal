@@ -6,6 +6,8 @@ x-journal-environment: &journal-environment
     # Every port the journal listens on is in its own range from 54700: the web server 54700, Reverb 54705 and the
     # app 54706, set here over any older .env.
     REVERB_PORT: "54705"
+    # Every service writes the journal's log to its own output too, so its Log on the Services page shows it.
+    LOG_STACK: single,stderr
 
 x-worker-environment: &worker-environment
     <<: *journal-environment

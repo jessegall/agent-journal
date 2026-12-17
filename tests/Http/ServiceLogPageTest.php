@@ -57,6 +57,17 @@ final class ServiceLogPageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_a_line_shows_without_the_colour_codes_its_service_printed(): void
+    {
+        file_put_contents("{$this->folder}/logs/journal-fake-web-1", "2026-12-15T18:19:23.567393182Z \e[34mINFO\e[0m\n");
+
+        $this->actor();
+
+        $this->get(route('settings.services.log', 'journal-fake-web-1'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('serviceLog.lines.0.text', 'INFO')
+            ->etc());
+    }
+
     public function test_the_log_of_a_probe_of_an_image_is_empty(): void
     {
         $docker = new SeenDocker();

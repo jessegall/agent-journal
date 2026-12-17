@@ -24,6 +24,11 @@ final class TurnDispatcherTest extends EngineTestCase
     private NullQueue $turns;
 
     /**
+     * What the workers printed.
+     */
+    private string $printed = '';
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -70,9 +75,22 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $this->turns->pending = 3;
 
-        $this->dispatcher()->dispatch();
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
 
         Process::assertRanTimes(self::isTurnWorker(...), 3);
+    }
+
+    public function test_what_a_worker_prints_reaches_the_output_handler(): void
+    {
+        Process::fake(['*' => Process::describe()->output('RUNNING Turn')->runsFor(1)]);
+
+        $this->turns->pending = 1;
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch($this->keepOutput(...));
+        $dispatcher->dispatch($this->keepOutput(...));
+
+        $this->assertStringContainsString('RUNNING Turn', $this->printed);
     }
 
     public function test_a_turn_delayed_for_a_retry_starts_no_worker(): void
@@ -81,7 +99,7 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $this->turns->delayed = 2;
 
-        $this->dispatcher()->dispatch();
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
 
         Process::assertNothingRan();
     }
@@ -94,9 +112,9 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $dispatcher = $this->dispatcher();
 
-        $dispatcher->dispatch();
-        $dispatcher->dispatch();
-        $dispatcher->dispatch();
+        $dispatcher->dispatch(self::ignoreOutput(...));
+        $dispatcher->dispatch(self::ignoreOutput(...));
+        $dispatcher->dispatch(self::ignoreOutput(...));
 
         Process::assertRanTimes(self::isTurnWorker(...), 1);
     }
@@ -109,9 +127,9 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $dispatcher = $this->dispatcher();
 
-        $dispatcher->dispatch();
-        $dispatcher->dispatch();
-        $dispatcher->dispatch();
+        $dispatcher->dispatch(self::ignoreOutput(...));
+        $dispatcher->dispatch(self::ignoreOutput(...));
+        $dispatcher->dispatch(self::ignoreOutput(...));
 
         Process::assertRanTimes(self::isTurnWorker(...), 4);
     }
@@ -127,7 +145,7 @@ final class TurnDispatcherTest extends EngineTestCase
         $dispatcher = $this->dispatcher();
 
         foreach (range(1, 6) as $ignored) {
-            $dispatcher->dispatch();
+            $dispatcher->dispatch(self::ignoreOutput(...));
         }
 
         Process::assertRanTimes(self::isTurnWorker(...), 2);
@@ -139,6 +157,19 @@ final class TurnDispatcherTest extends EngineTestCase
     private function dispatcher(): TurnDispatcher
     {
         return $this->app->make(TurnDispatcher::class);
+    }
+
+    /**
+     * Drops what a worker printed.
+     */
+    private static function ignoreOutput(string $type, string $output): void {}
+
+    /**
+     * Keeps what a worker printed.
+     */
+    private function keepOutput(string $type, string $output): void
+    {
+        $this->printed .= $output;
     }
 
     /**

@@ -45,9 +45,10 @@ final class TurnDispatcherRunner extends Command
     public function handle(TurnDispatcher $dispatcher, RecordWorkerHeartbeat $heartbeat): int
     {
         $this->trap([SIGTERM, SIGINT], $this->stop(...));
+        $this->info(__('core.engine.sessions.console.turn_dispatcher_runner.started'));
 
         while (! $this->isStopping) {
-            $dispatcher->dispatch();
+            $dispatcher->dispatch($this->writeWorkerOutput(...));
 
             $heartbeat->touch();
 
@@ -57,6 +58,14 @@ final class TurnDispatcherRunner extends Command
         $dispatcher->waitForWorkers();
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Writes what a turn's worker printed to the dispatcher's own output, so the service's log shows each turn.
+     */
+    private function writeWorkerOutput(string $type, string $output): void
+    {
+        $this->output->write($output);
     }
 
     /**

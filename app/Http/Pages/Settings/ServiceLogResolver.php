@@ -26,6 +26,11 @@ final readonly class ServiceLogResolver implements PageResolver
      */
     private const int LINE_LIMIT = 1000;
 
+    /**
+     * A terminal colour code a service may print, such as the colour of a log level.
+     */
+    private const string COLOUR_CODE = '/\e\[[0-9;]*[A-Za-z]/';
+
     public function __construct(
         private ServiceLogRequest $request,
         private UpdateFolder $folder,
@@ -81,10 +86,11 @@ final readonly class ServiceLogResolver implements PageResolver
     }
 
     /**
-     * One line, split into the time Docker put before it and its text.
+     * One line, split into the time Docker put before it and its text, without the colour codes a service printed.
      */
-    private static function lineOf(string $line): LogLineData
+    private static function lineOf(string $printed): LogLineData
     {
+        $line = (string) preg_replace(self::COLOUR_CODE, '', $printed);
         $fields = explode(' ', $line, 2);
         $hasTime = count($fields) === 2 && preg_match('/^\d{4}-\d{2}-\d{2}T/', $fields[0]) === 1;
 

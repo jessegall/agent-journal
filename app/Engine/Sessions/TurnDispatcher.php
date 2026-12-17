@@ -48,9 +48,11 @@ final class TurnDispatcher
 
     /**
      * Forgets the workers that ended, then starts one worker for each turn ready now and not taken by a worker just
-     * started, while fewer than the allowed number run.
+     * started, while fewer than the allowed number run; what a worker prints goes to the output handler.
+     *
+     * @param  callable(string, string): void  $writeOutput
      */
-    public function dispatch(): void
+    public function dispatch(callable $writeOutput): void
     {
         $this->round++;
         $this->workers = array_values(array_filter($this->workers, self::isRunning(...)));
@@ -58,7 +60,7 @@ final class TurnDispatcher
         $ready = $this->readyTurns() - $this->claimingWorkers();
 
         while ($ready > 0 && count($this->workers) < $this->most) {
-            $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND);
+            $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND, $writeOutput);
 
             $this->workers[] = new TurnWorker($process, $this->round);
 

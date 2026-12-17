@@ -13,6 +13,12 @@
 # How every address of the journal reaches it: the live updates' websocket on the same port as the pages, and the
 # pages from whichever app container runs.
 (journal) {
+	# Each request is written to the front door's output, so its Log on the Services page shows the traffic.
+	log {
+		output stdout
+		format console
+	}
+
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705
 
