@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: journal-environment}
+data:
+  APP_NAME: {{ .Values.name | quote }}
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: {{ if .Values.ingress.host }}{{ printf "https://%s" .Values.ingress.host | quote }}{{ else }}{{ required "Set ingress.host or address" .Values.address | quote }}{{ end }}
+  APP_MAINTENANCE_DRIVER: cache
+  APP_MAINTENANCE_STORE: redis
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: journal
+  DB_USERNAME: journal
+  SESSION_DRIVER: redis
+  SESSION_SECURE_COOKIE: {{ if or .Values.ingress.host (hasPrefix "https:" .Values.address) }}"true"{{ else }}"false"{{ end }}
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  BROADCAST_CONNECTION: reverb
+  REVERB_HOST: reverb
+  REVERB_PORT: "54705"
+  REVERB_SCHEME: http
+  REVERB_ALLOWED_ORIGINS: {{ .Values.ingress.host | default (.Values.address | trimPrefix "http://" | trimPrefix "https://") | quote }}
+  REVERB_APP_KEY: journal6
+  OCTANE_SERVER: frankenphp
+  OCTANE_MAX_THREADS: "32"
+  LOG_CHANNEL: stderr
+  JOURNAL_ON_SERVER: "yes"
+  JOURNAL_SYSTEM_BRIDGE: "off"
+  JOURNAL_PROJECTS_FOLDER: /srv/journal/projects
+  JOURNAL_DOCKER_SOCKET: /run/agent-docker/docker.sock
+  JOURNAL_DOCKER_JOURNAL_ORIGIN: http://journal:54700
+  JOURNAL_HOST_UPDATER: "no"
+  JOURNAL_REPOSITORY: {{ .Values.repository | quote }}
+  JOURNAL_BRANCH: {{ .Values.branch | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: journal-release}
+data:
+  commit: {{ .Values.commit | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: journal-start}
+data:
+  client.sh: {{ .Files.Get "files/client.sh" | quote }}
+  folders.sh: {{ .Files.Get "files/folders.sh" | quote }}
+  daemon.sh: {{ .Files.Get "files/daemon.sh" | quote }}

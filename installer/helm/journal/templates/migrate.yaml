@@ -1,0 +1,22 @@
+{{- if eq .Values.stage "schema" }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: journal-migrate-{{ .Values.commit | trunc 12 }}-{{ .Values.attempt }}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 540
+  template:
+    metadata: {labels: {journal-role: migrate}}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext:
+        appArmorProfile: {type: {{ .Values.appArmor }}}
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: {{ .Values.images.app | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          command: ["php", "artisan", "migrate", "--force"]
+          {{- include "journal.php" . | nindent 10 }}
+{{- end }}

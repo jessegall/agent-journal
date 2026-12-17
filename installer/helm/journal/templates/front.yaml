@@ -1,0 +1,36 @@
+{{- if eq .Values.stage "serve" }}
+{{- range $name := list "web" "reverb" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: {{ $name }}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {journal-role: {{ $name }}}}
+  template:
+    metadata:
+      labels: {journal-role: {{ $name }}}
+      annotations: {journal-commit: {{ $.Values.commit | quote }}}
+    spec:
+      {{- include "journal.pod" $ | nindent 6 }}
+      securityContext:
+        appArmorProfile: {type: {{ $.Values.appArmor }}}
+      containers:
+        - name: {{ $name }}
+          {{- if eq $name "web" }}
+          image: {{ $.Values.images.web | quote }}
+          imagePullPolicy: {{ $.Values.pullPolicy }}
+          env: [{name: JOURNAL_SITE, value: ":54709"}]
+          ports: [{containerPort: 54700}]
+          readinessProbe: {httpGet: {path: /up, port: 54700}}
+          {{- else }}
+          image: {{ $.Values.images.app | quote }}
+          imagePullPolicy: {{ $.Values.pullPolicy }}
+          args: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=54705"]
+          {{- include "journal.php" $ | nindent 10 }}
+          ports: [{containerPort: 54705}]
+          readinessProbe: {tcpSocket: {port: 54705}}
+          {{- end }}
+{{- end }}
+{{- end }}

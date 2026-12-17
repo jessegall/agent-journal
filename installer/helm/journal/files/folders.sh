@@ -1,0 +1,36 @@
+#!/bin/sh
+# Prepares the runtime pod's volumes before its services start: the folders they mount, the credential store's own
+# folders for its user, and the address agents' containers reach the journal at.
+set -eu
+
+main() {
+    make_folders
+    hand_credential_folders
+    write_web_address
+}
+
+make_folders() {
+    local path
+    for path in accounts session-skills driver-stdio uploads projects project-docker backups/projects output exports; do
+        mkdir -p "/work/$path"
+    done
+    mkdir -p /installation/reset /installation/resources /installation/github-cli /installation/updates
+    chmod 0700 /work/output
+}
+
+# The credential store runs as its own user, so it owns its sealed folder and its socket's folder.
+hand_credential_folders() {
+    chown 10020:10020 /sealed /run/journal-credentials
+    chmod 0700 /sealed
+    chmod 0755 /run/journal-credentials
+}
+
+# Agents' containers know the journal by an address, never a cluster name, so the web Service's address is kept.
+write_web_address() {
+    local address
+    address=$(getent ahostsv4 web | sed -n '1s/ .*//p')
+    [ -n "$address" ] || return 1
+    printf '%s\n' "$address" > /run/journal-network/web
+}
+
+main "$@"

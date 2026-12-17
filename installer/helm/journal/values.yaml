@@ -1,0 +1,49 @@
+# The stage the release is in: data starts the database and Redis, schema runs the migrations once, serve starts the
+# journal and its front door.
+stage: data
+# The release's commit, and the attempt of its migration; a new attempt only after the last one is known to have ended.
+commit: ""
+attempt: 1
+name: Agent Journal
+repository: https://github.com/jessegall/agent-journal
+branch: version-6
+turnWorkers: 6
+storageClass: ""
+nodeSelector:
+  kubernetes.io/os: linux
+images:
+  app: ""
+  credentials: ""
+  web: ""
+  postgres: postgres:18-alpine
+  redis: redis:8-alpine
+  dind: docker:28-dind
+# The AppArmor profile of every pod: RuntimeDefault, or Unconfined on a node whose runtime profile refuses signals
+# between the processes of one container (k3s on Ubuntu 26.04 does), which hangs Postgres and every Go program.
+appArmor: RuntimeDefault
+# Never for images imported into the node, as the single-node trial does; IfNotPresent for a registry.
+pullPolicy: IfNotPresent
+pullSecret: ""
+agentBridge: 172.29.0.1/24
+agentPool: 10.210.0.0/16
+network:
+  # The cluster's DNS service, which agents' containers may ask, and every range of the cluster they may never reach.
+  dnsAddress: ""
+  blockedRanges: []
+# The address people open the journal at when it has no domain of its own, such as http://203.0.113.7:30700; a domain
+# set under ingress takes its place.
+address: ""
+# A port on every node that reaches the front door, for a cluster without an Ingress; none by default.
+webNodePort: ""
+ingress:
+  className: ""
+  host: ""
+  tlsSecret: ""
+storage:
+  postgres: 10Gi
+  redis: 1Gi
+runtimeClaims:
+  agent-docker-data: 40Gi
+  work-data: 20Gi
+  installation-data: 1Gi
+  credentials-data: 1Gi

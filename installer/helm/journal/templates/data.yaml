@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres}
+spec:
+  serviceName: postgres-headless
+  replicas: 1
+  selector: {matchLabels: {journal-role: postgres}}
+  persistentVolumeClaimRetentionPolicy: {whenDeleted: Retain, whenScaled: Retain}
+  volumeClaimTemplates:
+    - metadata: {name: postgres-data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources: {requests: {storage: {{ .Values.storage.postgres }}}}
+  template:
+    metadata:
+      labels: {journal-role: postgres}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      # Started as its own user, the image's entrypoint never switches users, which on a node that allows a vast number
+      # of open files spends minutes closing them first.
+      securityContext:
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        appArmorProfile: {type: {{ .Values.appArmor }}}
+      containers:
+        - name: postgres
+          image: {{ .Values.images.postgres | quote }}
+          args: ["postgres", "-c", "random_page_cost=1.1", "-c", "max_locks_per_transaction=512"]
+          env:
+            - {name: POSTGRES_DB, value: journal}
+            - {name: POSTGRES_USER, value: journal}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: journal-database, key: DB_PASSWORD}
+          ports: [{containerPort: 5432}]
+          volumeMounts:
+            - {name: postgres-data, mountPath: /var/lib/postgresql}
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "journal", "-d", "journal"]}
+            periodSeconds: 5
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: redis}
+spec:
+  serviceName: redis-headless
+  replicas: 1
+  selector: {matchLabels: {journal-role: redis}}
+  persistentVolumeClaimRetentionPolicy: {whenDeleted: Retain, whenScaled: Retain}
+  volumeClaimTemplates:
+    - metadata: {name: redis-data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources: {requests: {storage: {{ .Values.storage.redis }}}}
+  template:
+    metadata:
+      labels: {journal-role: redis}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext:
+        appArmorProfile: {type: {{ .Values.appArmor }}}
+      volumes:
+        - name: redis-config
+          secret: {secretName: journal-redis, items: [{key: redis.conf, path: redis.conf}]}
+      containers:
+        - name: redis
+          image: {{ .Values.images.redis | quote }}
+          args: ["redis-server", "/run/journal-redis/redis.conf"]
+          env:
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef: {name: journal-redis, key: REDIS_PASSWORD}
+          ports: [{containerPort: 6379}]
+          volumeMounts:
+            - {name: redis-data, mountPath: /data}
+            - {name: redis-config, mountPath: /run/journal-redis, readOnly: true}
+          readinessProbe:
+            exec: {command: ["redis-cli", "ping"]}
+            periodSeconds: 5

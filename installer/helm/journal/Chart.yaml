@@ -1,0 +1,6 @@
+apiVersion: v2
+name: journal
+description: Agent Journal in a Kubernetes cluster, with its agents in a Docker daemon of its own.
+type: application
+version: 0.1.0
+kubeVersion: ">=1.33.0-0"
