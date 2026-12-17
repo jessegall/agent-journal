@@ -19,6 +19,31 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{- end }}
 {{- end }}
 
+{{/* The host people reach the journal at, and its scheme: the domain's over HTTPS, or the address's as given. */}}
+{{- define "journal.host" -}}
+{{- if .Values.ingress.host }}{{ .Values.ingress.host }}{{ else }}{{ .Values.address | trimPrefix "http://" | trimPrefix "https://" | splitList ":" | first }}{{ end -}}
+{{- end }}
+{{- define "journal.scheme" -}}
+{{- if or .Values.ingress.host (hasPrefix "https:" .Values.address) }}https{{ else }}http{{ end -}}
+{{- end }}
+
+{{/* Every connection between the journal's own pods: from, to and port, each allowed at both ends. */}}
+{{- define "journal.connections" -}}
+{{- $connections := list
+  (dict "name" "web-app" "from" "web" "to" "journal" "port" 54706)
+  (dict "name" "web-reverb" "from" "web" "to" "reverb" "port" 54705)
+  (dict "name" "journal-web" "from" "journal" "to" "web" "port" 54700)
+  (dict "name" "journal-reverb" "from" "journal" "to" "reverb" "port" 54705)
+  (dict "name" "journal-postgres" "from" "journal" "to" "postgres" "port" 5432)
+  (dict "name" "journal-redis" "from" "journal" "to" "redis" "port" 6379)
+  (dict "name" "reverb-postgres" "from" "reverb" "to" "postgres" "port" 5432)
+  (dict "name" "reverb-redis" "from" "reverb" "to" "redis" "port" 6379)
+  (dict "name" "migrate-postgres" "from" "migrate" "to" "postgres" "port" 5432)
+  (dict "name" "migrate-redis" "from" "migrate" "to" "redis" "port" 6379)
+-}}
+{{- $connections | toJson -}}
+{{- end }}
+
 {{/* The queue workers of the runtime pod, as a JSON list of each one's name and arguments. */}}
 {{- define "journal.workers" -}}
 {{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--tries=3" "--backoff=5")) -}}

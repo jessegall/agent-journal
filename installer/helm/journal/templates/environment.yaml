@@ -35,6 +35,7 @@ data:
   JOURNAL_DOCKER_SOCKET: /run/agent-docker/docker.sock
   JOURNAL_DOCKER_JOURNAL_ORIGIN: http://journal:54700
   JOURNAL_HOST_UPDATER: "no"
+  JOURNAL_HOST_FOLDERS: "no"
   JOURNAL_REPOSITORY: {{ .Values.repository | quote }}
   JOURNAL_BRANCH: {{ .Values.branch | quote }}
 ---
@@ -51,3 +52,9 @@ data:
   client.sh: {{ .Files.Get "files/client.sh" | quote }}
   folders.sh: {{ .Files.Get "files/folders.sh" | quote }}
   daemon.sh: {{ .Files.Get "files/daemon.sh" | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: journal-front}
+data:
+  Caddyfile: {{ .Files.Get "files/Caddyfile" | quote }}

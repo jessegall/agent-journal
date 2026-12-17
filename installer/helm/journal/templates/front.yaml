@@ -16,14 +16,26 @@ spec:
       {{- include "journal.pod" $ | nindent 6 }}
       securityContext:
         appArmorProfile: {type: {{ $.Values.appArmor }}}
+      {{- if eq $name "web" }}
+      volumes:
+        - {name: front, configMap: {name: journal-front}}
+      {{- end }}
       containers:
         - name: {{ $name }}
           {{- if eq $name "web" }}
           image: {{ $.Values.images.web | quote }}
           imagePullPolicy: {{ $.Values.pullPolicy }}
-          env: [{name: JOURNAL_SITE, value: ":54709"}]
-          ports: [{containerPort: 54700}]
-          readinessProbe: {httpGet: {path: /up, port: 54700}}
+          env:
+            - {name: JOURNAL_HOST, value: {{ include "journal.host" $ | quote }}}
+            - {name: JOURNAL_SCHEME, value: {{ include "journal.scheme" $ | quote }}}
+          ports: [{containerPort: 54700}, {containerPort: 54708}]
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: 54708
+              httpHeaders: [{name: Host, value: {{ include "journal.host" $ | quote }}}]
+          volumeMounts:
+            - {name: front, mountPath: /etc/caddy, readOnly: true}
           {{- else }}
           image: {{ $.Values.images.app | quote }}
           imagePullPolicy: {{ $.Values.pullPolicy }}

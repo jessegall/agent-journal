@@ -1,0 +1,78 @@
+# Nothing reaches or leaves a pod of the journal unless a rule below allows it at both ends.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: journal-deny-by-default}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: journal-dns}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: {{ .Values.network.dnsNamespace }}}}
+          podSelector: {matchLabels: {{ .Values.network.dnsPods | toJson }}}
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+{{- range $edge := include "journal.connections" . | fromJsonArray }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: {{ printf "journal-%s-out" $edge.name }}}
+spec:
+  podSelector: {matchLabels: {journal-role: {{ $edge.from }}}}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {matchLabels: {journal-role: {{ $edge.to }}}}}]
+      ports: [{protocol: TCP, port: {{ $edge.port }}}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: {{ printf "journal-%s-in" $edge.name }}}
+spec:
+  podSelector: {matchLabels: {journal-role: {{ $edge.to }}}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {journal-role: {{ $edge.from }}}}}]
+      ports: [{protocol: TCP, port: {{ $edge.port }}}]
+{{- end }}
+{{- with .Values.network.controllerNamespace }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: journal-controller-in}
+spec:
+  podSelector: {matchLabels: {journal-role: web}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: {{ . }}}}
+          podSelector: {matchLabels: {{ $.Values.network.controllerPods | toJson }}}
+      ports: [{protocol: TCP, port: 54708}]
+{{- end }}
+---
+# The journal's pod and its agents reach public HTTPS only, never a private, cluster or metadata address.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: journal-public-https}
+spec:
+  podSelector: {matchLabels: {journal-role: journal}}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              {{- range .Values.network.blockedRanges }}
+              - {{ . }}
+              {{- end }}
+      ports: [{protocol: TCP, port: 443}]

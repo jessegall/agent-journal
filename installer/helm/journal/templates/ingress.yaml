@@ -20,5 +20,5 @@ spec:
             backend:
               service:
                 name: web
-                port: {number: 54700}
+                port: {number: 54708}
 {{- end }}

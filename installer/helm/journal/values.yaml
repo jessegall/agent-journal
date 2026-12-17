@@ -30,6 +30,12 @@ network:
   # The cluster's DNS service, which agents' containers may ask, and every range of the cluster they may never reach.
   dnsAddress: ""
   blockedRanges: []
+  # Where the cluster's DNS pods are, which every pod of the journal may ask, and the Ingress controller's pods, which
+  # alone may reach the front door from outside.
+  dnsNamespace: kube-system
+  dnsPods: {k8s-app: kube-dns}
+  controllerNamespace: ""
+  controllerPods: {}
 # The address people open the journal at when it has no domain of its own, such as http://203.0.113.7:30700; a domain
 # set under ingress takes its place.
 address: ""

@@ -15,9 +15,14 @@ spec:
     - name: tcp
       port: {{ $port }}
       targetPort: {{ $port }}
-      {{- if and (eq $name "web") $.Values.webNodePort }}
-      nodePort: {{ $.Values.webNodePort }}
+    {{- if eq $name "web" }}
+    - name: people
+      port: 54708
+      targetPort: 54708
+      {{- with $.Values.webNodePort }}
+      nodePort: {{ . }}
       {{- end }}
+    {{- end }}
 {{- end }}
 {{- range $name := list "journal" "postgres" "redis" }}
 ---
