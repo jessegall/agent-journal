@@ -3329,6 +3329,46 @@ RenderPageController8d45809984bf05cbda42237467aadd3b.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add/github/accounts'
+*/
+const RenderPageControllerecacefec2352bfc13a71e538b344696e = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerecacefec2352bfc13a71e538b344696e.url(options),
+    method: 'get',
+})
+
+RenderPageControllerecacefec2352bfc13a71e538b344696e.definition = {
+    methods: ["get","head"],
+    url: '/projects/add/github/accounts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add/github/accounts'
+*/
+RenderPageControllerecacefec2352bfc13a71e538b344696e.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllerecacefec2352bfc13a71e538b344696e.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add/github/accounts'
+*/
+RenderPageControllerecacefec2352bfc13a71e538b344696e.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerecacefec2352bfc13a71e538b344696e.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add/github/accounts'
+*/
+RenderPageControllerecacefec2352bfc13a71e538b344696e.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerecacefec2352bfc13a71e538b344696e.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/add/github/repositories'
 */
 const RenderPageControllera2e90e368820d3b0b2232511f27d5619 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5374,6 +5414,7 @@ const RenderPageController = {
     '/projects/add/github': RenderPageController399244a8a82ec9a4a3cc3861314ef1a0,
     '/projects/add/github/token': RenderPageControllerda2f1e74edb983ad5ff20d8337bc8c66,
     '/projects/add/github/command': RenderPageController8d45809984bf05cbda42237467aadd3b,
+    '/projects/add/github/accounts': RenderPageControllerecacefec2352bfc13a71e538b344696e,
     '/projects/add/github/repositories': RenderPageControllera2e90e368820d3b0b2232511f27d5619,
     '/projects/add/github/preview': RenderPageControllera72a8c6ad4c1dfc150d6e5260aa22d68,
     '/projects/add/github/connecting': RenderPageController6f56990efb134b1d76f287dd34a2fb20,

@@ -33,28 +33,30 @@ const isSending = defineModel<boolean>("isSending", { required: true });
 </script>
 
 <template>
-    <div class="flex items-center gap-2 border-b border-line pb-4 text-small text-text-3">
+    <div class="flex items-center gap-2 border-b border-line px-4 py-3 text-small text-text-3" data-sign-in-head>
         <DriverIcon :mark="provider.mark" :size="16" class="mr-0.5" />
         {{ provider.mark.label }} ·
         <b class="font-medium text-text">{{ signIn.title }}</b>
         <span class="ml-auto whitespace-nowrap">{{ signIn.aside }}</span>
     </div>
-    <template v-if="signIn.secretLabel">
-        <form :id="formId" class="flex flex-1 flex-col gap-3" @submit.prevent="emit('connect')">
-            <template v-if="signIn.steps.length">
-                <ol class="list-decimal space-y-1 pl-5 text-field text-text-2" data-sign-in-steps>
-                    <template v-for="text in signIn.steps" :key="text">
-                        <li>{{ text }}</li>
-                    </template>
-                </ol>
-            </template>
-            <template v-if="signIn.command">
-                <CopyableText :text="signIn.command" />
-            </template>
-            <Field v-model="secret" :label="signIn.secretLabel" :hint="signIn.line" :error="errors.secret" secret />
-        </form>
-    </template>
-    <template v-else>
-        <AccountLogin v-model:is-sending="isSending" :dialog="dialog" :login="login" :form-id="formId" />
-    </template>
+    <div class="flex flex-1 flex-col gap-3 px-4 py-3.5">
+        <template v-if="signIn.secretLabel">
+            <form :id="formId" class="flex flex-1 flex-col gap-3" @submit.prevent="emit('connect')">
+                <template v-if="signIn.steps.length">
+                    <ol class="list-decimal space-y-1 pl-5 text-field text-text-2" data-sign-in-steps>
+                        <template v-for="text in signIn.steps" :key="text">
+                            <li>{{ text }}</li>
+                        </template>
+                    </ol>
+                </template>
+                <template v-if="signIn.command">
+                    <CopyableText :text="signIn.command" />
+                </template>
+                <Field v-model="secret" :label="signIn.secretLabel" :hint="signIn.line" :error="errors.secret" secret />
+            </form>
+        </template>
+        <template v-else>
+            <AccountLogin v-model:is-sending="isSending" :dialog="dialog" :login="login" :form-id="formId" />
+        </template>
+    </div>
 </template>

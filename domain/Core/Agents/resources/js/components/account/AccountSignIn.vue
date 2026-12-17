@@ -132,20 +132,24 @@ function cancelRunningLogin(): void {
 
 <template>
     <div class="flex flex-col" data-add-account>
-        <div class="flex min-h-[420px] flex-1 flex-col gap-4 px-4 py-3.5">
+        <div class="flex min-h-[420px] flex-1 flex-col">
             <SwitchCase :value="shownStep">
                 <template #connected>
-                    <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
-                        <b class="font-medium [overflow-wrap:anywhere] text-text">{{ chosen?.mark.label }}</b>
-                    </OutcomeNotice>
+                    <div class="flex flex-1 flex-col px-4 py-3.5">
+                        <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
+                            <b class="font-medium [overflow-wrap:anywhere] text-text">{{ chosen?.mark.label }}</b>
+                        </OutcomeNotice>
+                    </div>
                 </template>
                 <template #choose>
-                    <AccountChoice
-                        v-model:provider="provider"
-                        v-model:method="method"
-                        :dialog="dialog"
-                        @confirm="continueWithChoice"
-                    />
+                    <div class="flex flex-1 flex-col gap-4 px-4 py-3.5">
+                        <AccountChoice
+                            v-model:provider="provider"
+                            v-model:method="method"
+                            :dialog="dialog"
+                            @confirm="continueWithChoice"
+                        />
+                    </div>
                 </template>
                 <template #login>
                     <template v-if="chosen && signIn">

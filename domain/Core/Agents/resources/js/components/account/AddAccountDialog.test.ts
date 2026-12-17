@@ -120,7 +120,7 @@ describe("AddAccountDialog", () => {
         view.unmount();
     });
 
-    it("starts the provider's login at once, asking no name, and shows its device code once it waits", async () => {
+    it("starts the provider's login at once, asking no name, and shows its device code with Copy once it waits, under a heading that runs edge to edge", async () => {
         const view = mount(AddAccountDialog, {
             props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[] },
             attachTo: document.body,
@@ -136,7 +136,9 @@ describe("AddAccountDialog", () => {
         await flushPromises();
 
         expect(post).toHaveBeenCalledWith("/accounts/logins", expect.anything());
-        expect(document.body.querySelector("[data-device-code]")?.textContent).toBe("FAKE-CODE1");
+        expect(document.body.querySelector("[data-device-code]")?.textContent?.trim()).toBe("FAKE-CODE1");
+        expect(document.body.querySelector("[data-copy-device-code]")).not.toBeNull();
+        expect(document.body.querySelector("[data-sign-in-head]")?.classList).toContain("px-4");
         view.unmount();
     });
 

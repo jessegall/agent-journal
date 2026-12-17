@@ -81,6 +81,46 @@ command.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add/github/accounts'
+*/
+export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: accounts.url(options),
+    method: 'get',
+})
+
+accounts.definition = {
+    methods: ["get","head"],
+    url: '/projects/add/github/accounts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add/github/accounts'
+*/
+accounts.url = (options?: RouteQueryOptions) => {
+    return accounts.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add/github/accounts'
+*/
+accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: accounts.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add/github/accounts'
+*/
+accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: accounts.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/add/github/repositories'
 */
 export const repositories = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -202,6 +242,7 @@ connecting.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 const github = {
     token: Object.assign(token, token),
     command: Object.assign(command, command),
+    accounts: Object.assign(accounts, accounts),
     repositories: Object.assign(repositories, repositories),
     preview: Object.assign(preview, preview),
     connecting: Object.assign(connecting, connecting),

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
-import DialogHeader from "@components/dialog/DialogHeader.vue";
+import DialogTitle from "@components/dialog/DialogTitle.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import AccountSignIn from "./AccountSignIn.vue";
 import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
@@ -33,11 +33,10 @@ const progress = ref({ step: 1, count: 3 });
 <template>
     <Dialog :open="true" :title="addAccount.title" @close="emit('close')">
         <template #header>
-            <DialogHeader :title="addAccount.title" @close="emit('close')">
-                <template #trailing>
-                    <StepBars :count="progress.count" :step="progress.step" />
-                </template>
-            </DialogHeader>
+            <div class="flex items-center gap-2.5">
+                <DialogTitle>{{ addAccount.title }}</DialogTitle>
+                <StepBars :count="progress.count" :step="progress.step" />
+            </div>
         </template>
         <AccountSignIn
             :dialog="addAccount"

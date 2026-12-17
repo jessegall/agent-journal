@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CopyButton from "@components/button/CopyButton.vue";
 import { useForm } from "@inertiajs/vue3";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
 import Spinner from "@components/feedback/Spinner.vue";
@@ -62,9 +63,12 @@ function sendCode(loginId: string): void {
             </template>
             <template v-if="login.challengeCode">
                 <p class="text-field text-text-2">{{ dialog.deviceCodeText }}</p>
-                <p class="font-mono text-title tracking-[0.2em] text-text" data-device-code>
-                    {{ login.challengeCode }}
-                </p>
+                <div class="flex items-center gap-2">
+                    <p class="font-mono text-title tracking-[0.2em] text-text" data-device-code>
+                        {{ login.challengeCode }}
+                    </p>
+                    <CopyButton :text="login.challengeCode" data-copy-device-code />
+                </div>
                 <OutcomeText>{{ dialog.waitingText }}</OutcomeText>
             </template>
             <template v-else>

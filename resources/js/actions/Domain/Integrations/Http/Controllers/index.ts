@@ -4,6 +4,7 @@ import ShowAgentGitCredentialsController from './ShowAgentGitCredentialsControll
 import UpdateIntegrationAccountController from './UpdateIntegrationAccountController'
 import ConnectGithubTokenSetupController from './ConnectGithubTokenSetupController'
 import CreateRepositoryImportSetupController from './CreateRepositoryImportSetupController'
+import ChooseGithubAccountSetupController from './ChooseGithubAccountSetupController'
 
 const Controllers = {
     ShowConnectScriptController: Object.assign(ShowConnectScriptController, ShowConnectScriptController),
@@ -12,6 +13,7 @@ const Controllers = {
     UpdateIntegrationAccountController: Object.assign(UpdateIntegrationAccountController, UpdateIntegrationAccountController),
     ConnectGithubTokenSetupController: Object.assign(ConnectGithubTokenSetupController, ConnectGithubTokenSetupController),
     CreateRepositoryImportSetupController: Object.assign(CreateRepositoryImportSetupController, CreateRepositoryImportSetupController),
+    ChooseGithubAccountSetupController: Object.assign(ChooseGithubAccountSetupController, ChooseGithubAccountSetupController),
 }
 
 export default Controllers
