@@ -32,6 +32,8 @@ final class UpdateProfileControllerTest extends EngineTestCase
                 'messages_create',
             ],
             'folders' => "docs/\n\n.github",
+            'canDispatchSubagents' => '1',
+            'canDispatchNativeSubagents' => '1',
         ];
 
         $this->from(route('profiles.show', $profile->id))->post(route('profiles.update', $profile->id), $form)->assertRedirect(route('profiles.show', $profile->id));
@@ -52,9 +54,28 @@ final class UpdateProfileControllerTest extends EngineTestCase
                 'docs',
                 '.github',
             ],
+            'canDispatchSubagents' => true,
+            'canDispatchNativeSubagents' => true,
         ]);
 
         $this->assertEquals($expected, $changed->access);
+    }
+
+    public function test_native_subagents_without_journal_subagents_come_back_as_an_error_of_their_switch(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $profile = $this->profile();
+
+        $form = [
+            ...$this->form(),
+            'canDispatchNativeSubagents' => '1',
+        ];
+
+        $this->from(route('profiles.show', $profile->id))->post(route('profiles.update', $profile->id), $form)->assertSessionHasErrors('canDispatchNativeSubagents');
+
+        $this->assertFalse($this->domain(ProfilesApi::class)->findOrFail($profile->id)->access->canDispatchNativeSubagents);
     }
 
     public function test_an_unknown_tool_and_a_folder_outside_the_project_come_back_as_errors(): void
@@ -117,6 +138,8 @@ final class UpdateProfileControllerTest extends EngineTestCase
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Review the change.',
+            'canDispatchSubagents' => '0',
+            'canDispatchNativeSubagents' => '0',
         ];
     }
 }

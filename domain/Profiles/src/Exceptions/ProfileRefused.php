@@ -38,4 +38,12 @@ final class ProfileRefused extends DomainRefusal
     {
         return new self('profile.agent_of_hidden', __('profiles.refused.agent_of_hidden'));
     }
+
+    /**
+     * Refuses native subagents on a profile that does not allow journal subagents.
+     */
+    public static function journalRequired(): self
+    {
+        return new self('profile.journal_required', __('profiles.refused.journal_required'), 'canDispatchNativeSubagents');
+    }
 }

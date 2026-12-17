@@ -69,6 +69,15 @@ final class ProfileFormRequest extends FormRequest
                 'nullable',
                 'string',
             ],
+            'canDispatchSubagents' => [
+                'required',
+                'boolean',
+            ],
+            'canDispatchNativeSubagents' => [
+                'required',
+                'boolean',
+                Rule::when($this->isJournalDispatchOff(), ['declined']),
+            ],
             'requirements' => [
                 'array',
             ],
@@ -117,6 +126,14 @@ final class ProfileFormRequest extends FormRequest
     }
 
     /**
+     * Whether the form turns journal subagents off, so native subagents must stay off too.
+     */
+    private function isJournalDispatchOff(): bool
+    {
+        return ! $this->boolean('canDispatchSubagents');
+    }
+
+    /**
      * What an agent of the profile may use, its folders one on each line.
      */
     private function access(): ProfileAccessData
@@ -127,6 +144,8 @@ final class ProfileFormRequest extends FormRequest
             'tools' => $this->array('tools'),
             'journalTools' => $this->array('journalTools'),
             'folders' => $lines->all(),
+            'canDispatchSubagents' => $this->boolean('canDispatchSubagents'),
+            'canDispatchNativeSubagents' => $this->boolean('canDispatchNativeSubagents'),
         ]);
     }
 }

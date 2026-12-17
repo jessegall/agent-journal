@@ -330,6 +330,7 @@ readonly refusal: string | null,
 readonly driverCallId: string | null,
 readonly decision: HookDecision,
 readonly turnId: string,
+readonly nativeSubagentKey: string | null,
 };
 export type CreateFirstUser = {
 readonly firstName: string,
@@ -372,7 +373,7 @@ readonly entries: Record<string, string>[],
 readonly addLabel: string,
 readonly parentName: string | null,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder' | 'markdown' | 'files';
+export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder' | 'markdown' | 'files' | 'toggle';
 export type CreationFormData = {
 readonly dialog: string,
 readonly title: string,
@@ -725,7 +726,7 @@ readonly input: string,
 readonly output: string,
 readonly printed: string | null,
 };
-export type HookType = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake';
+export type HookType = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake' | 'SubagentStart' | 'SubagentStop';
 export type HostConfigData = {
 readonly Init: boolean,
 readonly ExtraHosts: string[],
@@ -1169,6 +1170,20 @@ lastName: string,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type NativeSubagentData = {
+readonly key: string,
+readonly name: string,
+readonly sessionDigest: string,
+readonly occurrence: string,
+readonly sequence: number,
+readonly started: boolean,
+};
+export type NativeSubagentSighting = {
+readonly occurrence: string,
+readonly name: string,
+readonly session: string,
+readonly started: boolean,
 };
 export type NavigationData = {
 readonly items: NavigationItemData[],

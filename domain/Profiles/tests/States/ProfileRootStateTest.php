@@ -11,6 +11,7 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Override;
@@ -109,6 +110,49 @@ final class ProfileRootStateTest extends EngineTestCase
         $after = $this->request('Bash', ToolType::Shell);
 
         $this->assertSame([HookDecision::Deny, HookDecision::Neutral], [$before->decision, $after->decision]);
+    }
+
+    public function test_a_profile_with_both_subagent_switches_off_refuses_a_dispatch_and_a_native_start(): void
+    {
+        $this->limitTo([]);
+
+        $dispatch = $this->request('mcp__journal__agents_dispatch', ToolType::Journal);
+        $native = $this->request('Agent', ToolType::Subagent);
+
+        $this->assertSame([HookDecision::Deny, HookDecision::Deny], [$dispatch->decision, $native->decision]);
+        $this->assertSame(__('profiles.access.dispatch_off'), $native->reason->get());
+    }
+
+    public function test_turning_the_subagent_switches_on_counts_from_the_next_tool(): void
+    {
+        $profileId = $this->limitTo([]);
+        $journalOnly = UpdateProfileData::from(['access' => ['canDispatchSubagents' => true]]);
+
+        $this->dispatch(new UpdateProfileCommand($profileId, $journalOnly));
+
+        $dispatch = $this->request('mcp__journal__agents_dispatch', ToolType::Journal);
+        $nativeRefused = $this->request('Agent', ToolType::Subagent);
+
+        $both = UpdateProfileData::from(['access' => ['canDispatchSubagents' => true, 'canDispatchNativeSubagents' => true]]);
+
+        $this->dispatch(new UpdateProfileCommand($profileId, $both));
+
+        $native = $this->request('Agent', ToolType::Subagent);
+
+        $this->assertSame(HookDecision::Neutral, $dispatch->decision);
+        $this->assertSame(__('profiles.access.native_off'), $nativeRefused->reason->get());
+        $this->assertSame(HookDecision::Allow, $native->decision);
+    }
+
+    public function test_native_subagents_without_journal_subagents_are_refused(): void
+    {
+        $profileId = $this->limitTo([]);
+        $nativeOnly = ['access' => ['canDispatchNativeSubagents' => true]];
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateProfileCommand($profileId, UpdateProfileData::from($nativeOnly))),
+            ProfileRefused::class,
+        );
     }
 
     public function test_a_change_starts_the_checks_beside_the_root_once(): void

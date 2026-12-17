@@ -165,6 +165,19 @@ final readonly class ProfileForm
                 implode("\n", $access->folders),
                 __('profiles.form.folders_hint'),
             ),
+            CreationFieldData::toggle(
+                'canDispatchSubagents',
+                __('profiles.form.journal_dispatch'),
+                $access->canDispatchSubagents,
+                __('profiles.form.journal_dispatch_hint'),
+            ),
+            CreationFieldData::toggle(
+                'canDispatchNativeSubagents',
+                __('profiles.form.native_dispatch'),
+                $access->canDispatchNativeSubagents,
+                __('profiles.form.native_dispatch_hint'),
+                'canDispatchSubagents',
+            ),
         ];
     }
 

@@ -12,6 +12,8 @@ return [
 
     'access.refusal_of_files' => 'Your profile lets you change files in :folders only, not :file.',
     'access.refusal_of_journal_tool' => 'Your profile does not allow the journal tool :name. It allows :allowed.',
+    'access.dispatch_off' => 'This profile does not let its agents start subagents. Turn on Journal subagents in the profile, or do the work yourself.',
+    'access.native_off' => 'This profile does not let its agents start subagents of their own program. Start one with agents_dispatch, or turn on Native subagents in the profile.',
     'access.refusal_of_tool' => 'Your profile does not allow :label. It allows :allowed.',
 
     // ----------[ Actions ]----------
@@ -57,6 +59,12 @@ return [
     'form.every_journal_tool' => 'None selected. All tools are allowed.',
     'form.every_tool' => 'None selected. All tools are allowed.',
     'form.folders_hint' => 'Shell commands can still write anywhere. Remove the shell tool to enforce folder limits.',
+    'form.journal_dispatch' => 'Journal subagents',
+    'form.journal_dispatch_hint' => 'Agents may start a subagent of the journal, on any profile offered. Even a reader can start a writer.',
+    'form.native_dispatch' => 'Native subagents',
+    'form.native_dispatch_hint' => 'Agents may start a subagent of their own program. It shares their files and needs Journal subagents on.',
+    'reader.on' => 'On',
+    'reader.off' => 'Off',
     'form.for_edit.submit' => 'Save',
     'form.for_edit.title' => 'Edit profile :number',
     'form.for_new.submit' => 'Create profile',
@@ -95,6 +103,8 @@ return [
 
     'mcp.schema.access.description' => 'What an agent of the profile may use.',
     'mcp.schema.access.folders.description' => 'The folders whose files it may change, from the root of the project; empty for all.',
+    'mcp.schema.access.journal_dispatch.description' => 'Whether agents on the profile may start a journal subagent with agents_dispatch. Off when left out.',
+    'mcp.schema.access.native_dispatch.description' => 'Whether agents on the profile may start a subagent of their own program; it needs canDispatchSubagents too. Off when left out.',
     'mcp.schema.access.journal_tools.description' => 'Names of the journal\'s tools it may use, such as scripts_update; empty for every one.',
     'mcp.schema.access.tools.description' => 'What the driver\'s own tools may do; empty for everything.',
     'mcp.schema.requirements.command.description' => 'One command, without && or a pipe.',
@@ -171,6 +181,7 @@ return [
     'refused.added_to_hidden' => 'There is no such profile. Choose one from the list.',
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.hidden' => 'There is no such profile.',
+    'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
 
     // ----------[ Resource ]----------
 

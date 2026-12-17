@@ -7,7 +7,9 @@ import FolderField from "@components/form/FolderField.vue";
 import MarkdownField from "@components/form/MarkdownField.vue";
 import Select from "@components/form/Select.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { CreationValue } from "@components/dialog/creationValues";
+import Toggle from "@components/form/Toggle.vue";
+import { FIELD_DISABLED, type CreationValue } from "@components/dialog/creationValues";
+import { inject } from "vue";
 import type { CreationFieldData } from "@/generated/types/core";
 
 /**
@@ -27,6 +29,10 @@ const emit = defineEmits<{
 }>();
 
 const value = defineModel<CreationValue>({ required: true });
+
+// ----------[ Composables ]----------
+
+const isDisabled = inject(FIELD_DISABLED, () => false);
 </script>
 
 <template>
@@ -46,6 +52,17 @@ const value = defineModel<CreationValue>({ required: true });
                     :invalid="error !== undefined"
                     :aria-label="field.label"
                     :aria-describedby="describedBy"
+                />
+            </Field>
+        </template>
+        <template #toggle>
+            <Field v-slot="{ id }" :label="field.label" :hint="field.hint" :error="error" :data-creation-field="field.name">
+                <Toggle
+                    :id="id"
+                    :label="field.label"
+                    :disabled="isDisabled(field)"
+                    :model-value="value === '1'"
+                    @update:model-value="value = $event ? '1' : '0'"
                 />
             </Field>
         </template>

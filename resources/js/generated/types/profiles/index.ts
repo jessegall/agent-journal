@@ -24,6 +24,8 @@ export type ProfileAccessData = {
 readonly tools: ToolType[],
 readonly journalTools: string[],
 readonly folders: string[],
+readonly canDispatchSubagents: boolean,
+readonly canDispatchNativeSubagents: boolean,
 };
 export type ProfileActionsData = {
 readonly actions: PageActionData[],

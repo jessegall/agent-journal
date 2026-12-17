@@ -20,6 +20,7 @@ enum CreationFieldType: string
     case Folder = 'folder';
     case Markdown = 'markdown';
     case Files = 'files';
+    case Toggle = 'toggle';
 
     /**
      * Whether a terminal can show a field of the type: one line of text, a folder, or a choice of one or more.
@@ -28,7 +29,7 @@ enum CreationFieldType: string
     {
         return match ($this) {
             self::Text, self::Folder, self::Choice, self::Choices => true,
-            self::Multiline, self::Entries, self::Markdown, self::Files => false,
+            self::Multiline, self::Entries, self::Markdown, self::Files, self::Toggle => false,
         };
     }
 }

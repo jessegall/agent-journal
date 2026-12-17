@@ -32,6 +32,8 @@ final class ProfileReaderData extends RecordReaderData
             ->withField(__('profiles.reader_tools'), Str::ucfirst(self::listOf($tools)))
             ->withField(__('profiles.reader_journal_tools'), self::listOf($access->journalTools))
             ->withField(__('profiles.reader_folders'), self::listOf($access->folders))
+            ->withField(__('profiles.form.journal_dispatch'), self::switchOf($access->canDispatchSubagents))
+            ->withField(__('profiles.form.native_dispatch'), self::switchOf($access->canDispatchNativeSubagents))
             ->withField(__('profiles.reader_requirements'), self::requirementsOf($profile))
             ->withMarkdownBody($profile->brief);
     }
@@ -63,5 +65,15 @@ final class ProfileReaderData extends RecordReaderData
         }
 
         return implode(', ', $names);
+    }
+
+    /**
+     * A switch of the profile as the reader shows it.
+     */
+    private static function switchOf(bool $isOn): string
+    {
+        $key = $isOn ? 'profiles.reader.on' : 'profiles.reader.off';
+
+        return __($key);
     }
 }

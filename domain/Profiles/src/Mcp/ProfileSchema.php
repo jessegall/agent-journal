@@ -61,6 +61,8 @@ final class ProfileSchema
             'folders' => $schema->array()
                 ->items($schema->string())
                 ->description(__('profiles.mcp.schema.access.folders.description')),
+            'canDispatchSubagents' => $schema->boolean()->description(__('profiles.mcp.schema.access.journal_dispatch.description')),
+            'canDispatchNativeSubagents' => $schema->boolean()->description(__('profiles.mcp.schema.access.native_dispatch.description')),
         ])->description(__('profiles.mcp.schema.access.description'));
     }
 

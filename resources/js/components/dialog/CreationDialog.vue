@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { CreationValue } from "@components/dialog/creationValues";
+import { FIELD_DISABLED, type CreationValue } from "@components/dialog/creationValues";
 import CreationField from "@components/dialog/CreationField.vue";
 import { useForm } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, provide, ref, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import Field from "@components/form/Field.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -63,7 +63,20 @@ watch(() => props.draft, receive);
 
 // ----------[ Lifecycle ]----------
 
+provide(FIELD_DISABLED, isDisabled);
+
 for (const field of props.form.fields.filter((candidate) => candidate.parentName !== null)) {
+    if (field.type === "toggle") {
+        watch(
+            () => isDisabled(field),
+            (isOff) => {
+                if (isOff) values[field.name] = "0";
+            },
+            { immediate: true, flush: "sync" },
+        );
+        continue;
+    }
+
     watch(
         () => optionsOf(field).map((option) => option.value),
         (offered) => {
@@ -87,6 +100,10 @@ function optionsOf(field: CreationFieldData): CreationFieldData["options"] {
     if (parentName === null) return field.options;
 
     return field.options.filter((option) => option.parentValue === values[parentName]);
+}
+
+function isDisabled(field: CreationFieldData): boolean {
+    return field.type === "toggle" && field.parentName !== null && values[field.parentName] !== "1";
 }
 
 function errorOf(name: string): string | undefined {

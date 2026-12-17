@@ -245,6 +245,25 @@ describe("CreationDialog", () => {
         expect(model!.props("modelValue")).toBe("luna");
     });
 
+    it("keeps a switch off and unusable while the switch it needs is off", async () => {
+        const blank = { placeholder: null, chosen: [], hint: "", columns: [], entries: [], addLabel: "", options: [] };
+        const fields: CreationFormData["fields"] = [
+            { ...blank, name: "journal", label: "Journal subagents", type: "toggle", value: "1", parentName: null },
+            { ...blank, name: "native", label: "Native subagents", type: "toggle", value: "1", parentName: "journal" },
+        ];
+        const view = mount(CreationDialog, { attachTo: document.body, props: { form: { ...form, fields } } });
+        const [journal, native] = view.findAllComponents({ name: "Toggle" });
+
+        expect(native!.props("disabled")).toBe(false);
+        expect(native!.props("modelValue")).toBe(true);
+
+        journal!.vm.$emit("update:modelValue", false);
+        await flushPromises();
+
+        expect(native!.props("disabled")).toBe(true);
+        expect(native!.props("modelValue")).toBe(false);
+    });
+
     it("keeps a correction typed while the draft was pending and offers the draft's text instead", async () => {
         const view = mount(CreationDialog, { attachTo: document.body, props: { form, isDrafted: true, draft: null } });
         const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;

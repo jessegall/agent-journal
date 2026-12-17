@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\States;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\States\ActorState;
@@ -29,7 +30,7 @@ final class ProfileRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Refuses a tool the agent's profile does not allow.
+     * Refuses a tool the agent's profile does not allow, and allows a native subagent only when the profile does.
      *
      * @param  HookCall  $call
      * @return iterable<StateResponse>
@@ -43,6 +44,12 @@ final class ProfileRootState extends ActorState
         foreach ($refusal as $reason) {
             return [
                 StateResponse::deny($reason),
+            ];
+        }
+
+        if ($call->toolType->is(ToolType::Subagent)) {
+            return [
+                StateResponse::allow(),
             ];
         }
 

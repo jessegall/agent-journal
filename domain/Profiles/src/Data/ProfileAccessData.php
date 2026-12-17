@@ -10,6 +10,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
 use Domain\Profiles\Attributes\PlainFolders;
 use Domain\Profiles\Attributes\ProjectFolders;
+use Domain\Profiles\Exceptions\ProfileRefused;
 use Illuminate\Support\Arr;
 use PhpOption\None;
 use PhpOption\Option;
@@ -38,9 +39,16 @@ final class ProfileAccessData extends JournalData
     private const string PROCESS_TOOL = 'processes_start';
 
     /**
+     * The journal tool that starts a subagent.
+     */
+    private const string DISPATCH_TOOL = 'agents_dispatch';
+
+    /**
      * @param  list<ToolType>  $tools  what the program's own tools may do
      * @param  list<string>  $journalTools  names of the journal's tools, such as scripts_update
      * @param  list<string>  $folders  the folders whose files it may change, from the root of the project
+     * @param  bool  $canDispatchSubagents  whether its agents may start a subagent of the journal
+     * @param  bool  $canDispatchNativeSubagents  whether its agents may start a subagent of their own program, which needs the journal's too
      */
     public function __construct(
         public readonly array $tools = [],
@@ -48,7 +56,13 @@ final class ProfileAccessData extends JournalData
         #[PlainFolders]
         #[ProjectFolders]
         public readonly array $folders = [],
-    ) {}
+        public readonly bool $canDispatchSubagents = false,
+        public readonly bool $canDispatchNativeSubagents = false,
+    ) {
+        if ($canDispatchNativeSubagents && ! $canDispatchSubagents) {
+            throw ProfileRefused::journalRequired();
+        }
+    }
 
     /**
      * Whether an agent of the profile may use a project's own Docker: it may write anywhere in the project and run
@@ -70,11 +84,48 @@ final class ProfileAccessData extends JournalData
      */
     public function refusalOf(HookCall $call): Option
     {
+        if ($call->toolType->is(ToolType::Subagent)) {
+            return $this->dispatchRefusal(true);
+        }
+
+        $isJournalTool = $call->toolType->is(ToolType::Journal);
+        $isJournalDispatch = $isJournalTool && JournalTool::nameOf($call->toolName) === self::DISPATCH_TOOL;
+
+        if ($isJournalDispatch) {
+            return $this->dispatchRefusal(false);
+        }
+
         if ($call->toolType->is(ToolType::Journal)) {
             return $this->refusalOfJournalTool(JournalTool::nameOf($call->toolName));
         }
 
         return $this->refusalOfTool($call->toolType)->orElse($this->refusalOfFiles($call->targetFiles));
+    }
+
+    /**
+     * Why starting a subagent is refused: a journal one needs its switch and the dispatch tool, a native one also its own
+     * switch and the subagent tools; none when the profile allows it.
+     *
+     * @param  bool  $native
+     * @return Option<string>
+     */
+    public function dispatchRefusal(bool $native): Option
+    {
+        if (! $this->canDispatchSubagents) {
+            return new Some(__('profiles.access.dispatch_off'));
+        }
+
+        $journal = $this->refusalOfJournalTool(self::DISPATCH_TOOL);
+
+        if ($journal->isDefined() || ! $native) {
+            return $journal;
+        }
+
+        if (! $this->canDispatchNativeSubagents) {
+            return new Some(__('profiles.access.native_off'));
+        }
+
+        return $this->refusalOfTool(ToolType::Subagent);
     }
 
     /**

@@ -20,6 +20,8 @@ final class CreateProfileControllerTest extends EngineTestCase
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Review the change.',
+            'canDispatchSubagents' => '0',
+            'canDispatchNativeSubagents' => '0',
         ])->assertRedirect(route('profiles.index'));
 
         $this->assertDatabaseHas('profiles', ['name' => 'Reviewer']);

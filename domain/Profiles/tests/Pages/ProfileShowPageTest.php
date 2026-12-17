@@ -71,6 +71,9 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('reader.fields.5.value', 'docs')
             ->where('reader.menu.forms.0.fields.5.chosen', ['read'])
             ->where('reader.menu.forms.0.fields.7.value', 'docs')
+            ->where('reader.menu.forms.0.fields.8.type', 'toggle')
+            ->where('reader.menu.forms.0.fields.8.value', '0')
+            ->where('reader.menu.forms.0.fields.9.parentName', 'canDispatchSubagents')
             ->etc());
     }
 

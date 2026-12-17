@@ -47,6 +47,21 @@ final class CreationFieldData extends JournalData
     ) {}
 
     /**
+     * A switch that is on or off, sent as 1 or 0; with a parent, it can be on only while its parent switch is.
+     */
+    public static function toggle(
+        string $name,
+        string $label,
+        bool $isOn,
+        string $hint,
+        string|null $parentName = null,
+    ): self {
+        $value = $isOn ? '1' : '0';
+
+        return new self($name, $label, CreationFieldType::Toggle, null, $value, hint: $hint, parentName: $parentName);
+    }
+
+    /**
      * A field of one line of text.
      */
     public static function text(string $name, string $label, string|null $placeholder, string $value = ''): self
