@@ -44,6 +44,30 @@ final class AccountProviderRegistryTest extends EngineTestCase
         $this->assertSame('claude setup-token', $setupToken->command->get());
     }
 
+    public function test_each_provider_finds_its_own_models_and_efforts_by_their_keys(): void
+    {
+        foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
+            foreach ($provider->models() as $model) {
+                $this->assertSame($model, $provider->modelOf($model->key()));
+            }
+
+            foreach ($provider->efforts() as $effort) {
+                $this->assertSame($effort, $provider->effortOf($effort->key()));
+            }
+        }
+    }
+
+    public function test_the_private_files_hold_those_of_every_provider(): void
+    {
+        $registry = $this->app->make(AccountProviderRegistry::class);
+
+        foreach ($registry->all() as $provider) {
+            foreach ($provider->instructionFiles()->privateFiles as $name) {
+                $this->assertContains($name, $registry->privateFiles());
+            }
+        }
+    }
+
     public function test_two_providers_of_one_key_are_refused(): void
     {
         $providers = [

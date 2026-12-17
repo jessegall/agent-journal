@@ -152,6 +152,16 @@ abstract readonly class AccountProvider implements Castable
     abstract public function cheapestModel(): DriverModel;
 
     /**
+     * The provider's model for work that needs judgement, such as leading the work or reviewing a change.
+     */
+    abstract public function strongModel(): DriverModel;
+
+    /**
+     * The provider's model for everyday work, such as finding something out.
+     */
+    abstract public function everydayModel(): DriverModel;
+
+    /**
      * The least the provider's agent may think.
      */
     abstract public function lowestEffort(): DriverEffort;
@@ -283,7 +293,7 @@ abstract readonly class AccountProvider implements Castable
      */
     public function modelOf(string $name): DriverModel
     {
-        $model = array_find($this->models(), static fn (DriverModel $known): bool => $known->value === $name);
+        $model = array_find($this->models(), static fn (DriverModel $known): bool => $known->key() === $name);
 
         return $model ?? throw DriverSettingRefused::modelUnknown($this->key(), $name);
     }
@@ -293,7 +303,7 @@ abstract readonly class AccountProvider implements Castable
      */
     public function effortOf(string $name): DriverEffort
     {
-        $effort = array_find($this->efforts(), static fn (DriverEffort $known): bool => $known->value === $name);
+        $effort = array_find($this->efforts(), static fn (DriverEffort $known): bool => $known->key() === $name);
 
         return $effort ?? throw DriverSettingRefused::effortUnknown($this->key(), $name);
     }

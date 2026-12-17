@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Catalog\ToolkitResolver;
@@ -104,6 +105,16 @@ final class ToolkitResolverTest extends EngineTestCase
         $this->assertRefused($this->searchCatalogue(), 'toolkit.wrong_type', 'rg@1', 'rg@1');
     }
 
+    public function test_a_tool_offering_the_command_of_any_program_the_journal_runs_is_refused(): void
+    {
+        foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
+            $name = $provider->programName();
+            $source = new ListedEntrySource()->kit('box@1', ['shell@1'])->tool('shell@1', 'files@1', [$name])->step('files@1');
+
+            $this->assertRefused($source, 'toolkit.program_name', $name, 'box@1');
+        }
+    }
+
     public function test_a_reserved_or_badly_named_program_is_refused(): void
     {
         $reserved = new ListedEntrySource()->kit('box@1', ['shell@1'])->tool('shell@1', 'files@1', ['sh'])->step('files@1');
@@ -179,7 +190,7 @@ final class ToolkitResolverTest extends EngineTestCase
     {
         $chosen = array_map(self::reference(...), $pins);
 
-        return new ToolkitResolver()->resolve($chosen, $source->entries(...));
+        return $this->app->make(ToolkitResolver::class)->resolve($chosen, $source->entries(...));
     }
 
     /**

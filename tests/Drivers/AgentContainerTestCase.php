@@ -58,7 +58,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $runId = $this->dispatch(new CreateDriverRunCommand($actorId, 'inbox:chat', DriverRun::hashOf('run-token'), StreamJsonDriver::class, None::create()))->id;
 
-        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->sole());
 
         $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch', None::create());
 
@@ -95,6 +95,10 @@ abstract class AgentContainerTestCase extends EngineTestCase
      */
     protected function lastExec(): ExecStart
     {
-        return $this->docker->execs[array_key_last($this->docker->execs)]['start'];
+        $last = array_last($this->docker->execs);
+
+        $this->assertNotNull($last);
+
+        return $last['start'];
     }
 }

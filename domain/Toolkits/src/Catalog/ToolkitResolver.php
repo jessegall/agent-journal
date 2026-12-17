@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Catalog;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitManifestData;
@@ -16,6 +18,8 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
  */
 final readonly class ToolkitResolver
 {
+    public function __construct(private AccountProviderRegistry $providers) {}
+
     /**
      * The manifest of the chosen kits, reading the entries of the newest pins at a time.
      *
@@ -27,7 +31,7 @@ final readonly class ToolkitResolver
      */
     public function resolve(array $chosen, callable $entriesOf): ToolkitManifestData
     {
-        $resolution = new Resolution($this->loaded($chosen, $entriesOf, []));
+        $resolution = new Resolution($this->loaded($chosen, $entriesOf, []), $this->driverPrograms());
 
         foreach ($chosen as $reference) {
             $root = $resolution->entryAt([], EntryLink::toolkit($reference));
@@ -52,7 +56,7 @@ final readonly class ToolkitResolver
         $pin = $entry->reference->pin();
         $linked = array_values($entry->linkedPins());
         $loaded = $this->loaded($linked, $entriesOf, [$pin => true]);
-        $resolution = new Resolution([...$loaded, $pin => $entry]);
+        $resolution = new Resolution([...$loaded, $pin => $entry], $this->driverPrograms());
 
         $this->visit($entry, [], $resolution);
 
@@ -163,5 +167,17 @@ final readonly class ToolkitResolver
         $resolution->complete($reference, $height);
 
         return $height;
+    }
+
+    /**
+     * The command name of every program the journal runs.
+     *
+     * @return list<string>
+     */
+    private function driverPrograms(): array
+    {
+        $providers = $this->providers->all();
+
+        return array_map(static fn (AccountProvider $provider): string => $provider->programName(), $providers);
     }
 }

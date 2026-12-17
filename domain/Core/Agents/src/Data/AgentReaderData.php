@@ -95,24 +95,35 @@ final class AgentReaderData extends RecordReaderData
             return [];
         }
 
+        $models = $agent->offeredModels();
+        $efforts = $agent->offeredEfforts();
+
         return [
-            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model),
-            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort),
+            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model, $models),
+            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort, $efforts),
         ];
     }
 
     /**
-     * One setting of the agent with a choice for each value its driver offers beside the current one, which is marked.
+     * One setting of the agent with a choice for each value its program offers, the current one marked.
+     *
+     * @param  string  $title
+     * @param  string  $agentId
+     * @param  string  $setting
+     * @param  DriverModel|DriverEffort  $current
+     * @param  list<DriverModel|DriverEffort>  $offered
+     * @return ReaderSettingData
      */
     private static function settingOf(
         string $title,
         string $agentId,
         string $setting,
         DriverModel|DriverEffort $current,
+        array $offered,
     ): ReaderSettingData {
         $choices = [];
 
-        foreach ($current::cases() as $value) {
+        foreach ($offered as $value) {
             $key = $value->key();
             $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agentId, [$setting => $key]);
             $isCurrent = $key === $current->key();

@@ -196,6 +196,24 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function strongModel(): DriverModel
+    {
+        return Model::Opus;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function everydayModel(): DriverModel
+    {
+        return Model::Sonnet;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function lowestEffort(): DriverEffort
     {
         return Effort::Low;

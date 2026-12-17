@@ -49,9 +49,9 @@ final readonly class DriverEffortCast implements CastsAttributes
     public function set(Model $model, string $key, mixed $value, array $attributes): string
     {
         if (is_string($value)) {
-            return (string) $this->get($model, $key, $value, $attributes)->value;
+            return $this->get($model, $key, $value, $attributes)->key();
         }
 
-        return (string) $value->value;
+        return $value->key();
     }
 }

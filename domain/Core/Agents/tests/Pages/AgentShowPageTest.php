@@ -10,6 +10,8 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Projects\Models\ScratchVolume;
@@ -78,6 +80,20 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'))
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null));
+    }
+
+    public function test_the_reader_offers_the_models_and_efforts_of_the_agents_own_program_in_its_order(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentOn($this->codexAccount('Work'));
+        $provider = new CodexAccountProvider();
+        $models = array_map(static fn (DriverModel $model): string => $model->key(), $provider->models());
+        $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $provider->efforts());
+
+        $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.settings.0.choices', fn (Collection $choices): bool => $choices->pluck('label')->all() === $models)
+            ->where('reader.settings.1.choices', fn (Collection $choices): bool => $choices->pluck('label')->all() === $efforts));
     }
 
     public function test_a_busy_agent_offers_force_with_the_reason_it_is_busy(): void

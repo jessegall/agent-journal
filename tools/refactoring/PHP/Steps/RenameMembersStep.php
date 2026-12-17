@@ -456,6 +456,8 @@ final readonly class RenameMembersStep implements RefactorStep
         $finder = new NodeFinder();
 
         foreach ($files as $file) {
+            $imports = self::importsOf($file['statements']);
+
             foreach ($finder->findInstanceOf($file['statements'], Node\Stmt\ClassLike::class) as $type) {
                 if ($type->namespacedName === null) {
                     continue;
@@ -481,14 +483,22 @@ final readonly class RenameMembersStep implements RefactorStep
                 }
 
                 $self = $type->namespacedName->toString();
+                $namespace = $type->namespacedName->slice(0, -1)?->toString() ?? '';
                 $properties = [];
                 $propertyTypes = [];
+                $classStrings = self::classStringsIn($type->getDocComment()?->getText() ?? '', $imports, $namespace);
 
                 foreach ($type->getProperties() as $property) {
                     foreach ($property->props as $item) {
                         $properties[] = $item->name->toString();
 
                         $propertyTypes[$item->name->toString()] = self::typeName($property->type, $self);
+
+                        $varType = self::classStringOfVar($property->getDocComment()?->getText() ?? '', $imports, $namespace);
+
+                        if ($varType !== null) {
+                            $classStrings[$item->name->toString()] = $varType;
+                        }
                     }
                 }
 
@@ -535,6 +545,7 @@ final readonly class RenameMembersStep implements RefactorStep
                     'parent' => $parent,
                     'property' => $properties,
                     'propertyTypes' => $propertyTypes,
+                    'classStrings' => $classStrings,
                     'returns' => $returns,
                     'constant' => $constants,
                 ];
@@ -681,6 +692,8 @@ final readonly class RenameMembersStep implements RefactorStep
             default => static fn (Node\Expr $receiver): string => self::receiverIn(self::receiverType($receiver, $index), $family),
         };
 
+        $holdsFamilyClass = static fn (Node\Expr $class): bool => isset($family[self::classStringType($class, $index) ?? '']);
+
         foreach (array_keys($family) as $type) {
             if (in_array($new, $index[$type][$what], true)) {
                 throw self::nameTaken($type, $what, $new);
@@ -694,7 +707,7 @@ final readonly class RenameMembersStep implements RefactorStep
             $found = [];
 
             foreach ($nodes as $node) {
-                array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $static));
+                array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $holdsFamilyClass, $static));
 
                 if (self::isInstanceUse($node, $what, $old) && $receiverOf($node->var) === self::UNKNOWN) {
                     $unresolved[] = $path.':'.$node->getStartLine();
@@ -833,7 +846,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @param  string|null  $class
      * @param  Node  $name
-     * @param  'propertyTypes'|'returns'  $type
+     * @param  'propertyTypes'|'returns'|'classStrings'  $type
      * @param  array  $index
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
@@ -866,6 +879,107 @@ final readonly class RenameMembersStep implements RefactorStep
         }
 
         return null;
+    }
+
+    /**
+     * The class a value holding a class name stands for, when it is a property whose doc comment types it as
+     * class-string of a class; null when the code does not say.
+     *
+     * @param  Node\Expr  $value
+     * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
+     *     classStrings: array<string, string>, returns: array<string, string|null>}>  $index
+     * @return string|null
+     */
+    private static function classStringType(Node\Expr $value, array $index): string|null
+    {
+        $isFetch = $value instanceof Node\Expr\PropertyFetch || $value instanceof Node\Expr\NullsafePropertyFetch;
+
+        if (! $isFetch) {
+            return null;
+        }
+
+        return self::memberType(self::receiverType($value->var, $index), $value->name, 'classStrings', $index);
+    }
+
+    /**
+     * The aliases a file imports classes under, each with the full name it stands for.
+     *
+     * @param  list<Node>  $statements
+     * @return array<string, string>
+     */
+    private static function importsOf(array $statements): array
+    {
+        $imports = [];
+
+        foreach (new NodeFinder()->findInstanceOf($statements, Node\Stmt\Use_::class) as $use) {
+            foreach ($use->uses as $item) {
+                $imports[$item->getAlias()->toString()] = $item->name->toString();
+            }
+        }
+
+        return $imports;
+    }
+
+    /**
+     * The class-string properties a class doc comment declares with @property, each with the full name of its class.
+     *
+     * @param  string  $documentation
+     * @param  array<string, string>  $imports
+     * @param  string  $namespace
+     * @return array<string, string>
+     */
+    private static function classStringsIn(string $documentation, array $imports, string $namespace): array
+    {
+        preg_match_all('/@property(?:-read)?\s+class-string<([\\\\\w]+)>\s+\$(\w+)/', $documentation, $matches, PREG_SET_ORDER);
+
+        $classStrings = [];
+
+        foreach ($matches as [, $written, $name]) {
+            $classStrings[$name] = self::docClassName($written, $imports, $namespace);
+        }
+
+        return $classStrings;
+    }
+
+    /**
+     * The full name of the class a property's @var doc comment types it as class-string of; null when it does not.
+     *
+     * @param  string  $documentation
+     * @param  array<string, string>  $imports
+     * @param  string  $namespace
+     * @return string|null
+     */
+    private static function classStringOfVar(string $documentation, array $imports, string $namespace): string|null
+    {
+        if (preg_match('/@var\s+class-string<([\\\\\w]+)>/', $documentation, $match) !== 1) {
+            return null;
+        }
+
+        return self::docClassName($match[1], $imports, $namespace);
+    }
+
+    /**
+     * The full name a class written in a doc comment stands for, by the file's imports and namespace.
+     *
+     * @param  string  $written
+     * @param  array<string, string>  $imports
+     * @param  string  $namespace
+     * @return string
+     */
+    private static function docClassName(string $written, array $imports, string $namespace): string
+    {
+        if (str_starts_with($written, '\\')) {
+            return ltrim($written, '\\');
+        }
+
+        $first = explode('\\', $written)[0];
+        $rest = substr($written, strlen($first));
+
+        return match (true) {
+            isset($imports[$first]) => $imports[$first].$rest,
+            $namespace === '' => $written,
+            default => $namespace.'\\'.$written,
+        };
     }
 
     /**
@@ -1035,6 +1149,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * @param  string  $new
      * @param  array<string, true>  $family
      * @param  Closure(Node\Expr): string  $receiverOf
+     * @param  Closure(Node\Expr): bool  $holdsFamilyClass
      * @param  bool  $isStatic
      * @return list<array{int, int, string}>
      */
@@ -1045,6 +1160,7 @@ final readonly class RenameMembersStep implements RefactorStep
         string $new,
         array $family,
         Closure $receiverOf,
+        Closure $holdsFamilyClass,
         bool $isStatic = false,
     ): array {
         $sites = [];
@@ -1063,6 +1179,7 @@ final readonly class RenameMembersStep implements RefactorStep
         if ($what === 'method' && $isStatic) {
             $named = match (true) {
                 $node instanceof Node\Stmt\ClassMethod => isset($family[self::declaringType($node)]) ? $node->name : null,
+                $node instanceof Node\Expr\StaticCall && $node->class instanceof Node\Expr => $holdsFamilyClass($node->class) ? $node->name : null,
                 $node instanceof Node\Expr\StaticCall => self::doesStaticCallReach($node, $family) ? $node->name : null,
                 default => null,
             };

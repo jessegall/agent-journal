@@ -90,7 +90,7 @@ final class FolderScanWatcherTest extends EngineTestCase
 
         $report = $this->scan(time() + 60);
 
-        $this->assertSame([], $report['changes'] ?? []);
+        $this->assertSame([], $report['changes']);
     }
 
     public function test_many_changed_files_are_all_reported_in_batches(): void
@@ -168,10 +168,10 @@ final class FolderScanWatcherTest extends EngineTestCase
     }
 
     /**
-     * Runs the scan on the work folder and gives back the report it left, empty when it reported nothing.
+     * Runs the scan on the work folder and gives back the report it left, with no changes when it reported nothing.
      *
      * @param  int  $cutoff
-     * @return array<string, mixed>
+     * @return array{changes: list<array<string, mixed>>}
      */
     private function scan(int $cutoff): array
     {
@@ -189,7 +189,7 @@ final class FolderScanWatcherTest extends EngineTestCase
         ])->throw();
 
         $reports = File::glob("{$this->root}/home/.journal-scan/*/report.json");
-        $report = $reports === [] ? '{}' : File::get($reports[0]);
+        $report = $reports === [] ? '{"changes": []}' : File::get($reports[0]);
 
         array_map(File::delete(...), $reports);
 

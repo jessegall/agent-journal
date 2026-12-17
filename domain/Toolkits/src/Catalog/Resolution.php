@@ -51,11 +51,9 @@ final class Resolution
     private const string CONTROL_CHARACTER = '/[\x00-\x1f\x7f]/';
 
     /**
-     * Command names of the journal and the drivers in every agent's image, which no tool may offer.
+     * Command names of the journal and the shell in every agent's image, which no tool may offer beside the programs'.
      */
     private const array RESERVED_PROGRAMS = [
-        'claude',
-        'codex',
         'env',
         'journal',
         'sh',
@@ -85,8 +83,9 @@ final class Resolution
 
     /**
      * @param  array<string, FrozenEntryData>  $loaded  every entry read for the choice, keyed by pin
+     * @param  list<string>  $driverPrograms  the command name of every program the journal runs, which no tool may offer
      */
-    public function __construct(private readonly array $loaded) {}
+    public function __construct(private readonly array $loaded, private readonly array $driverPrograms) {}
 
     /**
      * The entry the link names, refused when it is missing or of another type than the link names.
@@ -299,7 +298,9 @@ final class Resolution
             foreach ($definition->programs as $program => $source) {
                 $isCommandName = preg_match(self::PROGRAM_NAME, $program) === 1;
 
-                if (! $isCommandName || in_array($program, self::RESERVED_PROGRAMS, true)) {
+                $isReserved = in_array($program, [...self::RESERVED_PROGRAMS, ...$this->driverPrograms], true);
+
+                if (! $isCommandName || $isReserved) {
                     throw ToolkitRefused::programName($program);
                 }
 

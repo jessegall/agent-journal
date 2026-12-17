@@ -100,7 +100,7 @@ final class TerminalDriverTest extends EngineTestCase
             /**
              * @param  list<string>  $refusals
              */
-            public function __construct(private array &$refusals) {}
+            public function __construct(public array &$refusals) {}
 
             #[Override]
             public function addTokens(int $tokens): void {}

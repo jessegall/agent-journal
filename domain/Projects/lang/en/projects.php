@@ -176,7 +176,7 @@ return [
     'pages.setups.local.line' => 'Agents work directly in your folder. Nothing is copied.',
     'pages.setups.local.new_command_label' => 'New command',
     'pages.setups.local.step_lines.agents_run_in' => 'Agents run in your project\'s folder.',
-    'pages.setups.local.step_lines.they_use_your' => 'They use your Claude Code or Codex login.',
+    'pages.setups.local.step_lines.they_use_your' => 'They use the login of the program on your machine.',
     'pages.setups.local.step_lines.your_machine_must' => 'Your machine must be on while they work.',
     'pages.setups.local.title' => 'Local project',
     'pages.setups.local.waiting_label' => 'Waiting for you to run the command',

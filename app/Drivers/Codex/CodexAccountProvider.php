@@ -182,6 +182,24 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function strongModel(): DriverModel
+    {
+        return Model::Astra;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function everydayModel(): DriverModel
+    {
+        return Model::Sol;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function lowestEffort(): DriverEffort
     {
         return Effort::Low;

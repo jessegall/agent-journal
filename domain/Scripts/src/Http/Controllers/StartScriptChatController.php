@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
@@ -17,7 +18,11 @@ use Illuminate\Routing\Redirector;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class StartScriptChatController
 {
-    public function __construct(private ChatApi $chat, private Redirector $redirect) {}
+    public function __construct(
+        private ChatApi $chat,
+        private Redirector $redirect,
+        private AccountProviderRegistry $providers,
+    ) {}
 
     /**
      * Starts a chat about the script with its first message, and goes to it beside the editor.
@@ -25,12 +30,13 @@ final readonly class StartScriptChatController
     public function __invoke(ScriptRequest $scriptRequest, StartScriptChatRequest $request): RedirectResponse
     {
         $script = $scriptRequest->record();
+        $profile = ScriptEditorProfile::values($this->providers->all()[0]);
 
         $chatId = $this->chat->startSubjectChat(
             RecordReference::of($script),
             $script->name,
             ScriptEditorProfile::KEY,
-            ScriptEditorProfile::values(),
+            $profile,
             $request->body(),
             $request->files(),
         );

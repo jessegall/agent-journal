@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -26,10 +27,11 @@ final readonly class ImageInstructionValidator extends CodeValidator
         .'|RUN\b.*--mount=)~mi';
 
     /**
-     * The instruction copy.
+     * A COPY or ADD of instructions or skills: any Markdown file, which covers every program's instruction files and
+     * their overrides, a skills folder or an instructions folder.
      */
     public const string INSTRUCTION_COPY = '~^\s*(?:COPY|ADD)\b.*'
-        .'(?:SKILL\.md|CLAUDE\.md|AGENTS\.md|/skills\b|instructions)~mi';
+        .'(?:\.md\b|/skills\b|instructions)~mi';
 
     /**
      * A COPY or ADD of a configuration file: settings, JSON, TOML, YAML, INI or environment files. The package lists an
@@ -65,7 +67,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'image-instructions:1';
+        return 'image-instructions:2';
     }
 
     /**
@@ -209,6 +211,19 @@ final readonly class ImageInstructionValidator extends CodeValidator
             public function test_no_image_build_copies_an_agents_instructions_or_skills(): void
             {
                 $this->assertNoResults($this->faultPlacesOf('instruction'));
+            }
+
+            public function test_a_copy_of_any_programs_instruction_file_is_an_instruction_copy(): void
+            {
+                foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
+                    $format = $provider->instructionFiles();
+
+                    foreach ([...$format->files, ...$format->privateFiles] as $name) {
+                        $line = "COPY {$name} /home/agent/";
+
+                        $this->assertMatchesRegularExpression(ImageInstructionValidator::INSTRUCTION_COPY, $line);
+                    }
+                }
             }
 
             public function test_no_image_build_but_a_drivers_copies_a_configuration_file(): void

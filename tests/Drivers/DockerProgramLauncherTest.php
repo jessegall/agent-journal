@@ -7,9 +7,9 @@ namespace Tests\Drivers;
 use App\Drivers\AgentContainer;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerProgramLauncher;
+use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Drivers\Data\ProgramImageData;
@@ -67,7 +67,10 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $this->assertSame(['JOURNAL_TOKEN' => 't1'], $turn->environment);
 
-        $provider = $turn->command[array_key_last($turn->command)];
+        $provider = array_last($turn->command);
+
+        $this->assertIsString($provider);
+
         $turnPath = substr($provider, strrpos($provider, ' ') + 1, -strlen(',setsid'));
 
         $this->assertMatchesRegularExpression('#^/run/journal-driver/[0-9a-z]{26}$#', $turnPath);

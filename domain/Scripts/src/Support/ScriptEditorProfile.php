@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
-use App\Drivers\Claude\Model;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\ToolType;
 
 /**
@@ -20,16 +19,17 @@ final readonly class ScriptEditorProfile
     public const string KEY = 'scripts.script-editor';
 
     /**
-     * The profile's values as this version of the journal brings them.
+     * The profile's values as this version of the journal brings them, on the provider's everyday model.
      *
+     * @param  AccountProvider  $provider
      * @return array<string, mixed>
      */
-    public static function values(): array
+    public static function values(AccountProvider $provider): array
     {
         return [
             'name' => __('scripts.script_editor_profile.values.name'),
-            'program' => ClaudeAccountProvider::KEY,
-            'model' => Model::Sonnet->value,
+            'program' => $provider->key(),
+            'model' => $provider->everydayModel()->key(),
             'brief' => __('scripts.script_editor_profile.brief'),
             'access' => [
                 'tools' => [

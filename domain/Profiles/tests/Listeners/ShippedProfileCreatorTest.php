@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Listeners;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
@@ -22,5 +23,17 @@ final class ShippedProfileCreatorTest extends EngineTestCase
         $names = $this->domain(ProfilesApi::class)->all()->pluck('name')->all();
 
         $this->assertSame([Profile::DEFAULT_NAME, 'Researcher', 'Reviewer'], $names);
+    }
+
+    public function test_the_shipped_profiles_run_the_strong_and_the_everyday_model_of_the_first_program(): void
+    {
+        $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+
+        $provider = $this->app->make(AccountProviderRegistry::class)->all()[0];
+        $models = $this->domain(ProfilesApi::class)->all()->pluck('model', 'name')->all();
+
+        $this->assertSame($provider->strongModel()->key(), $models[Profile::DEFAULT_NAME]);
+        $this->assertSame($provider->strongModel()->key(), $models['Reviewer']);
+        $this->assertSame($provider->everydayModel()->key(), $models['Researcher']);
     }
 }

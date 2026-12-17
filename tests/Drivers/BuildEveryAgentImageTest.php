@@ -44,7 +44,7 @@ final class BuildEveryAgentImageTest extends EngineTestCase
     {
         Facades\Queue::fake();
 
-        $this->artisan('agent-images:build')->assertSuccessful();
+        $this->assertSame(0, Facades\Artisan::call('agent-images:build'));
 
         Facades\Queue::assertPushedOn('images', BuildEveryAgentImage::class, $this->isOnImageConnection(...));
     }

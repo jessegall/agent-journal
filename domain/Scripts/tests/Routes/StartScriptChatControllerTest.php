@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
@@ -50,7 +51,11 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->memberIdsOf($chat->id), [$actor->getKey()]));
 
-        $this->assertSame('scripts.script-editor', $this->domain(ProfilesApi::class)->ofAgent($agentIds[0])->get()->key->get());
+        $profile = $this->domain(ProfilesApi::class)->ofAgent($agentIds[0])->get();
+        $provider = $this->app->make(AccountProviderRegistry::class)->all()[0];
+
+        $this->assertSame('scripts.script-editor', $profile->key->get());
+        $this->assertSame($provider->everydayModel()->key(), $profile->model);
     }
 
     public function test_a_message_without_a_word_starts_nothing(): void

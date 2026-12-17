@@ -33,7 +33,7 @@ final class IndexAgentsTool extends IndexTool
         return [
             'agent' => $record->number,
             'name' => $record->name,
-            'model' => $record->model->value,
+            'model' => $record->model->key(),
         ];
     }
 

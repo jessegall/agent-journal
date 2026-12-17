@@ -112,9 +112,9 @@ return [
 
     'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
     'mcp.tools.create.description' => 'Makes an existing actor an agent, with a name and the next agent number.',
-    'mcp.tools.create.driver.description' => 'The driver the agent runs on, such as claude.stream-json.',
-    'mcp.tools.create.effort.description' => 'The effort the agent runs at, such as medium.',
-    'mcp.tools.create.model.description' => 'The model the agent runs, such as sonnet.',
+    'mcp.tools.create.driver.description' => 'The driver the agent runs on.',
+    'mcp.tools.create.effort.description' => 'The effort the agent runs at, one its driver\'s program offers.',
+    'mcp.tools.create.model.description' => 'The model the agent runs, one its driver\'s program offers.',
     'mcp.tools.create.name.description' => 'The agent\'s name.',
     'mcp.tools.create.participant.description' => 'The id of the actor that becomes the agent.',
     'mcp.tools.delete.agent.description' => 'The number of the agent.',
@@ -186,7 +186,7 @@ return [
 
     'settings.description' => 'When an agent runs a command the journal does not know, it must say what the command does within this many steps.',
     'settings.label' => 'Explain unknown commands within',
-    'settings.offline_after.description' => 'An agent that does nothing for this long shows as offline, and its container stops.',
+    'settings.offline_after.description' => 'An agent that does nothing for this long shows as offline, and the container it worked in stops, if it has one.',
     'settings.offline_after.label' => 'Offline after',
     'settings.offline_after.unit' => 'minutes',
     'settings.unit' => 'steps',

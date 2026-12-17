@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Reflection\Reflector;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -22,6 +22,7 @@ use PhpParser\Node\Expr\Match_;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Switch_;
+use ReflectionClass;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -206,24 +207,21 @@ final readonly class ComparedValueScan extends CodeValidator
             }
 
             /**
-             * Each place in the folders that compares a value with a driver's identity, as path:line.
+             * Each place in the folders that compares a value with another driver's identity, as path:line.
              *
              * @param  list<string>  $folders
              * @return list<string>
              */
             private function validatesIn(array $folders): array
             {
-                [$names, $namespaces] = $this->driverIdentities();
+                $owners = $this->driverOwners();
                 $validations = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(ComparedValueScan::class, $folders) as $path => $values) {
-                    $isSameFolder = array_any($namespaces, fn (string $folder, string $namespace) => str_starts_with($path, $folder.'/'));
+                    $others = array_filter($owners, fn (array $owner): bool => ! str_starts_with($path, $owner['folder'].'/'));
 
-                    foreach ($isSameFolder ? [] : $values as $compared) {
-                        $namesDriver = in_array($compared['value'], $names, true)
-                            || array_any(array_keys($namespaces), fn (string $namespace) => str_starts_with($compared['value'], $namespace.'\\'));
-
-                        if ($namesDriver) {
+                    foreach ($values as $compared) {
+                        if (array_any($others, fn (array $owner): bool => $this->names($owner, $compared['value']))) {
                             $validations[] = substr($path, strlen(base_path()) + 1).':'.$compared['line'];
                         }
                     }
@@ -233,65 +231,48 @@ final readonly class ComparedValueScan extends CodeValidator
             }
 
             /**
-             * Every driver's key and every provider's word, and the folder of each driver's namespace.
+             * Each provider's namespace, the folder it lies in, and the words that name it: its key, its program's
+             * name and the key of each of its drivers.
              *
-             * @return array{list<string>, array<string, string>}
+             * @return list<array{namespace: string, folder: string, words: list<string>}>
              */
-            private function driverIdentities(): array
+            private function driverOwners(): array
             {
-                $names = [];
-                $namespaces = [];
+                return array_map($this->ownerOf(...), $this->app->make(AccountProviderRegistry::class)->all());
+            }
 
-                foreach ([
-                    'Claude',
-                    'Codex',
-                ] as $program) {
-                    $folder = base_path("app/Drivers/{$program}");
-
-                    $namespaces["App\\Drivers\\{$program}"] = $folder;
-
-                    foreach (ParsedFile::filesMatching("{$folder}/*.php") as $file) {
-                        $names = [
-                            ...$names,
-                            ...$this->identitiesOf($file),
-                        ];
-                    }
-                }
+            /**
+             * The namespace, folder and words of one provider.
+             *
+             * @param  AccountProvider  $provider
+             * @return array{namespace: string, folder: string, words: list<string>}
+             */
+            private function ownerOf(AccountProvider $provider): array
+            {
+                $class = new ReflectionClass($provider);
+                $driverKeys = array_map(static fn (string $driver): string => $driver::key(), $provider->drivers());
 
                 return [
-                    array_values(array_unique($names)),
-                    $namespaces,
+                    'namespace' => $class->getNamespaceName(),
+                    'folder' => dirname((string) $class->getFileName()),
+                    'words' => [
+                        $provider->key(),
+                        $provider->programName(),
+                        ...$driverKeys,
+                    ],
                 ];
             }
 
             /**
-             * The KEY and PROVIDER words a class of a driver's folder declares, and the key a driver states.
+             * Whether the compared value is one of the provider's words or a class of its namespace.
              *
-             * @param  string  $file
-             * @return list<string>
+             * @param  array{namespace: string, folder: string, words: list<string>}  $owner
+             * @param  string  $value
+             * @return bool
              */
-            private function identitiesOf(string $file): array
+            private function names(array $owner, string $value): bool
             {
-                $words = [];
-
-                foreach (ParsedFile::fromPath($file)->classNames() as $class) {
-                    if (Reflector::matchesType($class, Driver::class)) {
-                        $words[] = $class::key();
-                    }
-
-                    foreach ([
-                        'KEY',
-                        'PROVIDER',
-                    ] as $constant) {
-                        $name = "{$class}::{$constant}";
-
-                        if (defined($name)) {
-                            $words[] = (string) constant($name);
-                        }
-                    }
-                }
-
-                return $words;
+                return in_array($value, $owner['words'], true) || str_starts_with($value, $owner['namespace'].'\\');
             }
         };
     }

@@ -469,6 +469,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
                     $this->receiverCase('UniqueUnknown', 'an unknown receiver is renamed when one class has it'),
                     $this->receiverCase('SharedUnknown', 'an unknown receiver is left when classes share it'),
                     $this->receiverCase('OutsideClass', 'a call on a class outside the project is left'),
+                    $this->receiverCase('ClassStringValue', 'a static call through a class name held in a property is renamed'),
                     $this->enumCase(),
                     $this->localVariableCase(),
                 ];
