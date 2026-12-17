@@ -1,7 +1,8 @@
 #!/bin/sh
 # Lists the files of the folder at FOLDER for a transfer, one line each, fields split by tabs: head <commit or none>,
 # file <tracked|untracked> <mode> <blob> <bytes> <path>, unsupported <path>, and base <mode> <blob> <path> per file of
-# the commit BASE, or base-missing <commit> when the folder's Git does not hold it. .git, .journal and CLAUDE.local.md stay out.
+# the commit BASE, or base-missing <commit> when the folder's Git does not hold it. .git, .journal and the programs'
+# private files, one name to a line in PRIVATE_FILES, stay out.
 set -eu
 
 main() {
@@ -44,10 +45,21 @@ leave_out_private() {
     local state path
     while IFS='	' read -r state path; do
         case "/$path/" in
-            /.journal/* | */.git/* | */CLAUDE.local.md/) continue ;;
+            /.journal/* | */.git/*) continue ;;
         esac
         printf '%s\t%s\n' "$state" "$path"
-    done
+    done | leave_out_program_files
+}
+
+# Leaves out each path whose file name is one of PRIVATE_FILES, in any folder.
+leave_out_program_files() {
+    local names
+    names=$(printf '%s\n' "${PRIVATE_FILES:-}" | grep -v '^$' | sed 's#[]\\/.*^$|+?(){}[]#\\&#g' | paste -sd '|' -)
+    if [ -z "$names" ]; then
+        cat
+        return
+    fi
+    grep -vE "(	|/)($names)\$" || :
 }
 
 print_files() {

@@ -1045,7 +1045,7 @@ return [
     'terminal_texts.tools.files_not_packed' => 'The journal could not pack the files. Look again and get.',
     'terminal_texts.tools.files_not_taken' => 'The journal did not take the files. Look again and send.',
     'terminal_texts.tools.history_heading' => 'History to send:',
-    'terminal_texts.tools.history_holds_private_file' => 'The history holds a private file such as CLAUDE.local.md. Send without --history.',
+    'terminal_texts.tools.history_holds_private_file' => 'The history holds a private file of your program or the journal\'s folder. Send without --history.',
     'terminal_texts.tools.history_not_read' => 'The history could not be read. Send without --history, or try again.',
     'terminal_texts.tools.history_summary' => ':commits commits, :bytes bytes, digest :digest',
     'terminal_texts.tools.journal_asked_for_file' => 'The journal asked for a file that is not offered: :path',

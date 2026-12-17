@@ -102,6 +102,26 @@ final class PreviewProjectTransferTest extends EngineTestCase
         $this->assertSame([['README', 'added', 'contents']], array_map(self::describe(...), $preview->sending));
     }
 
+    public function test_the_private_files_a_program_names_stay_out_of_the_list_in_any_folder(): void
+    {
+        $folder = sys_get_temp_dir().'/transfer-list-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/docs");
+
+        File::put("{$folder}/CLAUDE.local.md", 'mine');
+        File::put("{$folder}/docs/CLAUDE.local.md", 'mine');
+        File::put("{$folder}/notes.md", 'n');
+
+        $kept = $this->listOf($folder, '', 'CLAUDE.local.md');
+        $unnamed = $this->listOf($folder, '', '');
+
+        File::deleteDirectory($folder);
+
+        $this->assertStringNotContainsString('CLAUDE.local.md', $kept);
+        $this->assertStringContainsString('notes.md', $kept);
+        $this->assertStringContainsString('docs/CLAUDE.local.md', $unnamed);
+    }
+
     public function test_a_listing_that_does_not_end_fails_the_transfer(): void
     {
         $this->actor();
@@ -122,11 +142,12 @@ final class PreviewProjectTransferTest extends EngineTestCase
     /**
      * What the list script prints for the folder, with the files of the base commit when one is given.
      */
-    private function listOf(string $folder, string $base): string
+    private function listOf(string $folder, string $base, string $privateFiles = ''): string
     {
         $environment = [
             'FOLDER' => $folder,
             'BASE' => $base,
+            'PRIVATE_FILES' => $privateFiles,
         ];
 
         return Process::env($environment)->run(['sh', base_path(self::LIST_SCRIPT)])->throw()->output();

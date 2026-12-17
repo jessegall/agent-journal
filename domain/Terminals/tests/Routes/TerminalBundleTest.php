@@ -56,6 +56,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "a\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         $environment = [
@@ -102,6 +103,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "mine\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         $environment = [
@@ -136,6 +138,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "b\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         $environment = [
@@ -229,7 +232,9 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/outside/secret", "mine\n");
 
         Facades\File::link("{$root}/outside", "{$root}/project/linked");
+
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         Facades\Process::path("{$root}/outside")->run(['tar', '-cf', "{$root}/files.tar", 'secret'])->throw();
@@ -396,6 +401,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/journal/README", "journal\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         Facades\Process::path("{$root}/journal")->run(['tar', '-cf', "{$root}/files.tar", 'README'])->throw();

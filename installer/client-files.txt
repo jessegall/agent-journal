@@ -45,6 +45,7 @@ offline/link-confirm.json	resources/terminal/offline/link-confirm.json
 offline/old-logins.json	resources/terminal/offline/old-logins.json
 offline/running-conversations.json	resources/terminal/offline/running-conversations.json
 offline/switch-key.json	resources/terminal/offline/switch-key.json
+private-files	resources/terminal/private-files
 project-tools.sh	resources/terminal/project-tools.sh
 run-process.sh	resources/terminal/run-process.sh
 run-provider.sh	resources/terminal/run-provider.sh

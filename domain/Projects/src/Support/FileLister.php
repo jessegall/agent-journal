@@ -7,6 +7,7 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Models\ProjectStorage;
 use PhpOption\Option;
@@ -39,6 +40,7 @@ final readonly class FileLister
     public function __construct(
         private ShortLivedContainerRunner $containers,
         private FolderSourceResolver $folderSources,
+        private AccountProviderRegistry $providers,
     ) {}
 
     /**
@@ -54,6 +56,7 @@ final readonly class FileLister
         $environment = [
             'FOLDER' => self::MOUNTED_FOLDER,
             'BASE' => $base->getOrElse(''),
+            'PRIVATE_FILES' => implode("\n", $this->privateFiles()),
         ];
 
         $source = $this->folderSources->sourceOf($storage);
@@ -63,6 +66,25 @@ final readonly class FileLister
         ], self::SECONDS_LIMIT);
 
         return self::listIn($result);
+    }
+
+    /**
+     * The names of the private files of every program, which no transfer carries.
+     *
+     * @return list<string>
+     */
+    private function privateFiles(): array
+    {
+        $names = [];
+
+        foreach ($this->providers->all() as $provider) {
+            $names = [
+                ...$names,
+                ...$provider->instructionFiles()->privateFiles,
+            ];
+        }
+
+        return $names;
     }
 
     /**

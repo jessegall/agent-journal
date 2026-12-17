@@ -15,7 +15,7 @@ start_transfer() {
     case "$direction" in send|get) ;; *) fail "$(text_of tools.choose_send_get)" ;; esac
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     header=$(key_header)
-    list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail "$(text_of tools.files_not_listed)"
+    list=$(list_project_files) || fail "$(text_of tools.files_not_listed)"
     answer=$(printf '%s\n' "$list" | curl -fsS -H "@$header" --data-urlencode "direction=$direction" \
         --data-urlencode 'list@-' "$origin/projects/transfers") || fail "$(text_of tools.list_not_taken)"
     rm -f "$header"
@@ -78,7 +78,7 @@ send_files() {
     archive=$(mktemp)
     choose_paths "$preview" "$@" > "$paths"
     [ -s "$paths" ] || fail "$(text_of tools.nothing_send)"
-    list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail "$(text_of tools.files_not_listed)"
+    list=$(list_project_files) || fail "$(text_of tools.files_not_listed)"
     digest=$(printf '%s' "$list" | sha256_of)
     refuse_unlisted_paths "$paths" "$list"
     pack_files "$paths" "$archive"
@@ -160,11 +160,12 @@ post_files() {
 }
 
 # A git bundle of the folder's whole history after showing its branches, commits, size and digest; refused with 1 when
-# any commit holds CLAUDE.local.md or the .journal folder, also one deleted later, and with 2 when Git cannot read it.
+# any commit holds a program's private file or the .journal folder, also one deleted later, and with 2 when Git cannot
+# read it.
 bundle_history() {
     local bundle names
     names=$(git -C "$JOURNAL_PROJECT_ROOT" log --all --format= --name-only) || return 2
-    if printf '%s\n' "$names" | grep -qE '(^|/)CLAUDE\.local\.md$|^\.journal/'; then
+    if holds_private_path "$names"; then
         return 1
     fi
     bundle=$(mktemp)
@@ -176,6 +177,17 @@ bundle_history() {
             bytes "$(wc -c < "$bundle" | tr -d ' ')" digest "$(sha256_of < "$bundle")"
     } >&2
     printf '%s' "$bundle"
+}
+
+# The project's files for a transfer, without the programs' private files the bundle lists.
+list_project_files() {
+    env FOLDER="$JOURNAL_PROJECT_ROOT" PRIVATE_FILES="$(cat "$JOURNAL_BUNDLE/private-files")" sh "$JOURNAL_BUNDLE/host/file-list.sh"
+}
+
+# Whether a path of the list lies in the .journal folder or names a private file of a program, as the bundle lists them.
+holds_private_path() {
+    printf '%s\n' "$1" | grep -q '^\.journal/' && return 0
+    printf '%s\n' "$1" | sed 's|.*/||' | grep -qxF -f "$JOURNAL_BUNDLE/private-files"
 }
 
 # Stops the send, saying why the history is not sent: a private file in it, or a history Git could not read.
@@ -219,7 +231,7 @@ get_files() {
     paths=$(mktemp)
     choose_paths "$preview" "$@" > "$paths"
     [ -s "$paths" ] || fail "$(text_of tools.nothing_get)"
-    list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail "$(text_of tools.files_not_listed)"
+    list=$(list_project_files) || fail "$(text_of tools.files_not_listed)"
     digest=$(printf '%s' "$list" | sha256_of)
     curl -fsS -H "@$header" -F "digest=$digest" -F "paths=<$paths" "$origin/projects/transfers/$transfer/files" > /dev/null ||
         fail "$(text_of tools.choice_not_taken)"
@@ -253,7 +265,7 @@ wait_until_ready() {
 # from the archive or deleted when the journal no longer has it. Each placed path is logged, so a second run goes on.
 place_files() {
     local answer=$1 archive=$2 keep=$3 kind path expected current list
-    list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail "$(text_of tools.files_not_listed)"
+    list=$(list_project_files) || fail "$(text_of tools.files_not_listed)"
     mkdir -p "$keep"
     touch "$keep/log"
     : > "$keep/left"
