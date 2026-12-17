@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tests\Http;
+namespace Domain\Chat\Tests\Support;
 
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Pages\ActionMarkRegistry;
 use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\ToolIndex;
 use App\Mcp\Tools\StartProcessTool;
+use Domain\Chat\Support\ActionMarkRegistry;
 
-#[EngineTest(ActionMarkRegistry::class)]
+#[Tests(ActionMarkRegistry::class)]
 final class ActionMarkRegistryTest extends EngineTestCase
 {
     public function test_every_enabled_tool_has_exactly_one_action(): void

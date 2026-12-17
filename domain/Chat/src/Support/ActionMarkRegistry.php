@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages;
+namespace Domain\Chat\Support;
 
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\JournalTool;
 use App\Enums\Icon;
+use App\Http\Pages\ActionDefinition;
 use App\Http\Pages\Contracts\ActionMark;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
-use App\Http\Pages\Exceptions\ActionMarkConflict;
 use App\Mcp\ToolIndex;
 use App\Mcp\Tools\StartProcessTool;
+use Domain\Chat\Exceptions\ActionMarkConflict;
 use PhpOption\Option;
 
 /**
@@ -52,7 +53,7 @@ final class ActionMarkRegistry
             ...self::providedBy($domains),
         ] as $owner => $definitions) {
             foreach ($definitions as $definition) {
-                $named = $definition->claimedIn($named);
+                $named = self::claimedIn($named, $definition->claims());
                 $defaults = self::withDefault($defaults, $owner, $definition);
 
                 $this->keep($owner, $definition);
@@ -193,7 +194,7 @@ final class ActionMarkRegistry
      */
     private static function processAction(): array
     {
-        $line = new MarkPreview(__('core.action_marks.process'), Icon::Terminal);
+        $line = new MarkPreview(__('chat.action_marks.process'), Icon::Terminal);
 
         return [
             ToolIndex::ENGINE => [
@@ -207,7 +208,7 @@ final class ActionMarkRegistry
      */
     private static function engineDefault(): ActionDefinition
     {
-        $line = new MarkPreview(__('core.action_marks.journal'), Icon::Journal);
+        $line = new MarkPreview(__('chat.action_marks.journal'), Icon::Journal);
 
         return new ActionDefinition('journal', MarkStep::Request, $line, isDefault: true);
     }
@@ -222,5 +223,24 @@ final class ActionMarkRegistry
         }
 
         return null;
+    }
+
+    /**
+     * The tools already claimed with the new claims added; refused for a tool claimed twice.
+     *
+     * @param  array<class-string, ActionDefinition>  $named
+     * @param  array<class-string, ActionDefinition>  $claims
+     * @return array<class-string, ActionDefinition>
+     */
+    private static function claimedIn(array $named, array $claims): array
+    {
+        foreach (array_intersect_key($claims, $named) as $tool => $claim) {
+            throw ActionMarkConflict::twoActions($tool, $named[$tool]->key(), $claim->key());
+        }
+
+        return [
+            ...$named,
+            ...$claims,
+        ];
     }
 }

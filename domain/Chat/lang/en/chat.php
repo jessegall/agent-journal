@@ -323,4 +323,9 @@ return [
     'mark_summary.preview_label' => 'About',
     'mark_summary.request_refused' => 'Request refused',
     'mark_summary.unknown_tool' => 'Tool request',
+
+    // ----------[ Action Marks ]----------
+
+    'action_marks.journal' => 'Journal request',
+    'action_marks.process' => 'Process',
 ];

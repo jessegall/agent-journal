@@ -11,7 +11,6 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
-use App\Http\Pages\ActionMarkRegistry;
 use App\Http\Pages\Contracts\RecordCard;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
@@ -50,7 +49,6 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->singleton(RecordCardRegistry::class);
 
         $this->app->scoped(LiveGroupCollector::class);
-        $this->app->scoped(ActionMarkRegistry::class);
 
         $this->app->singleton(ToolIndex::class, self::toolIndexOf(...));
 

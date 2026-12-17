@@ -582,7 +582,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.text', __('memory.mark.saved'))
-            ->where('entries.items.1.text', __('core.action_marks.journal'))
+            ->where('entries.items.1.text', __('chat.action_marks.journal'))
             ->where('entries.items.2.text', $labels->labelOf('Bash'))
             ->where('entries.items.3.text', __('chat.mark_summary.unknown_tool')));
     }

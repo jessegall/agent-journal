@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Http\Pages\ActionDefinition;
-use App\Http\Pages\ActionMarkRegistry;
 use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;

@@ -6,7 +6,7 @@ namespace App\Mcp;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
-use App\Http\Pages\Exceptions\ActionMarkConflict;
+use App\Mcp\Exceptions\ToolNameConflict;
 use Illuminate\Contracts\Container\Container;
 use Laravel\Mcp\Server\Tool;
 use PhpOption\Option;
@@ -108,7 +108,7 @@ final class ToolIndex
             $taken = $this->named[$name] ?? null;
 
             if ($taken !== null) {
-                throw ActionMarkConflict::twoTools($name, $taken, $class);
+                throw ToolNameConflict::twoTools($name, $taken, $class);
             }
 
             $this->named[$name] = $class;

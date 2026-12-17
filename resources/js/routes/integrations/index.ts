@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults, validateParameters } from './../../wayfinder'
 import imports from './imports'
+import publications from './publications'
 import git from './git'
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
@@ -367,6 +368,7 @@ show.head = (args: { integration: string | number } | [integration: string | num
 const integrations = {
     script: Object.assign(script, script),
     imports: Object.assign(imports, imports),
+    publications: Object.assign(publications, publications),
     git: Object.assign(git, git),
     connect: Object.assign(connect, connect),
     approve: Object.assign(approve, approve),

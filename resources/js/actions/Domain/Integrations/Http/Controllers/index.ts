@@ -1,5 +1,6 @@
 import ShowConnectScriptController from './ShowConnectScriptController'
 import ShowCloneCredentialsController from './ShowCloneCredentialsController'
+import ShowPushCredentialsController from './ShowPushCredentialsController'
 import ShowAgentGitCredentialsController from './ShowAgentGitCredentialsController'
 import UpdateIntegrationAccountController from './UpdateIntegrationAccountController'
 import RenewIntegrationAccountController from './RenewIntegrationAccountController'
@@ -11,6 +12,7 @@ import ChooseGithubAccountSetupController from './ChooseGithubAccountSetupContro
 const Controllers = {
     ShowConnectScriptController: Object.assign(ShowConnectScriptController, ShowConnectScriptController),
     ShowCloneCredentialsController: Object.assign(ShowCloneCredentialsController, ShowCloneCredentialsController),
+    ShowPushCredentialsController: Object.assign(ShowPushCredentialsController, ShowPushCredentialsController),
     ShowAgentGitCredentialsController: Object.assign(ShowAgentGitCredentialsController, ShowAgentGitCredentialsController),
     UpdateIntegrationAccountController: Object.assign(UpdateIntegrationAccountController, UpdateIntegrationAccountController),
     RenewIntegrationAccountController: Object.assign(RenewIntegrationAccountController, RenewIntegrationAccountController),

@@ -7,7 +7,6 @@ namespace App\Http\Pages;
 use App\Http\Pages\Contracts\ActionMark;
 use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
-use App\Http\Pages\Exceptions\ActionMarkConflict;
 use App\Mcp\JournalTool;
 use Override;
 
@@ -67,23 +66,12 @@ final readonly class ActionDefinition implements ActionMark
     }
 
     /**
-     * The claims of tools so far with this action's own tools added; a tool another action claims is refused.
+     * Each of the definition's own tools, claimed by it.
      *
-     * @param  array<string, self>  $named
-     * @return array<string, self>
+     * @return array<class-string, self>
      */
-    public function claimedIn(array $named): array
+    public function claims(): array
     {
-        foreach ($this->tools as $tool) {
-            $previous = $named[$tool] ?? null;
-
-            if ($previous !== null) {
-                throw ActionMarkConflict::twoActions($tool, $previous->key(), $this->name);
-            }
-
-            $named[$tool] = $this;
-        }
-
-        return $named;
+        return array_fill_keys($this->tools, $this);
     }
 }
