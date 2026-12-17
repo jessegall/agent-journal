@@ -52,8 +52,6 @@ return [
     'frontend.image.same' => 'Agents keep the same commands.',
     'frontend.image.discard' => 'Discard',
     'frontend.image.save' => 'Save',
-    'frontend.image.unsaved' => 'Not saved',
-    'frontend.image.unsaved_line' => 'Agents don’t have this yet. Save to build it.',
     'frontend.image.restore' => 'Restore',
     'frontend.image.restore_named' => 'Restore save :number',
     'frontend.image.base' => 'Base image',
@@ -134,13 +132,7 @@ return [
 
     // ----------[ Images ]----------
 
-    'images.title' => 'Images',
-    'images.line' => 'An image is what an agent starts with: the base image, and the toolkits you put on it. Each profile has one.',
-    'images.hint' => 'Open one to change it, or drag a toolkit onto it.',
-    'images.phone_hint' => 'Open one to change it.',
     'images.bare' => 'No toolkits',
-    'images.base' => 'Base image',
-    'images.description' => 'Image of :name: :toolkits, :state',
     'images.empty_notice.title' => 'No images yet',
     'images.empty_notice.text' => 'Choose a profile beside the list to give its agents toolkits.',
     'images.not_installed' => ':name couldn\'t be installed',
@@ -150,10 +142,6 @@ return [
     'images.new.profile_label' => 'Profile',
     'images.new.profile_placeholder' => 'Choose a profile',
     'images.new.new_profile' => 'New profile',
-
-    // ----------[ Phone Tabs ]----------
-
-    'phone_tabs.label' => 'Show',
 
     // ----------[ Domain ]----------
 

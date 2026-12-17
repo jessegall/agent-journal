@@ -262,8 +262,6 @@ export const texts = {
     "toolkits.frontend.image.take_out": "Take out :name",
     "toolkits.frontend.image.taken_out": "Taken out",
     "toolkits.frontend.image.takes_away": "Takes away",
-    "toolkits.frontend.image.unsaved": "Not saved",
-    "toolkits.frontend.image.unsaved_line": "Agents don’t have this yet. Save to build it.",
     "toolkits.frontend.image.up": "Move up",
     "toolkits.frontend.image.waiting": "Reading the toolkits",
     "toolkits.frontend.placement.add": "Add to image",
