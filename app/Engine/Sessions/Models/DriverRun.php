@@ -76,6 +76,8 @@ use PhpOption\Some;
  * @property-read int|null $hook_calls_count
  * @property-read Collection<int, DriverRunHookCall> $newestHookCalls
  * @property-read int|null $newest_hook_calls_count
+ * @property-read Collection<int, DriverRunHookCall> $newestTurnBounds
+ * @property-read int|null $newest_turn_bounds_count
  * @property-read Collection<int, DriverRunHookCall> $refusedStops
  * @property-read int|null $refused_stops_count
  *

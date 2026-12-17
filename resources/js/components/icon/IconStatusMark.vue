@@ -7,7 +7,7 @@ import type { IconStatus } from "./iconStatus";
 /**
  * A round mark on the corner of an icon's tile, half the tile's width so it grows and shrinks with it, saying where
  * the record or run it stands for is: locked, busy, waiting for somebody (three dots on amber), done (a white tick on
- * green), failed (a white ! on red) or ended.
+ * green), failed (a white ! on red), ended, on the user's machine (a laptop on green) or on GitHub (its mark on dark).
  */
 
 // ----------[ Setup ]----------
@@ -29,6 +29,8 @@ const FILLS: Record<IconStatus, string> = {
     done: "bg-tone-good text-white",
     failed: "bg-danger text-white",
     ended: "bg-bg",
+    local: "bg-tone-good text-white",
+    github: "bg-text text-bg",
 };
 </script>
 
@@ -56,6 +58,12 @@ const FILLS: Record<IconStatus, string> = {
             </template>
             <template #busy>
                 <Spinner class="size-[80cqh]!" />
+            </template>
+            <template #local>
+                <Icon name="laptop" class="size-[62cqh]!" />
+            </template>
+            <template #github>
+                <Icon name="github" class="size-[62cqh]!" />
             </template>
             <template #ended>
                 <span class="size-[45%] rounded-full bg-text-4" />

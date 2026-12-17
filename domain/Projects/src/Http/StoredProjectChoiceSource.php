@@ -146,7 +146,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     private function choiceOf(Project $project, Actor $actor): ProjectChoiceData
     {
         $link = $project->findLink();
-        $remote = self::remoteOf($project);
+        $remote = $project->remoteAddress();
         $isFolderOffered = ! $this->isWrittenInByOthers($project, $actor);
         $isCopyOffered = self::isCopyOffered($link, $remote);
         $isUnavailable = ! $isFolderOffered && ! $isCopyOffered;
@@ -251,26 +251,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * The address of the Git repository the project's linked folder reported; none without one.
-     *
-     * @return Option<string>
-     */
-    private static function remoteOf(Project $project): Option
-    {
-        return $project->findLink()->flatMap(self::linkRemoteOf(...));
-    }
-
-    /**
-     * The address of the Git repository the link reported; none when its folder is no repository.
-     *
-     * @return Option<string>
-     */
-    private static function linkRemoteOf(ProjectLink $link): Option
-    {
-        return $link->remote;
-    }
-
-    /**
      * The folder the link reported on the user's machine; none while it waits.
      *
      * @return Option<string>
@@ -319,8 +299,8 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private static function gitFirst(Project $first, Project $second): int
     {
-        $firstHasGit = self::remoteOf($first)->isDefined();
-        $secondHasGit = self::remoteOf($second)->isDefined();
+        $firstHasGit = $first->remoteAddress()->isDefined();
+        $secondHasGit = $second->remoteAddress()->isDefined();
 
         return [
             ! $firstHasGit,

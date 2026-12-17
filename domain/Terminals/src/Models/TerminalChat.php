@@ -54,7 +54,7 @@ use PhpOption\Some;
  * @property Option<string> $continue_until
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
- * @property-read bool $can_type
+ * @property bool $can_type
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> latestUsed(int $count)

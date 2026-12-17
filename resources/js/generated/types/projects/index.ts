@@ -76,6 +76,7 @@ export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
 readonly startsChat: boolean,
+readonly remote: string | null,
 };
 export type CreateProjectLeftover = {
 readonly projectName: string,

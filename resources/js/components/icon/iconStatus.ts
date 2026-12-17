@@ -1,6 +1,6 @@
 import type { IconMark } from "@/generated/types/core";
 
-const ICON_STATUSES: readonly IconMark[] = ["locked", "busy", "waiting", "done", "failed", "ended"];
+const ICON_STATUSES: readonly IconMark[] = ["locked", "busy", "waiting", "done", "failed", "ended", "local", "github"];
 
 /** Where the record or run an icon stands for is, as the server names it. */
 export type IconStatus = IconMark;

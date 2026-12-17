@@ -750,7 +750,7 @@ readonly MaskedPaths?: string[],
 readonly ReadonlyPaths?: string[],
 };
 export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock';
-export type IconMark = 'locked' | 'busy' | 'waiting' | 'done' | 'failed' | 'ended';
+export type IconMark = 'locked' | 'busy' | 'waiting' | 'done' | 'failed' | 'ended' | 'local' | 'github';
 export type ImageChange = {
 readonly operation: ImageOperation,
 readonly installation: string,

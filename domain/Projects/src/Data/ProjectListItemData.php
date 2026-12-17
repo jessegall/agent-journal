@@ -21,8 +21,12 @@ final class ProjectListItemData extends ListPageItemData
         $href = route('projects.show', $project->id);
         $item = self::of($project->id, $project->name, Icon::Project, $href)->withLine($project->folderLocation()->getOrElse(''));
 
+        if ($project->remote->isDefined()) {
+            return $item->withMark('github', __('projects.list.cloned_label'));
+        }
+
         foreach ($project->linkStatus() as $status) {
-            $item = $status->markOn($item);
+            return $status->markOn($item);
         }
 
         return $item;

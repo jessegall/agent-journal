@@ -9,12 +9,19 @@ use App\Engine\Data\JournalData;
 use App\Engine\Domains\Attributes\ChildValue;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
+use Spatie\LaravelData\Optional;
 
 /**
  * What a new project is made with.
  */
 final class CreateProjectData extends JournalData
 {
+    /**
+     * @param  string  $name
+     * @param  string  $folder
+     * @param  bool  $startsChat
+     * @param  string|Optional  $remote  the address of the Git repository the project is cloned from; left out for any other
+     */
     public function __construct(
         #[Trimmed]
         #[Max(120)]
@@ -24,5 +31,19 @@ final class CreateProjectData extends JournalData
         public readonly string $folder,
         #[ChildValue]
         public readonly bool $startsChat = false,
+        #[Max(1000)]
+        public readonly string|Optional $remote = new Optional(),
     ) {}
+
+    /**
+     * A project cloned from the Git repository at the address, named after it, with no folder of its own yet.
+     */
+    public static function clonedFrom(string $remote): self
+    {
+        return self::from([
+            'name' => basename($remote, '.git'),
+            'folder' => '',
+            'remote' => $remote,
+        ]);
+    }
 }

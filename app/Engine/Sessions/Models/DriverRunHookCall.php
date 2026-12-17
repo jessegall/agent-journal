@@ -55,6 +55,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsNewestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> turnBounds()
  * @method static \App\Engine\Domains\ModelQuery<static> unrefused()
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCall(string $toolName, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCallIds(list<string> $driverCallIds)

@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ List ]----------
+
+    'list.cloned_label' => 'Cloned from GitHub',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Give agents a folder or a repository to work in, on this machine or in the journal.',

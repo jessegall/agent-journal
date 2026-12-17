@@ -46,6 +46,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->assertSame('hello', $project->name);
         $this->assertSame(1, $project->countVolumeStorages());
         $this->assertFalse($project->hasLink());
+        $this->assertSame('https://github.com/'.self::READABLE_REPOSITORY.'.git', $project->remote->get());
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.fields', fn (Collection $fields): bool => $fields->contains('label', __('integrations.reader_extension.cloning'))));

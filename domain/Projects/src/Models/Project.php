@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\DiskSpace;
@@ -99,6 +100,7 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property bool $docker_allowed
  * @property string|null $joined_project_id
+ * @property Option<string> $remote
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
@@ -178,6 +180,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         return [
             'docker_allowed' => 'boolean',
+            'remote' => OptionCast::class,
         ];
     }
 
@@ -1435,6 +1438,19 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         return $this->findLink()
             ->filter($this->isLinkUnderWay(...))
             ->map(static fn (ProjectLink $link): ProjectLinkStatus => $link->status);
+    }
+
+    /**
+     * The address of the project's Git repository: what its linked folder reported, or what it was cloned from; none
+     * for a project without one.
+     *
+     * @return Option<string>
+     */
+    public function remoteAddress(): Option
+    {
+        $linkRemote = $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->remote);
+
+        return $linkRemote->orElse($this->remote);
     }
 
     /**

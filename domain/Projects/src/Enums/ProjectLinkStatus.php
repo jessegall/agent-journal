@@ -46,7 +46,7 @@ enum ProjectLinkStatus: string
     {
         return match ($this) {
             self::Waiting => $item->withMark('busy', $this->label()),
-            self::Linked => $item->withMark('done', $this->label()),
+            self::Linked => $item->withMark('local', $this->label()),
         };
     }
 }

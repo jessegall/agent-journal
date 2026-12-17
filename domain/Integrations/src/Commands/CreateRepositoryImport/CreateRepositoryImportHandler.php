@@ -87,8 +87,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
      */
     private function createFilledProject(CreateRepositoryImportData $data): StorageOperationResource
     {
-        $projectData = CreateProjectData::from(['name' => basename($data->repository), 'folder' => '']);
-        $project = $this->projects->create($projectData);
+        $project = $this->projects->create(CreateProjectData::clonedFrom("https://github.com/{$data->repository}.git"));
 
         return $this->projects->reserveImportDestination($project->id);
     }

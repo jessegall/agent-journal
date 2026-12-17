@@ -11,14 +11,18 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\PageMenu;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ProjectsIndexPage::class)]
 final class ProjectsIndexPageTest extends EngineTestCase
 {
+    use SeedsLinks;
+
     public function test_the_projects_show_newest_number_first(): void
     {
         $this->project();
@@ -30,6 +34,27 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Projects')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));
+    }
+
+    public function test_a_linked_folder_shows_a_laptop_and_a_cloned_project_shows_github(): void
+    {
+        $this->actor();
+
+        $projects = $this->domain(ProjectsApi::class);
+        $linked = $projects->create(CreateProjectData::from(['name' => 'Shop', 'folder' => '']));
+        $linkedProject = Project::query()->findOrFail($linked->id);
+
+        $this->sendReport($linkedProject, $this->linkOf($linkedProject)->oneTimeCode()->get());
+
+        $projects->create(CreateProjectData::from([
+            'name' => 'hello',
+            'folder' => '',
+            'remote' => 'https://github.com/someone/hello.git',
+        ]));
+
+        $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.mark', 'github')
+            ->where('results.items.1.mark', 'local'));
     }
 
     public function test_the_page_offers_a_new_project_action(): void
