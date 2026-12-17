@@ -9,6 +9,7 @@ use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Http\Data\ReaderSettingData;
+use App\Http\Data\UsageData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -31,6 +32,7 @@ final class ChatAgentData extends JournalData implements Contextual
      * @param  list<ReaderSettingData>  $settings
      * @param  string  $contextMenu  the mark of the agent's own menu
      * @param  Option<string>  $settingsNote  what the menu says in place of the settings its driver cannot change
+     * @param  Option<UsageData>  $context  how full the agent's context is; none while it reports none
      */
     public function __construct(
         #[Ulid]
@@ -44,5 +46,7 @@ final class ChatAgentData extends JournalData implements Contextual
         public readonly string $contextMenu,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $settingsNote,
+        #[WithCastAndTransformer(OptionCast::class, UsageData::class)]
+        public readonly Option $context,
     ) {}
 }

@@ -40,6 +40,22 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertRaisedTimes(HookCalled::class, 2);
     }
 
+    public function test_a_run_keeps_the_newest_context_fill_its_calls_report(): void
+    {
+        $runId = $this->startRun();
+        $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
+        $runs = $this->app->make(DriverRunStore::class);
+
+        $this->record($runId, 'UserPromptSubmit', ['journal_context_percent' => 42]);
+        $this->record($runId, 'PreToolUse');
+
+        $this->assertSame(42, $runs->contextPercentOf([$actorId])->get());
+
+        $this->record($runId, 'Stop', ['journal_context_percent' => 57]);
+
+        $this->assertSame(57, $runs->contextPercentOf([$actorId])->get());
+    }
+
     public function test_a_headless_run_is_one_turn(): void
     {
         $runId = $this->startRun();
@@ -138,11 +154,16 @@ final class RecordHookCallTest extends EngineTestCase
     }
 
     /**
-     * Records a hook call of the run and gives the kept call.
+     * Records a hook call of the run with what its program sent, and gives the kept call.
+     *
+     * @param  string  $runId
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     * @return DriverRunHookCallResource
      */
-    private function record(string $runId, string $event): DriverRunHookCallResource
+    private function record(string $runId, string $event, array $payload = []): DriverRunHookCallResource
     {
-        $call = new HookCall($event, '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall($event, '', None::create(), $payload, ToolType::Other, None::create());
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }

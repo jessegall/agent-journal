@@ -1,4 +1,4 @@
-import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, RecordCardValueData, IconMark, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, RecordCardValueData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
 folder?: FolderPickerData,
@@ -397,6 +397,7 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+readonly usageBar?: UsageData,
 };
 export type ProjectReaderData = {
 readonly title: string,
@@ -650,6 +651,7 @@ readonly mark: string | null,
 readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
+readonly usageBar?: UsageData,
 };
 export type UnusedVolumeResource = {
 readonly id: string,

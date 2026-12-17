@@ -184,6 +184,20 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * How full the context is of the newest running run of these actors that reported it, in whole percent; none while
+     * none of them runs or reported it.
+     *
+     * @param  list<string>  $actorIds
+     * @return Option<int>
+     */
+    public function contextPercentOf(array $actorIds): Option
+    {
+        $run = DriverRun::query()->ofActors($actorIds)->notEnded()->reportingContext()->newestFirst()->option();
+
+        return $run->flatMap(static fn (DriverRun $found): Option => $found->context_percent);
+    }
+
+    /**
      * The newest run of the actor, ended or not; none for an actor that never ran.
      *
      * @param  string  $actorId

@@ -9,6 +9,7 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Data\UsageData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatAgentBarData;
@@ -192,6 +193,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $isLocal = ! $agent->driver::worksInAgentContainer();
         $lineKey = $isLocal ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';
         $line = __($lineKey, ['driver' => $mark->label, 'model' => $agent->model->key()]);
+        $context = $this->runs->contextPercentOf([$agent->actor_id])->map(UsageData::ofContext(...));
 
         return ChatAgentData::from([
             'actorId' => $agent->actor_id,
@@ -202,6 +204,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             'settings' => $settings,
             'contextMenu' => RecordMenu::markOf($agent),
             'settingsNote' => $agent->driver::settingsNote(),
+            'context' => $context,
         ]);
     }
 }

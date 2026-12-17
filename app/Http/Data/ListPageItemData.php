@@ -8,11 +8,13 @@ use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One item of a list page: its key, its label, the line under it, the address it opens, its icon, the mark beside it,
- * such as busy or done, whether its record offers actions in a context menu, and the actions drawn on the item itself.
+ * such as busy or done, whether its record offers actions in a context menu, the actions drawn on the item itself, and
+ * a bar of how much of something it uses, such as an agent's context.
  */
 #[TypeScript]
 class ListPageItemData extends JournalData implements Contextual
@@ -27,6 +29,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  string|null  $markLabel
      * @param  string|null  $contextMenu
      * @param  list<PageActionData>  $actions
+     * @param  UsageData|Optional  $usageBar
      */
     public function __construct(
         public readonly string $key,
@@ -39,6 +42,7 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly string|null $contextMenu = null,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
+        public readonly UsageData|Optional $usageBar = new Optional(),
     ) {}
 
     /**
@@ -96,6 +100,14 @@ class ListPageItemData extends JournalData implements Contextual
     public function withActions(array $actions): static
     {
         return clone ($this, ['actions' => $actions]);
+    }
+
+    /**
+     * The item with a bar of how much of something it uses, such as how full its agent's context is.
+     */
+    public function withUsageBar(UsageData $usageBar): static
+    {
+        return clone ($this, ['usageBar' => $usageBar]);
     }
 
     /**

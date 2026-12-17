@@ -11,8 +11,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
@@ -24,6 +26,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
+use App\Http\Data\UsageData;
 use App\Http\Menus\PageMenu;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\PageRouteRegistrar;
@@ -763,6 +766,23 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->get("/chats/{$headlessChat['chat']}")
             ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', null));
+    }
+
+    public function test_the_agent_menu_shows_how_full_its_agents_context_is_once_its_run_reports_it(): void
+    {
+        $chat = $this->chatWithAgentOn(StreamJsonDriver::class);
+
+        $this->get("/chats/{$chat['chat']}")
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.agent.context', null));
+
+        $runId = $this->startChatRun($chat['agent'], $chat['chat']);
+        $call = new HookCall('PreToolUse', '', None::create(), ['journal_context_percent' => 42], ToolType::Other, None::create());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+
+        $this->get("/chats/{$chat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentBar.agent.context.fraction', 0.42)
+            ->where('agentBar.agent.context.label', UsageData::ofContext(42)->label));
     }
 
     public function test_a_chat_whose_driver_keeps_its_model_says_where_to_change_it_in_place_of_the_choices(): void

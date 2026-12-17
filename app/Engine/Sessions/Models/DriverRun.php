@@ -68,6 +68,7 @@ use PhpOption\Some;
  * @property bool $is_stop_requested
  * @property Option<ProgramImageData> $program_image
  * @property Option<string> $current_turn_id
+ * @property Option<int> $context_percent
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
@@ -95,6 +96,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
  * @method static \App\Engine\Domains\ModelQuery<static> usingImages(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> usingProof(string $proof)
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
@@ -139,6 +141,7 @@ final class DriverRun extends RootModel
     /**
      * @column program_image \PhpOption\Option<\App\Engine\Drivers\Data\ProgramImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
+     * @column context_percent \PhpOption\Option<int>
      *
      * @return array<string, string>
      */
@@ -153,6 +156,7 @@ final class DriverRun extends RootModel
             'is_stop_requested' => 'boolean',
             'current_turn_id' => OptionCast::class,
             'working_folder' => OptionCast::class,
+            'context_percent' => OptionCast::class,
         ];
     }
 
@@ -216,8 +220,8 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Records one hook call of the run, after the ones it has, and raises the event for it; a terminal's program that
-     * ends its session ends the run, as nothing else does, and its next prompt lets go of a stop of the turn before.
+     * Records one hook call of the run, after the ones it has, keeps the context fill it reports, and raises the event for
+     * it; a terminal's program that ends its session ends the run, and its next prompt lets go of a stop of the turn before.
      */
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
@@ -233,6 +237,7 @@ final class DriverRun extends RootModel
 
         $this->current_turn_id = Some::create($turnId)->filterNot(static fn (): bool => $isTurnEnd);
         $this->is_stop_requested = $this->is_stop_requested && ! $isNewTerminalTurn;
+        $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
 
         $this->save();
 
@@ -929,6 +934,17 @@ final class DriverRun extends RootModel
     protected function notEnded(Builder $query): void
     {
         $query->where('is_ended', false);
+    }
+
+    /**
+     * Limits the runs to those whose agent reported how full its context is.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reportingContext(Builder $query): void
+    {
+        $query->whereNotNull('context_percent');
     }
 
     /**

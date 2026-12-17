@@ -9,20 +9,27 @@ use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\UsageData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
+use Domain\Core\Agents\Models\Agent;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use Override;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
@@ -32,6 +39,9 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class AccountsPageLayout extends ListPageLayout
 {
+    #[Hidden, FromContainer(DriverRunStore::class)]
+    public DriverRunStore $runs;
+
     /**
      * The sign-in this tab started, which the add account dialog follows; none before it started one.
      *
@@ -74,11 +84,12 @@ abstract class AccountsPageLayout extends ListPageLayout
         return [
             AccountEvent::class,
             AccountLoginEvent::class,
+            DriverRunEvent::class,
         ];
     }
 
     /**
-     * Draws an account as a list item with its name and provider.
+     * Draws an account as a list item with its name and provider, and how full the context is of the agent working on it.
      *
      * @param  Account  $record
      * @return ListPageItemData
@@ -97,7 +108,21 @@ abstract class AccountsPageLayout extends ListPageLayout
             'icon' => Icon::Accounts,
         ]);
 
-        return $item->withContextMenu(AccountMenu::markOf($record->id));
+        $shown = $this->contextUsageOf($record)->map($item->withUsageBar(...))->getOrElse($item);
+
+        return $shown->withContextMenu(AccountMenu::markOf($record->id));
+    }
+
+    /**
+     * How full the context is of the newest working agent on the account; none while no agent on it reports one.
+     *
+     * @return Option<UsageData>
+     */
+    private function contextUsageOf(Account $account): Option
+    {
+        $actorIds = Agent::query()->onAccount($account->id)->pluck('actor_id')->map(strval(...))->values()->all();
+
+        return $this->runs->contextPercentOf($actorIds)->map(UsageData::ofContext(...));
     }
 
     /**

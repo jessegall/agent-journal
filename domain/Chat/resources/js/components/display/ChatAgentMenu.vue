@@ -3,6 +3,7 @@ import { ref } from "vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Popover from "@components/menu/Popover.vue";
+import UsageBar from "@components/feedback/UsageBar.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
@@ -41,6 +42,11 @@ const isOpen = ref(false);
         </template>
         <div class="flex flex-col" data-agent-menu>
             <ChatAgentMenuHead :agent="menu.agent" />
+            <template v-if="menu.agent.context">
+                <div class="px-3 pt-2.5 pb-1" data-agent-context>
+                    <UsageBar v-bind="menu.agent.context" />
+                </div>
+            </template>
             <template v-if="menu.agent.settings.length > 0">
                 <div class="flex flex-col px-3 py-1" data-agent-settings>
                     <template v-for="setting in menu.agent.settings" :key="setting.title">

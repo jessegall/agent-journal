@@ -17,4 +17,14 @@ final class UsageData extends JournalData
         public readonly float $fraction,
         public readonly string $label,
     ) {}
+
+    /**
+     * The bar of an agent's context filled to this percent of its window.
+     */
+    public static function ofContext(int $percent): self
+    {
+        $label = __('core.usage.context', ['percent' => $percent]);
+
+        return self::from(['fraction' => $percent / 100, 'label' => $label]);
+    }
 }

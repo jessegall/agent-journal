@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Usage ]----------
+
+    'usage.context' => 'Context :percent%',
+
     // ----------[ Frontend ]----------
 
     'frontend.dialog.leave_confirmation.stay' => 'Stay',
