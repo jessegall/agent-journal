@@ -37,7 +37,7 @@ final class ProjectChoiceData extends JournalData
     /**
      * A project whose chat starts here, in the workspaces it offers.
      */
-    public static function startedHere(CreationOptionData $option, bool $isFolderOffered, bool $isCopyOffered): self
+    public static function withWorkspaces(CreationOptionData $option, bool $isFolderOffered, bool $isCopyOffered): self
     {
         return new self($option, None::create(), $isFolderOffered, $isCopyOffered);
     }
@@ -45,7 +45,7 @@ final class ProjectChoiceData extends JournalData
     /**
      * A project whose chat starts from a terminal in its folder on the user's machine, with the line that starts it.
      */
-    public static function startedFromTerminal(CreationOptionData $option, string $startCommand): self
+    public static function withStartCommand(CreationOptionData $option, string $startCommand): self
     {
         return new self($option, Some::create($startCommand), true, false);
     }

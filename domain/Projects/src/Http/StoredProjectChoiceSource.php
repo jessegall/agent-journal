@@ -63,7 +63,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             'icon' => Icon::Add,
         ]);
 
-        return ProjectChoiceData::startedHere($option, true, true);
+        return ProjectChoiceData::withWorkspaces($option, true, true);
     }
 
     /**
@@ -91,7 +91,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         $option = self::optionOf($project, $line, $isUnavailable, $icon);
 
-        return ProjectChoiceData::startedHere($option, $isFolderOffered, $isCopyOffered);
+        return ProjectChoiceData::withWorkspaces($option, $isFolderOffered, $isCopyOffered);
     }
 
     /**
@@ -106,7 +106,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         $startCommand = self::startCommandIn($folder);
 
-        return ProjectChoiceData::startedFromTerminal($option, $startCommand);
+        return ProjectChoiceData::withStartCommand($option, $startCommand);
     }
 
     /**
