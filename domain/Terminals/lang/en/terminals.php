@@ -49,7 +49,7 @@ return [
     'menus.start.account_not_usable' => 'This account cannot run this driver for you. Choose another on the start screen.',
     'menus.settings.title' => 'Settings',
     'menus.settings.working' => ':program is still working.',
-    'menus.settings.next_start' => 'A new account is used the next time you start.',
+    'menus.settings.next_start' => 'Changes are used the next time you start.',
     'menus.settings.back_to' => 'back to :program',
     'menus.chats.title' => 'Earlier conversations',
     'menus.chats.yours' => 'These are your conversations in this folder.',
