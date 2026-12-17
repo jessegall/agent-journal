@@ -14,6 +14,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
@@ -51,6 +52,21 @@ final class WaitingStateTest extends EngineTestCase
      * The title.
      */
     private const string TITLE = 'the test suite';
+
+    /**
+     * The second segment, of a build the agent waits for at the same time.
+     */
+    private const string BUILD_SEGMENT = '01JSEGMENTBBBBBBBBBBBBBBBB';
+
+    /**
+     * The build's command.
+     */
+    private const string BUILD_COMMAND = 'npm run build';
+
+    /**
+     * The build's title.
+     */
+    private const string BUILD_TITLE = 'the build';
 
     /**
      * The notice.
@@ -119,6 +135,41 @@ final class WaitingStateTest extends EngineTestCase
         $this->assertTrue($agents->waitOf($actorId)->isEmpty());
     }
 
+    public function test_two_waits_for_one_command_share_one_wait_and_one_end(): void
+    {
+        $actorId = $this->waitingActor();
+
+        $this->sayWaitingFor($actorId, self::COMMAND, self::TITLE);
+
+        $this->assertSame(1, $this->waitCountOf($actorId));
+
+        $this->stopCommand();
+
+        $this->recordEvents();
+
+        $this->hookOf($actorId, 'PostToolUse');
+
+        $this->assertRaisedTimes(AgentWaitEnded::class, 1);
+    }
+
+    public function test_an_older_wait_that_ends_leaves_the_newer_one_waiting(): void
+    {
+        $actorId = $this->waitingActor();
+
+        $this->runCommand($actorId, self::BUILD_SEGMENT, self::BUILD_COMMAND, 'toolu_2');
+        $this->sayWaitingFor($actorId, self::BUILD_COMMAND, self::BUILD_TITLE);
+
+        $this->assertSame(2, $this->waitCountOf($actorId));
+
+        $this->stopCommand();
+
+        $reply = $this->hookOf($actorId, 'PostToolUse');
+
+        $this->assertStringContainsString(self::NOTICE, $reply->context);
+        $this->assertSame(1, $this->waitCountOf($actorId));
+        $this->assertSame(self::BUILD_TITLE, $this->domain(AgentsApi::class)->waitOf($actorId)->get());
+    }
+
     /**
      * A new actor waiting for npm test, which it started in its shell while it worked in an inbox; gives back the actor's
      * id.
@@ -126,21 +177,47 @@ final class WaitingStateTest extends EngineTestCase
     private function waitingActor(): string
     {
         $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
-        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
 
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
+        $this->runCommand($actorId, self::SEGMENT, self::COMMAND, 'toolu_1');
+        $this->sayWaitingFor($actorId, self::COMMAND, self::TITLE);
 
-        $this->dispatch(new RecordShellSegmentSignalCommand(self::SEGMENT, RecordShellSegmentSignalData::from([
+        return $actorId;
+    }
+
+    /**
+     * Starts the command in the actor's shell as one segment.
+     */
+    private function runCommand(string $actorId, string $segment, string $command, string $toolId): void
+    {
+        $segments = [WrappedSegmentData::from(['id' => $segment, 'text' => $command])];
+
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, $toolId, $command, $command, $segments));
+
+        $this->dispatch(new RecordShellSegmentSignalCommand($segment, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Started,
             'at' => 1.0,
         ])));
+    }
 
-        $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
-            'command' => self::COMMAND,
-            'title' => self::TITLE,
-        ]), Some::create(self::INBOX_ID))));
+    /**
+     * The actor says it waits for the command, while it works in the inbox.
+     */
+    private function sayWaitingFor(string $actorId, string $command, string $title): void
+    {
+        $data = StartAgentWaitData::from([
+            'command' => $command,
+            'title' => $title,
+        ]);
 
-        return $actorId;
+        $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand($data, Some::create(self::INBOX_ID))));
+    }
+
+    /**
+     * How many waits the actor's stack holds.
+     */
+    private function waitCountOf(string $actorId): int
+    {
+        return ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.waiting'])->count();
     }
 
     /**

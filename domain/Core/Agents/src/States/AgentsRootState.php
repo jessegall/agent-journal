@@ -106,7 +106,7 @@ final class AgentsRootState extends ActorState
      * Puts a waiting state on the stack when the actor says it waits for one of its running commands.
      *
      * @param  AgentWaitStarted  $event
-     * @return Generator<mixed, WaitingState>
+     * @return Generator<mixed, ActorState>
      */
     public function onAgentWaitStarted(AgentWaitStarted $event): Generator
     {
@@ -116,14 +116,14 @@ final class AgentsRootState extends ActorState
             return;
         }
 
-        $waiting = new WaitingState();
+        $values = [
+            'segmentId' => $event->segmentId,
+            'command' => $event->command,
+            'title' => $event->title,
+            'inboxId' => $event->inboxId->getOrElse(null),
+        ];
 
-        $waiting->segmentId = $event->segmentId;
-        $waiting->command = $event->command;
-        $waiting->title = $event->title;
-        $waiting->inboxId = $event->inboxId->getOrElse(null);
-
-        yield $waiting;
+        yield $this->states->build(WaitingState::class, $values, $this->actorId);
     }
 
     // ----------[ Internals ]----------

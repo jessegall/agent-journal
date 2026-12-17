@@ -23,7 +23,7 @@ use PhpOption\Option;
  * An agent waiting for a command it started: it may end its turn, and it gets a notice, or a new turn, when the command
  * ends.
  */
-#[State(Actor::class, 'agents.waiting')]
+#[State(Actor::class, 'agents.waiting', uniqueBy: ['segmentId'])]
 final class WaitingState extends ActorState
 {
     /**
