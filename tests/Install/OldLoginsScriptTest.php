@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
@@ -47,6 +48,18 @@ final class OldLoginsScriptTest extends EngineTestCase
         $this->assertDirectoryExists("{$docker->home}/project/.journal/server/chat-1");
     }
 
+    public function test_a_folder_with_the_login_file_of_any_program_is_listed(): void
+    {
+        foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
+            $docker = $this->worldWithOldLogin($provider->loginFile());
+
+            $run = $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'CHOICE' => 'keep']);
+
+            $this->assertSame(0, $run->exitCode, $run->errorOutput);
+            $this->assertSame(["{$docker->home}/project/.journal/server/chat-1"], $this->listedFolders($docker));
+        }
+    }
+
     /**
      * The folders the screen was given to list.
      *
@@ -63,13 +76,13 @@ final class OldLoginsScriptTest extends EngineTestCase
     /**
      * A project whose journal folder holds a chat folder of the earlier layout with a login in it.
      */
-    private function worldWithOldLogin(): RecordedDocker
+    private function worldWithOldLogin(string $loginFile = 'auth.json'): RecordedDocker
     {
         $this->docker = RecordedDocker::missing();
 
         mkdir("{$this->docker->home}/project/.journal/server/chat-1", 0755, true);
 
-        touch("{$this->docker->home}/project/.journal/server/chat-1/auth.json");
+        touch("{$this->docker->home}/project/.journal/server/chat-1/{$loginFile}");
 
         return $this->docker;
     }

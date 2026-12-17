@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\TerminalMenus\Files;
+
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Http\TerminalMenus\Contracts\PregeneratedFile;
+use Override;
+
+/**
+ * The name of each program's login file, one to a line, as each provider names its own; the terminal scripts read it
+ * to find a folder that holds a login.
+ */
+final readonly class LoginFilesFile implements PregeneratedFile
+{
+    public function __construct(private AccountProviderRegistry $providers) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function path(): string
+    {
+        return 'resources/terminal/login-files';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function contents(): string
+    {
+        $names = [];
+
+        foreach ($this->providers->all() as $provider) {
+            $names[] = $provider->loginFile();
+        }
+
+        sort($names);
+
+        return implode("\n", $names)."\n";
+    }
+}

@@ -10,6 +10,7 @@ use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
+use App\Http\TerminalMenus\Files\LoginFilesFile;
 use App\Http\TerminalMenus\Files\SkipFlagsFile;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\ChooseServerMenu;
@@ -115,6 +116,7 @@ final class TerminalFileWriter extends Command
     private const array FILES = [
         TerminalTextsFile::class,
         SkipFlagsFile::class,
+        LoginFilesFile::class,
     ];
 
     /**

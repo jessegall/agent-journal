@@ -43,10 +43,19 @@ old_chat_folders() {
     for folder in "$JOURNAL_SERVER_FOLDER"/*; do
         [ -d "$folder" ] && [ ! -L "$folder" ] || continue
         [ "${folder##*/}" != bundles ] || continue
-        if [ -e "$folder/.credentials.json" ] || [ -e "$folder/auth.json" ]; then
+        if holds_login "$folder"; then
             printf '%s\n' "$folder"
         fi
     done
+}
+
+# Whether the folder holds the login file of any program, as the bundle's list names them.
+holds_login() {
+    local name
+    while IFS= read -r name; do
+        [ -n "$name" ] && [ -e "$1/$name" ] && return 0
+    done < "$JOURNAL_BUNDLE/login-files"
+    return 1
 }
 
 remove_old_chat_folders() {

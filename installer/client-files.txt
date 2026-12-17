@@ -34,6 +34,7 @@ lib/transfer-files.sh	resources/terminal/lib/transfer-files.sh
 lib/unsent-text.jq	resources/terminal/lib/unsent-text.jq
 lib/wake/claude.sh	resources/terminal-programs/claude/lib/wake/claude.sh
 lib/wake/codex.sh	resources/terminal-programs/codex/lib/wake/codex.sh
+login-files	resources/terminal/login-files
 menu-state.jq	resources/terminal/menu-state.jq
 offline/choose-server.json	resources/terminal/offline/choose-server.json
 offline/disconnected.json	resources/terminal/offline/disconnected.json
