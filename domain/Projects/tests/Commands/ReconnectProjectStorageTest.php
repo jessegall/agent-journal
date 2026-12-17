@@ -55,6 +55,21 @@ final class ReconnectProjectStorageTest extends EngineTestCase
         Bus::assertDispatched(InspectFolder::class, static fn (InspectFolder $job): bool => $job->storageId === $storage->id);
     }
 
+    public function test_a_folder_is_refused_and_left_as_it_was_where_the_installation_has_no_host_folders(): void
+    {
+        $project = $this->projectWith(ProjectStorageStatus::Missing);
+        $storage = $project->getFolderStorage();
+
+        config(['journal.projects.host_folders' => false]);
+
+        $this->assertThrows(fn () => $this->reconnect($project, $storage, '/srv/work/atlas-moved'), ProjectRefused::class);
+
+        $kept = $storage->fresh();
+
+        $this->assertSame('/srv/work/atlas', $kept->location);
+        $this->assertSame(ProjectStorageStatus::Missing, $kept->status);
+    }
+
     public function test_a_ready_folder_is_not_reconnected(): void
     {
         $project = $this->projectWith(ProjectStorageStatus::Ready);

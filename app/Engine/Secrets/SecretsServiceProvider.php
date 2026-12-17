@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets;
 
+use App\Engine\Secrets\Console\CredentialServiceValidator;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Http\CredentialServiceController;
 use Illuminate\Support\Facades\Route;
@@ -26,10 +27,15 @@ final class SecretsServiceProvider extends ServiceProvider
     }
 
     /**
-     * In the credentials container only, serves the three operations with no session and no sign-in.
+     * Offers the command that proves the credentials service works, and, in the credentials container only, serves the
+     * three operations with no session and no sign-in.
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([CredentialServiceValidator::class]);
+        }
+
         if (! config('journal.secrets.serves')) {
             return;
         }

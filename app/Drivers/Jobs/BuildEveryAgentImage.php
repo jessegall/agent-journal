@@ -20,6 +20,11 @@ final class BuildEveryAgentImage implements BusMessage, ShouldQueue
     public string $connection = 'images';
 
     /**
+     * The queue the image workers read.
+     */
+    public string $queue = 'images';
+
+    /**
      * An image build may take longer than the queue worker's own time limit.
      */
     public int $timeout = 1800;

@@ -247,6 +247,19 @@ return [
 
         /*
         |--------------------------------------------------------------------------
+        | Host folders
+        |--------------------------------------------------------------------------
+        |
+        | Whether a project may use a folder of the server. An installation whose
+        | agents reach projects only through volumes, such as one on a cluster,
+        | turns it off, and every folder a project is given is refused.
+        |
+        */
+
+        'host_folders' => env('JOURNAL_HOST_FOLDERS', 'yes') === 'yes',
+
+        /*
+        |--------------------------------------------------------------------------
         | Project Docker store
         |--------------------------------------------------------------------------
         |

@@ -26,7 +26,8 @@ trait RequestsFolderAccess
      */
     private function requestFolderAccess(Project $project, string $folder): Generator
     {
-        $storage = $project->connectFolder(ConnectProjectFolderData::from(['folder' => $folder]));
+        $data = ConnectProjectFolderData::from(['folder' => $folder]);
+        $storage = $project->connectFolder($this->sharedFolder->availability(), $data);
 
         yield from $this->requestAccessTo($project, $storage, $folder);
     }

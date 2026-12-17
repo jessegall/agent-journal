@@ -14,6 +14,7 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Events\ProjectUpdated;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -56,6 +57,33 @@ final class UpdateProjectTest extends EngineTestCase
         $request = implode(' ', ['give', $storage->id, self::NEW_FOLDER]);
 
         $this->assertStringContainsString($request, file_get_contents("{$exports}/asked.list"));
+    }
+
+    public function test_a_folder_is_refused_and_nothing_written_where_the_installation_has_no_host_folders(): void
+    {
+        $project = $this->project();
+        $before = $this->domain(ProjectsApi::class)->findOrFail($project->id)->getFolderStorage();
+        $data = UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6, 'folder' => self::NEW_FOLDER]);
+
+        config(['journal.projects.host_folders' => false]);
+
+        $this->assertThrows(fn () => $this->dispatch(new UpdateProjectCommand($project->id, $data)), ProjectRefused::class);
+
+        $kept = $this->domain(ProjectsApi::class)->findOrFail($project->id);
+
+        $this->assertSame($project->name, $kept->name);
+        $this->assertSame($before->location, $kept->getFolderStorage()->location);
+    }
+
+    public function test_a_change_without_a_folder_passes_where_the_installation_has_no_host_folders(): void
+    {
+        $project = $this->project();
+
+        config(['journal.projects.host_folders' => false]);
+
+        $updated = $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6])));
+
+        $this->assertSame(self::SAMPLE_AGENT_JOURNAL_6, $updated->name);
     }
 
     public function test_an_inspection_of_the_folder_before_it_moved_counts_for_nothing(): void

@@ -10,6 +10,7 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Events\ProjectCreated;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Validation\ValidationException;
@@ -62,6 +63,36 @@ final class CreateProjectTest extends EngineTestCase
             $storage->id,
             '/srv/work/atlas',
         ])."\n", file_get_contents("{$exports}/asked.list"));
+    }
+
+    public function test_a_folder_is_refused_and_nothing_written_where_the_installation_has_no_host_folders(): void
+    {
+        $this->actor();
+
+        config(['journal.projects.host_folders' => false]);
+
+        $command = new CreateProjectCommand(CreateProjectData::from([
+            'name' => self::SAMPLE_AGENT_JOURNAL,
+            'folder' => '/srv/work/atlas',
+        ]));
+
+        $this->assertThrows(fn () => $this->dispatch($command), ProjectRefused::class);
+        $this->assertDatabaseCount('projects', 0);
+        $this->assertDatabaseCount('project_storage', 0);
+    }
+
+    public function test_a_project_without_a_folder_is_made_where_the_installation_has_no_host_folders(): void
+    {
+        $this->actor();
+
+        config(['journal.projects.host_folders' => false]);
+
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
+            'name' => self::SAMPLE_AGENT_JOURNAL,
+            'folder' => '',
+        ])));
+
+        $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $created->name);
     }
 
     public function test_a_blank_name_is_refused(): void

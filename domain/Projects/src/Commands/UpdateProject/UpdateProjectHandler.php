@@ -36,7 +36,7 @@ final readonly class UpdateProjectHandler extends CommandHandler
      */
     public function handle(Project $project, UpdateProjectData $data): Generator
     {
-        $project->updateWith($data);
+        $project->updateWith($this->sharedFolder->availability(), $data);
 
         foreach ($data->givenFolder() as $folder) {
             foreach ($project->findFolderStorage()->filter(self::isNotChecked(...)) as $moved) {

@@ -26,11 +26,12 @@ final readonly class CreateProjectHandler extends CommandHandler
     ) {}
 
     /**
-     * Creates the project with the next number; its folder, when given, is connected as Connect a folder connects one.
+     * Creates the project with the next number; its folder, when given, is connected as Connect a folder connects one, and
+     * refused where the installation has no host folders.
      */
     public function handle(Actor $actor, CreateProjectData $data): Generator
     {
-        $project = Project::create($actor, $data);
+        $project = Project::create($actor, $this->sharedFolder->availability(), $data);
 
         yield new DockNewProject($project->id);
 

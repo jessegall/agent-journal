@@ -52,6 +52,7 @@ use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Dto\CreateStorageOperation;
 use Domain\Projects\Dto\DiskReservation;
 use Domain\Projects\Dto\DockerWriter;
+use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -180,10 +181,14 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     // ----------[ Constructors ]----------
 
     /**
-     * A new project with the next project number.
+     * A new project with the next project number; refused for a folder where the installation has no host folders.
      */
-    public static function create(Actor $actor, CreateProjectData $data): self
+    public static function create(Actor $actor, HostFolderAvailability $hostFolders, CreateProjectData $data): self
     {
+        if ($data->folder !== '') {
+            self::assertHostFoldersAvailable($hostFolders);
+        }
+
         $project = new self();
 
         $project->fillFromData($data);
@@ -272,10 +277,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Changes the project by the given values and raises its update event.
+     * Changes the project by the given values and raises its update event; refused for a folder where the installation
+     * has no host folders.
      */
-    public function updateWith(UpdateProjectData $data): void
+    public function updateWith(HostFolderAvailability $hostFolders, UpdateProjectData $data): void
     {
+        if ($data->givenFolder()->isDefined()) {
+            self::assertHostFoldersAvailable($hostFolders);
+        }
+
         $this->fillFromData($data);
 
         $this->save();
@@ -484,10 +494,12 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
     /**
      * Writes a new folder of the project down, not yet inspected. A project that has its files keeps using them until
-     * someone chooses the folder.
+     * someone chooses the folder; refused where the installation has no host folders.
      */
-    public function connectFolder(ConnectProjectFolderData $data): ProjectStorage
+    public function connectFolder(HostFolderAvailability $hostFolders, ConnectProjectFolderData $data): ProjectStorage
     {
+        self::assertHostFoldersAvailable($hostFolders);
+
         $folder = $data->folder;
 
         $this->assertFolderNotConnected($folder);
@@ -697,10 +709,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Takes the folder again after it went missing or changed: the same folder, or the one at its new path, inspected anew.
+     * Takes the folder again after it went missing or changed: the same folder, or the one at its new path, inspected anew;
+     * refused where the installation has no host folders.
      */
-    public function reconnectStorage(ProjectStorage $storage, ReconnectProjectStorageData $data): void
-    {
+    public function reconnectStorage(
+        ProjectStorage $storage,
+        HostFolderAvailability $hostFolders,
+        ReconnectProjectStorageData $data,
+    ): void {
+        self::assertHostFoldersAvailable($hostFolders);
+
         $storage->reconnect($this, $data);
     }
 
@@ -1097,6 +1115,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         if ($this->hasRunningOperationsOn($storage->id)) {
             throw ProjectRefused::folderBusy();
+        }
+    }
+
+    /**
+     * Refuses a folder of the server where the installation reaches projects only through volumes.
+     */
+    private static function assertHostFoldersAvailable(HostFolderAvailability $hostFolders): void
+    {
+        if (! $hostFolders->isAvailable) {
+            throw ProjectRefused::hostFoldersUnavailable();
         }
     }
 

@@ -96,6 +96,7 @@ return [
     'refused.empty_repository' => 'This repository has no commits yet, so it cannot be copied separately. Make a first commit, or use the project folder.',
     'refused.checkout_not_prepared' => 'Git could not prepare this folder. Try again in a moment.',
     'refused.folder_connected' => 'This folder is already connected to the project.',
+    'refused.host_folders_unavailable' => 'Folders on this server cannot be used here. Clone, import or transfer the project instead.',
     'refused.folder_linked' => 'This folder is linked on your machine, so agents reach it only through a driver in a terminal there.',
     'refused.access_given' => 'This folder is already shared with the server. Unlink it to remove access.',
     'refused.not_reconnectable' => 'This folder is fine and needs no reconnecting.',

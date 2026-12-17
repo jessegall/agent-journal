@@ -40,12 +40,20 @@ final class BuildEveryAgentImageTest extends EngineTestCase
         $this->assertSame(1800, $job->timeout);
     }
 
-    public function test_the_artisan_command_queues_the_job(): void
+    public function test_the_artisan_command_queues_the_job_for_the_image_workers(): void
     {
         Facades\Queue::fake();
 
         $this->artisan('agent-images:build')->assertSuccessful();
 
-        Facades\Queue::assertPushed(BuildEveryAgentImage::class);
+        Facades\Queue::assertPushedOn('images', BuildEveryAgentImage::class, $this->isOnImageConnection(...));
+    }
+
+    /**
+     * Whether the job names the connection of the image workers.
+     */
+    private function isOnImageConnection(BuildEveryAgentImage $job): bool
+    {
+        return $job->connection === 'images';
     }
 }

@@ -47,6 +47,22 @@ final class RequestFolderAccessTest extends EngineTestCase
         ])."\n", file_get_contents("{$exports}/asked.list"));
     }
 
+    public function test_a_folder_is_refused_and_nothing_written_where_the_installation_has_no_host_folders(): void
+    {
+        $this->actor();
+
+        $exports = $this->exportsFolder();
+        $project = $this->projectIn('');
+
+        config(['journal.projects.host_folders' => false]);
+
+        $data = RequestFolderAccessData::from(['folder' => self::FOLDER]);
+
+        $this->assertThrows(fn () => $this->dispatch(new RequestFolderAccessCommand($project->id, $data)), ProjectRefused::class);
+        $this->assertCount(0, $project->allStorages());
+        $this->assertFileDoesNotExist("{$exports}/asked.list");
+    }
+
     public function test_a_folder_the_project_has_already_is_refused(): void
     {
         $this->actor();

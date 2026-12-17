@@ -23,6 +23,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a folder of the server where the installation reaches projects only through volumes.
+     */
+    public static function hostFoldersUnavailable(): self
+    {
+        return new self('project.host_folders_unavailable', __('projects.refused.host_folders_unavailable'), 'folder');
+    }
+
+    /**
      * The refusal of a change to storage work that ended already.
      */
     public static function operationEnded(): self

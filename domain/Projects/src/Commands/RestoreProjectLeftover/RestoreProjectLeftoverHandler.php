@@ -24,6 +24,7 @@ use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\BackupKeyReader;
+use Domain\Projects\Support\SharedProjectsFolder;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
@@ -35,6 +36,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
         private BackupKeyReader $keys,
         private VolumeDiskReader $disk,
         private InstallationId $installation,
+        private SharedProjectsFolder $sharedFolder,
         #[Config('journal.projects.volume_bytes')]
         private int $neededBytes,
     ) {}
@@ -52,7 +54,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
         $key = $this->keys->keyOf($facts->keyReference, $leftover->project_id);
         $data = CreateProjectData::from(['name' => $leftover->project_name, 'folder' => '']);
 
-        $project = Project::create($actor, $data);
+        $project = Project::create($actor, $this->sharedFolder->availability(), $data);
         $operation = $this->restoreOf($project);
 
         $this->adoptBackup($project, $operation, $facts, $key);

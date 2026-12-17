@@ -22,15 +22,20 @@ final readonly class FolderSourceResolver
     ) {}
 
     /**
-     * The storage's place in the agents' Docker: a volume by its name, a folder by its path there.
+     * The storage's place in the agents' Docker: a volume by its name, a folder by its path there; a folder is refused
+     * where the installation has no host folders.
      */
     public function sourceOf(ProjectStorage $storage): string
     {
         StorageFormat::assertKnown($storage->format);
 
-        $isReachedAsItIs = $storage->type->is(StorageType::Volume) || $this->sharedFolder->contains($storage->location);
+        if ($storage->type->is(StorageType::Volume)) {
+            return $storage->location;
+        }
 
-        if ($isReachedAsItIs) {
+        $this->sharedFolder->assertAvailable();
+
+        if ($this->sharedFolder->contains($storage->location)) {
             return $storage->location;
         }
 
