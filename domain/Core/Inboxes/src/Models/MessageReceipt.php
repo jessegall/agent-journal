@@ -128,7 +128,7 @@ final class MessageReceipt extends ChildModel
         $this->save();
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Predicates ]----------
 
     /**
      * Whether the actor answered or acknowledged the message.
@@ -137,6 +137,8 @@ final class MessageReceipt extends ChildModel
     {
         return $this->answered_at->isDefined();
     }
+
+    // ----------[ Getters ]----------
 
     /**
      * {@inheritDoc}

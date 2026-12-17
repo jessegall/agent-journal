@@ -70,6 +70,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
             $newShapes = array_diff_key($incoming->unclassified, $this->unclassified);
 
             $this->unclassified += $newShapes;
+
             $this->unannounced = [
                 ...$this->unannounced,
                 ...array_values($newShapes),

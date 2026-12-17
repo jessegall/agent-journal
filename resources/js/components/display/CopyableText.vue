@@ -10,7 +10,6 @@ import CopyButton from "@components/button/CopyButton.vue";
 defineProps<{
     text: string;
 }>();
-
 </script>
 
 <template>

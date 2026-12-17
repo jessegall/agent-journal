@@ -59,6 +59,7 @@ final class MemoryMarksStateTest extends EngineTestCase
         $agent = $this->agent();
 
         $this->remember($agent, 'Keep the diff small.', 5);
+
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
         $this->hook($agent, 'SessionStart', ['source' => 'compact']);
 
@@ -76,6 +77,7 @@ final class MemoryMarksStateTest extends EngineTestCase
         $required = $this->app->make(Settings::class)->numberOf(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED);
 
         $this->useTools($agent, $required);
+
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
 
         $held = $this->hook($agent, 'Stop');

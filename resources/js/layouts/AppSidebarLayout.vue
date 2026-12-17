@@ -40,6 +40,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
 const tabTitle = computed(
     () => page.props.title ?? page.props.frame?.title ?? page.props.layout?.title ?? page.props.dialog?.title ?? null,
 );
+
 const title = computed(() => tabTitle.value ?? page.component);
 
 // ----------[ Lifecycle ]----------

@@ -33,8 +33,6 @@ final class SkillsRootState extends ActorState
         private readonly StateBuilder $states,
     ) {}
 
-    // ----------[ Hooks ]----------
-
     /**
      * Names each required skill and pushes the reading of them.
      *

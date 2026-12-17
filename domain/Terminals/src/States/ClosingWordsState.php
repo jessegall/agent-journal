@@ -27,8 +27,6 @@ final class ClosingWordsState extends ActorState
      */
     public string $writtenWords = '';
 
-    // ----------[ Hooks ]----------
-
     /**
      * Starts a new turn, which may close with the same words.
      *

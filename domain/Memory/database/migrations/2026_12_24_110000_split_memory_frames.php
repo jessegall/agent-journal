@@ -25,6 +25,7 @@ return new class extends Migration
             }
 
             $data = json_decode($root->data, true);
+
             $work = [
                 'toolUses' => $data['toolUses'] ?? 0,
                 'wasStopRefused' => $data['wasStopRefused'] ?? false,

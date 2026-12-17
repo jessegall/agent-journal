@@ -17,6 +17,7 @@ return new class extends Migration
     {
         Schema::table('turn_deliveries', static function (Blueprint $table): void {
             $table->dropUnique(['cause_key']);
+
             $table->unique(['actor_id', 'cause_key']);
         });
 
@@ -32,6 +33,7 @@ return new class extends Migration
 
         Schema::table('turn_deliveries', static function (Blueprint $table): void {
             $table->dropUnique(['actor_id', 'cause_key']);
+
             $table->unique(['cause_key']);
         });
     }

@@ -29,15 +29,13 @@ defineOptions({
     inheritAttrs: false,
 });
 
-// ----------[ Composables ]----------
-
-const closeDialog = dialogPageClose();
+const CLOSE_DIALOG = dialogPageClose();
 
 // ----------[ Methods ]----------
 
 function goOn(): void {
-    if (closeDialog) {
-        closeDialog();
+    if (CLOSE_DIALOG) {
+        CLOSE_DIALOG();
     } else {
         router.visit(props.nextHref);
     }

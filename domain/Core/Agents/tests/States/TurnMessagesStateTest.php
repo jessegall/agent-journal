@@ -43,6 +43,9 @@ final class TurnMessagesStateTest extends EngineTestCase
 
     private string $inboxId;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -160,11 +163,17 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->dispatch(new CreateDriverRunCommand($this->agent->getKey(), InboxSubject::of($inboxId), DriverRun::hashOf('token'), StreamJsonDriver::class, None::create()));
     }
 
+    /**
+     * @return string
+     */
     private function write(string $inboxId, string $body = self::TEXT): string
     {
         return $this->inboxes()->createMessage($inboxId, CreateMessageData::from(['body' => $body]))->id;
     }
 
+    /**
+     * @return HookResponse
+     */
     private function listen(HookType $type): HookResponse
     {
         $call = new HookCall($type->value, 'Bash', None::create(), [], ToolType::Shell, None::create());
@@ -172,6 +181,9 @@ final class TurnMessagesStateTest extends EngineTestCase
         return $this->asActor($this->agent, fn () => $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call)));
     }
 
+    /**
+     * @return InboxesApi
+     */
     private function inboxes(): InboxesApi
     {
         return $this->domain(InboxesApi::class);

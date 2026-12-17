@@ -77,7 +77,7 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  string|null  $note
      * @return self
      */
-    public function note(string | null $note = null): self
+    public function note(string|null $note = null): self
     {
         return $this->with('note', $note);
     }
@@ -99,7 +99,7 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  PageComponentData|Optional  $itemComponent
      * @return self
      */
-    public function itemComponent(PageComponentData | Optional $itemComponent): self
+    public function itemComponent(PageComponentData|Optional $itemComponent): self
     {
         return $this->with('itemComponent', $itemComponent);
     }
@@ -110,7 +110,7 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  PageComponentData|Optional  $slotComponent
      * @return self
      */
-    public function slotComponent(PageComponentData | Optional $slotComponent): self
+    public function slotComponent(PageComponentData|Optional $slotComponent): self
     {
         return $this->with('slotComponent', $slotComponent);
     }
@@ -121,7 +121,7 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  PageComponentData|Optional  $topComponent
      * @return self
      */
-    public function topComponent(PageComponentData | Optional $topComponent): self
+    public function topComponent(PageComponentData|Optional $topComponent): self
     {
         return $this->with('topComponent', $topComponent);
     }
@@ -132,7 +132,7 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  PhoneTabsData|Optional  $phoneTabs
      * @return self
      */
-    public function phoneTabs(PhoneTabsData | Optional $phoneTabs): self
+    public function phoneTabs(PhoneTabsData|Optional $phoneTabs): self
     {
         return $this->with('phoneTabs', $phoneTabs);
     }
@@ -176,7 +176,7 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  MenuData|null  $menu
      * @return self
      */
-    public function menu(MenuData | null $menu = null): self
+    public function menu(MenuData|null $menu = null): self
     {
         return $this->with('menu', $menu);
     }

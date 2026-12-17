@@ -58,7 +58,11 @@ return new class extends Migration
             $this->frames()->insert($chunk);
         }
 
-        $this->frames()->whereIn('type', ['agents.root', 'agents.messages', 'agents.shell_line'])->update(['data' => '{}']);
+        $this->frames()->whereIn('type', [
+            'agents.root',
+            'agents.messages',
+            'agents.shell_line',
+        ])->update(['data' => '{}']);
     }
 
     /**

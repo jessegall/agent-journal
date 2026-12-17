@@ -86,6 +86,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $this->assertSame(InboxSubject::of($chat->inbox_id), $run->subject);
 
         $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'working_folder' => '/projects/journal']);
+
         $source = RecordReference::to(Inbox::class, $chat->inbox_id);
         $target = RecordReference::to(Project::class, $chat->project_id);
 

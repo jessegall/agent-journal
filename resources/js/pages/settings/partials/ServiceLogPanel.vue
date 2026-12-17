@@ -35,14 +35,13 @@ const body = useTemplateRef<HTMLDivElement>("body");
 
 const { copy } = useCopy();
 
-useFollowBottom(body, () => props.serviceLog.lines);
-
 // ----------[ Computed ]----------
 
 const text = computed(() => props.serviceLog.lines.map(lineText).join("\n"));
 
 // ----------[ Lifecycle ]----------
 
+useFollowBottom(body, () => props.serviceLog.lines);
 usePoll(POLL_INTERVAL, { only: ["serviceLog"] }, { background: "pause" });
 
 // ----------[ Methods ]----------

@@ -184,6 +184,7 @@ final class InstallDockerScriptTest extends EngineTestCase
             'INSTALL_WORK' => "{$docker->home}/work",
             'FAIL_AT' => 'removal',
         ];
+
         $run = $this->step($docker, 'remove', $environment);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
@@ -199,6 +200,7 @@ final class InstallDockerScriptTest extends EngineTestCase
             'SUDO_REMEMBERS' => 'no',
             'INSTALL_WORK' => "{$docker->home}/work",
         ];
+
         $run = $this->step($docker, 'remove', $environment);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);

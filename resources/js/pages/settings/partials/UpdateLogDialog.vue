@@ -25,11 +25,13 @@ const POLL_INTERVAL = 2000;
 
 const page = usePage<{ updateLog?: string }>();
 
-usePoll(POLL_INTERVAL, { only: ["updateLog"] }, { background: "pause" });
-
 // ----------[ Computed ]----------
 
 const updateLog = computed(() => page.props.updateLog);
+
+// ----------[ Lifecycle ]----------
+
+usePoll(POLL_INTERVAL, { only: ["updateLog"] }, { background: "pause" });
 </script>
 
 <template>

@@ -56,10 +56,12 @@ final class HeldNoticesState extends ActorState
                 ...$this->heldNotices,
                 ...$incoming->heldNotices,
             ];
+
             $this->heldInboxIds = [
                 ...$this->heldInboxIds,
                 ...$incoming->heldInboxIds,
             ];
+
             $this->isWakeSent = false;
         }
     }

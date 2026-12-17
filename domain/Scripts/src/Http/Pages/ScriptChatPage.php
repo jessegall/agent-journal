@@ -9,7 +9,6 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Screens\Attributes\ChildAddress;
-use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
@@ -97,11 +96,9 @@ final class ScriptChatPage extends ScriptPanelPageLayout
 
     /**
      * The conversation is itself the panel beside the script, so nothing opens beside it.
-     *
-     * @return list<ChildScreenTabData>
      */
-    protected function panels(): array
+    protected function isPanelShown(): bool
     {
-        return [];
+        return true;
     }
 }

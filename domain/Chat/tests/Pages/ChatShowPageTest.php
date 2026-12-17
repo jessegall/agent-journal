@@ -154,13 +154,11 @@ final class ChatShowPageTest extends EngineTestCase
         $segments = [WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm test'])];
         $data = StartAgentWaitData::from(['command' => 'npm test', 'title' => 'the test suite']);
 
-        $started = RecordShellSegmentSignalData::from([
-            'signal' => ShellSegmentSignal::Started,
-            'at' => 1.0,
-        ]);
+        $started = RecordShellSegmentSignalData::from(['signal' => ShellSegmentSignal::Started, 'at' => 1.0]);
 
         $this->dispatch(new RecordShellSegmentsCommand($participant->getKey(), 'toolu_1', 'npm test', 'npm test', $segments));
         $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', $started));
+
         $this->asActor($participant, fn (): mixed => $this->dispatch(new StartAgentWaitCommand($data, Some::create($chat->id))));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.waitingFor', 'the test suite'));
@@ -300,7 +298,9 @@ final class ChatShowPageTest extends EngineTestCase
             ->has('agentBar.agent.settings.0.choices', $modelCount)
             ->where('agentBar.agent.settings.0.choices.1.label', 'haiku')
             ->where('agentBar.agent.settings.0.choices.1.isCurrent', true)
-            ->where('agentBar.agent.settings.1.choices.0.isCurrent', false));
+            ->where('agentBar.agent.settings.1.choices.0.label', 'low')
+            ->where('agentBar.agent.settings.1.choices.0.isCurrent', true)
+            ->where('agentBar.agent.settings.1.choices.1.isCurrent', false));
     }
 
     public function test_the_tabs_reload_when_a_message_in_any_chat_is_written_or_read(): void

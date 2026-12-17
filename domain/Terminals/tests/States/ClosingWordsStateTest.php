@@ -86,6 +86,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = $this->chat();
 
         ActorFrame::query()->ofActor($chat->agent_actor_id)->ofTypes(['terminals.closing_words'])->delete();
+
         ActorFrame::query()->ofActor($chat->agent_actor_id)->ofTypes(['terminals.root'])->update(['data' => json_encode([
             'lastWrittenWords' => self::SAMPLE_CLOSING_WORDS,
         ])]);

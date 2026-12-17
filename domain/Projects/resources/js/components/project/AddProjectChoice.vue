@@ -19,9 +19,7 @@ defineOptions({
     inheritAttrs: false,
 });
 
-// ----------[ Composables ]----------
-
-const closeDialog = dialogPageClose();
+const CLOSE_DIALOG = dialogPageClose();
 
 // ----------[ Methods ]----------
 
@@ -37,7 +35,7 @@ function choose(option: AddProjectDialogData["options"][number]): void {
         <p class="m-0 text-small text-text-2">{{ addProject.line }}</p>
         <SetupOptions :options="addProject.options" :label="addProject.line" @choose="choose" />
         <div class="flex justify-end">
-            <GhostButton @click="closeDialog?.()">{{ addProject.cancelLabel }}</GhostButton>
+            <GhostButton @click="CLOSE_DIALOG?.()">{{ addProject.cancelLabel }}</GhostButton>
         </div>
     </div>
 </template>

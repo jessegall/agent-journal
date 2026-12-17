@@ -15,7 +15,6 @@ defineProps<{
     copyLabel: string;
     copiedLabel: string;
 }>();
-
 </script>
 
 <template>

@@ -15,11 +15,10 @@ use Domain\Projects\ProjectsApi;
  */
 trait LinksFolders
 {
-
     /**
      * The key of a newly linked folder of a new project of the actor.
      */
-    private function linkedFolderKey(Actor $actor): string
+    private function linkedFolderKey(Actor $actor, string $folder = '/Users/someone/journal'): string
     {
         $projects = $this->domain(ProjectsApi::class);
 
@@ -36,7 +35,7 @@ trait LinksFolders
         $projects->linkFolder($project->id, LinkProjectFolderData::from([
             'code' => $code,
             'machine' => 'laptop',
-            'folder' => '/Users/someone/journal',
+            'folder' => $folder,
         ]));
 
         return $project->fresh()->findLink()->get()->key()->get();

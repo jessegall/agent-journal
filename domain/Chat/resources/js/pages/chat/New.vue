@@ -31,6 +31,9 @@ const SEPARATE_COPY = "separate-copy";
 
 // ----------[ State ]----------
 
+const isCancelling = ref(false);
+const isAwaitingChat = ref(isConnectingOnOpen());
+
 const values = useForm({
     label: "",
     profile: props.form.defaultProfile ?? "",
@@ -40,9 +43,6 @@ const values = useForm({
     model: FIRST_ACCOUNT?.models[0] ?? "",
     effort: FIRST_ACCOUNT?.defaultEffort ?? "",
 });
-
-const isCancelling = ref(false);
-const isAwaitingChat = ref(isConnectingOnOpen());
 
 // ----------[ Computed ]----------
 

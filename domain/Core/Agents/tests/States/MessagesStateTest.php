@@ -56,6 +56,9 @@ final class MessagesStateTest extends EngineTestCase
 
     private QueueManager $queue;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -285,11 +288,17 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertNotContains($waitingIds[0], $messageIds);
     }
 
+    /**
+     * @return string
+     */
     private function write(string $inboxId, string $body = self::TEXT): string
     {
         return $this->inboxes()->createMessage($inboxId, CreateMessageData::from(['body' => $body]))->id;
     }
 
+    /**
+     * @return InboxesApi
+     */
     private function inboxes(): InboxesApi
     {
         return $this->domain(InboxesApi::class);
@@ -303,6 +312,9 @@ final class MessagesStateTest extends EngineTestCase
         Queue::swap($this->queue);
     }
 
+    /**
+     * @return array
+     */
     private function agentWithTwoMessages(): array
     {
         Queue::fake();

@@ -46,6 +46,13 @@ final class NewChatAccountData extends JournalData
         $efforts = $provider->effortKeys();
         $defaultEffort = $provider->defaultEffort()->key();
 
-        return new self($account->id, $account->label, $mark, $models, $efforts, $defaultEffort);
+        return new self(
+            $account->id,
+            $account->label,
+            $mark,
+            $models,
+            $efforts,
+            $defaultEffort,
+        );
     }
 }

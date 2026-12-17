@@ -25,7 +25,11 @@ final class AgentsRootStateTest extends EngineTestCase
     {
         $actorId = $this->agentActor()->getKey();
 
-        foreach (['agents.shell_line', 'agents.messages', 'agents.published_text'] as $type) {
+        foreach ([
+            'agents.shell_line',
+            'agents.messages',
+            'agents.published_text',
+        ] as $type) {
             $this->assertDatabaseHas('actor_frames', ['actor_id' => $actorId, 'type' => $type]);
         }
     }
@@ -36,6 +40,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $notice = 'Message 7 waits for you.';
 
         ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.published_text'])->delete();
+
         ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.root'])->update(['data' => json_encode([
             'heldNotices' => [
                 'message:7' => $notice,
@@ -45,6 +50,7 @@ final class AgentsRootStateTest extends EngineTestCase
             'isStopRequested' => false,
             'sentTextDigest' => '',
         ])]);
+
         ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.shell_line'])->update(['data' => json_encode([
             'unclassified' => [
                 'zork' => 'zork --fast',
@@ -57,7 +63,10 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $migration->up();
 
-        $converted = ActorFrame::query()->ofActor($actorId)->ofTypes(['agents.published_text', 'agents.classify_commands'])->count();
+        $converted = ActorFrame::query()->ofActor($actorId)->ofTypes([
+            'agents.published_text',
+            'agents.classify_commands',
+        ])->count();
 
         $this->assertSame(2, $converted);
         $this->assertSame(__('agents.states.held_notices.wake'), $this->wakeOf($actorId)->context);

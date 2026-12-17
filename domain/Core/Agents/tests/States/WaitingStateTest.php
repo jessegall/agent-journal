@@ -179,6 +179,7 @@ final class WaitingStateTest extends EngineTestCase
         $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
 
         $this->runCommand($actorId, self::SEGMENT, self::COMMAND, 'toolu_1');
+
         $this->sayWaitingFor($actorId, self::COMMAND, self::TITLE);
 
         return $actorId;
@@ -204,10 +205,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function sayWaitingFor(string $actorId, string $command, string $title): void
     {
-        $data = StartAgentWaitData::from([
-            'command' => $command,
-            'title' => $title,
-        ]);
+        $data = StartAgentWaitData::from(['command' => $command, 'title' => $title]);
 
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand($data, Some::create(self::INBOX_ID))));
     }

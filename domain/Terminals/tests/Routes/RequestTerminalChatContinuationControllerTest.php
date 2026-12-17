@@ -99,7 +99,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->folderWithClosedChat();
 
         $chat = self::closedChat();
-        $secondKey = $this->linkedFolderKey($this->actor());
+        $secondKey = $this->linkedFolderKey($this->actor(), '/Users/someone/other');
 
         $this->withExceptionHandling();
 

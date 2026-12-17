@@ -61,7 +61,17 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
         $left = TurnDelivery::query()->forCause($waiting->causeKey)->sole();
 
-        $this->assertSame([['message-1'], TurnDeliveryStatus::Waiting, 2], [$left->message_ids, $left->status, $left->version]);
+        $this->assertSame([
+            [
+                'message-1',
+            ],
+            TurnDeliveryStatus::Waiting,
+            2,
+        ], [
+            $left->message_ids,
+            $left->status,
+            $left->version,
+        ]);
     }
 
     public function test_a_batch_that_took_every_waiting_message_ends_the_wait(): void

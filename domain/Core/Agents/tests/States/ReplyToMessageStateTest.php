@@ -28,6 +28,9 @@ final class ReplyToMessageStateTest extends EngineTestCase
 
     private string $inboxId;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -37,7 +40,10 @@ final class ReplyToMessageStateTest extends EngineTestCase
 
         $this->agent = $this->agentActor();
 
-        $this->inboxId = $this->inboxes()->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $this->agent])->id;
+        $this->inboxId = $this->inboxes()->create(CreateInboxData::from(['label' => 'Talk']), [
+            $this->actor(),
+            $this->agent,
+        ])->id;
     }
 
     public function test_each_message_a_user_writes_is_an_answer_the_agent_owes(): void
