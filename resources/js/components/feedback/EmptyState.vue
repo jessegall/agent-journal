@@ -33,7 +33,7 @@ defineProps<{
             <p class="mt-1 max-w-[42ch]">{{ text }}</p>
         </template>
         <template v-if="$slots.default">
-            <div class="mt-3"><slot /></div>
+            <div class="mt-3 w-full"><slot /></div>
         </template>
     </div>
 </template>
