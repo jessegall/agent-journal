@@ -48,6 +48,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertContains("save journal/app:$commit journal/credentials:$commit journal/web:$commit", $this->withoutRegistry($calls));
         $this->assertContains('k3s ctr images import -', $calls);
+        $this->assertContains('k3s kubectl config view --raw', $calls);
         $this->assertLessThan($this->stageAt($calls, 'schema'), $this->stageAt($calls, 'data'));
         $this->assertLessThan($this->stageAt($calls, 'serve'), $this->stageAt($calls, 'schema'));
         $this->assertStringContainsString(self::NODE_ADDRESS.'/setup', $run->output);

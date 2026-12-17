@@ -10,5 +10,17 @@
     "output": "docker.io/journal/app:f705aca9d4e90124f1\tsaved\t\napplication/vnd.oci.image.index.v1+json sha256:0123456789abcdef0123456789abcdef0123456784bacb2b63291f093ce93a16\nImporting\telapsed: 7.1 s\ttotal:   0.0 B\t(0.0 B/s)\t\ndocker.io/journal/app:f705aca9d4e90124f1\tsaved\t\ndocker.io/journal/credentials:f705aca9d4\tsaved\t\napplication/vnd.oci.image.index.v1+json sha256:0123456789abcdef0123456789abcdef0123456784bacb2b63291f093ce93a16\napplication/vnd.oci.image.index.v1+json sha256:0123456789abcdef0123456789abcdef012345679cae4ffd2c9eef1ae1de56e8\nImporting\telapsed: 7.1 s\ttotal:   0.0 B\t(0.0 B/s)\t\ndocker.io/journal/app:f705aca9d4e90124f1\tsaved\t\ndocker.io/journal/credentials:f705aca9d4\tsaved\t\ndocker.io/journal/web:f705aca9d4e90124f1\tsaved\t\napplication/vnd.oci.image.index.v1+json sha256:0123456789abcdef0123456789abcdef0123456784bacb2b63291f093ce93a16\napplication/vnd.oci.image.index.v1+json sha256:0123456789abcdef0123456789abcdef012345679cae4ffd2c9eef1ae1de56e8\napplication/vnd.oci.image.index.v1+json sha256:0123456789abcdef0123456789abcdef012345673191a1be979a9c4a953213fb\nImporting\telapsed: 7.1 s\ttotal:   0.0 B\t(0.0 B/s)\t\n",
     "error": "",
     "exit": 0
+  },
+  {
+    "arguments": [
+      "k3s",
+      "kubectl",
+      "config",
+      "view",
+      "--raw"
+    ],
+    "output": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: RkFLRQ==\n    server: https://127.0.0.1:6443\n  name: default\ncontexts:\n- context:\n    cluster: default\n    user: default\n  name: default\ncurrent-context: default\nkind: Config\nusers:\n- name: default\n  user:\n    client-certificate-data: RkFLRQ==\n    client-key-data: RkFLRQ==\n",
+    "error": "",
+    "exit": 0
   }
 ]

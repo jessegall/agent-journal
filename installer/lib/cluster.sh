@@ -11,6 +11,16 @@ current_cluster() {
     echo "$context"
 }
 
+# On k3s with no other config, helm is pointed at a private copy of the config only k3s's own kubectl finds.
+use_k3s_config() {
+    local root=
+    [ -z "${KUBECONFIG:-}" ] && [ ! -f "$HOME/.kube/config" ] || return 0
+    command -v k3s > /dev/null 2>&1 || return 0
+    [ "$(id -u)" -eq 0 ] || root=sudo
+    (umask 077 && $root k3s kubectl config view --raw > "$1/kubeconfig") || return 0
+    export KUBECONFIG="$1/kubeconfig"
+}
+
 # The folder of a helm 3 for the install; nothing when the machine has one already, or no release file fits it.
 provide_helm() {
     local asset sum

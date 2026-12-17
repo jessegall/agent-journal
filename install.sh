@@ -92,6 +92,8 @@ main() {
 # the address it answers at.
 install_into_cluster() {
     local release=$1 commit=$2 context namespace registry values stage address dns
+    mkdir -p "$INSTALL_WORK"
+    use_k3s_config "$INSTALL_WORK"
     context=$(current_cluster) || fail "$(text_of install.cluster_silent)"
     echo "$(text_of install.cluster_named context "$context")"
     provide_cluster_helm
@@ -102,7 +104,6 @@ install_into_cluster() {
     echo "$(text_of install.cluster_step_images)"
     build_cluster_images "$release" "$registry" "$commit" || fail "$(text_of install.cluster_images_unbuilt)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(text_of install.cluster_images_unloaded)"
-    mkdir -p "$INSTALL_WORK"
     make_cluster_namespace "$namespace" || fail "$(text_of install.cluster_refused namespace "$namespace")"
     write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(text_of install.cluster_refused namespace "$namespace")"
     dns=$(cluster_dns_address) || fail "$(text_of install.cluster_no_dns)"
