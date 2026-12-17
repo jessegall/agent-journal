@@ -21,7 +21,6 @@ final class NotificationReaderData extends RecordReaderData
         return self::titled($notification->title)
             ->withIcon(Icon::Activity)
             ->withMeta(__('notifications.from_notification.with_meta', ['number' => $notification->number]))
-            ->withState($notification->status->label(), $notification->status->tone())
             ->withMarkdownBody($notification->text);
     }
 }

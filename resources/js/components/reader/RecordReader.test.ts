@@ -65,7 +65,7 @@ describe("RecordReader", () => {
         expect(view.find("section").exists()).toBe(false);
     });
 
-    it("shows the record's number, state and actions, and opens an action's form", async () => {
+    it("shows the record's number and actions with no status, and opens an action's form", async () => {
         const form = {
             dialog: "notes.start",
             title: "Start note 7",
@@ -99,7 +99,6 @@ describe("RecordReader", () => {
                 reader: {
                     title: "Fix the socket",
                     meta: "Note 7",
-                    state: { label: "Open", tone: "quiet" },
                     fields: [],
                     sections: [],
                     settings: [],
@@ -135,7 +134,7 @@ describe("RecordReader", () => {
         });
 
         expect(view.get("[data-reader-meta]").text()).toBe("Note 7");
-        expect(view.get("[data-state-badge]").text()).toBe("Open");
+        expect(view.find("[data-state-badge]").exists()).toBe(false);
 
         await view.get("button").trigger("click");
 
@@ -200,14 +199,13 @@ describe("RecordReader", () => {
         expect(view.get("[data-reader-primary]").text()).toBe("Edit");
     });
 
-    it("ends its header with Close back to the list, and shows its state with up to two facts", () => {
+    it("ends its header with Close back to the list, and shows up to two facts beside its number", () => {
         const view = mount(hosted(navigated(RecordReader, { close: { href: "/notes" } })), {
             props: {
                 reader: {
                     title: "Show the delivery time",
                     meta: "Note 48",
                     icon: "todos",
-                    state: { label: "Working", tone: "busy" },
                     facts: ["Nora works on it", "Last log 4 minutes ago", "Third"],
                     fields: [],
                     sections: [],
@@ -222,6 +220,6 @@ describe("RecordReader", () => {
         });
 
         expect(view.get("[data-record-header] [data-record-close] a").attributes("href")).toBe("/notes");
-        expect(view.get("[data-reader-state]").text()).toBe("WorkingNora works on itLast log 4 minutes ago");
+        expect(view.get("[data-reader-meta]").text()).toBe("Note 48 · Nora works on it · Last log 4 minutes ago");
     });
 });

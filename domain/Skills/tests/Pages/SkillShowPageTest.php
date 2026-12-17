@@ -31,7 +31,7 @@ final class SkillShowPageTest extends EngineTestCase
             ]))
             ->where('reader.title', 'Messages')
             ->where('reader.subtitle', 'Read before answering messages.')
-            ->where('reader.state.label', 'Optional')
+            ->missing('reader.state')
             ->where('reader.fields.0.value', trans_choice('skills.from_skill.agents', 0, ['count' => 0]))
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Messages'))
             ->where('reader.menu.groups.0.items.0.label', __('skills.actions.edit'))

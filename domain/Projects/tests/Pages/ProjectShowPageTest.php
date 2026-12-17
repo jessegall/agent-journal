@@ -35,7 +35,6 @@ use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Enums\BackupDisk;
-use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -154,7 +153,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->post("/projects/{$project->id}/link");
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.state.label', ProjectLinkStatus::Waiting->label()));
+            ->missing('reader.state'));
     }
 
     public function test_the_files_show_the_last_backup_with_restore_and_the_project_offers_back_up(): void
@@ -405,7 +404,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->dispatch(new CreateProjectLinkCommand($empty->id));
 
         $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.state.label', ProjectLinkStatus::Waiting->label()));
+            ->missing('reader.state'));
 
         $this->travel(2)->days();
 

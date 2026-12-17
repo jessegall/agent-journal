@@ -21,7 +21,6 @@ final class IntegrationAccountReaderData extends RecordReaderData
         $reader = self::titled($integrationAccount->provider->label())
             ->withIcon(Icon::Github)
             ->withMeta(__('integrations.account.from_integration_account.with_meta', ['number' => $integrationAccount->number]))
-            ->withState($integrationAccount->status->label(), $integrationAccount->status->tone())
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.connected_as'), $integrationAccount->login)
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.run_this_line'), $integrationAccount->connect_command);
 

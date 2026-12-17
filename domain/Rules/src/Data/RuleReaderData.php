@@ -20,7 +20,6 @@ final class RuleReaderData extends RecordReaderData
     {
         return self::titled($rule->text)
             ->withIcon(Icon::Lines)
-            ->withMeta(__('rules.from_rule.with_meta', ['number' => $rule->number]))
-            ->withState($rule->status->label(), $rule->status->tone());
+            ->withMeta(__('rules.from_rule.with_meta', ['number' => $rule->number]));
     }
 }

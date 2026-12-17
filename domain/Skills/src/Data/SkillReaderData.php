@@ -29,7 +29,6 @@ final class SkillReaderData extends RecordReaderData
             ->withIcon(Icon::Book)
             ->withMeta(__('skills.from_skill.with_meta', ['number' => $skill->number, 'folder' => $skill->folder_name]))
             ->withSubtitle($skill->description)
-            ->withState($toggle->stateLabel(), $toggle->tone())
             ->withField(__('skills.from_skill.agents_label'), trans_choice('skills.from_skill.agents', $holders, ['count' => $holders]))
             ->withMarkdownBody($skill->body);
     }

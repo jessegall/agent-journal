@@ -4,36 +4,40 @@ import IconTile from "@components/icon/IconTile.vue";
 import RecordBack from "@components/reader/RecordBack.vue";
 import RecordHeaderBar from "@components/reader/RecordHeaderBar.vue";
 import RecordClose from "@components/reader/RecordClose.vue";
-import RecordState from "@components/reader/RecordState.vue";
 import { useRecordNavigation } from "@components/reader/recordNavigation";
-import type { ReaderStateData } from "@/generated/types/core";
+import { computed } from "vue";
 
 /**
- * The block at the top of a record page: the icon of its kind, its kind and number, its title that wraps, a line under
- * it, its state with up to two facts, then its actions and Close; in a small container the actions go under the title.
- * Once the page scrolls, or for a record that fills the page, it is one bar instead.
+ * The block at the top of a record page, as high on every page: the icon of its kind, its kind and number with up to
+ * two facts, its title and the line under it, each on one line, then its actions and Close; in a small container the actions
+ * go under the title. Once the page scrolls, or for a record that fills the page, it is one bar instead.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     title: string;
     meta?: string;
     icon?: IconName;
     abstract?: string;
-    state?: ReaderStateData;
     facts: readonly string[];
     isBar: boolean;
 }>();
 
+const SHOWN_FACTS = 2;
+
 // ----------[ Composables ]----------
 
 const navigation = useRecordNavigation();
+
+// ----------[ Computed ]----------
+
+const metaLine = computed(() => [props.meta, ...props.facts.slice(0, SHOWN_FACTS)].filter(Boolean).join(" · "));
 </script>
 
 <template>
     <template v-if="isBar">
-        <RecordHeaderBar :title="title" :meta="meta" :icon="icon" :state="state">
+        <RecordHeaderBar :title="title" :meta="meta" :icon="icon">
             <template v-if="$slots.actions" #actions><slot name="actions" /></template>
         </RecordHeaderBar>
     </template>
@@ -49,16 +53,11 @@ const navigation = useRecordNavigation();
                 </template>
                 <div class="min-w-0 flex-1">
                     <div class="flex min-h-4 items-start gap-2">
-                        <p class="min-w-0 flex-1 text-badge text-text-3" data-reader-meta>{{ meta }}</p>
+                        <p class="min-w-0 flex-1 truncate text-badge text-text-3" data-reader-meta>{{ metaLine }}</p>
                         <RecordClose class="@2xl:hidden" is-alone />
                     </div>
-                    <h2 class="mt-0.5 text-reader font-semibold text-text [overflow-wrap:anywhere]">{{ title }}</h2>
-                    <template v-if="abstract">
-                        <p class="mt-1 text-body text-text-2">{{ abstract }}</p>
-                    </template>
-                    <template v-if="state || facts.length > 0">
-                        <RecordState class="mt-1.5" :state="state" :facts="facts" />
-                    </template>
+                    <h2 class="mt-0.5 truncate text-reader font-semibold text-text">{{ title }}</h2>
+                    <p class="mt-1 min-h-[1lh] truncate text-body text-text-2" data-reader-abstract>{{ abstract }}</p>
                 </div>
             </div>
             <template v-if="$slots.actions || navigation.close">

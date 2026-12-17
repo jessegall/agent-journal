@@ -24,8 +24,7 @@ final class TaskReaderData extends RecordReaderData
     {
         $reader = self::titled($task->title)
             ->withIcon(Icon::Todos)
-            ->withMeta(__('tasks.from_task.with_meta', ['number' => $task->number]))
-            ->withState($task->status->label(), $task->status->tone());
+            ->withMeta(__('tasks.from_task.with_meta', ['number' => $task->number]));
 
         foreach ($task->outcome as $outcome) {
             $reader = $reader->withSection(self::outcomeLabel($task), [self::lineOf($outcome)]);

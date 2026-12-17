@@ -39,7 +39,7 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/TaskReader')
             ->where('reader.meta', __('tasks.from_task.with_meta', ['number' => $task->number]))
             ->where('reader.title', 'Fix the socket')
-            ->where('reader.state.label', 'Open')
+            ->missing('reader.state')
             ->where('reader.menu.groups.0.items.0.label', 'Start')
             ->where('reader.menu.groups.0.items.0.action.page.href', ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]))
             ->where('reader.icon', 'todos')

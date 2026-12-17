@@ -50,7 +50,6 @@ provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
                 :meta="reader.meta"
                 :icon="reader.icon"
                 :abstract="reader.subtitle"
-                :state="reader.state"
                 :facts="reader.facts"
                 :is-bar="isBar"
             >

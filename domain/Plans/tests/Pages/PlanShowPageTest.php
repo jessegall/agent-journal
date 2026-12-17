@@ -40,7 +40,7 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('selectedKey', $plan->id)
             ->where('reader.meta', __('plans.from_plan.with_meta', ['number' => $plan->number]))
             ->where('reader.title', 'Ship it')
-            ->where('reader.state.label', 'Draft')
+            ->missing('reader.state')
             ->where('reader.facts.0', '0 of 1 tasks done')
             ->where('reader.icon', 'flag')
             ->where('reader.body', 'Release 6.')

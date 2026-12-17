@@ -1,4 +1,4 @@
-import { RecordReaderData, PublicationReviewData, InstructionPreviewData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { RecordReaderData, PublicationReviewData, InstructionPreviewData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 export type CreateUserInstructionData = {
 readonly name: string,
 readonly body: string,
@@ -89,7 +89,6 @@ readonly title: string,
 readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
-readonly state?: ReaderStateData,
 readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,

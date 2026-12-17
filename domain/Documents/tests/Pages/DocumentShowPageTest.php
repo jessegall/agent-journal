@@ -30,7 +30,7 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.meta', __('documents.from_document.with_meta', ['number' => $document->number]))
             ->where('reader.title', $document->title)
             ->where('reader.subtitle', $document->abstract)
-            ->where('reader.state.label', 'Open')
+            ->missing('reader.state')
             ->where('reader.contextMenu', "record/document:{$document->id}")
             ->where('reader.menu.groups.0.items.0.label', 'Edit')
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')

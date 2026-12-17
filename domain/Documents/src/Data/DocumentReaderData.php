@@ -24,7 +24,6 @@ final class DocumentReaderData extends RecordReaderData
             ->withIcon(Icon::Documents)
             ->withMeta(__('documents.from_document.with_meta', ['number' => $document->number]))
             ->withSubtitle($document->abstract)
-            ->withState($document->status->label(), $document->status->tone())
             ->withMarkdownBody($document->body)
             ->withOutline(__('documents.reader_outline'))
             ->withFactSection(__('documents.reader_history'), $lines);

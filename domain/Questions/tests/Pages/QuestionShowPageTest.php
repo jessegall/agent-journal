@@ -9,7 +9,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
-use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
@@ -45,7 +44,7 @@ final class QuestionShowPageTest extends EngineTestCase
 
         $this->get("/questions/{$question->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('card.answer', 'Postgres.')
-            ->where('reader.state.label', QuestionStatus::Answered->label()));
+            ->missing('reader.state'));
     }
 
     public function test_an_unknown_question_is_not_found(): void

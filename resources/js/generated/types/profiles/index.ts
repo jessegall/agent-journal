@@ -1,4 +1,4 @@
-import { ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 import { AddAccountDialogData } from '../agents';
 export type AgentProfileResource = {
 readonly id: string,
@@ -79,7 +79,6 @@ readonly title: string,
 readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
-readonly state?: ReaderStateData,
 readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,

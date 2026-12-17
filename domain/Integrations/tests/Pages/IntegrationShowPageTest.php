@@ -7,7 +7,6 @@ namespace Domain\Integrations\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
-use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
@@ -27,7 +26,7 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $account->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.state.label', IntegrationAccountStatus::Waiting->label())
+            ->missing('reader.state')
             ->where('reader.fields.0.value', fn (string $line) => str_contains($line, $code))
             ->where('reader.menu.groups.1.items.0.label', __('integrations.form.disconnect')));
     }
@@ -47,7 +46,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
 
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.state.label', IntegrationAccountStatus::Connected->label())
+            ->missing('reader.state')
             ->where('reader.fields.0.value', self::FAKE_LOGIN)
             ->where('reader.menu.groups.0.items.0.label', __('integrations.form.clone'))
             ->where('reader.sections.0.title', 'Imports')

@@ -51,12 +51,6 @@ const shownBlocks = computed(() => {
     return stack.blocks.value.map((block) => known.get(pinOf(block)) ?? block);
 });
 
-const state = computed(() => {
-    if (!stack.isChanged.value) return props.image.state;
-
-    return { label: translate("toolkits.frontend.image.unsaved"), tone: "warn" as const };
-});
-
 const sentence = computed(() =>
     stack.isChanged.value ? translate("toolkits.frontend.image.unsaved_line") : props.image.sentence,
 );
@@ -132,7 +126,6 @@ function restore(kept: ImageSaveData): void {
             :title="image.name"
             :meta="image.meta"
             :abstract="sentence"
-            :state="state"
             :facts="[]"
             :is-bar="false"
         />

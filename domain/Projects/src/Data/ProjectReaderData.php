@@ -54,20 +54,14 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * The reader with the line that links a folder of the user's machine while its link waits, the folder it is linked
-     * to, and the link's state.
+     * The reader with the line that links a folder of the user's machine while its link waits, and the folder it is
+     * linked to.
      */
     private static function withLinkOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        $linked = $reader
+        return $reader
             ->withFieldWhenSet(__('projects.reader_link_line'), $project->linkCommand())
             ->withFieldWhenSet(__('projects.reader_linked_folder'), $project->linkedFolder());
-
-        foreach ($project->linkStatus() as $status) {
-            return $linked->withState($status->label(), $status->tone());
-        }
-
-        return $linked;
     }
 
     /**

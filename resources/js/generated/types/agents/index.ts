@@ -1,4 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, DeletionData, PagePanelData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, DeletionData, PagePanelData } from '../core';
 import { CreateMessageData } from '../inboxes';
 export type AccountAgentsPage = {
 addAccount?: AddAccountDialogData,
@@ -23,7 +23,6 @@ readonly title: string,
 readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
-readonly state?: ReaderStateData,
 readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,
@@ -169,7 +168,6 @@ readonly title: string,
 readonly icon?: Icon,
 readonly meta?: string,
 readonly subtitle?: string,
-readonly state?: ReaderStateData,
 readonly facts: string[],
 readonly contextMenu: string | null,
 readonly menu: MenuData | null,

@@ -7,7 +7,6 @@ namespace App\Http\Data;
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
-use App\Http\Enums\StateTone;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Support\SafeMarkdown;
 use PhpOption\Option;
@@ -18,8 +17,8 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One record as the reader beside its list shows it: its icon, its title, the lines around it, its state with up to two
- * facts, its menu, notices, fields, body and sections, each section in the main column or the facts column beside it.
+ * One record as the reader beside its list shows it: its icon, its title, the lines around it, its facts beside its
+ * number, its menu, notices, fields, body and sections, each section in the main column or the facts column beside it.
  * Built from its title with the `with` methods, each giving a new reader, in a domain subclass's from<Model>() method.
  */
 #[TypeScript]
@@ -30,7 +29,6 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  Icon|Optional  $icon
      * @param  string|Optional  $meta
      * @param  string|Optional  $subtitle
-     * @param  ReaderStateData|Optional  $state
      * @param  list<string>  $facts
      * @param  string|null  $contextMenu
      * @param  MenuData|null  $menu
@@ -52,7 +50,6 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly Icon|Optional $icon = new Optional(),
         public readonly string|Optional $meta = new Optional(),
         public readonly string|Optional $subtitle = new Optional(),
-        public readonly ReaderStateData|Optional $state = new Optional(),
         public readonly array $facts = [],
         public readonly string|null $contextMenu = null,
         public readonly MenuData|null $menu = null,
@@ -102,17 +99,7 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
-     * The reader with the record's state as a badge.
-     */
-    public function withState(string $label, StateTone $tone): static
-    {
-        $state = ReaderStateData::from(['label' => $label, 'tone' => $tone]);
-
-        return clone ($this, ['state' => $state]);
-    }
-
-    /**
-     * The reader with one more short fact beside its state, such as who works on it; the header shows up to two.
+     * The reader with one more short fact beside its number, such as who works on it.
      */
     public function withFact(string $fact): static
     {

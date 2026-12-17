@@ -24,7 +24,6 @@ final class QuestionReaderData extends RecordReaderData
         return self::titled($question->title)
             ->withIcon(Icon::Speech)
             ->withMeta(__('questions.from_question.with_meta', ['number' => $question->number]))
-            ->withState($question->status->label(), $question->status->tone())
             ->withFieldWhenSet(__('questions.reader.asked'), $added);
     }
 }
