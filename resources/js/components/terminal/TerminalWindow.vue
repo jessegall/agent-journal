@@ -20,7 +20,7 @@ defineProps<{
                 <Icon name="term" :size="16" class="flex-none text-term-dim" />
                 {{ title }}
             </span>
-            <span class="flex flex-none items-center gap-1">
+            <span class="flex flex-none items-center gap-1 text-term-text">
                 <slot name="actions" />
             </span>
         </div>
