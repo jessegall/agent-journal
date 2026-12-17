@@ -115,7 +115,7 @@ function barClass(number: number): string {
                     </template>
                 </span>
                 <span class="flex-none text-text-3">{{ bar.stepLabel }}</span>
-                <span class="flex-none text-text-3" data-update-elapsed>{{ elapsed }}</span>
+                <span class="flex-none text-text-3 tabular-nums" data-update-elapsed>{{ elapsed }}</span>
             </template>
             <template v-if="bar.logHref">
                 <TextLink :href="bar.logHref" variant="quiet" class="flex-none">{{ bar.logLabel }}</TextLink>

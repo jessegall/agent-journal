@@ -19,12 +19,13 @@ const props = withDefaults(defineProps<ButtonProps>(), {
     href: undefined,
 });
 
+// ----------[ Composables ]----------
+
 const CONTROL_KEY = useId();
 
 // ----------[ Computed ]----------
 
 const isBusy = computed(() => props.pending || pressedControls.isBusy(CONTROL_KEY));
-
 const isOutside = computed(() => isDifferentSite(props.href));
 
 const tag = computed(() => {

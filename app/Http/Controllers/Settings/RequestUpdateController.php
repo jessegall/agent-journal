@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
-use App\Engine\Updates\UpdateFolder;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Http\Responses\PageActionResponder;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class RequestUpdateController
 {
     public function __construct(
-        private UpdateFolder $folder,
+        private CommandBus $commands,
         private PageActionResponder $responder,
     ) {}
 
@@ -24,7 +24,7 @@ final readonly class RequestUpdateController
      */
     public function __invoke(): RedirectResponse
     {
-        $this->folder->requestUpdate(CarbonImmutable::now());
+        $this->commands->dispatch(new RequestUpdateCommand());
 
         return $this->responder->backWithNotice(__('core.controllers.settings.request_update'));
     }
