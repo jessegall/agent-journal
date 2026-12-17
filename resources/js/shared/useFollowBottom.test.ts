@@ -48,6 +48,7 @@ describe("useFollowBottom", () => {
         const element = view.find("[data-list]").element as HTMLElement;
         element.scrollTo = vi.fn();
 
+        scrollList(element, 800);
         scrollList(element, 300);
         messages.value = [...messages.value, "second"];
         await nextTick();
@@ -61,12 +62,24 @@ describe("useFollowBottom", () => {
         expect(following.value).toBe(true);
     });
 
+    it("keeps following while it glides down to new content", async () => {
+        const view = mount(List, { attachTo: document.body });
+        await nextTick();
+        const element = view.find("[data-list]").element as HTMLElement;
+
+        scrollList(element, 600);
+        scrollList(element, 700);
+
+        expect(following.value).toBe(true);
+    });
+
     it("follows again after the pointer stays outside the list for thirty seconds", async () => {
         vi.useFakeTimers();
         const view = mount(List, { attachTo: document.body });
         await nextTick();
         const element = view.find("[data-list]").element as HTMLElement;
 
+        scrollList(element, 800);
         scrollList(element, 300);
         element.dispatchEvent(new Event("pointerleave"));
         vi.advanceTimersByTime(29_000);

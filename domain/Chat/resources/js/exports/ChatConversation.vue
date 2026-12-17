@@ -363,7 +363,9 @@ async function openChat(): Promise<void> {
                     </div>
                 </template>
                 <template v-if="pendingText">
-                    <ChatPendingMessage :text="pendingText" />
+                    <div class="mb-6 flex flex-col" data-turn-pending>
+                        <ChatPendingMessage :text="pendingText" />
+                    </div>
                 </template>
             </InfiniteScroll>
         </div>

@@ -11,20 +11,34 @@ const BOTTOM_DISTANCE_LIMIT = 24;
 const AWAY_MILLISECONDS = 30_000;
 
 /**
- * Keeps a scrolling list at its bottom as new content arrives, unless the reader scrolled up: scrolling away from the
- * bottom stops following, and scrolling back down, or leaving the list with the pointer for thirty seconds, starts it
- * again.
+ * Keeps a scrolling list at its bottom as new content arrives, gliding down a short way and jumping a long one, unless the
+ * reader scrolled up: scrolling up away from the bottom stops following, and scrolling back down, or leaving the list
+ * with the pointer for thirty seconds, starts it again.
  */
 export function useFollowBottom(list: Ref<HTMLElement | null>, content: () => unknown): { isFollowing: Ref<boolean> } {
     const isFollowing = ref(true);
     let awayTimer: number | undefined;
+    let lastScrollTop = 0;
 
     function isAtBottom(element: HTMLElement): boolean {
         return element.scrollHeight - element.scrollTop - element.clientHeight <= BOTTOM_DISTANCE_LIMIT;
     }
 
     function noteScroll(): void {
-        if (list.value !== null) isFollowing.value = isAtBottom(list.value);
+        if (list.value === null) return;
+
+        const isScrollingUp = list.value.scrollTop < lastScrollTop;
+
+        lastScrollTop = list.value.scrollTop;
+
+        if (isScrollingUp || isAtBottom(list.value)) isFollowing.value = isAtBottom(list.value);
+    }
+
+    function scrollBehaviourTo(element: HTMLElement): ScrollBehavior {
+        const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
+        const isReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+        return distance < element.clientHeight && !isReducedMotion ? "smooth" : "instant";
     }
 
     function startAwayTimer(): void {
@@ -40,7 +54,10 @@ export function useFollowBottom(list: Ref<HTMLElement | null>, content: () => un
         if (!isFollowing.value) return;
 
         await nextTick();
-        list.value?.scrollTo({ top: list.value.scrollHeight, behavior: "instant" });
+
+        if (list.value === null) return;
+
+        list.value.scrollTo({ top: list.value.scrollHeight, behavior: scrollBehaviourTo(list.value) });
     }
 
     watch(
