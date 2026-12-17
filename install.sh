@@ -275,27 +275,26 @@ keep_warning() {
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$1" >> "$INSTALL_WORK/warnings"
 }
 
-# Runs a Docker step and says, while it runs, which image it is downloading or building, such as Downloading postgres;
-# what the step printed stays in the step's output.
+# Runs a Docker step and keeps its bar at how far it is in hundredths, never moving back; what the step printed stays in
+# the step's output.
 report_while() {
-    local log worker total done shown= printed=0 status=0
+    local log worker done shown=0 printed=0 status=0
     # The log lies in the install's own folder, which every exit takes away, also when the step is stopped.
     mkdir -p "$INSTALL_WORK" && log=$(mktemp "$INSTALL_WORK/step-log.XXXXXXXX") || return 1
     "$@" > "$log" 2>&1 &
     worker=$!
-    total=$(image_count)
-    report_amount 0 "$total"
+    report_amount 0 100
     while kill -0 "$worker" 2> /dev/null; do
-        done=$(images_ready "$log")
-        if [ "$done" != "$shown" ]; then
-            report_amount "$done" "$total"
+        done=$(build_progress "$log")
+        if [ "$done" -gt "$shown" ]; then
+            report_amount "$done" 100
             shown=$done
         fi
         printed=$(print_new_lines "$log" "$printed")
         sleep 1
     done
     wait "$worker" || status=$?
-    [ "$status" -ne 0 ] || report_amount "$total" "$total"
+    [ "$status" -ne 0 ] || report_amount 100 100
     print_new_lines "$log" "$printed" > /dev/null
     rm -f -- "$log"
     return "$status"
@@ -310,14 +309,10 @@ print_new_lines() {
     printf '%s\n' "$size"
 }
 
-# How many images the journal runs on, each downloaded or built once.
-image_count() {
-    sed -n 's/^ *image: *//p' compose.yaml | sort -u | wc -l | tr -d ' '
-}
-
-# How many images Compose has downloaded or built so far.
-images_ready() {
-    sed -E -n 's/^ *Image ([^ ]+) (Pulled|Built) *$/\1/p' "$1" | sort -u | wc -l | tr -d ' '
+# How far the downloads and the build are, in hundredths, from what Docker printed: the images downloaded of those it
+# began to download fill the first fifth, and the build steps Docker finished of those its stages count fill the rest.
+build_progress() {
+    jq -R -s -r -f "$JOURNAL_COMMANDS/installer/build-progress.jq" "$1" 2> /dev/null || echo 0
 }
 
 # Downloads the images and builds the journal's own, as one run the bar follows.

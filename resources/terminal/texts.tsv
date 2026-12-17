@@ -106,7 +106,7 @@ install.replace_question	Delete all of it? Type yes:
 install.replace_unasked	Nothing was changed. Delete it too with JOURNAL_REPLACE_STORAGE=yes.
 install.running	Agent Journal is running at :address
 install.step_database	Setting up the database
-install.step_downloading	Downloading
+install.step_downloading	Building
 install.step_installing	Installing
 install.step_preparing	Preparing
 installation.no_range	No free address range is left for the agents' network: remove a Docker network you no longer use.
@@ -140,7 +140,7 @@ menu.docker_silent	Docker does not answer: start Docker, then run the install li
 menu.domain_invalid	Type a domain such as journal.example.com.
 menu.domain_not_here	:domain does not point at this server yet. Point it here; the journal then gets its certificate by itself.
 menu.downloading_hint	Check your internet connection, then try again.
-menu.downloading_stopped	Downloading stopped
+menu.downloading_stopped	Building stopped
 menu.hide_details	hide details
 menu.installed_in	Installed in :folder
 menu.installing_stopped	Installing stopped

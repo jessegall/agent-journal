@@ -10,6 +10,7 @@ use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Illuminate\Support\Str;
 use Override;
+use Symfony\Component\Process\Process;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -189,6 +190,44 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertTrue($again->hasSucceeded(), $again->errorOutput);
         $this->assertSame($firstName, $this->composeNameOf($first));
         $this->assertFileExists($first.'/.env');
+    }
+
+    public function test_the_build_bar_counts_downloads_for_a_fifth_and_docker_s_build_steps_for_the_rest(): void
+    {
+        $halfBuilt = implode("\n", [
+            ' Image postgres:18 Pulling ',
+            ' Image redis:8 Pulling ',
+            ' Image postgres:18 Pulled ',
+            ' Image redis:8 Pulled ',
+            '#5 [app php 1/4] FROM x',
+            '#5 DONE 0.1s',
+            '#6 [app php 2/4] RUN a',
+            '#6 DONE 2s',
+            '#7 [web 1/2] FROM caddy',
+            '#7 CACHED',
+            '#8 [app php 3/4] RUN b',
+        ]);
+
+        $this->assertSame('0', $this->buildProgressOf(''));
+        $this->assertSame('10', $this->buildProgressOf(" Image a Pulling \n Image b Pulling \n Image a Pulled "));
+        $this->assertSame('60', $this->buildProgressOf($halfBuilt));
+    }
+
+    /**
+     * The build bar's hundredths for what Docker printed.
+     */
+    private function buildProgressOf(string $printed): string
+    {
+        $log = tempnam(sys_get_temp_dir(), 'build-log');
+
+        file_put_contents($log, $printed);
+
+        $process = new Process(['jq', '-R', '-s', '-r', '-f', base_path('installer/build-progress.jq'), $log]);
+
+        $process->mustRun();
+        unlink($log);
+
+        return trim($process->getOutput());
     }
 
     public function test_the_folder_defaults_to_agent_journal_in_the_home_folder(): void
