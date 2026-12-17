@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Publishing\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
+use Illuminate\Container\Container;
 
 /**
  * Where a file the journal gives an agent goes: one of its roots and a relative path below it that stays there.
@@ -14,14 +17,12 @@ use App\Engine\Publishing\Exceptions\PublicationRefused;
 final class PublicationPath extends JournalDto
 {
     /**
-     * The refused names.
+     * The names refused in every path besides each program's login file: the folder above, Git's and the journal's.
      */
     private const array REFUSED_NAMES = [
         '..',
         '.git',
         '.journal',
-        '.credentials.json',
-        'auth.json',
     ];
 
     private function __construct(
@@ -36,7 +37,7 @@ final class PublicationPath extends JournalDto
     public static function of(PublicationRoot $root, string $relative): self
     {
         $names = explode('/', $relative);
-        $refused = array_intersect($names, self::REFUSED_NAMES);
+        $refused = array_intersect($names, [...self::REFUSED_NAMES, ...self::loginFileNames()]);
         $isAbsolute = str_starts_with($relative, '/') || str_starts_with($relative, '~') || str_contains($relative, '\\');
 
         $isRefused = $isAbsolute || $relative === '' || $refused !== [] || in_array('', $names, true);
@@ -46,6 +47,18 @@ final class PublicationPath extends JournalDto
         }
 
         return new self($root, $relative);
+    }
+
+    /**
+     * The name of the login file of every program the journal runs.
+     *
+     * @return list<string>
+     */
+    private static function loginFileNames(): array
+    {
+        $providers = Container::getInstance()->make(AccountProviderRegistry::class)->all();
+
+        return array_map(static fn (AccountProvider $provider): string => $provider->loginFile(), $providers);
     }
 
     /**
