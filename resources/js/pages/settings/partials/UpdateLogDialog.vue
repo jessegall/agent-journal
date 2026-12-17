@@ -37,7 +37,7 @@ const updateLog = computed(() => page.props.updateLog);
         @close="emit('close')"
     >
         <pre
-            class="max-h-[60vh] overflow-auto px-5 py-4 font-mono text-badge text-text-2"
+            class="max-h-[60vh] overflow-auto bg-term px-5 py-4 font-mono text-badge leading-[1.55] text-term-out"
             data-update-log
             v-text="updateLog"
         ></pre>

@@ -594,7 +594,7 @@ return [
     'pages.settings.version.log_dialog.close_label' => 'Close',
     'pages.settings.version.log_dialog.open_label' => 'Show log',
     'pages.settings.version.log_dialog.reading_text' => 'Loading',
-    'pages.settings.version.log_dialog.title' => 'Last update',
+    'pages.settings.version.log_dialog.title' => 'Log',
     'pages.settings.version.newest_label' => 'Newest version',
     'pages.settings.version.state_label' => 'Status',
     'pages.settings.version.update_label' => 'Update now',

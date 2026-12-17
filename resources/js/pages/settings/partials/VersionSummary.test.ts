@@ -37,7 +37,7 @@ const updateNow: PageActionData = {
 const version: VersionData = {
     fields: [],
     updateAction: updateNow,
-    logDialog: { openLabel: "Show log", title: "Last update", readingText: "Loading", closeLabel: "Close" },
+    logDialog: { openLabel: "Show log", title: "Log", readingText: "Loading", closeLabel: "Close" },
 };
 
 /** The version summary as the System section shows it. */
