@@ -1,4 +1,9 @@
 import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupHeaderData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+export type AddGithubAccountsPage = {
+layout?: SetupStepLayoutData,
+dialog?: DialogPageData,
+body?: PageComponentData,
+};
 export type AddGithubCommandPage = {
 githubCommand?: GithubCommandData,
 isConnected?: boolean,

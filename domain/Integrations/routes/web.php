@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController;
@@ -35,3 +36,4 @@ Route::post('/integrations/github/connect', UpdateIntegrationAccountController::
     ->name('integrations.connect');
 Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)->name('setup.connect.github.account.store');
 Route::post('/setup/github/repositories', CreateRepositoryImportSetupController::class)->name('setup.connect.github.repositories.store');
+Route::get('/projects/add/github/accounts/{integration}', ChooseGithubAccountSetupController::class)->name('projects.add.github.accounts.choose');

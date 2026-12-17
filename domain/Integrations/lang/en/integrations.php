@@ -99,6 +99,12 @@ return [
     // ----------[ Pages ]----------
 
     'pages.setups.github.line' => 'Choose how to connect.',
+    'pages.add_project.github_accounts.title' => 'Choose a GitHub account',
+    'pages.add_project.github_accounts.line' => 'Pick the account whose repository you want to add.',
+    'pages.add_project.github_accounts.account_title' => 'GitHub account',
+    'pages.add_project.github_accounts.account_line' => 'Connected',
+    'pages.add_project.github_accounts.connect_title' => 'Connect another account',
+    'pages.add_project.github_accounts.connect_line' => 'Sign in to a different GitHub account.',
     'pages.setups.github.options.line.paste_a_token' => 'Connect with a token you create on GitHub and paste here.',
     'pages.setups.github.options.line.run_one_command' => 'Connect the GitHub account you use on your machine by running one command there.',
     'pages.setups.github.options.title.github_cli_on' => 'GitHub on your machine',

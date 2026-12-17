@@ -83,11 +83,11 @@ final class AddGithubRepositoriesPage extends AddProjectStepPageLayout
     }
 
     /**
-     * The way back is the choice of how to connect to GitHub.
+     * The way back is the choice of the GitHub account.
      */
     #[Override]
     protected function stepBack(): string
     {
-        return route('projects.add.github');
+        return route('projects.add.github.accounts');
     }
 }

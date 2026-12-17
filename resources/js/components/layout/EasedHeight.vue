@@ -14,11 +14,9 @@ const content = useTemplateRef<HTMLElement>("content");
 const isEasing = ref(false);
 const growth = new ResizeObserver(measure);
 
-// ----------[ Composables ]----------
+// ----------[ Lifecycle ]----------
 
 provide(easedHeightEasingKey, readonly(isEasing));
-
-// ----------[ Lifecycle ]----------
 
 onMounted(() => {
     if (content.value) growth.observe(content.value);

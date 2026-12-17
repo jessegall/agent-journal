@@ -31,6 +31,7 @@ use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimport
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
+use Domain\Integrations\Http\Pages\AddProject\AddGithubAccountsPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubCommandPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubConnectingPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubProjectPage;
@@ -160,6 +161,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
             AddGithubProjectPage::class,
             AddGithubTokenPage::class,
             AddGithubCommandPage::class,
+            AddGithubAccountsPage::class,
             AddGithubRepositoriesPage::class,
             AddGithubRepositoryPreviewPage::class,
             AddGithubConnectingPage::class,
