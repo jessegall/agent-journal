@@ -142,6 +142,7 @@ use Tests\Architecture\Validators\Domains\QueueOnlyCommandValidator;
 use Tests\Architecture\Validators\Domains\RecordCommandCopyValidator;
 use Tests\Architecture\Validators\Domains\RecordTypeNameValidator;
 use Tests\Architecture\Validators\Domains\RecordVerbValidator;
+use Tests\Architecture\Validators\Domains\RelayCommandValidator;
 use Tests\Architecture\Validators\Domains\RequiredDomainUseValidator;
 use Tests\Architecture\Validators\Domains\ScriptWordValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
@@ -149,7 +150,6 @@ use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
 use Tests\Architecture\Validators\Domains\ToolDataValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
-use Tests\Architecture\Validators\Domains\WritesOutsideHandlersValidator;
 use Tests\Architecture\Validators\Facts\CallGraphScan;
 use Tests\Architecture\Validators\Facts\CallScan;
 use Tests\Architecture\Validators\Facts\ClassesDeclared;
@@ -530,6 +530,7 @@ final class CodeValidatorRegistry
         DomainCycleValidator::class,
         ForeignMessageValidator::class,
         HandlerAssertValidator::class,
+        RelayCommandValidator::class,
         DomainCommandYieldValidator::class,
         CommandHandlerPairValidator::class,
         DomainEventListenerValidator::class,
@@ -541,7 +542,6 @@ final class CodeValidatorRegistry
         OptionalDomainValidator::class,
         RequiredDomainUseValidator::class,
         StoreContractValidator::class,
-        WritesOutsideHandlersValidator::class,
         HandlerCommandFirstValidator::class,
         HandlerReturnsRecordValidator::class,
         CommandDataIdsValidator::class,

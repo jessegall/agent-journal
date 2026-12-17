@@ -184,8 +184,9 @@ code. Read it before writing or changing a domain.
   shows as a card, is a method of the interface, never a command of its own (`RecordCommandCopyValidator`).
 - A listener may queue a job itself, through Laravel's job dispatcher; a command a listener dispatches only to queue
   jobs goes (`QueueOnlyCommandValidator`). A command a page or a tool dispatches is its way in, and may only queue one.
-- Two writes (a dispatched command or an API's write) are never called from one method outside a command handler:
-  an API, a listener, a controller or a job dispatches one command (`WritesOutsideHandlersValidator`).
+- A listener, a job, a controller or an API method may dispatch several commands, each its own transaction. Records
+  that together make one thing are made by one `#[Atomic]` command, never by several dispatched one after the other. A
+  command whose handler only sends other commands is a relay: its caller sends them itself (`RelayCommandValidator`).
 - No permissions: every signed-in actor may view every record and run every command. Signing in stays required for
   every page, route and tool. Nothing checks which signed-in actor may view or change a record, and nothing hides a
   record from a viewer: authorization will be designed later, in one place, for the whole journal. Until then a model
