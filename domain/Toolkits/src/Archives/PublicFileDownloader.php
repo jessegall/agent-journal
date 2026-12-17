@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
+use App\Engine\Http\Contracts\DnsHostResolver;
+use App\Engine\Http\Contracts\PrivateHttpClient;
+use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Http\PublicLink;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use GuzzleHttp\Psr7\UriResolver;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -39,7 +42,7 @@ final readonly class PublicFileDownloader
     private const string TOO_LARGE = 'cURL error 63:';
 
     public function __construct(
-        private Factory $http,
+        private PrivateHttpClient $http,
         private Filesystem $files,
         private DnsHostResolver $hosts,
     ) {}
@@ -85,17 +88,17 @@ final readonly class PublicFileDownloader
      */
     private function get(string $url, string $path): Response
     {
-        $link = PublicLink::of($url, $this->hosts);
+        try {
+            $link = PublicLink::of($url, $this->hosts);
+        } catch (PublicAddressRefused $refused) {
+            throw ArchiveRefused::notPublic($refused);
+        }
 
         try {
-            return $this->http
+            return $this->http->toPublicLink($link)
                 ->timeout(self::SECONDS_LIMIT)
-                ->withoutRedirecting()
                 ->withOptions([
                     'curl' => [
-                        CURLOPT_RESOLVE => [
-                            $link->pinned(),
-                        ],
                         CURLOPT_MAXFILESIZE => self::BYTES_LIMIT,
                     ],
                 ])

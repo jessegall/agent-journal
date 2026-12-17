@@ -412,6 +412,7 @@ return [
     'http.menus.text_menu.cut' => 'Cut',
     'http.menus.text_menu.paste' => 'Paste',
     'http.menus.text_menu.select_all' => 'Select all',
+    'http.public_address_refused' => 'The journal only opens HTTPS links to public addresses, so it will not open :address.',
     'http.installation_address_refused' => 'The journal\'s address :address is not a plain HTTPS address, so it cannot be sent as a link. Set APP_URL to it.',
 
     // ----------[ Instructions ]----------

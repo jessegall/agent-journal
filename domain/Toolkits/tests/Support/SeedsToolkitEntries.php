@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Support;
 
-use Domain\Toolkits\Archives\DnsHostResolver;
+use App\Engine\Http\Contracts\DnsHostResolver;
+use App\Engine\Testing\NamedHostResolver;
 use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;

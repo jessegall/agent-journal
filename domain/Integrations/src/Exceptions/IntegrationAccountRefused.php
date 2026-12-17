@@ -69,4 +69,38 @@ final class IntegrationAccountRefused extends DomainRefusal
     {
         return new self('integration.retry', __('integrations.account_refused.retry'), previous: $cause);
     }
+
+    /**
+     * Refuses for now when the service asks the journal to wait before it asks again.
+     */
+    public static function throttled(string $provider): self
+    {
+        return new self('integration.throttled', __('integrations.account_refused.throttled', ['provider' => $provider]));
+    }
+
+    /**
+     * Refuses for now when the service cannot be reached or fails to answer.
+     */
+    public static function notAnswering(string $provider, Throwable|null $cause = null): self
+    {
+        $message = __('integrations.account_refused.not_answering', ['provider' => $provider]);
+
+        return new self('integration.not_answering', $message, previous: $cause);
+    }
+
+    /**
+     * Refuses an answer the journal cannot use: a redirect, one too large or one of the wrong shape.
+     */
+    public static function wrongAnswer(string $provider): self
+    {
+        return new self('integration.wrong_answer', __('integrations.account_refused.wrong_answer', ['provider' => $provider]));
+    }
+
+    /**
+     * Refuses a service whose host does not lead only to the public internet.
+     */
+    public static function notPublic(string $provider, Throwable $cause): self
+    {
+        return new self('integration.not_public', __('integrations.account_refused.not_public', ['provider' => $provider]), previous: $cause);
+    }
 }

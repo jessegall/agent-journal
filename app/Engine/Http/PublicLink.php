@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Toolkits\Archives;
+namespace App\Engine\Http;
 
-use Domain\Toolkits\Exceptions\ArchiveRefused;
+use App\Engine\Http\Exceptions\PublicAddressRefused;
 use PhpOption\Option;
 
 /**
@@ -30,21 +30,21 @@ final readonly class PublicLink
      * that is not public.
      *
      * @param  string  $url
-     * @param  DnsHostResolver  $hosts
+     * @param  Contracts\DnsHostResolver  $hosts
      * @return self
      *
-     * @throws ArchiveRefused
+     * @throws PublicAddressRefused
      */
-    public static function of(string $url, DnsHostResolver $hosts): self
+    public static function of(string $url, Contracts\DnsHostResolver $hosts): self
     {
         $fields = parse_url($url) ?: [];
-        $host = self::plainHttpsHostOf($fields)->getOrThrow(ArchiveRefused::notPublic());
+        $host = self::plainHttpsHostOf($fields)->getOrThrow(PublicAddressRefused::notPublic($url));
 
         $addresses = $hosts->addressesOf($host);
         $inner = array_filter($addresses, static fn (string $address): bool => ! self::isPublic($address));
 
         if ($addresses === [] || $inner !== []) {
-            throw ArchiveRefused::notPublic();
+            throw PublicAddressRefused::notPublic($url);
         }
 
         return new self($url, $host, $addresses[0]);

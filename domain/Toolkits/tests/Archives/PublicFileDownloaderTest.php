@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Archives;
 
+use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Toolkits\Archives\DnsHostResolver;
+use App\Engine\Testing\NamedHostResolver;
 use Domain\Toolkits\Archives\PublicFileDownloader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
-use Domain\Toolkits\Tests\Support\NamedHostResolver;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 

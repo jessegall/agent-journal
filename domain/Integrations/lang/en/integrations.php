@@ -29,6 +29,10 @@ return [
     'account_refused.unavailable' => 'This service is not offered right now, or its file changed how it signs in. Connect the account again.',
     'account_refused.reconnect' => 'The saved token of this account can no longer be read. Disconnect it and connect it again.',
     'account_refused.retry' => 'The journal cannot reach its store of secrets right now. Try again in a moment.',
+    'account_refused.throttled' => ':provider asks the journal to wait. Try again in a few minutes.',
+    'account_refused.not_answering' => ':provider is not answering right now. Try again in a moment.',
+    'account_refused.wrong_answer' => ':provider answered in a way the journal cannot use. Try again later.',
+    'account_refused.not_public' => 'The journal only talks to :provider at a public address, and its host leads elsewhere.',
 
     // ----------[ Account Resource ]----------
 

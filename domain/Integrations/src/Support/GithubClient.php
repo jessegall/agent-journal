@@ -4,45 +4,47 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Http\Contracts\PrivateHttpClient;
 use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RepositoryPreviewData;
+use Domain\Integrations\Dto\ServiceRequest;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
-use Illuminate\Http\Client\PendingRequest;
+use Domain\Integrations\IntegrationRegistry;
 use SensitiveParameter;
 
 /**
- * Queries GitHub's API for what a token can do: who it belongs to and which repositories it reads. It keeps nothing.
+ * Asks GitHub's API, through the checked client, which repositories a token reads and what a repository's newest commit
+ * is. It keeps nothing.
  */
 final readonly class GithubClient
 {
-    /**
-     * The api.
-     */
-    private const string API = 'https://api.github.com';
-
-    /**
-     * The seconds limit.
-     */
-    private const int SECONDS_LIMIT = 20;
-
     /**
      * The most repositories the picker lists.
      */
     private const int REPOSITORY_COUNT_LIMIT = 100;
 
-    public function __construct(private PrivateHttpClient $http) {}
+    /**
+     * The most characters of a branch's name.
+     */
+    private const int BRANCH_CHARACTER_LIMIT = 255;
+
+    /**
+     * A full commit hash, SHA-1 or SHA-256.
+     */
+    private const string COMMIT_HASH = '/^([0-9a-f]{40}|[0-9a-f]{64})$/D';
+
+    public function __construct(
+        private IntegrationClient $client,
+        private IntegrationRegistry $services,
+    ) {}
 
     /**
      * Refuses a repository the token cannot read.
      */
     public function assertReadable(#[SensitiveParameter] string $token, string $repository): void
     {
-        $response = $this->request($token)->get("repos/{$repository}");
-
-        if (! $response->successful()) {
-            throw RepositoryImportRefused::unreadable($repository);
-        }
+        $this->repositoryOf($token, $repository);
     }
 
     /**
@@ -51,7 +53,9 @@ final readonly class GithubClient
      */
     public function previewOf(#[SensitiveParameter] string $token, string $repository): RepositoryPreviewData
     {
-        $branch = $this->defaultBranchOf($token, $repository);
+        $github = $this->github();
+        $found = $this->repositoryOf($token, $repository);
+        $branch = $this->client->textOf($github, $found['default_branch'] ?? null, self::BRANCH_CHARACTER_LIMIT, $token);
 
         return RepositoryPreviewData::from([
             'repository' => $repository,
@@ -61,36 +65,8 @@ final readonly class GithubClient
     }
 
     /**
-     * The repository's default branch; refused when the token cannot read the repository.
-     */
-    private function defaultBranchOf(#[SensitiveParameter] string $token, string $repository): string
-    {
-        $response = $this->request($token)->get("repos/{$repository}");
-
-        if (! $response->successful()) {
-            throw RepositoryImportRefused::unreadable($repository);
-        }
-
-        return (string) $response->json('default_branch');
-    }
-
-    /**
-     * The commit at the tip of the branch; refused when the repository has no commit.
-     */
-    private function tipOf(#[SensitiveParameter] string $token, string $repository, string $branch): string
-    {
-        $response = $this->request($token)->get("repos/{$repository}/commits/{$branch}");
-
-        if (! $response->successful()) {
-            throw RepositoryImportRefused::empty($repository);
-        }
-
-        return (string) $response->json('sha');
-    }
-
-    /**
      * The repositories the token reads, most recently updated first, whose names hold the words; refused when GitHub
-     * does not answer.
+     * does not answer with a list of them.
      *
      * @param  string  $token
      * @param  string  $words
@@ -98,26 +74,94 @@ final readonly class GithubClient
      */
     public function repositoriesOf(#[SensitiveParameter] string $token, string $words): array
     {
+        $github = $this->github();
         $query = [
             'per_page' => self::REPOSITORY_COUNT_LIMIT,
             'sort' => 'updated',
         ];
 
-        $response = $this->request($token)->get('user/repos', $query);
+        $refusal = RepositoryImportRefused::listingFailed();
+        $listed = $this->answerTo(ServiceRequest::list('user/repos', $query), $token, $refusal);
+        $repositories = [];
 
-        if (! $response->successful()) {
-            throw RepositoryImportRefused::listingFailed();
+        foreach ($listed as $repository) {
+            $this->assertListed($github, $repository);
+
+            if (self::nameHolds($repository, $words)) {
+                $repositories[] = GithubRepositoryData::from($repository);
+            }
         }
 
-        /**
-         * @var list<array{full_name: string, private: bool, updated_at: string}> $listed
-         */
-        $listed = $response->json();
-        $matching = array_filter($listed, static fn (array $repository): bool => self::nameHolds($repository, $words));
+        return $repositories;
+    }
 
-        $repositories = GithubRepositoryData::collect(array_values($matching));
+    /**
+     * The repository as GitHub answers it; refused when the token cannot read it.
+     *
+     * @return array<array-key, mixed>
+     */
+    private function repositoryOf(#[SensitiveParameter] string $token, string $repository): array
+    {
+        $refusal = RepositoryImportRefused::unreadable($repository);
 
-        return array_values($repositories);
+        return $this->answerTo(ServiceRequest::record("repos/{$repository}"), $token, $refusal);
+    }
+
+    /**
+     * GitHub's JSON answer to the read; refused with the refusal given when GitHub does not answer with success.
+     *
+     * @return array<array-key, mixed>
+     */
+    private function answerTo(
+        ServiceRequest $read,
+        #[SensitiveParameter] string $token,
+        RepositoryImportRefused $refusal,
+    ): array {
+        $github = $this->github();
+        $response = $this->client->get($github, $read, $token);
+
+        if (! $response->successful()) {
+            throw $refusal;
+        }
+
+        return $this->client->objectOf($github, $response);
+    }
+
+    /**
+     * The full hash of the commit at the tip of the branch; refused when the repository has no commit.
+     */
+    private function tipOf(#[SensitiveParameter] string $token, string $repository, string $branch): string
+    {
+        $path = "repos/{$repository}/commits/".rawurlencode($branch);
+        $refusal = RepositoryImportRefused::empty($repository);
+        $commit = $this->answerTo(ServiceRequest::record($path), $token, $refusal)['sha'] ?? null;
+
+        if (! is_string($commit) || preg_match(self::COMMIT_HASH, $commit) !== 1) {
+            throw IntegrationAccountRefused::wrongAnswer($this->github()->name);
+        }
+
+        return $commit;
+    }
+
+    /**
+     * Refuses a listed repository without a full name, a private flag and the time it was updated.
+     *
+     * @phpstan-assert array{full_name: string, private: bool, updated_at: string} $repository
+     *
+     * @param  IntegrationManifestData  $github
+     * @param  mixed  $repository
+     * @return void
+     */
+    private function assertListed(IntegrationManifestData $github, mixed $repository): void
+    {
+        $isListed = is_array($repository)
+            && is_string($repository['full_name'] ?? null)
+            && is_bool($repository['private'] ?? null)
+            && is_string($repository['updated_at'] ?? null);
+
+        if (! $isListed) {
+            throw IntegrationAccountRefused::wrongAnswer($github->name);
+        }
     }
 
     /**
@@ -133,13 +177,10 @@ final readonly class GithubClient
     }
 
     /**
-     * A request to GitHub's API with the token.
+     * GitHub as its checked file offers it; refused when it is withdrawn.
      */
-    private function request(#[SensitiveParameter] string $token): PendingRequest
+    private function github(): IntegrationManifestData
     {
-        return $this->http->request()->baseUrl(self::API)
-            ->withToken($token)
-            ->accept('application/vnd.github+json')
-            ->timeout(self::SECONDS_LIMIT);
+        return $this->services->get(IntegrationManifestData::GITHUB);
     }
 }

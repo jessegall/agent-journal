@@ -6,7 +6,9 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\NamedHostResolver;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
@@ -54,9 +56,22 @@ trait SeedsIntegrations
     protected const string READABLE_BRANCH = 'main';
 
     /**
+     * A public address of GitHub's API.
+     */
+    protected const string GITHUB_ADDRESS = '140.82.121.6';
+
+    /**
      * The readable commit.
      */
     protected const string READABLE_COMMIT = '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d';
+
+    /**
+     * Answers GitHub's API host with a public address, as the DNS would.
+     */
+    protected function setUpSeedsIntegrations(): void
+    {
+        $this->app->instance(DnsHostResolver::class, new NamedHostResolver(['api.github.com' => [self::GITHUB_ADDRESS]]));
+    }
 
     /**
      * Plays GitHub's API: the token belongs to the fake login and reads one repository, and nothing else.

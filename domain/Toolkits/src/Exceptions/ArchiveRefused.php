@@ -61,9 +61,9 @@ final class ArchiveRefused extends DomainRefusal
     /**
      * Refuses a link that is not a public https link.
      */
-    public static function notPublic(): self
+    public static function notPublic(Throwable $cause): self
     {
-        return new self('archive.not_public', __('toolkits.archive_refused.not_public'));
+        return new self('archive.not_public', __('toolkits.archive_refused.not_public'), previous: $cause);
     }
 
     /**

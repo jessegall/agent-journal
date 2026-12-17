@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Domain\Toolkits\Tests\Support;
+namespace App\Engine\Testing;
 
-use Domain\Toolkits\Archives\DnsHostResolver;
+use App\Engine\Http\Contracts\DnsHostResolver;
 use Override;
 
 /**
  * A stand-in for DNS: the hosts a test names, each with its addresses.
  */
-final readonly class NamedHostResolver extends DnsHostResolver
+final readonly class NamedHostResolver implements DnsHostResolver
 {
     /**
      * @param  array<string, list<string>>  $addresses
