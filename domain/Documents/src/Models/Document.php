@@ -258,6 +258,16 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     }
 
     /**
+     * The revision of the document with the number.
+     *
+     * @return HasMany<DocumentRevision, $this>
+     */
+    public function numberedRevisions(int $number): HasMany
+    {
+        return $this->revisions()->withNumber($number);
+    }
+
+    /**
      * The newest revisions of the document, the newest first, with only what its history line shows.
      *
      * @return HasMany<DocumentRevision, $this>

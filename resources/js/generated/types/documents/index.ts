@@ -92,6 +92,20 @@ readonly abstract: string,
 readonly body: string,
 readonly status: DocumentStatus,
 };
+export type DocumentRevisionPage = {
+reader?: RecordReaderData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
+};
 export type DocumentRevisionResource = {
 readonly id: string,
 readonly documentId: string,

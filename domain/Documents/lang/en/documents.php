@@ -101,6 +101,11 @@ return [
 
     'revision.to_reader_line.text' => 'Revision :number',
     'revision.to_reader_line.time_format' => 'D MMMM, HH:mm',
+    'revision.reader.current' => 'Current text',
+    'revision.reader.current_line' => 'Open the text as it is now',
+    'revision.reader.meta' => 'Document :document · Revision :revision',
+    'revision.reader.saved_at' => 'Saved',
+    'revision.reader.saved_by' => 'Saved by',
 
     // ----------[ Status ]----------
 

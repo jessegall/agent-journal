@@ -79,16 +79,16 @@ final class DocumentRevision extends ChildModel
     }
 
     /**
-     * The revision as a line of its document's history.
+     * The revision as a line of its document's history, which opens the revision's own text.
      */
     public function toReaderLine(): ReaderLineData
     {
         $note = $this->created_at->isoFormat(__('documents.revision.to_reader_line.time_format'));
 
-        return ReaderLineData::from([
-            'text' => __('documents.revision.to_reader_line.text', ['number' => $this->number]),
-            'note' => $note,
-        ]);
+        $text = __('documents.revision.to_reader_line.text', ['number' => $this->number]);
+        $href = route('documents.revision', ['document' => $this->document_id, 'revision' => $this->number]);
+
+        return ReaderLineData::linkingTo($text, $note, $href);
     }
 
     // ----------[ Relations ]----------
