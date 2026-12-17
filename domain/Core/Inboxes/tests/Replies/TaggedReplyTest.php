@@ -84,4 +84,22 @@ final class TaggedReplyTest extends EngineTestCase
     {
         return $this->app->make(TaggedReply::class)->read($words);
     }
+
+    public function test_words_are_split_at_each_command_that_opens_a_line_and_a_command_inside_a_line_stays_words(): void
+    {
+        $first = '![reply:inbox='.self::INBOX.',message=3] First answer.'."\n";
+        $inline = 'See ![reply:inbox='.self::INBOX.',message=4] here.'."\n";
+        $second = '![reply:inbox='.self::INBOX.',message=5] Second answer.';
+
+        $parts = new TaggedReply()->partsOf('Before.'."\n".$first.$inline.$second);
+
+        $this->assertSame('Before.'."\n", $parts->lead);
+
+        $this->assertSame([
+            3,
+            5,
+        ], array_column(array_map(fn (TaggedReplyWords $reply) => (array) $reply, $parts->replies), 'messageNumber'));
+
+        $this->assertSame('First answer.'."\n".$inline, $parts->replies[0]->body);
+    }
 }

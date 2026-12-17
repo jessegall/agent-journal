@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Replies;
 
+use Domain\Core\Inboxes\Dto\TaggedReplyParts;
 use Domain\Core\Inboxes\Dto\TaggedReplyWords;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Reads the reply command at the very start of an agent's final words, ![reply:inbox=I,message=N] and one space or line
- * break, and gives the message it answers with the words after it; none for any words that do not open with it exactly.
+ * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=N] and
+ * one space or line break, and gives the message each answers with the words after it, up to the next command.
  */
 final readonly class TaggedReply
 {
@@ -36,6 +37,30 @@ final readonly class TaggedReply
     private const string VALUE_PATTERN = '/\A(?:[A-Za-z0-9\-._~]|%[0-9A-Fa-f]{2})+\z/';
 
     /**
+     * The words before the first command that opens a line, and each answer after one; a command that is not written
+     * exactly stays words of the part before it.
+     */
+    public function partsOf(string $words): TaggedReplyParts
+    {
+        $lead = '';
+        $replies = [];
+
+        foreach ($this->piecesOf($words) as $piece) {
+            $reply = $this->read($piece);
+
+            if ($reply->isDefined()) {
+                $replies[] = $reply->get();
+            } elseif ($replies === []) {
+                $lead .= $piece;
+            } else {
+                $replies[] = $this->extended(array_pop($replies), $piece);
+            }
+        }
+
+        return TaggedReplyParts::from(['lead' => $lead, 'replies' => $replies]);
+    }
+
+    /**
      * The message the words answer and the answer itself; none when the words do not open with the command.
      *
      * @return Option<TaggedReplyWords>
@@ -57,7 +82,7 @@ final readonly class TaggedReply
         $rest = substr($words, $close + 1);
         $parameters = $this->parametersOf($inside);
 
-        return $parameters->flatMap(fn (array $values): Option => $this->replyOf($values, $rest));
+        return $parameters->flatMap(fn (array $values): Option => $this->replyOf($values, $rest, $words));
     }
 
     /**
@@ -116,9 +141,11 @@ final readonly class TaggedReply
      * The reply when both values are well formed and one space or line break leads to an answer that is not blank.
      *
      * @param  array{inbox: string, message: string}  $values
+     * @param  string  $rest
+     * @param  string  $words
      * @return Option<TaggedReplyWords>
      */
-    private function replyOf(array $values, string $rest): Option
+    private function replyOf(array $values, string $rest, string $words): Option
     {
         $isInbox = preg_match(self::INBOX_PATTERN, $values['inbox']) === 1;
         $isNumber = preg_match(self::NUMBER_PATTERN, $values['message']) === 1;
@@ -133,8 +160,36 @@ final readonly class TaggedReply
             'inboxId' => strtolower($values['inbox']),
             'messageNumber' => (int) $values['message'],
             'body' => $body,
+            'written' => $words,
         ];
 
         return Some::create(TaggedReplyWords::from($words));
+    }
+
+    /**
+     * The words cut before each line that opens with the command; the first piece holds what stands before the first.
+     *
+     * @return list<string>
+     */
+    private function piecesOf(string $words): array
+    {
+        $opening = preg_quote(self::OPENING, '/');
+
+        return preg_split('/(?<=\n)(?='.$opening.')/', $words) ?: [$words];
+    }
+
+    /**
+     * The answer with the piece that follows it, which opens with a command not written exactly.
+     */
+    private function extended(TaggedReplyWords $reply, string $piece): TaggedReplyWords
+    {
+        $values = [
+            'inboxId' => $reply->inboxId,
+            'messageNumber' => $reply->messageNumber,
+            'body' => $reply->body.$piece,
+            'written' => $reply->written.$piece,
+        ];
+
+        return TaggedReplyWords::from($values);
     }
 }

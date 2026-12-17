@@ -30,13 +30,13 @@ it("counts on each second while the command runs and settles on the time it is g
     vi.advanceTimersByTime(3000);
     await nextTick();
 
-    expect(view.get("[data-process-elapsed]").text()).toBe("5.0 s");
+    expect(view.get("[data-process-elapsed]").text()).toBe("5 s");
 
     await view.setProps({ content: contentOf({ isRunning: false, elapsedMs: 4200, exitCode: 0 }) });
     vi.advanceTimersByTime(3000);
     await nextTick();
 
-    expect(view.get("[data-process-elapsed]").text()).toBe("4.2 s");
+    expect(view.get("[data-process-elapsed]").text()).toBe("4 s");
     expect(view.find("[data-process-exit]").exists()).toBe(true);
 
     view.unmount();

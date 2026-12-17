@@ -22,8 +22,9 @@ final readonly class CreateTurnReplyHandler extends CommandHandler
     public function __construct(private TaggedReply $taggedReply) {}
 
     /**
-     * Creates the actor's reply in the inbox once per turn, or, for final words that open with the reply command, the
-     * answer to the message they name; none when the reply must answer a question and the turn was shown none.
+     * Creates the actor's reply in the inbox once per turn from the words before the first reply command, and the answer
+     * to the message each command names; gives the turn's reply, or the first answer when the words open with a command,
+     * and none when the reply must answer a question and the turn was shown none.
      *
      * @param  CreateTurnReplyCommand  $command
      * @param  Inbox  $inbox
@@ -33,17 +34,29 @@ final readonly class CreateTurnReplyHandler extends CommandHandler
      */
     public function handle(CreateTurnReplyCommand $command, Inbox $inbox, Actor $actor, CreateMessageData $data): Option
     {
-        $words = $this->taggedReply->read($data->body);
-        $tagged = $words->flatMap(fn (TaggedReplyWords $read): Option => $this->answerOf($actor, $read));
+        $parts = $this->taggedReply->partsOf($data->body);
+        $lead = $parts->lead;
+        $answers = [];
 
-        if ($tagged->isDefined()) {
-            return $tagged;
+        foreach ($parts->replies as $reply) {
+            $answer = $this->answerOf($actor, $reply);
+
+            if ($answer->isDefined()) {
+                $answers[] = $answer->get();
+            } else {
+                $lead .= $reply->written;
+            }
+        }
+
+        if (trim($lead) === '' && $answers !== []) {
+            return Some::create($answers[0]);
         }
 
         $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
         $turn = $command->turnId->map($command->turnReplyOf(...));
+        $leadData = CreateMessageData::from(['body' => $lead]);
 
-        return $inbox->addTurnReply($actor, $command->origin, $repliesTo, $turn, $data);
+        return $inbox->addTurnReply($actor, $command->origin, $repliesTo, $turn, $leadData);
     }
 
     /**

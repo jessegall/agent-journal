@@ -3,7 +3,7 @@ import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import CommandOutput from "../components/display/CommandOutput.vue";
 import ChatShellSegments from "../components/list/ChatShellSegments.vue";
-import { duration } from "@shared/format";
+import { runTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import type { ProcessMarkData } from "@generated/types/chat";
 
@@ -64,7 +64,7 @@ function exitLine(code: number): string {
             <div class="px-4 py-2"><ChatShellSegments :segments="content.segments" /></div>
         </template>
         <div class="flex items-center gap-3 px-4 py-2 text-small text-text-3">
-            <span data-process-elapsed>{{ duration(elapsed) }}</span>
+            <span data-process-elapsed>{{ runTime(elapsed) }}</span>
             <span v-if="content.exitCode !== null" data-process-exit>{{ exitLine(content.exitCode) }}</span>
         </div>
     </div>

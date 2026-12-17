@@ -5,7 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import TextLink from "@components/text/TextLink.vue";
-import { duration } from "@shared/format";
+import { runTime } from "@shared/format";
 import type { UpdateBarData } from "@/generated/types/core";
 
 /**
@@ -51,7 +51,7 @@ const elapsed = computed(() => {
 
     const milliseconds = Math.max(0, now.value - new Date(props.bar.startedAt).getTime());
 
-    return duration(Math.round(milliseconds / 1000) * 1000);
+    return runTime(milliseconds);
 });
 
 // ----------[ Lifecycle ]----------

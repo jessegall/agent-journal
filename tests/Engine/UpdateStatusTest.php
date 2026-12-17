@@ -89,6 +89,22 @@ final class UpdateStatusTest extends EngineTestCase
         $this->assertFalse($folder->status()->isUpdating($now->addMinutes(3)));
     }
 
+    public function test_a_requested_update_shows_none_of_the_run_before_it(): void
+    {
+        $now = CarbonImmutable::now();
+
+        $this->writeStatus("running=no\nstep=restart\nstarted=".$now->subMinutes(22)->getTimestamp());
+
+        $folder = $this->app->make(UpdateFolder::class);
+
+        $folder->requestUpdate($now);
+
+        $status = $folder->status();
+
+        $this->assertTrue($status->step->isEmpty());
+        $this->assertSame($status->requested->get()->getTimestamp(), $status->started->get()->getTimestamp());
+    }
+
     private function writeStatus(string $lines): void
     {
         $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));

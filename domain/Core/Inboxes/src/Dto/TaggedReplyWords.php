@@ -7,7 +7,8 @@ namespace Domain\Core\Inboxes\Dto;
 use App\Engine\Data\JournalDto;
 
 /**
- * Final words that open with the reply command: the inbox and the number of the message they answer, and the answer.
+ * Words that open with the reply command: the inbox and the number of the message they answer, the answer, and the words
+ * as the agent wrote them, command included.
  */
 final class TaggedReplyWords extends JournalDto
 {
@@ -15,5 +16,6 @@ final class TaggedReplyWords extends JournalDto
         public readonly string $inboxId,
         public readonly int $messageNumber,
         public readonly string $body,
+        public readonly string $written,
     ) {}
 }

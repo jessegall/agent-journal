@@ -5,8 +5,9 @@ Use the inbox you share with the user or agent you want to contact.
 ## Replying as you finish
 
 - Each message you are shown opens with a line such as `[inbox=01J..., message=7]`.
-- To answer one message as you finish, begin your final answer with `![reply:inbox=INBOX_ID,message=NUMBER]` and a
-  space, using the inbox and number from that line. The rest of your answer is the reply.
+- To answer a message as you finish, start a line of your final answer with `![reply:inbox=INBOX_ID,message=NUMBER]` and
+  a space, using the inbox and number from that line. The words after it, up to the next such line, are the reply.
+- To answer several messages, start each answer on a line of its own with its command.
 - Send each reply once: when you already answered the message with `messages_create`, end without the command.
 
 ## Working with a subagent

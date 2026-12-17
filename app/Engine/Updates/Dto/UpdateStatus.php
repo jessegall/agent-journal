@@ -87,7 +87,9 @@ final class UpdateStatus extends JournalDto
     }
 
     /**
-     * The status of the values the updater wrote, with the result and the step already read from them.
+     * The status of the values the updater wrote, with the result and the step already read from them; a request the
+     * updater has not taken yet is a new run that started when it was made, at no step yet, so nothing of the run before
+     * it shows.
      *
      * @param  array<string, string>  $values
      * @param  Option<UpdateResult>  $result
@@ -100,7 +102,9 @@ final class UpdateStatus extends JournalDto
         $installed = self::commitAt($values, 'installed');
         $newest = self::commitAt($values, 'newest');
         $running = Option::fromArraysValue($values, 'running')->select(self::RUNNING);
-        $started = Option::fromArraysValue($values, 'started')->flatMap(self::timeOf(...));
+        $startedBefore = Option::fromArraysValue($values, 'started')->flatMap(self::timeOf(...));
+        $started = $requested->orElse($startedBefore);
+        $runStep = $requested->isDefined() ? None::create() : $step;
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
         $beat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
 
@@ -109,7 +113,7 @@ final class UpdateStatus extends JournalDto
             $newest,
             $running->isDefined(),
             $result,
-            $step,
+            $runStep,
             $started,
             $finished,
             self::commitAt($values, 'target'),
@@ -136,7 +140,7 @@ final class UpdateStatus extends JournalDto
             false,
             None::create(),
             None::create(),
-            None::create(),
+            $requested,
             None::create(),
             None::create(),
             None::create(),

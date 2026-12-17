@@ -125,6 +125,25 @@ final class CreateTurnReplyTest extends EngineTestCase
         $this->assertRaised(TaggedReplyDropped::class, fn (TaggedReplyDropped $event) => $event->writerId === $agent->getKey());
     }
 
+    public function test_words_before_a_command_on_a_later_line_are_the_turn_s_reply_and_the_command_answers_its_message(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentShownQuestions(2);
+
+        $first = $this->messageOf($inbox->id, $questionIds[0]);
+        $lead = "Your second message came through.\n\n";
+        $words = $lead.$this->commandFor($inbox->id, $first->number).self::ANSWER;
+
+        $reply = $this->finishWith($inbox, $agent, $words)->get();
+
+        $this->assertSame($lead, $reply->body);
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inbox->id,
+            'body' => self::ANSWER,
+            'replies_to_message_id' => $questionIds[0],
+        ]);
+    }
+
     public function test_the_command_without_its_bang_stays_the_turn_s_ordinary_reply(): void
     {
         [$inbox, $agent, $questionIds] = $this->agentShownQuestions(2);
