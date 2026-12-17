@@ -15,11 +15,15 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Dto\CreateProcess;
 use App\Engine\Shell\Models\Process;
+use App\Mcp\SensitiveToolReader;
 
 #[Handles(RecordHookCallCommand::class)]
 final readonly class RecordHookCallHandler extends CommandHandler
 {
-    public function __construct(private DriverRegistry $drivers) {}
+    public function __construct(
+        private DriverRegistry $drivers,
+        private SensitiveToolReader $sensitiveTools,
+    ) {}
 
     /**
      * Records the hook call on the driver run, with the files the run's driver says it changed, and gives it back; a
@@ -27,7 +31,9 @@ final readonly class RecordHookCallHandler extends CommandHandler
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
-        $hookCall = $run->listen(ObservedHookCall::from(['call' => $command->call, 'response' => $command->response]));
+        $isSensitive = $this->sensitiveTools->isSensitive($command->call);
+        $observed = ObservedHookCall::from(['call' => $command->call, 'response' => $command->response, 'isSensitive' => $isSensitive]);
+        $hookCall = $run->listen($observed);
         $shells = $hookCall->startedShell($command->call)->filter($run->isActive(...));
 
         foreach ($shells as $shell) {

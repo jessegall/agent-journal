@@ -35,4 +35,14 @@ final class ServedRequestRecorderTest extends EngineTestCase
 
         $this->assertDatabaseCount('request_log_entries', 0);
     }
+
+    public function test_a_request_to_a_sensitive_route_or_to_no_route_is_not_recorded(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->post(route('integrations.imports.credentials'));
+        $this->get('/no-page-lives-here');
+
+        $this->assertDatabaseCount('request_log_entries', 0);
+    }
 }

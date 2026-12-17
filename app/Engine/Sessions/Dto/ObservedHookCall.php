@@ -7,14 +7,48 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
- * A hook call of a run with the response the states gave it.
+ * A hook call of a run with the response the states gave it, and whether it is about a tool whose input must never be
+ * kept, such as one that carries a credential.
  */
 final class ObservedHookCall extends JournalDto
 {
     public function __construct(
         public readonly HookCall $call,
         public readonly HookResponse $response,
+        public readonly bool $isSensitive = false,
     ) {}
+
+    /**
+     * What the program sent with the call, as it may be kept: nothing for a sensitive call.
+     *
+     * @return array<string, mixed>
+     */
+    public function keptPayload(): array
+    {
+        return $this->isSensitive ? [] : $this->call->payload;
+    }
+
+    /**
+     * The few words that say what the call does, as they may be kept: none for a sensitive call.
+     *
+     * @return Option<string>
+     */
+    public function keptDetail(): Option
+    {
+        return $this->isSensitive ? None::create() : $this->call->toolSummary;
+    }
+
+    /**
+     * Why the states refused the call, as it may be kept: none for a sensitive call.
+     *
+     * @return Option<string>
+     */
+    public function keptRefusal(): Option
+    {
+        return $this->isSensitive ? None::create() : $this->response->refusal();
+    }
 }

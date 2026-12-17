@@ -32,6 +32,10 @@
 		}
 	}
 
+	# A sign-in handoff or a credential request carries a secret in its address or body: it never reaches the log.
+	@handoff path /integrations/github/* /integrations/connect/* /integrations/*/credentials /setup/github/account
+	log_skip @handoff
+
 	# Compressing the Mercure stream costs memory per subscriber and enables BREACH-style attacks...
 	@compressible not path /.well-known/mercure
 

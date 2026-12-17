@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use App\Http\Middleware\ActAsDriverRun;
+use App\Http\Middleware\SensitiveRoute;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
@@ -17,23 +18,29 @@ Route::get('/integrations/github/{code}.sh', ShowConnectScriptController::class)
     ->where('code', '[0-9a-f]{64}')
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:30,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.script');
 
 Route::post('/integrations/imports/credentials', ShowCloneCredentialsController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:60,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.imports.credentials');
 
 // Git in an agent's container asks with the token of its run; the run's actor decides whose account it may use.
 Route::post('/integrations/git/credentials', ShowAgentGitCredentialsController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware([ActAsDriverRun::class, 'throttle:120,1'])
+    ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.git.credentials');
 
 Route::post('/integrations/github/connect', UpdateIntegrationAccountController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.connect');
-Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)->name('setup.connect.github.account.store');
+Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('setup.connect.github.account.store');
 Route::post('/setup/github/repositories', CreateRepositoryImportSetupController::class)->name('setup.connect.github.repositories.store');
 Route::get('/projects/add/github/accounts/{integration}', ChooseGithubAccountSetupController::class)->name('projects.add.github.accounts.choose');

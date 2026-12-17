@@ -6,6 +6,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
+use App\Http\Middleware\KeepSensitiveResponsesPrivate;
 use App\Http\Middleware\RecordActorSign;
 use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Middleware\ServedRequestRecorder;
@@ -52,6 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 RecordActorSign::class,
                 ResumeUnfinishedSetup::class,
                 ServedRequestRecorder::class,
+                KeepSensitiveResponsesPrivate::class,
             ],
             prepend: [
                 TrimStrings::class,
@@ -60,6 +62,9 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A credential or a sign-in code is never kept in the session to refill a form.
+        $exceptions->dontFlash(['token', 'secret', 'code']);
+
         // A refusal is an answer to whoever asked, not a failure of the journal.
         $exceptions->dontReport(DomainRefusal::class);
         $exceptions->render(static fn (DomainRefusal $refusal, Request $request) => app(RefusalResponder::class)->responseTo($refusal, $request));

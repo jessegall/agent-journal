@@ -55,7 +55,8 @@ final readonly class ServedRequestRecorder
     public function terminate(Request $request, HttpFoundation\Response $response): void
     {
         $startedAt = $request->attributes->get(self::class);
-        $isLeftOut = ! is_float($startedAt) || $request->is(...self::LEFT_OUT_PATHS);
+        $isLeftOutPath = $request->is(...self::LEFT_OUT_PATHS) || SensitiveRoute::isSensitive($request);
+        $isLeftOut = ! is_float($startedAt) || $isLeftOutPath;
 
         if ($isLeftOut) {
             return;

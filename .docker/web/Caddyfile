@@ -19,6 +19,10 @@
 		format console
 	}
 
+	# A sign-in handoff or a credential request carries a secret in its address or body: it never reaches the log.
+	@handoff path /integrations/github/* /integrations/connect/* /integrations/*/credentials /setup/github/account
+	log_skip @handoff
+
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705
 

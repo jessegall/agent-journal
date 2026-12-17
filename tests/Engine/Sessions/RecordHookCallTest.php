@@ -6,6 +6,7 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -22,6 +23,7 @@ use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[CommandTest(RecordHookCallCommand::class)]
 final class RecordHookCallTest extends EngineTestCase
@@ -54,6 +56,30 @@ final class RecordHookCallTest extends EngineTestCase
         $this->record($runId, 'Stop', ['journal_context_percent' => 57]);
 
         $this->assertSame(57, $runs->contextPercentOf([$actorId])->get());
+    }
+
+    public function test_a_call_about_a_sensitive_journal_tool_keeps_nothing_of_what_it_carried(): void
+    {
+        $runId = $this->startRun();
+        $payload = ['tool_input' => ['token' => 'ghp_sample']];
+        $call = new HookCall('PreToolUse', 'mcp__journal__integrations_create', None::create(), $payload, ToolType::Journal, Some::create('Connect ghp_sample'));
+        $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, new HookResponse(HookDecision::Deny, Some::create('The token ghp_sample is wrong'), '', None::create())));
+
+        $this->assertSame([], $kept->payload);
+        $this->assertTrue($kept->detail->isEmpty());
+        $this->assertTrue($kept->refusal->isEmpty());
+        $this->assertSame('PreToolUse', $kept->event);
+    }
+
+    public function test_a_call_about_any_other_journal_tool_keeps_what_it_carried(): void
+    {
+        $runId = $this->startRun();
+        $payload = ['tool_input' => ['title' => 'Fix the socket']];
+        $call = new HookCall('PreToolUse', 'mcp__journal__tasks_create', None::create(), $payload, ToolType::Journal, Some::create('Fix the socket'));
+        $kept = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+
+        $this->assertSame($payload, $kept->payload);
+        $this->assertSame('Fix the socket', $kept->detail->get());
     }
 
     public function test_a_headless_run_is_one_turn(): void

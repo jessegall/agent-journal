@@ -7,8 +7,6 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\HookResponse;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
@@ -48,28 +46,28 @@ final class CreateDriverRunHookCall extends JournalDto
     ) {}
 
     /**
-     * The values the hook call reported, with what the states answered it.
+     * The values the hook call reported that may be kept, with what the states answered it.
      *
-     * @param  HookCall  $call
-     * @param  HookResponse  $response
+     * @param  ObservedHookCall  $observed
      * @param  string  $turnId
      * @param  Option<string>  $nativeSubagentKey
      * @return self
      */
-    public static function of(HookCall $call, HookResponse $response, string $turnId, Option $nativeSubagentKey): self
+    public static function of(ObservedHookCall $observed, string $turnId, Option $nativeSubagentKey): self
     {
+        $call = $observed->call;
         $id = $call->hookId->getOrCall(Optional::create(...));
 
         return new self(
             $id,
             $call->event,
-            $call->payload,
+            $observed->keptPayload(),
             Option::fromValue($call->toolName, ''),
             $call->toolType,
-            $call->toolSummary,
-            $response->refusal(),
+            $observed->keptDetail(),
+            $observed->keptRefusal(),
             $call->toolUseId(),
-            $response->decision,
+            $observed->response->decision,
             $turnId,
             $nativeSubagentKey,
         );

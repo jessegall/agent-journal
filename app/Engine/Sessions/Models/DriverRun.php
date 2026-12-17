@@ -231,7 +231,7 @@ final class DriverRun extends RootModel
         $turnId = $this->turnIdFor($call);
         $sighting = $this->nativeSubagentOf($call->payload);
         $nativeSubagentKey = $sighting->map($this->nativeSubagentKeyOf(...));
-        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call, $response, $turnId, $nativeSubagentKey));
+        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($observed, $turnId, $nativeSubagentKey));
         $isTurnEnd = $call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
         $isNewTerminalTurn = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::PromptSubmitted);
 

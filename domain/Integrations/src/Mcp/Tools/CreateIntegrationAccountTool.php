@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Mcp\CommandTool;
+use App\Mcp\Contracts\SensitiveTool;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -12,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
 #[Description('integrations.mcp.tools.create_account.description')]
-final class CreateIntegrationAccountTool extends CommandTool
+final class CreateIntegrationAccountTool extends CommandTool implements SensitiveTool
 {
     protected string $name = 'integrations_create';
 
