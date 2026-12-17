@@ -12,7 +12,7 @@ use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Projects\Dto\ScratchFolder;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
-use App\Engine\Settings\InstallationId;
+use App\Engine\Settings\Contracts\InstallationId;
 use PhpOption\Option;
 
 /**

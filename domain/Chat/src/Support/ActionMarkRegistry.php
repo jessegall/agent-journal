@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\JournalTool;
 use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
@@ -12,7 +12,7 @@ use App\Http\Pages\Contracts\ActionMark;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
-use App\Mcp\ToolIndex;
+use App\Mcp\Contracts\ToolIndex;
 use App\Mcp\Tools\StartProcessTool;
 use Domain\Chat\Exceptions\ActionMarkConflict;
 use PhpOption\Option;

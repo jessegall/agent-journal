@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\DiskSpaceReader;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Projects\Contracts\DockerAccessProvider;
 use App\Engine\Projects\Contracts\ProjectDocker;

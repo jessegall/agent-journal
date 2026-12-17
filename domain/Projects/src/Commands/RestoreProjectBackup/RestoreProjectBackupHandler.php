@@ -6,8 +6,8 @@ namespace Domain\Projects\Commands\RestoreProjectBackup;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Docker\VolumeDiskReader;
-use App\Engine\Settings\InstallationId;
+use App\Engine\Docker\Contracts\VolumeDiskReader;
+use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;

@@ -15,6 +15,7 @@ use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Override;
 use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 
@@ -22,7 +23,7 @@ use Psr\Log\LoggerInterface;
  * The domains the journal lists and runs: every core domain under domain/Core, then the domains config/journal.php
  * enables by their class, without those a user switched off.
  */
-final class DomainRegistry
+final class DomainRegistry implements Contracts\DomainRegistry
 {
     /**
      * The domains that run, worked out once.
@@ -166,13 +167,14 @@ final class DomainRegistry
     }
 
     /**
-     * The domains that run and offer what the contract names, in the order they start.
+     * {@inheritDoc}
      *
      * @template TContract of object
      *
      * @param  class-string<TContract>  $contract
      * @return list<Domain&TContract>
      */
+    #[Override]
     public function providing(string $contract): array
     {
         $providers = [];

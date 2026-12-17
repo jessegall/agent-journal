@@ -6,7 +6,7 @@ namespace App\Engine\Projects;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Projects\Models\ScratchVolume;
-use App\Engine\Settings\InstallationId;
+use App\Engine\Settings\Contracts\InstallationId;
 
 /**
  * Gives the lasting volume behind an actor's scratch folder, making it in the agents' Docker the first time.

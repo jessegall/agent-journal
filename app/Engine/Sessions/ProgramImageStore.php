@@ -21,7 +21,7 @@ use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Exceptions\ProgramImageInterrupted;
 use App\Engine\Sessions\Models\ProgramImage;
-use App\Engine\Settings\InstallationId;
+use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Cache\CacheManager;

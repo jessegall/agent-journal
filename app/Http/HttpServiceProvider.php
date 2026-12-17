@@ -23,6 +23,7 @@ use App\Http\Screens\PageRouteRegistrar;
 use App\Http\Support\AgentFilesDeletionReader;
 use App\Http\Support\Contracts;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
+use App\Mcp;
 use App\Mcp\JournalServer;
 use App\Mcp\ToolIndex;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -51,6 +52,7 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->scoped(LiveGroupCollector::class);
 
         $this->app->singleton(ToolIndex::class, self::toolIndexOf(...));
+        $this->app->bind(Mcp\Contracts\ToolIndex::class, ToolIndex::class);
 
         $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);
         $this->app->bind(RecordCards\Contracts\RecordCardReader::class, RecordCards\RecordCardReader::class);

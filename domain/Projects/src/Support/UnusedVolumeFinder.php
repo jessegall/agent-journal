@@ -9,7 +9,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Models\ScratchVolume;
-use App\Engine\Settings\InstallationId;
+use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Projects\Data\UnusedVolumeData;
 use Domain\Projects\Enums\ProjectStorageStatus;

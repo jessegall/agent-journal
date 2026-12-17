@@ -8,13 +8,13 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
-use App\Engine\Docker\Exceptions\DiskUnreachable;
-use App\Engine\Settings\InstallationId;
+use App\Engine\Settings\Contracts\InstallationId;
+use Override;
 
 /**
  * Measures the disk the agents' Docker keeps its volumes on, through one small volume of the installation kept for it.
  */
-final readonly class VolumeDiskReader
+final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
 {
     /**
      * The id the volume that measures the disk goes by, in the place of a storage and its generation.
@@ -28,12 +28,9 @@ final readonly class VolumeDiskReader
     ) {}
 
     /**
-     * The space of that disk.
-     *
-     * @return DiskSpace
-     *
-     * @throws DiskUnreachable when the agents' Docker does not answer
+     * {@inheritDoc}
      */
+    #[Override]
     public function space(): DiskSpace
     {
         $installationId = $this->installation->value();

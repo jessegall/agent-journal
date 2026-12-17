@@ -9,19 +9,15 @@ use App\Engine\Domains\DomainRegistry;
 use App\Mcp\Exceptions\ToolNameConflict;
 use Illuminate\Contracts\Container\Container;
 use Laravel\Mcp\Server\Tool;
+use Override;
 use PhpOption\Option;
 
 /**
  * The journal's tools, read once: each tool class by its name, in the engine's order and then each enabled domain's,
  * with the owner that declares it.
  */
-final class ToolIndex
+final class ToolIndex implements Contracts\ToolIndex
 {
-    /**
-     * Who declares the engine's own tools.
-     */
-    public const string ENGINE = 'engine';
-
     /**
      * The owner of each tool class, in order.
      *
@@ -53,10 +49,9 @@ final class ToolIndex
     }
 
     /**
-     * Every tool class, the engine's first and then each domain's in its own order.
-     *
-     * @return list<class-string<Tool>>
+     * {@inheritDoc}
      */
+    #[Override]
     public function classes(): array
     {
         return array_keys($this->owners);
@@ -77,19 +72,18 @@ final class ToolIndex
     }
 
     /**
-     * The tool class an agent calls by the name; none for a name the journal does not know.
-     *
-     * @param  string  $name
-     * @return Option<class-string<Tool>>
+     * {@inheritDoc}
      */
+    #[Override]
     public function classNamed(string $name): Option
     {
         return Option::fromArraysValue($this->named, $name);
     }
 
     /**
-     * Who declares the tool class: the engine, or the class of its domain.
+     * {@inheritDoc}
      */
+    #[Override]
     public function ownerOf(string $class): string
     {
         return $this->owners[$class];

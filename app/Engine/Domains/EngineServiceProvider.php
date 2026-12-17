@@ -16,7 +16,9 @@ use App\Engine\Bus\Middleware\RefuseByStackMiddleware;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
 use App\Engine\Data\Validation\DataValidator;
+use App\Engine\Docker;
 use App\Engine\Docker\EndedContainerCleaner;
+use App\Engine\Domains;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Drivers\Contracts\HookLog;
@@ -42,6 +44,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\PreparedStartRegistry;
+use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
@@ -141,6 +144,9 @@ final class EngineServiceProvider extends ServiceProvider
         $this->registerDomains();
         $this->registerReflection();
         $this->registerBus();
+
+        $this->app->bind(Settings\Contracts\InstallationId::class, Settings\InstallationId::class);
+        $this->app->bind(Docker\Contracts\VolumeDiskReader::class, Docker\VolumeDiskReader::class);
     }
 
     /**
@@ -274,6 +280,7 @@ final class EngineServiceProvider extends ServiceProvider
     private function registerDomains(): void
     {
         $this->app->singleton(DomainRegistry::class);
+        $this->app->bind(Domains\Contracts\DomainRegistry::class, DomainRegistry::class);
         $this->app->singleton(ScriptRegistry::class);
 
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
