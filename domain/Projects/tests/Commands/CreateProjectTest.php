@@ -102,6 +102,7 @@ final class CreateProjectTest extends EngineTestCase
     public function test_a_new_project_gets_a_volume_whose_repository_work_is_queued(): void
     {
         $this->actor();
+
         $this->agentsDocker();
 
         Queue::fake([PrepareProjectRepository::class]);
@@ -111,6 +112,7 @@ final class CreateProjectTest extends EngineTestCase
             'folder' => '',
             'startsRepository' => true,
         ])));
+
         $project = Project::query()->findOrFail($created->id);
 
         $operation = $project->allOperations()->sole();

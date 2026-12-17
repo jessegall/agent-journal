@@ -24,6 +24,7 @@ final class DocumentRevisionPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $documents = $this->domain(DocumentsApi::class);
+
         $document = $documents->create(CreateDocumentData::from([
             'title' => 'Plan',
             'abstract' => 'What we do next.',
@@ -41,7 +42,10 @@ final class DocumentRevisionPageTest extends EngineTestCase
 
         $this->get($first)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.bodyHtml', fn (string $html): bool => str_contains($html, self::FIRST_TEXT))
-            ->where('reader.meta', __('documents.revision.reader.meta', ['document' => $document->number, 'revision' => 1]))
+            ->where('reader.meta', __('documents.revision.reader.meta', [
+                'document' => $document->number,
+                'revision' => 1,
+            ]))
             ->where('reader.fields.0.value', $name)
             ->where('reader.sections.0.lines.0.href', route('documents.show', $document->id)));
     }

@@ -145,7 +145,10 @@ trait SeedsIntegrations
             'api.github.com/user' => Http::response(['id' => 4242, 'login' => self::FAKE_LOGIN]),
             'api.github.com/user/repos' => static fn (Request $request) => $request['name'] === self::TAKEN_NAME
                 ? Http::response(['message' => 'Repository creation failed.'], 422)
-                : Http::response(['full_name' => self::FAKE_LOGIN.'/'.$request['name'], 'private' => $request['private']], 201),
+                : Http::response([
+                    'full_name' => self::FAKE_LOGIN.'/'.$request['name'],
+                    'private' => $request['private'],
+                ], 201),
             'api.github.com/*' => Http::response(['message' => 'Not Found'], 404),
         ]);
     }

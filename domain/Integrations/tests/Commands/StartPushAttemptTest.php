@@ -63,7 +63,11 @@ final class StartPushAttemptTest extends EngineTestCase
 
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
-        $data = CreateRepositoryPublicationData::from(['name' => 'garden-planner', 'visibility' => RepositoryVisibility::Public]);
+
+        $data = CreateRepositoryPublicationData::from([
+            'name' => 'garden-planner',
+            'visibility' => RepositoryVisibility::Public,
+        ]);
 
         Queue::fake([PublishRepository::class]);
 

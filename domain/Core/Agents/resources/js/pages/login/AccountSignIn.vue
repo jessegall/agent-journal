@@ -16,13 +16,13 @@ import type { AccountSignInPage } from "@generated/types/agents";
 
 const props = defineProps<Required<AccountSignInPage>>();
 
-// ----------[ Composables ]----------
-
-useAppearance();
-
 // ----------[ Watchers ]----------
 
 watch(() => props.accountLogins[0]?.challengeUrl, openSignInPage, { immediate: true });
+
+// ----------[ Lifecycle ]----------
+
+useAppearance();
 
 // ----------[ Methods ]----------
 

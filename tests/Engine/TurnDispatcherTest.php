@@ -156,6 +156,7 @@ final class TurnDispatcherTest extends EngineTestCase
         $queue = $manager->connection('turns');
 
         $queue->pushRaw((string) json_encode(['job' => 'turn', 'data' => [], 'attempts' => 0]));
+
         $queue->pop();
 
         $this->assertSame(1, $queue->reservedSize());

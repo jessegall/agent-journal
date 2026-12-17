@@ -39,7 +39,15 @@ final class CreationOptionData extends JournalData
      */
     public static function linkTo(string $value, string $label, string $note, string $href, Icon $icon): self
     {
-        return new self($value, $label, null, $note, false, $href, $icon);
+        return new self(
+            $value,
+            $label,
+            null,
+            $note,
+            false,
+            $href,
+            $icon,
+        );
     }
 
     /**

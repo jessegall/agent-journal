@@ -25,7 +25,9 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
     public function test_a_project_the_journal_keeps_is_to_be_published_and_its_work_is_queued(): void
     {
         $actor = $this->actor();
+
         $this->fakeGithubRepositories();
+
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
@@ -41,7 +43,9 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
     public function test_a_project_with_a_repository_already_is_refused(): void
     {
         $actor = $this->actor();
+
         $this->fakeGithubRepositories();
+
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
@@ -57,6 +61,9 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
      */
     private function data(): CreateRepositoryPublicationData
     {
-        return CreateRepositoryPublicationData::from(['name' => 'garden-planner', 'visibility' => RepositoryVisibility::Private]);
+        return CreateRepositoryPublicationData::from([
+            'name' => 'garden-planner',
+            'visibility' => RepositoryVisibility::Private,
+        ]);
     }
 }

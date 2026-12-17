@@ -68,6 +68,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isGoingOn(...)) as $publication) {
             try {
                 $this->makeRepository($publication, $github, $credentials, $commands);
+
                 $this->pushFiles($publication->refresh(), $git, $projects, $commands);
             } catch (DomainRefusal $refusal) {
                 self::fail($publication, $refusal->getMessage(), $commands);

@@ -138,11 +138,7 @@ final readonly class RepositoryCloner
                 self::JOURNAL_HOST => $this->journalAddress,
             ],
             'mounts' => [
-                Mount::from([
-                    'source' => $volume,
-                    'target' => self::CONTAINER_CLONE_FOLDER,
-                    'isReadOnly' => false,
-                ]),
+                Mount::writable($volume, self::CONTAINER_CLONE_FOLDER),
             ],
         ]);
 

@@ -33,7 +33,12 @@ final readonly class DocumentRevisionReaderResolver implements PageResolver
     {
         $document = $this->request->record();
         $revision = $this->request->revision();
-        $meta = __('documents.revision.reader.meta', ['document' => $document->number, 'revision' => $revision->number]);
+
+        $meta = __('documents.revision.reader.meta', [
+            'document' => $document->number,
+            'revision' => $revision->number,
+        ]);
+
         $savedAt = $revision->created_at->isoFormat(__('documents.revision.to_reader_line.time_format'));
         $currentHref = route('documents.show', $document->id);
         $current = ReaderLineData::linkingTo($document->title, __('documents.revision.reader.current_line'), $currentHref);

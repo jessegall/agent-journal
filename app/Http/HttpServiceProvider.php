@@ -52,6 +52,7 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->scoped(LiveGroupCollector::class);
 
         $this->app->singleton(ToolIndex::class, self::toolIndexOf(...));
+
         $this->app->bind(Mcp\Contracts\ToolIndex::class, ToolIndex::class);
 
         $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);

@@ -94,7 +94,14 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $this->runPushScript("file://{$host}", $folder)->throw();
 
-        $pushed = Process::run(['git', '--git-dir', "{$host}/".self::MADE_REPOSITORY.'.git', 'rev-parse', 'main'])->throw()->output();
+        $pushed = Process::run([
+            'git',
+            '--git-dir',
+            "{$host}/".self::MADE_REPOSITORY.'.git',
+            'rev-parse',
+            'main',
+        ])->throw()->output();
+
         $local = Process::path($folder)->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
         $origin = Process::path($folder)->run(['git', 'remote', 'get-url', 'origin'])->throw()->output();
 
@@ -199,7 +206,18 @@ final class PublishRepositoryTest extends EngineTestCase
 
         Process::path($folder)->run(['git', 'init', '--quiet', '-b', 'main'])->throw();
         Process::path($folder)->run(['git', 'add', '.'])->throw();
-        Process::path($folder)->run(['git', '-c', 'user.name=Tester', '-c', 'user.email=tester@example.com', 'commit', '--quiet', '-m', 'First'])->throw();
+
+        Process::path($folder)->run([
+            'git',
+            '-c',
+            'user.name=Tester',
+            '-c',
+            'user.email=tester@example.com',
+            'commit',
+            '--quiet',
+            '-m',
+            'First',
+        ])->throw();
 
         return $folder;
     }

@@ -58,7 +58,11 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
 
         Queue::fake([PublishRepository::class]);
 
-        $this->post($url, ['account' => $account->id, 'name' => 'garden-planner', 'visibility' => RepositoryVisibility::Public->value])->assertRedirect();
+        $this->post($url, [
+            'account' => $account->id,
+            'name' => 'garden-planner',
+            'visibility' => RepositoryVisibility::Public->value,
+        ])->assertRedirect();
 
         $publication = RepositoryPublication::query()->goingOnFor($project->id)->option()->get();
 
@@ -91,7 +95,11 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
      */
     private function menuOf(string $projectId): array
     {
-        $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => "project:{$projectId}", 'actor' => $this->actor()]);
+        $request = MenuRequest::from([
+            'key' => RecordMenu::KEY,
+            'subject' => "project:{$projectId}",
+            'actor' => $this->actor(),
+        ]);
 
         return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray();
     }

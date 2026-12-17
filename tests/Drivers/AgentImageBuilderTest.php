@@ -372,7 +372,9 @@ final class AgentImageBuilderTest extends EngineTestCase
         $this->imagesRoot = storage_path('framework/testing/agent-images-'.Str::ulid());
 
         config(['journal.docker.agent_images_root' => $this->imagesRoot]);
+
         File::ensureDirectoryExists("{$this->imagesRoot}/staging");
+
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($this->imagesRoot));
     }
 }

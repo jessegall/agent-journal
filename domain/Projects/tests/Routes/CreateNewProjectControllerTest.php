@@ -21,6 +21,7 @@ final class CreateNewProjectControllerTest extends EngineTestCase
     public function test_the_name_becomes_a_project_with_its_own_repository_and_the_step_goes_on(): void
     {
         $this->actor();
+
         $this->agentsDocker();
 
         Queue::fake([PrepareProjectRepository::class]);
@@ -41,7 +42,10 @@ final class CreateNewProjectControllerTest extends EngineTestCase
 
         $this->withExceptionHandling()
             ->from(route('projects.add.new'))
-            ->post(route('projects.new.store'), ['name' => '', 'next' => route('projects.add.connected', absolute: false)])
+            ->post(route('projects.new.store'), [
+                'name' => '',
+                'next' => route('projects.add.connected', absolute: false),
+            ])
             ->assertRedirect(route('projects.add.new'))
             ->assertSessionHasErrors('name');
 

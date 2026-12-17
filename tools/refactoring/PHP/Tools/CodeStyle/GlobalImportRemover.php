@@ -70,7 +70,11 @@ final class GlobalImportRemover extends RefactorTool
 
         $statement->uses = array_values(array_filter($statement->uses, self::isNamespaced(...)));
 
-        return $statement->uses === [] ? null : $statement;
+        if ($statement->uses === []) {
+            return null;
+        }
+
+        return $statement;
     }
 
     /**

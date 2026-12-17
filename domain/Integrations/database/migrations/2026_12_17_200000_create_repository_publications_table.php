@@ -26,6 +26,7 @@ return new class extends Migration
             $table->string('visibility', 16);
             $table->string('status', 16);
             $table->string('repository', 200)->nullable();
+
             $table->text('note');
 
             $table->unsignedInteger('attempt');

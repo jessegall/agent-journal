@@ -106,6 +106,8 @@ final class DockRecordTest extends EngineTestCase
     {
         Queue::fake();
 
+        $this->freezeTime();
+
         $chatId = $this->workingChat();
         $processId = $this->commandIn($chatId, 'call-3');
 

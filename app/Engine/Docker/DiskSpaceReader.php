@@ -63,7 +63,7 @@ final readonly class DiskSpaceReader
                 self::MOUNTED_FOLDER,
             ],
             'mounts' => [
-                Mount::from(['source' => $source, 'target' => self::MOUNTED_FOLDER, 'isReadOnly' => true]),
+                Mount::readOnly($source, self::MOUNTED_FOLDER),
             ],
         ]);
 

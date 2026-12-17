@@ -74,6 +74,14 @@ existing.changed_after	The journal in :folder changed after you confirmed replac
 existing.removing_unfinished	Removing the unfinished install in :folder.
 existing.undeleted	The journal in :folder could not be deleted: check that Docker is running, then run the install line again.
 hook.settings_opening	The settings are opening.
+install.cluster_named	Installing in the cluster :context
+install.cluster_no_address	The cluster names no address for its nodes: give a domain with JOURNAL_DOMAIN.
+install.cluster_refused	The cluster refused the journal its namespace :namespace or its keys: check that kubectl may create them.
+install.cluster_silent	No Kubernetes cluster answers: choose one with kubectl config use-context, then run this again.
+install.cluster_stage_failed	The journal did not start in the cluster: read why with kubectl -n :namespace get pods.
+install.cluster_step_data	Starting the database
+install.cluster_step_schema	Preparing the database
+install.cluster_step_serve	Starting the journal
 install.compose_needed	Docker Compose is needed: install the compose plugin first.
 install.database_unprepared	The database could not be prepared: read why with docker compose logs app.
 install.database_unstarted	The database did not start: read why with docker compose logs postgres.
@@ -87,6 +95,7 @@ install.folder_is	The folder is :folder.
 install.folder_link	:folder is a link: name a real folder.
 install.folder_unopened	The folder :folder could not be opened.
 install.getting_jq	Getting jq for the installer screens.
+install.helm_needed	Helm 3 is needed for a cluster install and could not be downloaded: install Helm, then run this again.
 install.journal_silent	The journal does not answer at :address yet: read why with docker compose logs.
 install.journal_unstarted	The journal did not start: read why with docker compose logs.
 install.jq_not_kept	The jq this installer brought could not be kept for the journal command.

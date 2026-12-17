@@ -151,6 +151,16 @@ final class RepositoryPublication extends RootModel
         $this->raise($this->updatedEvent());
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the publication still goes on.
+     */
+    public function isGoingOn(): bool
+    {
+        return $this->status->isOneOf(RepositoryPublicationStatus::Creating, RepositoryPublicationStatus::Pushing);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -180,16 +190,6 @@ final class RepositoryPublication extends RootModel
         return $this->repository->map(static fn (string $repository): string => self::GITHUB_ADDRESS."{$repository}.git");
     }
 
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the publication still goes on.
-     */
-    public function isGoingOn(): bool
-    {
-        return $this->status->isOneOf(RepositoryPublicationStatus::Creating, RepositoryPublicationStatus::Pushing);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -198,6 +198,42 @@ final class RepositoryPublication extends RootModel
     public function account(): BelongsTo
     {
         return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a change once the publication ended.
+     */
+    private function assertGoingOn(): void
+    {
+        if (! $this->isGoingOn()) {
+            throw RepositoryPublicationRefused::ended();
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The repository as the column keeps it.
+     *
+     * @return Option<string>
+     */
+    private function repositoryOf(mixed $value, string $property): mixed
+    {
+        if ($property === 'repository') {
+            return new Some($value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * The event that says how far the publication came.
+     */
+    private function updatedEvent(): RepositoryPublicationUpdated
+    {
+        return new RepositoryPublicationUpdated($this->id, $this->project_id, $this->status);
     }
 
     // ----------[ Scopes ]----------
@@ -225,39 +261,5 @@ final class RepositoryPublication extends RootModel
     {
         $query->where('project_id', $projectId)
             ->whereIn('status', [RepositoryPublicationStatus::Creating, RepositoryPublicationStatus::Pushing]);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Refuses a change once the publication ended.
-     */
-    private function assertGoingOn(): void
-    {
-        if (! $this->isGoingOn()) {
-            throw RepositoryPublicationRefused::ended();
-        }
-    }
-
-    /**
-     * The repository as the column keeps it.
-     *
-     * @return Option<string>
-     */
-    private function repositoryOf(mixed $value, string $property): mixed
-    {
-        if ($property === 'repository') {
-            return new Some($value);
-        }
-
-        return $value;
-    }
-
-    /**
-     * The event that says how far the publication came.
-     */
-    private function updatedEvent(): RepositoryPublicationUpdated
-    {
-        return new RepositoryPublicationUpdated($this->id, $this->project_id, $this->status);
     }
 }

@@ -82,6 +82,7 @@ final readonly class GithubClient
     public function createRepository(#[SensitiveParameter] string $token, string $name, bool $isPrivate): string
     {
         $github = $this->github();
+
         $values = [
             'name' => $name,
             'private' => $isPrivate,

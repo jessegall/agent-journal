@@ -12,6 +12,7 @@ use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\Process;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[Tests(ShowStartMenuController::class)]
 final class ShowStartMenuControllerTest extends EngineTestCase
@@ -132,6 +133,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->getJson('/terminal/menus/v1/start')->assertUnauthorized();
     }
 
+    #[TimeLimit(seconds: 10, reason: 'It reads the start screen 121 times to reach the rate limit.')]
     public function test_screens_read_120_times_a_minute_still_leave_starting_a_chat(): void
     {
         $key = $this->linkedFolderKey($this->actor());
