@@ -8,7 +8,9 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\PublicLink;
+use Domain\Integrations\Data\IntegrationItemData;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -34,6 +36,21 @@ final readonly class IntegrationClient
      * The most bytes of a list of records.
      */
     public const int LIST_BYTE_LIMIT = 16_777_216;
+
+    /**
+     * The most items a read gives.
+     */
+    public const int ITEM_LIMIT = 20;
+
+    /**
+     * The most characters an item's title holds.
+     */
+    private const int TITLE_CHARACTER_LIMIT = 300;
+
+    /**
+     * The most characters an item's detail holds.
+     */
+    private const int DETAIL_CHARACTER_LIMIT = 120;
 
     /**
      * The seconds the journal waits for the service to answer.
@@ -93,6 +110,47 @@ final readonly class IntegrationClient
         $login = $this->textOf($service, $person[$service->signIn->login] ?? null, self::LOGIN_CHARACTER_LIMIT, $token);
 
         return IntegrationIdentity::from(['remoteId' => $remoteId, 'login' => $login]);
+    }
+
+    /**
+     * The first items of the list the read declares, each with its title and detail; refused as a wrong answer when
+     * one of them is not an object with plain texts in both, and as a refused token when the service turns it down.
+     *
+     * @param  IntegrationManifestData  $service
+     * @param  IntegrationToolData  $tool
+     * @param  string  $token
+     * @return list<IntegrationItemData>
+     */
+    public function itemsOf(
+        IntegrationManifestData $service,
+        IntegrationToolData $tool,
+        #[SensitiveParameter] string $token,
+    ): array {
+        $response = $this->get($service, ServiceRequest::record($tool->source), $token);
+
+        if ($response->clientError()) {
+            throw IntegrationAccountRefused::tokenRefused($service->name);
+        }
+
+        $rows = $this->objectOf($service, $response);
+
+        if (! array_is_list($rows)) {
+            throw IntegrationAccountRefused::wrongAnswer($service->name);
+        }
+
+        $items = [];
+
+        foreach (array_slice($rows, 0, self::ITEM_LIMIT) as $row) {
+            if (! is_array($row)) {
+                throw IntegrationAccountRefused::wrongAnswer($service->name);
+            }
+
+            $title = $this->textOf($service, $row[$tool->title] ?? null, self::TITLE_CHARACTER_LIMIT, $token);
+            $detail = $this->textOf($service, $row[$tool->detail] ?? null, self::DETAIL_CHARACTER_LIMIT, $token);
+            $items[] = IntegrationItemData::from(['title' => $title, 'detail' => $detail]);
+        }
+
+        return $items;
     }
 
     /**

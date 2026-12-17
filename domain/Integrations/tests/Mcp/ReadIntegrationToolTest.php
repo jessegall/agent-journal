@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Mcp;
+
+use App\Engine\Testing\Attributes\ToolTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Http;
+
+#[ToolTest(ReadIntegrationTool::class)]
+final class ReadIntegrationToolTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    public function test_an_approved_account_reads_the_list_marked_as_outside_text_and_filtered_by_its_words(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $this->readyAccount($this->actor());
+
+        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories', 'words' => 'NOTES'])
+            ->assertHasNoErrors()
+            ->assertSee('"external":true')
+            ->assertSee('octo-test/notes')
+            ->assertDontSee(self::READABLE_REPOSITORY);
+    }
+
+    public function test_reads_wait_for_approval_and_nothing_is_asked_of_the_service(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $this->connectedAccount($this->actor());
+
+        Http::fake();
+
+        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories'])
+            ->assertHasErrors([__('integrations.not_ready.approval_needed')]);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_an_undeclared_read_or_an_extra_argument_is_refused_and_another_actors_account_is_not_used(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $this->readyAccount($this->newActor());
+        $this->actor();
+
+        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.delete'])
+            ->assertHasErrors([__('integrations.account_refused.unavailable')]);
+
+        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories', 'url' => 'https://example.com'])
+            ->assertHasErrors([__('integrations.account_refused.unavailable')]);
+
+        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories'])
+            ->assertHasErrors([__('integrations.not_ready.missing', ['provider' => 'GitHub'])]);
+    }
+}

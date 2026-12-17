@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Throwable;
 
 /**
@@ -44,6 +45,22 @@ final class IntegrationAccountRefused extends DomainRefusal
     public static function unavailable(): self
     {
         return new self('integration.unavailable', __('integrations.account_refused.unavailable'));
+    }
+
+    /**
+     * An account that cannot be read yet, with what to do about it.
+     */
+    public static function notReady(IntegrationReadiness $readiness): self
+    {
+        return new self('integration.not_ready', __("integrations.not_ready.{$readiness->value}"));
+    }
+
+    /**
+     * No account of the service for the actor.
+     */
+    public static function missing(string $provider): self
+    {
+        return new self('integration.missing', __('integrations.not_ready.missing', ['provider' => $provider]));
     }
 
     /**

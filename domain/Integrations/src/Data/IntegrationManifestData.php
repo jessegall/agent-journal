@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use Domain\Integrations\Enums\IntegrationConnect;
 use Domain\Integrations\Enums\IntegrationFormat;
 use Domain\Integrations\Enums\ManifestProblem;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\ManifestRefused;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -121,6 +122,33 @@ final class IntegrationManifestData extends JournalData
                 throw ManifestRefused::at("pages.lists.{$index}", ManifestProblem::UnknownName);
             }
         }
+    }
+
+    /**
+     * The read the key names; refused before any token is opened when the service declares none of that key.
+     */
+    public function tool(string $key): IntegrationToolData
+    {
+        return array_find($this->tools, static fn (IntegrationToolData $tool): bool => $tool->key === $key)
+            ?? throw IntegrationAccountRefused::unavailable();
+    }
+
+    /**
+     * Each read the service declares, named as service.list for an agent.
+     *
+     * @return list<string>
+     */
+    public function operations(): array
+    {
+        return array_map(fn (IntegrationToolData $tool): string => "{$this->key}.{$tool->key}", $this->tools);
+    }
+
+    /**
+     * Whether the service's pages show the list of that key.
+     */
+    public function showsList(string $key): bool
+    {
+        return in_array($key, $this->pages->lists, true);
     }
 
     /**

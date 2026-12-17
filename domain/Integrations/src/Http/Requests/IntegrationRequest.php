@@ -23,6 +23,14 @@ final class IntegrationRequest extends RecordRequest
     }
 
     /**
+     * The key of the list the address names.
+     */
+    public function listKey(): string
+    {
+        return (string) $this->route('tool');
+    }
+
+    /**
      * The route value that holds the integration's id.
      */
     #[Override]

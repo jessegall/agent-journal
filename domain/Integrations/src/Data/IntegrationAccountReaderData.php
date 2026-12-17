@@ -31,6 +31,10 @@ final class IntegrationAccountReaderData extends RecordReaderData
             $reader = $reader->withField(__('integrations.account.reads'), $readiness->readsLine());
         }
 
+        if ($readiness->is(IntegrationReadiness::Ready)) {
+            $reader = $reader->withSection(__('integrations.lists.title'), $integrationAccount->listLines());
+        }
+
         $isWithdrawn = $integrationAccount->approvedService()->isEmpty();
 
         if ($isWithdrawn) {

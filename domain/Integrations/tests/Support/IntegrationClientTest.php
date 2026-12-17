@@ -89,6 +89,36 @@ final class IntegrationClientTest extends EngineTestCase
         $this->assertRefusedAs('integration.wrong_answer');
     }
 
+    public function test_a_list_gives_its_first_20_items_and_fails_whole_on_a_broken_one_among_them(): void
+    {
+        $good = ['full_name' => 'octo/hello', 'updated_at' => '2026-12-01'];
+        $twentyOne = [...array_fill(0, 20, $good), ['full_name' => 'octo/late']];
+        $brokenTwentieth = [...array_fill(0, 19, $good), ['updated_at' => '2026-12-01']];
+
+        Http::fake([
+            'api.github.com/user/repos*' => Http::sequence()
+                ->push($twentyOne)
+                ->push($brokenTwentieth)
+                ->push([['full_name' => self::TOKEN, 'updated_at' => '2026-12-01']]),
+        ]);
+
+        $github = $this->github();
+        $read = $github->tool('repositories');
+        $items = $this->client()->itemsOf($github, $read, self::TOKEN);
+
+        $this->assertCount(IntegrationClient::ITEM_LIMIT, $items);
+        $this->assertSame('octo/hello', $items[19]->title);
+
+        foreach (range(1, 2) as $attempt) {
+            try {
+                $this->client()->itemsOf($github, $read, self::TOKEN);
+                $this->fail("Broken list {$attempt} was read.");
+            } catch (IntegrationAccountRefused $refusal) {
+                $this->assertSame('integration.wrong_answer', $refusal->refusal);
+            }
+        }
+    }
+
     public function test_a_host_that_leads_to_a_private_address_gets_no_request(): void
     {
         Http::fake();

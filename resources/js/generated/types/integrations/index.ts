@@ -226,7 +226,7 @@ readonly cancel: string,
 readonly storeHref: string,
 };
 export type IntegrationApprovePage = {
-approval: unknown | IntegrationApprovalData,
+approval?: IntegrationApprovalData,
 dialog?: DialogPageData,
 body?: PageComponentData,
 hasTopBar: boolean,
@@ -237,6 +237,24 @@ export type IntegrationIdentity = {
 readonly remoteId: string,
 readonly login: string,
 };
+export type IntegrationItemData = {
+readonly title: string,
+readonly detail: string,
+};
+export type IntegrationListPage = {
+reader?: RecordReaderData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
+};
 export type IntegrationListType = 'issues' | 'repositories' | 'items';
 export type IntegrationManifestData = {
 readonly version: number,
@@ -246,6 +264,14 @@ readonly host: string,
 readonly signIn: IntegrationSignInData,
 readonly tools: IntegrationToolData[],
 readonly pages: IntegrationPagesData,
+};
+export type IntegrationOfferData = {
+readonly provider: string,
+readonly name: string,
+readonly state: string,
+readonly account?: number,
+readonly accountHref?: string,
+readonly reads: string[],
 };
 export type IntegrationPagesData = {
 readonly connect: IntegrationConnect,

@@ -117,6 +117,11 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     private const string ONE_PER_SERVICE = 'integration_accounts_actor_id_provider_unique';
 
     /**
+     * The state an agent is given for a service it holds no account of.
+     */
+    public const string MISSING = 'missing';
+
+    /**
      * The fingerprint an approval page names for an account whose reads were never approved.
      */
     public const string NO_READS = 'none';
@@ -330,6 +335,35 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * A line for each list the account's service shows on a page, each opening it.
+     *
+     * @return list<ReaderLineData>
+     */
+    public function listLines(): array
+    {
+        $service = $this->service();
+        $lines = [];
+
+        foreach ($service->pages->lists as $key) {
+            $tool = $service->tool($key);
+            $href = route('integrations.list', ['integration' => $this->id, 'tool' => $key]);
+            $lines[] = ReaderLineData::linkingTo($tool->label(), $tool->purpose, $href);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The reference of the sealed token for a read; refused unless the account's reads are approved.
+     */
+    public function readReference(): string
+    {
+        $this->assertReadable();
+
+        return $this->secretReference();
+    }
+
+    /**
      * The reference of the sealed GitHub token for Git; refused unless the account can clone.
      */
     public function githubReference(): string
@@ -450,6 +484,18 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     {
         if (! $this->canClone()) {
             throw IntegrationAccountRefused::unavailable();
+        }
+    }
+
+    /**
+     * Refuses an account whose reads cannot be read now, saying what to do about it.
+     */
+    public function assertReadable(): void
+    {
+        $readiness = $this->readiness();
+
+        if ($readiness->isNot(IntegrationReadiness::Ready)) {
+            throw IntegrationAccountRefused::notReady($readiness);
         }
     }
 

@@ -10,14 +10,17 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\NamedHostResolver;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\IntegrationsApi;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Support\IntegrationManifestReader;
@@ -80,6 +83,10 @@ trait SeedsIntegrations
     {
         Http::fake([
             'api.github.com/user' => Http::response(['id' => 4242, 'login' => self::FAKE_LOGIN]),
+            'api.github.com/user/repos*' => Http::response([
+                ['full_name' => self::READABLE_REPOSITORY, 'updated_at' => '2026-12-01T10:00:00Z'],
+                ['full_name' => 'octo-test/notes', 'updated_at' => '2026-11-20T08:30:00Z'],
+            ]),
             'api.github.com/repos/'.self::READABLE_REPOSITORY.'/commits/'.self::READABLE_BRANCH => Http::response(['sha' => self::READABLE_COMMIT]),
             'api.github.com/repos/'.self::READABLE_REPOSITORY => Http::response([
                 'full_name' => self::READABLE_REPOSITORY,
@@ -135,6 +142,24 @@ trait SeedsIntegrations
         $data = UpdateIntegrationAccountData::from(['code' => $code, 'token' => self::FAKE_TOKEN]);
 
         return $this->domain(IntegrationsApi::class)->update($waiting->id, $data);
+    }
+
+    /**
+     * A new account of the actor, connected with the fake token and with its reads approved.
+     */
+    protected function readyAccount(Actor $actor): IntegrationAccountResource
+    {
+        $connected = $this->connectedAccount($actor);
+        $service = $this->app->make(IntegrationRegistry::class)->get(IntegrationManifestData::GITHUB);
+        $data = RenewIntegrationAccountData::from([
+            'token' => self::FAKE_TOKEN,
+            'approval' => $service->readsHash(),
+            'previous' => IntegrationAccount::NO_READS,
+        ]);
+
+        $this->dispatch(new RenewIntegrationAccountCommand($connected->id, $data));
+
+        return $connected;
     }
 
     /**

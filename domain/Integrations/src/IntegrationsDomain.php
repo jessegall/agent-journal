@@ -42,6 +42,7 @@ use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoriesPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoryPreviewPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubTokenPage;
 use Domain\Integrations\Http\Pages\IntegrationApprovePage;
+use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
@@ -56,6 +57,8 @@ use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
+use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
+use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Projects\ProjectsDomain;
@@ -129,6 +132,8 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
             CreateIntegrationAccountTool::class,
             DeleteIntegrationAccountTool::class,
             CreateRepositoryImportTool::class,
+            IndexIntegrationsTool::class,
+            ReadIntegrationTool::class,
         ];
     }
 
@@ -158,6 +163,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
         return [
             IntegrationsIndexPage::class,
             IntegrationApprovePage::class,
+            IntegrationListPage::class,
             IntegrationShowPage::class,
             GithubSetupPage::class,
             GithubCommandSetupPage::class,
