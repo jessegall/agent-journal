@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
+import Icon, { type IconName } from "@components/icon/Icon.vue";
+import IconTile from "@components/icon/IconTile.vue";
 import { computed } from "vue";
 
 /**
- * A boxed list of choices, each a title with a line under it; choosing one gives its key. A filling list takes the
+ * A boxed list of choices, each a title with a line under it and its mark when it has one; choosing one gives its key. A filling list takes the
  * whole height of the place it stands in, however few choices it holds, and scrolls inside. While it loads, shimmering
  * rows stand in the place of its choices.
  */
@@ -12,7 +14,7 @@ import { computed } from "vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    choices: { key: string; title: string; line: string }[];
+    choices: { key: string; title: string; line: string; icon?: IconName }[];
     isFilling?: boolean;
     isLoading?: boolean;
 }>();
@@ -46,12 +48,18 @@ const shownChoices = computed(() => (props.isLoading ? [] : props.choices));
         <template v-for="choice in shownChoices" :key="choice.key">
             <li>
                 <BaseButton
-                    class="flex w-full flex-col items-start px-3 py-2.5 text-left hover:bg-hover"
+                    class="group/choice flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-(--duration-hover) hover:bg-hover"
                     data-choice
                     @click="emit('choose', choice.key)"
                 >
-                    <span class="text-field text-text">{{ choice.title }}</span>
-                    <span class="text-small text-text-3">{{ choice.line }}</span>
+                    <template v-if="choice.icon">
+                        <IconTile :icon="choice.icon" />
+                    </template>
+                    <span class="flex min-w-0 flex-1 flex-col">
+                        <span class="truncate text-field text-text">{{ choice.title }}</span>
+                        <span class="truncate text-small text-text-3">{{ choice.line }}</span>
+                    </span>
+                    <Icon name="chevron" class="flex-none text-text-4 group-hover/choice:text-text-2" />
                 </BaseButton>
             </li>
         </template>

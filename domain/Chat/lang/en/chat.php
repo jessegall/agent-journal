@@ -29,6 +29,8 @@ return [
     // ----------[ Agent Chat ]----------
 
     'agent_chat.open_chat' => 'Open chat',
+    'agent_chat.show_activity' => 'Show activity',
+    'agent_chat.show_terminal' => 'Show terminal',
 
     // ----------[ Author ]----------
 

@@ -8,17 +8,20 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 use PhpOption\Option;
 
 /**
- * Adds Open chat as the main action of an agent: its newest chat, or the page that starts a chat while it has none.
+ * Adds Open chat as the main action of an agent, its newest chat or the page that starts a chat while it has none, and
+ * Show activity and Show terminal, the panels of that chat, while it has one.
  */
 final readonly class AgentChatMenuExtension implements MenuExtension
 {
@@ -52,9 +55,30 @@ final readonly class AgentChatMenuExtension implements MenuExtension
             return $menu;
         }
 
-        $href = $this->chatAddressOf($agent->get());
+        $chat = $this->chatOf($agent->get());
+        $href = $chat->map(self::chatAddressOf(...))->getOrElse(route('chats.new'));
+        $withChat = $menu->withLeadingAction(PageActionData::visit(__('chat.agent_chat.open_chat'), $href));
 
-        return $menu->withLeadingAction(PageActionData::visit(__('chat.agent_chat.open_chat'), $href));
+        return $chat->map(self::panelsOf(...))->map($withChat->withGroup(...))->getOrElse($withChat);
+    }
+
+    /**
+     * Show activity and Show terminal, the panels of the chat.
+     */
+    private static function panelsOf(Inbox $chat): MenuGroupData
+    {
+        $activity = PageActionData::visit(__('chat.agent_chat.show_activity'), route('chats.activity', $chat->id));
+        $terminal = PageActionData::visit(__('chat.agent_chat.show_terminal'), route('chats.terminal', $chat->id));
+
+        return MenuGroupData::ofActions('chat-panels', [$activity, $terminal]);
+    }
+
+    /**
+     * The address of the chat.
+     */
+    private static function chatAddressOf(Inbox $chat): string
+    {
+        return route('chats.show', $chat->id);
     }
 
     /**
@@ -85,17 +109,15 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     }
 
     /**
-     * The address of the agent's newest chat, or of the page that starts one.
+     * The agent's newest chat; none while it has no chat.
+     *
+     * @param  Agent  $agent
+     * @return Option<Inbox>
      */
-    private function chatAddressOf(Agent $agent): string
+    private function chatOf(Agent $agent): Option
     {
         $actor = $this->actors->findOrFail($agent->actor_id);
-        $chat = $this->inboxes->forActor($actor)->first();
 
-        if ($chat === null) {
-            return route('chats.new');
-        }
-
-        return route('chats.show', $chat->id);
+        return Option::fromValue($this->inboxes->forActor($actor)->first());
     }
 }

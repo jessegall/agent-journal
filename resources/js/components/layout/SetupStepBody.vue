@@ -7,6 +7,7 @@ import SetupActions from "@components/layout/SetupActions.vue";
 import SetupOptions from "@components/layout/SetupOptions.vue";
 import type { SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
 import { visitWhen } from "@shared/visitWhen";
+import { stepHeadingSize } from "@/composables/stepHeading";
 
 /**
  * A step of a setup as the server configures it, wherever it stands: its mark, title, line, option cards, content and
@@ -34,10 +35,18 @@ const emit = defineEmits<{
 }>();
 
 const FIELDS = "input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])";
+const HEADING_CLASSES = {
+    page: "text-[24px] leading-[1.25] tracking-[-0.01em]",
+    dialog: "text-reader leading-snug",
+} as const;
 
 // ----------[ State ]----------
 
 const body = useTemplateRef<HTMLElement>("body");
+
+// ----------[ Composables ]----------
+
+const headingSize = stepHeadingSize();
 
 // ----------[ Lifecycle ]----------
 
@@ -101,7 +110,7 @@ function choose(option: SetupOptionData): void {
         </template>
         <slot name="mark" />
         <div class="flex flex-col gap-2" :class="layout.isCentred ? 'items-center text-center' : ''" data-setup-heading>
-            <h1 class="m-0 text-[24px] leading-[1.25] font-semibold tracking-[-0.01em] text-text">
+            <h1 class="m-0 font-semibold text-text" :class="HEADING_CLASSES[headingSize]">
                 {{ layout.title }}
             </h1>
             <template v-if="layout.line !== ''">

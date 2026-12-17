@@ -3,6 +3,7 @@ import DialogPanel from "@components/dialog/DialogPanel.vue";
 import DialogBody from "@components/dialog/DialogBody.vue";
 import DialogFooter from "@components/dialog/DialogFooter.vue";
 import DialogHeader from "@components/dialog/DialogHeader.vue";
+import { provideDialogStepHeadings } from "@/composables/stepHeading";
 
 // ----------[ Setup ]----------
 
@@ -21,6 +22,10 @@ withDefaults(
 const emit = defineEmits<{
     close: [];
 }>();
+
+// ----------[ Lifecycle ]----------
+
+provideDialogStepHeadings();
 </script>
 <template>
     <DialogPanel :size="size" :label="title" :header="header || !!$slots.header">

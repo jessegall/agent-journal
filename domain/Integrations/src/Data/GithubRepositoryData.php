@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Enums\Icon;
 use Illuminate\Support\Carbon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A repository the connected GitHub account can read, as the repository picker shows it.
+ * A repository the connected GitHub account can read, as the repository picker shows it: a lock marks a private one.
  */
 #[TypeScript]
 final class GithubRepositoryData extends JournalData
@@ -17,6 +18,7 @@ final class GithubRepositoryData extends JournalData
     public function __construct(
         public readonly string $fullName,
         public readonly string $line,
+        public readonly Icon $icon,
     ) {}
 
     /**
@@ -29,7 +31,18 @@ final class GithubRepositoryData extends JournalData
     {
         $updated = __('integrations.github_repository.from_array.updated', ['ago' => Carbon::parse($repository['updated_at'])->ago()]);
 
-        return new self($repository['full_name'], self::lineOf($repository['private'], $updated));
+        $line = self::lineOf($repository['private'], $updated);
+        $icon = self::iconOf($repository['private']);
+
+        return new self($repository['full_name'], $line, $icon);
+    }
+
+    /**
+     * The mark of a repository: a lock for a private one, GitHub's own for any other.
+     */
+    private static function iconOf(bool $isPrivate): Icon
+    {
+        return $isPrivate ? Icon::Lock : Icon::Github;
     }
 
     /**

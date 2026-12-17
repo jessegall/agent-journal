@@ -32,6 +32,7 @@ const choices = computed(() =>
         key: repository.fullName,
         title: repository.fullName,
         line: repository.line,
+        icon: repository.icon,
     })),
 );
 

@@ -56,6 +56,7 @@ function pick(repository: string): void {
         <SetupStepBody :layout="layout">
             <SearchField
                 v-model="query"
+                inset
                 :label="picker.searchLabel"
                 :placeholder="picker.searchLabel"
                 :search-delay="300"

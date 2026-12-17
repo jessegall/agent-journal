@@ -64,4 +64,5 @@ enum Icon: string
     case Monitor = 'monitor';
     case Wide = 'wide';
     case Branch = 'branch';
+    case Lock = 'lock';
 }

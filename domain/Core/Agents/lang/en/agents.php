@@ -65,7 +65,7 @@ return [
     'actions.go_offline' => 'Go offline',
     'actions.go_offline_question' => 'Take :name offline? What it runs now stops.',
     'actions.gone_offline' => 'Agent offline.',
-    'actions.force_delete' => 'Force',
+    'actions.force_delete' => 'Delete anyway',
     'actions.delete_busy_question' => 'Delete :name anyway? :reason',
 
     // ----------[ Addressed Record ]----------

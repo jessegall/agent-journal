@@ -32,9 +32,10 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $agent = $this->agent();
 
         $this->assertSame(route('chats.new'), $this->leadingHrefOf($agent->id));
+        $this->assertNull($this->panelsOf($agent->id));
     }
 
-    public function test_an_agent_with_a_chat_leads_with_its_newest_chat(): void
+    public function test_an_agent_with_a_chat_leads_with_its_newest_chat_and_offers_its_activity_and_terminal(): void
     {
         $actor = $this->actor();
 
@@ -46,7 +47,10 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
             $participant,
         ]);
 
+        $panels = array_column(array_column($this->panelsOf($agent->id)['items'] ?? [], 'action'), 'page');
+
         $this->assertSame(route('chats.show', $chat->id), $this->leadingHrefOf($agent->id));
+        $this->assertSame([route('chats.activity', $chat->id), route('chats.terminal', $chat->id)], array_column($panels, 'href'));
     }
 
     /**
@@ -54,16 +58,35 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
      */
     private function leadingHrefOf(string $agentId): string
     {
+        $leading = array_find($this->groupsOf($agentId), static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
+
+        return $leading['items'][0]['action']['page']['href'];
+    }
+
+    /**
+     * The group of the agent's menu that opens its chat's panels; none while it has no chat.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function panelsOf(string $agentId): array|null
+    {
+        return array_find($this->groupsOf($agentId), static fn (array $group): bool => $group['key'] === 'chat-panels');
+    }
+
+    /**
+     * The groups of the agent's menu as the signed-in actor opens it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function groupsOf(string $agentId): array
+    {
         $request = MenuRequest::from([
             'key' => RecordMenu::KEY,
             'subject' => "agent:{$agentId}",
             'actor' => $this->actor(),
         ]);
 
-        $groups = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
-        $leading = array_find($groups, static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
-
-        return $leading['items'][0]['action']['page']['href'];
+        return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
     }
 
     /**

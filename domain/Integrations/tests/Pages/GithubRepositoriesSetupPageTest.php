@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Enums\Icon;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
@@ -48,6 +49,8 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
                 ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
                     ->where('listing.repositories.0.fullName', self::READABLE_REPOSITORY)
                     ->where('listing.repositories.1.line', fn (string $line): bool => str_starts_with($line, 'Private'))
+                    ->where('listing.repositories.0.icon', Icon::Github->value)
+                    ->where('listing.repositories.1.icon', Icon::Lock->value)
                     ->where('listing.failure', null)));
     }
 }

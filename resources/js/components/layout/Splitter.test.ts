@@ -56,6 +56,20 @@ describe("Splitter", () => {
         expect(view.props("modelValue")).toBeCloseTo(0.65);
     });
 
+    it("snaps to the middle within 12 px of it and marks the snap while dragged", async () => {
+        const view = splitter({ axis: "x", span: 1000, modelValue: 0.3 });
+        const bar = view.get('[role="separator"]');
+
+        await bar.trigger("pointerdown", { clientX: 300 });
+        await bar.trigger("pointermove", { clientX: 490 });
+        expect(view.props("modelValue")).toBe(0.5);
+        expect(bar.attributes("data-splitter-snapped")).toBeDefined();
+
+        await bar.trigger("pointermove", { clientX: 470 });
+        expect(view.props("modelValue")).toBeCloseTo(0.47);
+        expect(bar.attributes("data-splitter-snapped")).toBeUndefined();
+    });
+
     it("resets to half on a double click", async () => {
         const view = splitter({ axis: "y", span: 1000, modelValue: 0.3 });
 
