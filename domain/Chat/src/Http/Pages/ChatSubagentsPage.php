@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
-use App\Engine\Drivers\Enums\ToolType;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
-use Domain\Chat\Data\ChatActivityData;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
+use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
-use Domain\Chat\Http\Resolvers\ChatToolCallsDataResolver;
+use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
+use Domain\Core\Agents\Events\AgentEvent;
 use Inertia\LiveProp;
 use Override;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,19 +23,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatSubagentsPage extends ChatPanelPageLayout
 {
     /**
-     * The subagents the chat's agents started, the newest first.
-     *
-     * @var list<ChatActivityData>
+     * One page of the subagents started in the chat, the newest first.
      */
-    #[DataCollectionOf(ChatActivityData::class)]
-    #[DataResolver(
-        ChatToolCallsDataResolver::class,
-        invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS,
-        parameters: [
-            'type' => ToolType::Subagent,
-        ],
-    )]
-    public LiveProp|array $items;
+    #[DataResolver(ChatSubagentsDataResolver::class, invalidatedBy: [AgentEvent::class])]
+    public LiveProp|ChatSubagentsData $items;
 
     #[Override]
     public static function key(): string
@@ -82,6 +71,6 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
     #[Override]
     public static function panelComponent(): PageComponentData
     {
-        return PageComponentData::ofPage(self::class, 'components/display/ChatActivityPanel');
+        return PageComponentData::ofPage(self::class, 'components/panel/ChatSubagentsPanel');
     }
 }

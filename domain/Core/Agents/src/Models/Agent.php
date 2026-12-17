@@ -52,7 +52,9 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
@@ -77,9 +79,12 @@ use PhpOption\Some;
  * @property Option<string> $origin_subject
  * @property Option<string> $native_key
  * @property-read Account $account
+ * @property-read Collection<int, Agent> $children
+ * @property-read int|null $children_count
  * @property-read AgentPublication|null $publication
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> nativeChildOf(Agent $parent, string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -263,6 +268,36 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     // ----------[ Getters ]----------
 
     /**
+     * The name people see: a subagent's name with its number, as subagents of one type share a name.
+     */
+    public function familyLabel(): string
+    {
+        if ($this->subagent_type->isEmpty()) {
+            return $this->name;
+        }
+
+        return __('agents.model.agent.family_label', ['name' => $this->name, 'number' => $this->number]);
+    }
+
+    /**
+     * The agent's parent while it is there; none for an agent without one or whose parent was deleted.
+     *
+     * @return Option<Agent>
+     */
+    public function findParent(): Option
+    {
+        return $this->parent_id->flatMap(self::agentWithId(...));
+    }
+
+    /**
+     * Whether the agent's own program started it, so the journal only observes it.
+     */
+    public function isNative(): bool
+    {
+        return $this->subagent_type->filter(self::isNativeType(...))->isDefined();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -359,6 +394,27 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         return $this->belongsTo(Account::class);
     }
 
+    /**
+     * The newest subagents of the agent, at most the limit.
+     *
+     * @param  int  $limit
+     * @return HasMany<Agent, $this>
+     */
+    public function newestChildren(int $limit): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->newestNumberFirst()->limit($limit);
+    }
+
+    /**
+     * Every subagent of the agent.
+     *
+     * @return HasMany<Agent, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -382,6 +438,25 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The agent with the id, while it is there.
+     *
+     * @param  string  $agentId
+     * @return Option<Agent>
+     */
+    private static function agentWithId(string $agentId): Option
+    {
+        return self::query()->whereKey($agentId)->option();
+    }
+
+    /**
+     * Whether the type is that of a subagent its parent's own program started.
+     */
+    private static function isNativeType(SubagentType $type): bool
+    {
+        return $type->is(SubagentType::Native);
+    }
 
     /**
      * The provider whose program the agent's driver runs.
@@ -408,6 +483,18 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the subagents started in the subject.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     */
+    #[Scope]
+    protected function inSubject(Builder $query, string $subject): void
+    {
+        $query->where('origin_subject', $subject);
+    }
 
     /**
      * Limits the query to the native child of the parent the driver reports by the key.

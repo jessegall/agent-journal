@@ -273,7 +273,7 @@ return [
     'pages.new.form_of.start_label' => 'Start chat',
     'pages.new.form_of.title' => 'New chat',
     'pages.new.title' => 'New chat',
-    'pages.subagents.empty_notice.text' => 'Subagents the agent starts appear here, with their task and result.',
+    'pages.subagents.empty_notice.text' => 'Agents started in this chat appear here.',
     'pages.subagents.empty_notice.title' => 'No subagents yet',
     'pages.subagents.label' => 'Subagents',
     'pages.terminal.empty_notice.text' => 'Commands the agent runs appear here with their output.',

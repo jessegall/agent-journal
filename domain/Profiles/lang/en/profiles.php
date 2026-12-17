@@ -63,8 +63,6 @@ return [
     'form.journal_dispatch_hint' => 'Agents may start a subagent of the journal, on any profile offered. Even a reader can start a writer.',
     'form.native_dispatch' => 'Native subagents',
     'form.native_dispatch_hint' => 'Agents may start a subagent of their own program. It shares their files and needs Journal subagents on.',
-    'reader.on' => 'On',
-    'reader.off' => 'Off',
     'form.for_edit.submit' => 'Save',
     'form.for_edit.title' => 'Edit profile :number',
     'form.for_new.submit' => 'Create profile',
@@ -84,6 +82,11 @@ return [
     'form.start_fields.placeholder.reviewer' => 'Reviewer',
     'form.switches.label' => 'Excluded instructions',
     'form.switches.placeholder' => 'None',
+
+    // ----------[ Reader ]----------
+
+    'reader.on' => 'On',
+    'reader.off' => 'Off',
 
     // ----------[ From Profile ]----------
 

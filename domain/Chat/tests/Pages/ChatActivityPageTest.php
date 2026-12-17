@@ -20,7 +20,7 @@ final class ChatActivityPageTest extends EngineTestCase
 {
     use SeedsToolCalls;
 
-    public function test_the_activity_panel_lists_only_the_journals_tools_newest_first(): void
+    public function test_the_activity_panel_lists_the_journal_tools_and_subagent_attempts_newest_first(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
@@ -29,14 +29,16 @@ final class ChatActivityPageTest extends EngineTestCase
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'mcp__journal__memories_create', ToolType::Journal, 'The socket drops');
+        $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
 
         $this->get(route('chats.activity', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/Chat')
             ->where('layout.panel.openKey', ChatActivityPage::key())
-            ->has('items', 2)
-            ->where('items.0.label', $this->domain(ToolLabelReader::class)->labelOf('mcp__journal__memories_create'))
-            ->where('items.1.line', 'Fix the socket')
-            ->where('items.1.icon', Icon::Records->value));
+            ->has('items', 3)
+            ->where('items.0.line', 'Read the tests')
+            ->where('items.1.label', $this->domain(ToolLabelReader::class)->labelOf('mcp__journal__memories_create'))
+            ->where('items.2.line', 'Fix the socket')
+            ->where('items.2.icon', Icon::Records->value));
     }
 
     public function test_a_journal_tool_shows_its_whole_input_and_output_like_any_other_tool(): void

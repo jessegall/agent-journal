@@ -25,6 +25,7 @@ use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
@@ -37,6 +38,7 @@ use Tests\Drivers\SeenFileSource;
 #[PageTest(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
     use SeedsAccounts;
 
     public function test_the_agent_shows_beside_the_list(): void
@@ -230,6 +232,29 @@ final class AgentShowPageTest extends EngineTestCase
         $this->from("/agents/{$agent->id}")->post($goOffline['action']['page']['href']);
 
         $this->assertFalse($this->app->make(PresenceReader::class)->isOnline($agent->actorId));
+    }
+
+    public function test_a_native_child_and_its_parent_link_to_each_other_and_the_child_is_only_observed(): void
+    {
+        $this->actor();
+
+        $host = $this->host();
+        $runId = $this->runOf($host->actorId, 'claude', None::create());
+
+        $this->play($runId, 'claude', 'subagent start');
+
+        $agents = $this->domain(AgentsApi::class);
+        $parent = $agents->findOrFail($host->id);
+        $child = $agents->subagents('task:7', 1)->items()[0];
+
+        $this->get(route('agents.show', $child->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.title', __('agents.reader.family'))
+            ->where('reader.sections.0.lines.0.text', $parent->name)
+            ->where('reader.settings', [])
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->firstWhere('key', 'delete')['items'] === []));
+
+        $this->get(route('agents.show', $host->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.lines.0.text', $child->familyLabel()));
     }
 
     public function test_an_unknown_agent_is_not_found(): void

@@ -31,6 +31,11 @@ use PhpOption\Option;
 final class AgentReaderData extends RecordReaderData
 {
     /**
+     * The most subagents the reader lists.
+     */
+    private const int CHILDREN_LIMIT = 25;
+
+    /**
      * The agent with a line on how to give it work, the model and the effort it runs on, and the version of its
      * instructions and skills.
      */
@@ -45,11 +50,17 @@ final class AgentReaderData extends RecordReaderData
         $reader = self::titled($agent->name)
             ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
-            ->withBody(__('agents.reader.body', ['name' => $agent->name]))
+            ->withBody(self::bodyOf($agent))
             ->withSettings(self::settingsOf($agent))
             ->withFieldWhenSet(__('agents.reader.files_in_use'), $inUse)
             ->withFieldWhenSet(__('agents.reader.files_waiting'), $waiting)
             ->withFieldWhenSet(__('agents.reader.delivery'), $failure);
+
+        $family = self::familyLinesOf($agent);
+
+        if ($family !== []) {
+            $reader = $reader->withSection(__('agents.reader.family'), $family);
+        }
 
         $deliveries = TurnDelivery::query()->ofActorId($agent->actor_id)->unsettled()->get();
 
@@ -78,6 +89,10 @@ final class AgentReaderData extends RecordReaderData
      */
     public static function settingsOf(Agent $agent): array
     {
+        if ($agent->isNative()) {
+            return [];
+        }
+
         return [
             self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model),
             self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort),
@@ -208,5 +223,52 @@ final class AgentReaderData extends RecordReaderData
     private static function failureLabel(): string
     {
         return __('agents.reader.delivery_failed');
+    }
+
+    /**
+     * The agent's parent, or that it was deleted, and its newest subagents with how many more it has.
+     *
+     * @param  Agent  $agent
+     * @return list<ReaderLineData>
+     */
+    private static function familyLinesOf(Agent $agent): array
+    {
+        $lines = [];
+
+        foreach ($agent->findParent() as $parent) {
+            $lines[] = ReaderLineData::linkingTo($parent->familyLabel(), __('agents.reader.parent'), $parent->address());
+        }
+
+        $isOrphan = $agent->subagent_type->isDefined() && $agent->findParent()->isEmpty();
+
+        if ($isOrphan) {
+            $lines[] = ReaderLineData::withLineUnder(__('agents.reader.parent'), __('agents.reader.parent_removed'));
+        }
+
+        $children = $agent->getNewestChildren(self::CHILDREN_LIMIT);
+
+        foreach ($children as $child) {
+            $lines[] = ReaderLineData::linkingTo($child->familyLabel(), __('agents.reader.child'), $child->address());
+        }
+
+        $more = $agent->countChildren() - $children->count();
+
+        if ($more > 0) {
+            $lines[] = ReaderLineData::withNote(trans_choice('agents.reader.more_children', $more, ['count' => $more]), '');
+        }
+
+        return $lines;
+    }
+
+    /**
+     * What the agent's page says about working with it: a native child is only shown, as its parent's driver runs it.
+     */
+    private static function bodyOf(Agent $agent): string
+    {
+        if ($agent->isNative()) {
+            return __('agents.reader.native_body', ['name' => $agent->name]);
+        }
+
+        return __('agents.reader.body', ['name' => $agent->name]);
     }
 }

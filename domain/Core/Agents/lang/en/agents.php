@@ -128,6 +128,7 @@ return [
     // ----------[ Model ]----------
 
     'model.agent.default_name' => 'Agent :number',
+    'model.agent.family_label' => ':name #:number',
     'model.agent.default_local_name' => 'Local agent :number',
 
     // ----------[ Messages ]----------
@@ -210,6 +211,12 @@ return [
     'reader.delivery' => 'Delivery',
     'reader.delivery_failed' => 'Could not deliver the files. The agent keeps its current instructions.',
     'reader.files' => 'Files',
+    'reader.family' => 'Family',
+    'reader.parent' => 'Parent',
+    'reader.parent_removed' => 'Deleted',
+    'reader.child' => 'Subagent',
+    'reader.more_children' => '{1} 1 more subagent|[2,*] :count more subagents',
+    'reader.native_body' => 'Its parent\'s driver started :name and runs it. The journal shows what it does, but you cannot message or change it.',
     'reader.own_folder' => 'Own folder',
     'reader.own_folder_note' => 'Work outside a project',
     'reader.session_programs' => 'Programs: :names.',
@@ -225,6 +232,10 @@ return [
     'reader.files_in_use' => 'Instructions and skills',
     'reader.files_waiting' => 'Waiting to publish',
     'reader.version' => 'Version :number',
+
+    // ----------[ List ]----------
+
+    'list.native_line' => 'Native subagent',
 
     // ----------[ Notices ]----------
 

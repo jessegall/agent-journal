@@ -1,4 +1,5 @@
 import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, DeletionData, PagePanelData } from '../core';
+import { CreateMessageData } from '../inboxes';
 export type AccountAgentsPage = {
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
@@ -127,6 +128,14 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type AgentAssignmentResource = {
+readonly id: string,
+readonly parentActorId: string,
+readonly childActorId: string,
+readonly subject: string,
+readonly inboxId: string,
+readonly messageId: string,
+};
 export type AgentListFilter = '' | 'journal' | 'terminal';
 export type AgentListItemData = {
 readonly key: string,
@@ -242,6 +251,15 @@ pendingAction?: PageActionData | null,
 openedDialog: string | null,
 selectedKey: string | null,
 };
+export type AssignmentData = {
+readonly receipt: AssignmentReceiptData,
+readonly message: CreateMessageData,
+};
+export type AssignmentReceiptData = {
+readonly subject: string,
+readonly requestDigest: string,
+readonly inputDigest: string,
+};
 export type CreateAgentData = {
 readonly name?: string,
 readonly driver: string,
@@ -256,6 +274,11 @@ readonly reason: string,
 };
 export type DeliveryVersionData = {
 readonly version: number,
+};
+export type FamilyLink = {
+readonly type: SubagentType,
+readonly originSubject: string,
+readonly nativeKey: string | null,
 };
 export type FinishedWaitNotice = {
 readonly agentActorId: string,
@@ -272,6 +295,20 @@ readonly agentActorId: string,
 readonly inboxId: string,
 readonly messageId: string,
 readonly messageText: string,
+};
+export type NativeOccurrenceResource = {
+readonly id: string,
+readonly childActorId: string,
+readonly hostActorId: string,
+readonly driverRunId: string,
+readonly status: NativeStatus,
+};
+export type NativeStatus = 'running' | 'finished' | 'interrupted';
+export type OccurrenceChange = {
+readonly occurrence: string,
+readonly sequence: number,
+readonly status: NativeStatus,
+readonly sessionDigest: string,
 };
 export type PromptPayload = {
 readonly event: string,
@@ -298,6 +335,7 @@ readonly closingWords: string,
 readonly isAfterRefusedStop: boolean,
 readonly changedFiles: string[],
 };
+export type SubagentType = 'journal' | 'native';
 export type SwitchAgentAccountData = {
 readonly model: string,
 readonly effort: string,

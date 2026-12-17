@@ -13,4 +13,6 @@ use App\Engine\Attributes\Generated;
 trait AgentRelationApi
 {
     use AgentPublicationApi;
+    use AgentNewestChildrenApi;
+    use AgentChildrenApi;
 }

@@ -43,7 +43,10 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $agent = RecordReference::findInText($request->subject)->filter(self::isAgent(...))->flatMap($this->agentOf(...));
+        $agent = RecordReference::findInText($request->subject)
+            ->filter(self::isAgent(...))
+            ->flatMap($this->agentOf(...))
+            ->filterNot(self::isNative(...));
 
         if ($agent->isEmpty()) {
             return $menu;
@@ -52,6 +55,14 @@ final readonly class AgentChatMenuExtension implements MenuExtension
         $href = $this->chatAddressOf($agent->get());
 
         return $menu->withLeadingAction(PageActionData::visit(__('chat.agent_chat.open_chat'), $href));
+    }
+
+    /**
+     * Whether the agent's parent's own program started it, so it has no chat of its own.
+     */
+    private static function isNative(Agent $agent): bool
+    {
+        return $agent->isNative();
     }
 
     /**

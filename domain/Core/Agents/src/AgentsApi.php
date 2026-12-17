@@ -31,6 +31,7 @@ use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -40,6 +41,11 @@ use PhpOption\Some;
  */
 final readonly class AgentsApi implements DomainApi
 {
+    /**
+     * The name of the query value that holds the page of a list of subagents.
+     */
+    public const string CHILDREN_PAGE = 'children';
+
     public function __construct(
         private CommandBus $commands,
         private KnownFrameReader $frames,
@@ -210,6 +216,31 @@ final readonly class AgentsApi implements DomainApi
         ]);
 
         $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
+    }
+
+    /**
+     * One page of the subagents started in the subject, the newest first; a page past the last gives the last page.
+     *
+     * @param  string  $subject
+     * @param  int  $size
+     * @return LengthAwarePaginator<int, Agent>
+     */
+    public function subagents(string $subject, int $size): LengthAwarePaginator
+    {
+        $page = Agent::query()
+            ->inSubject($subject)
+            ->newestNumberFirst()
+            ->paginate($size, pageName: self::CHILDREN_PAGE);
+        $lastPage = $page->lastPage();
+
+        if ($page->currentPage() <= $lastPage) {
+            return $page;
+        }
+
+        return Agent::query()
+            ->inSubject($subject)
+            ->newestNumberFirst()
+            ->paginate($size, pageName: self::CHILDREN_PAGE, page: $lastPage);
     }
 
     /**

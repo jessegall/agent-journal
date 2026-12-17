@@ -29,6 +29,10 @@ final class AgentActionsData extends RecordActionsData
         $rename = AgentFormFactory::rename($agent->asResource());
         $open = PageActionData::visit(__('agents.actions.open'), route('agents.show', $agent->id));
 
+        if ($agent->isNative()) {
+            return self::of([$open]);
+        }
+
         $actions = self::of([$open])
             ->withForm(AgentFormFactory::RENAME, $rename)
             ->withForm(__('agents.account_form.label'), AgentAccountForm::of($agent));

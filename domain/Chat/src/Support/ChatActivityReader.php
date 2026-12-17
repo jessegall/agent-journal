@@ -18,15 +18,15 @@ final readonly class ChatActivityReader
     public function __construct(private DriverRunStore $runs, private ToolLabelReader $labels) {}
 
     /**
-     * The calls of tools of the type in the turns about the subject, the newest first.
+     * The calls of tools of the types in the turns about the subject, the newest first.
      *
      * @param  string  $subject
-     * @param  ToolType  $type
+     * @param  list<ToolType>  $types
      * @return list<ChatActivityData>
      */
-    public function callsOf(string $subject, ToolType $type): array
+    public function callsOf(string $subject, array $types): array
     {
-        $calls = $this->runs->toolCallsOfTypes($subject, [$type]);
+        $calls = $this->runs->toolCallsOfTypes($subject, $types);
 
         return array_map($this->activityOf(...), $calls);
     }

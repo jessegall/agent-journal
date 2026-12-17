@@ -48,6 +48,7 @@ export type CheckoutChangesData = {
 readonly checkoutId: string,
 readonly files: string[],
 };
+export type CheckoutRole = 'ordinary' | 'native';
 export type CheckoutStart = {
 readonly commit: string,
 readonly branch: string,
@@ -381,6 +382,12 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly name: string,
+};
+export type ProjectRunCheckoutResource = {
+readonly id: string,
+readonly projectId: string,
+readonly driverRunId: string,
+readonly checkoutId: string,
 };
 export type ProjectShowPage = {
 reader?: RecordReaderData,

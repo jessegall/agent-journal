@@ -34,7 +34,10 @@ final class ChatActivityPage extends ChatPanelPageLayout
         ChatToolCallsDataResolver::class,
         invalidatedBy: ChatPageLayout::CONVERSATION_EVENTS,
         parameters: [
-            'type' => ToolType::Journal,
+            'types' => [
+                ToolType::Journal,
+                ToolType::Subagent,
+            ],
         ],
     )]
     public LiveProp|array $items;

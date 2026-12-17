@@ -65,7 +65,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
         }
 
         if ($report->started && ! $run->is_ended) {
-            $child = $this->createAgentWithActor($this->actors, $host->account, $this->settingsOf($host));
+            $child = $this->createAgentWithActor($this->actors, $host->account, $this->settingsOf($host, $report));
 
             $child->linkTo($host, FamilyLink::native($run, $report));
 
@@ -112,11 +112,13 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     }
 
     /**
-     * The driver, model and effort the child runs on: those of its host, whose program started it.
+     * The child's name, the type of child its driver reported, and the driver, model and effort of its host, whose
+     * program started it.
      */
-    private function settingsOf(Agent $host): CreateAgentData
+    private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
     {
         return CreateAgentData::from([
+            'name' => $report->name,
             'driver' => $host->driver::key(),
             'model' => $host->model->key(),
             'effort' => $host->effort->key(),

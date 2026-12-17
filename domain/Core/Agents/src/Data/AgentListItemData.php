@@ -20,8 +20,12 @@ final class AgentListItemData extends ListPageItemData
     {
         $href = route('agents.show', $agent->id);
 
-        return self::of($agent->id, $agent->name, Icon::Agents, $href)->withLine(
-            "{$agent->model->key()} · {$agent->effort->key()}",
-        );
+        $item = self::of($agent->id, $agent->familyLabel(), Icon::Agents, $href);
+
+        if ($agent->isNative()) {
+            return $item->withLine(__('agents.list.native_line'));
+        }
+
+        return $item->withLine("{$agent->model->key()} · {$agent->effort->key()}");
     }
 }

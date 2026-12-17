@@ -18,20 +18,25 @@ use Override;
  */
 final readonly class ChatToolCallsDataResolver implements PageResolver
 {
+    /**
+     * @param  ChatRequest  $request
+     * @param  ChatActivityReader  $activity
+     * @param  list<ToolType>  $types  the types of tool whose calls the chat shows
+     */
     public function __construct(
         private ChatRequest $request,
         private ChatActivityReader $activity,
-        private ToolType $type,
+        private array $types,
     ) {}
 
     /**
-     * The calls of the tools of the type the chat's agents made, the newest first.
+     * The calls of the tools of the types the chat's agents made, the newest first.
      *
      * @return list<ChatActivityData>
      */
     #[Override]
     public function resolve(): array
     {
-        return $this->activity->callsOf($this->request->runSubject(), $this->type);
+        return $this->activity->callsOf($this->request->runSubject(), $this->types);
     }
 }
