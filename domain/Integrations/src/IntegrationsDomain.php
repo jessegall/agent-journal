@@ -45,6 +45,7 @@ use Domain\Integrations\Http\Pages\IntegrationApprovePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
+use Domain\Integrations\Http\Pages\IntegrationTokenPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
@@ -164,6 +165,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
             IntegrationsIndexPage::class,
             IntegrationApprovePage::class,
             IntegrationListPage::class,
+            IntegrationTokenPage::class,
             IntegrationShowPage::class,
             GithubSetupPage::class,
             GithubCommandSetupPage::class,

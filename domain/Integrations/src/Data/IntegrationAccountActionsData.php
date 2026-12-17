@@ -34,6 +34,13 @@ final class IntegrationAccountActionsData extends RecordActionsData
             ->withConfirm($confirm);
         $actions = self::of([])->withDeleteAction($disconnect);
 
+        if ($integrationAccount->takesTokenOnPage()) {
+            $href = route('integrations.token', ['provider' => $integrationAccount->provider, 'integration' => $resource->id]);
+            $connect = PageActionData::visit(__('integrations.token.submit'), $href);
+
+            $actions = $actions->withPrimaryAction($connect);
+        }
+
         if ($integrationAccount->readiness()->is(IntegrationReadiness::ApprovalNeeded)) {
             $approve = PageActionData::visit(__('integrations.approve.action'), route('integrations.approve', $resource->id));
 

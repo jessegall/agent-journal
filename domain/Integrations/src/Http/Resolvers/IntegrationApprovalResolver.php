@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Http\Data\ReaderLineData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Integrations\Data\IntegrationApprovalData;
-use Domain\Integrations\Data\IntegrationToolData;
+use Domain\Integrations\Data\IntegrationTokenFormData;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -18,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Reads what the account's service would let the journal read, and signs the address that approves it.
  *
- * @implements PageResolver<IntegrationApprovalData>
+ * @implements PageResolver<IntegrationTokenFormData>
  */
 final readonly class IntegrationApprovalResolver implements PageResolver
 {
@@ -36,7 +34,7 @@ final readonly class IntegrationApprovalResolver implements PageResolver
      * The approval of the account the address names; not found unless its reads wait for approval.
      */
     #[Override]
-    public function resolve(): IntegrationApprovalData
+    public function resolve(): IntegrationTokenFormData
     {
         $account = $this->request->record();
 
@@ -52,24 +50,17 @@ final readonly class IntegrationApprovalResolver implements PageResolver
         ];
         $expiry = now()->addMinutes(self::SIGNED_MINUTES);
         $login = $account->login->getOrElse('');
+        $line = __('integrations.approve.line', ['name' => $service->name, 'login' => $login, 'host' => $service->host]);
+        $storeHref = $this->urls->temporarySignedRoute('integrations.approve.store', $expiry, $values);
 
-        return IntegrationApprovalData::from([
-            'line' => __('integrations.approve.line', ['name' => $service->name, 'login' => $login, 'host' => $service->host]),
-            'reads' => array_map(self::lineOf(...), $service->tools),
-            'gitLine' => __('integrations.approve.git_line'),
-            'tokenLabel' => __('integrations.approve.token_label'),
-            'tokenHint' => __('integrations.approve.token_hint', ['login' => $login]),
-            'submit' => __('integrations.approve.submit'),
-            'cancel' => __('integrations.approve.cancel'),
-            'storeHref' => $this->urls->temporarySignedRoute('integrations.approve.store', $expiry, $values),
-        ]);
-    }
-
-    /**
-     * One read with what it is for.
-     */
-    private static function lineOf(IntegrationToolData $tool): ReaderLineData
-    {
-        return ReaderLineData::withLineUnder($tool->label(), $tool->purpose);
+        return IntegrationTokenFormData::of(
+            $service,
+            $line,
+            __('integrations.approve.git_line'),
+            __('integrations.approve.token_label'),
+            __('integrations.approve.token_hint', ['login' => $login]),
+            __('integrations.approve.submit'),
+            $storeHref,
+        );
     }
 }

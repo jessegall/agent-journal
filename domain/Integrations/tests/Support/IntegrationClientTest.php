@@ -119,6 +119,40 @@ final class IntegrationClientTest extends EngineTestCase
         }
     }
 
+    public function test_a_graphql_service_signs_in_and_reads_with_the_raw_key(): void
+    {
+        $this->fakeLinear();
+
+        $linear = $this->app->make(IntegrationRegistry::class)->get('linear');
+        $identity = $this->client()->identityOf($linear, self::TOKEN);
+        $items = $this->client()->itemsOf($linear, $linear->tool('issues'), self::TOKEN);
+
+        $this->assertSame('lin-7', $identity->remoteId);
+        $this->assertSame(self::LINEAR_ISSUE, $items[0]->detail);
+        Http::assertSent(static fn ($request): bool => $request->header('Authorization') === [self::TOKEN]);
+    }
+
+    public function test_graphql_errors_refuse_even_beside_data(): void
+    {
+        $linear = $this->app->make(IntegrationRegistry::class)->get('linear');
+
+        Http::fake([
+            'api.linear.app/graphql' => Http::sequence()
+                ->push(['errors' => [['extensions' => ['code' => 'RATELIMITED']]]], 400)
+                ->push(['errors' => [['extensions' => ['code' => 'AUTHENTICATION_ERROR']]]], 400)
+                ->push(['data' => ['viewer' => ['id' => 'lin-7', 'name' => 'Ada']], 'errors' => [['message' => 'partial']]]),
+        ]);
+
+        foreach (['integration.throttled', 'integration.token_refused', 'integration.wrong_answer'] as $expected) {
+            try {
+                $this->client()->identityOf($linear, self::TOKEN);
+                $this->fail("{$expected} was not refused.");
+            } catch (IntegrationAccountRefused $refusal) {
+                $this->assertSame($expected, $refusal->refusal);
+            }
+        }
+    }
+
     public function test_a_host_that_leads_to_a_private_address_gets_no_request(): void
     {
         Http::fake();

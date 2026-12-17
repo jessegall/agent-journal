@@ -25,7 +25,6 @@ enum ManifestProblem: string
     case WrongType = 'wrong_type';
     case InvalidValue = 'invalid_value';
     case GithubSignIn = 'github_sign_in';
-    case NotOfferedYet = 'not_offered_yet';
     case Unreadable = 'unreadable';
 
     /**
@@ -47,7 +46,6 @@ enum ManifestProblem: string
             self::WrongType => __('integrations.manifest.problems.wrong_type'),
             self::InvalidValue => __('integrations.manifest.problems.invalid_value'),
             self::GithubSignIn => __('integrations.manifest.problems.github_sign_in'),
-            self::NotOfferedYet => __('integrations.manifest.problems.not_offered_yet'),
             self::Unreadable => __('integrations.manifest.problems.unreadable'),
         };
     }

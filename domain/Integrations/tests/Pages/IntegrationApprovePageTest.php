@@ -28,8 +28,8 @@ final class IntegrationApprovePageTest extends EngineTestCase
         $approval = $this->get(route('integrations.approve', $account->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('dialog/Index')
             ->where('dialog.closeHref', route('integrations.show', $account->id))
-            ->where('approval.reads.0.line', $this->repositoriesPurpose()))
-            ->inertiaProps('approval');
+            ->where('tokenForm.reads.0.line', $this->repositoriesPurpose()))
+            ->inertiaProps('tokenForm');
 
         $this->post($approval['storeHref'], ['token' => 'fake-token-for-tests'])
             ->assertRedirect(route('integrations.show', $account->id));

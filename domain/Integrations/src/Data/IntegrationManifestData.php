@@ -6,6 +6,7 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
+use App\Http\Data\ReaderLineData;
 use Domain\Integrations\Enums\IntegrationConnect;
 use Domain\Integrations\Enums\IntegrationFormat;
 use Domain\Integrations\Enums\ManifestProblem;
@@ -152,6 +153,22 @@ final class IntegrationManifestData extends JournalData
     }
 
     /**
+     * Each read the service declares as a line: what it holds, and under it what it is for.
+     *
+     * @return list<ReaderLineData>
+     */
+    public function readLines(): array
+    {
+        $lines = [];
+
+        foreach ($this->tools as $tool) {
+            $lines[] = ReaderLineData::withLineUnder($tool->label(), $tool->purpose);
+        }
+
+        return $lines;
+    }
+
+    /**
      * Whether the service declares any read.
      */
     public function hasReads(): bool
@@ -199,6 +216,10 @@ final class IntegrationManifestData extends JournalData
      */
     public function connectHref(): string
     {
-        return route('setup.connect.github');
+        if ($this->offersProjects()) {
+            return route('setup.connect.github');
+        }
+
+        return route('integrations.token', ['provider' => $this->key]);
     }
 }

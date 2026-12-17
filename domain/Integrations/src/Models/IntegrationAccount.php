@@ -209,6 +209,12 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->secret_ref = new Some($sealed->reference);
         $this->code_digest = None::create();
 
+        foreach ($data->approvedReads() as $approval) {
+            $this->assertCurrentReads($approval);
+
+            $this->reads_hash = new Some($approval);
+        }
+
         $this->save();
 
         $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
@@ -339,6 +345,15 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     {
         return $this->approvedService()->map(static fn (IntegrationManifestData $service): Icon => $service->icon())
             ->getOrElse(Icon::Connections);
+    }
+
+    /**
+     * Whether the account waits for a token a person pastes on its service's token page, as the service has no command
+     * line way.
+     */
+    public function takesTokenOnPage(): bool
+    {
+        return $this->readiness()->is(IntegrationReadiness::Waiting) && ! $this->allowsCommandLine();
     }
 
     /**
@@ -545,6 +560,16 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
             && $this->service()->readsHash() === $data->approval;
 
         if (! $isAwaiting) {
+            throw IntegrationAccountRefused::approvalChanged();
+        }
+    }
+
+    /**
+     * Refuses an approval of other reads than the service's file declares now.
+     */
+    public function assertCurrentReads(string $approval): void
+    {
+        if ($this->service()->readsHash() !== $approval) {
             throw IntegrationAccountRefused::approvalChanged();
         }
     }

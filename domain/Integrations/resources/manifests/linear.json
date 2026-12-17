@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "key": "linear",
+  "name": "Linear",
+  "host": "api.linear.app",
+  "signIn": {
+    "format": "key_graphql",
+    "identity": "viewer",
+    "subject": "id",
+    "login": "name",
+    "cli": false
+  },
+  "tools": [
+    {
+      "key": "issues",
+      "type": "issues",
+      "purpose": "List issue titles and identifiers",
+      "source": "issues",
+      "title": "title",
+      "detail": "identifier"
+    }
+  ],
+  "pages": {
+    "connect": "token",
+    "lists": ["issues"]
+  }
+}

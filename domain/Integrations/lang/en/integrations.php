@@ -212,7 +212,6 @@ return [
     'manifest.problems.wrong_type' => 'the value has the wrong type',
     'manifest.problems.invalid_value' => 'the value is not allowed',
     'manifest.problems.github_sign_in' => 'GitHub must sign in the way the GitHub setup does',
-    'manifest.problems.not_offered_yet' => 'the journal does not offer this yet',
     'manifest.problems.unreadable' => 'the file cannot be read',
 
     // ----------[ Running Work ]----------
@@ -264,4 +263,14 @@ return [
     // ----------[ Account List Item ]----------
 
     'account_list_item.line' => 'For :recipient · :state',
+
+    // ----------[ Token ]----------
+
+    'token.for' => 'For :name, who asked for it.',
+    'token.for_you' => 'For you.',
+    'token.hint' => 'Paste a personal API key from :name. It is stored sealed and never shown again.',
+    'token.label' => 'API key',
+    'token.line' => ':name signs in at :host. Agents and pages may read these lists:',
+    'token.submit' => 'Connect',
+    'token.title' => 'Connect :name',
 ];

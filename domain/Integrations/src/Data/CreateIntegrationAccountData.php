@@ -11,7 +11,9 @@ use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use SensitiveParameter;
+use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Optional;
 
 /**
  * What a new integration account is made with.
@@ -26,6 +28,8 @@ final class CreateIntegrationAccountData extends JournalData
         public readonly string $provider,
         #[SensitiveParameter, WithCastAndTransformer(OptionCast::class)]
         public readonly Option $token,
+        #[Max(64)]
+        public readonly string|Optional $approval = new Optional(),
     ) {}
 
     /**

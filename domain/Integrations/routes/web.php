@@ -10,6 +10,7 @@ use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
+use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +46,12 @@ Route::post('/integrations/{integration}/approve', RenewIntegrationAccountContro
     ->middleware(['signed', 'throttle:20,1'])
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.approve.store');
+
+// The address is signed with the service, the waiting account and the reads the page showed.
+Route::post('/integrations/connect/{provider}/{integration?}', StoreIntegrationTokenController::class)
+    ->middleware(['signed', 'throttle:20,1'])
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('integrations.token.store');
 
 Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)

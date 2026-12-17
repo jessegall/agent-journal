@@ -7,7 +7,7 @@ namespace Domain\Integrations\Http\Pages;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\DialogPageLayout;
 use App\Http\Screens\Attributes\Route;
-use Domain\Integrations\Data\IntegrationApprovalData;
+use Domain\Integrations\Data\IntegrationTokenFormData;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Resolvers\IntegrationApprovalResolver;
 use Override;
@@ -30,7 +30,7 @@ final class IntegrationApprovePage extends DialogPageLayout
      * What the approval lets the journal read and its token field.
      */
     #[DataResolver(IntegrationApprovalResolver::class)]
-    public ClosureLazy|IntegrationApprovalData $approval;
+    public ClosureLazy|IntegrationTokenFormData $tokenForm;
 
     #[Override]
     protected function dialogTitle(): string
@@ -41,7 +41,7 @@ final class IntegrationApprovePage extends DialogPageLayout
     #[Override]
     protected function bodyPath(): string
     {
-        return 'components/account/IntegrationApprovalForm';
+        return 'components/account/IntegrationTokenForm';
     }
 
     #[Override]

@@ -25,6 +25,7 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Support\IntegrationManifestReader;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use PhpOption\None;
@@ -64,6 +65,21 @@ trait SeedsIntegrations
     protected const string GITHUB_ADDRESS = '140.82.121.6';
 
     /**
+     * A public address of Linear's API.
+     */
+    protected const string LINEAR_ADDRESS = '35.231.147.226';
+
+    /**
+     * The fake Linear user's name.
+     */
+    protected const string LINEAR_LOGIN = 'Ada Test';
+
+    /**
+     * The fake Linear issue's identifier.
+     */
+    protected const string LINEAR_ISSUE = 'APP-42';
+
+    /**
      * The readable commit.
      */
     protected const string READABLE_COMMIT = '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d';
@@ -73,7 +89,12 @@ trait SeedsIntegrations
      */
     protected function setUpSeedsIntegrations(): void
     {
-        $this->app->instance(DnsHostResolver::class, new NamedHostResolver(['api.github.com' => [self::GITHUB_ADDRESS]]));
+        $hosts = new NamedHostResolver([
+            'api.github.com' => [self::GITHUB_ADDRESS],
+            'api.linear.app' => [self::LINEAR_ADDRESS],
+        ]);
+
+        $this->app->instance(DnsHostResolver::class, $hosts);
     }
 
     /**
@@ -93,6 +114,18 @@ trait SeedsIntegrations
                 'default_branch' => self::READABLE_BRANCH,
             ]),
             'api.github.com/*' => Http::response(['message' => 'Not Found'], 404),
+        ]);
+    }
+
+    /**
+     * Plays Linear's GraphQL API: the key belongs to the fake user, who sees one issue.
+     */
+    protected function fakeLinear(): void
+    {
+        Http::fake([
+            'api.linear.app/graphql' => static fn (Request $request) => str_contains((string) $request['query'], 'viewer')
+                ? Http::response(['data' => ['viewer' => ['id' => 'lin-7', 'name' => self::LINEAR_LOGIN]]])
+                : Http::response(['data' => ['issues' => ['nodes' => [['title' => 'Sign in', 'identifier' => self::LINEAR_ISSUE]]]]]),
         ]);
     }
 

@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, StepLineData, SetupHeaderData, Icon, PageActionData, CreationFormData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderLineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, StepLineData, SetupHeaderData, Icon, PageActionData, CreationFormData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderLineData } from '../core';
 export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
@@ -80,6 +80,7 @@ tryAgainLabel: string,
 export type CreateIntegrationAccountData = {
 readonly provider: string,
 readonly token: string | null,
+readonly approval?: string,
 };
 export type CreateRepositoryImportData = {
 readonly repository: string,
@@ -215,18 +216,8 @@ readonly login: string | null,
 readonly remoteId: string | null,
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
-export type IntegrationApprovalData = {
-readonly line: string,
-readonly reads: ReaderLineData[],
-readonly gitLine: string,
-readonly tokenLabel: string,
-readonly tokenHint: string,
-readonly submit: string,
-readonly cancel: string,
-readonly storeHref: string,
-};
 export type IntegrationApprovePage = {
-approval?: IntegrationApprovalData,
+tokenForm?: IntegrationTokenFormData,
 dialog?: DialogPageData,
 body?: PageComponentData,
 hasTopBar: boolean,
@@ -299,6 +290,22 @@ readonly subject: string,
 readonly login: string,
 readonly cli: boolean,
 };
+export type IntegrationTokenFormData = {
+readonly line: string,
+readonly reads: ReaderLineData[],
+readonly note: string,
+readonly tokenLabel: string,
+readonly tokenHint: string,
+readonly submit: string,
+readonly cancel: string,
+readonly storeHref: string,
+};
+export type IntegrationTokenPage = {
+tokenForm?: IntegrationTokenFormData,
+dialog?: DialogPageData,
+body?: PageComponentData,
+hasTopBar: boolean,
+};
 export type IntegrationToolData = {
 readonly key: string,
 readonly type: IntegrationListType,
@@ -338,7 +345,7 @@ readonly file: string,
 readonly field: string,
 readonly problem: ManifestProblem,
 };
-export type ManifestProblem = 'folder_unreadable' | 'not_regular_file' | 'file_name' | 'too_large' | 'too_many' | 'syntax' | 'escaped_name' | 'repeated_name' | 'unknown_name' | 'missing_name' | 'wrong_type' | 'invalid_value' | 'github_sign_in' | 'not_offered_yet' | 'unreadable';
+export type ManifestProblem = 'folder_unreadable' | 'not_regular_file' | 'file_name' | 'too_large' | 'too_many' | 'syntax' | 'escaped_name' | 'repeated_name' | 'unknown_name' | 'missing_name' | 'wrong_type' | 'invalid_value' | 'github_sign_in' | 'unreadable';
 export type ManifestReading = {
 readonly services: Record<string, IntegrationManifestData>,
 readonly diagnostics: ManifestDiagnosticData[],
@@ -392,6 +399,7 @@ readonly tokenDigest: string,
 export type UpdateIntegrationAccountData = {
 readonly code: string,
 readonly token: string,
+readonly approval?: string,
 };
 export type UpdateRepositoryImportData = {
 readonly status: RepositoryImportStatus,

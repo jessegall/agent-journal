@@ -123,7 +123,7 @@ final readonly class IntegrationManifestReader
 
     /**
      * Refuses a service whose file is not named after its key, a GitHub service that does not sign in as the journal's
-     * GitHub flow does, and any service the journal does not offer yet.
+     * GitHub flow does, another service that takes what only GitHub may, and reads the service cannot make.
      */
     private function assertOffered(IntegrationManifestData $service, string $fileName): void
     {
@@ -131,15 +131,34 @@ final readonly class IntegrationManifestReader
             throw ManifestRefused::at('key', ManifestProblem::FileName);
         }
 
-        if ($service->key !== IntegrationManifestData::GITHUB) {
-            throw ManifestRefused::at('key', ManifestProblem::NotOfferedYet);
-        }
-
-        if (self::signInOf($service) !== self::GITHUB_SIGN_IN) {
+        if ($service->key === IntegrationManifestData::GITHUB && self::signInOf($service) !== self::GITHUB_SIGN_IN) {
             throw ManifestRefused::at('signIn', ManifestProblem::GithubSignIn);
         }
 
+        if ($service->key !== IntegrationManifestData::GITHUB) {
+            self::assertTokenService($service);
+        }
+
         $service->assertReadsDeclared();
+    }
+
+    /**
+     * Refuses a service other than GitHub that takes GitHub's command line or project flow, or whose identity read its
+     * way of reading does not accept.
+     */
+    private static function assertTokenService(IntegrationManifestData $service): void
+    {
+        if ($service->signIn->cli) {
+            throw ManifestRefused::at('signIn.cli', ManifestProblem::InvalidValue);
+        }
+
+        if ($service->offersProjects()) {
+            throw ManifestRefused::at('pages.connect', ManifestProblem::InvalidValue);
+        }
+
+        if (! $service->signIn->accepts($service->signIn->identity)) {
+            throw ManifestRefused::at('signIn.identity', ManifestProblem::InvalidValue);
+        }
     }
 
     /**

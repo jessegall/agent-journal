@@ -43,9 +43,10 @@ final class IntegrationManifestReaderTest extends EngineTestCase
     {
         $reading = $this->app->make(IntegrationManifestReader::class)->readFolder(IntegrationRegistry::FOLDER);
 
-        $this->assertSame(['github'], array_keys($reading->services));
+        $this->assertSame(['github', 'linear'], array_keys($reading->services));
         $this->assertSame([], $reading->diagnostics);
         $this->assertTrue($reading->services['github']->offersProjects());
+        $this->assertFalse($reading->services['linear']->offersProjects());
     }
 
     public function test_the_shipped_github_file_grants_exactly_what_existing_accounts_were_upgraded_to(): void
@@ -88,7 +89,7 @@ final class IntegrationManifestReaderTest extends EngineTestCase
         $this->assertSame(['github'], array_keys($reading->services));
         $this->assertSame([
             'Bad Name.json file file_name',
-            'atlas.json key not_offered_yet',
+            'atlas.json signIn.cli invalid_value',
             'escaped.json document escaped_name',
             'nested.json signIn.fromat unknown_name',
             'other.json key file_name',
@@ -123,6 +124,27 @@ final class IntegrationManifestReaderTest extends EngineTestCase
             'github.json tools.0.source invalid_value',
             'github.json pages.lists.0 unknown_name',
         ], $found);
+    }
+
+    public function test_a_third_service_works_from_one_file_but_never_takes_githubs_command_line_or_projects(): void
+    {
+        $linear = json_decode($this->files->get(IntegrationRegistry::FOLDER.'/linear.json'), true);
+        $atlas = [...$linear, 'key' => 'atlas', 'name' => 'Atlas', 'host' => 'api.atlas.example'];
+        $commandLine = [...$atlas, 'key' => 'beacon', 'signIn' => [...$atlas['signIn'], 'cli' => true]];
+        $projects = [...$atlas, 'key' => 'cobalt', 'pages' => [...$atlas['pages'], 'connect' => 'github_project']];
+
+        $this->write('atlas.json', json_encode($atlas, JSON_THROW_ON_ERROR));
+        $this->write('beacon.json', json_encode($commandLine, JSON_THROW_ON_ERROR));
+        $this->write('cobalt.json', json_encode($projects, JSON_THROW_ON_ERROR));
+
+        $reading = $this->app->make(IntegrationManifestReader::class)->readFolder($this->folder);
+        $found = array_map(self::summaryOf(...), $reading->diagnostics);
+
+        sort($found);
+
+        $this->assertSame(['atlas'], array_keys($reading->services));
+        $this->assertSame(['atlas.issues'], $reading->services['atlas']->operations());
+        $this->assertSame(['beacon.json signIn.cli invalid_value', 'cobalt.json pages.connect invalid_value'], $found);
     }
 
     public function test_a_github_file_that_signs_in_another_way_is_left_out(): void
