@@ -493,7 +493,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     private function writeArgv(string $source, ProgramStartOptions $start): void
     {
-        $argv = json_encode([$start->program, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $programName = $this->providers->of($start->program)->programName();
+        $argv = json_encode([$programName, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
         $this->files->ensureDirectoryExists($source);
         // The program runs as the agent image's own user, which must be able to make its socket in the folder.
