@@ -12,6 +12,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\CreateDriverRun;
@@ -25,6 +26,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\HookCallRefused;
+use App\Engine\Sessions\Events\TurnEnded;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
@@ -40,8 +42,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * One start of an actor's program, named by the token its hooks call with: the engine's own root.
@@ -58,6 +63,7 @@ use PhpOption\Option;
  * @property Option<string> $working_folder
  * @property bool $is_stop_requested
  * @property Option<ProgramImageData> $program_image
+ * @property Option<string> $current_turn_id
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
@@ -96,6 +102,14 @@ use PhpOption\Option;
 #[Table('driver_runs')]
 final class DriverRun extends RootModel
 {
+    use DriverRunRelationApi;
+    use UsesProgramImage;
+
+    /**
+     * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.
+     */
+    private const int DRIVER_CALL_LIMIT = 2;
+
     /**
      * The hook calls that keep a turn open, beside a stop the journal refused; isTurnOpen and the inTurn scope both read
      * them, so the two agree.
@@ -107,14 +121,6 @@ final class DriverRun extends RootModel
         HookType::ToolRequested,
         HookType::ToolFinished,
     ];
-
-    use DriverRunRelationApi;
-    use UsesProgramImage;
-
-    /**
-     * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.
-     */
-    private const int DRIVER_CALL_LIMIT = 2;
 
     protected $attributes = [
         'is_ended' => false,
@@ -136,6 +142,7 @@ final class DriverRun extends RootModel
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
             'is_stop_requested' => 'boolean',
+            'current_turn_id' => OptionCast::class,
             'working_folder' => OptionCast::class,
         ];
     }
@@ -208,9 +215,13 @@ final class DriverRun extends RootModel
         $call = $observed->call;
         $response = $observed->response;
 
-        $this->touch();
+        $turnId = $this->turnIdFor($call);
+        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call, $response, $turnId));
+        $isTurnEnd = $call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
 
-        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call, $response));
+        $this->current_turn_id = Some::create($turnId)->filterNot(static fn (): bool => $isTurnEnd);
+
+        $this->save();
 
         $this->raise(new HookCalled(
             $this->id,
@@ -227,7 +238,12 @@ final class DriverRun extends RootModel
             decision: $response->decision,
             wasStopped: $this->is_stop_requested,
             isAfterCompaction: $call->isAfterCompaction(),
+            turnId: $turnId,
         ));
+
+        if ($isTurnEnd) {
+            $this->raise(new TurnEnded($this->id, $this->actor_id, $this->subject, $turnId));
+        }
 
         foreach ($response->refusal() as $reason) {
             $isRequest = $call->isOf(HookType::ToolRequested);
@@ -243,6 +259,25 @@ final class DriverRun extends RootModel
         }
 
         return $hookCall;
+    }
+
+    /**
+     * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
+     * no compaction or a call between turns, and the turn in hand for every other call.
+     */
+    public function turnIdFor(HookCall $call): string
+    {
+        if ($this->type->is(DriverRunType::Turn)) {
+            return $this->id;
+        }
+
+        $isFreshSession = $call->isOf(HookType::SessionStarted) && ! $call->isAfterCompaction();
+
+        if ($isFreshSession) {
+            return (string) Str::ulid();
+        }
+
+        return $this->current_turn_id->getOrCall(static fn (): string => (string) Str::ulid());
     }
 
     /**
@@ -384,7 +419,9 @@ final class DriverRun extends RootModel
      */
     public function toolUseOf(array $payload): HookToolUse
     {
-        return Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver)->toolUseOf($payload);
+        $hooks = Container::getInstance()->make(ProviderHooksRegistry::class)->ofDriver($this->driver);
+
+        return $hooks->toolUseOf($payload);
     }
 
     // ----------[ Relations ]----------
@@ -627,7 +664,9 @@ final class DriverRun extends RootModel
     protected function working(Builder $query): void
     {
         $query->inTurn()->whereNotExists(
-            static fn (Query\Builder $newer) => $newer->from('driver_runs as newer')->whereColumn('newer.subject', 'driver_runs.subject')->whereColumn('newer.id', '>', 'driver_runs.id'),
+            static fn (Query\Builder $newer) => $newer->from('driver_runs as newer')
+                ->whereColumn('newer.subject', 'driver_runs.subject')
+                ->whereColumn('newer.id', '>', 'driver_runs.id'),
         );
     }
 
@@ -724,8 +763,8 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function inTurn(Builder $query): void
     {
-        $lastCallKeepsTurnOpen = 'select h.event in (?, ?, ?) or (h.event = ? and h.refusal is not null) from driver_run_hook_calls h'
-            .' where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
+        $lastCallKeepsTurnOpen = 'select h.event in (?, ?, ?) or (h.event = ? and h.refusal is not null)'
+            .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
         $events = [
             ...array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS),
             HookType::StopRequested->value,
@@ -751,7 +790,9 @@ final class DriverRun extends RootModel
      */
     private static function onlineActorOf(Query\Builder $presence): void
     {
-        $presence->from('actor_presences')->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')->where('is_online', true);
+        $presence->from('actor_presences')
+            ->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')
+            ->where('is_online', true);
     }
 
     /**
@@ -821,7 +862,9 @@ final class DriverRun extends RootModel
         $event = HookType::from($call->event);
         $isRefusedStop = $event->is(HookType::StopRequested) && $call->refusal->isDefined();
 
-        return $isRefusedStop || $event->isOneOf(...self::TURN_EVENTS);
+        $isTurnEvent = $event->isOneOf(...self::TURN_EVENTS);
+
+        return $isRefusedStop || $isTurnEvent;
     }
 
     /**

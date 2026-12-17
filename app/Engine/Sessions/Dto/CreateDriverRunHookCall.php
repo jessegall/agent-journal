@@ -29,6 +29,7 @@ final class CreateDriverRunHookCall extends JournalDto
      * @param  Option<string>  $refusal  why the states refused the call; none when they let it through
      * @param  Option<string>  $driverCallId  the id the driver gave the tool call, to pair a request with its finish
      * @param  HookDecision  $decision
+     * @param  string  $turnId  the turn of the run the call belongs to
      */
     public function __construct(
         #[Ulid]
@@ -41,12 +42,13 @@ final class CreateDriverRunHookCall extends JournalDto
         public readonly Option $refusal,
         public readonly Option $driverCallId,
         public readonly HookDecision $decision,
+        public readonly string $turnId,
     ) {}
 
     /**
      * The values the hook call reported, with what the states answered it.
      */
-    public static function of(HookCall $call, HookResponse $response): self
+    public static function of(HookCall $call, HookResponse $response, string $turnId): self
     {
         $id = $call->hookId->getOrCall(Optional::create(...));
 
@@ -60,6 +62,7 @@ final class CreateDriverRunHookCall extends JournalDto
             $response->refusal(),
             $call->toolUseId(),
             $response->decision,
+            $turnId,
         );
     }
 }

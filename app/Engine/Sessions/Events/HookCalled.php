@@ -47,6 +47,7 @@ final readonly class HookCalled implements DriverRunEvent
         public HookDecision $decision,
         public bool $wasStopped,
         public bool $isAfterCompaction,
+        public string $turnId = '',
     ) {}
 
     /**
