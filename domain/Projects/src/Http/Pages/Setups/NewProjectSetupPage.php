@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Pages\Setups;
+
+use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
+use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
+use Domain\Projects\Data\NewProjectFormData;
+use Override;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The setup's step that names a new project, whose files the journal keeps in a Git repository of its own.
+ */
+#[TypeScript]
+#[Route('/setup/new', 'setup.connect.new', [RecordSetupStep::class])]
+final class NewProjectSetupPage extends SetupStepPageLayout
+{
+    /**
+     * The name field's texts.
+     */
+    #[Computed]
+    public NewProjectFormData $form {
+        get => NewProjectFormData::from([]);
+    }
+
+    /**
+     * Where the name is posted to become the project.
+     */
+    #[Computed]
+    public string $createHref {
+        get => route('projects.new.store');
+    }
+
+    /**
+     * Where the step goes once the project is created.
+     */
+    #[Computed]
+    public string $createdHref {
+        get => route('setup.connected', absolute: false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function component(): string
+    {
+        return 'setups/NewProject';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function title(): string
+    {
+        return NewProjectFormData::title();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function line(): string
+    {
+        return NewProjectFormData::line();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function back(): Option
+    {
+        return $this->stageBefore();
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return Option<SetupActionData>
+     */
+    #[Override]
+    protected function primary(): Option
+    {
+        return new Some(NewProjectFormData::primary());
+    }
+}

@@ -42,6 +42,46 @@ folder.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/new'
+*/
+export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newMethod.url(options),
+    method: 'get',
+})
+
+newMethod.definition = {
+    methods: ["get","head"],
+    url: '/setup/new',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/new'
+*/
+newMethod.url = (options?: RouteQueryOptions) => {
+    return newMethod.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/new'
+*/
+newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newMethod.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/new'
+*/
+newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: newMethod.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/local'
 */
 export const local = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -122,6 +162,7 @@ github.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 const connect = {
     folder: Object.assign(folder, folder),
+    new: Object.assign(newMethod, newMethod),
     local: Object.assign(local, local),
     github: Object.assign(github, githubF226c8),
 }

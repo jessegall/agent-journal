@@ -83,6 +83,7 @@ use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
 use Domain\Projects\Http\Pages\AddProject\AddFolderProjectPage;
 use Domain\Projects\Http\Pages\AddProject\AddLocalProjectPage;
+use Domain\Projects\Http\Pages\AddProject\AddNewProjectPage;
 use Domain\Projects\Http\Pages\AddProject\AddProjectPage;
 use Domain\Projects\Http\Pages\AddProject\ProjectAddedPage;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
@@ -91,6 +92,7 @@ use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Http\Pages\Setups\ConnectProjectSetupPage;
 use Domain\Projects\Http\Pages\Setups\FolderSetupPage;
 use Domain\Projects\Http\Pages\Setups\LocalProjectSetupPage;
+use Domain\Projects\Http\Pages\Setups\NewProjectSetupPage;
 use Domain\Projects\Http\Pages\Setups\ProjectsConnectedSetupPage;
 use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
@@ -98,6 +100,7 @@ use Domain\Projects\Http\ProjectAgentsReaderExtension;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
+use Domain\Projects\Http\Setups\NewProjectSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Instructions\DispatchInstructionSource;
 use Domain\Projects\Instructions\ProjectFolderPlaceholder;
@@ -289,12 +292,14 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
         return [
             ConnectProjectSetupPage::class,
             FolderSetupPage::class,
+            NewProjectSetupPage::class,
             LocalProjectSetupPage::class,
             ProjectsConnectedSetupPage::class,
             ReadySetupPage::class,
             ProjectsIndexPage::class,
             AddProjectPage::class,
             AddFolderProjectPage::class,
+            AddNewProjectPage::class,
             AddLocalProjectPage::class,
             ProjectAddedPage::class,
             UnusedFilesPage::class,
@@ -358,6 +363,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     {
         return [
             FolderSetupOption::class,
+            NewProjectSetupOption::class,
         ];
     }
 

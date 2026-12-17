@@ -458,6 +458,27 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * Makes a volume for the project's files with an empty Git repository in it; the project's files are there from then
+     * on.
+     */
+    public function startRepository(string $installationId, DiskSpace $space, ReserveVolumeData $data): StorageOperation
+    {
+        $operation = $this->startVolumeWork(
+            $installationId,
+            $space,
+            $data->neededBytes,
+            StorageOperationType::PrepareRepository,
+            VolumePurpose::Repository,
+        );
+
+        $this->cancelUnusedLink();
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
+    }
+
+    /**
      * Ends the actor's checkouts that are still active in this project.
      */
     public function endCheckoutsOf(string $actorId): void

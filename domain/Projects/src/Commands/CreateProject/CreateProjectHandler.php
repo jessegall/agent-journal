@@ -7,13 +7,17 @@ namespace Domain\Projects\Commands\CreateProject;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Docker\VolumeDiskReader;
+use App\Engine\Settings\InstallationId;
 use Domain\Projects\Commands\Concerns\RequestsFolderAccess;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\FolderAccessGateway;
 use Domain\Projects\Support\SharedProjectsFolder;
 use Generator;
+use Illuminate\Container\Attributes\Config;
 
 #[Handles(CreateProjectCommand::class)]
 final readonly class CreateProjectHandler extends CommandHandler
@@ -23,6 +27,10 @@ final readonly class CreateProjectHandler extends CommandHandler
     public function __construct(
         private FolderAccessGateway $requests,
         private SharedProjectsFolder $sharedFolder,
+        private VolumeDiskReader $disk,
+        private InstallationId $installation,
+        #[Config('journal.projects.volume_bytes')]
+        private int $neededBytes,
     ) {}
 
     /**
@@ -37,6 +45,13 @@ final readonly class CreateProjectHandler extends CommandHandler
 
         if ($data->folder !== '') {
             yield from $this->requestFolderAccess($project, $data->folder);
+        }
+
+        if ($data->startsRepository) {
+            $volume = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
+            $operation = $project->startRepository($this->installation->value(), $this->disk->space(), $volume);
+
+            yield from $operation->type->jobFor($project->id, $operation->id);
         }
 
         return $project;

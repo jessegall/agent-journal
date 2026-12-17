@@ -97,9 +97,67 @@ show.head = (args: { document: string | number } | [document: string | number ] 
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/revisions/{revision}'
+*/
+export const revision = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: revision.url(args, options),
+    method: 'get',
+})
+
+revision.definition = {
+    methods: ["get","head"],
+    url: '/documents/{document}/revisions/{revision}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/revisions/{revision}'
+*/
+revision.url = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            document: args[0],
+            revision: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        document: args.document,
+        revision: args.revision,
+    }
+
+    return revision.definition.url
+            .replace('{document}', parsedArgs.document.toString())
+            .replace('{revision}', parsedArgs.revision.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/revisions/{revision}'
+*/
+revision.get = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: revision.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/revisions/{revision}'
+*/
+revision.head = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: revision.url(args, options),
+    method: 'head',
+})
+
 const documents = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    revision: Object.assign(revision, revision),
 }
 
 export default documents

@@ -9,10 +9,14 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectRepository;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 
 #[CommandTest(CreateProjectCommand::class)]
@@ -93,6 +97,27 @@ final class CreateProjectTest extends EngineTestCase
         ])));
 
         $this->assertSame(self::SAMPLE_AGENT_JOURNAL, $created->name);
+    }
+
+    public function test_a_new_project_gets_a_volume_whose_repository_work_is_queued(): void
+    {
+        $this->actor();
+        $this->agentsDocker();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
+            'name' => self::SAMPLE_AGENT_JOURNAL,
+            'folder' => '',
+            'startsRepository' => true,
+        ])));
+        $project = Project::query()->findOrFail($created->id);
+
+        $operation = $project->allOperations()->sole();
+
+        $this->assertSame(StorageOperationType::PrepareRepository, $operation->type);
+        $this->assertSame($operation->storage_id, $project->allVolumeStorages()->sole()->id);
+        Queue::assertPushed(PrepareProjectRepository::class, static fn (PrepareProjectRepository $job): bool => $job->operationId === $operation->id);
     }
 
     public function test_a_blank_name_is_refused(): void

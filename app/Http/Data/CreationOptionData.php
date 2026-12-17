@@ -35,6 +35,14 @@ final class CreationOptionData extends JournalData
     }
 
     /**
+     * An option that opens the address when it is chosen, with its line and icon.
+     */
+    public static function linkTo(string $value, string $label, string $note, string $href, Icon $icon): self
+    {
+        return new self($value, $label, null, $note, false, $href, $icon);
+    }
+
+    /**
      * Whether the other option sends the same value for the same parent choice.
      */
     public function isSameAs(self $option): bool

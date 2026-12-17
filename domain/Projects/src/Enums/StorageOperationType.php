@@ -9,6 +9,7 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Jobs\DeleteProjectVolume;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Jobs\SendFirstProjectTransfer;
@@ -27,6 +28,7 @@ enum StorageOperationType: string
     use ComparesSelf;
     case PrepareVolume = 'prepare-volume';
     case PrepareCheckout = 'prepare-checkout';
+    case PrepareRepository = 'prepare-repository';
     case Unlink = 'unlink';
     case Fill = 'fill';
     case Backup = 'backup';
@@ -48,6 +50,7 @@ enum StorageOperationType: string
         return match ($this) {
             self::PrepareVolume => new Some(new PrepareProjectVolume($projectId, $operationId)),
             self::PrepareCheckout => new Some(new PrepareProjectCheckout($projectId, $operationId)),
+            self::PrepareRepository => new Some(new PrepareProjectRepository($projectId, $operationId)),
             self::Unlink => new Some(new UnlinkProjectFolder($projectId, $operationId)),
             self::Fill => None::create(),
             self::Backup => new Some(new BackUpProjectStorage($projectId, $operationId)),
@@ -65,7 +68,7 @@ enum StorageOperationType: string
     public function failedLabel(): string
     {
         return match ($this) {
-            self::PrepareVolume, self::PrepareCheckout => __('projects.storage_operation_type.failed_label.prepare'),
+            self::PrepareVolume, self::PrepareCheckout, self::PrepareRepository => __('projects.storage_operation_type.failed_label.prepare'),
             self::Unlink => __('projects.storage_operation_type.failed_label.unlink'),
             self::Fill, self::Copy => __('projects.storage_operation_type.failed_label.copy'),
             self::Backup => __('projects.storage_operation_type.failed_label.backup'),

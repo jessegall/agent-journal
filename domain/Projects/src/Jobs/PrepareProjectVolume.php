@@ -17,7 +17,7 @@ use Override;
 /**
  * Makes the empty volume of a project's storage, and checks that the volume Docker holds under that name is the one it made.
  */
-final class PrepareProjectVolume extends StorageJob
+class PrepareProjectVolume extends StorageJob
 {
     /**
      * {@inheritDoc}
@@ -34,7 +34,7 @@ final class PrepareProjectVolume extends StorageJob
     /**
      * Requests the volume from Docker; a retry gets the one made before.
      */
-    private function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
+    protected function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $storage = $project->getStorage($operation->storage_id);
 
@@ -46,7 +46,7 @@ final class PrepareProjectVolume extends StorageJob
     /**
      * Reads the volume back and gives its facts, once its name and labels are the ones it was made with.
      */
-    private function verifyVolume(Project $project, StorageOperation $operation): StorageStepResultData
+    protected function verifyVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $reservation = $project->getStorage($operation->storage_id)->reservation(self::installationId());
 
@@ -60,23 +60,17 @@ final class PrepareProjectVolume extends StorageJob
     }
 
     /**
-     * @return DockerService
-     */
-    /**
      * The Docker that runs the agents.
      */
-    private static function docker(): DockerService
+    protected static function docker(): DockerService
     {
         return Container::getInstance()->make(DockerService::class);
     }
 
     /**
-     * @return string
-     */
-    /**
      * The id of this installation.
      */
-    private static function installationId(): string
+    protected static function installationId(): string
     {
         return Container::getInstance()->make(InstallationId::class)->value();
     }

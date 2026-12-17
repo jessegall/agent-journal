@@ -29,10 +29,11 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
             ->where('header.skip.href', route('setups.update', ['setup' => 'welcome', 'change' => 'skip']))
             ->missing('layout.back')
             ->where('layout.options.0.href', route('setup.connect.folder'))
-            ->where('layout.options.1.href', route('setup.connect.github')));
+            ->where('layout.options.1.href', route('setup.connect.new'))
+            ->where('layout.options.2.href', route('setup.connect.github')));
     }
 
-    public function test_without_integrations_only_the_folder_is_offered(): void
+    public function test_without_integrations_the_folder_and_a_new_project_are_offered(): void
     {
         $this->actor();
 
@@ -40,19 +41,10 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
 
         $this->app->instance(DomainRegistry::class, $domains);
 
-        $this->get('/setup/connect')->assertRedirect(route('setup.connect.folder'));
-    }
-
-    public function test_a_single_way_on_is_not_taken_when_coming_back_to_a_step_with_no_way_back(): void
-    {
-        $this->actor();
-
-        $domains = new DomainRegistry([ProjectsDomain::class], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class), $this->app->make(SwitchedOffDomainReader::class), new NullLogger());
-
-        $this->app->instance(DomainRegistry::class, $domains);
-
-        $this->get('/setup/connect?back=1')->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get('/setup/connect')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Connect')
-            ->has('layout.options', 1));
+            ->has('layout.options', 2)
+            ->where('layout.options.0.href', route('setup.connect.folder'))
+            ->where('layout.options.1.href', route('setup.connect.new')));
     }
 }

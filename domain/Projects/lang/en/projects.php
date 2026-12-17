@@ -106,6 +106,7 @@ return [
     'refused.not_reconnectable' => 'This folder is fine and needs no reconnecting.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
     'refused.worktree_not_removed' => 'This worktree has changed since it was checked. Look at it again before you delete it.',
+    'refused.repository_not_started' => 'The Git repository of the new project could not be made. Try again.',
 
     // ----------[ Running Storage Work ]----------
 
@@ -198,6 +199,12 @@ return [
     'pages.unused_files.deleted' => 'Unused files deleted.',
     'pages.unused_files.empty_notice.title' => 'Nothing to review',
     'pages.unused_files.empty_notice.text' => 'Files no project uses show here. Only files that can be recreated are deleted automatically.',
+    'pages.setups.new.create_label' => 'Create project',
+    'pages.setups.new.creating_label' => 'Creating',
+    'pages.setups.new.line' => 'The journal keeps its files in a new Git repository. You can publish it to GitHub later.',
+    'pages.setups.new.name_hint' => 'You can change it later.',
+    'pages.setups.new.name_label' => 'Name',
+    'pages.setups.new.title' => 'Start a new project',
 
     // ----------[ Actions ]----------
 
@@ -446,6 +453,9 @@ return [
 
     'setups.folder_option.option.line' => 'Connect a project on your machine.',
     'setups.folder_option.option.title' => 'Connect your local project',
+    'setups.new_option.new_chat_label' => 'New project',
+    'setups.new_option.option.line' => 'An empty project with its own Git repository.',
+    'setups.new_option.option.title' => 'New project',
 
     // ----------[ Title ]----------
 

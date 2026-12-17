@@ -20,6 +20,15 @@ dialog?: DialogPageData,
 body?: PageComponentData,
 hasTopBar: boolean,
 };
+export type AddNewProjectPage = {
+form: NewProjectFormData,
+createHref: string,
+createdHref: string,
+layout?: SetupStepLayoutData,
+dialog?: DialogPageData,
+body?: PageComponentData,
+hasTopBar: boolean,
+};
 export type AddProjectDialogData = {
 readonly title: string,
 readonly line: string,
@@ -81,6 +90,7 @@ export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
 readonly startsChat: boolean,
+readonly startsRepository: boolean,
 readonly remote?: string,
 };
 export type CreateProjectLeftover = {
@@ -281,6 +291,19 @@ readonly location: string,
 };
 export type NameProjectVolumeData = {
 readonly purpose: VolumePurpose,
+};
+export type NewProjectFormData = {
+nameLabel: string,
+nameHint: string,
+creatingLabel: string,
+};
+export type NewProjectSetupPage = {
+form: NewProjectFormData,
+createHref: string,
+createdHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+hasTopBar: boolean,
 };
 export type PreparedCheckoutData = {
 readonly commit: string,
@@ -569,7 +592,7 @@ readonly progress: number,
 readonly outcome: string,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
-export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
+export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'prepare-repository' | 'unlink' | 'fill' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
 export type StorageStepResultData = {
 readonly volume: VolumeInspectionData | null,
 readonly writtenBackup: WrittenBackupData | null,

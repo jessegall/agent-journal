@@ -31,6 +31,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a new project whose Git repository could not be started in its volume.
+     */
+    public static function repositoryNotStarted(): self
+    {
+        return new self('project.repository_not_started', __('projects.refused.repository_not_started'));
+    }
+
+    /**
      * The refusal of a change to storage work that ended already.
      */
     public static function operationEnded(): self

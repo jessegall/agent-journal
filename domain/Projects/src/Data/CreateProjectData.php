@@ -31,9 +31,19 @@ final class CreateProjectData extends JournalData
         public readonly string $folder,
         #[ChildValue]
         public readonly bool $startsChat = false,
+        #[ChildValue]
+        public readonly bool $startsRepository = false,
         #[Max(1000)]
         public readonly string|Optional $remote = new Optional(),
     ) {}
+
+    /**
+     * A new project of the name, whose files the journal keeps in a Git repository of its own.
+     */
+    public static function newRepository(string $name): self
+    {
+        return self::from(['name' => $name, 'folder' => '', 'startsRepository' => true]);
+    }
 
     /**
      * A project cloned from the Git repository at the address, named after it, with no folder of its own yet.

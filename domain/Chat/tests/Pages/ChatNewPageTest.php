@@ -139,17 +139,17 @@ final class ChatNewPageTest extends EngineTestCase
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->where('form.projects', []));
     }
 
-    public function test_the_project_list_ends_with_connecting_a_git_repository(): void
+    public function test_the_project_list_ends_with_a_new_project_and_connecting_a_git_repository(): void
     {
         $this->actor();
 
         $ready = $this->readyProject();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('form.projects', 2)
+            ->has('form.projects', 3)
             ->where('form.projects.0.option.value', $ready->id)
-            ->where('form.projects.1.option.label', __('integrations.setups.github_option.new_chat_label'))
-            ->where('form.projects.1.option.href', route('projects.add.github')));
+            ->where('form.projects', fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.new')))
+            ->where('form.projects', fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.github'))));
     }
 
     public function test_a_local_project_can_be_chosen_and_gives_the_command_that_starts_its_chat(): void

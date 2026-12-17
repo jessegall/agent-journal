@@ -45,13 +45,10 @@ final readonly class GithubSetupOption extends RoutedSetupOption
     #[Override]
     public function newChatChoice(): Option
     {
-        $option = CreationOptionData::from([
-            'value' => 'connect-github',
-            'label' => __('integrations.setups.github_option.new_chat_label'),
-            'note' => __('integrations.setups.github_option.option.line'),
-            'href' => route($this->dialogRoute()),
-            'icon' => Icon::Github,
-        ]);
+        $label = __('integrations.setups.github_option.new_chat_label');
+        $line = __('integrations.setups.github_option.option.line');
+        $href = route($this->dialogRoute());
+        $option = CreationOptionData::linkTo('connect-github', $label, $line, $href, Icon::Github);
 
         return Some::create(ProjectChoiceData::withWorkspaces($option, true, true));
     }
