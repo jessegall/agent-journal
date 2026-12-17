@@ -89,6 +89,18 @@ describe("PagePanelLayout", () => {
         expect(page.style.flex).toContain("50%");
     });
 
+    it("slides the page back to its full width when the panel closes on the next page", async () => {
+        draw({ key: "closing", openKey: "first" }).unmount();
+        const view = draw({ key: "closing" });
+        const page = view.get("[data-page-panel-page]").element as HTMLElement;
+
+        expect(page.style.flex).toContain("50%");
+
+        await nextFrames();
+
+        expect(page.style.flex).toContain("100%");
+    });
+
     it("holds the view options and Close panel in one menu at the end of its head, and closes from it", async () => {
         const choose = vi.fn();
         const option = { label: "Lines", choices: [{ key: "open", label: "Open" }], chosen: "open", choose };

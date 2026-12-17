@@ -12,6 +12,13 @@ export function wasPanelClosed(key: string): boolean {
 }
 
 /**
+ * Whether the panel of this key was shown open on the page before; false when no page showed it yet.
+ */
+export function wasPanelOpen(key: string): boolean {
+    return openStates.get(key) === true;
+}
+
+/**
  * Notes whether the panel of this key is open now.
  */
 export function notePanelOpen(key: string, isOpen: boolean): void {

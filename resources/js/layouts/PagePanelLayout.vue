@@ -3,7 +3,7 @@ import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from "vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
-import { notePanelOpen, wasPanelClosed } from "@shared/panelOpenState";
+import { notePanelOpen, wasPanelClosed, wasPanelOpen } from "@shared/panelOpenState";
 import { providePanelViewOptions } from "@shared/panelViewOptions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import BesidePanel from "@components/layout/BesidePanel.vue";
@@ -33,6 +33,7 @@ const SLIDE =
 
 const frame = useTemplateRef<HTMLElement>("frame");
 const isEntering = ref(props.panel.openKey !== undefined && wasPanelClosed(props.panel.key));
+const isLeaving = ref(props.panel.openKey === undefined && wasPanelOpen(props.panel.key));
 const isShown = ref(false);
 
 // ----------[ Composables ]----------
@@ -43,7 +44,7 @@ const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.ke
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => props.panel.openKey !== undefined);
-const pageShare = computed(() => (isOpen.value && !props.isPanelAlone && !isEntering.value ? share.value : 1));
+const pageShare = computed(() => (isBesidePanel() ? share.value : 1));
 
 // ----------[ Watchers ]----------
 
@@ -66,6 +67,15 @@ function show(): void {
 
 function finishEntering(): void {
     isEntering.value = false;
+    isLeaving.value = false;
+}
+
+function isBesidePanel(): boolean {
+    if (isLeaving.value) {
+        return true;
+    }
+
+    return isOpen.value && !props.isPanelAlone && !isEntering.value;
 }
 
 function keepWidth(element: Element): void {
