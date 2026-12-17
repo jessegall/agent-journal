@@ -603,6 +603,10 @@
         @apply mb-2.5;
     }
 
+    .rich-text > :last-child {
+        @apply mb-0;
+    }
+
     .rich-text :where(h1, h2, h3, h4) {
         @apply mt-4.5 mb-1.5 font-semibold text-text first:mt-0;
     }

@@ -9,6 +9,7 @@ import ChatAvatar from "../display/ChatAvatar.vue";
 import { messageTime } from "@shared/format";
 import MessageTicks from "../conversation/MessageTicks.vue";
 import MessageFiles from "./MessageFiles.vue";
+import ChatBubble from "./ChatBubble.vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
@@ -46,8 +47,6 @@ const emit = defineEmits<{
     react: [reaction: string];
 }>();
 
-const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble px-3 py-2";
-const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent px-3 py-2";
 const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 // ----------[ State ]----------
@@ -75,7 +74,8 @@ const messageTarget = useMenuTarget(() => ({
 // ----------[ Computed ]----------
 
 const time = computed(() => messageTime(props.message.at, new Date()));
-const look = computed(() => (props.message.isByViewer ? BRAND_LOOK : DIFFERENT_LOOK));
+const bubbleSide = computed(() => (props.message.isByViewer ? "right" : "left"));
+const bubbleColor = computed(() => (props.message.isByViewer ? "primary" : "secondary"));
 
 // ----------[ Methods ]----------
 
@@ -100,12 +100,14 @@ function run(item: MenuItemData): void {
 </script>
 
 <template>
-    <article
+    <ChatBubble
+        as="article"
+        :side="bubbleSide"
+        :color="bubbleColor"
         :id="`message-${message.id}`"
         tabindex="0"
         :aria-label="`${message.author.name}, ${time}`"
         class="group/message relative flex flex-col gap-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-        :class="look"
         data-chat-message
         :data-context-menu="messageTarget.mark"
     >
@@ -191,5 +193,5 @@ function run(item: MenuItemData): void {
                 </template>
             </span>
         </template>
-    </article>
+    </ChatBubble>
 </template>
