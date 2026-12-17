@@ -188,8 +188,8 @@ return [
     'states.turn_messages.while_working' => 'A new message came in while you work. Take it into account from here on and cover it in your reply.',
     'states.held_notices.wake' => 'A message is waiting for you in the journal. Read your messages with the journal\'s tool and answer them.',
     'states.stop_turn.stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
-    'states.shell_line.on_tool_finished.text' => 'The journal could not classify the command `:text`. Classify it with :tool (the command as shown here and every action it takes) within your next :limit tool uses.',
-    'states.shell_line.refusal' => 'Classify these shell commands with :tool first, each as shown: :commands.',
+    'states.classify_commands.on_tool_finished.text' => 'The journal could not classify the command `:text`. Classify it with :tool (the command as shown here and every action it takes) within your next :limit tool uses.',
+    'states.classify_commands.refusal' => 'Classify these shell commands with :tool first, each as shown: :commands.',
     'states.waiting.notice' => 'The command you waited for, :title (:command), ended with exit code :exit_code. Read its output and carry on.',
 
     // ----------[ Title ]----------

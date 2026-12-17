@@ -61,6 +61,7 @@ use Domain\Core\Agents\Scripting\StopRequestedTrigger;
 use Domain\Core\Agents\Scripting\ToolFinishedTrigger;
 use Domain\Core\Agents\Scripting\ToolRequestedTrigger;
 use Domain\Core\Agents\States\AgentsRootState;
+use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\PublishedTextState;
@@ -233,6 +234,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
             HeldNoticesState::class,
             StopTurnState::class,
             ShellLineState::class,
+            ClassifyCommandsState::class,
             WaitingState::class,
         ];
     }
