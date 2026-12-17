@@ -32,6 +32,7 @@ use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\InboxUpdated;
+use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxRelationApi;
@@ -143,6 +144,21 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         }
 
         return $this->createMessage($actor, $repliesTo, $uploads, $turn, $data);
+    }
+
+    /**
+     * Adds the answer final words gave to the message with the reply command, as a reply to it; a message the actor
+     * already replied to keeps that one reply, and the dropped answer is announced.
+     */
+    public function addTaggedReply(Actor $actor, Message $target, CreateMessageData $data): Message
+    {
+        foreach ($target->firstRepliesBy($actor) as $earlier) {
+            $this->raise(new TaggedReplyDropped($this->id, $target->id, $target->number, $actor->getKey()));
+
+            return $earlier;
+        }
+
+        return $this->addMessage($actor, Some::create($target), None::create(), $data);
     }
 
     /**
@@ -450,6 +466,17 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
+    }
+
+    /**
+     * The message of this number in the inbox.
+     *
+     * @param  int  $number
+     * @return HasMany<Message, $this>
+     */
+    public function messagesNumbered(int $number): HasMany
+    {
+        return $this->messages()->numbered($number);
     }
 
     /**

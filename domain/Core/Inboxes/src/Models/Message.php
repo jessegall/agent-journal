@@ -66,6 +66,8 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> numbered(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> numberedAbove(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> ofActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofTurn(string $turnId)
@@ -392,6 +394,16 @@ final class Message extends ChildModel
     }
 
     /**
+     * The replies the actor wrote to this message.
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function repliesBy(Actor $actor): HasMany
+    {
+        return $this->hasMany(self::class, 'replies_to_message_id')->ofActor($actor);
+    }
+
+    /**
      * @return HasMany<MessageReceipt, $this>
      */
     public function receiptsOf(Actor $actor): HasMany
@@ -480,6 +492,18 @@ final class Message extends ChildModel
     protected function readBy(Builder $query, Actor $actor): void
     {
         $query->whereNot(static fn (Builder $messages) => $messages->unreadBy($actor));
+    }
+
+    /**
+     * Limits the query to the message of this number in its inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $number
+     */
+    #[Scope]
+    protected function numbered(Builder $query, int $number): void
+    {
+        $query->where('number', $number);
     }
 
     /**

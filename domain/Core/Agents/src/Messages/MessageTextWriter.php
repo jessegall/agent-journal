@@ -50,7 +50,13 @@ final readonly class MessageTextWriter
         $inbox = $this->inboxes->findOrFail($message->inbox_id);
         $subject = $this->records->lineOf($inbox);
 
+        $origin = __('agents.messages.text.origin', [
+            'inbox' => strtoupper($message->inbox_id),
+            'number' => $message->number,
+        ]);
+
         $texts = array_filter([
+            $origin,
             $subject,
             $quote,
             $message->body,

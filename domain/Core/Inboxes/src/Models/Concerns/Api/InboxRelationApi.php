@@ -17,6 +17,7 @@ trait InboxRelationApi
     use InboxMembersApi;
     use InboxMembershipsOfApi;
     use InboxMessagesApi;
+    use InboxMessagesNumberedApi;
     use InboxMessagesOfTurnApi;
     use InboxQuestionsShownInApi;
     use InboxLastMessagesApi;

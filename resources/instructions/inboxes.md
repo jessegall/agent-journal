@@ -2,6 +2,13 @@
 
 Use the inbox you share with the user or agent you want to contact.
 
+## Replying as you finish
+
+- Each message you are shown opens with a line such as `[inbox=01J..., message=7]`.
+- To answer one message as you finish, begin your final answer with `![reply:inbox=INBOX_ID,message=NUMBER]` and a
+  space, using the inbox and number from that line. The rest of your answer is the reply.
+- Send each reply once: when you already answered the message with `messages_create`, end without the command.
+
 ## Working with a subagent
 
 - Read the result in your shared inbox. Act on a journal notice without replying. Send feedback about the

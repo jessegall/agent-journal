@@ -18,6 +18,7 @@ use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
 use Override;
 use PhpOption\Option;
@@ -83,6 +84,28 @@ final class AgentsRootState extends ActorState
                     $event->source => $event->text,
                 ],
                 'heldInboxIds' => self::heldInboxIdsOf($event),
+            ];
+
+            yield $this->states->build(HeldNoticesState::class, $values, $this->actorId);
+        }
+    }
+
+    /**
+     * Tells the agent at its next hook call that its answer given with the reply command was dropped, as it had already
+     * replied to that message.
+     *
+     * @param  TaggedReplyDropped  $event
+     * @return Generator<mixed, ActorState>
+     */
+    public function onTaggedReplyDropped(TaggedReplyDropped $event): Generator
+    {
+        if ($event->writerId === $this->actorId) {
+            $text = __('agents.states.root.reply_dropped', ['number' => $event->messageNumber]);
+
+            $values = [
+                'heldNotices' => [
+                    "reply-dropped:{$event->messageId}" => $text,
+                ],
             ];
 
             yield $this->states->build(HeldNoticesState::class, $values, $this->actorId);

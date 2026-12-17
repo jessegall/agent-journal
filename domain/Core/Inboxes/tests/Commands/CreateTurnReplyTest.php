@@ -12,7 +12,10 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateTurnReply\CreateTurnReplyCommand;
 use Domain\Core\Inboxes\Commands\PresentMessages\PresentMessagesCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -34,6 +37,11 @@ final class CreateTurnReplyTest extends EngineTestCase
      * The turn the agent was shown the messages in.
      */
     private const string TURN = '01J000000000000000000TURN0';
+
+    /**
+     * An answer given with the reply command.
+     */
+    private const string ANSWER = "Yes.\n\n  Kept as written. ";
 
     public function test_a_turn_s_reply_answers_the_questions_it_was_shown_and_replies_to_the_newest(): void
     {
@@ -71,16 +79,76 @@ final class CreateTurnReplyTest extends EngineTestCase
         $this->assertDatabaseCount('messages', 0);
     }
 
+    public function test_final_words_with_the_reply_command_answer_the_message_they_name(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentShownQuestions(2);
+
+        $first = $this->messageOf($inbox->id, $questionIds[0]);
+        $words = $this->commandFor($inbox->id, $first->number).self::ANSWER;
+
+        $reply = $this->finishWith($inbox, $agent, $words)->get();
+
+        $this->assertSame($questionIds[0], $reply->repliesToMessageId->get());
+        $this->assertSame(self::ANSWER, $reply->body);
+    }
+
+    public function test_the_reply_command_answers_a_message_of_another_chat_and_the_turn_s_chat_gets_no_copy(): void
+    {
+        [$inbox, $agent] = $this->agentShownQuestions(1);
+        [$other, , $otherIds] = $this->agentShownQuestions(1, $agent);
+
+        $target = $this->messageOf($other->id, $otherIds[0]);
+        $words = $this->commandFor($other->id, $target->number).self::ANSWER;
+
+        $reply = $this->finishWith($inbox, $agent, $words)->get();
+
+        $this->assertSame($other->id, $reply->inboxId);
+        $this->assertDatabaseMissing('messages', ['inbox_id' => $inbox->id, 'actor_id' => $agent->getKey()]);
+    }
+
+    public function test_the_reply_command_is_dropped_when_the_agent_already_replied_to_that_message(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentShownQuestions(1);
+
+        $target = $this->messageOf($inbox->id, $questionIds[0]);
+        $toolReply = CreateMessageData::from(['body' => 'Done']);
+
+        $earlier = $this->asActor($agent, fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $toolReply, new Some($target->id))));
+
+        $this->recordEvents();
+
+        $words = $this->commandFor($inbox->id, $target->number).self::ANSWER;
+        $reply = $this->finishWith($inbox, $agent, $words)->get();
+
+        $this->assertSame($earlier->id, $reply->id);
+        $this->assertDatabaseCount('messages', 2);
+        $this->assertRaised(TaggedReplyDropped::class, fn (TaggedReplyDropped $event) => $event->writerId === $agent->getKey());
+    }
+
+    public function test_the_command_without_its_bang_stays_the_turn_s_ordinary_reply(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentShownQuestions(2);
+
+        $first = $this->messageOf($inbox->id, $questionIds[0]);
+        $words = substr($this->commandFor($inbox->id, $first->number), 1).self::ANSWER;
+
+        $reply = $this->finishWith($inbox, $agent, $words)->get();
+
+        $this->assertSame($questionIds[1], $reply->repliesToMessageId->get());
+        $this->assertSame($words, $reply->body);
+    }
+
     /**
      * An inbox where the agent was shown questions of another member in the test turn, with their ids, oldest first.
      *
      * @param  int  $count
+     * @param  Actor|null  $agent  the agent of an earlier inbox, or none for a new one
      * @return array{InboxResource, Actor, list<string>}
      */
-    private function agentShownQuestions(int $count): array
+    private function agentShownQuestions(int $count, Actor|null $agent = null): array
     {
         $asker = $this->actor();
-        $agent = $this->newActor();
+        $agent ??= $this->newActor();
         $inbox = $this->inboxWith($asker, $agent);
         $questionIds = [];
 
@@ -118,6 +186,44 @@ final class CreateTurnReplyTest extends EngineTestCase
         );
 
         return $this->asActor($agent, fn () => $this->dispatch($command));
+    }
+
+    /**
+     * The reply command naming the message, with the space that ends it.
+     */
+    private function commandFor(string $inboxId, int $number): string
+    {
+        $inbox = strtoupper($inboxId);
+
+        return "![reply:inbox={$inbox},message={$number}] ";
+    }
+
+    /**
+     * Writes the agent's final words that end the test turn.
+     *
+     * @return Option<MessageResource>
+     */
+    private function finishWith(InboxResource $inbox, Actor $agent, string $words): Option
+    {
+        $command = new CreateTurnReplyCommand(
+            $inbox->id,
+            $this->originOf($inbox, $agent),
+            CreateMessageData::from(['body' => $words]),
+            None::create(),
+            new Some(self::TURN),
+            None::create(),
+            false,
+        );
+
+        return $this->asActor($agent, fn () => $this->dispatch($command));
+    }
+
+    /**
+     * The message of the inbox, read through its inbox.
+     */
+    private function messageOf(string $inboxId, string $messageId): Message
+    {
+        return Inbox::query()->findOrFail($inboxId)->getMessage($messageId);
     }
 
     /**

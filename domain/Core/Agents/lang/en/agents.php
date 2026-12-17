@@ -136,6 +136,7 @@ return [
     'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this chat. You wrote the lines under your own name yourself. Go on from here:',
     'messages.text.attachment_of.get_or_else' => ':heading (:mime_type): open it from there.',
     'messages.text.attachment_of.heading' => 'Attached file :upload, at :path',
+    'messages.text.origin' => '[inbox=:inbox, message=:number]',
 
     // ----------[ Navigation ]----------
 
@@ -187,6 +188,7 @@ return [
     'states.turn_messages.at_a_stop' => 'A new message came in. Work on it before you stop. The user gets what you just wrote, so do not repeat it.',
     'states.turn_messages.while_working' => 'A new message came in while you work. Take it into account from here on and cover it in your reply.',
     'states.held_notices.wake' => 'A message is waiting for you in the journal. Read your messages with the journal\'s tool and answer them.',
+    'states.root.reply_dropped' => 'You had already replied to message :number, so the answer you gave with the reply command was not sent. A message has one reply.',
     'states.stop_turn.stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
     'states.classify_commands.on_tool_finished.text' => 'The journal could not classify the command `:text`. Classify it with :tool (the command as shown here and every action it takes) within your next :limit tool uses.',
     'states.classify_commands.refusal' => 'Classify these shell commands with :tool first, each as shown: :commands.',

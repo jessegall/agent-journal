@@ -50,6 +50,16 @@ final class MessagesStateTest extends EngineTestCase
      */
     private const string QUESTION = 'Reply with exactly the word: apple';
 
+    /**
+     * The recording of the program that answers the question.
+     */
+    private const string RECORDING = 'claude-stream-json-effort-low.jsonl';
+
+    /**
+     * The recording of the program that answers the question given as a reply.
+     */
+    private const string REPLY_RECORDING = 'claude-stream-json-effort-reply.jsonl';
+
     private Actor $agent;
 
     private string $inboxId;
@@ -92,10 +102,6 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->letRepliesRun();
 
-        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
-
-        $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
-
         $user = $this->actor();
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
@@ -109,6 +115,9 @@ final class MessagesStateTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
+        $prompt = self::presented($inbox->id, 1, self::QUESTION);
+
+        $this->app->instance(ProgramLauncher::class, $this->programShowing(self::RECORDING, self::QUESTION, $prompt));
 
         $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::QUESTION]));
 
@@ -200,11 +209,11 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->letRepliesRun();
 
-        $launcher = $this->programForTwoMessages();
+        [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
+
+        $launcher = $this->programForTwoMessages($inboxId);
 
         $this->app->instance(ProgramLauncher::class, $launcher);
-
-        [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
         foreach (array_reverse($messageIds) as $messageId) {
             $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageId), 'handle']);
@@ -246,11 +255,11 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->letRepliesRun();
 
-        $launcher = $this->programForTwoMessages();
+        [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
+
+        $launcher = $this->programForTwoMessages($inboxId);
 
         $this->app->instance(ProgramLauncher::class, $launcher);
-
-        [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
         $observation = DeliveryObservation::from([
             'causeKey' => "inbox:{$inboxId}:{$messageIds[1]}",
@@ -278,7 +287,7 @@ final class MessagesStateTest extends EngineTestCase
         $write = fn () => $inboxes->createMessage($inboxId, CreateMessageData::from(['body' => 'Wait']));
         $work = fn () => $this->asActor($user, $write);
 
-        $this->app->instance(ProgramLauncher::class, new WorkingLauncher($this->programForTwoMessages(), $work));
+        $this->app->instance(ProgramLauncher::class, new WorkingLauncher($this->programForTwoMessages($inboxId), $work));
 
         $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[0]), 'handle']);
 
@@ -349,10 +358,6 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->letRepliesRun();
 
-        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-reply.jsonl');
-
-        $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
-
         $user = $this->actor();
         $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
@@ -372,6 +377,11 @@ final class MessagesStateTest extends EngineTestCase
 
         $inboxes->addMember($inbox->id, $agentActor);
 
+        $quoted = '> Which fruit?'."\n\n".self::QUESTION;
+        $prompt = self::presented($inbox->id, 2, $quoted);
+
+        $this->app->instance(ProgramLauncher::class, $this->programShowing(self::REPLY_RECORDING, $quoted, $prompt));
+
         $reply = CreateMessageData::from(['body' => self::QUESTION]);
 
         $inboxes->createReply($inbox->id, new Some($replied->id), $reply);
@@ -380,18 +390,54 @@ final class MessagesStateTest extends EngineTestCase
     }
 
     /**
-     * The recorded program that writes apple, given a greeting before its question.
+     * The recorded program that writes apple, shown a greeting and then its question in the inbox.
      */
-    private function programForTwoMessages(): RecordedProgram
+    private function programForTwoMessages(string $inboxId): RecordedProgram
     {
-        $recording = File::get(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
-        $recorded = str_replace(self::QUESTION, 'Hello\\\\n\\\\n'.self::QUESTION, $recording);
+        $greeting = self::presented($inboxId, 1, 'Hello');
+        $question = self::presented($inboxId, 2, self::QUESTION);
+        $prompt = $greeting."\n\n".$question;
+
+        return $this->programShowing(self::RECORDING, self::QUESTION, $prompt);
+    }
+
+    /**
+     * The recorded program, with the prompt it was recorded with replaced by the prompt the agent is shown now.
+     */
+    private function programShowing(string $recording, string $recordedPrompt, string $prompt): RecordedProgram
+    {
+        $recorded = File::get(base_path("tests/Recordings/Drivers/{$recording}"));
+        $shown = str_replace(self::asRecorded($recordedPrompt), self::asRecorded($prompt), $recorded);
         $path = storage_path('framework/testing/recording-'.uniqid());
 
-        File::put($path, $recorded);
+        File::put($path, $shown);
 
         $this->beforeApplicationDestroyed(static fn () => File::delete($path));
 
         return RecordedProgram::fromFile($path);
+    }
+
+    /**
+     * The message as the agent is shown it: the line naming its inbox and number above its text.
+     */
+    private static function presented(string $inboxId, int $number, string $text): string
+    {
+        $origin = __('agents.messages.text.origin', [
+            'inbox' => strtoupper($inboxId),
+            'number' => $number,
+        ]);
+
+        return $origin."\n\n".$text;
+    }
+
+    /**
+     * The text as a recording holds it: written into a JSON line that is itself written into the recording's JSON.
+     */
+    private static function asRecorded(string $text): string
+    {
+        $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
+        $inLine = substr(json_encode($text, $flags), 1, -1);
+
+        return substr(json_encode($inLine, $flags), 1, -1);
     }
 }

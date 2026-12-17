@@ -7,19 +7,31 @@ namespace Domain\Core\Agents\Tests\States;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[StateTest(AgentsRootState::class)]
 final class AgentsRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;
+
+    /**
+     * The run the agent finished its turn in.
+     */
+    private const string RUN = '01J0000000000000000000RUN0';
 
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
     {
@@ -71,6 +83,29 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame(2, $converted);
         $this->assertSame(__('agents.states.held_notices.wake'), $this->wakeOf($actorId)->context);
         $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context);
+    }
+
+    public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_told_at_the_next_tool(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
+        $question = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Ready?']));
+        $answer = CreateMessageData::from(['body' => 'Yes']);
+
+        $this->asActor($agent, fn () => $inboxes->createReply($inbox->id, new Some($question->id), $answer));
+
+        $origin = new RunOrigin(self::RUN, $agent->getKey(), "inbox:{$inbox->id}");
+        $command = strtoupper($inbox->id);
+        $words = CreateMessageData::from(['body' => "![reply:inbox={$command},message={$question->number}] Yes"]);
+
+        $this->asActor($agent, fn () => $inboxes->createTurnReply($inbox->id, $origin, None::create(), $words));
+
+        $told = __('agents.states.root.reply_dropped', ['number' => $question->number]);
+
+        $this->assertStringContainsString($told, $this->toolRequestOf($agent->getKey())->context);
     }
 
     /**
