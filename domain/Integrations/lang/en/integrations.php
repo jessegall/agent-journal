@@ -15,6 +15,7 @@ return [
     'account.from_integration_account.with_meta' => 'Integration :number',
     'account.recipient' => 'For',
     'account.unavailable' => 'This service is not offered right now, so the journal does not use this account. You can still disconnect it.',
+    'account.reads' => 'Reads',
 
     // ----------[ Account List Item ]----------
 
@@ -33,6 +34,8 @@ return [
     'account_refused.not_answering' => ':provider is not answering right now. Try again in a moment.',
     'account_refused.wrong_answer' => ':provider answered in a way the journal cannot use. Try again later.',
     'account_refused.not_public' => 'The journal only talks to :provider at a public address, and its host leads elsewhere.',
+    'account_refused.approval_changed' => 'What this account may read changed since this page opened. Open it again.',
+    'account_refused.other_identity' => 'This token belongs to another :provider account. Paste a token of :login.',
 
     // ----------[ Account Resource ]----------
 
@@ -214,4 +217,29 @@ return [
     // ----------[ Connect Line ]----------
 
     'connect_line.refused' => 'Download refused',
+
+    // ----------[ Approve ]----------
+
+    'approve.action' => 'Approve reads',
+    'approve.cancel' => 'Cancel',
+    'approve.git_line' => 'Git access for projects stays as it is.',
+    'approve.line' => 'Agents and pages may read these lists of :name as :login, from :host.',
+    'approve.submit' => 'Approve',
+    'approve.title' => 'Approve reads',
+    'approve.token_hint' => 'Paste a token of :login to show it is still you. It replaces the saved token.',
+    'approve.token_label' => 'Token',
+
+    // ----------[ Lists ]----------
+
+    'lists.issues' => 'Issues',
+    'lists.items' => 'Items',
+    'lists.repositories' => 'Repositories',
+
+    // ----------[ Readiness ]----------
+
+    'readiness.approval_needed' => 'Waiting for approval',
+    'readiness.changed' => 'Connect again',
+    'readiness.connected' => 'None',
+    'readiness.ready' => 'Approved',
+    'readiness.waiting' => 'Waiting to connect',
 ];

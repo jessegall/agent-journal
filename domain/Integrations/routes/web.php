@@ -6,6 +6,7 @@ use App\Http\Middleware\SensitiveRoute;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
+use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
@@ -39,6 +40,12 @@ Route::post('/integrations/github/connect', UpdateIntegrationAccountController::
     ->middleware('throttle:20,1')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.connect');
+// The address is signed with the reads the page showed; a fresh token of the same account approves them.
+Route::post('/integrations/{integration}/approve', RenewIntegrationAccountController::class)
+    ->middleware(['signed', 'throttle:20,1'])
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('integrations.approve.store');
+
 Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('setup.connect.github.account.store');

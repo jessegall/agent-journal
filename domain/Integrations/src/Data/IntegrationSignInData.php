@@ -24,4 +24,12 @@ final class IntegrationSignInData extends JournalData
         public readonly string $login,
         public readonly bool $cli,
     ) {}
+
+    /**
+     * Whether a read's source fits the service's way of reading.
+     */
+    public function accepts(string $source): bool
+    {
+        return $this->format->accepts($source);
+    }
 }

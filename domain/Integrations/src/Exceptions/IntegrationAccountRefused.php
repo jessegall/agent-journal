@@ -47,7 +47,25 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for a token the service does not accept.
+     * What the account may read changed since its approval page was shown.
+     */
+    public static function approvalChanged(): self
+    {
+        return new self('integration.approval_changed', __('integrations.account_refused.approval_changed'));
+    }
+
+    /**
+     * A token of another identity at the service than the account's own.
+     */
+    public static function otherIdentity(string $provider, string $login): self
+    {
+        $message = __('integrations.account_refused.other_identity', ['provider' => $provider, 'login' => $login]);
+
+        return new self('integration.other_identity', $message, 'token');
+    }
+
+    /**
+     * A token the service does not accept.
      */
     public static function tokenRefused(string $provider): self
     {

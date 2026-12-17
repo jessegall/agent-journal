@@ -25,12 +25,16 @@ use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
+use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
@@ -111,6 +115,11 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * The unique key that keeps one account per actor and service.
      */
     private const string ONE_PER_SERVICE = 'integration_accounts_actor_id_provider_unique';
+
+    /**
+     * The fingerprint an approval page names for an account whose reads were never approved.
+     */
+    public const string NO_READS = 'none';
 
     /**
      * The values a new row starts with.
@@ -195,6 +204,49 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * The service whose reads the person approves; refused unless the account still waits for the approval the page
+     * showed.
+     */
+    public function awaitingApproval(RenewIntegrationAccountData $data): IntegrationManifestData
+    {
+        $this->assertAwaitsApproval($data);
+
+        return $this->service();
+    }
+
+    /**
+     * The name a fresh token is sealed under; refused when the token belongs to another identity than the account's.
+     */
+    public function secretOwnerFor(IntegrationIdentity $identity): string
+    {
+        $this->assertOwnIdentity($identity);
+
+        return $this->secretOwner();
+    }
+
+    /**
+     * Approves the account's reads with the fresh token's sealed copy and gives back the reference of the token it held
+     * before.
+     */
+    public function renew(RenewIntegrationAccountData $data, SealedIntegrationToken $sealed): string
+    {
+        $this->assertAwaitsApproval($data);
+        $this->assertOwnIdentity($sealed->identity);
+
+        $previous = $this->secretReference();
+
+        $this->login = new Some($sealed->identity->login);
+        $this->secret_ref = new Some($sealed->reference);
+        $this->reads_hash = new Some($data->approval);
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
+
+        return $previous;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -245,6 +297,18 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     public function service(): IntegrationManifestData
     {
         return $this->approvedService()->getOrThrow(IntegrationAccountRefused::unavailable());
+    }
+
+    /**
+     * How far the account is from being read, the same on its page, in its list and for an agent.
+     */
+    public function readiness(): IntegrationReadiness
+    {
+        foreach ($this->approvedService() as $service) {
+            return $this->readinessUnder($service);
+        }
+
+        return IntegrationReadiness::Changed;
     }
 
     /**
@@ -390,6 +454,31 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * Refuses an approval made for other reads than the service declares now, or for reads the account no longer
+     * holds as the page showed them.
+     */
+    public function assertAwaitsApproval(RenewIntegrationAccountData $data): void
+    {
+        $isAwaiting = $this->readiness()->is(IntegrationReadiness::ApprovalNeeded)
+            && $this->reads_hash->getOrElse(self::NO_READS) === $data->previous
+            && $this->service()->readsHash() === $data->approval;
+
+        if (! $isAwaiting) {
+            throw IntegrationAccountRefused::approvalChanged();
+        }
+    }
+
+    /**
+     * Refuses an identity at the service other than the one the account was connected with.
+     */
+    public function assertOwnIdentity(IntegrationIdentity $identity): void
+    {
+        if ($this->remote_id->getOrElse('') !== $identity->remoteId) {
+            throw IntegrationAccountRefused::otherIdentity($this->service_name, $this->login->getOrElse(''));
+        }
+    }
+
+    /**
      * Saves the new account, refused when the actor already has one of the service; the database's unique key decides,
      * so two requests at once still make one account.
      */
@@ -407,6 +496,24 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * How far the connected or waiting account is from being read under the service's file.
+     */
+    private function readinessUnder(IntegrationManifestData $service): IntegrationReadiness
+    {
+        if ($this->status->is(IntegrationAccountStatus::Waiting)) {
+            return IntegrationReadiness::Waiting;
+        }
+
+        if (! $service->hasReads()) {
+            return IntegrationReadiness::Connected;
+        }
+
+        $isApproved = $this->reads_hash->getOrElse(self::NO_READS) === $service->readsHash();
+
+        return $isApproved ? IntegrationReadiness::Ready : IntegrationReadiness::ApprovalNeeded;
+    }
 
     /**
      * The reference of the sealed token; refused while the account is not connected.

@@ -99,6 +99,32 @@ final class IntegrationManifestReaderTest extends EngineTestCase
         ], $found);
     }
 
+    public function test_a_read_that_stands_twice_reads_from_another_kind_of_address_or_is_not_declared_is_refused(): void
+    {
+        $github = $this->github();
+        $read = $github['tools'][0];
+        $twice = [...$github, 'tools' => [$read, $read]];
+        $address = [...$github, 'tools' => [[...$read, 'source' => 'https://example.com/repos']]];
+        $unknown = [...$github, 'pages' => [...$github['pages'], 'lists' => ['issues']]];
+        $found = [];
+
+        foreach ([$twice, $address, $unknown] as $broken) {
+            $this->write('github.json', json_encode($broken, JSON_THROW_ON_ERROR));
+
+            $reading = $this->app->make(IntegrationManifestReader::class)->readFolder($this->folder);
+
+            $this->assertSame([], $reading->services);
+
+            $found[] = self::summaryOf($reading->diagnostics[0]);
+        }
+
+        $this->assertSame([
+            'github.json tools.1.key repeated_name',
+            'github.json tools.0.source invalid_value',
+            'github.json pages.lists.0 unknown_name',
+        ], $found);
+    }
+
     public function test_a_github_file_that_signs_in_another_way_is_left_out(): void
     {
         $github = $this->github();

@@ -8,6 +8,9 @@ use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use Domain\Integrations\Enums\IntegrationConnect;
 use Domain\Integrations\Enums\IntegrationFormat;
+use Domain\Integrations\Enums\ManifestProblem;
+use Domain\Integrations\Exceptions\ManifestRefused;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -30,7 +33,7 @@ final class IntegrationManifestData extends JournalData
      * @param  string  $name
      * @param  string  $host
      * @param  IntegrationSignInData  $signIn
-     * @param  list<array<string, string>>  $tools
+     * @param  list<IntegrationToolData>  $tools
      * @param  IntegrationPagesData  $pages
      */
     public function __construct(
@@ -43,6 +46,7 @@ final class IntegrationManifestData extends JournalData
         #[Max(253), Regex('/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\z/')]
         public readonly string $host,
         public readonly IntegrationSignInData $signIn,
+        #[DataCollectionOf(IntegrationToolData::class)]
         #[Present, Max(16)]
         public readonly array $tools,
         public readonly IntegrationPagesData $pages,
@@ -73,6 +77,58 @@ final class IntegrationManifestData extends JournalData
         $json = json_encode($scope, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
         return hash('sha256', $json);
+    }
+
+    /**
+     * The fingerprint of every read the service declares, with its purpose and the lists its pages show, on top of what
+     * it connects to; an account's reads are approved for this one.
+     */
+    public function readsHash(): string
+    {
+        $scope = [
+            $this->connectionHash(),
+            array_map(static fn (IntegrationToolData $tool): array => $tool->toArray(), $this->tools),
+            $this->pages->lists,
+        ];
+
+        $json = json_encode($scope, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
+        return hash('sha256', $json);
+    }
+
+    /**
+     * Refuses a read whose key stands twice or whose source the service's way of reading does not accept, and a page
+     * list that names no declared read.
+     */
+    public function assertReadsDeclared(): void
+    {
+        $keys = [];
+
+        foreach ($this->tools as $index => $tool) {
+            if (in_array($tool->key, $keys, true)) {
+                throw ManifestRefused::at("tools.{$index}.key", ManifestProblem::RepeatedName);
+            }
+
+            if (! $this->signIn->accepts($tool->source)) {
+                throw ManifestRefused::at("tools.{$index}.source", ManifestProblem::InvalidValue);
+            }
+
+            $keys[] = $tool->key;
+        }
+
+        foreach ($this->pages->lists as $index => $list) {
+            if (! in_array($list, $keys, true)) {
+                throw ManifestRefused::at("pages.lists.{$index}", ManifestProblem::UnknownName);
+            }
+        }
+    }
+
+    /**
+     * Whether the service declares any read.
+     */
+    public function hasReads(): bool
+    {
+        return $this->tools !== [];
     }
 
     /**

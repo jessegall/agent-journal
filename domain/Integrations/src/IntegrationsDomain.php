@@ -27,6 +27,7 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
@@ -40,6 +41,7 @@ use Domain\Integrations\Http\Pages\AddProject\AddGithubProjectPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoriesPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoryPreviewPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubTokenPage;
+use Domain\Integrations\Http\Pages\IntegrationApprovePage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
@@ -101,6 +103,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
         return [
             CreateIntegrationAccountCommand::class,
             UpdateIntegrationAccountCommand::class,
+            RenewIntegrationAccountCommand::class,
             DeleteIntegrationAccountCommand::class,
             CreateRepositoryImportCommand::class,
             UpdateRepositoryImportCommand::class,
@@ -154,6 +157,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     {
         return [
             IntegrationsIndexPage::class,
+            IntegrationApprovePage::class,
             IntegrationShowPage::class,
             GithubSetupPage::class,
             GithubCommandSetupPage::class,

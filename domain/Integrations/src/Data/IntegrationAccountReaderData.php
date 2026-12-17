@@ -6,6 +6,7 @@ namespace Domain\Integrations\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -23,6 +24,12 @@ final class IntegrationAccountReaderData extends RecordReaderData
             ->withMeta(__('integrations.account.from_integration_account.with_meta', ['number' => $integrationAccount->number]))
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.connected_as'), $integrationAccount->login)
             ->withFieldWhenSet(__('integrations.account.from_integration_account.with_field_when_set.run_this_line'), $integrationAccount->connect_command);
+
+        $readiness = $integrationAccount->readiness();
+
+        if ($readiness->isOneOf(IntegrationReadiness::ApprovalNeeded, IntegrationReadiness::Ready)) {
+            $reader = $reader->withField(__('integrations.account.reads'), $readiness->readsLine());
+        }
 
         $isWithdrawn = $integrationAccount->approvedService()->isEmpty();
 

@@ -139,9 +139,7 @@ final readonly class IntegrationManifestReader
             throw ManifestRefused::at('signIn', ManifestProblem::GithubSignIn);
         }
 
-        if ($service->tools !== [] || $service->pages->lists !== []) {
-            throw ManifestRefused::at('tools', ManifestProblem::NotOfferedYet);
-        }
+        $service->assertReadsDeclared();
     }
 
     /**

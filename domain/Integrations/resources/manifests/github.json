@@ -10,9 +10,18 @@
     "login": "login",
     "cli": true
   },
-  "tools": [],
+  "tools": [
+    {
+      "key": "repositories",
+      "type": "repositories",
+      "purpose": "List repository names and update times",
+      "source": "/user/repos?per_page=20&sort=updated",
+      "title": "full_name",
+      "detail": "updated_at"
+    }
+  ],
   "pages": {
     "connect": "github_project",
-    "lists": []
+    "lists": ["repositories"]
   }
 }

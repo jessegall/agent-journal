@@ -16,7 +16,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    public function test_a_connected_account_offers_clone_and_disconnect_last_naming_who_it_is_for(): void
+    public function test_a_connected_account_offers_approve_reads_and_clone_and_disconnect_last_naming_who_it_is_for(): void
     {
         $this->fakeGithub();
 
@@ -26,6 +26,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
 
         $actions = IntegrationAccountActionsData::from($account);
 
+        $this->assertSame(route('integrations.approve', $account->id), $actions->primaryActions[0]->href);
         $this->assertNotSame([], $actions->forms);
         $this->assertSame(__('integrations.form.disconnect'), $actions->delete?->label);
         $this->assertStringContainsString($recipient, (string) $actions->delete?->confirm);
