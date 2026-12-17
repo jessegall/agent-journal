@@ -195,4 +195,33 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
 
         $this->assertSame(self::SAMPLE_CHAT_NAME, $action->json('values.name'));
     }
+
+    public function test_the_permissions_row_opens_its_list_and_never_starts_the_chat(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $start = $this->withToken($key)->getJson(self::START)->assertOk();
+
+        $list = $this->withToken($key)->postJson(self::START, [
+            'version' => '1',
+            'screen' => 'start',
+            'button' => 'skip',
+            'values' => $start->json('values'),
+        ])->assertSuccessful();
+
+        $this->assertNull($list->json('action'));
+        $this->assertSame(__('terminals.menus.choice.skip.title'), $list->json('title'));
+    }
+
+    public function test_a_button_the_start_screen_does_not_have_is_refused(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $start = $this->withToken($key)->getJson(self::START)->assertOk();
+
+        $this->withToken($key)->postJson(self::START, [
+            'version' => '1',
+            'screen' => 'start',
+            'button' => 'unknown',
+            'values' => $start->json('values'),
+        ])->assertUnprocessable();
+    }
 }

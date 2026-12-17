@@ -36,4 +36,9 @@ final class CodexAccountProviderTest extends EngineTestCase
         $this->assertFalse($files->readsEveryFile);
         $this->assertSame(0, $files->importDepth);
     }
+
+    public function test_it_names_its_own_flag_that_skips_permission_questions(): void
+    {
+        $this->assertSame('--dangerously-bypass-approvals-and-sandbox', new CodexAccountProvider()->skipPermissionsFlag()->get());
+    }
 }

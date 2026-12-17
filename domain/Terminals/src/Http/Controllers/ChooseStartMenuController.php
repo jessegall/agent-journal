@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Http\TerminalMenus\Actions\Start;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Terminals\Data\StartChatActionData;
 use Domain\Terminals\Http\Requests\ChooseStartMenuRequest;
@@ -52,9 +53,9 @@ final readonly class ChooseStartMenuController
     }
 
     /**
-     * An item of the start screen opens its list; Start gives the chat to start.
+     * An item of the start screen opens its list, Start gives the chat to start, and any other button is refused.
      */
-    private function nextOnStart(ChooseStartMenuRequest $request): MenuResponseData|StartChatActionData
+    private function nextOnStart(ChooseStartMenuRequest $request): MenuResponseData|StartChatActionData|Response
     {
         $project = $request->project();
         $selection = $request->selection();
@@ -65,6 +66,12 @@ final readonly class ChooseStartMenuController
             $address = route('terminals.menus.choose', [], false);
 
             return $this->reader->choiceMenuOf($project, $selection, $button, $address)->toMenuResponse();
+        }
+
+        $isStart = $button === new Start()->name();
+
+        if (! $isStart) {
+            return $this->refusal($request, StartMenuRequest::REFUSED, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $resolved = $this->reader->resolved($project, $selection);

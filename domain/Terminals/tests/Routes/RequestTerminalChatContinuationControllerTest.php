@@ -68,7 +68,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertSame(1, $response->json('version'));
         $this->assertSame('codex', $response->json('values.program'));
         $this->assertSame('high', $response->json('values.effort'));
-        $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag(), $response->json('values.skipFlag'));
+        $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag()->get(), $response->json('values.skipFlag'));
     }
 
     public function test_a_model_changed_while_the_program_ran_is_used_when_the_chat_goes_on(): void

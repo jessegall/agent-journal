@@ -281,9 +281,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function skipPermissionsFlag(): string
+    public function skipPermissionsFlag(): Option
     {
-        return '--dangerously-skip-permissions';
+        return Some::create('--dangerously-skip-permissions');
     }
 
     /**

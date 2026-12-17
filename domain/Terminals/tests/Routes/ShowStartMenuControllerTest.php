@@ -84,7 +84,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 
         $this->assertSame(__('terminals.menus.start.skip_on'), $skip['line']);
         $this->assertSame('on', $response->json('values.skip'));
-        $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag(), $response->json('values.skipFlag'));
+        $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag()->get(), $response->json('values.skipFlag'));
     }
 
     public function test_switched_off_the_program_gets_no_flag(): void

@@ -55,6 +55,7 @@ final readonly class StartMenuReader
         'model',
         'effort',
         'wake',
+        'skip',
         'folder',
     ];
 
@@ -109,7 +110,7 @@ final readonly class StartMenuReader
             'projectName' => $project->name,
             'choiceItems' => [
                 ...$choiceItems,
-                $this->skipItemOf($resolved, $startAddress),
+                ...$this->skipItemsOf($resolved, $startAddress),
                 self::folderItemOf($resolved, $startAddress),
                 ...$tabItems,
             ],
@@ -227,7 +228,7 @@ final readonly class StartMenuReader
      */
     public function valuesOf(Project $project, StartSelection $resolved): array
     {
-        $skipFlag = $this->providers->of($resolved->program)->skipPermissionsFlag();
+        $skipFlag = $this->providers->of($resolved->program)->skipPermissionsFlag()->getOrElse('');
 
         return [
             ...$resolved->values(),
@@ -573,6 +574,24 @@ final readonly class StartMenuReader
     }
 
     /**
+     * The item that says whether the program requires permission for each tool, for a program that can skip them.
+     *
+     * @return list<TerminalMenuItemData>
+     */
+    private function skipItemsOf(StartSelection $resolved, string $address): array
+    {
+        $canSkip = $this->providers->of($resolved->program)->skipPermissionsFlag()->isDefined();
+
+        if (! $canSkip) {
+            return [];
+        }
+
+        return [
+            $this->skipItemOf($resolved, $address),
+        ];
+    }
+
+    /**
      * The item of the start screen that says whether the program requires permission for each tool.
      */
     private function skipItemOf(StartSelection $resolved, string $address): TerminalMenuItemData
@@ -628,6 +647,7 @@ final readonly class StartMenuReader
             'account' => __('terminals.menus.choice.account.title'),
             'model' => __('terminals.menus.choice.model.title'),
             'wake' => __('terminals.menus.choice.wake.title'),
+            'skip' => __('terminals.menus.choice.skip.title'),
             'folder' => __('terminals.menus.choice.folder.title'),
             default => __('terminals.menus.choice.effort.title'),
         };
@@ -643,6 +663,7 @@ final readonly class StartMenuReader
             'account' => __('terminals.menus.choice.account.hint'),
             'model' => __('terminals.menus.choice.model.hint'),
             'wake' => __('terminals.menus.choice.wake.hint'),
+            'skip' => __('terminals.menus.choice.skip.hint'),
             'folder' => __('terminals.menus.choice.folder.hint'),
             default => __('terminals.menus.choice.effort.hint'),
         };

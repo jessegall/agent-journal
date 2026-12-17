@@ -34,4 +34,9 @@ final class ClaudeAccountProviderTest extends EngineTestCase
         $this->assertTrue($files->readsEveryFile);
         $this->assertSame(4, $files->importDepth);
     }
+
+    public function test_it_names_its_own_flag_that_skips_permission_questions(): void
+    {
+        $this->assertSame('--dangerously-skip-permissions', new ClaudeAccountProvider()->skipPermissionsFlag()->get());
+    }
 }

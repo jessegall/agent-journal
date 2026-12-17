@@ -269,9 +269,9 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function skipPermissionsFlag(): string
+    public function skipPermissionsFlag(): Option
     {
-        return '--dangerously-bypass-approvals-and-sandbox';
+        return Some::create('--dangerously-bypass-approvals-and-sandbox');
     }
 
     /**

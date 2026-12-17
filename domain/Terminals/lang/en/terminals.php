@@ -96,6 +96,8 @@ return [
     'menus.transfer.nothing.send' => 'The journal already has the files of this folder.',
     'menus.transfer.nothing.get' => 'The journal has no changes this folder is missing.',
     'menus.transfer.unsupported' => 'These files cannot be moved',
+    'menus.choice.skip.title' => 'Permission questions',
+    'menus.choice.skip.hint' => 'On, the program asks nothing before it uses a tool.',
 
     // ----------[ Continuation ]----------
 
