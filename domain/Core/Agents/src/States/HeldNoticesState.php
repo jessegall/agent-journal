@@ -10,6 +10,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
@@ -24,6 +25,11 @@ use Override;
 #[State(AgentRecipient::class, 'agents.held_notices', besideParent: true, uniqueBy: [])]
 final class HeldNoticesState extends ActorState
 {
+    /**
+     * How long a wake the program has not answered is waited for before it is sent again.
+     */
+    private const int WAKE_RETRY_SECONDS = 60;
+
     use ForgetsLeftInboxes;
     use ForgetsReadMessages;
 
@@ -42,9 +48,9 @@ final class HeldNoticesState extends ActorState
     public array $heldInboxIds = [];
 
     /**
-     * Whether the program was woken for the held notices already.
+     * When the program was last woken for the held notices; empty while it was not.
      */
-    public bool $isWakeSent = false;
+    public string $wakeSentAt = '';
 
     /**
      * {@inheritDoc}
@@ -63,7 +69,7 @@ final class HeldNoticesState extends ActorState
                 ...$incoming->heldInboxIds,
             ];
 
-            $this->isWakeSent = false;
+            $this->wakeSentAt = '';
         }
     }
 
@@ -115,7 +121,8 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Wakes the program once for the held notices.
+     * Wakes the program for the held notices, and again when a wake went unanswered for a while, as a wake the program
+     * never took leaves the notices held.
      *
      * @param  HookCall  $call
      * @return list<ContextLine>
@@ -123,11 +130,11 @@ final class HeldNoticesState extends ActorState
     #[Hook(HookType::WakeRequested)]
     public function onWakeRequested(HookCall $call): array
     {
-        if ($this->isWakeSent) {
+        if ($this->isWakeAwaited()) {
             return [];
         }
 
-        $this->isWakeSent = true;
+        $this->wakeSentAt = CarbonImmutable::now()->toIso8601String();
 
         return [
             new ContextLine(__('agents.states.held_notices.wake')),
@@ -197,5 +204,19 @@ final class HeldNoticesState extends ActorState
     private function forgetReadMessage(string $messageId): void
     {
         $this->forget("message:{$messageId}");
+    }
+
+    /**
+     * Whether a wake was sent recently enough that the program may still take it.
+     */
+    private function isWakeAwaited(): bool
+    {
+        if ($this->wakeSentAt === '') {
+            return false;
+        }
+
+        $retryAt = CarbonImmutable::parse($this->wakeSentAt)->addSeconds(self::WAKE_RETRY_SECONDS);
+
+        return CarbonImmutable::now()->isBefore($retryAt);
     }
 }

@@ -43,6 +43,26 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->assertSame('', $this->wakeOf($actorId)->context);
     }
 
+    public function test_a_wake_the_program_never_took_is_sent_again_after_a_minute(): void
+    {
+        $actorId = $this->agentActor()->getKey();
+        $data = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+
+        $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
+
+        $wake = __('agents.states.held_notices.wake');
+
+        $this->assertSame($wake, $this->wakeOf($actorId)->context);
+
+        $this->travel(30)->seconds();
+
+        $this->assertSame('', $this->wakeOf($actorId)->context);
+
+        $this->travel(31)->seconds();
+
+        $this->assertSame($wake, $this->wakeOf($actorId)->context);
+    }
+
     public function test_held_work_of_a_deleted_message_is_let_go(): void
     {
         Queue::fake([ReplyToMessage::class]);
