@@ -31,6 +31,11 @@ const panel: PagePanelData = {
 };
 const slots = { default: "<p>The page</p>", panel: "<p>The child page</p>" };
 
+async function nextFrames(): Promise<void> {
+    await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+    await nextTick();
+}
+
 function draw(given: Partial<PagePanelData> = {}, isPanelAlone = false) {
     return mount(menuHosted(PagePanelLayout), { props: { panel: { ...panel, ...given }, isPanelAlone }, slots });
 }
@@ -70,9 +75,21 @@ describe("PagePanelLayout", () => {
     it("opens as wide as the viewer left it at this sort of page", async () => {
         window.localStorage.setItem("page-panel-share:page", "0.4");
         const view = draw({ openKey: "first" });
-        await nextTick();
+        await nextFrames();
 
         expect(view.get("p").element.parentElement?.style.flex).toContain("40%");
+    });
+
+    it("slides a panel in from the page's full width when it opens on a page where it was closed", async () => {
+        draw({ key: "sliding" }).unmount();
+        const view = draw({ key: "sliding", openKey: "first" });
+        const page = view.get("[data-page-panel-page]").element as HTMLElement;
+
+        expect(page.style.flex).toContain("100%");
+
+        await nextFrames();
+
+        expect(page.style.flex).toContain("50%");
     });
 
     it("holds the view options in its menu and Close as a button of its own, which closes the panel", async () => {

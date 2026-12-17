@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { computed, useTemplateRef } from "vue";
+import { computed, onMounted, ref, useTemplateRef, watchEffect } from "vue";
 import FloatingIconButton from "@components/button/FloatingIconButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
+import { notePanelOpen, wasPanelClosed } from "@shared/panelOpenState";
 import { providePanelViewOptions } from "@shared/panelViewOptions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import BesidePanel from "@components/layout/BesidePanel.vue";
@@ -26,10 +27,14 @@ const props = defineProps<{
 }>();
 
 const VIEW_OPTIONS = providePanelViewOptions();
+const SLIDE =
+    "transition-[flex-basis] duration-200 ease-out in-[.resizing]:transition-none motion-reduce:transition-none";
 
 // ----------[ State ]----------
 
 const frame = useTemplateRef<HTMLElement>("frame");
+const isEntering = ref(props.panel.openKey !== undefined && wasPanelClosed(props.panel.key));
+const isShown = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -40,8 +45,36 @@ const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.ke
 
 const isOpen = computed(() => props.panel.openKey !== undefined);
 const opener = computed(() => (isOpen.value ? undefined : props.panel.tabs[0]));
+const pageShare = computed(() => (isOpen.value && !props.isPanelAlone && !isEntering.value ? share.value : 1));
+
+// ----------[ Watchers ]----------
+
+watchEffect(() => notePanelOpen(props.panel.key, isOpen.value));
+
+// ----------[ Lifecycle ]----------
+
+onMounted(enter);
 
 // ----------[ Methods ]----------
+
+function enter(): void {
+    window.requestAnimationFrame(show);
+}
+
+function show(): void {
+    isShown.value = true;
+    window.requestAnimationFrame(finishEntering);
+}
+
+function finishEntering(): void {
+    isEntering.value = false;
+}
+
+function keepWidth(element: Element): void {
+    const panel = element as HTMLElement;
+
+    panel.style.width = `${panel.offsetWidth}px`;
+}
 
 function visit(href: string | undefined): void {
     if (href !== undefined) router.visit(href, { preserveScroll: true, preserveState: true });
@@ -52,8 +85,9 @@ function visit(href: string | undefined): void {
     <div ref="frame" class="relative flex h-full min-h-0 flex-1">
         <div
             class="min-h-0 min-w-0 flex-col"
-            :class="[isPanelAlone ? 'hidden' : 'flex', { 'flex-1': !isOpen }]"
-            :style="isOpen ? { flex: `0 0 ${share * 100}%` } : undefined"
+            :class="[isPanelAlone ? 'hidden' : 'flex', { [SLIDE]: isShown }]"
+            :style="{ flex: `0 0 ${pageShare * 100}%` }"
+            data-page-panel-page
         >
             <slot />
         </div>
@@ -67,11 +101,18 @@ function visit(href: string | undefined): void {
                 />
             </div>
         </template>
-        <template v-if="isOpen">
-            <template v-if="!isPanelAlone">
-                <Splitter v-model="share" axis="x" :span="frame?.clientWidth ?? 1000" :aria-label="panel.widthLabel" />
-            </template>
-            <BesidePanel :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
+        <template v-if="isOpen && !isPanelAlone">
+            <Splitter v-model="share" axis="x" :span="frame?.clientWidth ?? 1000" :aria-label="panel.widthLabel" />
+        </template>
+        <Transition
+            :appear="isEntering"
+            enter-active-class="transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none"
+            enter-from-class="translate-x-6 opacity-0"
+            leave-active-class="absolute inset-y-0 right-0 transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none"
+            leave-to-class="translate-x-full opacity-0"
+            @before-leave="keepWidth"
+        >
+            <BesidePanel v-if="isOpen" :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
                 <header
                     class="flex h-[38px] flex-none items-center gap-1 border-b border-border bg-bg pr-2"
                     :data-context-menu="panel.menu ? panelTarget.mark : undefined"
@@ -117,6 +158,6 @@ function visit(href: string | undefined): void {
                     <slot name="panel" />
                 </div>
             </BesidePanel>
-        </template>
+        </Transition>
     </div>
 </template>
