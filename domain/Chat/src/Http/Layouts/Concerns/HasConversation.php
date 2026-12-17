@@ -10,7 +10,6 @@ use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\RecordCards\RecordCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
-use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
@@ -21,7 +20,6 @@ use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
-use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
@@ -37,8 +35,6 @@ use Domain\Core\Inboxes\Models\Message;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
-use PhpOption\None;
-use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -129,31 +125,6 @@ trait HasConversation
     }
 
     /**
-     * The panel the Open panel button opens beside the conversation: the first of the chat's panels; none while one
-     * shows.
-     *
-     * @return Option<ChildScreenTabData>
-     */
-    protected function panelOpener(): Option
-    {
-        if ($this->isPanelShown()) {
-            return None::create();
-        }
-
-        $tabs = $this->childScreens->tabsOf(ChatPanelPageLayout::class, ['inbox' => $this->chatRequest->recordId()]);
-
-        return Option::fromValue($tabs[0] ?? null);
-    }
-
-    /**
-     * Whether a panel shows beside the conversation now; a page that holds one says so.
-     */
-    protected function isPanelShown(): bool
-    {
-        return false;
-    }
-
-    /**
      * Builds the conversation of the chat the address names.
      */
     private function conversationOf(): ChatConversationData
@@ -165,8 +136,6 @@ trait HasConversation
             ->key($inbox->id)
             ->title($inbox->label)
             ->firstUnreadKey($firstUnread->map(static fn (Message $message): string => $message->id))
-            ->panelOpener($this->panelOpener())
-            ->panelOpenerLabel(__('chat.has_conversation.conversation_of.panel_opener_label'))
             ->reactions(array_column(Reaction::cases(), 'value'))
             ->messageControls(MessageMenu::controls())
             ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))

@@ -280,11 +280,6 @@ readonly type: SubagentType,
 readonly originSubject: string,
 readonly nativeKey: string | null,
 };
-export type FinishedWaitNotice = {
-readonly agentActorId: string,
-readonly inboxId: string,
-readonly notice: string,
-};
 export type HoldAgentNoticeData = {
 readonly source: string,
 readonly text: string,
@@ -339,6 +334,11 @@ export type SubagentType = 'journal' | 'native';
 export type SwitchAgentAccountData = {
 readonly model: string,
 readonly effort: string,
+};
+export type TextNotice = {
+readonly agentActorId: string,
+readonly inboxId: string,
+readonly notice: string,
 };
 export type ToolPayload = {
 readonly event: string,

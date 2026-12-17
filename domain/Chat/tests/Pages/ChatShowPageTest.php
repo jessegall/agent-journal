@@ -654,18 +654,18 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.panel.openKey', NotesPanelPage::key())
             ->where('layout.panel.tabs.1.key', NotesPanelPage::key())
             ->where('layout.panel.tabs.1.href', $notesHref)
-            ->where('conversation.panelOpener', null)
             ->where('items.0.text', 'ls'));
     }
 
-    public function test_a_chat_shown_alone_offers_one_button_that_opens_its_first_panel(): void
+    public function test_a_chat_shown_alone_sends_its_closed_panel_with_the_first_tab_to_open(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
 
         $this->get(route('chats.show', $chat->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('conversation.panelOpener.href', route('chats.activity', ['inbox' => $chat->id]))
-            ->where('conversation.panelOpenerLabel', __('chat.has_conversation.conversation_of.panel_opener_label')));
+            ->missing('layout.panel.openKey')
+            ->where('layout.panel.tabs.0.href', route('chats.activity', ['inbox' => $chat->id]))
+            ->where('layout.panel.openLabel', __('core.child_pages.panel.open_label')));
     }
 
     public function test_a_chat_whose_agents_driver_needs_a_run_says_it_is_offline_until_a_run_is_active(): void

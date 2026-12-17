@@ -1285,6 +1285,7 @@ readonly text: string,
 export type PageObject = object;
 export type PagePanelData = {
 closeLabel: string,
+openLabel: string,
 widthLabel: string,
 menu: MenuData | null,
 readonly key: string,

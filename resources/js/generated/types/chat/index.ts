@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
 import { CreateProfileData } from '../profiles';
 export type ChatActivityData = {
 readonly key: string,
@@ -65,8 +65,6 @@ export type ChatConversationData = {
 readonly key: string,
 readonly title: string,
 readonly firstUnreadKey: string | null,
-readonly panelOpener: ChildScreenTabData | null,
-readonly panelOpenerLabel: string,
 readonly reactions: string[],
 readonly messageControls: MenuItemData[],
 readonly emptyText: string,

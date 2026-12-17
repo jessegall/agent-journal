@@ -93,12 +93,4 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     {
         return PageComponentData::ofPage(ChatPageLayout::class, 'exports/ChatConversation');
     }
-
-    /**
-     * The conversation is itself the panel beside the script, so nothing opens beside it.
-     */
-    protected function isPanelShown(): bool
-    {
-        return true;
-    }
 }

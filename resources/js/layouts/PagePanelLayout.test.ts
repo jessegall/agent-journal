@@ -24,6 +24,7 @@ const panel: PagePanelData = {
         { key: "second", label: "Second", icon: "file", href: "/pages/1/second" },
     ],
     closeLabel: "Close the panel",
+    openLabel: "Open panel",
     widthLabel: "Resize the panel",
     menu: null,
 };
@@ -39,10 +40,14 @@ describe("PagePanelLayout", () => {
         window.localStorage.clear();
     });
 
-    it("draws the page alone while no child page is open", () => {
+    it("draws the page alone while no child page is open, with one button that opens the first", () => {
         const view = draw();
+        const opener = view.get("[data-panel-opener]");
 
         expect(view.text()).toBe("The page");
+        expect(opener.attributes("href")).toBe("/pages/1/first");
+        expect(opener.attributes("aria-label")).toBe("Open panel");
+        expect(draw({ openKey: "first" }).find("[data-panel-opener]").exists()).toBe(false);
     });
 
     it("draws the open child page beside the page, with every child page a link on its tab", () => {

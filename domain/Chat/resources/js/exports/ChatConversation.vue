@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import IconButton from "@components/button/IconButton.vue";
 import { InfiniteScroll, router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
@@ -286,16 +285,6 @@ async function openChat(): Promise<void> {
 
 <template>
     <div class="@container relative flex h-full min-h-0 flex-1 flex-col gap-2 px-[clamp(12px,4%,24px)]" data-chat-conversation>
-        <template v-if="conversation.panelOpener">
-            <div class="absolute top-3 right-3 z-10">
-                <IconButton
-                    icon="sidebar-expand"
-                    :label="conversation.panelOpenerLabel"
-                    :href="conversation.panelOpener.href"
-                    data-chat-panel-opener
-                />
-            </div>
-        </template>
         <div
             ref="messageLog"
             class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"

@@ -44,6 +44,7 @@ const layout: ChatLayoutData = {
         label: "Beside the chat",
         tabs: [],
         closeLabel: "Close the panel",
+        openLabel: "Open panel",
         widthLabel: "Resize the panel",
         menu: null,
     },

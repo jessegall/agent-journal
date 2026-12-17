@@ -167,7 +167,6 @@ return [
 
     'has_conversation.conversation_of.composer_placeholder' => 'Write a message',
     'has_conversation.conversation_of.empty_text' => 'No messages yet. Write the first one below.',
-    'has_conversation.conversation_of.panel_opener_label' => 'Open panel',
     'has_conversation.conversation_of.send_label' => 'Send',
 
     // ----------[ Layout Of ]----------

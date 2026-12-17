@@ -154,6 +154,7 @@ return [
 
     'child_pages.panel.close_label' => 'Close panel',
     'child_pages.panel.width_label' => 'Resize panel',
+    'child_pages.panel.open_label' => 'Open panel',
 
     // ----------[ Code Language ]----------
 

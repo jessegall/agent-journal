@@ -41,8 +41,6 @@ const conversation = {
     key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     title: "Talk",
     firstUnreadKey: null,
-    panelOpener: null,
-    panelOpenerLabel: "Open panel",
     reactions: ["👍"],
     messageControls: [],
     emptyText: "No messages yet",
