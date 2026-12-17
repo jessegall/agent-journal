@@ -52,6 +52,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
             'session' => strtolower($run->id),
             'programLabel' => 'Codex',
             'deliveryMethod' => DeliveryMethod::Queue->value,
+            'chatAddress' => route('chats.show', ['inbox' => $run->subject]),
         ]);
 
         $this->assertSame([TerminalDriver::class, Model::Luna], [$agent->driver, $agent->model]);

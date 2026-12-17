@@ -57,6 +57,7 @@ final readonly class StartTerminalSessionController
             'session' => strtolower($run->id),
             'programLabel' => $provider->label(),
             'deliveryMethod' => $deliveryMethod,
+            'chatAddress' => route('chats.show', ['inbox' => $run->subject]),
         ]);
     }
 }

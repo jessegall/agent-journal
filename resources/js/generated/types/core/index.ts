@@ -973,6 +973,7 @@ readonly copiedLabel: string,
 readonly cancelLabel: string,
 readonly cancelHref: string,
 readonly project: string | null,
+readonly startedAt: number | null,
 };
 export type LockedFile = {
 readonly url: string,
@@ -1132,6 +1133,7 @@ readonly sections: undefined[],
 readonly refreshAddress: string | null,
 readonly values: Record<string, string>,
 readonly bindings: MenuKeyData[],
+readonly waitingText: string,
 };
 export type MenuRole = 'text' | 'muted' | 'accent' | 'cursor_line' | 'disabled' | 'good' | 'warning' | 'danger' | 'line';
 export type MenuStepData = {

@@ -71,6 +71,7 @@ release_held_screen() {
 
 start_chat() {
     has_terminal || return 0
+    export JOURNAL_PAGE_OPENS_CHAT=yes
     exec sh .journal/journal < /dev/tty
 }
 

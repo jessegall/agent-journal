@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
@@ -13,9 +14,12 @@ use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -27,6 +31,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
 
 #[PageTest(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
@@ -34,7 +39,7 @@ final class ChatNewPageTest extends EngineTestCase
     /**
      * The chat a terminal started in the connected project.
      */
-    private const string STARTED_CHAT_ID = '01JSTARTEDCHAT000000000000';
+    use SeedsAccounts;
 
     use SeedsLinks;
     use SeedsStorage;
@@ -199,19 +204,27 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.chatNames.1.note', $taken));
     }
 
-    public function test_the_chat_started_in_the_project_a_local_start_connects_is_the_one_to_open(): void
+    public function test_a_chat_about_the_connected_project_opens_only_once_its_agent_runs_after_the_start(): void
     {
-        $this->actor();
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $earlier = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Earlier']), [$user, $agent]);
 
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), $earlier->id, DriverRun::hashOf('earlier'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->travel(1)->minute();
         $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
 
         $project = $this->get('/chats/new')->inertiaProps('form.localStarts.0.project');
-        $chat = RecordReference::to(Inbox::class, self::STARTED_CHAT_ID);
 
-        $this->dispatch(new CreateLinkCommand($chat->toText(), $project));
+        $this->dispatch(new CreateLinkCommand(RecordReference::to(Inbox::class, $earlier->id)->toText(), $project));
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->where('form.startedChatHref', null));
+
+        $this->travel(1)->minute();
+        $this->dispatch(new CreateDriverRunCommand($agent->getKey(), $earlier->id, DriverRun::hashOf('continued'), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.startedChatHref', route('chats.show', ['inbox' => self::STARTED_CHAT_ID])));
+            ->where('form.startedChatHref', route('chats.show', ['inbox' => $earlier->id])));
     }
 
     /**

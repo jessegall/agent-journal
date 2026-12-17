@@ -37,6 +37,7 @@ final class LocalProjectStartData extends JournalData
      * @param  string  $cancelLabel
      * @param  string  $cancelHref  where Cancel sends, to withdraw the project and its command
      * @param  Option<string>  $project  the project the command connects, as a record reference; none before Start
+     * @param  Option<int>  $startedAt  when Start made the command, as a Unix time; none before Start
      */
     public function __construct(
         public readonly CreationOptionData $option,
@@ -56,5 +57,7 @@ final class LocalProjectStartData extends JournalData
         public readonly string $cancelHref,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $project,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $startedAt,
     ) {}
 }

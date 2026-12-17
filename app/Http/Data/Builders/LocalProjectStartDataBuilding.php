@@ -35,6 +35,7 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
         'cancelLabel',
         'cancelHref',
         'project',
+        'startedAt',
     ];
 
     /**
@@ -189,6 +190,17 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
     public function project(Option $project): self
     {
         return $this->with('project', $project);
+    }
+
+    /**
+     * The builder with the started at set.
+     *
+     * @param  Option<int>  $startedAt
+     * @return self
+     */
+    public function startedAt(Option $startedAt): self
+    {
+        return $this->with('startedAt', $startedAt);
     }
 
     /**

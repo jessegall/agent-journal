@@ -72,6 +72,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndStartCommand());
         $expiresAt = $command->flatMap(static fn (): Option => $project->get()->linkCodeExpiry());
         $projectReference = $project->map(self::referenceOf(...));
+        $startedAt = $project->map(static fn (Project $waiting): int => $waiting->created_at->getTimestamp());
 
         return LocalProjectStartData::builder()
             ->option($option)
@@ -88,6 +89,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             ->cancelLabel(__('projects.choices.local_start.cancel_label'))
             ->cancelHref(route('setup.connect.local.destroy'))
             ->project($projectReference)
+            ->startedAt($startedAt)
             ->build();
     }
 

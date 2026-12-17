@@ -106,6 +106,16 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertSame($report['fields']['token_digest'], hash('sha256', $token));
     }
 
+    public function test_a_chat_started_in_the_terminal_opens_its_page_in_the_browser(): void
+    {
+        $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
+
+        $result = $this->runInstalledJournal($home, []);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame('http://journal.test/chats/01kterminalchat', trim(File::get("{$home}/opened")));
+    }
+
     public function test_a_program_and_options_on_the_command_line_start_without_a_screen(): void
     {
         $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
@@ -440,6 +450,9 @@ final class ClientFilesFileTest extends EngineTestCase
             chmod("{$home}/bin/{$command}", 0755);
         }
 
+        File::put("{$home}/bin/xdg-open", "#!/bin/sh\nprintf '%s\\n' \"\$1\" > \"\$HOME/opened\"\n");
+        chmod("{$home}/bin/xdg-open", 0755);
+
         $path = "{$home}/bin:".getenv('PATH');
 
         $environment = [
@@ -447,6 +460,7 @@ final class ClientFilesFileTest extends EngineTestCase
             'PATH' => $path,
             'XDG_STATE_HOME' => "{$home}/state",
             'XDG_DATA_HOME' => "{$home}/data",
+            'DISPLAY' => ':0',
         ];
 
         $installer = '. installer/lib/client.sh && install_client "$1" "$2" "$3" "$4"';

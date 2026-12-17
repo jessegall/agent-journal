@@ -73,6 +73,7 @@ main() {
         chosen=$(menu_held show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
     done
     values=$(printf '%s\n' "$values" "$reply" | jq -sc '.[0] + .[1]') || stop_unregistered
+    open_new_chat "$values"
     start_program "$origin" "$values" "$token" "$@"
 }
 
@@ -575,7 +576,7 @@ sha256_of() {
     fi
 }
 
-# Registers the chat with its values and prints its session and its program's name; the folder key reaches curl on its standard input, and the
+# Registers the chat with its values and prints its session, its program's name and its page; the folder key reaches curl on its standard input, and the
 # journal keeps only the token's digest. The same start code gives back the one chat.
 register_chat() {
     local origin=$1 key=$2 token=$3 start=$4 values=$5 digest terminal reply
@@ -588,7 +589,7 @@ register_chat() {
         --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
         --header "Journal-Typing: $(typing_support)" --header 'Accept: application/json' "$origin/terminal/sessions") \
         || return 1
-    printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, programLabel, deliveryMethod}'
+    printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, programLabel, deliveryMethod, chatAddress}'
 }
 
 stop_unregistered() {
@@ -617,6 +618,14 @@ start_program() {
     start_value "$values" deliveryMethod > "$config/delivery-method"
     run_program "$program" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
         "$(start_value "$values" skipFlag)" "$@"
+}
+
+# Opens the new chat's page in the browser, unless a page that waits on it, such as New chat, opens it itself.
+open_new_chat() {
+    local address
+    [ "${JOURNAL_PAGE_OPENS_CHAT:-}" = yes ] && return 0
+    address=$(start_value "$1" chatAddress)
+    [ -z "$address" ] || open_address "$address" || :
 }
 
 # The folder the chat runs in: this one, or for a separate copy a git worktree of its own made from the repository's

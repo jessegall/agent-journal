@@ -22,7 +22,7 @@ if ($path === '/up') {
     $report = ['authorization' => $_SERVER['HTTP_AUTHORIZATION'] ?? '', 'fields' => $_POST];
     file_put_contents((string) getenv('REPORT_FILE'), json_encode($report));
     header('Content-Type: application/json');
-    echo json_encode(['session' => '01kterminalchat', 'programLabel' => 'Claude']);
+    echo json_encode(['session' => '01kterminalchat', 'programLabel' => 'Claude', 'chatAddress' => 'http://journal.test/chats/01kterminalchat']);
 } else {
     http_response_code(404);
 }

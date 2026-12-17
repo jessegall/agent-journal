@@ -9,6 +9,9 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\CreationOptionData;
@@ -22,13 +25,15 @@ use App\Http\Support\SetupOptionReader;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatNameData;
 use Domain\Chat\Http\Requests\NewChatRequest;
+use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\RecordChatReader;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Inertia\LiveProp;
 use Override;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -57,6 +62,12 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(RecordChatReader::class)]
     public RecordChatReader $recordChats;
 
+    #[Hidden, FromContainer(ChatAgentReader::class)]
+    public ChatAgentReader $chatAgents;
+
+    #[Hidden, FromContainer(DriverRunStore::class)]
+    public DriverRunStore $runs;
+
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
@@ -83,6 +94,7 @@ final class ChatNewPage extends PageObject implements Screen
         get => DataResolver::liveReadOf($this->formOf(...), [
             ...$this->projectChoices->invalidatedBy(),
             LinkEvent::class,
+            DriverRunEvent::class,
         ]);
     }
 
@@ -163,23 +175,48 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private function startedChatHrefOf(array $localStarts): Option
     {
-        $project = Option::fromValue(array_last($localStarts))
-            ->flatMap(static fn (LocalProjectStartData $start): Option => $start->project);
-
-        return $project->map(RecordReference::fromText(...))->flatMap($this->newestChatHrefOf(...));
+        return Option::fromValue(array_last($localStarts))->flatMap($this->chatHrefStartedBy(...));
     }
 
     /**
-     * The address of the newest chat about the record; none while no chat is about it.
+     * The address of the newest chat about the start's project whose agent began a run since the start; none while
+     * none did, so an earlier chat of a linked project opens only when its session is continued.
      *
-     * @param  RecordReference  $record
+     * @param  LocalProjectStartData  $start
      * @return Option<string>
      */
-    private function newestChatHrefOf(RecordReference $record): Option
+    private function chatHrefStartedBy(LocalProjectStartData $start): Option
     {
-        $inboxId = Option::fromValue(array_last($this->recordChats->chatIdsOf($record)));
+        if ($start->project->isEmpty() || $start->startedAt->isEmpty()) {
+            return None::create();
+        }
 
-        return $inboxId->map(static fn (string $id): string => route('chats.show', ['inbox' => $id]));
+        $record = RecordReference::fromText($start->project->get());
+        $since = $start->startedAt->get();
+        $chatIds = $this->recordChats->chatIdsOf($record);
+        $started = array_filter($chatIds, fn (string $inboxId): bool => $this->hasRunSince($inboxId, $since));
+
+        return Option::fromValue(array_last($started))->map(self::chatHrefOf(...));
+    }
+
+    /**
+     * The address of the chat.
+     */
+    private static function chatHrefOf(string $inboxId): string
+    {
+        return route('chats.show', ['inbox' => $inboxId]);
+    }
+
+    /**
+     * Whether the chat's agent began a run at or after the Unix time; no for a chat that is gone.
+     */
+    private function hasRunSince(string $inboxId, int $since): bool
+    {
+        return $this->inboxes->find($inboxId)
+            ->flatMap($this->chatAgents->agentOf(...))
+            ->flatMap(fn (Agent $agent): Option => $this->runs->newestRunOf($agent->actor_id))
+            ->filter(static fn (DriverRun $run): bool => $run->created_at->getTimestamp() >= $since)
+            ->isDefined();
     }
 
     /**
