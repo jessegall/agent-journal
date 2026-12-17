@@ -1,49 +1,58 @@
 <script setup lang="ts">
 import { inject, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { easedHeightSettlesKey } from "./easedHeight";
+import { easedHeightEasingKey, prefersReducedMotion } from "./easedHeight";
 
 /**
- * Content that stays hidden while the EasedHeight around it eases to its height, then fades in; outside an EasedHeight,
- * with reduced motion, or when the height does not change, it shows at once or after the easing's length.
+ * Content that stays hidden while the EasedHeight around it eases to the content's height, and fades in once the height
+ * has stayed put for a moment; outside an EasedHeight, or with reduced motion, it shows at once.
  */
 
 // ----------[ Setup ]----------
 
-const SETTLE_LIMIT_MS = 260;
+const SETTLE_LIMIT_MS = 600;
+const QUIET_MS = 80;
 
 // ----------[ State ]----------
 
 const isShown = ref(false);
 let limitTimer: number | undefined;
+let quietTimer: number | undefined;
 
 // ----------[ Composables ]----------
 
-const settles = inject(easedHeightSettlesKey, null);
+const isEasing = inject(easedHeightEasingKey, null);
 
 // ----------[ Watchers ]----------
 
-watch(() => settles?.value, show);
+watch(() => isEasing?.value, showWhenSettled);
 
 // ----------[ Lifecycle ]----------
 
-onMounted(waitForSettle);
+onMounted(waitForHeight);
 
-onBeforeUnmount(() => window.clearTimeout(limitTimer));
+onBeforeUnmount(() => {
+    window.clearTimeout(limitTimer);
+    window.clearTimeout(quietTimer);
+});
 
 // ----------[ Methods ]----------
 
-function waitForSettle(): void {
-    if (settles === null || prefersReducedMotion()) return show();
+function waitForHeight(): void {
+    if (isEasing === null || prefersReducedMotion()) return show();
 
     limitTimer = window.setTimeout(show, SETTLE_LIMIT_MS);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(showWhenSettled));
 }
 
-function prefersReducedMotion(): boolean {
-    return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+function showWhenSettled(): void {
+    window.clearTimeout(quietTimer);
+
+    if (isEasing?.value !== true) quietTimer = window.setTimeout(show, QUIET_MS);
 }
 
 function show(): void {
     window.clearTimeout(limitTimer);
+    window.clearTimeout(quietTimer);
     isShown.value = true;
 }
 </script>

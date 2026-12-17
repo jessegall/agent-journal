@@ -3,13 +3,13 @@ import { mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, provide, ref } from "vue";
 import SettledContent from "./SettledContent.vue";
-import { easedHeightSettlesKey } from "./easedHeight";
+import { easedHeightEasingKey } from "./easedHeight";
 
-const settles = ref(0);
+const isEasing = ref(false);
 
 const InsideEasedHeight = defineComponent({
     setup() {
-        provide(easedHeightSettlesKey, settles);
+        provide(easedHeightEasingKey, isEasing);
 
         return () => h(SettledContent, () => "Loaded");
     },
@@ -17,25 +17,34 @@ const InsideEasedHeight = defineComponent({
 
 afterEach(() => {
     vi.useRealTimers();
-    settles.value = 0;
+    isEasing.value = false;
 });
 
-it("stays hidden while the height eases, and shows once the easing ends", async () => {
+it("stays hidden while the height eases to it, and shows once the easing ends", async () => {
+    vi.useFakeTimers();
     const view = mount(InsideEasedHeight);
+    isEasing.value = true;
+    vi.advanceTimersToNextFrame();
+    vi.advanceTimersToNextFrame();
+    await nextTick();
 
     expect(view.get("[data-settled-content]").classes()).toContain("opacity-0");
 
-    settles.value += 1;
+    isEasing.value = false;
+    await nextTick();
+    vi.advanceTimersByTime(100);
     await nextTick();
 
     expect(view.get("[data-settled-content]").classes()).toContain("opacity-100");
 });
 
-it("shows after the easing's length when the height does not change", async () => {
+it("shows a moment after the next frame when the height does not change", async () => {
     vi.useFakeTimers();
     const view = mount(InsideEasedHeight);
 
-    vi.advanceTimersByTime(300);
+    vi.advanceTimersToNextFrame();
+    vi.advanceTimersToNextFrame();
+    vi.advanceTimersByTime(100);
     await nextTick();
 
     expect(view.get("[data-settled-content]").attributes("data-settled")).toBe("true");

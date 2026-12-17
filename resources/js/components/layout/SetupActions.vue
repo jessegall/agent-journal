@@ -52,7 +52,11 @@ function pressPrimary(): void {
     <template v-if="hasActions || back">
         <div class="flex items-center gap-2" :class="buttonBarClasses" data-setup-actions>
             <template v-if="back">
-                <GhostButton :disabled="submission.isPending" data-setup-back @click="setupSlide.goBack(back.href ?? '')">
+                <GhostButton
+                    :disabled="submission.isPending"
+                    data-setup-back
+                    @click="setupSlide.goBack(back.href ?? '')"
+                >
                     <Icon name="chevron-back" :size="14" />
                     {{ back.label }}
                 </GhostButton>

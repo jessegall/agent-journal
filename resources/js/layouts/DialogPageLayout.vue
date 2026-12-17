@@ -3,13 +3,15 @@ import DialogLoading from "@components/dialog/DialogLoading.vue";
 import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
+import SettledContent from "@components/layout/SettledContent.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { dialogBackdrop, provideDialogPageClose } from "@shared/dialogPage";
 import type { DialogPageData, PageComponentData } from "@generated/types/core";
 
 /**
- * A dialog page: its body in a dialog over the page it was opened from. Closing it opens that page again, or the
- * dialog's own address when it was opened on its own, with the values the dialog gives it.
+ * A dialog page: its body in a dialog over the page it was opened from. Moving to another step fades the old body out and
+ * shows the new one once the dialog has eased to its height. Closing it opens that page again, or the dialog's own address
+ * when it was opened on its own, with the values the dialog gives it.
  */
 
 // ----------[ Setup ]----------
@@ -23,6 +25,7 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const bodyComponent = computed(() => pageComponent(props.body));
+const bodyKey = computed(() => `${props.body.owner ?? ""}/${props.body.path}`);
 
 // ----------[ Lifecycle ]----------
 
@@ -39,9 +42,13 @@ function close(): void {
 
 <template>
     <Dialog open :title="dialog.title" @close="close">
-        <Suspense>
-            <component :is="bodyComponent" v-bind="pageProps" />
-            <template #fallback><DialogLoading :label="dialog.loadingLabel" /></template>
-        </Suspense>
+        <Transition leave-active-class="transition-opacity duration-150" leave-to-class="opacity-0" mode="out-in">
+            <SettledContent :key="bodyKey">
+                <Suspense>
+                    <component :is="bodyComponent" v-bind="pageProps" />
+                    <template #fallback><DialogLoading :label="dialog.loadingLabel" /></template>
+                </Suspense>
+            </SettledContent>
+        </Transition>
     </Dialog>
 </template>
