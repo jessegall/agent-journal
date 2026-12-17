@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Http\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Number;
@@ -33,6 +34,7 @@ final class ChatAttachmentData extends JournalData implements Contextual
         public readonly string $name,
         public readonly string $size,
         public readonly string $href,
+        public readonly bool $isImage,
     ) {}
 
     /**
@@ -43,6 +45,8 @@ final class ChatAttachmentData extends JournalData implements Contextual
         $size = Number::fileSize($upload->size);
         $href = route('chats.uploads.show', [$upload->inbox_id, $upload->id]);
 
-        return new self($upload->id, $upload->name, $size, $href);
+        $isImage = FilePreviewType::isImage($upload->mime_type);
+
+        return new self($upload->id, $upload->name, $size, $href, $isImage);
     }
 }

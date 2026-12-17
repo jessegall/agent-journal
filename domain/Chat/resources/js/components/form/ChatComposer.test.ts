@@ -135,9 +135,12 @@ it("is one slim line until the text takes a second line, and stays open until it
     expect(view.attributes("data-expanded")).toBeUndefined();
 });
 
-it("asks for a message when only files were chosen", () => {
+it("sends files alone with Enter, with nothing written", async () => {
     const view = mount(ChatComposer, { props: { ...props, files: [new File(["a"], "a.txt")] } });
 
-    expect(view.get("textarea").attributes("placeholder")).not.toBe(props.placeholder);
-    expect(view.find("[data-chat-action]").exists()).toBe(false);
+    expect(view.get("textarea").attributes("placeholder")).toBe(props.placeholder);
+
+    await view.get("textarea").trigger("keydown", { key: "Enter" });
+
+    expect(view.emitted("send")).toHaveLength(1);
 });

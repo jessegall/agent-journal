@@ -54,6 +54,34 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->get($href)->assertDownload('notes.txt');
     }
 
+    public function test_an_image_sent_alone_is_a_message_whose_attachment_shows_as_an_image(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->chat();
+        $image = UploadedFile::fake()->create('screen.png', 4, 'image/png');
+
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
+            'body' => '',
+            'files' => [
+                $image,
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $show) => $show
+            ->where('entries.items.0.attachments.0.name', 'screen.png')
+            ->where('entries.items.0.attachments.0.isImage', true));
+    }
+
+    public function test_a_message_without_text_or_files_is_refused(): void
+    {
+        $chat = $this->chat();
+
+        $this->withExceptionHandling();
+
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => ''])->assertSessionHasErrors('body');
+    }
+
     public function test_a_reply_replies_the_message_it_names(): void
     {
         $chat = $this->chat();

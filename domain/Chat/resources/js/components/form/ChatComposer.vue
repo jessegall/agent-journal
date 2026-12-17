@@ -43,7 +43,6 @@ const files = defineModel<File[]>("files", { default: () => [] });
 const REPLYING_TO_LABEL = translate("chat.frontend.form.composer.replying_to");
 const CANCEL_REPLY_LABEL = translate("chat.frontend.form.composer.cancel_the_reply");
 const ATTACH_LABEL = translate("chat.frontend.form.composer.attach_files");
-const FILES_NEED_TEXT = translate("chat.frontend.form.composer.add_a_message_to");
 const STOP_HINT = translate("chat.frontend.form.composer.press_escape_again_to");
 const STOP_READY_AFTER_MS = 500;
 const STOP_HINT_MS = 3000;
@@ -61,10 +60,11 @@ let hintTimer: number | undefined;
 // ----------[ Computed ]----------
 
 const hasText = computed(() => body.value.trim() !== "");
+const hasContent = computed(() => hasText.value || files.value.length > 0);
 
 const action = computed(() => {
     if (props.isSending) return "sending";
-    if (hasText.value) return "send";
+    if (hasContent.value) return "send";
     if (props.stop === null) return "rest";
 
     return props.stop.isRequested ? "stopping" : "stop";
@@ -74,7 +74,6 @@ const isActionShown = computed(() => action.value !== "rest");
 const isStop = computed(() => action.value === "stop" || action.value === "stopping");
 const isBusy = computed(() => action.value === "sending" || action.value === "stopping");
 const buttonLabel = computed(() => (isStop.value ? (props.stop?.label ?? "") : props.sendLabel));
-const shownPlaceholder = computed(() => (files.value.length > 0 ? FILES_NEED_TEXT : props.placeholder));
 
 // ----------[ Watchers ]----------
 
@@ -219,7 +218,7 @@ defineExpose({
                 size="body"
                 name="body"
                 :rows="1"
-                :placeholder="shownPlaceholder"
+                :placeholder="placeholder"
                 :aria-label="placeholder"
                 class="block w-full border-0 p-0.5"
                 :class="isExpanded ? 'col-span-3 col-start-1 row-start-1' : 'col-start-2'"

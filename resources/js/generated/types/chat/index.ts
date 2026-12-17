@@ -59,6 +59,7 @@ readonly id: string,
 readonly name: string,
 readonly size: string,
 readonly href: string,
+readonly isImage: boolean,
 };
 export type ChatAuthorData = {
 readonly name: string,

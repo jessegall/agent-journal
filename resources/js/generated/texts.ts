@@ -22,7 +22,6 @@ export const texts = {
     "chat.frontend.exports.session_mark.empty": "Nothing was given.",
     "chat.frontend.exports.session_mark.file": "Instruction file",
     "chat.frontend.exports.session_mark.hook": "Start reply",
-    "chat.frontend.form.composer.add_a_message_to": "Add a message to send your files",
     "chat.frontend.form.composer.attach_files": "Attach files",
     "chat.frontend.form.composer.cancel_the_reply": "Cancel reply",
     "chat.frontend.form.composer.press_escape_again_to": "Press Escape again to stop",

@@ -148,7 +148,6 @@ return [
     'frontend.dock.dock_back' => 'Dock back',
     'frontend.dock.resize' => 'Resize',
     'frontend.dock.undock' => 'Undock',
-    'frontend.form.composer.add_a_message_to' => 'Add a message to send your files',
     'frontend.form.composer.attach_files' => 'Attach files',
     'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
     'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',

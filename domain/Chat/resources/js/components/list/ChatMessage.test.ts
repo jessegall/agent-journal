@@ -146,6 +146,7 @@ describe("ChatMessage", () => {
             size: "12 B",
             href: "/chats/c1/uploads/u1",
             contextMenu: "chat.file/01JDDDDDDDDDDDDDDDDDDDDDDD",
+            isImage: false,
         };
         const message = draw({ message: { ...agentMessage, attachments: [attachment] }, showsName: false });
         const link = message.get("[data-chat-attachment]");
@@ -156,6 +157,21 @@ describe("ChatMessage", () => {
         expect(message.get("[data-chat-attachments] [data-item-menu]").attributes("data-context-menu")).toBe(
             attachment.contextMenu,
         );
+    });
+
+    it("shows an image it was given as the image, opening it whole when pressed", () => {
+        const image = {
+            id: "01JDDDDDDDDDDDDDDDDDDDDDDE",
+            name: "screen.png",
+            size: "40 KB",
+            href: "/chats/c1/uploads/u2",
+            contextMenu: "chat.file/01JDDDDDDDDDDDDDDDDDDDDDDE",
+            isImage: true,
+        };
+        const message = draw({ message: { ...agentMessage, attachments: [image] }, showsName: false });
+
+        expect(message.get("[data-chat-attachment-image] img").attributes("src")).toBe(image.href);
+        expect(message.find("[data-chat-attachment]").exists()).toBe(false);
     });
 
     it("shows its reactions and asks to react from its picker", async () => {

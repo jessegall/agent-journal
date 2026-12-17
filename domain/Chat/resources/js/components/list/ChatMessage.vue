@@ -162,10 +162,12 @@ function run(item: MenuItemData): void {
             </a>
         </template>
         <template v-if="message.attachments.length > 0">
-            <MessageFiles :message="message" />
+            <MessageFiles :message="message" :class="{ 'mb-0': !message.text }" />
         </template>
         <template v-if="message.isByViewer">
-            <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="message.text" />
+            <template v-if="message.text">
+                <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="message.text" />
+            </template>
         </template>
         <template v-else-if="message.textBlocks.length > 0">
             <TextBlocks :blocks="message.textBlocks" />

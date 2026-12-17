@@ -18,7 +18,7 @@ final class WriteChatMessageRequest extends FormRequest
     use ParsesOptionalInput;
 
     /**
-     * The rules the message's body follows.
+     * The rules of the message: a body, which may be left out when files come with it, and the files.
      *
      * @return array<string, list<string>>
      */
@@ -26,7 +26,8 @@ final class WriteChatMessageRequest extends FormRequest
     {
         return [
             'body' => [
-                'required',
+                'required_without:files',
+                'nullable',
                 'string',
             ],
             'repliesToMessageId' => [
