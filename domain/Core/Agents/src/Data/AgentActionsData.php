@@ -21,14 +21,15 @@ use Illuminate\Container\Container;
 final class AgentActionsData extends RecordActionsData
 {
     /**
-     * Renaming the agent, putting it on another driver, taking it offline while it is online, then deleting it; the
-     * chat it opens is added by the domain that holds chats.
+     * Opening the agent, renaming it, putting it on another driver, taking it offline while it is online, then deleting
+     * it; the chat it opens is added by the domain that holds chats.
      */
     public static function fromAgent(Agent $agent): self
     {
         $rename = AgentFormFactory::rename($agent->asResource());
+        $open = PageActionData::visit(__('agents.actions.open'), route('agents.show', $agent->id));
 
-        $actions = self::of([])
+        $actions = self::of([$open])
             ->withForm(AgentFormFactory::RENAME, $rename)
             ->withForm(__('agents.account_form.label'), AgentAccountForm::of($agent));
 

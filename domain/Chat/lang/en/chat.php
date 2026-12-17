@@ -20,7 +20,6 @@ return [
     'agent_bar.menu_label' => 'Agent menu',
     'agent_bar.offline' => 'Offline',
     'agent_bar.starting' => 'Starting',
-    'agent_bar.open_agent_label' => 'Open agent',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',
     'agent_bar.until_back' => 'Until the agent is back',
@@ -167,6 +166,7 @@ return [
 
     'has_conversation.conversation_of.composer_placeholder' => 'Write a message',
     'has_conversation.conversation_of.empty_text' => 'No messages yet. Write the first one below.',
+    'has_conversation.conversation_of.panel_opener_label' => 'Open panel',
     'has_conversation.conversation_of.send_label' => 'Send',
 
     // ----------[ Layout Of ]----------

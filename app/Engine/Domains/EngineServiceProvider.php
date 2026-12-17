@@ -48,6 +48,7 @@ use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\States\StateEventListener;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
+use App\Engine\Updates\Console\UpdateChangeNotifier;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
@@ -188,6 +189,7 @@ final class EngineServiceProvider extends ServiceProvider
             $this->commands([
                 BuildCacheChoiceWriter::class,
                 TurnDispatcherRunner::class,
+                UpdateChangeNotifier::class,
             ]);
         }
     }

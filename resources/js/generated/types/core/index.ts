@@ -91,7 +91,8 @@ installation?: InstallationData,
 viewer?: ViewerData,
 shell?: ShellData,
 navigation: NavigationData,
-updateBar: UpdateBarData | null,
+system?: SystemData,
+updateBar?: UpdateBarData | null,
 searchResults: SearchResultData[],
 menuReply?: MenuReplyData,
 drivers: Record<string, any>[],
@@ -1780,6 +1781,7 @@ readonly value: string | number | boolean | number[],
 };
 export type SettingsPage = {
 version?: VersionData,
+updateLog?: string,
 setups?: SetupsData,
 title: string,
 section?: SettingGroupData,
@@ -1950,6 +1952,10 @@ readonly isCore: boolean,
 readonly required: string[],
 };
 export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else' | 'new_name' | 'assigned_value' | 'list' | 'alias' | 'choice';
+export type SystemData = {
+readonly version: string,
+readonly isUpdating: boolean,
+};
 export type TerminalMenuItemData = {
 onSelect: Record<string, any>,
 readonly key: string,
@@ -2021,6 +2027,12 @@ export type UpdateBarStatus = 'working' | 'done' | 'failed';
 export type UpdateDomainSwitchData = {
 readonly isOn: boolean,
 };
+export type UpdateLogDialogData = {
+readonly openLabel: string,
+readonly title: string,
+readonly readingText: string,
+readonly closeLabel: string,
+};
 export type UpdateResult = 'updated' | 'failed' | 'running';
 export type UpdateStatus = {
 readonly installed: string | null,
@@ -2031,6 +2043,7 @@ readonly step: UpdateStep | null,
 readonly started: undefined | null,
 readonly finished: undefined | null,
 readonly target: string | null,
+readonly beat: undefined | null,
 };
 export type UpdateStep = 'build' | 'install' | 'restart';
 export type UsageData = {
@@ -2040,8 +2053,7 @@ readonly label: string,
 export type VersionData = {
 readonly fields: ReaderFieldData[],
 readonly updateAction: PageActionData,
-readonly lastLog: string | null,
-readonly lastLogLabel: string,
+readonly logDialog: UpdateLogDialogData | null,
 };
 export type VersionStatus = 'up_to_date' | 'newer_ready' | 'updating' | 'failed';
 export type ViewerData = {

@@ -55,9 +55,11 @@ describe("the app context", () => {
             isDevelopment: false,
         };
         page.props.navigation = { items: [], groups: [], current: [] };
+        page.props.system = { version: "0123456", isUpdating: true };
 
         expect(context.viewer.value.id).toBe("user-1");
         expect(context.installation.value.name).toBe("Renamed journal");
         expect(context.navigation.value?.current).toEqual([]);
+        expect(context.system.value?.isUpdating).toBe(true);
     });
 });

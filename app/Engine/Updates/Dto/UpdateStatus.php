@@ -15,8 +15,8 @@ use PhpOption\Option;
 
 /**
  * What the host updater last wrote about the journal's version: the commit that runs, the newest commit of its branch,
- * whether an update runs now, the step it is in, when it started and finished, the commit it goes to and how the last
- * one went.
+ * whether an update runs now and when the updater last said so, the step it is in, when it started and finished, the
+ * commit it goes to and how the last one went.
  */
 final class UpdateStatus extends JournalDto
 {
@@ -36,6 +36,11 @@ final class UpdateStatus extends JournalDto
     private const int SHOWN_MINUTES = 10;
 
     /**
+     * How many seconds an update counts as running after the updater last wrote that it runs.
+     */
+    private const int BEAT_SECONDS = 30;
+
+    /**
      * @param  Option<string>  $installed
      * @param  Option<string>  $newest
      * @param  bool  $isRunning
@@ -44,6 +49,7 @@ final class UpdateStatus extends JournalDto
      * @param  Option<CarbonImmutable>  $started
      * @param  Option<CarbonImmutable>  $finished
      * @param  Option<string>  $target
+     * @param  Option<CarbonImmutable>  $beat
      */
     public function __construct(
         public readonly Option $installed,
@@ -54,6 +60,7 @@ final class UpdateStatus extends JournalDto
         public readonly Option $started,
         public readonly Option $finished,
         public readonly Option $target,
+        public readonly Option $beat,
     ) {}
 
     /**
@@ -83,6 +90,7 @@ final class UpdateStatus extends JournalDto
         $running = Option::fromArraysValue($values, 'running')->select(self::RUNNING);
         $started = Option::fromArraysValue($values, 'started')->flatMap(self::timeOf(...));
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
+        $beat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
 
         return new self(
             $installed,
@@ -93,6 +101,7 @@ final class UpdateStatus extends JournalDto
             $started,
             $finished,
             self::commitAt($values, 'target'),
+            $beat,
         );
     }
 
@@ -115,15 +124,29 @@ final class UpdateStatus extends JournalDto
             None::create(),
             None::create(),
             None::create(),
+            None::create(),
         );
     }
 
     /**
-     * Where the version stands: an update running, the last one failed, a newer commit waiting, or else up to date.
+     * Whether an update works at the time: the updater wrote that one runs and said so again within the last seconds,
+     * so the flag of an updater that stopped short runs out by itself.
      */
-    public function state(): VersionStatus
+    public function isUpdating(CarbonImmutable $now): bool
     {
-        if ($this->isRunning) {
+        $cutoff = $now->subSeconds(self::BEAT_SECONDS);
+        $isBeating = $this->beat->filterNot($cutoff->isAfter(...))->isDefined();
+
+        return $this->isRunning && $isBeating;
+    }
+
+    /**
+     * Where the version stands at the time: an update working, the last one failed, a newer commit waiting, or else up
+     * to date.
+     */
+    public function state(CarbonImmutable $now): VersionStatus
+    {
+        if ($this->isUpdating($now)) {
             return VersionStatus::Updating;
         }
 
@@ -147,7 +170,7 @@ final class UpdateStatus extends JournalDto
      */
     public function barState(CarbonImmutable $now): Option
     {
-        if ($this->isRunning) {
+        if ($this->isUpdating($now)) {
             return Option::fromValue(UpdateBarStatus::Working);
         }
 

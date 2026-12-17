@@ -34,8 +34,6 @@ main() {
     [ -n "$tip" ] || fail "$(text_of update.download_empty)"
     text_of update.updating installed "$installed" tip "$tip"
     unpack_release "$work/branch.tar.gz" "$work/candidate"
-    hold_new_work
-    ensure_idle 0 || { release_new_work; exit 1; }
     echo "$tip" > "$work/target"
     mark_phase "$lock" "swap to $tip"
     swap_in_candidate "$work"
@@ -44,6 +42,9 @@ main() {
     rebuilt=$(changed_images "$config" "$work/previous")
     mark_phase "$lock" "build $tip"
     build_images "$work" "$rebuilt"
+    # The old release serves until here, while the new one builds; only the backup and the migration hold new work.
+    hold_new_work
+    ensure_idle 0 || abort_update "$work" "$(text_of update.work_started)"
     mark_phase "$lock" "backup $tip"
     back_up_database "$folder/backups" "$installed" "$work"
     mark_phase "$lock" "migrate $tip"
@@ -84,7 +85,7 @@ wait_for_idle_journal() {
     done
 }
 
-# Starts no new work while the files are exchanged: the journal takes no request and runs no queued job.
+# Starts no new work while the database is backed up and migrated: the journal takes no request and runs no queued job.
 hold_new_work() {
     docker compose exec -T app php artisan down >/dev/null || fail "$(text_of update.not_stopped)"
 }

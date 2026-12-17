@@ -21,7 +21,6 @@ final class ChatAgentBarData extends JournalData
      * @param  string  $restingLabel
      * @param  Option<ChatAgentData>  $agent  the chat's agent; none for a chat without one
      * @param  string  $menuLabel
-     * @param  string  $openAgentLabel
      * @param  string  $workingLabel
      * @param  string  $thinkingLabel
      * @param  Option<ChatStopData>  $stop  the way to stop the agent; none while it is idle
@@ -36,7 +35,6 @@ final class ChatAgentBarData extends JournalData
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $agent,
         public readonly string $menuLabel,
-        public readonly string $openAgentLabel,
         public readonly string $workingLabel,
         public readonly string $thinkingLabel,
         #[WithCastAndTransformer(OptionCast::class)]

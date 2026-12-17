@@ -17,7 +17,7 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A chat's conversation as a page draws it, alone or in a panel: which chat it is, its texts and the panels its agent's
+ * A chat's conversation as a page draws it, alone or in a panel: which chat it is, its texts and the panel its button
  * menu opens.
  */
 #[Buildable]
@@ -30,7 +30,9 @@ final class ChatConversationData extends JournalData
      * @param  string  $key
      * @param  string  $title
      * @param  Option<string>  $firstUnreadKey  the first message the viewer has not read; none when all are read
-     * @param  list<ChildScreenTabData>  $panels
+     * @param  Option<ChildScreenTabData>  $panelOpener  the panel the Open panel button opens; none while one shows or
+     *                                                   the page has no room for one
+     * @param  string  $panelOpenerLabel
      * @param  list<string>  $reactions  the emoji a message can be given
      * @param  list<MenuItemData>  $messageControls  the toolbar of every message, as its menu names it
      * @param  string  $emptyText
@@ -43,8 +45,9 @@ final class ChatConversationData extends JournalData
         public readonly string $title,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $firstUnreadKey,
-        #[DataCollectionOf(ChildScreenTabData::class)]
-        public readonly array $panels,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $panelOpener,
+        public readonly string $panelOpenerLabel,
         public readonly array $reactions,
         #[DataCollectionOf(MenuItemData::class)]
         public readonly array $messageControls,

@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
 use App\Http\AppContext\Resolvers\ShellDataResolver;
+use App\Http\AppContext\Resolvers\SystemDataResolver;
 use App\Http\AppContext\Resolvers\UpdateBarDataResolver;
 use App\Http\AppContext\Resolvers\ViewerDataResolver;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\UpdateBarData;
 use App\Http\Menus\Data\MenuReplyData;
+use Inertia\LiveProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
 use Inertia\ProvidesInertiaProperties;
@@ -25,7 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What every signed-in page receives beside its own props: the installation, the viewer and the frame's texts, sent
- * once per client, the side navigation of the page, and the update the journal works on.
+ * once per client, the side navigation of the page, the journal's own state, and the update the journal works on.
  */
 #[TypeScript]
 final class AppContextData extends JournalData implements ProvidesInertiaProperties
@@ -43,10 +46,19 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     public NavigationData $navigation;
 
     /**
-     * The update the journal works on or finished lately, shown above every page; none when no update shows.
+     * The journal's own version and whether an update works, read again whenever the updater reports a change.
      */
-    #[DataResolver(UpdateBarDataResolver::class)]
-    public UpdateBarData|null $updateBar;
+    #[DataResolver(SystemDataResolver::class, invalidatedBy: [UpdateEvent::class])]
+    public LiveProp|SystemData $system;
+
+    /**
+     * The update the journal works on or finished lately, shown above every page and read again whenever the updater
+     * reports a change; none when no update shows.
+     *
+     * @var LiveProp|UpdateBarData|null
+     */
+    #[DataResolver(UpdateBarDataResolver::class, invalidatedBy: [UpdateEvent::class])]
+    public LiveProp|UpdateBarData|null $updateBar;
 
     /**
      * The records the search palette lists for the words a partial reload sends; read only when requested.

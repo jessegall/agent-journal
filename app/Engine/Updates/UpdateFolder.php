@@ -29,6 +29,11 @@ final readonly class UpdateFolder
      */
     public const string CLEAR_BUILD_CACHE = 'updates.clear_build_cache';
 
+    /**
+     * The file the updater keeps what the last update printed in.
+     */
+    private const string LAST_LOG = 'last.log';
+
     public function __construct(
         private Filesystem $files,
         private Settings $settings,
@@ -145,7 +150,15 @@ final readonly class UpdateFolder
      */
     public function lastLog(): Option
     {
-        return $this->fileText('last.log');
+        return $this->fileText(self::LAST_LOG);
+    }
+
+    /**
+     * Whether the updater kept what an update printed, which it does from the first update on.
+     */
+    public function hasLastLog(): bool
+    {
+        return $this->files->exists("{$this->folder}/".self::LAST_LOG);
     }
 
     /**

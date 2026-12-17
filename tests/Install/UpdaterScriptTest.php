@@ -54,6 +54,22 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertStringContainsString('result=updated', (string) file_get_contents("{$folder}/storage/installation/updates/status"));
     }
 
+    public function test_a_running_update_beats_and_tells_the_journal_when_it_starts_and_ends(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+        $folder = $this->installation();
+
+        touch("{$folder}/storage/installation/updates/request");
+
+        $this->round();
+
+        $status = (string) file_get_contents("{$folder}/storage/installation/updates/status");
+        $reports = array_keys($this->world()->calls(), 'compose exec -T app php artisan journal:update-reported', true);
+
+        $this->assertMatchesRegularExpression('/^beat=\d+$/m', $status);
+        $this->assertGreaterThanOrEqual(2, count($reports));
+    }
+
     public function test_a_running_update_reports_its_step_and_a_finished_one_its_finish(): void
     {
         $folder = $this->installation();

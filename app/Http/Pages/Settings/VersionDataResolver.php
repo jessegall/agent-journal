@@ -7,10 +7,14 @@ namespace App\Http\Pages\Settings;
 use App\Engine\Updates\CommitFormatter;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\PageActionData;
+use App\Http\Data\UpdateLogDialogData;
 use App\Http\Data\VersionData;
 use App\Http\Pages\Contracts\PageResolver;
+use Carbon\CarbonImmutable;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The version of the journal in the Updates section, from the status the host updater last wrote.
@@ -19,15 +23,10 @@ use PhpOption\Option;
  */
 final readonly class VersionDataResolver implements PageResolver
 {
-    /**
-     * How many of the last update's lines the section shows.
-     */
-    private const int LOG_LINES = 200;
-
     public function __construct(private UpdateFolder $folder) {}
 
     /**
-     * The version with where it stands, the version that runs, the newest one and Update now.
+     * The version with where it stands, the version that runs, the newest one, Update now and Show log.
      */
     #[Override]
     public function resolve(): VersionData
@@ -35,48 +34,44 @@ final readonly class VersionDataResolver implements PageResolver
         $status = $this->folder->status();
         $updateLabel = __('core.pages.settings.version.update_label');
         $requestHref = route('settings.updates.request');
+        $state = $status->state(CarbonImmutable::now());
 
         return VersionData::from([
             'fields' => [
                 [
                     'label' => __('core.pages.settings.version.state_label'),
-                    'value' => $status->state()->label(),
+                    'value' => $state->label(),
                 ],
                 [
                     'label' => __('core.pages.settings.version.installed_label'),
-                    'value' => self::commitText($status->installed),
+                    'value' => CommitFormatter::shownOf($status->installed),
                 ],
                 [
                     'label' => __('core.pages.settings.version.newest_label'),
-                    'value' => self::commitText($status->newest),
+                    'value' => CommitFormatter::shownOf($status->newest),
                 ],
             ],
-            'updateAction' => PageActionData::post($updateLabel, $requestHref, ['version', 'updateBar']),
-            'lastLog' => $this->folder->lastLog()->map(self::lastLinesOf(...))->getOrElse(null),
-            'lastLogLabel' => __('core.pages.settings.version.last_log_label'),
+            'updateAction' => PageActionData::post($updateLabel, $requestHref, ['version', 'updateBar', 'system']),
+            'logDialog' => $this->logDialog(),
         ]);
     }
 
     /**
-     * The commit shortened as Git shows it, or the words for one not known yet.
+     * The texts of the dialog of the last update's log; none before the first update.
      *
-     * @param  Option<string>  $commit
-     * @return string
+     * @return Option<UpdateLogDialogData>
      */
-    private static function commitText(Option $commit): string
+    private function logDialog(): Option
     {
-        $unknownText = __('core.pages.settings.version.unknown_commit');
+        if (! $this->folder->hasLastLog()) {
+            return None::create();
+        }
 
-        return $commit->map(CommitFormatter::shortOf(...))->getOrElse($unknownText);
-    }
-
-    /**
-     * The last lines of what an update printed.
-     */
-    private static function lastLinesOf(string $log): string
-    {
-        $lines = explode(PHP_EOL, rtrim($log));
-
-        return implode(PHP_EOL, array_slice($lines, -self::LOG_LINES));
+        return Some::create(UpdateLogDialogData::from([
+            'openLabel' => __('core.pages.settings.version.log_dialog.open_label'),
+            'title' => __('core.pages.settings.version.log_dialog.title'),
+            'readingText' => __('core.pages.settings.version.log_dialog.reading_text'),
+            'closeLabel' => __('core.pages.settings.version.log_dialog.close_label'),
+        ]));
     }
 }

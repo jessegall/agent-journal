@@ -7,6 +7,7 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Data\ChatConversationData;
 use PhpOption\Option;
 
@@ -23,7 +24,8 @@ final class ChatConversationDataBuilding extends ValueBuilding
         'key',
         'title',
         'firstUnreadKey',
-        'panels',
+        'panelOpener',
+        'panelOpenerLabel',
         'reactions',
         'messageControls',
         'emptyText',
@@ -65,14 +67,25 @@ final class ChatConversationDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the panels set.
+     * The builder with the panel opener set.
      *
-     * @param  array<mixed>  $panels
+     * @param  Option<ChildScreenTabData>  $panelOpener
      * @return self
      */
-    public function panels(array $panels): self
+    public function panelOpener(Option $panelOpener): self
     {
-        return $this->with('panels', $panels);
+        return $this->with('panelOpener', $panelOpener);
+    }
+
+    /**
+     * The builder with the panel opener label set.
+     *
+     * @param  string  $panelOpenerLabel
+     * @return self
+     */
+    public function panelOpenerLabel(string $panelOpenerLabel): self
+    {
+        return $this->with('panelOpenerLabel', $panelOpenerLabel);
     }
 
     /**

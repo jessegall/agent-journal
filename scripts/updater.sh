@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local folder updates
+    local folder updates own
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
     updates=$folder/storage/installation/updates
     mkdir -p "$updates"
@@ -12,10 +12,17 @@ main() {
         run_round "$folder" "$updates"
         return
     fi
+    own=$(cksum < "$folder/scripts/updater.sh")
     while :; do
         run_round "$folder" "$updates"
+        restart_when_replaced "$folder" "$own"
         sleep 10
     done
+}
+
+# Starts the updater again from its file when an update replaced it, so the new release's updater runs from then on.
+restart_when_replaced() {
+    [ "$(cksum < "$1/scripts/updater.sh")" = "$2" ] || exec sh "$1/scripts/updater.sh"
 }
 
 # One round: looks for a newer commit when an hour passed or an update was asked for, then updates when asked, or when
@@ -75,16 +82,19 @@ is_automatic() {
 # Runs update.sh in the background, with what it prints kept for the Updates page, its step written to the status each
 # second while it runs, and its outcome and finish written when it ends.
 run_update() {
-    local folder=$1 updates=$2 installed=$3 newest=$4 result=updated started target=$4 pid phase step
+    local folder=$1 updates=$2 installed=$3 newest=$4 result=updated started target=$4 pid phase step= reported
     started=$(date +%s)
     write_status "$updates" "$installed" "$newest" yes running "" "$started" "$target"
+    report_update "$folder"
     (cd "$folder" && exec sh ./update.sh) > "$updates/last.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         phase=$(read_phase "$folder")
+        reported=$step
         step=$(print_step_of_phase "$phase")
         target=$(tip_of_phase "$phase" "$target")
         write_status "$updates" "$installed" "$newest" yes running "$step" "$started" "$target"
+        [ "$step" = "$reported" ] || report_update "$folder"
         sleep 1
     done
     wait "$pid" || result=failed
@@ -92,6 +102,13 @@ run_update() {
     [ "$result" = failed ] || clear_build_cache "$updates"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
+    report_update "$folder"
+}
+
+# Tells the journal its update started, moved on a step or ended, so every open page shows it at once; a journal that
+# does not answer reads the status when its pages are next loaded.
+report_update() {
+    (cd "$1" && docker compose exec -T app php artisan journal:update-reported) > /dev/null 2>&1 || :
 }
 
 # After an update, clears Docker's build cache when the journal's setting says so; the next update then builds anew.
@@ -179,6 +196,8 @@ write_status() {
         print_value started "${7:-}"
         print_value target "${8:-}"
         print_value finished "${9:-}"
+        # A running update writes this every second; a beat that stopped means the updater did.
+        print_value beat "$(date +%s)"
     } > "$1/status.new"
     mv -f "$1/status.new" "$1/status"
 }

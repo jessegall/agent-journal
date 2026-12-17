@@ -15,8 +15,10 @@ use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Enums\VersionStatus;
+use App\Engine\Updates\Events\UpdateEvent;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -87,7 +89,7 @@ final class SettingsPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_system_section_shows_what_the_last_update_printed_and_a_failed_update_as_failed(): void
+    public function test_a_failed_update_shows_as_failed_and_its_log_is_read_only_when_it_opens(): void
     {
         $this->writeStatus('installed='.self::INSTALLED."\nnewest=\nrunning=no\nresult=failed\n");
 
@@ -99,9 +101,50 @@ final class SettingsPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('version.lastLog', $printed)
             ->where('version.fields.0.value', VersionStatus::Failed->label())
-            ->where('version.fields.2.value', __('core.pages.settings.version.unknown_commit'))
+            ->where('version.fields.2.value', __('core.engine.updates.commit_formatter.unknown_commit'))
+            ->where('version.logDialog.openLabel', __('core.pages.settings.version.log_dialog.open_label'))
+            ->where('version.logDialog.title', __('core.pages.settings.version.log_dialog.title'))
+            ->where('version.logDialog.closeLabel', __('core.pages.settings.version.log_dialog.close_label'))
+            ->missing('updateLog')
+            ->reloadOnly('updateLog', fn (AssertableInertia $reload) => $reload
+                ->where('updateLog', $printed)));
+    }
+
+    public function test_the_system_section_offers_no_log_before_the_first_update(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nrunning=no\n");
+
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.logDialog', null)
+            ->etc());
+    }
+
+    public function test_an_update_shows_as_updating_only_while_its_updater_keeps_writing(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nrunning=yes\nbeat=".time()."\n");
+
+        $this->actor();
+
+        $response = $this->get('/settings');
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.fields.0.value', VersionStatus::Updating->label())
+            ->where('system.isUpdating', true)
+            ->etc());
+
+        $page = $response->viewData('page');
+        $listeners = json_encode($page['liveProps']['version'], JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString('.'.LiveGroup::nameOf(UpdateEvent::class), $listeners);
+
+        $this->writeStatus('installed='.self::INSTALLED."\nrunning=yes\nbeat=".(time() - 60)."\n");
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.fields.0.value', VersionStatus::UpToDate->label())
+            ->where('system.isUpdating', false)
             ->etc());
     }
 

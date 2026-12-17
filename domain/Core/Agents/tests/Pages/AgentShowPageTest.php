@@ -67,7 +67,8 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.settings.1.choices', fn (Collection $choices): bool => $choices->firstWhere('isCurrent', true)['label'] === 'low'
                 && $choices->doesntContain('label', 'haiku'))
             ->where('reader.body', __('agents.reader.body', ['name' => 'Ada']))
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === AgentFormFactory::RENAME)
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === __('agents.actions.open')
+                && $groups->firstWhere('key', 'related')['items'][1]['label'] === AgentFormFactory::RENAME)
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'))
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null));

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import type { ChatAgentActivityData, ChatAgentBarData, ChatConversationData } from "@generated/types/chat";
+import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
 import ChatAgentMenu from "./ChatAgentMenu.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 
@@ -16,17 +16,12 @@ import { useActivityQueue } from "../../composables/useActivityQueue";
 const props = withDefaults(
     defineProps<{
         bar: ChatAgentBarData;
-        panels: ChatConversationData["panels"];
         activity?: ChatAgentActivityData[];
     }>(),
     {
         activity: () => [],
     },
 );
-
-const emit = defineEmits<{
-    panel: [key: string];
-}>();
 
 // ----------[ State ]----------
 
@@ -110,7 +105,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
             </Transition>
         </div>
         <template v-if="bar.agent">
-            <ChatAgentMenu :agent="bar.agent" :bar="bar" :panels="panels" @panel="(key) => emit('panel', key)" />
+            <ChatAgentMenu :agent="bar.agent" :bar="bar" />
         </template>
     </div>
 </template>

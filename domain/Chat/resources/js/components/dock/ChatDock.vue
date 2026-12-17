@@ -59,8 +59,8 @@ function focusNext(index: number): void {
 
 <template>
     <template v-if="dockedItems.length">
-        <section class="flex flex-col gap-1.5" :aria-label="dock.label" data-chat-dock>
-            <div class="flex items-center justify-end">
+        <section class="relative flex flex-col gap-1.5" :aria-label="dock.label" data-chat-dock>
+            <div :class="isOpen ? 'absolute right-0 bottom-full' : 'flex items-center justify-end'">
                 <IconButton
                     :icon="isOpen ? 'chevron-down' : 'chevron'"
                     size="xs"

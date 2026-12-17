@@ -7,7 +7,8 @@ import { useHostedActions } from "@/composables/usePageActions";
 import type { PageActionData } from "@/generated/types/core";
 
 /**
- * An action of a page as a button; a plain link when all it does is go to its address.
+ * An action of a page as a button, with a spinner while what it started still works; a plain link when all it does is
+ * go to its address.
  */
 
 // ----------[ Setup ]----------
@@ -15,6 +16,7 @@ import type { PageActionData } from "@/generated/types/core";
 const props = defineProps<{
     action: PageActionData;
     isPrimary?: boolean;
+    pending?: boolean;
 }>();
 
 // ----------[ Composables ]----------
@@ -43,6 +45,7 @@ function press(event: Event): void {
         size="small"
         :href="href"
         :download="action.isDownload"
+        :pending="pending"
         @click="press"
     >
         <template v-if="action.icon"><Icon :name="action.icon" :size="12" /></template>

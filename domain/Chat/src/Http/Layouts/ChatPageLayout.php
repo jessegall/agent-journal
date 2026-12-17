@@ -108,6 +108,14 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
+     * Whether a panel shows beside the conversation now.
+     */
+    protected function isPanelShown(): bool
+    {
+        return $this->openPanelPage()->isDefined();
+    }
+
+    /**
      * Builds what the page shows around the conversation.
      */
     private function layoutOf(): ChatLayoutData

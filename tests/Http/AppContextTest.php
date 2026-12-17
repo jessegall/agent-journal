@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Updates\Enums\UpdateBarStatus;
+use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\AppContextData;
+use App\Http\Live\LiveGroup;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia;
 use Tests\Engine\TestDomainTestCase;
@@ -15,13 +18,7 @@ final class AppContextTest extends TestDomainTestCase
 {
     public function test_a_signed_in_page_receives_the_whole_app_context(): void
     {
-        $user = new User();
-
-        $user->name = 'Ada';
-        $user->email = 'ada@example.com';
-        $user->password = 'secret-words';
-
-        $user->save();
+        $user = $this->user();
 
         $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('installation.name')
@@ -41,6 +38,52 @@ final class AppContextTest extends TestDomainTestCase
 
     public function test_a_page_below_an_item_keeps_that_item_current(): void
     {
+        $user = $this->user();
+
+        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('navigation.current.0', 'settings'));
+    }
+
+    public function test_every_page_shows_the_version_and_a_working_update_and_reads_them_again_on_each_report(): void
+    {
+        $this->writeStatus('installed=1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'."\nrunning=yes\nbeat=".time());
+
+        $user = $this->user();
+        $response = $this->actingAs($user)->get('/settings');
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('system.version', '1111111')
+            ->where('system.isUpdating', true)
+            ->where('updateBar.state', UpdateBarStatus::Working->value)
+            ->etc());
+
+        $page = $response->viewData('page');
+        $group = '.'.LiveGroup::nameOf(UpdateEvent::class);
+        $systemListeners = json_encode($page['liveProps']['system'], JSON_THROW_ON_ERROR);
+        $barListeners = json_encode($page['liveProps']['updateBar'], JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString($group, $systemListeners);
+        $this->assertStringContainsString($group, $barListeners);
+    }
+
+    public function test_an_update_whose_updater_stopped_writing_shows_as_not_working(): void
+    {
+        $this->writeStatus("running=yes\nbeat=".(time() - 120));
+
+        $user = $this->user();
+
+        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('system.version', __('core.engine.updates.commit_formatter.unknown_commit'))
+            ->where('system.isUpdating', false)
+            ->where('updateBar', null)
+            ->etc());
+    }
+
+    /**
+     * A saved user named Ada.
+     */
+    private function user(): User
+    {
         $user = new User();
 
         $user->name = 'Ada';
@@ -49,7 +92,20 @@ final class AppContextTest extends TestDomainTestCase
 
         $user->save();
 
-        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('navigation.current.0', 'settings'));
+        return $user;
+    }
+
+    /**
+     * Writes the status file the host updater writes, in a folder of the test's own.
+     */
+    private function writeStatus(string $status): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+
+        mkdir($folder);
+
+        file_put_contents("{$folder}/status", $status."\n");
     }
 }

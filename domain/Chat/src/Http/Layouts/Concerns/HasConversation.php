@@ -37,6 +37,8 @@ use Domain\Core\Inboxes\Models\Message;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
+use PhpOption\None;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -127,14 +129,28 @@ trait HasConversation
     }
 
     /**
-     * The panels this page opens beside the conversation, which the menu of the chat's agent lists; a page without room for
-     * them gives none.
+     * The panel the Open panel button opens beside the conversation: the first of the chat's panels; none while one
+     * shows.
      *
-     * @return list<ChildScreenTabData>
+     * @return Option<ChildScreenTabData>
      */
-    protected function panels(): array
+    protected function panelOpener(): Option
     {
-        return $this->childScreens->tabsOf(ChatPanelPageLayout::class, ['inbox' => $this->chatRequest->recordId()]);
+        if ($this->isPanelShown()) {
+            return None::create();
+        }
+
+        $tabs = $this->childScreens->tabsOf(ChatPanelPageLayout::class, ['inbox' => $this->chatRequest->recordId()]);
+
+        return Option::fromValue($tabs[0] ?? null);
+    }
+
+    /**
+     * Whether a panel shows beside the conversation now; a page that holds one says so.
+     */
+    protected function isPanelShown(): bool
+    {
+        return false;
     }
 
     /**
@@ -149,7 +165,8 @@ trait HasConversation
             ->key($inbox->id)
             ->title($inbox->label)
             ->firstUnreadKey($firstUnread->map(static fn (Message $message): string => $message->id))
-            ->panels($this->panels())
+            ->panelOpener($this->panelOpener())
+            ->panelOpenerLabel(__('chat.has_conversation.conversation_of.panel_opener_label'))
             ->reactions(array_column(Reaction::cases(), 'value'))
             ->messageControls(MessageMenu::controls())
             ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))

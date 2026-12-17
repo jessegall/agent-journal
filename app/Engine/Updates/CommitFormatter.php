@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
+use PhpOption\Option;
+
 /**
  * Writes a commit the way the journal shows it.
  */
@@ -20,5 +22,18 @@ final class CommitFormatter
     public static function shortOf(string $commit): string
     {
         return substr($commit, 0, self::SHORT_LENGTH);
+    }
+
+    /**
+     * The first characters of the commit, or the words for one not known yet.
+     *
+     * @param  Option<string>  $commit
+     * @return string
+     */
+    public static function shownOf(Option $commit): string
+    {
+        $unknownText = __('core.engine.updates.commit_formatter.unknown_commit');
+
+        return $commit->map(self::shortOf(...))->getOrElse($unknownText);
     }
 }

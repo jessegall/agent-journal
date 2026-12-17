@@ -27,7 +27,8 @@ final class UpdateBarTest extends EngineTestCase
     public function test_a_working_update_shows_its_step_and_when_it_started(): void
     {
         $started = time() - 112;
-        $status = $this->statusLines('yes', 'running', "step=install\nstarted={$started}\ntarget=".self::NEWEST);
+        $lines = "step=install\nstarted={$started}\nbeat=".time()."\ntarget=".self::NEWEST;
+        $status = $this->statusLines('yes', 'running', $lines);
 
         $this->writeStatus($status);
 
@@ -46,7 +47,8 @@ final class UpdateBarTest extends EngineTestCase
 
     public function test_a_restarting_update_says_the_journal_restarts(): void
     {
-        $status = $this->statusLines('yes', 'running', "step=restart\nstarted=".time()."\ntarget=".self::NEWEST);
+        $lines = "step=restart\nstarted=".time()."\nbeat=".time()."\ntarget=".self::NEWEST;
+        $status = $this->statusLines('yes', 'running', $lines);
 
         $this->writeStatus($status);
 

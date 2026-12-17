@@ -91,7 +91,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             self::restingLabelOf($isStarting, $isOffline),
             $agent,
             __('chat.agent_bar.menu_label'),
-            __('chat.agent_bar.open_agent_label'),
             __('chat.agent_bar.working_label'),
             __('chat.agent_bar.thinking_label'),
             $stop,

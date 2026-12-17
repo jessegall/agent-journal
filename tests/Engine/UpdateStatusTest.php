@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine;
+
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Updates\Dto\UpdateStatus;
+use App\Engine\Updates\Enums\UpdateBarStatus;
+use App\Engine\Updates\Enums\VersionStatus;
+use App\Engine\Updates\UpdateFolder;
+use Carbon\CarbonImmutable;
+
+#[EngineTest(UpdateStatus::class)]
+final class UpdateStatusTest extends EngineTestCase
+{
+    /**
+     * The installed.
+     */
+    private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    public function test_an_update_whose_updater_wrote_lately_that_it_runs_is_updating(): void
+    {
+        $now = CarbonImmutable::now();
+
+        $this->writeStatus("running=yes\nbeat=".($now->getTimestamp() - 5));
+
+        $status = $this->app->make(UpdateFolder::class)->status();
+
+        $this->assertTrue($status->isUpdating($now));
+        $this->assertTrue($status->state($now)->is(VersionStatus::Updating));
+        $this->assertTrue($status->barState($now)->select(UpdateBarStatus::Working)->isDefined());
+    }
+
+    public function test_an_update_whose_updater_stopped_writing_is_no_longer_updating(): void
+    {
+        $now = CarbonImmutable::now();
+
+        $this->writeStatus("running=yes\nbeat=".($now->getTimestamp() - 31));
+
+        $status = $this->app->make(UpdateFolder::class)->status();
+
+        $this->assertFalse($status->isUpdating($now));
+        $this->assertTrue($status->state($now)->is(VersionStatus::UpToDate));
+        $this->assertTrue($status->barState($now)->isEmpty());
+    }
+
+    public function test_an_update_that_runs_without_a_beat_is_not_updating(): void
+    {
+        $now = CarbonImmutable::now();
+
+        $this->writeStatus('running=yes');
+
+        $status = $this->app->make(UpdateFolder::class)->status();
+
+        $this->assertFalse($status->isUpdating($now));
+        $this->assertTrue($status->barState($now)->isEmpty());
+    }
+
+    public function test_a_fresh_beat_of_an_updater_that_runs_nothing_is_not_updating(): void
+    {
+        $now = CarbonImmutable::now();
+
+        $this->writeStatus("running=no\nbeat=".$now->getTimestamp());
+
+        $status = $this->app->make(UpdateFolder::class)->status();
+
+        $this->assertFalse($status->isUpdating($now));
+    }
+
+    /**
+     * Writes the status file the host updater writes, with the installed commit and the given lines, in a folder of the
+     * test's own.
+     */
+    private function writeStatus(string $lines): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+
+        mkdir($folder);
+
+        file_put_contents("{$folder}/status", 'installed='.self::INSTALLED."\n{$lines}\n");
+    }
+}

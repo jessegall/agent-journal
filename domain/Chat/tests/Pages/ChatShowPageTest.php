@@ -604,8 +604,18 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.panel.openKey', NotesPanelPage::key())
             ->where('layout.panel.tabs.1.key', NotesPanelPage::key())
             ->where('layout.panel.tabs.1.href', $notesHref)
-            ->where('conversation.panels.1.key', NotesPanelPage::key())
+            ->where('conversation.panelOpener', null)
             ->where('items.0.text', 'ls'));
+    }
+
+    public function test_a_chat_shown_alone_offers_one_button_that_opens_its_first_panel(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
+        $this->get(route('chats.show', $chat->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('conversation.panelOpener.href', route('chats.activity', ['inbox' => $chat->id]))
+            ->where('conversation.panelOpenerLabel', __('chat.has_conversation.conversation_of.panel_opener_label')));
     }
 
     /**

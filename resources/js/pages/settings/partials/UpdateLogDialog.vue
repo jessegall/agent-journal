@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { usePage } from "@inertiajs/vue3";
+import { computed } from "vue";
+import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import type { UpdateLogDialogData } from "@/generated/types/core";
+
+/**
+ * What the last update printed, read when the dialog opens.
+ */
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    dialog: UpdateLogDialogData;
+}>();
+
+const emit = defineEmits<{
+    close: [];
+}>();
+
+// ----------[ Composables ]----------
+
+const page = usePage<{ updateLog?: string }>();
+
+// ----------[ Computed ]----------
+
+const updateLog = computed(() => page.props.updateLog);
+</script>
+
+<template>
+    <ReadingDialog
+        :title="dialog.title"
+        size="lg"
+        only="updateLog"
+        :waiting-text="dialog.readingText"
+        :close-label="dialog.closeLabel"
+        @close="emit('close')"
+    >
+        <pre
+            class="max-h-[60vh] overflow-auto px-5 py-4 font-mono text-badge text-text-2"
+            data-update-log
+            v-text="updateLog"
+        ></pre>
+    </ReadingDialog>
+</template>

@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import NameBlock from "@components/text/NameBlock.vue";
 import { ref } from "vue";
-import IconButton from "@components/button/IconButton.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Popover from "@components/menu/Popover.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
-import AgentPanelItems from "./AgentPanelItems.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
-import type { ChatAgentBarData, ChatAgentData, ChatConversationData } from "@generated/types/chat";
+import type { ChatAgentBarData, ChatAgentData } from "@generated/types/chat";
 
 /**
  * The chat's agent at the right of the bar under the composer, whose menu opens above it: the agent with its driver
- * and model and a link to its page, dropdowns of its model and effort, and the panels the page opens beside the chat.
+ * and model and its own menu, and dropdowns of its model and effort.
  */
 
 // ----------[ Setup ]----------
@@ -20,23 +18,11 @@ import type { ChatAgentBarData, ChatAgentData, ChatConversationData } from "@gen
 defineProps<{
     agent: ChatAgentData;
     bar: ChatAgentBarData;
-    panels: ChatConversationData["panels"];
-}>();
-
-const emit = defineEmits<{
-    panel: [key: string];
 }>();
 
 // ----------[ State ]----------
 
 const isOpen = ref(false);
-
-// ----------[ Methods ]----------
-
-function showPanel(key: string): void {
-    isOpen.value = false;
-    emit("panel", key);
-}
 </script>
 
 <template>
@@ -63,17 +49,13 @@ function showPanel(key: string): void {
                     <template #subline>{{ agent.line }}</template>
                 </NameBlock>
                 <ItemMenuButton :mark="agent.contextMenu" :subject="agent.name" />
-                <IconButton icon="arrow" :label="bar.openAgentLabel" size="sm" :href="agent.href" data-agent-open />
             </div>
             <template v-if="agent.settings.length > 0">
-                <div class="flex flex-col border-b border-line px-3 py-1" data-agent-settings>
+                <div class="flex flex-col px-3 py-1" data-agent-settings>
                     <template v-for="setting in agent.settings" :key="setting.title">
                         <ReaderSettingSelect :setting="setting" />
                     </template>
                 </div>
-            </template>
-            <template v-if="panels.length > 0">
-                <AgentPanelItems :panels="panels" @show-panel="showPanel" />
             </template>
         </div>
     </Popover>
