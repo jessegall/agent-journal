@@ -22,7 +22,10 @@ final class RecordShellSegmentSignalTest extends EngineTestCase
 
     public function test_a_segment_records_its_start_then_its_stop_and_exit_code(): void
     {
-        $this->dispatch(new RecordShellSegmentsCommand($this->actor()->getKey(), 'toolu_1', 'npm test', 'npm test', [WrappedSegmentData::from([
+        $actorId = $this->actor()->getKey();
+        $cache = $this->app->make(ShellSegmentCache::class);
+
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', [WrappedSegmentData::from([
             'id' => self::FIRST_ID,
             'text' => 'make',
         ])]));
@@ -34,26 +37,18 @@ final class RecordShellSegmentSignalTest extends EngineTestCase
             'at' => 100.25,
         ])));
 
+        $started = $cache->awaitableSegmentOf($actorId, 'make')->get();
+
+        $this->assertSame([self::FIRST_ID, 100.25], [$started->id, $started->startedAt->get()]);
+
         $this->dispatch(new RecordShellSegmentSignalCommand(self::FIRST_ID, RecordShellSegmentSignalData::from([
             'signal' => ShellSegmentSignal::Stopped,
             'at' => 102.5,
             'exitCode' => 1,
         ])));
 
-        $segment = $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_1')[0];
-
-        $this->assertSame([
-            100.25,
-            102.5,
-            1,
-        ], [
-            $segment->startedAt->get(),
-            $segment->stoppedAt->get(),
-            $segment->exitCode->get(),
-        ]);
-
-        $this->assertSame('make', $segment->text);
+        $this->assertTrue($cache->awaitableSegmentOf($actorId, 'make')->isEmpty());
         $this->assertRaised(ShellSegmentStarted::class);
-        $this->assertRaised(ShellSegmentStopped::class);
+        $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 1);
     }
 }

@@ -31,18 +31,16 @@ final class RecordShellSegmentsTest extends EngineTestCase
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
 
         $cache = $this->app->make(ShellSegmentCache::class);
-        $kept = $cache->segmentsOf('toolu_1');
 
-        $this->assertSame([self::FIRST_ID, self::SECOND_ID], array_map(fn ($segment) => $segment->id, $kept));
-        $this->assertTrue($kept[0]->startedAt->isEmpty());
+        $this->assertSame($actorId, $cache->actorOf(self::FIRST_ID)->get());
         $this->assertSame($actorId, $cache->actorOf(self::SECOND_ID)->get());
+        $this->assertTrue($cache->awaitableSegmentOf($actorId, 'npm ci')->isEmpty());
         $this->assertSame(self::COMMAND, $cache->lineOf($actorId, self::COMMAND)->get());
         $this->assertTrue($cache->lineOf($actorId, 'ls')->isEmpty());
     }
 
     public function test_a_tool_call_without_kept_segments_has_none(): void
     {
-        $this->assertSame([], $this->app->make(ShellSegmentCache::class)->segmentsOf('toolu_unknown'));
         $this->assertTrue($this->app->make(ShellSegmentCache::class)->actorOf('seg_unknown')->isEmpty());
     }
 }
