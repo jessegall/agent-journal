@@ -10,6 +10,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\StateBuilder;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
@@ -70,6 +71,17 @@ final class MessagesState extends ActorState
             yield $this->states->build(SubagentResultState::class, $values, $this->actorId);
         }
 
+        foreach ($this->assignmentBriefedBy($event) as $assignment) {
+            $values = [
+                'inboxId' => $event->inboxId,
+                'briefId' => $assignment->message_id,
+                'questionId' => $event->messageId,
+                'questionNumber' => $event->number,
+            ];
+
+            yield $this->states->build(SubagentState::class, $values, $this->actorId);
+        }
+
         if ($this->isAskedToReply($event)) {
             $values = [
                 'inboxId' => $event->inboxId,
@@ -79,6 +91,26 @@ final class MessagesState extends ActorState
 
             yield $this->states->build(ReplyToMessageState::class, $values, $this->actorId);
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
+        }
+    }
+
+    /**
+     * Pushes the assignment the agent was given, with its brief as the message to answer.
+     *
+     * @param  SubagentAssigned  $event
+     * @return Generator<mixed, ActorState>
+     */
+    public function onSubagentAssigned(SubagentAssigned $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            $values = [
+                'inboxId' => $event->inboxId,
+                'briefId' => $event->briefId,
+                'questionId' => $event->briefId,
+                'questionNumber' => $event->briefNumber,
+            ];
+
+            yield $this->states->build(SubagentState::class, $values, $this->actorId);
         }
     }
 
@@ -109,6 +141,21 @@ final class MessagesState extends ActorState
             ->ofInbox($event->inboxId)
             ->ofParentActor($this->actorId)
             ->ofChildActor($event->writerId)
+            ->option();
+    }
+
+    /**
+     * The agent's own assignment whose parent wrote the message in its inbox; none for any other message.
+     *
+     * @param  MessageCreated  $event
+     * @return Option<AgentAssignment>
+     */
+    private function assignmentBriefedBy(MessageCreated $event): Option
+    {
+        return AgentAssignment::query()
+            ->ofInbox($event->inboxId)
+            ->ofChildActor($this->actorId)
+            ->ofParentActor($event->writerId)
             ->option();
     }
 

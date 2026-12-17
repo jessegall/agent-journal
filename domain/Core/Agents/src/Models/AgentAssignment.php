@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Models;
 
 use App\Engine\Domains\RootModel;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -68,6 +69,15 @@ final class AgentAssignment extends RootModel
         $assignment->message_id = $message->id;
 
         $assignment->save();
+        $assignment->raise(new SubagentAssigned(
+            $child->id,
+            $child->actor_id,
+            $child->number,
+            $parent->actor_id,
+            $inbox->id,
+            $message->id,
+            $message->number,
+        ));
 
         return $assignment;
     }

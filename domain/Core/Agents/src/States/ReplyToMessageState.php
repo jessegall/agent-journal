@@ -7,11 +7,9 @@ namespace Domain\Core\Agents\States;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
 use Domain\Core\Actors\Models\Actor;
-use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
-use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Agents\States\Concerns\EndsWhenAnswered;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
-use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Override;
 
 /**
@@ -21,7 +19,7 @@ use Override;
 #[State(Actor::class, 'agents.reply_to_message', besideParent: true, uniqueBy: ['inboxId', 'messageId'])]
 final class ReplyToMessageState extends ActorState
 {
-    use ForgetsLeftInboxes;
+    use EndsWhenAnswered;
 
     /**
      * The inbox of the message.
@@ -53,43 +51,6 @@ final class ReplyToMessageState extends ActorState
     }
 
     // ----------[ Events ]----------
-
-    /**
-     * Ends the debt once a reply of the agent's turn covered the message.
-     *
-     * @param  TurnReplyWritten  $event
-     * @return list<never>
-     */
-    public function onTurnReplyWritten(TurnReplyWritten $event): array
-    {
-        $isCovered = $event->origin->actorId === $this->actorId
-            && $event->inboxId === $this->inboxId
-            && in_array($this->messageId, $event->coveredIds, true);
-
-        if ($isCovered) {
-            $this->isDone = true;
-        }
-
-        return [];
-    }
-
-    /**
-     * Ends the debt once the agent answered the message on purpose.
-     *
-     * @param  MessageCreated  $event
-     * @return list<never>
-     */
-    public function onMessageCreated(MessageCreated $event): array
-    {
-        $isOwnWriting = $event->writerId === $this->actorId;
-        $answersMessage = $event->deliberateTargetId->filter($this->isThisMessage(...))->isDefined();
-
-        if ($isOwnWriting && $answersMessage) {
-            $this->isDone = true;
-        }
-
-        return [];
-    }
 
     /**
      * Ends the debt once the agent reacted to the message.
@@ -124,20 +85,10 @@ final class ReplyToMessageState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Whether the id is the one of the message the agent owes an answer.
+     * The message the agent owes an answer.
      */
-    private function isThisMessage(string $messageId): bool
+    private function owedMessageId(): string
     {
-        return $messageId === $this->messageId;
-    }
-
-    /**
-     * Ends the debt when the inbox is the message's.
-     */
-    private function forgetInbox(string $inboxId): void
-    {
-        if ($inboxId === $this->inboxId) {
-            $this->isDone = true;
-        }
+        return $this->messageId;
     }
 }

@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\States;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\State;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\States\Concerns\EndsWhenAnswered;
+use Domain\Core\Inboxes\Events\MessageDeleted;
+use Generator;
+use Override;
+
+/**
+ * Keeps a journal subagent's assignment open on its stack: the brief and its parent's newest message, which it reminds
+ * the subagent of at each start of a turn in the assignment's inbox, until a reply covers that message or the parent
+ * withdraws the work.
+ */
+#[State(Actor::class, 'agents.subagent', besideParent: true, uniqueBy: ['inboxId'])]
+final class SubagentState extends ActorState
+{
+    use EndsWhenAnswered;
+
+    /**
+     * The inbox of the assignment.
+     */
+    public string $inboxId = '';
+
+    /**
+     * The parent's brief, the first message of the inbox.
+     */
+    public string $briefId = '';
+
+    /**
+     * The parent's newest message, which a reply has to cover.
+     */
+    public string $questionId = '';
+
+    /**
+     * The newest message's number in the inbox.
+     */
+    public int $questionNumber = 0;
+
+    /**
+     * Whether the assignment is answered or withdrawn.
+     */
+    public bool $isDone = false;
+
+    public function __construct(private readonly DriverRunStore $runs) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function combine(ActorState $incoming): void
+    {
+        if ($incoming instanceof self && $incoming->questionNumber > $this->questionNumber) {
+            $this->questionId = $incoming->questionId;
+            $this->questionNumber = $incoming->questionNumber;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isFinished(): bool
+    {
+        return $this->isDone;
+    }
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Reminds the subagent of its work when a turn in the assignment's inbox starts.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, ContextLine>
+     */
+    #[Hook(HookType::SessionStarted)]
+    public function onSessionStarted(HookCall $call): Generator
+    {
+        $isInInbox = $this->runs->openRunOfActor($this->actorId)->filter($this->isInInbox(...))->isDefined();
+
+        if ($isInInbox) {
+            yield new ContextLine(__('agents.states.subagent.brief', [
+                'inbox' => $this->inboxId,
+                'number' => $this->questionNumber,
+            ]));
+        }
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Ends the assignment when the parent deleted its brief, and goes back to the brief when it deleted a later message.
+     *
+     * @param  MessageDeleted  $event
+     * @return list<never>
+     */
+    public function onMessageDeleted(MessageDeleted $event): array
+    {
+        if ($event->messageId === $this->briefId) {
+            $this->isDone = true;
+        } elseif ($event->messageId === $this->questionId) {
+            $this->questionId = $this->briefId;
+        }
+
+        return [];
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether the run is a turn in the assignment's inbox.
+     */
+    private function isInInbox(DriverRun $run): bool
+    {
+        return $run->subject === InboxSubject::of($this->inboxId);
+    }
+
+    /**
+     * The message the agent owes an answer.
+     */
+    private function owedMessageId(): string
+    {
+        return $this->questionId;
+    }
+}

@@ -75,6 +75,7 @@ use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\StopTurnState;
 use Domain\Core\Agents\States\SubagentResultState;
+use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
@@ -243,6 +244,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
         return [
             AgentsRootState::class,
             MessagesState::class,
+            SubagentState::class,
             SubagentResultState::class,
             TurnMessagesState::class,
             ReplyToMessageState::class,
