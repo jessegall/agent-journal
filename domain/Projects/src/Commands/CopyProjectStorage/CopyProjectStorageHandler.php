@@ -10,7 +10,6 @@ use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Models\StorageOperation;
 use Generator;
 use Illuminate\Container\Attributes\Config;
@@ -34,12 +33,10 @@ final readonly class CopyProjectStorageHandler extends CommandHandler
      */
     public function handle(CopyProjectStorageCommand $command, Project $project): Generator
     {
-        $source = $project->checkoutSource();
-        $heldLocks = StorageLock::query()->heldNear($source->location, $source->identity)->get()->all();
         $installationId = $this->installation->value();
         $space = $this->disk->space();
 
-        $operation = $project->startCopyOfSource($heldLocks, $installationId, $space, $this->neededBytes);
+        $operation = $project->startCopyOfSource($installationId, $space, $this->neededBytes);
 
         yield new CopyFilesIntoVolume($command->projectId, $operation->id);
 

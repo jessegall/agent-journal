@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Dto\CardedRecordTypes;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
@@ -62,11 +63,10 @@ final readonly class DockRecordHandler extends CommandHandler
     {
         $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $record = $command->dockable->record();
-        $existing = $this->existingItemIn($command->inboxId, $record);
-        $openItems = $this->openItemsIn($this->cards, $command->inboxId);
+        $cardedTypes = $this->cardedTypesOf($this->cards);
         $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
 
-        return self::offeredItem($command, $inbox, $existing, $openItems, $dockRestriction);
+        return self::offeredItem($command, $inbox, $cardedTypes, $dockRestriction);
     }
 
     /**
@@ -74,25 +74,25 @@ final readonly class DockRecordHandler extends CommandHandler
      *
      * @param  DockRecordCommand  $command
      * @param  Inbox  $inbox
-     * @param  Option<DockItem>  $existing
-     * @param  array<int, DockItem>  $openItems
+     * @param  CardedRecordTypes  $cardedTypes
      * @param  DockRestriction  $dockRestriction
      * @return Option<DockItem>
      */
     private static function offeredItem(
         DockRecordCommand $command,
         Inbox $inbox,
-        Option $existing,
-        array $openItems,
+        CardedRecordTypes $cardedTypes,
         DockRestriction $dockRestriction,
     ): Option {
-        if (! DockItem::isOfferedIn($command->inboxId, $existing, $openItems, $dockRestriction)) {
+        $record = $command->dockable->record();
+
+        if (! DockItem::isOfferedIn($command->inboxId, $record, $cardedTypes, $dockRestriction)) {
             return None::create();
         }
 
         $createDockItemData = CreateDockItemData::from($command->dockable);
 
-        $created = DockItem::create($inbox, $openItems, $dockRestriction, $createDockItemData);
+        $created = DockItem::create($inbox, $cardedTypes, $dockRestriction, $createDockItemData);
 
         return new Some($created);
     }

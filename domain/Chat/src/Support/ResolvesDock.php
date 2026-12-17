@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Models\Process;
 use App\Http\RecordCards\Contracts\RecordCardReader;
+use Domain\Chat\Dto\CardedRecordTypes;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
@@ -21,15 +22,11 @@ use PhpOption\Option;
 trait ResolvesDock
 {
     /**
-     * The open cards of the chat, of the types that have a card.
-     *
-     * @param  RecordCardReader  $cards
-     * @param  string  $inboxId
-     * @return array<int, DockItem>
+     * The record types that have a card, which the chat's open cards are counted among.
      */
-    private function openItemsIn(RecordCardReader $cards, string $inboxId): array
+    private function cardedTypesOf(RecordCardReader $cards): CardedRecordTypes
     {
-        return DockItem::query()->openIn($inboxId)->ofCardedTypes($cards->cardedTypes())->get()->all();
+        return CardedRecordTypes::from(['types' => $cards->cardedTypes()]);
     }
 
     /**

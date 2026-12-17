@@ -44,7 +44,7 @@ code. Read it before writing or changing a domain.
   `updateWith`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
   its own rows and raises its own event.
 - A static constructor (`create`, `create...`) takes the records it depends on (a model, an `Actor`, a
-  `RecordReference` to any record, an `Option` of one, or a list of them it checks against) and one Data, last (a Dto when
+  `RecordReference` to any record, an `Option` of one, or a list the command names) and one Data, last (a Dto when
   its values never leave the server):
   `create(Inbox $inbox, Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data)`. Never an id, also not
   an `Option` holding an id, and never a loose value such as a number, a text, a switch, an enum or a time: those are
@@ -53,6 +53,12 @@ code. Read it before writing or changing a domain.
   row's own id, which a command gives as a parameter, may stand first. What a constructor needs to know from
   outside, such as whether a login lies in its folder, the handler hands it as a value object (`LoginFilePresence`), and the
   constructor asserts on it; the handler asserts nothing itself (`HandlerAssertValidator`).
+- A model reads whatever it can read itself: other rows of its own model, its children and its relations. Its
+  constructor and change methods take only what it cannot read: the records the command names or it works on, another
+  domain's answers through its API, values from outside the database (a Docker answer, a file) and the Data of the change.
+  A handler never looks up a record of its own domain only to hand it in, and a model never takes a list only to check
+  a rule against it, which a caller could leave empty: `StorageLock::create` reads the locks held near its folder
+  itself (`CheckedRecordsValidator`).
 - The same holds for every method that changes a model (`updateWith`, a verb of its own): it takes the records it works on
   and the change's Data where one exists, never their ids and never loose values. `Project::moveStorageIntoVolume`
   takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). The handler finds a child through its root

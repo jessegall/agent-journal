@@ -264,20 +264,6 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * The checkout for the actor to write in, refused while another actor writes in its folder or one around or inside it.
-     *
-     * @param  Actor  $writer
-     * @param  array<int, StorageLock>  $heldLocks  the locks on the folder, a folder around it or one inside it
-     * @return self
-     */
-    public function writableBy(Actor $writer, array $heldLocks): self
-    {
-        StorageLock::assertNotHeldByOthers($heldLocks, $writer->getKey());
-
-        return $this;
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]

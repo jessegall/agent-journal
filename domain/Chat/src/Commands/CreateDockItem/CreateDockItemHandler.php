@@ -37,7 +37,6 @@ final readonly class CreateDockItemHandler extends CommandHandler
         $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $record = RecordReference::fromText($data->record);
 
-        $openItems = $this->openItemsIn($this->cards, $command->inboxId);
         $existing = $this->existingItemIn($command->inboxId, $record);
 
         $docked = CreateDockItemData::from([
@@ -47,7 +46,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
             ],
         ]);
 
-        return $this->dockedItem($existing, $inbox, $docked, $openItems);
+        return $this->dockedItem($existing, $inbox, $docked);
     }
 
     /**
@@ -57,26 +56,22 @@ final readonly class CreateDockItemHandler extends CommandHandler
      * @param  Option<DockItem>  $existing
      * @param  Inbox  $inbox
      * @param  CreateDockItemData  $data
-     * @param  array<int, DockItem>  $openItems
      * @return DockItem
      */
-    private function dockedItem(
-        Option $existing,
-        Inbox $inbox,
-        CreateDockItemData $data,
-        array $openItems,
-    ): DockItem {
+    private function dockedItem(Option $existing, Inbox $inbox, CreateDockItemData $data): DockItem
+    {
         $record = RecordReference::fromText($data->record);
+        $cardedTypes = $this->cardedTypesOf($this->cards);
         $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
 
         if ($existing->isDefined()) {
             $item = $existing->get();
 
-            $item->showAgain($inbox, $openItems, $dockRestriction, $data);
+            $item->showAgain($inbox, $cardedTypes, $dockRestriction, $data);
 
             return $item;
         }
 
-        return DockItem::create($inbox, $openItems, $dockRestriction, $data);
+        return DockItem::create($inbox, $cardedTypes, $dockRestriction, $data);
     }
 }

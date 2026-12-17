@@ -204,6 +204,7 @@ use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
+use Tests\Architecture\Validators\Models\CheckedRecordsValidator;
 use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
@@ -419,6 +420,7 @@ final class CodeValidatorRegistry
         ModelCreateDefaultValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
+        CheckedRecordsValidator::class,
         HandWrittenLinkTypeValidator::class,
         NamedIfScan::class,
         NegatedFilterScan::class,

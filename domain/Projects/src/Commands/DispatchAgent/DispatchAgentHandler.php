@@ -166,7 +166,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::Worktree]);
         $space = $this->disk->space();
         $installationId = $this->installation->value();
-        $copy = $project->startCheckoutFor($child, $data, [], [], $installationId, $space, $this->neededBytes);
+        $copy = $project->startCheckoutFor($child, $data, $installationId, $space, $this->neededBytes);
 
         $copy->linkAssignment($inboxId);
 

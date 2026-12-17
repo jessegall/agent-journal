@@ -545,8 +545,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      *
      * @param  Actor  $actor
      * @param  CreateProjectCheckoutData  $data
-     * @param  list<Project>  $workingProjects  the projects where the actor has a checkout now
-     * @param  array<int, StorageLock>  $heldLocks  the locks on the source, a folder around it or one inside it
      * @param  string  $installationId
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
@@ -555,20 +553,18 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function startCheckoutFor(
         Actor $actor,
         CreateProjectCheckoutData $data,
-        array $workingProjects,
-        array $heldLocks,
         string $installationId,
         DiskSpace $space,
         int $neededBytes,
     ): ProjectCheckout {
-        foreach ($workingProjects as $working) {
+        foreach (self::query()->withActiveCheckoutOf($actor->getKey())->get() as $working) {
             $working->endCheckoutsOf($actor->getKey());
         }
 
         $source = $this->checkoutSource();
 
         $operation = match ($data->mode) {
-            FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source, $heldLocks),
+            FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source),
             FolderMode::SeparateCopy => $this->volumeCheckoutFor(
                 $installationId,
                 $space,
@@ -677,19 +673,14 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * The work that copies the project's current files into a new volume, keeping the room it needs on a disk with that
      * space; refused while an agent writes in them.
      *
-     * @param  array<int, StorageLock>  $heldLocks  the locks on the current files, a folder around them or one inside them
      * @param  string  $installationId
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
      * @return StorageOperation
      */
-    public function startCopyOfSource(
-        array $heldLocks,
-        string $installationId,
-        DiskSpace $space,
-        int $neededBytes,
-    ): StorageOperation {
-        StorageLock::assertNoneHeld($heldLocks);
+    public function startCopyOfSource(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
+    {
+        StorageLock::assertNoneHeldNear($this->checkoutSource());
 
         return $this->startCopyWork($installationId, $space, $neededBytes, StorageOperationType::Copy);
     }
@@ -728,14 +719,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * worked in them start in the new ones next time. Refused while an agent writes in the current files.
      *
      * @param  ProjectStorage  $storage
-     * @param  array<int, StorageLock>  $heldLocks  the locks on the current files, a folder around them or one inside them
      * @return ProjectStorage
      */
-    public function switchStorage(ProjectStorage $storage, array $heldLocks): ProjectStorage
+    public function switchStorage(ProjectStorage $storage): ProjectStorage
     {
         $storage->assertSwitchable();
 
-        StorageLock::assertNoneHeld($heldLocks);
+        $this->firstReadySource()->forAll(StorageLock::assertNoneHeldNear(...));
 
         $this->useStorage($storage);
 
@@ -1304,12 +1294,11 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      *
      * @param  string  $actorId
      * @param  ProjectStorage  $source
-     * @param  array<int, StorageLock>  $heldLocks
      * @return StorageOperation
      */
-    private function folderCheckoutFor(string $actorId, ProjectStorage $source, array $heldLocks): StorageOperation
+    private function folderCheckoutFor(string $actorId, ProjectStorage $source): StorageOperation
     {
-        StorageLock::assertNotHeldByOthers($heldLocks, $actorId);
+        StorageLock::assertNotHeldByOthersNear($source, $actorId);
 
         return $this->createOperation($source, CreateStorageOperation::of(StorageOperationType::PrepareCheckout));
     }

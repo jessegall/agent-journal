@@ -78,15 +78,14 @@ final class ToolkitArchive extends RootModel
      * The archive, waiting for its check; refused when a tool here gives one of its commands already.
      *
      * @param  Actor  $actor
-     * @param  array<string, string>  $owners  each command a tool here gives already, with the name of that tool
      * @param  VerifyToolkitArchiveData  $data
      * @return self
      *
      * @throws ToolkitRefused
      */
-    public static function create(Actor $actor, array $owners, VerifyToolkitArchiveData $data): self
+    public static function create(Actor $actor, VerifyToolkitArchiveData $data): self
     {
-        self::assertCommandsFree($owners, $data);
+        self::assertCommandsFree($data);
 
         $archive = new self();
 
@@ -171,19 +170,30 @@ final class ToolkitArchive extends RootModel
     /**
      * Refuses two programs under one command, or a command a tool here gives already.
      *
-     * @param  array<string, string>  $owners
      * @param  VerifyToolkitArchiveData  $data
      * @return void
      *
      * @throws ToolkitRefused
      */
-    private static function assertCommandsFree(array $owners, VerifyToolkitArchiveData $data): void
+    private static function assertCommandsFree(VerifyToolkitArchiveData $data): void
     {
-        foreach ($owners as $command => $owner) {
-            throw ToolkitRefused::programTaken($command, $owner);
+        $commands = array_map(self::commandOf(...), $data->programs);
+
+        foreach (ToolkitEntry::query()->available()->offeringAnyProgram($commands)->get() as $tool) {
+            $taken = array_values(array_intersect($commands, $tool->definition->typed()->availablePrograms()));
+
+            throw ToolkitRefused::programTaken($taken[0], $tool->key);
         }
 
         $data->assertCommandsDiffer();
+    }
+
+    /**
+     * The command a program of the archive is called by.
+     */
+    private static function commandOf(ArchiveFileData $program): string
+    {
+        return $program->command;
     }
 
     /**

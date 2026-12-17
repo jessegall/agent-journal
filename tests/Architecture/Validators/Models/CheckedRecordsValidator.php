@@ -1,0 +1,387 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Models;
+
+use App\Engine\Bus\CommandHandler;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Override;
+use PhpParser\Node;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Ternary;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\ElseIf_;
+use PhpParser\Node\Stmt\If_;
+use PhpParser\Node\UseItem;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainDependencyReader;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * A model reads what it can read itself: a list a public method of it takes only to check a rule lets a caller skip the
+ * rule, and a list a command handler reads with a query only to hand it to a model is a second answer to what the
+ * model can read. Values from outside the database, such as a Docker report, stay. Each fault is "path:line<TAB>...".
+ *
+ * @extends CodeValidator<string>
+ */
+final readonly class CheckedRecordsValidator extends CodeValidator
+{
+    // ----------[ Rule ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return 'checked-records:1';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function collect(ParsedFile $file): array
+    {
+        $relative = ltrim(substr($file->path, strlen(base_path())), '/');
+        $imports = self::importsOf($file);
+        $faults = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            $name = $class->namespacedName?->toString() ?? '';
+
+            if ($name !== '' && ParsedFile::extendsType($name, CommandHandler::class)) {
+                $faults = [
+                    ...$faults,
+                    ...self::handedListsOf($class, $relative),
+                ];
+            }
+
+            if ($name === '' || ! ParsedFile::extendsType($name, Model::class)) {
+                continue;
+            }
+
+            foreach ($class->getMethods() as $method) {
+                if ($method->isPublic() && $method->name->toString() !== '__construct') {
+                    $faults = [
+                        ...$faults,
+                        ...self::faultsOf($class, $method, $relative, $imports),
+                    ];
+                }
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * @param  array<string, list<string>>  $facts
+     * @return list<string>
+     */
+    #[Override]
+    public function validate(array $facts): array
+    {
+        $faults = array_merge([], ...array_values($facts));
+
+        sort($faults);
+
+        return $faults;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function message(): string
+    {
+        return 'A model reads what it can read itself: other rows of its own model, its children and its relations. Its methods take only the records the command names or it works on, another domain\'s answers, values from outside the database and the Data of the change; a list a model takes only to check a rule, or a list a handler reads with a query only to hand it in, is read by the model itself. Read it there and drop the parameter and its arguments.';
+    }
+
+    /**
+     * Each list the method takes only to check, but for values from outside the database.
+     *
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
+     * @param  string  $relative
+     * @param  array<string, string>  $imports
+     * @return list<string>
+     */
+    private static function faultsOf(Class_ $class, ClassMethod $method, string $relative, array $imports): array
+    {
+        $prefix = ($class->name?->toString() ?? '').'::'.$method->name->toString();
+        $faults = [];
+
+        foreach ($method->params as $parameter) {
+            $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+
+            if ($name === '' || ! self::isList($parameter)) {
+                continue;
+            }
+
+            $element = self::elementOf($method, $name);
+
+            if (self::isOnlyChecked($method, $name) && ! self::isOutsideValue($class, $element, $imports)) {
+                $faults[] = "{$relative}:{$parameter->getStartLine()}\t{$prefix} takes {$name} only to check it";
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * Each list a method of the handler reads with a query of a model and hands to a call.
+     *
+     * @param  Class_  $handler
+     * @param  string  $relative
+     * @return list<string>
+     */
+    private static function handedListsOf(Class_ $handler, string $relative): array
+    {
+        $faults = [];
+
+        foreach ($handler->getMethods() as $method) {
+            $prefix = ($handler->name?->toString() ?? '').'::'.$method->name->toString();
+
+            foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
+                $name = $assign->var instanceof Variable && is_string($assign->var->name) ? $assign->var->name : '';
+
+                if ($name !== '' && self::readsList($assign->expr) && self::isHandedOn($method, $name)) {
+                    $faults[] = "{$relative}:{$assign->getStartLine()}\t{$prefix} reads {$name} with a query to hand it in";
+                }
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * Whether the expression reads a list of a model's rows: a chain that starts at Model::query() and ends in get,
+     * all or values.
+     */
+    private static function readsList(Node $expression): bool
+    {
+        $isListCall = $expression instanceof MethodCall
+            && $expression->name instanceof Identifier
+            && in_array($expression->name->toString(), ['get', 'all', 'values'], true);
+
+        return $isListCall && NodeIndex::findFirst($expression, self::startsModelQuery(...)) !== null;
+    }
+
+    /**
+     * Whether the node is Model::query() on a model class.
+     */
+    private static function startsModelQuery(Node $node): bool
+    {
+        return $node instanceof StaticCall
+            && $node->class instanceof Name
+            && $node->name instanceof Identifier
+            && $node->name->toString() === 'query'
+            && ParsedFile::matchesType(DomainDependencyReader::fullNameOf($node->class), Model::class);
+    }
+
+    /**
+     * Whether the variable is handed to a call as one of its arguments, other than a call of a query, such as a scope.
+     */
+    private static function isHandedOn(ClassMethod $method, string $name): bool
+    {
+        foreach (NodeIndex::find($method->stmts ?? [], self::isCallBesideQuery(...)) as $call) {
+            if (! $call instanceof MethodCall && ! $call instanceof StaticCall) {
+                continue;
+            }
+
+            foreach ($call->getArgs() as $argument) {
+                if (self::isVariableNamed($argument->value, $name)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the node is a call of a method with arguments, static or not, that is no step of a query.
+     *
+     * @phpstan-assert-if-true MethodCall|StaticCall $node
+     */
+    private static function isCallBesideQuery(Node $node): bool
+    {
+        $isCall = ($node instanceof MethodCall || $node instanceof StaticCall) && ! $node->isFirstClassCallable();
+        $isQueryStep = $node instanceof MethodCall && NodeIndex::findFirst($node->var, self::startsModelQuery(...)) !== null;
+
+        return $isCall && ! $isQueryStep;
+    }
+
+    /**
+     * The short name of what the parameter's list holds, from the method's doc comment; empty when it says none.
+     */
+    private static function elementOf(ClassMethod $method, string $name): string
+    {
+        $comment = $method->getDocComment()?->getText() ?? '';
+        $pattern = '/@param\s+[^$\n]*?(\w+)>\s+\$'.$name.'\b/';
+
+        return self::regexMatch($pattern, $comment, $matches) === 1 ? $matches[1] : '';
+    }
+
+    /**
+     * Whether the list holds values from outside the database: a class, imported or of the model's own namespace, that
+     * is no model.
+     *
+     * @param  Class_  $model
+     * @param  string  $element
+     * @param  array<string, string>  $imports
+     * @return bool
+     */
+    private static function isOutsideValue(Class_ $model, string $element, array $imports): bool
+    {
+        $namespace = $model->namespacedName?->slice(0, -1)?->toString() ?? '';
+        $class = $imports[$element] ?? "{$namespace}\\{$element}";
+
+        return $element !== '' && ParsedFile::isLoadable($class) && ! ParsedFile::matchesType($class, Model::class);
+    }
+
+    /**
+     * The classes the file imports, by the short name they go by.
+     *
+     * @return array<string, string>
+     */
+    private static function importsOf(ParsedFile $file): array
+    {
+        $imports = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, UseItem::class) as $item) {
+            $imports[$item->getAlias()->toString()] = $item->name->toString();
+        }
+
+        return $imports;
+    }
+
+    /**
+     * Whether the parameter holds a list: an array, an iterable or a collection.
+     */
+    private static function isList(Param $parameter): bool
+    {
+        $type = $parameter->type;
+
+        if ($type instanceof Identifier) {
+            return in_array($type->toLowerString(), ['array', 'iterable'], true);
+        }
+
+        return $type instanceof Name && ParsedFile::matchesType(DomainDependencyReader::fullNameOf($type), Collection::class);
+    }
+
+    /**
+     * Whether the method reads the variable, and reads it only in a condition or as an argument of an assert call.
+     */
+    private static function isOnlyChecked(ClassMethod $method, string $name): bool
+    {
+        $statements = $method->stmts ?? [];
+        $uses = count(NodeIndex::find($statements, fn (Node $node): bool => self::isVariableNamed($node, $name)));
+        $checks = 0;
+
+        foreach (self::checkingParts($statements) as $part) {
+            $checks += count(NodeIndex::find($part, fn (Node $node): bool => self::isVariableNamed($node, $name)));
+        }
+
+        return $uses > 0 && $checks === $uses;
+    }
+
+    /**
+     * The parts of the statements that only check: the conditions of ifs and ternaries and the arguments of assert calls.
+     *
+     * @param  array<Node\Stmt>  $statements
+     * @return list<Node>
+     */
+    private static function checkingParts(array $statements): array
+    {
+        $parts = [];
+
+        foreach (NodeIndex::find($statements, self::checks(...)) as $node) {
+            $parts = [
+                ...$parts,
+                ...self::checkedPartsOf($node),
+            ];
+        }
+
+        return $parts;
+    }
+
+    /**
+     * Whether the node checks something: an if, an elseif, a ternary or a call of a method named assert.
+     */
+    private static function checks(Node $node): bool
+    {
+        $isAssert = ($node instanceof MethodCall || $node instanceof StaticCall)
+            && $node->name instanceof Identifier
+            && str_starts_with($node->name->toString(), 'assert');
+
+        return $isAssert || $node instanceof If_ || $node instanceof ElseIf_ || $node instanceof Ternary;
+    }
+
+    /**
+     * The part of a checking node that holds what it checks.
+     *
+     * @return list<Node>
+     */
+    private static function checkedPartsOf(Node $node): array
+    {
+        if ($node instanceof MethodCall || $node instanceof StaticCall) {
+            return $node->isFirstClassCallable() ? [] : array_values($node->getArgs());
+        }
+
+        return $node instanceof If_ || $node instanceof ElseIf_ || $node instanceof Ternary ? [$node->cond] : [];
+    }
+
+    /**
+     * Whether the node is the variable of the name.
+     */
+    private static function isVariableNamed(Node $node, string $name): bool
+    {
+        return $node instanceof Variable && $node->name === $name;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A list a model takes only to check a rule is found.
+     */
+    #[Override]
+    public function tests(): CodeValidatorTestCase
+    {
+        return new class($this) extends CodeValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a list a model only checks, or a list a handler reads with a query to hand in, is found; a list it stores, attaches, a report from outside or a list the command names is kept',
+                        [
+                            'tests/Fixtures/CheckedRecordsValidator',
+                        ],
+                        [
+                            "tests/Fixtures/CheckedRecordsValidator/Lock.php:11\tLock::create takes heldLocks only to check it",
+                            "tests/Fixtures/CheckedRecordsValidator/Lock.php:32\tLock::extend takes others only to check it",
+                            "tests/Fixtures/CheckedRecordsValidator/LockHandler.php:16\tLockHandler::handle reads others with a query to hand it in",
+                        ],
+                    ),
+                ];
+            }
+        };
+    }
+}

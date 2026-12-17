@@ -15,10 +15,8 @@ final readonly class FadeMemoriesHandler extends CommandHandler
     /**
      * Fades the actor's memories.
      */
-    public function handle(FadeMemoriesCommand $command, Actor $actor): void
+    public function handle(Actor $actor): void
     {
-        $memories = Memory::query()->ofActor($command->actorId)->active()->lockForUpdate()->get()->values()->all();
-
-        Memory::fadeMemoriesOf($actor, $memories);
+        Memory::fadeMemoriesOf($actor);
     }
 }

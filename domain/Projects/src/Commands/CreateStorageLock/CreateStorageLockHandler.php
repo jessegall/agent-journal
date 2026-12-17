@@ -30,8 +30,6 @@ final readonly class CreateStorageLockHandler extends CommandHandler
             return $held->get();
         }
 
-        $heldLocks = StorageLock::query()->heldNear($storage->location, $storage->identity)->get()->all();
-
-        return StorageLock::create($project, $storage, $actor, $heldLocks, $data);
+        return StorageLock::create($project, $storage, $actor, $data);
     }
 }

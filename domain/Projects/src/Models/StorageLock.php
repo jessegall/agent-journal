@@ -65,7 +65,6 @@ final class StorageLock extends RootModel
      * @param  Project  $project
      * @param  ProjectStorage  $storage
      * @param  Actor  $actor
-     * @param  array<int, self>  $heldLocks  the locks on the folder, a folder around it or one inside it
      * @param  CreateStorageLockData  $data
      * @return self
      */
@@ -73,12 +72,11 @@ final class StorageLock extends RootModel
         Project $project,
         ProjectStorage $storage,
         Actor $actor,
-        array $heldLocks,
         CreateStorageLockData $data,
     ): self {
         $project->assertNoBackupRunningOn($storage);
 
-        self::assertNotHeldByOthers($heldLocks, $actor->getKey());
+        self::assertNotHeldByOthersNear($storage, $actor->getKey());
 
         $lock = new self();
 
@@ -126,14 +124,12 @@ final class StorageLock extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses the folder while another actor holds one of the locks, naming who writes there.
-     *
-     * @param  array<int, self>  $heldLocks
-     * @param  string  $actorId
+     * Refuses the folder while another actor holds a lock on it, a folder around it or one inside it, naming who writes
+     * there.
      */
-    public static function assertNotHeldByOthers(array $heldLocks, string $actorId): void
+    public static function assertNotHeldByOthersNear(ProjectStorage $storage, string $actorId): void
     {
-        foreach ($heldLocks as $lock) {
+        foreach (self::query()->heldNear($storage->location, $storage->identity)->get() as $lock) {
             $isHeldByAnother = $lock->actor_id !== $actorId;
 
             if ($isHeldByAnother) {
@@ -143,13 +139,11 @@ final class StorageLock extends RootModel
     }
 
     /**
-     * Refuses while any agent writes in the folder, naming the first that does.
-     *
-     * @param  array<int, self>  $heldLocks
+     * Refuses while any agent writes in the folder, a folder around it or one inside it, naming the first that does.
      */
-    public static function assertNoneHeld(array $heldLocks): void
+    public static function assertNoneHeldNear(ProjectStorage $storage): void
     {
-        foreach ($heldLocks as $lock) {
+        foreach (self::query()->heldNear($storage->location, $storage->identity)->get() as $lock) {
             throw ProjectRefused::folderLockedBy($lock->holder_name);
         }
     }

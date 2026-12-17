@@ -13,7 +13,6 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Jobs\DockNewCheckout;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\StorageLock;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
@@ -37,15 +36,9 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         Project $project,
         CreateProjectCheckoutData $data,
     ): Generator {
-        $working = Project::query()->withActiveCheckoutOf($actor->getKey())->get()->values()->all();
-        $source = $project->checkoutSource();
-        $heldLocks = StorageLock::query()->heldNear($source->location, $source->identity)->get()->all();
-
         $checkout = $project->startCheckoutFor(
             $actor,
             $data,
-            $working,
-            $heldLocks,
             $this->installation->value(),
             $this->disk->space(),
             $this->neededBytes,
