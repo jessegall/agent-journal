@@ -14,7 +14,23 @@ use Symfony\Component\Finder\SplFileInfo;
  */
 final readonly class InstructionReader
 {
+    /**
+     * The folder of a domain that holds its instructions.
+     */
+    private const string DOMAIN_FOLDER = 'resources/instructions';
+
     public function __construct(private Filesystem $files) {}
+
+    /**
+     * The instructions a domain ships in its resources/instructions folder, in the domains' part.
+     *
+     * @param  string  $domainFolder
+     * @return list<Instruction>
+     */
+    public function piecesOfDomain(string $domainFolder): array
+    {
+        return $this->piecesIn($domainFolder.'/'.self::DOMAIN_FOLDER, InstructionSection::Domain);
+    }
 
     /**
      * The pieces of the folder, in the part given; none when the folder is not there.

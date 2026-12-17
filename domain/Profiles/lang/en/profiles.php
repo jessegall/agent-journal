@@ -12,7 +12,7 @@ return [
 
     'access.refusal_of_files' => 'Your profile lets you change files in :folders only, not :file.',
     'access.refusal_of_journal_tool' => 'Your profile does not allow the journal tool :name. It allows :allowed.',
-    'access.dispatch_off' => 'This profile does not let its agents start subagents. Turn on Journal subagents in the profile, or do the work yourself.',
+    'access.dispatch_off' => 'Your profile does not let you start subagents. Do the work yourself, or ask the user to turn on Journal subagents in your profile.',
     'access.native_off' => 'This profile does not let its agents start subagents of their own program. Start one with agents_dispatch, or turn on Native subagents in the profile.',
     'access.refusal_of_tool' => 'Your profile does not allow :label. It allows :allowed.',
 

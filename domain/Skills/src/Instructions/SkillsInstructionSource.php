@@ -6,7 +6,6 @@ namespace Domain\Skills\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionSource;
-use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Instructions\InstructionReader;
 use Override;
 
@@ -23,6 +22,6 @@ final readonly class SkillsInstructionSource implements InstructionSource
     #[Override]
     public function instructionsFor(Actor $actor): array
     {
-        return $this->reader->piecesIn(dirname(__DIR__, 2).'/resources/instructions', InstructionSection::Domain);
+        return $this->reader->piecesOfDomain(dirname(__DIR__, 2));
     }
 }

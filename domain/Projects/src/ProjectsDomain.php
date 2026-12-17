@@ -99,6 +99,7 @@ use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
+use Domain\Projects\Instructions\DispatchInstructionSource;
 use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
@@ -374,6 +375,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     {
         return [
             ProjectInstructionSource::class,
+            DispatchInstructionSource::class,
         ];
     }
 

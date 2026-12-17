@@ -104,6 +104,14 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
+     * Whether the agent's profile lets it start journal subagents; an agent without a profile has no limits.
+     */
+    public function allowsJournalDispatch(string $actorId): bool
+    {
+        return Profile::query()->ofAgent($actorId)->option()->flatMap(self::dispatchRefusalOf(...))->isEmpty();
+    }
+
+    /**
      * Refuses a journal subagent the agent's profile does not let it start; an agent without a profile has no limits.
      */
     public function requireJournalDispatch(string $actorId): void
