@@ -4,22 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\States;
 
-use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
-use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Enums\FileChangeType;
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
-use App\Engine\Sessions\Data\RecordFileChangesData;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Enums\HookType;
+use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -47,7 +38,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
-use PhpOption\Some;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[StateTest(ScriptsRootState::class)]
@@ -71,11 +61,6 @@ final class ScriptsRootStateTest extends EngineTestCase
      * The sample seen.
      */
     private const string SAMPLE_SEEN = 'Seen.';
-
-    /**
-     * The run folder.
-     */
-    private const string RUN_FOLDER = '/workspace/shop';
 
     /**
      * The urgent script.
@@ -132,56 +117,6 @@ final class ScriptsRootStateTest extends EngineTestCase
      */
     private const string HOW_IT_WORKS = 'Tasks go in the plan, questions go here.';
 
-    /**
-     * The look again.
-     */
-    private const string LOOK_AGAIN = 'Read {file} once more before you stop.';
-
-    public function test_a_saved_script_returns_an_agent_s_hook(): void
-    {
-        $user = $this->actor();
-        $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
-
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
-
-        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
-
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
-
-        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
-    }
-
-    public function test_every_hook_of_an_agent_runs_the_handlers_that_wait_for_it(): void
-    {
-        $this->actor();
-
-        $agent = $this->agentActor();
-        $programHooks = array_filter(HookType::cases(), static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested));
-
-        foreach ($programHooks as $hookType) {
-            $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name} AS hook\n  SEND \"{$hookType->name}\"\nEND\n";
-            $data = CreateScriptData::from(['name' => $hookType->name, 'source' => $source]);
-
-            $this->domain(ScriptsApi::class)->create($data);
-        }
-
-        $given = '';
-
-        foreach ($programHooks as $hookType) {
-            $callCall = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
-            $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
-            $given .= $response->context.$response->reason->getOrElse('');
-        }
-
-        $nextCall = new HookCall(HookType::ToolRequested->value, 'Bash', None::create(), [], ToolType::Other, None::create());
-        $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context;
-
-        foreach ($programHooks as $hookType) {
-            $this->assertStringContainsString($hookType->name, $given, $hookType->name);
-        }
-    }
-
     public function test_a_message_in_a_chat_of_the_agent_runs_its_handler_as_the_agent(): void
     {
         $user = $this->actor();
@@ -230,42 +165,6 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertSame(1, substr_count($firstContext, self::SAMPLE_SEEN));
         $this->assertStringNotContainsString(self::SAMPLE_SEEN, $nextContext);
-    }
-
-    public function test_the_third_stop_of_an_agent_requests_a_handover_while_another_agent_counts_apart(): void
-    {
-        $this->actor();
-
-        $first = $this->agentActor();
-        $second = $this->agentActor();
-        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nACTOR STORE stops = 0\n\nON StopRequested AS hook\n  SET stops = stops + 1\n  IF stops IS 3\n    SEND \"".self::SAMPLE_SEEN."\"\n  END\nEND\n";
-
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
-
-        $call = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
-
-        $firstStops = [
-            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
-            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
-            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
-        ];
-
-        $this->dispatch(new ListenHookCommand($second->getKey(), $call));
-
-        $this->assertNotSame(HookDecision::Deny, $firstStops[1]->decision);
-        $this->assertSame(HookDecision::Deny, $firstStops[2]->decision);
-
-        $this->assertDatabaseHas('script_store_values', [
-            'actor_id' => $first->getKey(),
-            'name' => 'stops',
-            'value' => '{"value":3}',
-        ]);
-
-        $this->assertDatabaseHas('script_store_values', [
-            'actor_id' => $second->getKey(),
-            'name' => 'stops',
-            'value' => '{"value":1}',
-        ]);
     }
 
     public function test_an_urgent_message_gives_the_writer_of_a_me_script_one_notice_and_nobody_else(): void
@@ -587,55 +486,6 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertDatabaseHas('actor_frames', ['actor_id' => $agent->getKey(), 'type' => 'agents.messages']);
     }
 
-    public function test_a_stop_names_each_php_file_the_agent_changed_outside_vendor(): void
-    {
-        $this->actor();
-
-        $agent = $this->agentActor();
-        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    IF file ENDS WITH \".php\" AND NOT (file STARTS WITH \"vendor/\")\n      SEND \"".self::LOOK_AGAIN."\"\n    END\n  END\nEND\n";
-
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Look again', 'source' => $source]));
-
-        $runId = $this->openRunOf($agent);
-
-        $changes = [
-            $this->changedFile(self::RUN_FOLDER.'/app/Order.php'),
-            $this->changedFile(self::RUN_FOLDER.'/vendor/acme/Lib.php'),
-            $this->changedFile(self::RUN_FOLDER.'/app/Invoice.php'),
-            $this->changedFile(self::RUN_FOLDER.'/notes.md'),
-        ];
-
-        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::from(['changes' => $changes])));
-
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
-        $given = $response->context.$response->reason->getOrElse('');
-
-        $orderLine = str_replace('{file}', 'app/Order.php', self::LOOK_AGAIN);
-        $invoiceLine = str_replace('{file}', 'app/Invoice.php', self::LOOK_AGAIN);
-
-        $this->assertStringContainsString($orderLine, $given);
-        $this->assertStringContainsString($invoiceLine, $given);
-        $this->assertStringNotContainsString('vendor/', $given);
-        $this->assertStringNotContainsString('notes.md', $given);
-    }
-
-    public function test_a_stop_without_changed_files_sends_nothing(): void
-    {
-        $this->actor();
-
-        $agent = $this->agentActor();
-        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  FOR EACH file IN hook.changedFiles\n    SEND \"".self::LOOK_AGAIN."\"\n  END\nEND\n";
-
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Look again', 'source' => $source]));
-
-        $this->openRunOf($agent);
-
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
-
-        $this->assertNotSame(HookDecision::Deny, $response->decision);
-        $this->assertSame('', $response->context);
-    }
-
     public function test_new_review_clears_the_count_of_that_agent_while_another_agent_keeps_its_count(): void
     {
         $this->actor();
@@ -824,23 +674,6 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
     }
 
-    public function test_a_line_sent_at_a_stop_refuses_the_stop_once_a_turn(): void
-    {
-        $this->actor();
-
-        $agent = $this->agentActor();
-        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested AS hook\n  SEND \"Name the tests you ran.\"\nEND\n";
-
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Tests', 'source' => $source]));
-
-        $call = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
-        $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
-        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
-
-        $this->assertSame(HookDecision::Deny, $first->decision);
-        $this->assertNotSame(HookDecision::Deny, $second->decision);
-    }
-
     public function test_a_saved_script_without_its_compiled_version_does_not_run_and_others_still_do(): void
     {
         $this->actor();
@@ -859,6 +692,22 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
     }
 
+    public function test_a_stack_saved_before_the_split_gets_its_hook_and_stop_states(): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        ActorFrame::query()->ofActor($actorId)->ofTypes(['scripts.hooks', 'scripts.stop'])->delete();
+        ActorFrame::query()->ofActor($actorId)->ofTypes(['scripts.root'])->update(['data' => json_encode(['sentAtStop' => []])]);
+
+        $migration = require base_path('domain/Scripts/database/migrations/2026_12_24_130000_split_scripts_frames.php');
+
+        $migration->up();
+
+        $states = ActorFrame::query()->ofActor($actorId)->ofTypes(['scripts.hooks', 'scripts.stop'])->count();
+
+        $this->assertSame(2, $states);
+    }
+
     /**
      * Saves a script whose agent answers every message another wrote in its chat, once.
      */
@@ -870,39 +719,5 @@ final class ScriptsRootStateTest extends EngineTestCase
             'name' => 'Answer each message',
             'source' => $source,
         ]));
-    }
-
-    /**
-     * Opens a run of the agent in the run folder, and gives its id.
-     */
-    private function openRunOf(Actor $agent): string
-    {
-        $workingFolder = new Some(self::RUN_FOLDER);
-        $command = new CreateDriverRunCommand($agent->getKey(), 'stop', DriverRun::hashOf('token'), StreamJsonDriver::class, $workingFolder);
-
-        return $this->dispatch($command)->id;
-    }
-
-    /**
-     * A one-line change of the file at the path.
-     */
-    private function changedFile(string $path): FileChangeData
-    {
-        return new FileChangeData($path, FileChangeType::Update, 1, 1, []);
-    }
-
-    /**
-     * The hook call of an agent that wants to stop.
-     */
-    private function stopCall(): HookCall
-    {
-        return new HookCall(
-            'Stop',
-            '',
-            None::create(),
-            [],
-            ToolType::Other,
-            None::create(),
-        );
     }
 }

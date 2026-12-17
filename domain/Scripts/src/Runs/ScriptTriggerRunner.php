@@ -1,0 +1,409 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Runs;
+
+use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts;
+use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Bus\Command;
+use App\Engine\Scripting\Contracts\ScriptRecipient;
+use App\Engine\Scripting\RegisteredScope;
+use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\ScriptBindingRegistry;
+use App\Engine\Scripting\ScriptDelivery;
+use App\Engine\Scripting\ScriptRegistry;
+use App\Engine\States\Enums\HookType;
+use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
+use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Dto\ActorPayload;
+use Domain\Scripts\Jobs\RunScriptDispatch;
+use Domain\Scripts\Language\ScriptEvaluation;
+use Domain\Scripts\Language\ScriptNameResolver;
+use Domain\Scripts\Language\ScriptRunner;
+use Domain\Scripts\Models\Script;
+use Domain\Scripts\Models\ScriptStoreValue;
+use Domain\Scripts\Nodes\StoreNode;
+use Generator;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Runs the compiled script blocks a trigger reaches for an actor, and gives what they yield: lines, answers, the commands
+ * their kept values need and the notices of a chain that ran too long.
+ */
+final readonly class ScriptTriggerRunner
+{
+    public function __construct(
+        private ScriptRunner $runner,
+        private ActorResolver $actors,
+        private ScriptRegistry $registry,
+        private CompiledScriptCache $compiledScripts,
+        private ScriptChain $chain,
+        private ScriptBindingRegistry $bindings,
+    ) {}
+
+    /**
+     * Whether a block of a saved script waits for the hook or the event, so the state does nothing for one none waits for.
+     */
+    public function isWaitedFor(string|HookType $source): bool
+    {
+        return array_any($this->registry->triggersFor($source), $this->hasBlocks(...));
+    }
+
+    /**
+     * Whether a saved script has a block for the trigger.
+     */
+    private function hasBlocks(RegisteredTrigger $trigger): bool
+    {
+        return $this->compiledScripts->blocksOf($trigger->name()) !== [];
+    }
+
+    /**
+     * Runs the blocks of the saved scripts that wait for the source, for this actor when it is in the block's scope; a
+     * script that does not wait for it reads nothing.
+     *
+     * @param  string  $actorId
+     * @param  string|HookType  $source
+     * @param  object  $occurrence
+     * @param  ScriptDelivery  $delivery
+     * @return Generator<mixed, mixed>
+     */
+    public function evaluate(
+        string $actorId,
+        string|HookType $source,
+        object $occurrence,
+        ScriptDelivery $delivery,
+    ): Generator {
+        if ($this->chain->isAtLimit()) {
+            yield from $this->chainNotices();
+
+            return;
+        }
+
+        $actor = $this->actors->actorOf($actorId);
+        $records = $this->bindings->recordsOf($actor);
+        $changes = new StoreChangeRecorder();
+
+        foreach ($this->typeOf($actor) as $type) {
+            foreach ($this->registry->triggersFor($source) as $trigger) {
+                $blocks = $this->compiledScripts->blocksOf($trigger->name());
+
+                $chosen = array_filter(
+                    $blocks,
+                    fn (CachedBlock $cached): bool => $this->isChosen($cached, $records, $trigger, $actor, $type),
+                );
+
+                foreach ($chosen as $cached) {
+                    $this->chain->enter($cached->scriptId);
+
+                    yield from $this->runBlock($cached, $trigger, $occurrence, $actor, $type, $delivery, $changes);
+                }
+            }
+        }
+
+        if ($changes->changed() !== []) {
+            yield new AtomicCommandBatch($this->storeCommandsOf($changes));
+        }
+    }
+
+    /**
+     * One notice to each writer of a script in a chain that went as deep as a chain may go; none after the first.
+     *
+     * @return Generator<mixed, mixed>
+     */
+    private function chainNotices(): Generator
+    {
+        if (! $this->chain->isFirstNotice()) {
+            return;
+        }
+
+        $text = __('scripts.chain.notice', ['limit' => ScriptChain::LIMIT]);
+        $chainScripts = Script::query()->findMany($this->chain->scriptIds());
+        $scriptsByWriter = $chainScripts->groupBy('actor_id');
+
+        foreach ($scriptsByWriter as $writerId => $scripts) {
+            $names = $scripts->pluck('name')->implode(', ');
+
+            yield from $this->noticeTo((string) $writerId, $names, $text);
+        }
+    }
+
+    /**
+     * The text sent to the actor the way a script sends it to an actor of its type.
+     *
+     * @param  string  $actorId
+     * @param  string  $scriptNames
+     * @param  string  $text
+     * @return Generator<mixed, mixed>
+     */
+    private function noticeTo(string $actorId, string $scriptNames, string $text): Generator
+    {
+        $writer = $this->actors->actorOf($actorId);
+        $names = ScriptNameResolver::ofRegistry($this->registry);
+        $scriptDelivery = ScriptDelivery::forOccurrence('chain:'.$actorId)->forScript($scriptNames);
+
+        foreach ($this->typeOf($writer) as $type) {
+            $objects = [
+                'actor' => ActorPayload::ofActor($writer, $type),
+            ];
+
+            foreach ($this->registry->recipientOf($type->key()) as $recipient) {
+                $run = new ScriptEvaluation($objects, new Some($recipient), $names, $scriptDelivery, []);
+
+                yield self::toleratedOf($recipient->send($run, $text));
+            }
+        }
+    }
+
+    /**
+     * Runs the block for the actor with the values its trigger gives it.
+     *
+     * @param  CachedBlock  $cached
+     * @param  RegisteredTrigger  $trigger
+     * @param  object  $occurrence
+     * @param  Contracts\Actor  $actor
+     * @param  RegisteredScope  $type
+     * @param  ScriptDelivery  $delivery
+     * @param  StoreChangeRecorder  $changes
+     * @return Generator<mixed, mixed>
+     */
+    private function runBlock(
+        CachedBlock $cached,
+        RegisteredTrigger $trigger,
+        object $occurrence,
+        Contracts\Actor $actor,
+        RegisteredScope $type,
+        ScriptDelivery $delivery,
+        StoreChangeRecorder $changes,
+    ): Generator {
+        $payload = ActorPayload::ofActor($actor, $type);
+
+        $recipient = $this->registry->recipientOf($type->key());
+        $names = ScriptNameResolver::ofRegistry($this->registry);
+        $kept = $this->keptValuesOf($cached, $actor, $changes);
+        $storeValues = $changes->valuesOf($kept, $cached->scriptId, $actor);
+        $storeStarts = array_map(static fn (KeptValue $value): mixed => $value->store->startValue(), $kept);
+
+        foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
+            $objects = [
+                ...$storeValues,
+                $cached->block->valuesName => $values,
+                'actor' => $payload,
+            ];
+
+            $scriptDelivery = $delivery->forScript($cached->scriptName);
+            $blocks = [$cached->block];
+            $results = $this->runner->run($blocks, $names, $objects, $recipient, $scriptDelivery, $storeStarts);
+
+            foreach ($results as $line => $given) {
+                if ($given instanceof StoreWrite) {
+                    $changes->change($kept[$given->name]->store, $cached->scriptId, $actor, $given);
+
+                    $storeValues[$given->name] = $given->value;
+
+                    continue;
+                }
+
+                if ($given instanceof StoreClear) {
+                    $changes->change($kept[$given->name]->store, $cached->scriptId, $actor, $given);
+
+                    $storeValues[$given->name] = $storeStarts[$given->name];
+
+                    continue;
+                }
+
+                yield $line => self::toleratedOf($given);
+            }
+        }
+    }
+
+    /**
+     * The stores of the block's script with the values they keep for the actor, by the name the script calls them, each
+     * read once for the event with a lock until its writes commit, so two runs at once both count.
+     *
+     * @param  CachedBlock  $cached
+     * @param  Contracts\Actor  $actor
+     * @param  StoreChangeRecorder  $changes
+     * @return array<string, KeptValue>
+     */
+    private function keptValuesOf(CachedBlock $cached, Contracts\Actor $actor, StoreChangeRecorder $changes): array
+    {
+        $kept = [];
+
+        foreach ($cached->stores as $store) {
+            $saved = self::savedValueOf($store, $cached, $actor);
+
+            $kept[$store->nameInScript()] = $changes->keptFor($store, $cached->scriptId, $actor, $saved);
+        }
+
+        return $kept;
+    }
+
+    /**
+     * The value the store keeps for the actor, read with a lock until the event's writes commit.
+     *
+     * @param  StoreNode  $store
+     * @param  CachedBlock  $cached
+     * @param  Contracts\Actor  $actor
+     * @return Option<ScriptStoreValue>
+     */
+    private static function savedValueOf(StoreNode $store, CachedBlock $cached, Contracts\Actor $actor): Option
+    {
+        $actorId = $store->actorIdFor($actor);
+        $scriptId = $store->scriptIdFor($cached->scriptId);
+
+        return ScriptStoreValue::query()->of($scriptId, $actorId, $store->name)->lockForUpdate()->option();
+    }
+
+    /**
+     * The command that deletes the value a cleared store kept; none when it kept none.
+     *
+     * @param  KeptValue  $kept
+     * @return Generator<int, DeleteScriptStoreValueCommand>
+     */
+    private function clearCommandsOf(KeptValue $kept): Generator
+    {
+        foreach ($kept->storeValue as $found) {
+            yield new DeleteScriptStoreValueCommand($found->id);
+        }
+    }
+
+    /**
+     * The commands that keep the last change the event made to each store: a value it set, or a store it cleared.
+     *
+     * @param  StoreChangeRecorder  $changes
+     * @return Generator<int, SetScriptStoreValueCommand|DeleteScriptStoreValueCommand>
+     */
+    private function storeCommandsOf(StoreChangeRecorder $changes): Generator
+    {
+        foreach ($changes->changed() as $changed) {
+            if ($changed->change instanceof StoreClear) {
+                yield from $this->clearCommandsOf($changed->kept);
+
+                continue;
+            }
+
+            $scriptId = Option::fromValue($changed->scriptId)->filter(static fn (string $id): bool => $id !== '');
+            $actorId = Option::fromValue($changed->actorId)->filter(static fn (string $id): bool => $id !== '');
+            $storeValueId = $changed->kept->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
+
+            $value = $changed->change->valueAfter($changed->kept->store);
+
+            $data = SetScriptStoreValueData::from([
+                'name' => $changed->kept->store->name,
+                'value' => [
+                    'value' => $value,
+                ],
+            ]);
+
+            yield new SetScriptStoreValueCommand($scriptId, $actorId, $storeValueId, $data);
+        }
+    }
+
+    /**
+     * Whether the block runs for the actor: bound to its records and reached through its scope and type.
+     *
+     * @param  CachedBlock  $cached
+     * @param  list<string>  $records
+     * @param  RegisteredTrigger  $trigger
+     * @param  Contracts\Actor  $actor
+     * @param  RegisteredScope  $type
+     * @return bool
+     */
+    private function isChosen(
+        CachedBlock $cached,
+        array $records,
+        RegisteredTrigger $trigger,
+        Contracts\Actor $actor,
+        RegisteredScope $type,
+    ): bool {
+        return self::isBoundFor($cached, $records) && $this->runsFor($cached, $trigger, $actor, $type);
+    }
+
+    /**
+     * Whether the block's script is of everybody, or belongs to one of the records the actor has.
+     *
+     * @param  CachedBlock  $cached
+     * @param  list<string>  $records
+     * @return bool
+     */
+    private static function isBoundFor(CachedBlock $cached, array $records): bool
+    {
+        return $cached->binding === '' || in_array($cached->binding, $records, true);
+    }
+
+    /**
+     * Whether the block runs for the actor: its scope holds the actor, and its trigger happens for the actor's type.
+     *
+     * @param  CachedBlock  $cached
+     * @param  RegisteredTrigger  $trigger
+     * @param  Contracts\Actor  $actor
+     * @param  RegisteredScope  $type
+     * @return bool
+     */
+    private function runsFor(
+        CachedBlock $cached,
+        RegisteredTrigger $trigger,
+        Contracts\Actor $actor,
+        RegisteredScope $type,
+    ): bool {
+        $scope = $cached->block->scope->flatMap($this->registry->scopeNamed(...));
+        $holdingScope = $scope->filter(fn (RegisteredScope $found): bool => $this->holds($found, $actor, $cached));
+        $isInScope = $holdingScope->isDefined();
+
+        return $isInScope && in_array($type->key(), $trigger->trigger->recipients(), true);
+    }
+
+    /**
+     * A command a script gives, handed to a job that tolerates its refusal; anything else as it is.
+     */
+    private static function toleratedOf(mixed $value): mixed
+    {
+        if (! $value instanceof Command) {
+            return $value;
+        }
+
+        return new RunScriptDispatch($value);
+    }
+
+    /**
+     * The scope that names the actor's type, such as Journal.Actors.Scope.Agent; none for an actor of no type a script
+     * runs for.
+     *
+     * @param  Contracts\Actor  $actor
+     * @return Option<RegisteredScope>
+     */
+    private function typeOf(Contracts\Actor $actor): Option
+    {
+        $recipients = $this->registry->recipients();
+        $recipient = array_find($recipients, static fn (ScriptRecipient $found): bool => $found->includes($actor));
+        $key = Option::fromValue($recipient)->map(static fn (ScriptRecipient $found): string => $found::key());
+
+        return $key->flatMap($this->scopeOfKey(...));
+    }
+
+    /**
+     * The scope of the key; none when no domain adds it.
+     *
+     * @param  string  $key
+     * @return Option<RegisteredScope>
+     */
+    private function scopeOfKey(string $key): Option
+    {
+        $scopes = $this->registry->scopes();
+        $scope = array_find($scopes, static fn (RegisteredScope $found): bool => $found->key() === $key);
+
+        return Option::fromValue($scope);
+    }
+
+    /**
+     * Whether the scope holds the actor, for a script of the block's owner.
+     */
+    private function holds(RegisteredScope $scope, Contracts\Actor $actor, CachedBlock $cached): bool
+    {
+        return $scope->scope->includes($actor, $cached->ownerId);
+    }
+}

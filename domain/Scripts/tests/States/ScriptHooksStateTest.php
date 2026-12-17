@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\States;
+
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
+use App\Engine\Testing\Attributes\StateTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Notifications\Tests\Support\ResolvesNotifications;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\States\ScriptHooksState;
+use PhpOption\None;
+
+#[StateTest(ScriptHooksState::class)]
+final class ScriptHooksStateTest extends EngineTestCase
+{
+    use ResolvesMessages;
+    use ResolvesNotifications;
+    use SeedsAccounts;
+
+    /**
+     * The sample read the diff.
+     */
+    private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
+
+    public function test_a_saved_script_returns_an_agent_s_hook(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
+
+        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'review'], ToolType::Other, None::create());
+
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+    }
+
+    public function test_every_hook_of_an_agent_runs_the_handlers_that_wait_for_it(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $programHooks = array_filter(HookType::cases(), static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested));
+
+        foreach ($programHooks as $hookType) {
+            $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name} AS hook\n  SEND \"{$hookType->name}\"\nEND\n";
+            $data = CreateScriptData::from(['name' => $hookType->name, 'source' => $source]);
+
+            $this->domain(ScriptsApi::class)->create($data);
+        }
+
+        $given = '';
+
+        foreach ($programHooks as $hookType) {
+            $callCall = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
+            $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
+            $given .= $response->context.$response->reason->getOrElse('');
+        }
+
+        $nextCall = new HookCall(HookType::ToolRequested->value, 'Bash', None::create(), [], ToolType::Other, None::create());
+        $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context;
+
+        foreach ($programHooks as $hookType) {
+            $this->assertStringContainsString($hookType->name, $given, $hookType->name);
+        }
+    }
+}

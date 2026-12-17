@@ -82,7 +82,9 @@ use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Mcp\Tools\ReadScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\States\ScriptHooksState;
 use Domain\Scripts\States\ScriptsRootState;
+use Domain\Scripts\States\ScriptStopState;
 use Override;
 
 /**
@@ -207,6 +209,8 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     {
         return [
             ScriptsRootState::class,
+            ScriptHooksState::class,
+            ScriptStopState::class,
         ];
     }
 

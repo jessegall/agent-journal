@@ -30,7 +30,7 @@ final class ScriptDelivery extends JournalDto
      * Text nothing reads now, such as on an event or when a session ends, which waits for the actor's next turn; the key
      * names what the script ran on, so the same text of one occurrence waits once.
      */
-    public static function later(string $occurrenceKey): self
+    public static function forOccurrence(string $occurrenceKey): self
     {
         return new self(false, $occurrenceKey);
     }
