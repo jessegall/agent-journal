@@ -20,16 +20,20 @@ return new class extends Migration
             $table->ulid('parent_actor_id');
             $table->ulid('child_id');
             $table->ulid('child_actor_id');
+
             $table->string('subject', 191);
             $table->string('request_digest', 64);
             $table->string('input_digest', 64);
+
             $table->ulid('inbox_id');
             $table->ulid('message_id');
+
             $table->timestamps();
 
             $table->unique(['parent_id', 'request_digest']);
             $table->unique('inbox_id');
             $table->unique('child_actor_id');
+
             $table->index(['parent_actor_id', 'subject']);
         });
     }

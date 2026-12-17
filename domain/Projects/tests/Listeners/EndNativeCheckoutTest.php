@@ -26,6 +26,9 @@ final class EndNativeCheckoutTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
-        $this->assertDatabaseHas('project_checkouts', ['role' => CheckoutRole::Native->value, 'status' => ProjectCheckoutStatus::Ended->value]);
+        $this->assertDatabaseHas('project_checkouts', [
+            'role' => CheckoutRole::Native->value,
+            'status' => ProjectCheckoutStatus::Ended->value,
+        ]);
     }
 }

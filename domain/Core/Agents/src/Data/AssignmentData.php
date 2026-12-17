@@ -40,7 +40,12 @@ final class AssignmentData extends JournalData
     ): self {
         $inputs = json_encode([$target, $name, $work, $mode], JSON_THROW_ON_ERROR);
         $inputDigest = hash('sha256', $inputs);
-        $token = $key->map(static fn (string $text): array => ['key', $text])->getOrElse(['inputs', $inputDigest]);
+
+        $token = $key->map(static fn (string $text): array => [
+            'key',
+            $text,
+        ])->getOrElse(['inputs', $inputDigest]);
+
         $scope = json_encode([$origin->subject, $token], JSON_THROW_ON_ERROR);
 
         $receipt = [

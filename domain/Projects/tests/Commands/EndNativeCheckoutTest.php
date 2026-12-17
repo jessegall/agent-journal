@@ -24,7 +24,14 @@ final class EndNativeCheckoutTest extends EngineTestCase
         $this->play($runId, 'codex', 'subagent start');
         $this->play($runId, 'codex', 'subagent stop');
 
-        $this->assertDatabaseHas('project_checkouts', ['role' => CheckoutRole::Native->value, 'status' => ProjectCheckoutStatus::Ended->value]);
-        $this->assertDatabaseHas('project_checkouts', ['id' => $checkout->id, 'status' => ProjectCheckoutStatus::Ready->value]);
+        $this->assertDatabaseHas('project_checkouts', [
+            'role' => CheckoutRole::Native->value,
+            'status' => ProjectCheckoutStatus::Ended->value,
+        ]);
+
+        $this->assertDatabaseHas('project_checkouts', [
+            'id' => $checkout->id,
+            'status' => ProjectCheckoutStatus::Ready->value,
+        ]);
     }
 }

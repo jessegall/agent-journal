@@ -71,6 +71,10 @@ trait RecordsNativeChildren
      */
     private function protocolOf(string $program): ProviderHookProtocol
     {
-        return $program === 'claude' ? new Claude\HookProtocol() : new Codex\HookProtocol();
+        if ($program === 'claude') {
+            return new Claude\HookProtocol();
+        }
+
+        return new Codex\HookProtocol();
     }
 }

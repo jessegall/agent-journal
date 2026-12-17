@@ -43,9 +43,18 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         $this->play($runId, $program, 'subagent start');
         $this->play($runId, $program, 'subagent stop');
 
-        $this->assertDatabaseHas('agents', ['parent_id' => $host->id, 'subagent_type' => SubagentType::Native->value, 'origin_subject' => 'task:7']);
+        $this->assertDatabaseHas('agents', [
+            'parent_id' => $host->id,
+            'subagent_type' => SubagentType::Native->value,
+            'origin_subject' => 'task:7',
+        ]);
+
         $this->assertDatabaseCount('agents', 2);
-        $this->assertDatabaseHas('native_occurrences', ['host_actor_id' => $host->actorId, 'status' => NativeStatus::Finished->value]);
+
+        $this->assertDatabaseHas('native_occurrences', [
+            'host_actor_id' => $host->actorId,
+            'status' => NativeStatus::Finished->value,
+        ]);
     }
 
     #[DataProvider('programs')]
@@ -72,8 +81,16 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         $this->play($runId, $program, 'subagent stop', 'reviewer-two');
 
         $this->assertDatabaseCount('agents', 3);
-        $this->assertDatabaseHas('native_occurrences', ['occurrence' => 'reviewer-one', 'status' => NativeStatus::Running->value]);
-        $this->assertDatabaseHas('native_occurrences', ['occurrence' => 'reviewer-two', 'status' => NativeStatus::Finished->value]);
+
+        $this->assertDatabaseHas('native_occurrences', [
+            'occurrence' => 'reviewer-one',
+            'status' => NativeStatus::Running->value,
+        ]);
+
+        $this->assertDatabaseHas('native_occurrences', [
+            'occurrence' => 'reviewer-two',
+            'status' => NativeStatus::Finished->value,
+        ]);
     }
 
     public function test_a_stop_without_a_start_makes_no_child(): void
@@ -96,8 +113,15 @@ final class ObserveNativeSubagentTest extends EngineTestCase
 
         $this->dispatch(new ObserveNativeSubagentCommand($runId, None::create()));
 
-        $this->assertDatabaseHas('native_occurrences', ['occurrence' => 'finished', 'status' => NativeStatus::Finished->value]);
-        $this->assertDatabaseHas('native_occurrences', ['occurrence' => 'running', 'status' => NativeStatus::Interrupted->value]);
+        $this->assertDatabaseHas('native_occurrences', [
+            'occurrence' => 'finished',
+            'status' => NativeStatus::Finished->value,
+        ]);
+
+        $this->assertDatabaseHas('native_occurrences', [
+            'occurrence' => 'running',
+            'status' => NativeStatus::Interrupted->value,
+        ]);
     }
 
     public function test_a_new_start_in_the_same_session_brings_the_finished_child_back(): void
@@ -110,6 +134,10 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start');
 
         $this->assertDatabaseCount('agents', 2);
-        $this->assertDatabaseHas('native_occurrences', ['host_actor_id' => $host->actorId, 'status' => NativeStatus::Running->value]);
+
+        $this->assertDatabaseHas('native_occurrences', [
+            'host_actor_id' => $host->actorId,
+            'status' => NativeStatus::Running->value,
+        ]);
     }
 }

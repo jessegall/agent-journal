@@ -203,16 +203,6 @@ final class ProjectCheckout extends RootModel
         $this->raise(new ProjectCheckoutFailed($project->id, $project->number, $this->id));
     }
 
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the checkout has not ended.
-     */
-    public function isActive(): bool
-    {
-        return $this->status->isNot(ProjectCheckoutStatus::Ended);
-    }
-
     /**
      * Links the checkout to the inbox of the journal subagent's assignment it was made for.
      */
@@ -221,6 +211,16 @@ final class ProjectCheckout extends RootModel
         $this->assignment_inbox_id = Some::create($inboxId);
 
         $this->save();
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the checkout has not ended.
+     */
+    public function isActive(): bool
+    {
+        return $this->status->isNot(ProjectCheckoutStatus::Ended);
     }
 
     /**

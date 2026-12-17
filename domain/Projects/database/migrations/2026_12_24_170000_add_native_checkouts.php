@@ -29,6 +29,7 @@ return new class extends Migration
             $table->ulid('actor_id');
             $table->ulid('checkout_id');
             $table->ulid('storage_id');
+
             $table->string('storage_generation');
             $table->ulid('source_id');
             $table->string('mount_digest', 64);

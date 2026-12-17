@@ -789,6 +789,7 @@ final class DriverRun extends RootModel
     {
         $turnEvents = array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS);
         $placeholders = implode(', ', array_fill(0, count($turnEvents), '?'));
+
         $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
             .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
 

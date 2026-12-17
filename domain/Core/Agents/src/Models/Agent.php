@@ -265,6 +265,14 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
         return $this->account->isLocal();
     }
 
+    /**
+     * Whether the agent's own program started it, so the journal only observes it.
+     */
+    public function isNative(): bool
+    {
+        return $this->subagent_type->filter(self::isNativeType(...))->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -287,14 +295,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     public function findParent(): Option
     {
         return $this->parent_id->flatMap(self::agentWithId(...));
-    }
-
-    /**
-     * Whether the agent's own program started it, so the journal only observes it.
-     */
-    public function isNative(): bool
-    {
-        return $this->subagent_type->filter(self::isNativeType(...))->isDefined();
     }
 
     /**

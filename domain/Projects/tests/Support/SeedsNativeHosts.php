@@ -56,7 +56,10 @@ trait SeedsNativeHosts
 
         $this->confirmCheckout($checkout, $prepared);
 
-        return [$host, $checkout->fresh()];
+        return [
+            $host,
+            $checkout->fresh(),
+        ];
     }
 
     /**
@@ -82,6 +85,7 @@ trait SeedsNativeHosts
                 ],
             ],
         ]);
+
         $data = DispatchAgentData::from(['name' => 'Ada', 'work' => 'Read the routes.']);
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 

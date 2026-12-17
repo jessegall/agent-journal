@@ -59,7 +59,10 @@ final class ChatSubagentsPageTest extends EngineTestCase
             ->has('items.agents', 25)
             ->where('items.pager.lastPage', 2));
 
-        $this->get(route('chats.subagents', ['inbox' => $chatId, AgentsApi::CHILDREN_PAGE => 2]))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route('chats.subagents', [
+            'inbox' => $chatId,
+            AgentsApi::CHILDREN_PAGE => 2,
+        ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.agents', 1));
     }
 
@@ -73,8 +76,15 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $actor = $this->actor();
         $host = $this->host();
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
-        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor, $hostActor]);
 
-        return [$chat->id, $this->startChatRun($hostActor, $chat->id)];
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [
+            $actor,
+            $hostActor,
+        ]);
+
+        return [
+            $chat->id,
+            $this->startChatRun($hostActor, $chat->id),
+        ];
     }
 }

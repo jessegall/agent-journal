@@ -36,10 +36,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
         $page = $this->agents->subagents($this->request->runSubject(), self::PAGE_SIZE_LIMIT);
         $agents = array_map(self::itemOf(...), $page->items());
 
-        return ChatSubagentsData::from([
-            'agents' => $agents,
-            'pager' => ListPagePagerData::fromPaginator($page),
-        ]);
+        return ChatSubagentsData::from(['agents' => $agents, 'pager' => ListPagePagerData::fromPaginator($page)]);
     }
 
     /**

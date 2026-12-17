@@ -87,6 +87,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             ->newestFirst()
             ->option()
             ->getOrThrow(ProjectRefused::dispatch('account'));
+
         $start = StartConversationData::from(['label' => $data->name, 'agent' => $this->agentOf($profile, $data)]);
         $conversation = $this->agents->startConversation($account->id, $start);
 
@@ -122,7 +123,14 @@ final readonly class DispatchAgentHandler extends CommandHandler
     {
         $modeKey = $data->modeKey();
 
-        return AssignmentData::forRequest($origin, $profileId, $data->name, $data->work, $modeKey, $data->key());
+        return AssignmentData::forRequest(
+            $origin,
+            $profileId,
+            $data->name,
+            $data->work,
+            $modeKey,
+            $data->key(),
+        );
     }
 
     /**

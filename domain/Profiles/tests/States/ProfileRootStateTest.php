@@ -133,7 +133,10 @@ final class ProfileRootStateTest extends EngineTestCase
         $dispatch = $this->request('mcp__journal__agents_dispatch', ToolType::Journal);
         $nativeRefused = $this->request('Agent', ToolType::Subagent);
 
-        $both = UpdateProfileData::from(['access' => ['canDispatchSubagents' => true, 'canDispatchNativeSubagents' => true]]);
+        $both = UpdateProfileData::from(['access' => [
+            'canDispatchSubagents' => true,
+            'canDispatchNativeSubagents' => true,
+        ]]);
 
         $this->dispatch(new UpdateProfileCommand($profileId, $both));
 

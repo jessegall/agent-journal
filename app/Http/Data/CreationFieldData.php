@@ -58,7 +58,15 @@ final class CreationFieldData extends JournalData
     ): self {
         $value = $isOn ? '1' : '0';
 
-        return new self($name, $label, CreationFieldType::Toggle, null, $value, hint: $hint, parentName: $parentName);
+        return new self(
+            $name,
+            $label,
+            CreationFieldType::Toggle,
+            null,
+            $value,
+            hint: $hint,
+            parentName: $parentName,
+        );
     }
 
     /**

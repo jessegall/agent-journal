@@ -24,6 +24,7 @@ final readonly class AssignSubagentHandler extends CommandHandler
     {
         $parent = Agent::query()->ofActor($parentActor)->lockForUpdate()->firstOrFail();
         $receipt = $command->data->receipt;
+
         $earlier = AgentAssignment::query()
             ->ofParent($parent)
             ->forRequest($receipt->requestDigest)

@@ -35,6 +35,7 @@ final class DispatchInstructionSourceTest extends EngineTestCase
         $this->actor();
 
         $host = $this->host();
+
         $profile = $this->profile([
             'program' => 'codex',
             'model' => 'gpt-6-luna',

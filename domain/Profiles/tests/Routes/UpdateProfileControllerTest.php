@@ -64,6 +64,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
     public function test_native_subagents_without_journal_subagents_come_back_as_an_error_of_their_switch(): void
     {
         $this->actor();
+
         $this->withExceptionHandling();
 
         $profile = $this->profile();

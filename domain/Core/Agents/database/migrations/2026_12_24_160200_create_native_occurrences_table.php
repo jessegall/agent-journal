@@ -19,8 +19,10 @@ return new class extends Migration
             $table->ulid('child_actor_id');
             $table->ulid('host_actor_id');
             $table->ulid('driver_run_id');
+
             $table->string('session_digest', 64);
             $table->string('occurrence', 191);
+
             $table->unsignedInteger('sequence');
             $table->string('status', 20);
             $table->timestamps();

@@ -37,7 +37,18 @@ final class DispatchAgentTest extends EngineTestCase
     {
         [$host, $checkout] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
-        $profile = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low', 'access' => ['tools' => ['read']]]);
+
+        $profile = $this->profile([
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+            'access' => [
+                'tools' => [
+                    'read',
+                ],
+            ],
+        ]);
+
         $data = DispatchAgentData::from(['name' => 'Ada', 'work' => 'Review the routes.']);
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
@@ -50,7 +61,17 @@ final class DispatchAgentTest extends EngineTestCase
         $child = $this->domain(AgentsApi::class)->subagents('task:7', 1)->items()[0];
 
         $this->assertSame([$child->number, $host->number], [$receipt->agent, $receipt->parent]);
-        $this->assertSame([DispatchMode::Direct, true, ProjectCheckoutStatus::Ready], [$receipt->workspaceMode, $receipt->readOnly, $receipt->status]);
+
+        $this->assertSame([
+            DispatchMode::Direct,
+            true,
+            ProjectCheckoutStatus::Ready,
+        ], [
+            $receipt->workspaceMode,
+            $receipt->readOnly,
+            $receipt->status,
+        ]);
+
         $this->assertSame([$checkout->project_id, $checkout->branch], [$receipt->projectId, $receipt->branchAtStart]);
     }
 }

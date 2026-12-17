@@ -232,6 +232,7 @@ final readonly class AgentsApi implements DomainApi
             ->inSubject($subject)
             ->newestNumberFirst()
             ->paginate($size, pageName: self::CHILDREN_PAGE);
+
         $lastPage = $page->lastPage();
 
         if ($page->currentPage() <= $lastPage) {
@@ -256,6 +257,7 @@ final readonly class AgentsApi implements DomainApi
     {
         $parent = Agent::query()->ofActorId($parentActorId)->option();
         $receipt = $request->receipt;
+
         $earlier = $parent->flatMap(static fn (Agent $agent): Option => AgentAssignment::query()
             ->ofParent($agent)
             ->forRequest($receipt->requestDigest)

@@ -74,6 +74,30 @@ final class ScriptHooksState extends ActorState
     }
 
     /**
+     * Runs the scripts that wait for a native subagent of the program to start.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, mixed>
+     */
+    #[Hook(HookType::SubagentStarted)]
+    public function onSubagentStarted(HookCall $call): Generator
+    {
+        yield from $this->inReply(HookType::SubagentStarted, $call);
+    }
+
+    /**
+     * Runs the scripts that wait for a native subagent of the program to stop.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, mixed>
+     */
+    #[Hook(HookType::SubagentStopped)]
+    public function onSubagentStopped(HookCall $call): Generator
+    {
+        yield from $this->inReply(HookType::SubagentStopped, $call);
+    }
+
+    /**
      * Runs the scripts that wait for the end of a session; what they say waits for the next turn.
      *
      * @param  HookCall  $call

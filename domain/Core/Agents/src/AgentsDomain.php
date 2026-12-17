@@ -64,6 +64,8 @@ use Domain\Core\Agents\Scripting\PromptSubmittedTrigger;
 use Domain\Core\Agents\Scripting\SessionEndedTrigger;
 use Domain\Core\Agents\Scripting\SessionStartedTrigger;
 use Domain\Core\Agents\Scripting\StopRequestedTrigger;
+use Domain\Core\Agents\Scripting\SubagentStartedTrigger;
+use Domain\Core\Agents\Scripting\SubagentStoppedTrigger;
 use Domain\Core\Agents\Scripting\ToolFinishedTrigger;
 use Domain\Core\Agents\Scripting\ToolRequestedTrigger;
 use Domain\Core\Agents\States\AgentsRootState;
@@ -312,6 +314,8 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
             ToolFinishedTrigger::class,
             StopRequestedTrigger::class,
             SessionEndedTrigger::class,
+            SubagentStartedTrigger::class,
+            SubagentStoppedTrigger::class,
         ];
     }
 

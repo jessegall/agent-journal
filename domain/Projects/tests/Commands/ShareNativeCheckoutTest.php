@@ -32,6 +32,7 @@ final class ShareNativeCheckoutTest extends EngineTestCase
             'operation_id' => $checkout->operation_id,
             'status' => ProjectCheckoutStatus::Ready->value,
         ]);
+
         $this->assertDatabaseCount('project_checkouts', 2);
     }
 

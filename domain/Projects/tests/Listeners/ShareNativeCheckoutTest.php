@@ -22,6 +22,9 @@ final class ShareNativeCheckoutTest extends EngineTestCase
 
         $this->play($runId, 'claude', 'subagent start');
 
-        $this->assertDatabaseHas('project_checkouts', ['role' => CheckoutRole::Native->value, 'shared_from_id' => $checkout->id]);
+        $this->assertDatabaseHas('project_checkouts', [
+            'role' => CheckoutRole::Native->value,
+            'shared_from_id' => $checkout->id,
+        ]);
     }
 }

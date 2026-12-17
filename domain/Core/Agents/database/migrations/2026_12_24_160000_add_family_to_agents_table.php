@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::table('agents', function (Blueprint $table): void {
             $table->ulid('parent_id')->nullable();
+
             $table->string('subagent_type', 20)->nullable();
             $table->string('origin_subject', 191)->nullable();
             $table->string('native_key', 64)->nullable();

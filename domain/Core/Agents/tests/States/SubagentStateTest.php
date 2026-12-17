@@ -24,6 +24,9 @@ final class SubagentStateTest extends EngineTestCase
 {
     use SeedsAssignments;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -74,9 +77,13 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
         $this->asActor($child, fn (): MessageResource => $this->answer($inboxId, $briefId));
+
         $this->openRun($child, InboxSubject::of($inboxId));
 
-        $this->assertStringContainsString(__('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 2]), $this->sessionStartOf($child)->context);
+        $this->assertStringContainsString(__('agents.states.subagent.brief', [
+            'inbox' => $inboxId,
+            'number' => 2,
+        ]), $this->sessionStartOf($child)->context);
     }
 
     public function test_the_parent_deleting_its_brief_withdraws_the_work(): void
@@ -84,9 +91,13 @@ final class SubagentStateTest extends EngineTestCase
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         $this->asActor($parent, fn (): mixed => $this->dispatch(new DeleteMessageCommand($inboxId, $briefId)));
+
         $this->openRun($child, InboxSubject::of($inboxId));
 
-        $this->assertStringNotContainsString(__('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 1]), $this->sessionStartOf($child)->context);
+        $this->assertStringNotContainsString(__('agents.states.subagent.brief', [
+            'inbox' => $inboxId,
+            'number' => 1,
+        ]), $this->sessionStartOf($child)->context);
     }
 
     public function test_deleting_the_parent_ends_the_work(): void
@@ -95,9 +106,13 @@ final class SubagentStateTest extends EngineTestCase
         $agents = $this->domain(AgentsApi::class);
 
         $agents->delete($agents->forActor($parent)->get()->id);
+
         $this->openRun($child, InboxSubject::of($inboxId));
 
-        $this->assertStringNotContainsString(__('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 1]), $this->sessionStartOf($child)->context);
+        $this->assertStringNotContainsString(__('agents.states.subagent.brief', [
+            'inbox' => $inboxId,
+            'number' => 1,
+        ]), $this->sessionStartOf($child)->context);
     }
 
     /**

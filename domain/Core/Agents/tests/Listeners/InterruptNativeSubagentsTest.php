@@ -25,6 +25,9 @@ final class InterruptNativeSubagentsTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
-        $this->assertDatabaseHas('native_occurrences', ['driver_run_id' => $runId, 'status' => NativeStatus::Interrupted->value]);
+        $this->assertDatabaseHas('native_occurrences', [
+            'driver_run_id' => $runId,
+            'status' => NativeStatus::Interrupted->value,
+        ]);
     }
 }

@@ -45,6 +45,7 @@ use Override;
 #[Table('agent_assignments')]
 final class AgentAssignment extends RootModel
 {
+
     // ----------[ Constructors ]----------
 
     /**
@@ -69,6 +70,7 @@ final class AgentAssignment extends RootModel
         $assignment->message_id = $message->id;
 
         $assignment->save();
+
         $assignment->raise(new SubagentAssigned(
             $child->id,
             $child->actor_id,
@@ -94,6 +96,16 @@ final class AgentAssignment extends RootModel
         return $this;
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the message of the writer in the inbox comes from the parent in this assignment's inbox.
+     */
+    public function isBriefedIn(string $inboxId, string $writerId): bool
+    {
+        return $this->inbox_id === $inboxId && $this->parent_actor_id === $writerId;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -103,16 +115,6 @@ final class AgentAssignment extends RootModel
     public function asResource(): AgentAssignmentResource
     {
         return AgentAssignmentResource::from($this);
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the message of the writer in the inbox comes from the parent in this assignment's inbox.
-     */
-    public function isBriefedIn(string $inboxId, string $writerId): bool
-    {
-        return $this->inbox_id === $inboxId && $this->parent_actor_id === $writerId;
     }
 
     // ----------[ Asserts ]----------
