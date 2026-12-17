@@ -339,7 +339,7 @@ export function createMenuHost() {
     function showActionError(): void {
         const text = page.props.shell?.menu.failed;
 
-        if (text !== undefined) showToast(text);
+        if (text !== undefined) showToast(text, "danger");
     }
 
     return { opened, status, menu, chosenTarget, attach, detach, invalidate, open, openWithPage, read, close, choose, run, bindingOf };

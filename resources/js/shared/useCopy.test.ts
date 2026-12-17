@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { effectScope } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { shownToast } from "@shared/toasts";
+import { shownToasts } from "@shared/toasts";
 import { useCopy } from "./useCopy";
 
 function stubClipboard(writeText: (text: string) => Promise<void>): void {
@@ -17,7 +17,7 @@ function stubSelectionCopy(isCopied: boolean): ReturnType<typeof vi.fn> {
 }
 
 afterEach(() => {
-    shownToast.value = null;
+    shownToasts.value = [];
 });
 
 describe("copying a text", () => {
@@ -52,7 +52,7 @@ describe("copying a text", () => {
         await copy("abc");
 
         expect(outcome.value).toBe("refused");
-        expect(shownToast.value).not.toBeNull();
+        expect(shownToasts.value.map((toast) => toast.tone)).toEqual(["danger"]);
 
         stubClipboard(vi.fn().mockResolvedValue(undefined));
         await copy("abc");

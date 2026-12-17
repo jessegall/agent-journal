@@ -372,10 +372,14 @@
         cursor: pointer;
     }
 
-    @keyframes toast-in {
-        from {
-            opacity: 0;
-            transform: translateY(8px);
+    /* The line along a toast's foot that runs down while the toast waits to leave. */
+    .toast-countdown {
+        animation: toast-countdown 5s linear forwards;
+    }
+
+    @keyframes toast-countdown {
+        to {
+            transform: scaleX(0);
         }
     }
 

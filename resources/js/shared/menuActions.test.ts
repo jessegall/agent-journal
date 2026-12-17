@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { shownToast } from "./toasts";
+import { shownToasts } from "./toasts";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import {
     coreExecutors,
@@ -71,11 +71,11 @@ describe("copying from a menu", () => {
 
     it("says so when the browser refuses", async () => {
         vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
-        shownToast.value = null;
+        shownToasts.value = [];
 
         await coreExecutors["copy-text"].execute({ type: "copy-text", text: "first" });
 
-        expect(shownToast.value).not.toBeNull();
+        expect(shownToasts.value).toHaveLength(1);
     });
 });
 

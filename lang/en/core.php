@@ -43,6 +43,7 @@ return [
     'frontend.framework.browser_errors.browser_error' => 'Browser error',
     'frontend.framework.page_table.the_page_is_drawn' => 'The page :name is drawn by both :first and :second.',
     'frontend.instructions.instruction_preview_dialog.agent' => 'Choose an agent',
+    'frontend.feedback.toast.close' => 'Close',
     'frontend.instructions.instruction_preview_dialog.close' => 'Close',
     'frontend.instructions.instruction_preview_dialog.reading' => 'Loading',
     'frontend.instructions.instruction_preview_dialog.title' => 'Agent instructions',

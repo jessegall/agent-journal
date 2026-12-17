@@ -40,7 +40,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: ShellSection } = await import("./ShellSection.vue");
-const { shownToast } = await import("@shared/toasts");
+const { shownToasts } = await import("@shared/toasts");
 
 describe("the notification bell", () => {
     it("names the unread count and opens the newest notifications with a link to them all", async () => {
@@ -99,6 +99,6 @@ describe("the notification bell", () => {
         page.props.recentNotificationItems = [arrived, ...(page.props.recentNotificationItems as object[])];
         await view.vm.$nextTick();
 
-        expect(shownToast.value).toBe("Plan done");
+        expect(shownToasts.value.map((toast) => toast.text)).toContain("Plan done");
     });
 });

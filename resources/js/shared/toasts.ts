@@ -1,22 +1,38 @@
 import { ref } from "vue";
 
-// The one toast the frame's corner shows: any part of the app shows a short notice through it.
+// The toasts the frame's corner shows: any part of the app shows a short notice through them.
 
-const SHOWN_FOR_MS = 4000;
+/** What a toast tells: that something went well, that it went wrong, or only news. */
+export type ToastTone = "good" | "danger" | "info";
 
-/** The notice on screen; none while no toast shows. */
-export const shownToast = ref<string | null>(null);
+/** One toast on screen. */
+export type ShownToast = {
+    id: number;
+    text: string;
+    tone: ToastTone;
+};
 
-/** The timer that hides the notice on screen. */
-const hideTimer = ref<ReturnType<typeof setTimeout> | undefined>(undefined);
+const MOST_SHOWN = 3;
+
+/** The toasts on screen, oldest first. */
+export const shownToasts = ref<ShownToast[]>([]);
+
+/** The number the next toast takes. */
+const nextId = ref(1);
 
 /**
- * Shows a notice in the frame's corner for a few seconds, replacing the one on screen.
+ * Shows a notice in the frame's corner until it runs out or is closed; the oldest leaves when more than three show.
  */
-export function showToast(text: string): void {
-    shownToast.value = text;
-    clearTimeout(hideTimer.value);
-    hideTimer.value = setTimeout(() => {
-        shownToast.value = null;
-    }, SHOWN_FOR_MS);
+export function showToast(text: string, tone: ToastTone): void {
+    const toast = { id: nextId.value, text, tone };
+
+    nextId.value += 1;
+    shownToasts.value = [...shownToasts.value, toast].slice(-MOST_SHOWN);
+}
+
+/**
+ * Takes a toast off the screen.
+ */
+export function dismissToast(id: number): void {
+    shownToasts.value = shownToasts.value.filter((toast) => toast.id !== id);
 }

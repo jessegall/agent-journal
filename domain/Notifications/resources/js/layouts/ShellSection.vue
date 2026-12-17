@@ -41,7 +41,7 @@ const label = computed(() => {
 
 watch(recent, (items) => {
     for (const item of items) {
-        if (!seenKeys.has(item.key)) showToast(item.label);
+        if (!seenKeys.has(item.key)) showToast(item.label, "info");
         seenKeys.add(item.key);
     }
 });

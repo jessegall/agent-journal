@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
+import { shownToasts } from "@shared/toasts";
 
 const page = reactive<{ flash: Record<string, unknown>; props: { errors?: Record<string, string> } }>({
     flash: {},
@@ -32,44 +33,34 @@ function answerWith(method: string, errors: Record<string, string>): void {
 
 describe("ToastRegion", () => {
     beforeEach(() => {
-        vi.useFakeTimers();
+        shownToasts.value = [];
         page.flash = {};
         page.props = {};
     });
 
-    afterEach(() => {
-        vi.runAllTimers();
-        vi.useRealTimers();
-    });
-
-    it("shows the notice a page action flashed and hides it after a few seconds", async () => {
+    it("shows the notice a page action flashed and lets it go when its countdown ends", async () => {
         const view = mount(ToastRegion);
-        expect(view.find('[role="status"]').exists()).toBe(false);
+        expect(view.find("[data-toast]").exists()).toBe(false);
 
         page.flash = { notice: "Note 12 created." };
         await view.vm.$nextTick();
         expect(view.get('[role="status"]').text()).toBe("Note 12 created.");
 
-        vi.advanceTimersByTime(4000);
-        await view.vm.$nextTick();
-        expect(view.find('[role="status"]').exists()).toBe(false);
+        await view.get("[data-toast-countdown]").trigger("animationend");
+        expect(view.find("[data-toast]").exists()).toBe(false);
     });
 
-    it("shows a refusal that is about no field each time, and leaves one that is to its form", async () => {
+    it("shows a refusal that is about no field each time as an alert, and leaves one that is to its form", async () => {
         const view = mount(ToastRegion);
 
         answerWith("post", { title: "Too long." });
         await view.vm.$nextTick();
-        expect(view.find('[role="status"]').exists()).toBe(false);
+        expect(view.find("[data-toast]").exists()).toBe(false);
 
         answerWith("post", { form: "The record has ended." });
-        await view.vm.$nextTick();
-        expect(view.get('[role="status"]').text()).toBe("The record has ended.");
-
-        vi.advanceTimersByTime(4000);
         answerWith("post", { form: "The record has ended." });
         await view.vm.$nextTick();
-        expect(view.get('[role="status"]').text()).toBe("The record has ended.");
+        expect(view.findAll('[role="alert"]')).toHaveLength(2);
     });
 
     it("keeps quiet when a reload brings back an earlier refusal", async () => {
@@ -77,6 +68,6 @@ describe("ToastRegion", () => {
 
         answerWith("get", { form: "The record has ended." });
         await view.vm.$nextTick();
-        expect(view.find('[role="status"]').exists()).toBe(false);
+        expect(view.find("[data-toast]").exists()).toBe(false);
     });
 });

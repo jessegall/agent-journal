@@ -44,7 +44,7 @@ export function useCopy(): { outcome: Ref<CopyOutcome>; copy: (text: string) => 
         resetTimer = window.setTimeout(() => (outcome.value = "idle"), COPIED_MILLISECONDS);
 
         if (result === "refused") {
-            showToast(REFUSED_NOTICE);
+            showToast(REFUSED_NOTICE, "danger");
         }
     }
 

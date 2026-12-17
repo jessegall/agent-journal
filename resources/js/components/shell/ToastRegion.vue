@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
-import { onBeforeUnmount, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import Toast from "@components/feedback/Toast.vue";
-import { showToast, shownToast } from "@shared/toasts";
+import { showInTopLayer } from "@/composables/overlayLayer";
+import { dismissToast, showToast, shownToasts } from "@shared/toasts";
 
 /**
- * The corner of the frame where a notice shows for a few seconds: the one a page action flashed, a refusal that is about
- * no field of a form, or one any part of the app shows through the shared toasts.
+ * The corner of the frame where notices stack for a few seconds, above everything else: the one a page action flashed,
+ * a refusal that is about no field of a form, and those any part of the app shows through the shared toasts.
  */
 
 // ----------[ State ]----------
 
 const isWrite = ref(false);
+const region = useTemplateRef<HTMLElement>("region");
 
 // ----------[ Composables ]----------
 
@@ -22,27 +24,46 @@ const page = usePage();
 watch(
     () => (page.flash as { notice?: unknown } | undefined)?.notice,
     (text) => {
-        if (typeof text === "string" && text !== "") showToast(text);
+        if (typeof text === "string" && text !== "") showToast(text, "good");
     },
     { immediate: true },
 );
 
 // ----------[ Lifecycle ]----------
 
+onMounted(() => {
+    if (region.value) {
+        showInTopLayer(region.value);
+    }
+});
 onBeforeUnmount(router.on("start", (event) => (isWrite.value = event.detail.visit.method !== "get")));
 onBeforeUnmount(router.on("error", (event) => showRefusal(event.detail.errors)));
 
 // ----------[ Methods ]----------
 
 function showRefusal(errors: Record<string, unknown>): void {
-    if (isWrite.value && typeof errors.form === "string") showToast(errors.form);
+    if (isWrite.value && typeof errors.form === "string") showToast(errors.form, "danger");
 }
 </script>
 
 <template>
-    <div aria-live="polite" class="pointer-events-none fixed right-4 bottom-4 z-50">
-        <template v-if="shownToast">
-            <Toast :text="shownToast" />
-        </template>
+    <div
+        ref="region"
+        popover="manual"
+        aria-live="polite"
+        class="pointer-events-none fixed inset-auto right-4 bottom-4 m-0 flex flex-col items-end gap-2 overflow-visible border-0 bg-transparent p-0"
+        data-toast-region
+    >
+        <TransitionGroup
+            enter-active-class="transition duration-(--duration-pop) ease-journal motion-reduce:transition-none"
+            enter-from-class="translate-y-2 opacity-0"
+            leave-active-class="absolute transition duration-(--duration-pop) ease-journal motion-reduce:transition-none"
+            leave-to-class="translate-x-4 opacity-0"
+            move-class="transition-transform duration-(--duration-pop) ease-journal"
+        >
+            <template v-for="toast in shownToasts" :key="toast.id">
+                <Toast :text="toast.text" :tone="toast.tone" @close="dismissToast(toast.id)" />
+            </template>
+        </TransitionGroup>
     </div>
 </template>

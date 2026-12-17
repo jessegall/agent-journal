@@ -1,16 +1,26 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { showToast, shownToast } from "./toasts";
+import { beforeEach, expect, it } from "vitest";
+import { dismissToast, showToast, shownToasts } from "./toasts";
 
-beforeEach(() => vi.useFakeTimers());
-afterEach(() => vi.useRealTimers());
+beforeEach(() => (shownToasts.value = []));
 
-it("shows a notice for a few seconds, the newest replacing the one on screen", () => {
-    showToast("First");
-    showToast("Second");
+it("stacks the newest three toasts, oldest first, each with its tone", () => {
+    showToast("First", "info");
+    showToast("Second", "good");
+    showToast("Third", "danger");
+    showToast("Fourth", "good");
 
-    expect(shownToast.value).toBe("Second");
+    expect(shownToasts.value.map((toast) => [toast.text, toast.tone])).toEqual([
+        ["Second", "good"],
+        ["Third", "danger"],
+        ["Fourth", "good"],
+    ]);
+});
 
-    vi.advanceTimersByTime(4000);
+it("takes one toast off the screen and leaves the others", () => {
+    showToast("Kept", "info");
+    showToast("Closed", "info");
 
-    expect(shownToast.value).toBeNull();
+    dismissToast(shownToasts.value[1].id);
+
+    expect(shownToasts.value.map((toast) => toast.text)).toEqual(["Kept"]);
 });

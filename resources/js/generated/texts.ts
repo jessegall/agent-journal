@@ -54,6 +54,7 @@ export const texts = {
     "core.frontend.display.terminal_command.title": "Terminal",
     "core.frontend.echo.the_channel_sign_in": "Live updates could not connect (error :status).",
     "core.frontend.feedback.step_bars.step_of": "Step :step of :count",
+    "core.frontend.feedback.toast.close": "Close",
     "core.frontend.form.chip_input.add": "Add",
     "core.frontend.form.chip_input.add_to": "Add to :label",
     "core.frontend.form.chip_input.remove": "Remove :value",
