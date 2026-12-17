@@ -289,17 +289,19 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The messages that wait for the actor in every inbox it is a member of, oldest first in each inbox; read only in the
-     * inboxes that hold a message it has not read.
+     * One page of the messages that wait for the actor in the inboxes it is a member of, oldest first, from the first
+     * message numbered above the number.
      *
      * @param  Actor  $actor
+     * @param  int  $number
+     * @param  int  $limit
      * @return list<WaitingMessage>
      */
-    public function waitingMessagesOf(Actor $actor): array
+    public function waitingMessagesAfter(Actor $actor, int $number, int $limit): array
     {
         $memberInboxes = Inbox::query()->withMember($actor);
-        $unread = Message::queryUnder($memberInboxes)->unreadBy($actor);
-        $messages = $unread->writtenSinceJoinedBy($actor)->oldestFirst()->get();
+        $unread = Message::queryUnder($memberInboxes)->unreadBy($actor)->numberedAbove($number);
+        $messages = $unread->writtenSinceJoinedBy($actor)->oldestFirst()->limit($limit)->get();
 
         return $messages->map(WaitingMessage::fromMessage(...))->values()->all();
     }

@@ -16,7 +16,9 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
@@ -47,6 +49,7 @@ final class MessagesState extends ActorState
         private readonly InboxesApi $inboxes,
         private readonly MessageTextWriter $writer,
         private readonly ActorResolver $actors,
+        private readonly ReplyTriggerResolver $triggers,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -94,18 +97,21 @@ final class MessagesState extends ActorState
     // ----------[ Events ]----------
 
     /**
-     * Keeps a message another actor wrote in the inbox the agent's running turn is about.
+     * Keeps a message another actor wrote in the inbox the agent's running turn is about, and queues the agent's reply
+     * to a message a user wrote in one of its inboxes.
      *
      * @param  MessageCreated  $event
-     * @return iterable<never>
+     * @return Generator<mixed, ReplyToMessage>
      */
-    public function onMessageCreated(MessageCreated $event): iterable
+    public function onMessageCreated(MessageCreated $event): Generator
     {
         if ($this->isForRunningTurn($event)) {
             $this->inboxIdsByMessage[$event->messageId] = $event->inboxId;
         }
 
-        return [];
+        if ($this->isAskedToReply($event)) {
+            yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
+        }
     }
 
     /**
@@ -180,6 +186,20 @@ final class MessagesState extends ActorState
     private function isForRunningTurn(MessageCreated $event): bool
     {
         return $event->writerId !== $this->actorId && $this->worksIn($event->inboxId);
+    }
+
+    /**
+     * Whether a user wrote the message in an inbox the agent is a member of, which the agent answers.
+     */
+    private function isAskedToReply(MessageCreated $event): bool
+    {
+        if ($event->writerId === $this->actorId) {
+            return false;
+        }
+
+        $memberIds = $this->inboxes->memberIdsOf($event->inboxId);
+
+        return in_array($this->actorId, $memberIds, true) && $this->triggers->isTriggeredBy($event->writerId);
     }
 
     /**

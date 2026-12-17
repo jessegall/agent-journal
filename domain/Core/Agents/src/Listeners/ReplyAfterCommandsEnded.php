@@ -10,7 +10,6 @@ use App\Engine\Shell\ProcessReader;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -22,7 +21,6 @@ final readonly class ReplyAfterCommandsEnded
     public function __construct(
         private ProcessReader $processes,
         private ActorResolver $actors,
-        private InboxesApi $inboxes,
         private Dispatcher $jobs,
         private ReplyTriggerResolver $triggers,
     ) {}
@@ -41,9 +39,8 @@ final readonly class ReplyAfterCommandsEnded
         }
 
         $actor = $this->actors->actorOf($finished->actorId);
-        $waiting = $this->inboxes->waitingMessagesOf($actor);
 
-        foreach ($this->triggers->triggersOf($waiting) as $trigger) {
+        foreach ($this->triggers->triggersFor($actor) as $trigger) {
             $this->jobs->dispatch(new ReplyToMessage($actor->getKey(), $trigger->inboxId, $trigger->messageId));
         }
     }

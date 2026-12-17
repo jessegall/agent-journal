@@ -47,7 +47,6 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
-use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
@@ -66,7 +65,6 @@ use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
-use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -147,9 +145,6 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     public function listeners(): array
     {
         return [
-            MessageCreated::class => [
-                ReplyToNewMessage::class,
-            ],
             AccountEvent::class => [
                 MoveAgentsWithoutAccount::class,
             ],

@@ -9,7 +9,7 @@ use Domain\Core\Inboxes\Models\Message;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * A message that waits for a member in one of its inboxes, with who wrote it.
+ * A message that waits for a member in one of its inboxes, with who wrote it and its number.
  */
 final class WaitingMessage extends JournalDto
 {
@@ -20,6 +20,7 @@ final class WaitingMessage extends JournalDto
         public readonly string $messageId,
         #[Ulid]
         public readonly string $writerId,
+        public readonly int $number,
     ) {}
 
     /**
@@ -27,6 +28,6 @@ final class WaitingMessage extends JournalDto
      */
     public static function fromMessage(Message $message): self
     {
-        return new self($message->inbox_id, $message->id, $message->actor_id);
+        return new self($message->inbox_id, $message->id, $message->actor_id, $message->number);
     }
 }

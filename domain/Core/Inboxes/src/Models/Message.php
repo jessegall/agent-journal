@@ -578,6 +578,18 @@ final class Message extends ChildModel
     }
 
     /**
+     * Keeps the messages numbered above the number.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $number
+     */
+    #[Scope]
+    protected function numberedAbove(Builder $query, int $number): void
+    {
+        $query->where('number', '>', $number);
+    }
+
+    /**
      * Keeps the messages written in an inbox since the actor joined it.
      *
      * @param  Builder<self>  $query
