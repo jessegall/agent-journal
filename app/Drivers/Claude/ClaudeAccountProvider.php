@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Drivers\Claude\Dto\ClaudeAccountStatus;
 use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
@@ -19,7 +18,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Claude's logins: a pasted setup token, or its own login, whose authorize address gives a code to paste back.
+ * Claude's login: claude setup-token, whose authorize address gives a code to paste back and which prints the token
+ * the login is written from.
  */
 final readonly class ClaudeAccountProvider extends AccountProvider
 {
@@ -29,14 +29,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public const string KEY = 'claude';
 
     /**
-     * The command that signs in to Claude with a long-lived token.
+     * The long-lived token claude setup-token prints once its sign-in is done.
      */
-    private const string SETUP_TOKEN_COMMAND = 'claude setup-token';
-
-    /**
-     * The file Claude's login command writes its status output to, in the login folder.
-     */
-    private const string STATUS_FILE = 'account-status.json';
+    private const string SETUP_TOKEN_PATTERN = '~sk-ant-oat01-[A-Za-z0-9_-]+~';
 
     /**
      * {@inheritDoc}
@@ -227,22 +222,6 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     {
         return [
             AccountSignInData::byLogin(__('core.drivers.claude.account.sign_ins.title.sign_in_with'), __('core.drivers.claude.account.sign_ins.line.sign_in_on')),
-            AccountSignInData::bySecret(__('core.drivers.claude.account.sign_ins.title.setup_token'), __('core.drivers.claude.account.sign_ins.line.run_claude_setup'), 'Subscription', __('core.drivers.claude.account.sign_ins.secret_label'), $this->setupTokenSteps(), new Some(self::SETUP_TOKEN_COMMAND)),
-        ];
-    }
-
-    /**
-     * What the user does to get a setup token, in order.
-     *
-     * @return list<string>
-     */
-    private function setupTokenSteps(): array
-    {
-        return [
-            __('core.drivers.claude.account.setup_token_steps.open_terminal'),
-            __('core.drivers.claude.account.setup_token_steps.run_command'),
-            __('core.drivers.claude.account.setup_token_steps.sign_in'),
-            __('core.drivers.claude.account.setup_token_steps.paste_token'),
         ];
     }
 
@@ -252,18 +231,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function accountNameIn(string $login): Option
     {
-        $status = ClaudeAccountStatus::from(json_decode($login, true));
-
-        return Option::fromValue($status->email);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function accountNameFile(): string
-    {
-        return self::STATUS_FILE;
+        return None::create();
     }
 
     /**
@@ -276,13 +244,12 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         $input = '/tmp/journal-sign-in-input';
         $feed = "until [ -s {$reply} ]; do sleep 1; done; cat {$reply}; printf '\\r'; sleep 60";
 
-        $status = $this->loginFolder().'/'.self::STATUS_FILE;
-        $login = "script -qfec 'claude auth login --claudeai' /dev/null < {$input}";
+        $login = "script -qfec 'stty cols 1000; claude setup-token' /dev/null < {$input}";
 
         return [
             'sh',
             '-c',
-            "mkfifo {$input}; { {$feed}; } > {$input} & {$login}; claude auth status > {$status}",
+            "mkfifo {$input}; { {$feed}; } > {$input} & {$login}",
         ];
     }
 
@@ -385,6 +352,22 @@ final readonly class ClaudeAccountProvider extends AccountProvider
                 ],
             ],
         ], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function loginOf(string $output, Option $writtenLogin): Option
+    {
+        $plain = EscapeRemover::plainTextOf($output);
+        $isFound = preg_match(self::SETUP_TOKEN_PATTERN, $plain, $match) === 1;
+
+        if (! $isFound) {
+            return None::create();
+        }
+
+        return new Some($this->loginFileContentsFor($match[0]));
     }
 
     /**

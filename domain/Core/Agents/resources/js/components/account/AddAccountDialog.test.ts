@@ -142,6 +142,30 @@ describe("AddAccountDialog", () => {
         view.unmount();
     });
 
+    it("opens the sign-in page by itself once the login gives its address", async () => {
+        const tab = { location: { href: "" }, close: vi.fn() };
+        const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[] },
+            attachTo: document.body,
+        });
+        post.mockImplementation(async (url: string, options: { onSuccess?: () => void }) => {
+            if (url !== dialog.loginUrl) return;
+
+            await view.setProps({ accountLogins: [waitingLogin] });
+            options.onSuccess?.();
+        });
+
+        await chooseSignIn(0);
+        await flushPromises();
+
+        expect(open).toHaveBeenCalledWith("", "_blank");
+        expect(tab.location.href).toBe(waitingLogin.challengeUrl);
+        expect(tab.close).not.toHaveBeenCalled();
+        open.mockRestore();
+        view.unmount();
+    });
+
     it("goes on with the sign-in its address names, and starts again after one that failed", async () => {
         const view = mount(AddAccountDialog, {
             props: { addAccount: dialog, accountLogins: [waitingLogin] },

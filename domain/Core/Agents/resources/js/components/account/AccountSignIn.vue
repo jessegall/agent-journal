@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import AccountChoice from "./AccountChoice.vue";
 import AccountLoginStep from "./AccountLoginStep.vue";
@@ -39,6 +39,7 @@ const method = ref(firstMethod());
 const isSendingCode = ref(false);
 const followedLoginId = ref<string | null>(RUNNING?.id ?? null);
 const isStarting = ref(false);
+const signInTab = shallowRef<Window | null>(null);
 
 const secretForm = useForm({
     provider: provider.value,
@@ -80,6 +81,10 @@ watch(isConnected, (connected) => {
     if (connected) router.reload({ only: ["accounts"] });
 });
 
+watch(() => login.value?.challengeUrl, showSignInPage);
+
+watch(() => login.value?.status, closeUnusedSignInTab);
+
 // ----------[ Lifecycle ]----------
 
 onBeforeUnmount(cancelRunningLogin);
@@ -107,12 +112,27 @@ function connect(): void {
 }
 
 function startLogin(): void {
+    signInTab.value = window.open("", "_blank");
     isStarting.value = true;
     loginForm.post(props.dialog.loginUrl, {
         preserveScroll: true,
         onSuccess: () => (followedLoginId.value = props.logins[0]?.id ?? null),
         onFinish: () => (isStarting.value = false),
     });
+}
+
+function showSignInPage(address: string | null | undefined): void {
+    if (!address || !signInTab.value) return;
+
+    signInTab.value.location.href = address;
+    signInTab.value = null;
+}
+
+function closeUnusedSignInTab(status: string | undefined): void {
+    if (status !== "failed") return;
+
+    signInTab.value?.close();
+    signInTab.value = null;
 }
 
 function chooseAgain(): void {

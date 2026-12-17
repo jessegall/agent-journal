@@ -1,0 +1,12 @@
+7[r8[?25h[?25l[?2004h[?2031h[?1004hWelcome[9Gto[12GClaude[19GCode[24Gv2.1.348
+
+[2GThis[7Gwill[12Gguide[18Gyou[22Gthrough[30Glong-lived[41G(1-year)[50Gauth[55Gtoken[61Gsetup[67Gfor[71Gyour
+[2GClaude[9Gaccount.[18GClaude[25Gsubscription[38Grequired.
+
+[>0q[?u]7501;?[c[2GBrowser[10Gdidn't[17Gopen?[23GUse[27Gthe[31GURL[35Gbelow[41Gto[44Gsign[49Gin[52G(c[55Gto[58Gcopy)
+
+]8;id=fake0001;https://claude.ai/oauth/authorize?z-FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKhttps://claude.ai/oauth/authorize?z-FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAK]8;;
+
+[2GPaste[8Gcode[13Ghere[18Gif[21Gprompted
+[2G>[4G[7m [27m
+[3C[1A

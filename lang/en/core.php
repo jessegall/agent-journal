@@ -204,14 +204,7 @@ return [
     // ----------[ Drivers ]----------
 
     'drivers.claude.account.label' => 'Claude',
-    'drivers.claude.account.setup_token_steps.open_terminal' => 'Open a terminal anywhere on your machine. It does not have to be in a project.',
-    'drivers.claude.account.setup_token_steps.paste_token' => 'Paste the token it prints here.',
-    'drivers.claude.account.setup_token_steps.run_command' => 'Type the command below.',
-    'drivers.claude.account.setup_token_steps.sign_in' => 'Sign in when it asks.',
-    'drivers.claude.account.sign_ins.line.run_claude_setup' => 'Run claude setup-token on a machine where you use Claude and paste the token it prints.',
     'drivers.claude.account.sign_ins.line.sign_in_on' => 'Sign in on Claude\'s site, then paste the code it gives you.',
-    'drivers.claude.account.sign_ins.secret_label' => 'Setup token',
-    'drivers.claude.account.sign_ins.title.setup_token' => 'Setup token',
     'drivers.claude.account.sign_ins.title.sign_in_with' => 'Sign in with Claude',
     'drivers.claude.account.tool_labels.agent' => 'Started a subagent',
     'drivers.claude.account.tool_labels.bash' => 'Ran a command',

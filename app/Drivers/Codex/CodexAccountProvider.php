@@ -363,6 +363,15 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function loginOf(string $output, Option $writtenLogin): Option
+    {
+        return $writtenLogin;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function sessionsPathInContainer(): string
     {
         return '/home/agent/.codex/sessions';

@@ -114,10 +114,11 @@ final readonly class DockerLoginLauncher implements LoginLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function finish(string $loginId, AccountProvider $provider, string $containerId): Option
+    public function finish(string $loginId, AccountProvider $provider, string $containerId, string $output): Option
     {
         $loginPath = $this->configFolderOf($loginId).'/'.$provider->loginFile();
-        $login = Option::fromValue($loginPath)->filter($this->files->exists(...))->map($this->files->get(...));
+        $writtenLogin = Option::fromValue($loginPath)->filter($this->files->exists(...))->map($this->files->get(...));
+        $login = $provider->loginOf($output, $writtenLogin);
 
         foreach ($login as $written) {
             $this->logins->write($loginId, $provider, $written);

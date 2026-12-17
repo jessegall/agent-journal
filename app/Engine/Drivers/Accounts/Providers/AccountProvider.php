@@ -259,6 +259,15 @@ abstract readonly class AccountProvider implements Castable
     abstract public function loginFileContentsFor(string $secret): string;
 
     /**
+     * The login a finished sign-in leaves, from what its command printed or the login file it wrote; none without one.
+     *
+     * @param  string  $output
+     * @param  Option<string>  $writtenLogin
+     * @return Option<string>
+     */
+    abstract public function loginOf(string $output, Option $writtenLogin): Option;
+
+    /**
      * Where the provider's program keeps its sessions' transcripts, which a later run resumes from.
      */
     abstract public function sessionsPathInContainer(): string;

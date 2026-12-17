@@ -49,9 +49,10 @@ interface LoginLauncher
      * @param  string  $loginId
      * @param  AccountProvider  $provider
      * @param  string  $containerId
+     * @param  string  $output
      * @return Option<string>
      */
-    public function finish(string $loginId, AccountProvider $provider, string $containerId): Option;
+    public function finish(string $loginId, AccountProvider $provider, string $containerId, string $output): Option;
 
     /**
      * Stops and removes the program of a login the user left, keeping nothing it wrote.

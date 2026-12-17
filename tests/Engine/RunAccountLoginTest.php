@@ -19,6 +19,7 @@ use App\Engine\Drivers\Accounts\Jobs\WatchAccountLogin;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -32,9 +33,9 @@ use Tests\Drivers\SeenFileSource;
 final class RunAccountLoginTest extends EngineTestCase
 {
     /**
-     * What Claude prints when it waits for the sign-in code.
+     * A long-lived token in the shape claude setup-token prints once its sign-in is done.
      */
-    private const string CODE_PROMPT = 'Paste code here';
+    private const string SETUP_TOKEN = 'sk-ant-oat01-FAKEFAKEFAKEFAKE_fake-0001';
 
     public function test_a_login_runs_on_the_sign_in_worker_and_image_builds_on_the_image_workers(): void
     {
@@ -75,12 +76,11 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertSame(['codex', 'login', '--device-auth'], $docker->startedContainers[0]->command);
     }
 
-    public function test_a_claude_login_that_exits_without_a_login_fails_with_its_last_words(): void
+    public function test_a_claude_login_runs_setup_token_and_fails_when_it_ends_without_a_token(): void
     {
         $this->accountsRoot();
 
-        $this->dockerPlaying('claude-login.txt');
-
+        $docker = $this->dockerPlaying('claude-setup-token.txt');
         $login = $this->startedLogin(new ClaudeAccountProvider());
 
         $this->runLogin($login);
@@ -90,26 +90,27 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertSame(AccountLoginStatus::Failed, $login->status);
         $this->assertStringStartsWith('https://claude.ai/oauth/authorize?', $login->challenge_url->get());
         $this->assertTrue($login->challenge_code->isEmpty());
-        $this->assertStringContainsString(self::CODE_PROMPT, $login->failure->get());
+        $this->assertStringContainsString('claude setup-token', $docker->startedContainers[0]->command[2]);
         $this->assertNull(Account::query()->find($login->id));
     }
 
-    public function test_a_claude_login_names_its_account_by_the_email_of_its_status_output(): void
+    public function test_a_claude_login_connects_the_account_with_the_token_setup_token_printed(): void
     {
         $root = $this->accountsRoot();
+        $docker = $this->dockerPlaying('claude-setup-token.txt');
 
-        $this->dockerPlaying('claude-login.txt');
+        $docker->output .= self::SETUP_TOKEN."\r\n";
 
         $login = $this->startedLogin(new ClaudeAccountProvider());
 
-        mkdir("{$root}/logins/{$login->id}/config", 0777, true);
-
-        file_put_contents("{$root}/logins/{$login->id}/config/.credentials.json", '{"claudeAiOauth":{"accessToken":"fake"}}');
-        file_put_contents("{$root}/logins/{$login->id}/config/account-status.json", (string) file_get_contents(base_path('tests/Recordings/Accounts/claude-auth-status.json')));
-
         $this->runLogin($login);
 
-        $this->assertSame('octo@example.test', Account::query()->findOrFail($login->id)->label);
+        $login->refresh();
+
+        $written = new ClaudeAccountProvider()->loginFileContentsFor(self::SETUP_TOKEN);
+
+        $this->assertSame(AccountLoginStatus::Connected, $login->status);
+        $this->assertSame($written, file_get_contents("{$root}/{$login->id}/.credentials.json"));
     }
 
     public function test_a_claude_login_whose_code_the_program_refused_fails_with_a_reason_its_page_shows(): void
@@ -190,6 +191,7 @@ final class RunAccountLoginTest extends EngineTestCase
         $started = $this->dispatch(new StartAccountLoginCommand($data));
 
         Queue::assertPushed(RunAccountLogin::class);
+        $this->assertInstanceOf(AccountLoginResource::class, $started);
 
         return AccountLogin::query()->findOrFail($started->id);
     }

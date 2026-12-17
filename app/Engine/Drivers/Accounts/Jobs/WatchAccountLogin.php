@@ -121,7 +121,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         bool $isRunning,
     ): void {
         $nameSource = $launcher->accountNameSourceOf($login->id, $login->provider);
-        $written = $launcher->finish($login->id, $login->provider, $this->containerId);
+        $written = $launcher->finish($login->id, $login->provider, $this->containerId, $output);
         $failure = $this->failureOf($output, $isRunning);
         $accountName = $nameSource->flatMap($login->provider->accountNameIn(...));
 
