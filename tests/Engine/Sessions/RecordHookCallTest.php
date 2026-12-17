@@ -65,6 +65,22 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertRaised(TurnEnded::class, static fn (TurnEnded $event): bool => $event->turnId === $stop->turnId->get());
     }
 
+    public function test_a_call_after_a_stop_that_went_through_opens_no_terminal_turn(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+
+        $this->record($runId, 'UserPromptSubmit');
+
+        $this->assertTrue(DriverRun::query()->findOrFail($runId)->isTurnOpen());
+        $this->assertTrue(DriverRun::query()->whereKey($runId)->inTurn()->exists());
+
+        $this->record($runId, 'Stop');
+        $this->recordPayload($runId, 'subagent stop');
+
+        $this->assertFalse(DriverRun::query()->findOrFail($runId)->isTurnOpen());
+        $this->assertFalse(DriverRun::query()->whereKey($runId)->inTurn()->exists());
+    }
+
     public function test_a_recorded_native_child_is_reported_in_order_under_one_key_at_its_start_and_stop(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);

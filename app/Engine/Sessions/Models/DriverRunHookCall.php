@@ -221,6 +221,17 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
+     * Limits the query to the prompts and the stops, which open and close a turn.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function turnBounds(Builder $query): void
+    {
+        $query->whereIn('event', [HookType::PromptSubmitted->value, HookType::StopRequested->value]);
+    }
+
+    /**
      * Limits the query to the calls whose stop the journal refused, in their order.
      *
      * @param  Builder<self>  $query

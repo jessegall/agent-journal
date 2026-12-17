@@ -341,11 +341,16 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether a turn of the program runs now: its newest hook call is a prompt, a tool or a stop it refused, and no
-     * stop ended it since.
+     * Whether a turn of the program runs now: its newest prompt or stop is a prompt or a stop the journal refused, so a
+     * call after an ended turn, such as a subagent that finishes late, opens none; a run with neither yet, as one that
+     * joined a turn already running, is in a turn while its newest hook call belongs to one.
      */
     public function isTurnOpen(): bool
     {
+        foreach ($this->firstNewestTurnBound() as $bound) {
+            return self::opensTurn($bound);
+        }
+
         return $this->firstNewestHookCall()->map(self::isTurnCall(...))->getOrElse(false);
     }
 
@@ -533,6 +538,16 @@ final class DriverRun extends RootModel
     public function newestHookCalls(): HasMany
     {
         return $this->hookCalls()->newestNumberFirst();
+    }
+
+    /**
+     * The prompts and stops of the run, the newest first: the newest says whether a turn runs.
+     *
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function newestTurnBounds(): HasMany
+    {
+        return $this->hookCalls()->turnBounds()->newestNumberFirst();
     }
 
     /**
@@ -840,8 +855,8 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to terminal runs whose last hook call keeps a turn open: a prompt or a tool call, or a stop it
-     * refused.
+     * Limits the runs to terminal runs in a turn: their newest prompt or stop is a prompt or a stop it refused; a run
+     * with neither yet is in a turn while its newest hook call belongs to one. isTurnOpen reads the same.
      *
      * @param  Builder<self>  $run
      */
@@ -850,15 +865,22 @@ final class DriverRun extends RootModel
         $turnEvents = array_map(static fn (HookType $type): string => $type->value, self::TURN_EVENTS);
         $placeholders = implode(', ', array_fill(0, count($turnEvents), '?'));
 
+        $newestBoundOpensTurn = 'select h.event = ? or h.refusal is not null from driver_run_hook_calls h'
+            .' where h.driver_run_id = driver_runs.id and h.event in (?, ?) order by h.number desc limit 1';
         $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
             .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
 
         $events = [
+            HookType::PromptSubmitted->value,
+            HookType::PromptSubmitted->value,
+            HookType::StopRequested->value,
             ...$turnEvents,
             HookType::StopRequested->value,
         ];
 
-        $run->where('type', DriverRunType::Terminal)->whereRaw("({$lastCallKeepsTurnOpen}) = true", $events);
+        $isInTurn = "coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true";
+
+        $run->where('type', DriverRunType::Terminal)->whereRaw($isInTurn, $events);
     }
 
     /**
@@ -965,6 +987,14 @@ final class DriverRun extends RootModel
         ];
 
         return NativeSubagentData::from($values);
+    }
+
+    /**
+     * Whether the prompt or stop leaves a turn open: a prompt, or a stop the journal refused.
+     */
+    private static function opensTurn(DriverRunHookCall $bound): bool
+    {
+        return $bound->event === HookType::PromptSubmitted->value || $bound->refusal->isDefined();
     }
 
     /**
