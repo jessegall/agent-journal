@@ -33,13 +33,19 @@ final class DispatchedAgentData extends JournalData
      */
     public static function of(Agent $child, Agent $parent, ProjectCheckout $checkout, string $inboxId): self
     {
+        $mode = DispatchMode::Worktree;
+
+        if ($checkout->isReadOnly()) {
+            $mode = DispatchMode::Direct;
+        }
+
         return new self(
             $child->number,
             $parent->number,
             $inboxId,
             $checkout->project_id,
             $checkout->id,
-            DispatchMode::Direct,
+            $mode,
             $checkout->isReadOnly(),
             $checkout->status,
             $checkout->branch,

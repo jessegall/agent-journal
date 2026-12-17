@@ -354,7 +354,7 @@ return [
     'mcp.tools.index.description' => 'Lists the projects a page at a time, newest first, with their number and name.',
     'mcp.tools.dispatch.description' => 'Starts a subagent of yours on a profile with one job. It gets its own number and an inbox with you, whose first message is the work, and works in your project folder. A repeated call with the same work or key gives back the first receipt.',
     'mcp.tools.dispatch.key' => 'A key of up to 120 characters that names this job, so calling again with it gives back the first receipt. Use a new key for new work.',
-    'mcp.tools.dispatch.mode' => 'direct to work in your folder, worktree for a folder of its own. Leave it out to choose by the profile.',
+    'mcp.tools.dispatch.mode' => 'direct to read your folder, worktree for a copy of the project on a branch of its own. Leave it out to choose by the profile: a subagent that changes files gets its own copy.',
     'mcp.tools.dispatch.name' => 'The subagent\'s name, up to 120 characters.',
     'mcp.tools.dispatch.profile' => 'The number of the profile the subagent works by, from profiles_index.',
     'mcp.tools.dispatch.work' => 'The job, up to 20000 characters. It becomes the first message of your inbox with the subagent.',
@@ -528,6 +528,5 @@ return [
     'dispatch.arguments' => 'agents_dispatch takes only profile, name, work, workspaceMode and requestKey. Leave out the others: the subagent works for you, in your folder.',
     'dispatch.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',
     'dispatch.no_checkout' => 'A subagent works in your project folder, and this turn has none. Choose a project with project_checkouts_create, then dispatch in your next turn.',
-    'dispatch.worktree_unavailable' => 'Subagents that change files are not available yet. Choose a profile that only reads, or do the change yourself.',
     'dispatch.writer_needs_tree' => 'A writer needs a worktree. Choose Worktree.',
 ];

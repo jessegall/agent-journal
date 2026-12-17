@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\DispatchAgentData;
+use Domain\Projects\Data\DispatchedAgentData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -25,6 +33,7 @@ trait SeedsNativeHosts
 {
     use EndsStorageWork;
     use RecordsNativeChildren;
+    use SeedsProfiles;
     use SeedsStorage;
 
     /**
@@ -56,5 +65,36 @@ trait SeedsNativeHosts
     private function mountedRunOf(AgentResource $host, string $program): string
     {
         return $this->runOf($host->actorId, $program, new Some(ProjectFolderSource::FOLDER));
+    }
+
+    /**
+     * The actor of a journal subagent the host started from its run with a profile whose agents only read.
+     */
+    private function readerOf(AgentResource $host, string $runId): Actor
+    {
+        $profile = $this->profile([
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+            'access' => [
+                'tools' => [
+                    'read',
+                ],
+            ],
+        ]);
+        $data = DispatchAgentData::from(['name' => 'Ada', 'work' => 'Read the routes.']);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
+
+        $receipt = $this->asActor($hostActor, function () use ($runId, $profile, $data): DispatchedAgentData {
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+
+            return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
+        });
+
+        $child = $this->domain(AgentsApi::class)->subagents('task:7', 1)->items()[0];
+
+        $this->assertSame($receipt->agent, $child->number);
+
+        return $this->domain(ActorsApi::class)->findOrFail($child->actor_id);
     }
 }

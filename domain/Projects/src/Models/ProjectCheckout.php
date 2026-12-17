@@ -214,6 +214,16 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
+     * Links the checkout to the inbox of the journal subagent's assignment it was made for.
+     */
+    public function linkAssignment(string $inboxId): void
+    {
+        $this->assignment_inbox_id = Some::create($inboxId);
+
+        $this->save();
+    }
+
+    /**
      * Whether the actor only reads the checkout, as a journal subagent that does not change files.
      */
     public function isReadOnly(): bool

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ToolTest;
@@ -14,9 +15,10 @@ use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Enums\CheckoutRole;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Mcp\Tools\DispatchAgentTool;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
@@ -28,7 +30,6 @@ use PhpOption\None;
 final class DispatchAgentToolTest extends EngineTestCase
 {
     use SeedsNativeHosts;
-    use SeedsProfiles;
 
     private const string WORK = "Review the checkout changes.\n\nRead `src/` and say what breaks.";
 
@@ -37,7 +38,7 @@ final class DispatchAgentToolTest extends EngineTestCase
     {
         parent::setUp();
 
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([ReplyToMessage::class, PrepareProjectCheckout::class]);
     }
 
     public function test_one_call_starts_a_named_reader_with_the_work_as_its_first_message(): void
@@ -69,14 +70,32 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 2);
     }
 
-    public function test_a_profile_that_changes_files_is_refused_and_nothing_is_made(): void
+    public function test_a_subagent_that_changes_files_gets_a_separate_copy_on_its_own_branch(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        $this->dispatchAs($host, $runId, ['profile' => $writer, 'name' => 'Ada', 'work' => self::WORK])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('project_checkouts', [
+            'project_id' => $checkout->project_id,
+            'mode' => FolderMode::SeparateCopy->value,
+            'role' => CheckoutRole::Ordinary->value,
+            'status' => ProjectCheckoutStatus::Preparing->value,
+        ]);
+        $this->assertDatabaseMissing('project_checkouts', ['shared_from_id' => $checkout->id]);
+        Queue::assertPushed(PrepareProjectCheckout::class);
+    }
+
+    public function test_a_writer_in_the_parents_folder_is_refused_and_nothing_is_made(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
         $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+        $arguments = ['profile' => $writer, 'name' => 'Ada', 'work' => self::WORK, 'workspaceMode' => 'direct'];
 
-        $this->dispatchAs($host, $runId, ['profile' => $writer, 'name' => 'Ada', 'work' => self::WORK])
-            ->assertHasErrors([ProjectRefused::dispatch('worktree_unavailable')->getMessage()]);
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([ProjectRefused::dispatch('writer_needs_tree')->getMessage()]);
 
         $this->assertDatabaseCount('agents', 1);
         $this->assertDatabaseCount('messages', 0);

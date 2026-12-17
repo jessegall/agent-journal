@@ -7,10 +7,13 @@ namespace Domain\Projects\Commands\DispatchAgent;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Docker\VolumeDiskReader;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Settings\InstallationId;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentData;
@@ -23,13 +26,18 @@ use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\DispatchAgentData;
 use Domain\Projects\Data\DispatchedAgentData;
 use Domain\Projects\Dto\CheckoutPlacement;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectRunCheckout;
+use Generator;
+use Illuminate\Container\Attributes\Config;
 
 #[Handles(DispatchAgentCommand::class)]
 #[RequiresOptionalDomain(ProfilesDomain::class)]
@@ -41,12 +49,22 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private AgentsApi $agents,
         private InboxesApi $inboxes,
         private ProfilesApi $profiles,
+        private VolumeDiskReader $disk,
+        private InstallationId $installation,
+        #[Config('journal.projects.volume_bytes')]
+        private int $neededBytes,
     ) {}
 
     /**
-     * The receipt of the new subagent, or the first receipt of the same request.
+     * The receipt of the new subagent, or the first receipt of the same request; a subagent that changes files gets a
+     * separate copy of the project on its own branch, prepared by its job after the commit.
+     *
+     * @param  DispatchAgentCommand  $command
+     * @param  Actor  $actor
+     * @param  DispatchAgentData  $data
+     * @return Generator<mixed, PrepareProjectCheckout, mixed, DispatchedAgentData>
      */
-    public function handle(DispatchAgentCommand $command, Actor $actor, DispatchAgentData $data): DispatchedAgentData
+    public function handle(DispatchAgentCommand $command, Actor $actor, DispatchAgentData $data): Generator
     {
         $origin = $this->current->origin()->getOrThrow(ProjectRefused::dispatch('live_run'));
         $parent = $this->agents->forActor($actor)->getOrThrow(ProjectRefused::dispatch('live_run'));
@@ -62,7 +80,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $profile = $this->profiles->lockedOffered($command->profileId)->getOrThrow(ProfileRefused::unavailable());
         $owner = $this->mountedCheckoutOf($origin);
 
-        $this->assertDirect($data->modeFor($profile->access->writesFiles()));
+        $mode = $data->modeFor($profile->access->writesFiles());
 
         $account = Account::query()
             ->heldFor($profile->program)
@@ -81,10 +99,20 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $this->agents->assignSubagent($actor->getKey(), $childActorId, $conversation->inboxId, $brief->id, $request);
 
         $childActor = $this->actors->findOrFail($conversation->agentActorId);
-        $share = ProjectCheckout::createShare($childActor, $owner, CheckoutPlacement::reader($conversation->inboxId));
         $child = $this->agents->forActor($childActor)->get();
 
-        return DispatchedAgentData::of($child, $parent, $share, $conversation->inboxId);
+        if ($mode->is(DispatchMode::Direct)) {
+            $placement = CheckoutPlacement::reader($conversation->inboxId);
+            $share = ProjectCheckout::createShare($childActor, $owner, $placement);
+
+            return DispatchedAgentData::of($child, $parent, $share, $conversation->inboxId);
+        }
+
+        $copy = $this->copyFor($childActor, $owner->project, $conversation->inboxId);
+
+        yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
+
+        return DispatchedAgentData::of($child, $parent, $copy, $conversation->inboxId);
     }
 
     /**
@@ -121,13 +149,18 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Refuses a worktree, which a subagent that changes files needs and which is not offered yet.
+     * The subagent's separate copy of the project, on a branch of its own, linked to its assignment.
      */
-    private function assertDirect(DispatchMode $mode): void
+    private function copyFor(Actor $child, Project $project, string $inboxId): ProjectCheckout
     {
-        if ($mode->is(DispatchMode::Worktree)) {
-            throw ProjectRefused::dispatch('worktree_unavailable');
-        }
+        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
+        $space = $this->disk->space();
+        $installationId = $this->installation->value();
+        $copy = $project->startCheckoutFor($child, $data, [], [], $installationId, $space, $this->neededBytes);
+
+        $copy->linkAssignment($inboxId);
+
+        return $copy;
     }
 
     /**
