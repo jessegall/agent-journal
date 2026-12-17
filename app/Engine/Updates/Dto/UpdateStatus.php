@@ -129,15 +129,15 @@ final class UpdateStatus extends JournalDto
     }
 
     /**
-     * Whether an update works at the time: the updater wrote that one runs and said so again within the last seconds,
-     * so the flag of an updater that stopped short runs out by itself.
+     * Whether an update works at the time: the updater wrote that one runs, and its heartbeat, when it writes one, came
+     * within the last seconds, so the flag of an updater that stopped short runs out by itself.
      */
     public function isUpdating(CarbonImmutable $now): bool
     {
         $cutoff = $now->subSeconds(self::BEAT_SECONDS);
-        $isBeating = $this->beat->filterNot($cutoff->isAfter(...))->isDefined();
+        $hasStoppedBeating = $this->beat->filter($cutoff->isAfter(...))->isDefined();
 
-        return $this->isRunning && $isBeating;
+        return $this->isRunning && ! $hasStoppedBeating;
     }
 
     /**

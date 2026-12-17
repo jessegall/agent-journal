@@ -66,6 +66,18 @@ final class AppContextTest extends TestDomainTestCase
         $this->assertStringContainsString($group, $barListeners);
     }
 
+    public function test_an_update_of_an_updater_that_writes_no_heartbeat_shows_as_working(): void
+    {
+        $this->writeStatus("running=yes\nresult=running\nstep=build");
+
+        $user = $this->user();
+
+        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('system.isUpdating', true)
+            ->where('updateBar.state', UpdateBarStatus::Working->value)
+            ->etc());
+    }
+
     public function test_an_update_whose_updater_stopped_writing_shows_as_not_working(): void
     {
         $this->writeStatus("running=yes\nbeat=".(time() - 120));
