@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\States;
 
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\SubagentState;
@@ -83,6 +84,17 @@ final class SubagentStateTest extends EngineTestCase
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         $this->asActor($parent, fn (): mixed => $this->dispatch(new DeleteMessageCommand($inboxId, $briefId)));
+        $this->openRun($child, InboxSubject::of($inboxId));
+
+        $this->assertStringNotContainsString(__('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 1]), $this->sessionStartOf($child)->context);
+    }
+
+    public function test_deleting_the_parent_ends_the_work(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $agents = $this->domain(AgentsApi::class);
+
+        $agents->delete($agents->forActor($parent)->get()->id);
         $this->openRun($child, InboxSubject::of($inboxId));
 
         $this->assertStringNotContainsString(__('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 1]), $this->sessionStartOf($child)->context);

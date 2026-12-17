@@ -64,4 +64,23 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $this->assertStringNotContainsString(self::ANSWER, $this->toolRequestOf($parent)->context);
     }
+
+    public function test_26_answers_come_as_the_oldest_25_in_order_and_then_the_last(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        foreach (range(1, 26) as $number) {
+            $this->asActor($child, fn (): string => $this->write($inboxId, "Answer {$number}."));
+        }
+
+        $this->openRun($parent, 'task:7');
+
+        $first = $this->toolRequestOf($parent)->context;
+        $second = $this->toolRequestOf($parent)->context;
+
+        $this->assertLessThan(strpos($first, 'Answer 25.'), strpos($first, 'Answer 1.'));
+        $this->assertStringNotContainsString('Answer 26.', $first);
+        $this->assertStringContainsString('Answer 26.', $second);
+        $this->assertStringNotContainsString('Answer 25.', $second);
+    }
 }

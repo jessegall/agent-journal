@@ -11,6 +11,7 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -99,6 +100,35 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->assertDatabaseCount('agents', 1);
         $this->assertDatabaseCount('messages', 0);
+    }
+
+    public function test_a_retry_after_the_subagent_was_deleted_is_refused_and_a_new_key_starts_fresh_work(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $arguments = ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK, 'requestKey' => 'review'];
+        $agents = $this->domain(AgentsApi::class);
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
+        $agents->delete($agents->subagents('task:7', 1)->items()[0]->id);
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([ProjectRefused::dispatch('assignment_gone')->getMessage()]);
+        $this->dispatchAs($host, $runId, [...$arguments, 'requestKey' => 'review-again'])->assertHasNoErrors();
+    }
+
+    public function test_a_storage_refusal_after_the_subagent_was_started_leaves_no_agent_or_message(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        config(['journal.projects.volume_bytes' => PHP_INT_MAX]);
+
+        $this->dispatchAs($host, $runId, ['profile' => $writer, 'name' => 'Ada', 'work' => self::WORK])->assertHasErrors();
+
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('messages', 0);
+        $this->assertDatabaseCount('agent_assignments', 0);
     }
 
     public function test_an_argument_the_tool_does_not_take_is_refused(): void

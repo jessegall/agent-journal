@@ -13,6 +13,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\States\Concerns\EndsWhenAnswered;
 use Domain\Core\Inboxes\Events\MessageDeleted;
@@ -33,6 +34,11 @@ final class SubagentState extends ActorState
      * The inbox of the assignment.
      */
     public string $inboxId = '';
+
+    /**
+     * The actor of the parent that gave the work.
+     */
+    public string $parentActorId = '';
 
     /**
      * The parent's brief, the first message of the inbox.
@@ -99,6 +105,21 @@ final class SubagentState extends ActorState
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Ends the assignment when the parent agent was deleted, so no reminder or answer is owed to it any more.
+     *
+     * @param  AgentDeleted  $event
+     * @return list<never>
+     */
+    public function onAgentDeleted(AgentDeleted $event): array
+    {
+        if ($event->actorId === $this->parentActorId) {
+            $this->isDone = true;
+        }
+
+        return [];
+    }
 
     /**
      * Ends the assignment when the parent deleted its brief, and goes back to the brief when it deleted a later message.

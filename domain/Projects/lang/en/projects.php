@@ -526,6 +526,7 @@ return [
 
     'dispatch.account' => 'There is no account for this profile\'s driver. Connect one under Accounts, then dispatch again.',
     'dispatch.arguments' => 'agents_dispatch takes only profile, name, work, workspaceMode and requestKey. Leave out the others: the subagent works for you, in your folder.',
+    'dispatch.assignment_gone' => 'The subagent of this request was deleted. To start the work again, call agents_dispatch with a new requestKey.',
     'dispatch.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',
     'dispatch.no_checkout' => 'A subagent works in your project folder, and this turn has none. Choose a project with project_checkouts_create, then dispatch in your next turn.',
     'dispatch.writer_needs_tree' => 'A writer needs a worktree. Choose Worktree.',

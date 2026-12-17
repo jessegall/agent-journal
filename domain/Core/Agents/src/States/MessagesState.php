@@ -74,6 +74,7 @@ final class MessagesState extends ActorState
         foreach ($this->assignmentBriefedBy($event) as $assignment) {
             $values = [
                 'inboxId' => $event->inboxId,
+                'parentActorId' => $event->writerId,
                 'briefId' => $assignment->message_id,
                 'questionId' => $event->messageId,
                 'questionNumber' => $event->number,
@@ -105,6 +106,7 @@ final class MessagesState extends ActorState
         if ($event->actorId === $this->actorId) {
             $values = [
                 'inboxId' => $event->inboxId,
+                'parentActorId' => $event->parentActorId,
                 'briefId' => $event->briefId,
                 'questionId' => $event->briefId,
                 'questionNumber' => $event->briefNumber,

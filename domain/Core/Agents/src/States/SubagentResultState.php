@@ -136,7 +136,8 @@ final class SubagentResultState extends ActorState
     }
 
     /**
-     * The answers of the page, read an inbox at a time.
+     * The answers of the page in the order they were written, read an inbox at a time; an answer deleted since is left
+     * out.
      *
      * @param  array<string, string>  $page
      * @return list<Message>
@@ -149,13 +150,20 @@ final class SubagentResultState extends ActorState
             $idsByInbox[$inboxId][] = $messageId;
         }
 
-        $messages = [];
+        $byId = [];
 
         foreach ($idsByInbox as $inboxId => $messageIds) {
-            $messages = [
-                ...$messages,
-                ...$this->inboxes->messagesOf($inboxId, $messageIds),
-            ];
+            foreach ($this->inboxes->messagesOf($inboxId, $messageIds) as $message) {
+                $byId[$message->id] = $message;
+            }
+        }
+
+        $messages = [];
+
+        foreach (array_keys($page) as $messageId) {
+            if (array_key_exists($messageId, $byId)) {
+                $messages[] = $byId[$messageId];
+            }
         }
 
         return $messages;

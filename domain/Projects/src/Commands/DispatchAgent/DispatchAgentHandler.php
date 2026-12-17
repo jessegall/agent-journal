@@ -126,13 +126,14 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * The receipt of an earlier dispatch of the same request.
+     * The receipt of an earlier dispatch of the same request, refused once its subagent or its folder is gone.
      */
     private function receiptOf(AgentAssignmentResource $earlier, Agent $parent): DispatchedAgentData
     {
-        $share = ProjectCheckout::query()->ofAssignment($earlier->inboxId)->firstOrFail();
-        $childActor = $this->actors->findOrFail($earlier->childActorId);
-        $child = $this->agents->forActor($childActor)->get();
+        $gone = ProjectRefused::dispatch('assignment_gone');
+        $share = ProjectCheckout::query()->ofAssignment($earlier->inboxId)->option()->getOrThrow($gone);
+        $childActor = $this->actors->find($earlier->childActorId)->getOrThrow($gone);
+        $child = $this->agents->forActor($childActor)->getOrThrow($gone);
 
         return DispatchedAgentData::of($child, $parent, $share, $earlier->inboxId);
     }
