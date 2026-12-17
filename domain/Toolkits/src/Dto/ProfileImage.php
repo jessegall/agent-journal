@@ -152,6 +152,32 @@ final class ProfileImage extends JournalDto
     }
 
     /**
+     * The line of the image in the Images view: what went wrong when its build failed, else its toolkits.
+     */
+    public function listLine(): string
+    {
+        $failedToolkit = $this->stepAtHand()->flatMap($this->toolkitOfStep(...))->filter($this->hasFailed(...));
+
+        return $failedToolkit->map(self::failureLineOf(...))->getOrElse($this->stackLine());
+    }
+
+    /**
+     * Whether the image's build failed.
+     */
+    private function hasFailed(): bool
+    {
+        return $this->status()->is(BuildStatus::Failed);
+    }
+
+    /**
+     * The line that names the toolkit that could not be installed.
+     */
+    private static function failureLineOf(FrozenEntryData $toolkit): string
+    {
+        return __('toolkits.images.not_installed', ['name' => $toolkit->name]);
+    }
+
+    /**
      * The command names two different tools on the image both give.
      *
      * @return list<string>

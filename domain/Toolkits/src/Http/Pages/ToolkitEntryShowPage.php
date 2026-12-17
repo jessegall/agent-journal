@@ -12,7 +12,7 @@ use App\Http\Screens\Attributes\Route;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Toolkits\Data\ToolkitPositionData;
 use Domain\Toolkits\Events\ToolkitSelectionEvent;
-use Domain\Toolkits\Http\Layouts\ToolkitsPageLayout;
+use Domain\Toolkits\Http\Layouts\ToolkitCataloguePageLayout;
 use Domain\Toolkits\Http\Requests\ToolkitEntryRequest;
 use Domain\Toolkits\Http\Resolvers\ToolkitPositionResolver;
 use Inertia\LiveProp;
@@ -27,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/toolkits/{entry}', 'toolkits.show')]
-final class ToolkitEntryShowPage extends ToolkitsPageLayout
+final class ToolkitEntryShowPage extends ToolkitCataloguePageLayout
 {
     use SelectsRecord;
 

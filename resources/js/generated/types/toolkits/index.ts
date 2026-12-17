@@ -1,4 +1,4 @@
-import { PageActionData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, StagedFile, CreationFormData, Icon, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
+import { PageActionData, ReaderStateData, Icon, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, StagedFile, CreationFormData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 export type AddableToolkitsData = {
 readonly items: ToolkitEntryListItemData[],
 };
@@ -180,16 +180,6 @@ readonly isBusy: boolean,
 readonly mark?: ReaderStateData,
 readonly newerVersion?: number,
 };
-export type ImageCardData = {
-readonly profileId: string,
-readonly name: string,
-readonly href: string,
-readonly state: ReaderStateData,
-readonly toolkits: string[],
-readonly bareLine: string,
-readonly baseLine: string,
-readonly description: string,
-};
 export type ImageChoiceData = {
 readonly profileId: string,
 readonly name: string,
@@ -225,12 +215,17 @@ readonly removed: string[],
 readonly problem: string,
 readonly preview: string,
 };
-export type ImageOverviewData = {
-readonly title: string,
-readonly line: string,
-readonly hint: string,
-readonly phoneHint: string,
-readonly images: ImageCardData[],
+export type ImageListItemData = {
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+readonly contextMenu: string | null,
+readonly actions: PageActionData[],
+readonly usageBar?: UsageData,
 };
 export type ImageRepairData = {
 readonly retry: PageActionData,
@@ -268,6 +263,22 @@ export type ImageStepsData = {
 readonly count: number,
 readonly done: number,
 readonly line: string,
+};
+export type ImagesPageLayout = {
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
+archive?: ToolkitArchiveFormData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type InstallStepData = {
 readonly requires: EntryReferenceData[],
@@ -403,6 +414,38 @@ readonly profileName: string,
 readonly choiceVersion: number,
 readonly status: BuildStatus,
 readonly version: number,
+};
+export type ToolkitCataloguePage = {
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
+archive?: ToolkitArchiveFormData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
+};
+export type ToolkitCataloguePageLayout = {
+editor?: ToolkitEditorData,
+editorReview?: ToolkitEditorReviewData,
+archive?: ToolkitArchiveFormData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+hasTopBar: boolean,
 };
 export type ToolkitChoiceResource = {
 readonly id: string,
@@ -540,7 +583,6 @@ export type ToolkitVersionData = {
 readonly version: number,
 };
 export type ToolkitsIndexPage = {
-overview?: ImageOverviewData,
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
 archive?: ToolkitArchiveFormData,
@@ -556,7 +598,7 @@ openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
-export type ToolkitsPageLayout = {
+export type ToolkitsPageLayout<TModel> = {
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
 archive?: ToolkitArchiveFormData,

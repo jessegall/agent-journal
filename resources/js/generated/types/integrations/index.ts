@@ -320,6 +320,11 @@ export type SealedIntegrationToken = {
 readonly identity: IntegrationIdentity,
 readonly reference: string,
 };
+export type ServiceRequest = {
+readonly path: string,
+readonly byteLimit: number,
+readonly query: Record<string, number | string>,
+};
 export type SetupGithubData = {
 readonly accountId: string,
 readonly importId: string | null,

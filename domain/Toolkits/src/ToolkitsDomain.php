@@ -39,6 +39,7 @@ use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Http\Pages\ImageShowPage;
+use Domain\Toolkits\Http\Pages\ToolkitCataloguePage;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Images\ProfileImageSource;
@@ -191,6 +192,7 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
         return [
             ToolkitsIndexPage::class,
             ImageShowPage::class,
+            ToolkitCataloguePage::class,
             ToolkitEntryShowPage::class,
         ];
     }

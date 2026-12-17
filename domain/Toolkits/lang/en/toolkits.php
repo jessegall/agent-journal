@@ -143,6 +143,10 @@ return [
     'images.bare' => 'No toolkits',
     'images.base' => 'Base image',
     'images.description' => 'Image of :name: :toolkits, :state',
+    'images.empty_notice.title' => 'No images yet',
+    'images.empty_notice.text' => 'Choose a profile beside the list to give its agents toolkits.',
+    'images.not_installed' => ':name couldn\'t be installed',
+    'images.bare_profiles.title' => 'Profiles without an image',
 
     // ----------[ Phone Tabs ]----------
 
@@ -250,6 +254,7 @@ return [
     'actions.archive' => 'New tool from an archive',
     'actions.copy' => 'Copy',
     'actions.edit' => 'Edit',
+    'actions.create' => 'New toolkit',
 
     // ----------[ Editor ]----------
 
@@ -312,4 +317,9 @@ return [
     'types.toolkit' => 'Toolkit',
     'types.tool' => 'Tool',
     'types.step' => 'Install step',
+
+    // ----------[ Views ]----------
+
+    'views.images' => 'Images',
+    'views.toolkits' => 'Toolkits',
 ];

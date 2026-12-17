@@ -107,7 +107,13 @@ final class ToolkitEditorData extends JournalData
      */
     public static function action(string $mode): PageActionData
     {
-        return PageActionData::dialog(__("toolkits.actions.{$mode}"), "toolkits.{$mode}");
+        $label = match ($mode) {
+            self::COPY => __('toolkits.actions.copy'),
+            self::EDIT => __('toolkits.actions.edit'),
+            default => __('toolkits.actions.create'),
+        };
+
+        return PageActionData::dialog($label, "toolkits.{$mode}");
     }
 
     /**

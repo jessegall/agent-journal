@@ -12,7 +12,7 @@ use Domain\Toolkits\Data\ImageData;
 use Domain\Toolkits\Data\ImageDraftData;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitSelectionEvent;
-use Domain\Toolkits\Http\Layouts\ToolkitsPageLayout;
+use Domain\Toolkits\Http\Layouts\ImagesPageLayout;
 use Domain\Toolkits\Http\Resolvers\AddableToolkitsResolver;
 use Domain\Toolkits\Http\Resolvers\ImageDraftResolver;
 use Domain\Toolkits\Http\Resolvers\ImageResolver;
@@ -27,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/toolkits/images/{profile}', 'toolkits.images.show')]
-final class ImageShowPage extends ToolkitsPageLayout
+final class ImageShowPage extends ImagesPageLayout
 {
     #[DataResolver(ImageResolver::class, invalidatedBy: [
         ToolkitBuildEvent::class,

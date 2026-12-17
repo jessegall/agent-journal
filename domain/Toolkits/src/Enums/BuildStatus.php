@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Http\Enums\IconMark;
 use App\Http\Enums\StateTone;
 
 /**
@@ -48,6 +49,19 @@ enum BuildStatus: string
             self::Ready => StateTone::Good,
             self::Partial, self::Interrupted => StateTone::Warn,
             self::Failed => StateTone::Danger,
+        };
+    }
+
+    /**
+     * The mark on the image's icon in a list.
+     */
+    public function mark(): IconMark
+    {
+        return match ($this) {
+            self::Queued, self::Building, self::Checking => IconMark::Busy,
+            self::Ready => IconMark::Done,
+            self::Partial, self::Interrupted => IconMark::Waiting,
+            self::Failed => IconMark::Failed,
         };
     }
 }

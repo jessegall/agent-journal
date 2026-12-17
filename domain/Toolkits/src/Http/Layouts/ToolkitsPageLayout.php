@@ -4,32 +4,28 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Layouts;
 
-use App\Engine\Domains\ListQuery;
-use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageNoticeData;
+use App\Http\Data\PageLinkData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Toolkits\Data\ToolkitArchiveFormData;
 use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Data\ToolkitEditorReviewData;
 use Domain\Toolkits\Events\ToolkitArchiveEvent;
-use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Http\Resolvers\ToolkitArchiveFormResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorReviewResolver;
-use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Support\EntryUsageReader;
+use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
- * The list of toolkits and tools, one type at a time, beside the images they go in.
+ * The Toolkits section: its two views, Images and Toolkits, and the dialogs that make a toolkit from either.
  *
- * @extends ListPageLayout<ToolkitEntry>
+ * @template TModel of Model
+ *
+ * @extends ListPageLayout<TModel>
  */
 abstract class ToolkitsPageLayout extends ListPageLayout
 {
@@ -58,52 +54,6 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     }
 
     #[Override]
-    final protected function query(): ListQuery
-    {
-        return new ListQuery(ToolkitEntry::query()->available()->orderedByName());
-    }
-
-    #[Override]
-    final protected function itemsOf(array $records): array
-    {
-        return new EntryUsageReader()->itemsOf($records);
-    }
-
-    #[Override]
-    final protected function topComponent(): Option
-    {
-        return self::relativeComponent('components/image/UnsavedImages');
-    }
-
-    #[Override]
-    final protected function itemComponent(): Option
-    {
-        return self::relativeComponent('components/list/ToolkitListItem');
-    }
-
-    #[Override]
-    final protected function filterType(): Option
-    {
-        return new Some(ToolkitListFilter::class);
-    }
-
-    #[Override]
-    final protected function countsFilters(): bool
-    {
-        return true;
-    }
-
-    #[Override]
-    final protected function emptyNotice(): PageNoticeData
-    {
-        return PageNoticeData::from([
-            'icon' => Icon::Toolbox,
-            'title' => __('toolkits.empty_notice.title'),
-            'text' => __('toolkits.empty_notice.text'),
-        ]);
-    }
-
-    #[Override]
     final protected function actions(): PageActionSetData
     {
         return PageActionSetData::withOptions(ToolkitEditorData::action(ToolkitEditorData::CREATE), [
@@ -126,9 +76,24 @@ abstract class ToolkitsPageLayout extends ListPageLayout
         ];
     }
 
+    /**
+     * The section's two views, Images first.
+     *
+     * @return list<PageLinkData>
+     */
     #[Override]
-    final protected function listHref(): string
+    final protected function views(): array
     {
-        return route('toolkits.index');
+        $view = $this->viewRoute();
+
+        return [
+            PageLinkData::of(__('toolkits.views.images'), route('toolkits.index'), $view === 'toolkits.index'),
+            PageLinkData::of(__('toolkits.views.toolkits'), route('toolkits.catalogue'), $view === 'toolkits.catalogue'),
+        ];
     }
+
+    /**
+     * The route of the view the page belongs to.
+     */
+    abstract protected function viewRoute(): string;
 }
