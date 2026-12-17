@@ -42,6 +42,7 @@ readonly foldedFacts?: string,
 export type AccountShowPage = {
 reader?: RecordReaderData,
 accountLogins: AccountLoginResource[],
+connectedAccounts: ConnectedAccountData[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -57,6 +58,7 @@ hasTopBar: boolean,
 };
 export type AccountsIndexPage = {
 accountLogins: AccountLoginResource[],
+connectedAccounts: ConnectedAccountData[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -72,6 +74,7 @@ hasTopBar: boolean,
 };
 export type AccountsPageLayout = {
 accountLogins: AccountLoginResource[],
+connectedAccounts: ConnectedAccountData[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -91,6 +94,7 @@ connectedState: string,
 anotherLabel: string,
 continueLabel: string,
 accountLogins: AccountLoginResource[],
+connectedAccounts: ConnectedAccountData[],
 addAccount?: AddAccountDialogData,
 connectedLayout?: SetupStepLayoutData,
 accounts?: {
@@ -113,6 +117,7 @@ readonly continueLabel: string,
 readonly backLabel: string,
 readonly connectLabel: string,
 readonly connectedTitle: string,
+readonly nameLabel: string,
 readonly doneLabel: string,
 readonly url: string,
 readonly loginUrl: string,
@@ -127,6 +132,7 @@ readonly codeLabel: string,
 readonly codeHint: string,
 readonly sendCodeLabel: string,
 readonly waitingText: string,
+readonly connectingText: string,
 readonly failedTitle: string,
 readonly tryAgainLabel: string,
 };
@@ -272,6 +278,10 @@ export type AssignmentReceiptData = {
 readonly subject: string,
 readonly requestDigest: string,
 readonly inputDigest: string,
+};
+export type ConnectedAccountData = {
+readonly label: string,
+readonly renameUrl: string,
 };
 export type CreateAgentData = {
 readonly name?: string,

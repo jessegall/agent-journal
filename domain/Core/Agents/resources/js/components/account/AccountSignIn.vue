@@ -9,6 +9,7 @@ import AccountLoginStep from "./AccountLoginStep.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import Field from "@components/form/Field.vue";
 import { cancel as cancelLoginRoute } from "@generated/routes/accounts/logins";
 import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
 
@@ -22,6 +23,7 @@ import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/a
 const props = defineProps<{
     dialog: AddAccountDialogData;
     logins: AccountsIndexPage["accountLogins"];
+    connectedAccounts: AccountsIndexPage["connectedAccounts"];
 }>();
 
 const emit = defineEmits<{
@@ -39,6 +41,7 @@ const step = ref<(typeof STEPS)[number]>(RUNNING === undefined ? "choose" : "log
 const provider = ref(RUNNING?.provider ?? props.dialog.providers[0]?.value ?? "");
 const method = ref(firstMethod());
 const isSendingCode = ref(false);
+const isCodeSent = ref(false);
 const followedLoginId = ref<string | null>(RUNNING?.id ?? null);
 const isStarting = ref(false);
 const signInTab = shallowRef<Window | null>(null);
@@ -54,6 +57,10 @@ const loginForm = useForm({
 
 const cancelForm = useForm({});
 
+const nameForm = useForm({
+    label: "",
+});
+
 // ----------[ Computed ]----------
 
 const chosen = computed(() => props.dialog.providers.find((choice) => choice.value === provider.value));
@@ -61,6 +68,8 @@ const signIn = computed(() => chosen.value?.signIns.find((choice) => choice.valu
 const login = computed(() => props.logins.find((candidate) => candidate.id === followedLoginId.value));
 const isConnected = computed(() => login.value?.status === "connected" || step.value === "connected");
 const shownStep = computed(() => (isConnected.value ? "connected" : step.value));
+const connectedAccount = computed(() => props.connectedAccounts[0] ?? null);
+const isConnecting = computed(() => isCodeSent.value && login.value?.status === "waiting");
 
 const nextStep = computed(() => {
     if (shownStep.value === "connected") return "finish";
@@ -78,6 +87,8 @@ watch(
     () => emit("step", isConnected.value ? STEPS.length : STEPS.indexOf(step.value) + 1, STEPS.length),
     { immediate: true },
 );
+
+watch(() => connectedAccount.value?.label, fillName, { immediate: true });
 
 watch(isConnected, (connected) => {
     if (connected) router.reload({ only: ["accounts"] });
@@ -139,8 +150,25 @@ function closeUnusedSignInTab(status: string | undefined): void {
     signInTab.value = null;
 }
 
+function fillName(label: string | undefined): void {
+    if (label && !nameForm.label) nameForm.label = label;
+}
+
+function finish(): void {
+    const account = connectedAccount.value;
+
+    if (!account || nameForm.label === account.label) {
+        emit("done");
+
+        return;
+    }
+
+    nameForm.post(account.renameUrl, { preserveScroll: true, onSuccess: () => emit("done") });
+}
+
 function chooseAgain(): void {
     cancelRunningLogin();
+    isCodeSent.value = false;
     followedLoginId.value = null;
     step.value = "choose";
 }
@@ -163,6 +191,15 @@ function cancelRunningLogin(): void {
                         <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
                             <b class="font-medium [overflow-wrap:anywhere] text-text">{{ chosen?.mark.label }}</b>
                         </OutcomeNotice>
+                        <template v-if="connectedAccount">
+                            <form class="mt-4" data-account-name @submit.prevent="finish">
+                                <Field
+                                    v-model="nameForm.label"
+                                    :label="dialog.nameLabel"
+                                    :error="nameForm.errors.label"
+                                />
+                            </form>
+                        </template>
                     </div>
                 </template>
                 <template #choose>
@@ -180,6 +217,7 @@ function cancelRunningLogin(): void {
                         <AccountLoginStep
                             v-model:secret="secretForm.secret"
                             v-model:is-sending="isSendingCode"
+                            v-model:is-code-sent="isCodeSent"
                             :dialog="dialog"
                             :provider="chosen"
                             :sign-in="signIn"
@@ -192,34 +230,38 @@ function cancelRunningLogin(): void {
                 </template>
             </SwitchCase>
         </div>
-        <div class="flex items-center gap-2 border-t border-line px-4 py-3" data-account-buttons>
-            <template v-if="shownStep === 'login'">
-                <IconButton icon="back" :label="dialog.backLabel" @click="chooseAgain" />
-            </template>
-            <span class="flex-1" />
-            <SwitchCase :value="nextStep">
-                <template #finish>
-                    <PrimaryButton @click="emit('done')">{{ dialog.doneLabel }}</PrimaryButton>
+        <template v-if="!isConnecting">
+            <div class="flex items-center gap-2 border-t border-line px-4 py-3" data-account-buttons>
+                <template v-if="shownStep === 'login'">
+                    <IconButton icon="back" :label="dialog.backLabel" @click="chooseAgain" />
                 </template>
-                <template #continue>
-                    <PrimaryButton :disabled="method === null" @click="continueWithChoice">
-                        {{ dialog.continueLabel }}
-                    </PrimaryButton>
-                </template>
-                <template #connect>
-                    <PrimaryButton type="submit" :form="FORM_ID" :pending="secretForm.processing">
-                        {{ dialog.connectLabel }}
-                    </PrimaryButton>
-                </template>
-                <template #tryAgain>
-                    <PrimaryButton data-try-again @click="chooseAgain">{{ dialog.tryAgainLabel }}</PrimaryButton>
-                </template>
-                <template #sendCode>
-                    <PrimaryButton type="submit" :form="FORM_ID" :pending="isSendingCode">
-                        {{ dialog.sendCodeLabel }}
-                    </PrimaryButton>
-                </template>
-            </SwitchCase>
-        </div>
+                <span class="flex-1" />
+                <SwitchCase :value="nextStep">
+                    <template #finish>
+                        <PrimaryButton :pending="nameForm.processing" @click="finish">
+                            {{ dialog.doneLabel }}
+                        </PrimaryButton>
+                    </template>
+                    <template #continue>
+                        <PrimaryButton :disabled="method === null" @click="continueWithChoice">
+                            {{ dialog.continueLabel }}
+                        </PrimaryButton>
+                    </template>
+                    <template #connect>
+                        <PrimaryButton type="submit" :form="FORM_ID" :pending="secretForm.processing">
+                            {{ dialog.connectLabel }}
+                        </PrimaryButton>
+                    </template>
+                    <template #tryAgain>
+                        <PrimaryButton data-try-again @click="chooseAgain">{{ dialog.tryAgainLabel }}</PrimaryButton>
+                    </template>
+                    <template #sendCode>
+                        <PrimaryButton type="submit" :form="FORM_ID" :pending="isSendingCode">
+                            {{ dialog.sendCodeLabel }}
+                        </PrimaryButton>
+                    </template>
+                </SwitchCase>
+            </div>
+        </template>
     </div>
 </template>

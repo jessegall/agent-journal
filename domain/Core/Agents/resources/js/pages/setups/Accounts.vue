@@ -38,6 +38,7 @@ const connected = computed(() =>
                 class="rounded-card border border-border"
                 :dialog="addAccount"
                 :logins="accountLogins"
+                :connected-accounts="connectedAccounts"
                 @done="isSigningIn = false"
             />
         </SetupStepPageLayout>

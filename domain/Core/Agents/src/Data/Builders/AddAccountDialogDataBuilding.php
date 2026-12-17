@@ -29,6 +29,7 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'backLabel',
         'connectLabel',
         'connectedTitle',
+        'nameLabel',
         'doneLabel',
         'url',
         'loginUrl',
@@ -43,6 +44,7 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'codeHint',
         'sendCodeLabel',
         'waitingText',
+        'connectingText',
         'failedTitle',
         'tryAgainLabel',
     ];
@@ -155,6 +157,17 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function connectedTitle(string $connectedTitle): self
     {
         return $this->with('connectedTitle', $connectedTitle);
+    }
+
+    /**
+     * The builder with the name label set.
+     *
+     * @param  string  $nameLabel
+     * @return self
+     */
+    public function nameLabel(string $nameLabel): self
+    {
+        return $this->with('nameLabel', $nameLabel);
     }
 
     /**
@@ -309,6 +322,17 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function waitingText(string $waitingText): self
     {
         return $this->with('waitingText', $waitingText);
+    }
+
+    /**
+     * The builder with the connecting text set.
+     *
+     * @param  string  $connectingText
+     * @return self
+     */
+    public function connectingText(string $connectingText): self
+    {
+        return $this->with('connectingText', $connectingText);
     }
 
     /**

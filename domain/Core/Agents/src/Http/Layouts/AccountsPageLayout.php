@@ -19,9 +19,11 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\UsageData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Data\ConnectedAccountData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
+use Domain\Core\Agents\Http\Resolvers\ConnectedAccountsResolver;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
@@ -50,6 +52,15 @@ abstract class AccountsPageLayout extends ListPageLayout
     #[DataCollectionOf(AccountLoginResource::class)]
     #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
     public LiveProp|array $accountLogins;
+
+    /**
+     * The account the sign-in this tab started connected, which the dialog lets the person name; none before.
+     *
+     * @var list<ConnectedAccountData>
+     */
+    #[DataCollectionOf(ConnectedAccountData::class)]
+    #[DataResolver(ConnectedAccountsResolver::class, invalidatedBy: [AccountLoginEvent::class, AccountEvent::class])]
+    public LiveProp|array $connectedAccounts;
 
     /**
      * The add account dialog the header's Add account action opens.

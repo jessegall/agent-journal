@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Pages\Setups;
 
+use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
@@ -13,8 +14,10 @@ use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 use App\Http\Screens\Attributes\Route;
 use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Data\ConnectedAccountData;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
+use Domain\Core\Agents\Http\Resolvers\ConnectedAccountsResolver;
 use Inertia\LiveProp;
 use Override;
 use PhpOption\Option;
@@ -59,6 +62,15 @@ final class AccountsSetupPage extends SetupStepPageLayout
     #[DataCollectionOf(AccountLoginResource::class)]
     #[DataResolver(AccountLoginsResolver::class, invalidatedBy: [AccountLoginEvent::class])]
     public LiveProp|array $accountLogins;
+
+    /**
+     * The account the sign-in this tab started connected, which the dialog lets the person name; none before.
+     *
+     * @var list<ConnectedAccountData>
+     */
+    #[DataCollectionOf(ConnectedAccountData::class)]
+    #[DataResolver(ConnectedAccountsResolver::class, invalidatedBy: [AccountLoginEvent::class, AccountEvent::class])]
+    public LiveProp|array $connectedAccounts;
 
     /**
      * Signing in: its texts and the providers it offers.

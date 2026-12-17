@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CopyButton from "@components/button/CopyButton.vue";
 import { useForm } from "@inertiajs/vue3";
+import { nextTick } from "vue";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
 import NumberedStep from "@components/list/NumberedStep.vue";
 import Spinner from "@components/feedback/Spinner.vue";
@@ -24,6 +25,7 @@ defineProps<{
 }>();
 
 const isSending = defineModel<boolean>("isSending", { required: true });
+const isCodeSent = defineModel<boolean>("isCodeSent", { required: true });
 
 // ----------[ State ]----------
 
@@ -33,11 +35,15 @@ const codeForm = useForm({
 
 // ----------[ Methods ]----------
 
+function sendPastedCode(loginId: string): void {
+    nextTick(() => sendCode(loginId));
+}
+
 function sendCode(loginId: string): void {
     codeForm.post(loginCodeRoute(loginId).url, {
         preserveScroll: true,
         onStart: () => (isSending.value = true),
-        onSuccess: () => codeForm.reset(),
+        onSuccess: () => (isCodeSent.value = true),
         onFinish: () => (isSending.value = false),
     });
 }
@@ -48,6 +54,12 @@ function sendCode(loginId: string): void {
         <CenteredState class="text-center" role="status">
             <Spinner size="lg" class="text-brand" />
             <OutcomeText>{{ dialog.startingText }}</OutcomeText>
+        </CenteredState>
+    </template>
+    <template v-else-if="isCodeSent && login.status === 'waiting'">
+        <CenteredState class="text-center" role="status" data-connecting>
+            <Spinner size="lg" class="text-brand" />
+            <OutcomeText>{{ dialog.connectingText }}</OutcomeText>
         </CenteredState>
     </template>
     <template v-else-if="login.status === 'failed'">
@@ -88,6 +100,7 @@ function sendCode(loginId: string): void {
                             :error="codeForm.errors.code"
                             size="lg"
                             is-label-hidden
+                            @paste="sendPastedCode(login.id)"
                         />
                     </form>
                 </NumberedStep>

@@ -15,6 +15,7 @@ import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/a
 defineProps<{
     addAccount: AddAccountDialogData;
     accountLogins: AccountsIndexPage["accountLogins"];
+    connectedAccounts: AccountsIndexPage["connectedAccounts"];
 }>();
 
 defineOptions({
@@ -41,6 +42,7 @@ const progress = ref({ step: 1, count: 3 });
         <AccountSignIn
             :dialog="addAccount"
             :logins="accountLogins"
+            :connected-accounts="connectedAccounts"
             @step="(step, count) => (progress = { step, count })"
             @done="emit('close')"
         />

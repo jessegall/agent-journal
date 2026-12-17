@@ -48,6 +48,8 @@ const dialog = {
     continueLabel: "Continue",
     backLabel: "Back",
     connectLabel: "Connect",
+    nameLabel: "Name",
+    connectingText: "Connecting",
     connectedTitle: "Connected",
     doneLabel: "Done",
     url: "/setup/accounts",
@@ -90,7 +92,7 @@ describe("AddAccountDialog", () => {
     it("posts a pasted login, asking no name", async () => {
         post.mockClear();
         const view = mount(AddAccountDialog, {
-            props: { addAccount: dialog, accountLogins: [] },
+            props: { addAccount: dialog, accountLogins: [], connectedAccounts: [] },
             attachTo: document.body,
         });
 
@@ -110,7 +112,7 @@ describe("AddAccountDialog", () => {
         const reload = vi.spyOn(router, "reload").mockImplementation(() => undefined);
         post.mockImplementation((_url: string, options: { onSuccess?: () => void }) => options.onSuccess?.());
         const view = mount(AddAccountDialog, {
-            props: { addAccount: dialog, accountLogins: [] },
+            props: { addAccount: dialog, accountLogins: [], connectedAccounts: [] },
             attachTo: document.body,
         });
 
@@ -126,13 +128,13 @@ describe("AddAccountDialog", () => {
 
     it("starts the provider's login at once, asking no name, and shows its device code with Copy once it waits, under a heading that runs edge to edge", async () => {
         const view = mount(AddAccountDialog, {
-            props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[] },
+            props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[], connectedAccounts: [] },
             attachTo: document.body,
         });
         post.mockImplementation(async (url: string, options: { onSuccess?: () => void }) => {
             if (url !== dialog.loginUrl) return;
 
-            await view.setProps({ accountLogins: [waitingLogin] });
+            await view.setProps({ accountLogins: [waitingLogin], connectedAccounts: [] });
             options.onSuccess?.();
         });
 
@@ -150,13 +152,13 @@ describe("AddAccountDialog", () => {
         const tab = { location: { href: "" }, close: vi.fn(), document: document.implementation.createHTMLDocument() };
         const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
         const view = mount(AddAccountDialog, {
-            props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[] },
+            props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[], connectedAccounts: [] },
             attachTo: document.body,
         });
         post.mockImplementation(async (url: string, options: { onSuccess?: () => void }) => {
             if (url !== dialog.loginUrl) return;
 
-            await view.setProps({ accountLogins: [waitingLogin] });
+            await view.setProps({ accountLogins: [waitingLogin], connectedAccounts: [] });
             options.onSuccess?.();
         });
 
@@ -175,7 +177,7 @@ describe("AddAccountDialog", () => {
         const onlyLogin = { ...dialog, providers: [{ ...dialog.providers[0]!, signIns: [dialog.providers[0]!.signIns[0]!] }] };
         const open = vi.spyOn(window, "open").mockReturnValue(null);
         const view = mount(AddAccountDialog, {
-            props: { addAccount: onlyLogin, accountLogins: [] },
+            props: { addAccount: onlyLogin, accountLogins: [], connectedAccounts: [] },
             attachTo: document.body,
         });
 
@@ -189,7 +191,7 @@ describe("AddAccountDialog", () => {
 
     it("goes on with the sign-in its address names, and starts again after one that failed", async () => {
         const view = mount(AddAccountDialog, {
-            props: { addAccount: dialog, accountLogins: [waitingLogin] },
+            props: { addAccount: dialog, accountLogins: [waitingLogin], connectedAccounts: [] },
             attachTo: document.body,
         });
 
@@ -203,9 +205,52 @@ describe("AddAccountDialog", () => {
         view.unmount();
     });
 
+    it("sends a pasted code at once and shows one spinner without the buttons", async () => {
+        const codeLogin = { ...waitingLogin, challengeCode: null };
+        post.mockImplementation((_url: string, options?: { onSuccess?: () => void }) => options?.onSuccess?.());
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: dialog, accountLogins: [codeLogin], connectedAccounts: [] },
+            attachTo: document.body,
+        });
+        const input = document.body.querySelector<HTMLInputElement>("[data-account-login] input");
+
+        input!.value = "FAKE#CODE";
+        input!.dispatchEvent(new Event("input"));
+        input!.dispatchEvent(new Event("paste", { bubbles: true }));
+        await flushPromises();
+
+        expect(post).toHaveBeenCalledWith(`/accounts/logins/${codeLogin.id}/code`, expect.anything());
+        expect(document.body.querySelector("[data-connecting]")?.textContent).toContain(dialog.connectingText);
+        expect(document.body.querySelector("[data-account-buttons]")).toBeNull();
+        view.unmount();
+    });
+
+    it("saves the name given on Connected with Done", async () => {
+        const account = { label: "Claude account 2", renameUrl: "/actions/UpdateAccountCommand/01JAAAAAAAAAAAAAAAAAAAAAAA" };
+        const reload = vi.spyOn(router, "reload").mockImplementation(() => undefined);
+        const view = mount(AddAccountDialog, {
+            props: { addAccount: dialog, accountLogins: [waitingLogin], connectedAccounts: [] as (typeof account)[] },
+            attachTo: document.body,
+        });
+
+        await view.setProps({ accountLogins: [{ ...waitingLogin, status: "connected" as const }], connectedAccounts: [account] });
+        const input = document.body.querySelector<HTMLInputElement>("[data-account-name] input");
+
+        expect(input?.value).toBe(account.label);
+
+        input!.value = "Work";
+        input!.dispatchEvent(new Event("input"));
+        [...document.body.querySelectorAll("button")].find((button) => button.textContent?.includes(dialog.doneLabel))?.click();
+        await flushPromises();
+
+        expect(post).toHaveBeenCalledWith(account.renameUrl, expect.anything());
+        reload.mockRestore();
+        view.unmount();
+    });
+
     it("cancels the running sign-in when Back leaves it", async () => {
         const view = mount(AddAccountDialog, {
-            props: { addAccount: dialog, accountLogins: [waitingLogin] },
+            props: { addAccount: dialog, accountLogins: [waitingLogin], connectedAccounts: [] },
             attachTo: document.body,
         });
 
@@ -218,7 +263,7 @@ describe("AddAccountDialog", () => {
 
     it("cancels the running sign-in when the dialog closes", () => {
         const view = mount(AddAccountDialog, {
-            props: { addAccount: dialog, accountLogins: [waitingLogin] },
+            props: { addAccount: dialog, accountLogins: [waitingLogin], connectedAccounts: [] },
             attachTo: document.body,
         });
 

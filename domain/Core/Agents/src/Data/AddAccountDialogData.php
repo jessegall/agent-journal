@@ -45,6 +45,7 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $backLabel
      * @param  string  $connectLabel
      * @param  string  $connectedTitle
+     * @param  string  $nameLabel
      * @param  string  $doneLabel
      * @param  string  $url
      * @param  string  $loginUrl
@@ -59,6 +60,7 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $codeHint
      * @param  string  $sendCodeLabel
      * @param  string  $waitingText
+     * @param  string  $connectingText
      * @param  string  $failedTitle
      * @param  string  $tryAgainLabel
      */
@@ -74,6 +76,7 @@ final class AddAccountDialogData extends JournalData
         public readonly string $backLabel,
         public readonly string $connectLabel,
         public readonly string $connectedTitle,
+        public readonly string $nameLabel,
         public readonly string $doneLabel,
         public readonly string $url,
         public readonly string $loginUrl,
@@ -88,6 +91,7 @@ final class AddAccountDialogData extends JournalData
         public readonly string $codeHint,
         public readonly string $sendCodeLabel,
         public readonly string $waitingText,
+        public readonly string $connectingText,
         public readonly string $failedTitle,
         public readonly string $tryAgainLabel,
     ) {}
@@ -143,6 +147,7 @@ final class AddAccountDialogData extends JournalData
             ->backLabel(__('agents.add_account_dialog.of_providers.back_label'))
             ->connectLabel(__('agents.add_account_dialog.of_providers.connect_label'))
             ->connectedTitle(__('agents.add_account_dialog.of_providers.connected_title'))
+            ->nameLabel(__('agents.add_account_dialog.of_providers.name_label'))
             ->doneLabel(__('agents.add_account_dialog.of_providers.done_label'))
             ->url($url)
             ->loginUrl(route('accounts.logins.store'))
@@ -157,6 +162,7 @@ final class AddAccountDialogData extends JournalData
             ->codeHint(__('agents.add_account_dialog.of_providers.code_hint'))
             ->sendCodeLabel(__('agents.add_account_dialog.of_providers.send_code_label'))
             ->waitingText(__('agents.add_account_dialog.of_providers.waiting_text'))
+            ->connectingText(__('agents.add_account_dialog.of_providers.connecting_text'))
             ->failedTitle(__('agents.add_account_dialog.of_providers.failed_title'))
             ->tryAgainLabel(__('agents.add_account_dialog.of_providers.try_again_label'))
             ->build();

@@ -30,6 +30,7 @@ const emit = defineEmits<{
 
 const secret = defineModel<string>("secret", { required: true });
 const isSending = defineModel<boolean>("isSending", { required: true });
+const isCodeSent = defineModel<boolean>("isCodeSent", { required: true });
 </script>
 
 <template>
@@ -56,7 +57,13 @@ const isSending = defineModel<boolean>("isSending", { required: true });
             </form>
         </template>
         <template v-else>
-            <AccountLogin v-model:is-sending="isSending" :dialog="dialog" :login="login" :form-id="formId" />
+            <AccountLogin
+                v-model:is-sending="isSending"
+                v-model:is-code-sent="isCodeSent"
+                :dialog="dialog"
+                :login="login"
+                :form-id="formId"
+            />
         </template>
     </div>
 </template>
