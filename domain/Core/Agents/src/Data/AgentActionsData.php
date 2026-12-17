@@ -34,9 +34,11 @@ final class AgentActionsData extends RecordActionsData
             return self::of([$open]);
         }
 
-        $actions = self::of([$open])
-            ->withForm(AgentFormFactory::RENAME, $rename)
-            ->withForm(__('agents.account_form.label'), AgentAccountForm::of($agent));
+        $actions = self::of([$open])->withForm(AgentFormFactory::RENAME, $rename);
+
+        foreach (AgentAccountForm::of($agent) as $accountForm) {
+            $actions = $actions->withForm(__('agents.account_form.label'), $accountForm);
+        }
 
         return self::withGoOffline($agent, $actions)->withDeleteAction(self::deleteOf($agent));
     }

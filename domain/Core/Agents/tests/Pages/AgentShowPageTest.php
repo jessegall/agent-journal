@@ -229,6 +229,26 @@ final class AgentShowPageTest extends EngineTestCase
             ->missing('reader.fields.1'));
     }
 
+    public function test_an_agent_on_the_users_machine_is_offered_no_account_to_move_to(): void
+    {
+        $this->actor();
+
+        $this->codexAccount('Work');
+
+        $actors = $this->domain(ActorsApi::class);
+        $actor = $actors->findOrFail($actors->create()->id);
+
+        $agent = $this->domain(AgentsApi::class)->create($actor, $this->accountId(), CreateAgentData::from([
+            'driver' => TerminalDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
+
+        $this->assertNull(array_find($groups, static fn (array $found): bool => $found['dialog'] === 'agents.account'));
+    }
+
     public function test_the_account_form_moves_the_agent_to_the_account_it_sends(): void
     {
         $this->actor();

@@ -13,6 +13,9 @@ use App\Http\Data\CreationOptionData;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The form that puts an agent on another account, with the models and efforts of that account's program.
@@ -31,15 +34,27 @@ final readonly class AgentAccountForm
     private function __construct(private Agent $agent, private Collection $accounts) {}
 
     /**
-     * The form for the agent, filled with what it runs on now.
+     * The form for the agent, filled with what it runs on now and offering the accounts its driver can move to; none when
+     * its driver can move to no account, such as a driver on the user's machine.
+     *
+     * @param  Agent  $agent
+     * @return Option<CreationFormData>
      */
-    public static function of(Agent $agent): CreationFormData
+    public static function of(Agent $agent): Option
     {
-        $accounts = Account::query()->held()->newestFirst()->get();
+        $accounts = Account::query()->held()->newestFirst()->get()
+            ->filter(static fn (Account $account): bool => $agent->driver::driverOn($account)->isDefined())
+            ->values();
+
+        if ($accounts->isEmpty()) {
+            return None::create();
+        }
+
         $form = new self($agent, $accounts);
         $url = ReaderActionAddress::of(SwitchAgentAccountCommand::class, $agent->id);
+        $label = __('agents.account_form.label');
 
-        return CreationFormData::of('agents.account', __('agents.account_form.label'), $form->fields(), __('agents.account_form.label'), $url);
+        return new Some(CreationFormData::of('agents.account', $label, $form->fields(), $label, $url));
     }
 
     /**
