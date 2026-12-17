@@ -17,6 +17,7 @@ use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -68,6 +69,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
             required: [
                 ActorsDomain::class,
                 AgentsDomain::class,
+                ChatDomain::class,
                 InboxesDomain::class,
                 ProjectsDomain::class,
             ],

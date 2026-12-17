@@ -12,17 +12,17 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
-use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use Domain\Chat\ChatApi;
+use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Actors\Models;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -30,7 +30,9 @@ use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Jobs\AddAgentToChosenProfile;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 #[Handles(StartTerminalSessionCommand::class)]
 final readonly class StartTerminalSessionHandler extends CommandHandler
@@ -42,17 +44,19 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
     public function __construct(
         private AgentsApi $agents,
+        private ChatApi $chats,
+        private InboxesApi $inboxes,
         private CommandBus $commands,
         private ProjectsApi $projects,
     ) {}
 
     /**
-     * Creates the terminal's chat, its agent, their inbox and the driver run in one transaction, and gives back the run;
+     * Starts the terminal's chat through Chat, as every chat starts, on the terminal driver, and its driver run, in one transaction, and gives back the run;
      * a start code that made a chat before gives back that chat's run.
      *
      * @param  StartTerminalSessionCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, AddAgentToChosenProfile|CreateLinkCommand|PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
+     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
      */
     public function handle(StartTerminalSessionCommand $command, Actor $actor): Generator
     {
@@ -70,15 +74,14 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     }
 
     /**
-     * Creates the user's local account when they have none, which keeps how a waiting message reaches their program, the agent's actor, the agent on the
-     * chosen account or else the local one, the inbox of the user and the agent, the driver run of that actor working in the
-     * project, and the chat that holds them.
+     * Creates the user's local account when they have none, the chat about the project with its agent on the chosen account
+     * or else the local one, the driver run of that agent working in the project, and the terminal chat that holds them.
      *
      * @param  StartTerminalSessionCommand  $command
      * @param  Actor  $actor
      * @param  Option<Account>  $local
      * @param  Option<Account>  $chosen
-     * @return Generator<int, AddAgentToChosenProfile|CreateLinkCommand|PublishAgentFilesCommand, mixed, DriverRunResource>
+     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRunResource>
      */
     private function startChat(
         StartTerminalSessionCommand $command,
@@ -98,37 +101,45 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
 
-        $agentData = CreateAgentData::from([
-            'driver' => $command->data->driver,
+        $project = RecordReference::to(Project::class, $command->projectId);
+        $chatData = CreateChatData::from([
+            'label' => $command->data->name,
             'model' => $command->data->model,
             'effort' => $command->data->effort,
+            'driver' => $command->data->driver,
         ]);
-
-        $conversationData = StartConversationData::from(['label' => $command->data->name, 'agent' => $agentData]);
-        $conversation = $this->agents->startConversation($accountId, $conversationData);
+        $inboxId = $this->chats->createChat($accountId, $chatData, None::create(), None::create(), new Some($project));
+        $agentActorId = $this->agentOf($inboxId);
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
-            $conversation->agentActorId,
-            InboxSubject::of($conversation->inboxId),
+            $agentActorId,
+            InboxSubject::of($inboxId),
             $command->tokenHash,
             $command->data->driver,
             $workingFolder,
             DriverRunType::Terminal,
         ));
 
-        $project = RecordReference::to(Project::class, $command->projectId);
-        $agent = RecordReference::to(Models\Actor::class, $conversation->agentActorId);
-        $inboxReference = RecordReference::to(Inbox::class, $conversation->inboxId);
+        $agent = RecordReference::to(Models\Actor::class, $agentActorId);
+        $inboxReference = RecordReference::to(Inbox::class, $inboxId);
         $runReference = new RecordReference(self::RUN_TYPE, $run->id);
 
         TerminalChat::create($actor, $project, $agent, $inboxReference, $runReference, $command->chat);
 
-        yield new CreateLinkCommand($inboxReference->toText(), $project->toText());
-
-        yield new AddAgentToChosenProfile($conversation->agentActorId, $command->chat->tabChoices);
-        yield new PublishAgentFilesCommand([$conversation->agentActorId]);
+        yield new AddAgentToChosenProfile($agentActorId, $command->chat->tabChoices);
+        yield new PublishAgentFilesCommand([$agentActorId]);
 
         return $run;
+    }
+
+    /**
+     * The actor of the agent of the new chat.
+     */
+    private function agentOf(string $inboxId): string
+    {
+        $memberIds = $this->inboxes->memberIdsOf($inboxId);
+
+        return $this->agents->newestOfActorIds($memberIds)->get()->actor_id;
     }
 
     /**

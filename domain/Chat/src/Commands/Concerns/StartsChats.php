@@ -76,7 +76,7 @@ trait StartsChats
     }
 
     /**
-     * The chat's agent: on the account's chat driver, with the chosen model and effort.
+     * The chat's agent: on the driver chosen for it or else the account's chat driver, with the chosen model and effort.
      *
      * @param  CreateChatData  $data
      * @param  Account  $account
@@ -84,8 +84,14 @@ trait StartsChats
      */
     private static function agentDataOf(CreateChatData $data, Account $account): CreateAgentData
     {
+        $driver = $account->provider->agentDriver();
+
+        if (is_string($data->driver)) {
+            $driver = $data->driver;
+        }
+
         return CreateAgentData::from([
-            'driver' => $account->provider->agentDriver(),
+            'driver' => $driver,
             'model' => $data->model,
             'effort' => $data->effort,
         ]);
