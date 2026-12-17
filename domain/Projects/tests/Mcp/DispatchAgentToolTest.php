@@ -11,6 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -18,7 +19,9 @@ use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\DispatchAgentTool;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Server\Testing\TestResponse;
+use Override;
 use PhpOption\None;
 
 #[ToolTest(DispatchAgentTool::class)]
@@ -28,6 +31,14 @@ final class DispatchAgentToolTest extends EngineTestCase
     use SeedsProfiles;
 
     private const string WORK = "Review the checkout changes.\n\nRead `src/` and say what breaks.";
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([ReplyToMessage::class]);
+    }
 
     public function test_one_call_starts_a_named_reader_with_the_work_as_its_first_message(): void
     {
@@ -40,6 +51,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseHas('messages', ['body' => self::WORK]);
         $this->assertDatabaseHas('project_checkouts', ['role' => CheckoutRole::Reader->value, 'shared_from_id' => $checkout->id]);
         $this->assertDatabaseCount('agent_assignments', 1);
+        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->actorId !== $host->actorId);
     }
 
     public function test_a_repeated_call_gives_back_the_first_child(): void

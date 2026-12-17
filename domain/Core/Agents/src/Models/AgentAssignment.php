@@ -95,6 +95,16 @@ final class AgentAssignment extends RootModel
         return AgentAssignmentResource::from($this);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the message of the writer in the inbox comes from the parent in this assignment's inbox.
+     */
+    public function isBriefedIn(string $inboxId, string $writerId): bool
+    {
+        return $this->inbox_id === $inboxId && $this->parent_actor_id === $writerId;
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -131,5 +141,41 @@ final class AgentAssignment extends RootModel
     protected function forRequest(Builder $query, string $requestDigest): void
     {
         $query->where('request_digest', $requestDigest);
+    }
+
+    /**
+     * Limits the query to the receipt of the child.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function ofChildActor(Builder $query, string $actorId): void
+    {
+        $query->where('child_actor_id', $actorId);
+    }
+
+    /**
+     * Limits the query to the receipts given by the parent.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function ofParentActor(Builder $query, string $actorId): void
+    {
+        $query->where('parent_actor_id', $actorId);
+    }
+
+    /**
+     * Limits the query to the receipt of the work in the inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function ofInbox(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
     }
 }

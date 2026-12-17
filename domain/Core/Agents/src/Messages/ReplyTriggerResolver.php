@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
+use Closure;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Dto\WaitingMessage;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -23,11 +25,18 @@ final readonly class ReplyTriggerResolver
     public function __construct(private InboxesApi $inboxes) {}
 
     /**
-     * Whether a message of the writer starts a reply.
+     * Whether a message of the writer in the inbox starts a reply of the reader: one no agent wrote, or the brief or a
+     * question of the reader's parent in the inbox of its assignment.
      */
-    public function isTriggeredBy(string $writerId): bool
+    public function isTriggeredBy(string $writerId, string $inboxId, string $readerId): bool
     {
-        return Agent::query()->ofActorIds([$writerId])->doesntExist();
+        $isFromParent = AgentAssignment::query()
+            ->ofChildActor($readerId)
+            ->ofInbox($inboxId)
+            ->ofParentActor($writerId)
+            ->exists();
+
+        return $isFromParent || Agent::query()->ofActorIds([$writerId])->doesntExist();
     }
 
     /**
@@ -43,7 +52,7 @@ final readonly class ReplyTriggerResolver
         do {
             $page = $this->inboxes->waitingMessagesAfter($actor, $number, self::PAGE_SIZE);
 
-            foreach ($this->triggersOn($page) as $message) {
+            foreach ($this->triggersOn($page, $actor->getKey()) as $message) {
                 $newestPerInbox[$message->inboxId] = $message;
             }
 
@@ -54,19 +63,28 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The messages of one page that start a reply: those no agent wrote.
+     * The messages of one page that start a reply: those no agent wrote, and those of the reader's parent in the inbox
+     * of its assignment.
      *
      * @param  list<WaitingMessage>  $page
+     * @param  string  $readerId
      * @return list<WaitingMessage>
      */
-    private function triggersOn(array $page): array
+    private function triggersOn(array $page, string $readerId): array
     {
         $agentIds = $this->agentWriterIdsOf($page);
+        $assignment = AgentAssignment::query()->ofChildActor($readerId)->option();
+        $triggers = [];
 
-        return collect($page)
-            ->reject(static fn (WaitingMessage $message): bool => in_array($message->writerId, $agentIds, true))
-            ->values()
-            ->all();
+        foreach ($page as $message) {
+            $isFromParent = $assignment->filter(self::briefedBy($message))->isDefined();
+
+            if ($isFromParent || ! in_array($message->writerId, $agentIds, true)) {
+                $triggers[] = $message;
+            }
+        }
+
+        return $triggers;
     }
 
     /**
@@ -90,5 +108,16 @@ final readonly class ReplyTriggerResolver
     private static function writerOf(WaitingMessage $message): string
     {
         return $message->writerId;
+    }
+
+    /**
+     * The question whether an assignment is the one whose parent wrote the message in its inbox.
+     *
+     * @param  WaitingMessage  $message
+     * @return Closure(AgentAssignment): bool
+     */
+    private static function briefedBy(WaitingMessage $message): Closure
+    {
+        return static fn (AgentAssignment $own): bool => $own->isBriefedIn($message->inboxId, $message->writerId);
     }
 }

@@ -71,13 +71,16 @@ final class MessagesState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Whether a user wrote the message in an inbox the agent is a member of, which the agent answers.
+     * Whether the agent answers the message: a user wrote it in an inbox the agent is a member of, or the agent's parent
+     * wrote it in the inbox of the agent's assignment.
      */
     private function isAskedToReply(MessageCreated $event): bool
     {
         $memberIds = $this->inboxes->memberIdsOf($event->inboxId);
 
-        return in_array($this->actorId, $memberIds, true) && $this->triggers->isTriggeredBy($event->writerId);
+        $isMember = in_array($this->actorId, $memberIds, true);
+
+        return $isMember && $this->triggers->isTriggeredBy($event->writerId, $event->inboxId, $this->actorId);
     }
 
     /**

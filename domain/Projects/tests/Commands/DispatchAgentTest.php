@@ -10,6 +10,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Projects\Data\DispatchAgentData;
@@ -17,12 +18,22 @@ use Domain\Projects\Data\DispatchedAgentData;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Illuminate\Support\Facades\Queue;
+use Override;
 
 #[CommandTest(DispatchAgentCommand::class)]
 final class DispatchAgentTest extends EngineTestCase
 {
     use SeedsNativeHosts;
     use SeedsProfiles;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([ReplyToMessage::class]);
+    }
 
     public function test_the_receipt_names_the_child_its_parent_the_inbox_and_the_shared_checkout(): void
     {
