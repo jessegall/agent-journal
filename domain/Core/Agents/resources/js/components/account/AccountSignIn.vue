@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import AccountChoice from "./AccountChoice.vue";
 import { openSignInTab } from "./signInTab";
@@ -10,6 +10,7 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Field from "@components/form/Field.vue";
+import { sign_in as signInPageRoute } from "@generated/routes/accounts";
 import { cancel as cancelLoginRoute } from "@generated/routes/accounts/logins";
 import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
 
@@ -44,8 +45,6 @@ const isSendingCode = ref(false);
 const isCodeSent = ref(false);
 const followedLoginId = ref<string | null>(RUNNING?.id ?? null);
 const isStarting = ref(false);
-const signInTab = shallowRef<Window | null>(null);
-
 const secretForm = useForm({
     provider: provider.value,
     secret: "",
@@ -94,10 +93,6 @@ watch(isConnected, (connected) => {
     if (connected) router.reload({ only: ["accounts"] });
 });
 
-watch(() => login.value?.challengeUrl, showSignInPage);
-
-watch(() => login.value?.status, closeUnusedSignInTab);
-
 // ----------[ Lifecycle ]----------
 
 onBeforeUnmount(cancelRunningLogin);
@@ -127,27 +122,21 @@ function connect(): void {
 }
 
 function startLogin(): void {
-    signInTab.value = openSignInTab(props.dialog.openingText);
+    const tab = openSignInTab(props.dialog.openingText);
+
     isStarting.value = true;
     loginForm.post(props.dialog.loginUrl, {
         preserveScroll: true,
-        onSuccess: () => (followedLoginId.value = props.logins[0]?.id ?? null),
+        onSuccess: () => followLogin(tab),
         onFinish: () => (isStarting.value = false),
     });
 }
 
-function showSignInPage(address: string | null | undefined): void {
-    if (!address || !signInTab.value) return;
+function followLogin(tab: Window | null): void {
+    followedLoginId.value = props.logins[0]?.id ?? null;
 
-    signInTab.value.location.href = address;
-    signInTab.value = null;
-}
-
-function closeUnusedSignInTab(status: string | undefined): void {
-    if (status !== "failed") return;
-
-    signInTab.value?.close();
-    signInTab.value = null;
+    if (tab && followedLoginId.value)
+        tab.location.replace(signInPageRoute({ query: { login: followedLoginId.value } }).url);
 }
 
 function fillName(label: string | undefined): void {

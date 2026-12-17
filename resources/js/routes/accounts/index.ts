@@ -42,6 +42,46 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/accounts/sign-in'
+*/
+export const sign_in = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: sign_in.url(options),
+    method: 'get',
+})
+
+sign_in.definition = {
+    methods: ["get","head"],
+    url: '/accounts/sign-in',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/accounts/sign-in'
+*/
+sign_in.url = (options?: RouteQueryOptions) => {
+    return sign_in.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/accounts/sign-in'
+*/
+sign_in.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: sign_in.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/accounts/sign-in'
+*/
+sign_in.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: sign_in.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/accounts/{account}'
 */
 export const show = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -101,6 +141,7 @@ show.head = (args: { account: string | number } | [account: string | number ] | 
 const accounts = {
     logins: Object.assign(logins, logins),
     index: Object.assign(index, index),
+    sign_in: Object.assign(sign_in, sign_in),
     show: Object.assign(show, show),
 }
 

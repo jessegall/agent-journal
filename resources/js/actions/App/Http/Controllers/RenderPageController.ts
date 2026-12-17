@@ -873,6 +873,46 @@ RenderPageController577f898b9efe99e2813f63fd231bd8c7.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/accounts/sign-in'
+*/
+const RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa.url(options),
+    method: 'get',
+})
+
+RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa.definition = {
+    methods: ["get","head"],
+    url: '/accounts/sign-in',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/accounts/sign-in'
+*/
+RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/accounts/sign-in'
+*/
+RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/accounts/sign-in'
+*/
+RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/accounts/{account}'
 */
 const RenderPageControllere130108836210f9a67d38ae76f50612b = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5755,6 +5795,7 @@ const RenderPageController = {
     '/agents': RenderPageController0d7e397564ddf1e4f5234d37d8bd0502,
     '/agents/{agent}': RenderPageController50f73b146f88f0eae35ee1cb418e6246,
     '/accounts': RenderPageController577f898b9efe99e2813f63fd231bd8c7,
+    '/accounts/sign-in': RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa,
     '/accounts/{account}': RenderPageControllere130108836210f9a67d38ae76f50612b,
     '/agents/accounts/{account}': RenderPageController2b56a1f5e280e87edcff965005895f11,
     '/setup/accounts': RenderPageControllercac0c90e1cc3104a927ba448b49c6e16,

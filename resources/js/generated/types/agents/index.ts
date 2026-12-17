@@ -56,6 +56,12 @@ openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
+export type AccountSignInPage = {
+accountLogins: AccountLoginResource[],
+openingText: string,
+failedTitle: string,
+hasTopBar: boolean,
+};
 export type AccountsIndexPage = {
 accountLogins: AccountLoginResource[],
 connectedAccounts: ConnectedAccountData[],

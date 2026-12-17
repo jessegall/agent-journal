@@ -163,6 +163,9 @@ return [
     'pages.setups.accounts.line' => 'Optional. Lets agents run on the server while your machine is off.',
     'pages.setups.accounts.skip_label' => 'Skip for now',
     'pages.setups.accounts.title' => 'Connect an account',
+    'pages.account_sign_in.title' => 'Sign in',
+    'pages.account_sign_in.opening_text' => 'Opening the sign-in page…',
+    'pages.account_sign_in.failed_title' => 'Sign-in failed',
 
     // ----------[ Reader Effort ]----------
 

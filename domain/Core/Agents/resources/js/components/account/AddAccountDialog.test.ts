@@ -148,8 +148,8 @@ describe("AddAccountDialog", () => {
         view.unmount();
     });
 
-    it("opens the sign-in page by itself once the login gives its address", async () => {
-        const tab = { location: { href: "" }, close: vi.fn(), document: document.implementation.createHTMLDocument() };
+    it("opens a tab that waits on its own page for the sign-in address", async () => {
+        const tab = { location: { replace: vi.fn() }, document: document.implementation.createHTMLDocument() };
         const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
         const view = mount(AddAccountDialog, {
             props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[], connectedAccounts: [] },
@@ -167,8 +167,7 @@ describe("AddAccountDialog", () => {
 
         expect(open).toHaveBeenCalledWith("", "_blank");
         expect(tab.document.body.textContent).toBe(dialog.openingText);
-        expect(tab.location.href).toBe(waitingLogin.challengeUrl);
-        expect(tab.close).not.toHaveBeenCalled();
+        expect(tab.location.replace).toHaveBeenCalledWith(`/accounts/sign-in?login=${waitingLogin.id}`);
         open.mockRestore();
         view.unmount();
     });

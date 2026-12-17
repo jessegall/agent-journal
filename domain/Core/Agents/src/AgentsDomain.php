@@ -45,6 +45,7 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountAgentsPage;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
+use Domain\Core\Agents\Http\Pages\AccountSignInPage;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
@@ -199,6 +200,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
             AgentsIndexPage::class,
             AgentShowPage::class,
             AccountsIndexPage::class,
+            AccountSignInPage::class,
             AccountShowPage::class,
             AccountAgentsPage::class,
             AccountsSetupPage::class,
