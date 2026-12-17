@@ -240,13 +240,13 @@ readonly state: ContainerState,
 readonly config: ReportedConfig,
 readonly mounts: Record<string, any>[],
 readonly imageDigest: string,
+readonly hostConfig: {
+Mounts?: Record<string, any>[],
+},
 };
 export type ContainerLimit = {
 readonly nanoCpus: number,
 readonly memoryBytes: number,
-};
-export type ContainerReadiness = {
-readonly canStart: boolean,
 };
 export type ContainerResult = {
 readonly exitCode: number | null,
@@ -674,7 +674,7 @@ readonly label: string,
 readonly noMatchText: string,
 readonly failure: string | null,
 };
-export type FolderMode = 'project-folder' | 'separate-copy';
+export type FolderMode = 'project-folder' | 'separate-copy' | 'worktree';
 export type FolderSnapshot = {
 readonly entries: FolderEntry[],
 readonly digest: string,
@@ -750,6 +750,7 @@ readonly MaskedPaths?: string[],
 readonly ReadonlyPaths?: string[],
 };
 export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch';
+export type IconMark = 'locked' | 'busy' | 'waiting' | 'done' | 'failed' | 'ended';
 export type ImageChange = {
 readonly operation: ImageOperation,
 readonly installation: string,
@@ -805,6 +806,7 @@ readonly readsEveryFile: boolean,
 readonly importPrefix: string | null,
 readonly importDepth: number,
 readonly maxBytes: number | null,
+readonly privateFiles: string[],
 };
 export type InstructionPreviewData = {
 readonly agents: CreationOptionData[],
@@ -1159,7 +1161,8 @@ readonly line: number,
 type: string,
 };
 export type Mount = {
-readonly type: MountType,
+readonly type: MountType | null,
+readonly subpath: string | null | null,
 readonly source: string,
 readonly target: string,
 readonly isReadOnly: boolean,
@@ -1170,6 +1173,7 @@ readonly Source?: string,
 readonly Target: string,
 readonly ReadOnly: boolean,
 readonly BindOptions?: BindOptionData,
+readonly VolumeOptions?: VolumeOptionData,
 };
 export type MountType = 'bind' | 'volume' | 'tmpfs';
 export type NameSetupPage = {
@@ -1304,6 +1308,7 @@ readonly tabs: ChildScreenTabData[],
 readonly openKey?: string,
 readonly component?: PageComponentData,
 readonly closeHref?: string,
+readonly heading?: string,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type PasswordSetupPage = {
@@ -1330,6 +1335,9 @@ readonly list: string,
 export type PipelineNode = {
 readonly items: NodeSequence,
 readonly isNegated: boolean,
+};
+export type ProcessReadiness = {
+readonly refusal: string | null,
 };
 export type ProcessResource = {
 readonly id: string,
@@ -1478,8 +1486,15 @@ readonly status: RecordCardStatus,
 readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
+readonly value?: RecordCardValueData,
+readonly mark: IconMark | null,
 };
 export type RecordCardStatus = 'open' | 'waiting' | 'ended';
+export type RecordCardValueData = {
+readonly text: string | null,
+readonly elapsedMs: number | null,
+readonly isCounting: boolean,
+};
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
 };
@@ -2142,7 +2157,11 @@ readonly createdAt: string,
 readonly labels: Record<string, string>,
 };
 export type VolumeLabel = 'journal.installation' | 'journal.storage' | 'journal.generation' | 'journal.purpose';
-export type VolumePurpose = 'repository' | 'separate-copy' | 'scratch' | 'private-view' | 'disk-probe' | 'restore-test' | 'restore' | 'move' | 'previous';
+export type VolumeOptionData = {
+readonly Subpath: string,
+readonly NoCopy: boolean,
+};
+export type VolumePurpose = 'repository' | 'separate-copy' | 'worktree' | 'scratch' | 'private-view' | 'disk-probe' | 'restore-test' | 'restore' | 'move' | 'previous';
 export type VolumeRemoval = {
 readonly volume: VolumeInspectionData,
 };

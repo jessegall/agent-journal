@@ -1,0 +1,47 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
+import type { RecordCardData } from "@/generated/types/core";
+
+vi.mock("@inertiajs/vue3", () => ({
+    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+}));
+
+const { default: CollapsibleRecordCard } = await import("./CollapsibleRecordCard.vue");
+
+const card: RecordCardData = {
+    label: "Command",
+    title: "npm run build",
+    icon: "command",
+    badge: { label: "Running", tone: "busy" },
+    status: "open",
+    href: "/chats/1/terminal",
+    contextMenu: null,
+    mark: "busy",
+};
+
+describe("CollapsibleRecordCard", () => {
+    it("folds to its line and opens again by its line, naming its state for a screen reader", async () => {
+        const shown = mount(CollapsibleRecordCard, {
+            props: { card, open: true, "onUpdate:open": (isOpen: boolean) => shown.setProps({ open: isOpen }) },
+        });
+        const toggle = shown.get("[data-record-card-toggle]");
+
+        expect(toggle.attributes("aria-label")).toBe("Command: npm run build, Running");
+
+        await toggle.trigger("click");
+
+        expect(toggle.attributes("aria-expanded")).toBe("false");
+        expect(shown.get("[data-fold-region] > div").attributes("inert")).toBeDefined();
+    });
+
+    it("washes once in its state's colour when its record's state changes, not when it is first drawn", async () => {
+        const shown = mount(CollapsibleRecordCard, { props: { card, open: false } });
+
+        expect(shown.find(".record-card-wash").exists()).toBe(false);
+
+        await shown.setProps({ card: { ...card, mark: "done", badge: { label: "Succeeded", tone: "good" } } });
+
+        expect(shown.get(".record-card-wash").classes()).toContain("bg-tone-good");
+    });
+});

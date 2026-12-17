@@ -7,7 +7,6 @@ namespace Domain\Chat\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Shell\Dto\ProcessObservation;
-use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Carbon\CarbonInterface;
 use PhpOption\Option;
@@ -54,17 +53,14 @@ final class ProcessMarkData extends JournalData
     public static function fromObservation(ProcessObservation $observation, array $segments, CarbonInterface $now): self
     {
         $process = $observation->process;
-        $isRunning = $process->status->is(ProcessStatus::Running);
-        $end = $isRunning ? $now : $observation->updatedAt;
-        $elapsedMs = (int) max(0, $observation->createdAt->diffInMilliseconds($end));
 
         return new self(
             $process->command,
             $process->output->getOrElse(''),
             CommandCardData::emptyTextOf($process),
-            $elapsedMs,
+            $observation->elapsedMs($now),
             $process->exitCode,
-            $isRunning,
+            $observation->isRunning(),
             ChatShellSegmentData::collect($segments),
         );
     }

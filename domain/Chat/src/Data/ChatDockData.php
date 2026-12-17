@@ -15,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatDockData extends JournalData
 {
     /**
+     * @param  string  $chatKey  the chat's own key, which this browser keeps the dock's folds under
      * @param  list<DockItemData>  $items
      * @param  string  $label
      * @param  string  $foldLabel
@@ -22,6 +23,7 @@ final class ChatDockData extends JournalData
      * @param  string  $openLabel
      */
     public function __construct(
+        public readonly string $chatKey,
         #[DataCollectionOf(DockItemData::class)]
         public readonly array $items,
         public readonly string $label,

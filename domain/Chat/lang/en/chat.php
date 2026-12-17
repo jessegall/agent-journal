@@ -19,6 +19,7 @@ return [
     'agent_bar.local_line' => ':driver · :model · local',
     'agent_bar.menu_label' => 'Agent menu',
     'agent_bar.offline' => 'Offline',
+    'agent_bar.panels_label' => 'Beside the chat',
     'agent_bar.starting' => 'Starting',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',
@@ -45,9 +46,6 @@ return [
     'command_card.label' => 'Command',
     'command_card.nothing_printed' => 'No output yet.',
     'command_card.output_when_ended' => 'Output appears when the command finishes.',
-    'command_card.status.finished' => 'Finished',
-    'command_card.status.running' => 'Running',
-    'command_card.status.stopped' => 'Stopped',
     'command_card.stop' => 'Stop',
 
     // ----------[ Controllers ]----------
@@ -162,6 +160,7 @@ return [
     'frontend.form.refused_message.put_back' => 'Edit',
     'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
     'frontend.list.activity_item.refused' => 'Refused',
+    'frontend.list.mark_group.steps' => ':count steps',
 
     // ----------[ Has Conversation ]----------
 

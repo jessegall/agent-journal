@@ -48,7 +48,12 @@ final readonly class SingleQuoteReader implements ArgumentValueReader
 
         $textStart = $cursor->position();
 
-        $cursor->skipToClosing("'", $hasEscapes, $start, __('core.engine.shell.parsing.lexing.argument_value_readers.single_quote.read_quoted_text.skip_to_closing'));
+        $cursor->skipToClosing(
+            "'",
+            $hasEscapes,
+            $start,
+            __('core.engine.shell.parsing.lexing.argument_value_readers.single_quote.read_quoted_text.skip_to_closing'),
+        );
 
         $text = substr($cursor->source, $textStart, $cursor->position() - $textStart);
 

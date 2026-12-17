@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Http;
 
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessReader;
-use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\RecordCard;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Core\Agents\InboxSubject;
@@ -39,13 +41,20 @@ final readonly class CommandCard implements RecordCard
     public function cardsOf(array $recordIds): array
     {
         $processes = $this->processes->endsOf($recordIds);
-        $runIds = array_column($processes, 'runId');
+
+        $runIds = array_map(
+            static fn (ProcessObservation $observation): string => $observation->process->runId,
+            $processes,
+        );
+
         $runs = DriverRun::query()->findMany($runIds);
         $runsById = $runs->keyBy('id')->all();
         $cards = [];
 
-        foreach ($processes as $process) {
-            $cards[$process->id] = self::cardOf($process, $runsById);
+        $now = CarbonImmutable::now();
+
+        foreach ($processes as $observation) {
+            $cards[$observation->process->id] = self::cardOf($observation, $runsById, $now);
         }
 
         return $cards;
@@ -54,16 +63,20 @@ final readonly class CommandCard implements RecordCard
     /**
      * The card of the process, opening the terminal of its run's chat.
      *
-     * @param  ProcessResource  $process
+     * @param  ProcessObservation  $observation
      * @param  array<string, DriverRun>  $runsById
+     * @param  CarbonInterface  $now
      * @return CommandCardData
      */
-    private static function cardOf(ProcessResource $process, array $runsById): CommandCardData
-    {
-        $run = Option::fromValue($runsById[$process->runId] ?? null);
+    private static function cardOf(
+        ProcessObservation $observation,
+        array $runsById,
+        CarbonInterface $now,
+    ): CommandCardData {
+        $run = Option::fromValue($runsById[$observation->process->runId] ?? null);
         $href = self::panelOf($run);
 
-        return CommandCardData::ofProcess($process, $href);
+        return CommandCardData::ofObservation($observation, $href, $now);
     }
 
     /**

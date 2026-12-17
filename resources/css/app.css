@@ -417,6 +417,23 @@
         }
     }
 
+    /* A card docked while its chat is open arrives fading in and rising a few pixels. */
+    .dock-card-arrive {
+        animation: chat-message-land 240ms var(--ease-journal);
+    }
+
+    /* A card whose record changed its state is washed in the state's colour once; reduced motion leaves it still. */
+    .record-card-wash {
+        opacity: 0;
+        animation: record-card-wash 960ms var(--ease-journal);
+    }
+
+    @keyframes record-card-wash {
+        from {
+            opacity: 0.14;
+        }
+    }
+
     .chat-working-label {
         background: linear-gradient(90deg, currentColor 35%, var(--text) 50%, currentColor 65%);
         background-size: 250% 100%;

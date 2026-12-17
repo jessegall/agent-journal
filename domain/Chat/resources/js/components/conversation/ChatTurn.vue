@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import RecordCard from "@components/display/RecordCard.vue";
+import ChatDivider from "./ChatDivider.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
 import type { ChatEntryData, ChatShowPage } from "@generated/types/chat";
 
 /**
- * What one turn of a conversation shows: a card, marks, a compaction as one line across the whole width, or a message of
- * the viewer or of somebody else. Opening a mark selects it by its id.
+ * What one turn of a conversation shows: a card, marks, a compaction as a quiet line, or a message of the viewer, with
+ * what it waits for under it while it waits, or of somebody else. Opening a mark selects it by its id.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    turn: { entry: ChatEntryData; marks: ChatEntryData[]; continuesRun: boolean; showsReplyTo: boolean };
+    turn: { entry: ChatEntryData; marks: ChatEntryData[]; showsName: boolean; showsReplyTo: boolean };
     conversation: NonNullable<ChatShowPage["conversation"]>;
 }>();
 
@@ -39,6 +41,8 @@ const shape = computed(() => {
 
     return entry.isByViewer ? "ownMessage" : "message";
 });
+
+const isWaiting = computed(() => props.turn.entry.delivery.state === "waiting");
 </script>
 
 <template>
@@ -53,32 +57,35 @@ const shape = computed(() => {
             <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry.id" />
         </template>
         <template #boundary>
-            <div
-                class="w-full border-y border-line py-2 text-center text-small text-text-3"
-                role="separator"
+            <ChatDivider
+                :text="turn.entry.text"
                 :data-context-menu="turn.entry.contextMenu ?? undefined"
                 data-chat-boundary
-            >
-                {{ turn.entry.text }}
-            </div>
+            />
         </template>
         <template #ownMessage>
             <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">
                 <ChatMessage
                     :message="turn.entry"
-                    :continues-run="false"
+                    :shows-name="false"
                     :shows-reply-to="turn.showsReplyTo"
                     @reply="emit('replyTo', turn.entry)"
                     @quote="emit('quote', turn.entry)"
                     :controls="conversation.messageControls"
                     @react="emit('react', turn.entry, $event)"
                 />
+                <template v-if="isWaiting">
+                    <span class="inline-flex items-center gap-1.25 text-badge text-text-3" data-chat-waiting>
+                        <Icon name="clock" :size="12" />
+                        {{ turn.entry.delivery.label }}
+                    </span>
+                </template>
             </div>
         </template>
         <template #message>
             <ChatMessage
                 :message="turn.entry"
-                :continues-run="turn.continuesRun"
+                :shows-name="turn.showsName"
                 :shows-reply-to="turn.showsReplyTo"
                 @reply="emit('replyTo', turn.entry)"
                 :controls="conversation.messageControls"

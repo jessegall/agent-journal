@@ -74,7 +74,10 @@ final readonly class DockMenuExtension implements MenuExtension
      */
     private function hasCard(RecordReference $record): bool
     {
-        return $this->recordTypes->findClassOf($record->type)->filter(self::isTargetClass(...))->filter($this->recordCards->hasCard(...))->isDefined();
+        return $this->recordTypes->findClassOf($record->type)
+            ->filter(self::isTargetClass(...))
+            ->filter($this->recordCards->hasCard(...))
+            ->isDefined();
     }
 
     /**

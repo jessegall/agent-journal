@@ -337,6 +337,7 @@ export type SubagentType = 'journal' | 'native';
 export type SwitchAgentAccountData = {
 readonly model: string,
 readonly effort: string,
+readonly isHandover: boolean,
 };
 export type TextNotice = {
 readonly agentActorId: string,

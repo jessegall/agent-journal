@@ -46,6 +46,7 @@ function item(key: string, isPinned = false): DockItemData {
             status: "open",
             href: `/tasks/${key}`,
             contextMenu: null,
+            mark: null,
         },
         pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),

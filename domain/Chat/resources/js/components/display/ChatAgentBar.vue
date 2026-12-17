@@ -2,13 +2,12 @@
 import { computed, watch } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
-import ChatAgentMenu from "./ChatAgentMenu.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 
 /**
- * The line under a chat's composer, in one quiet colour: on the left what the agent does in a word, and after it, always at
- * the same place, the command it runs, each rolling up into place, or what it waits for; on the right the agent and its
- * menu. Nothing in it but the menu takes a click.
+ * The agent's status in the foot of a chat's message box, in one quiet colour: what the agent does in a word, and after
+ * it, always at the same place, the command it runs, each rolling up into place, or what it waits for. Nothing in it takes
+ * a click.
  */
 
 // ----------[ Setup ]----------
@@ -77,7 +76,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
 </script>
 
 <template>
-    <div class="flex h-6 min-w-0 items-center justify-between gap-3 px-1" data-chat-agent-bar>
+    <div class="flex h-6 min-w-0 flex-1 items-center" data-chat-agent-bar>
         <div class="flex min-w-0 flex-1 items-baseline gap-2.5 overflow-hidden" data-running-command>
             <StateBadge
                 role="status"
@@ -104,9 +103,6 @@ function queueNew(activities: ChatAgentActivityData[]): void {
                 </span>
             </Transition>
         </div>
-        <template v-if="bar.agent">
-            <ChatAgentMenu :agent="bar.agent" :bar="bar" />
-        </template>
     </div>
 </template>
 

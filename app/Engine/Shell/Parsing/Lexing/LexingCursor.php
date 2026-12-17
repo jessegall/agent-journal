@@ -218,7 +218,10 @@ final class LexingCursor extends SourceCursor
     public function assertNoBodyWaits(): void
     {
         foreach ($this->waitingBodies as $waiting) {
-            throw LineRefused::invalid($waiting->redirectPosition, __('core.engine.shell.parsing.lexing.cursor.assert_no_body_waits.reason'));
+            throw LineRefused::invalid(
+                $waiting->redirectPosition,
+                __('core.engine.shell.parsing.lexing.cursor.assert_no_body_waits.reason'),
+            );
         }
     }
 

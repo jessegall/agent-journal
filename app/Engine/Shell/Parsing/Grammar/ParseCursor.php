@@ -236,7 +236,9 @@ final class ParseCursor extends TokenCursor
         $startsArray = $draft->endsWithEmptyAssignment() && $this->isAt(Operator::OpenParenthesis);
 
         if ($startsArray) {
-            $this->refuseAsUnsupported(__('core.engine.shell.parsing.grammar.parse_cursor.refuse_array_assignment.refuse_as_unsupported'));
+            $this->refuseAsUnsupported(
+                __('core.engine.shell.parsing.grammar.parse_cursor.refuse_array_assignment.refuse_as_unsupported'),
+            );
         }
     }
 
@@ -296,7 +298,11 @@ final class ParseCursor extends TokenCursor
     public function isAt(Operator ...$operators): bool
     {
         return $this->isNext(
-            static fn (Token $token): bool => $token instanceof OperatorToken && in_array($token->operator, $operators, true),
+            static fn (Token $token): bool => $token instanceof OperatorToken && in_array(
+                $token->operator,
+                $operators,
+                true,
+            ),
         );
     }
 

@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, ChildScreenTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
 import { CreateProfileData } from '../profiles';
 export type ChatActivityData = {
 readonly key: string,
@@ -30,7 +30,6 @@ export type ChatAgentBarData = {
 readonly isWorking: boolean,
 readonly restingLabel: string,
 readonly agent: ChatAgentData | null,
-readonly menuLabel: string,
 readonly workingLabel: string,
 readonly thinkingLabel: string,
 readonly stop: ChatStopData | null,
@@ -48,6 +47,12 @@ readonly href: string,
 readonly settings: ReaderSettingData[],
 readonly contextMenu: string,
 readonly settingsNote: string | null,
+};
+export type ChatAgentMenuData = {
+label: string,
+panelsLabel: string,
+readonly agent: ChatAgentData,
+readonly panels: ChildScreenTabData[],
 };
 export type ChatAttachmentData = {
 contextMenu: string | null,
@@ -72,6 +77,7 @@ readonly composerPlaceholder: string,
 readonly sendLabel: string,
 };
 export type ChatDockData = {
+readonly chatKey: string,
 readonly items: DockItemData[],
 readonly label: string,
 readonly foldLabel: string,
@@ -141,6 +147,7 @@ readonly listLabel: string,
 readonly listHref: string,
 readonly panel: PagePanelData,
 readonly openPanel: ChatPanelData | null,
+readonly agentMenu: ChatAgentMenuData | null,
 readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
@@ -354,6 +361,8 @@ readonly status: RecordCardStatus,
 readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
+readonly value?: RecordCardValueData,
+readonly mark: IconMark | null,
 };
 export type CopyMessageMenuActionData = {
 type: string,

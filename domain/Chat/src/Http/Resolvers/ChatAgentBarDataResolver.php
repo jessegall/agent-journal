@@ -26,7 +26,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The bar under the chat's composer: what its agent is doing and the agent its menu opens.
+ * The status in the foot of the chat's message box: what its agent is doing, and the agent as its menu shows it.
  *
  * @implements PageResolver<ChatAgentBarData>
  */
@@ -53,6 +53,18 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $foundAgent = $this->chatAgents->agentOf($inbox);
 
         return $this->barOf($inbox, $foundAgent);
+    }
+
+    /**
+     * The chat's agent as its menu shows it; none for a chat without one.
+     *
+     * @return Option<ChatAgentData>
+     */
+    public function agent(): Option
+    {
+        $inbox = $this->request->record();
+
+        return $this->chatAgents->agentOf($inbox)->map($this->chatAgentOf(...));
     }
 
     /**
@@ -89,7 +101,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             $stop->isDefined(),
             self::restingLabelOf($isStarting, $isOffline),
             $agent,
-            __('chat.agent_bar.menu_label'),
             __('chat.agent_bar.working_label'),
             __('chat.agent_bar.thinking_label'),
             $stop,

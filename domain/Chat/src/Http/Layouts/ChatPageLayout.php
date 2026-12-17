@@ -14,12 +14,15 @@ use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
+use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
+use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -79,6 +82,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(DriverRunStore::class)]
     public DriverRunStore $runs;
 
+    #[Hidden, FromContainer(ChatAgentBarDataResolver::class)]
+    public ChatAgentBarDataResolver $agentBars;
+
     /**
      * What the page shows around the conversation: its tabs, the composer's texts and the panels, reloaded when a
      * message in any of the viewer's chats is written or read, so the tabs' unread counts follow.
@@ -116,6 +122,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $viewer = $this->current->actor();
         $tabs = $this->tabsOf($viewer, $inbox->id);
         $listHref = route('chats.index');
+        $panels = $this->childScreens->tabsOf(ChatPanelPageLayout::class, ['inbox' => $inbox->id]);
+        $agentMenu = $this->agentMenuOf($panels);
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -124,8 +132,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->tabsLabel(__('chat.layout_of.tabs_label'))
             ->listLabel(__('chat.layout_of.list_label'))
             ->listHref($listHref)
-            ->panel($this->panelOf($inbox->id))
+            ->panel($this->panelOf($inbox->id, $panels, $agentMenu))
             ->openPanel($this->openPanel())
+            ->agentMenu($agentMenu)
             ->inputLabel(__('chat.layout_of.input_label'))
             ->outputLabel(__('chat.layout_of.output_label'))
             ->noOutputText(__('chat.layout_of.no_output_text'))
@@ -150,20 +159,46 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The panel beside the conversation, with the child pages of the chat as its tabs.
+     * The menu of the chat's agent with the panels it opens beside the chat; none for a chat without an agent.
+     *
+     * @param  list<ChildScreenTabData>  $panels
+     * @return Option<ChatAgentMenuData>
      */
-    private function panelOf(string $inboxId): PagePanelData
+    private function agentMenuOf(array $panels): Option
+    {
+        foreach ($this->agentBars->agent() as $agent) {
+            return Some::create(ChatAgentMenuData::from(['agent' => $agent, 'panels' => $panels]));
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The panel beside the conversation, headed by the open panel's name, with the child pages of the chat as its tabs
+     * only while no agent's menu lists them.
+     *
+     * @param  string  $inboxId
+     * @param  list<ChildScreenTabData>  $panels
+     * @param  Option<ChatAgentMenuData>  $agentMenu
+     * @return PagePanelData
+     */
+    private function panelOf(string $inboxId, array $panels, Option $agentMenu): PagePanelData
     {
         $open = $this->openPanelPage();
-        $parameters = ['inbox' => $inboxId];
+        $tabs = $agentMenu->isDefined() ? [] : $panels;
 
         return PagePanelData::from([
             'key' => 'chat',
             'label' => __('chat.panel_of.label'),
-            'tabs' => $this->childScreens->tabsOf(ChatPanelPageLayout::class, $parameters),
+            'tabs' => $tabs,
             'openKey' => $open->map(static fn (string $page): string => $page::key())->getOrCall(Optional::create(...)),
-            'component' => $open->map(static fn (string $page) => $page::panelComponent())->getOrCall(Optional::create(...)),
-            'closeHref' => route('chats.show', $parameters),
+            'component' => $open->map(
+                static fn (string $page) => $page::panelComponent(),
+            )->getOrCall(Optional::create(...)),
+            'closeHref' => route('chats.show', ['inbox' => $inboxId]),
+            'heading' => $open->map(
+                static fn (string $page): string => $page::label(),
+            )->getOrCall(Optional::create(...)),
         ]);
     }
 

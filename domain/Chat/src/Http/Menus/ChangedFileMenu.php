@@ -91,7 +91,12 @@ final readonly class ChangedFileMenu extends ChatItemMenu
     #[Override]
     protected function menuOf(string $subject, object $change): MenuData
     {
-        $copy = MenuItemData::action('copy-path', __('chat.changed_file_menu.copy_path'), CopyTextMenuActionData::from(['text' => $change->path]), Icon::Copy);
+        $copy = MenuItemData::action(
+            'copy-path',
+            __('chat.changed_file_menu.copy_path'),
+            CopyTextMenuActionData::from(['text' => $change->path]),
+            Icon::Copy,
+        );
 
         return MenuData::forSubject(self::KEY, $subject, [
             MenuGroupData::items('file', [$copy, ...self::expansionOf($subject, $change)]),

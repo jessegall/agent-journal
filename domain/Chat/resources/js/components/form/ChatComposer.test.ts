@@ -110,6 +110,18 @@ it("cancels the reply with Escape first, then stops on the second press, with a 
     vi.useRealTimers();
 });
 
+it("shows the agent's status in its foot, and the hint to press Escape again in its place while it shows", async () => {
+    const slots = { status: "<span data-status>Working</span>" };
+    const view = mount(ChatComposer, { props: { ...props, stop }, slots });
+
+    expect(view.find("[data-chat-composer-status] [data-status]").exists()).toBe(true);
+
+    await view.get("textarea").trigger("keydown", { key: "Escape" });
+
+    expect(view.find("[data-chat-composer-status] [data-chat-stop-hint]").exists()).toBe(true);
+    expect(view.find("[data-status]").exists()).toBe(false);
+});
+
 it("asks for a message when only files were chosen", () => {
     const view = mount(ChatComposer, { props: { ...props, files: [new File(["a"], "a.txt")] } });
 

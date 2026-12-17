@@ -1,4 +1,4 @@
-import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, RecordCardStatus, RecordCardValueData, IconMark, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
 folder?: FolderPickerData,
@@ -197,6 +197,11 @@ commandStepHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type GitFolder = {
+readonly mounts: Mount[],
+readonly environment: Record<string, string>,
+readonly readMode: string,
+};
 export type HostFolderAvailability = {
 readonly isAvailable: boolean,
 };
@@ -309,6 +314,8 @@ readonly status: RecordCardStatus,
 readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
+readonly value?: RecordCardValueData,
+readonly mark: IconMark | null,
 };
 export type ProjectCheckoutCardData = {
 readonly label: string,
@@ -319,6 +326,8 @@ readonly status: RecordCardStatus,
 readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
+readonly value?: RecordCardValueData,
+readonly mark: IconMark | null,
 };
 export type ProjectCheckoutResource = {
 readonly id: string,

@@ -49,6 +49,7 @@ const layout: ChatLayoutData = {
         menu: null,
     },
     openPanel: null,
+    agentMenu: null,
     inputLabel: "Input",
     outputLabel: "Output",
     noOutputText: "No output yet.",

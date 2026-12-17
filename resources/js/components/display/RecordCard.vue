@@ -1,23 +1,22 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import StateBadge from "@components/feedback/StateBadge.vue";
-import Icon from "@components/icon/Icon.vue";
+import RecordCardIcon from "@components/display/RecordCardIcon.vue";
+import RecordCardValue from "@components/display/RecordCardValue.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData } from "@/generated/types/core";
 
 /**
- * The card of a record: what it is called, its status and its title, with the part its domain draws under it. `changed`
- * says that the part changed the record, so what shows the card reads it again. Its body and dots open its record's
- * menu, which closes when the record changes. A place that shows the card puts its own buttons in `controls`.
+ * The card of a record: its icon with its state as a mark, what it is called, its one value and its title, with the
+ * part its domain draws under it. `changed` says that the part changed the record, so what shows the card reads it
+ * again. Its body and dots open its record's menu, which closes when the record changes.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     card: RecordCardData;
-    isFolded?: boolean;
 }>();
 
 defineEmits<{
@@ -39,18 +38,20 @@ const cardTarget = useMenuTarget(() => ({
         data-record-card
     >
         <p class="flex items-center gap-1.5 text-small text-text-3">
-            <Icon :name="card.icon" :size="14" />
-            <Link :href="card.href" class="hover:text-text-2" data-record-card-link>{{ card.label }}</Link>
-            <StateBadge class="ml-auto pl-4" v-bind="card.badge" />
+            <RecordCardIcon :card="card" />
+            <Link :href="card.href" class="truncate hover:text-text-2" data-record-card-link>{{ card.label }}</Link>
+            <span class="ml-auto pl-4" />
+            <template v-if="card.value">
+                <RecordCardValue :value="card.value" />
+            </template>
             <template v-if="card.contextMenu">
                 <ItemMenuButton :mark="cardTarget.mark" :subject="card.label" />
             </template>
-            <slot name="controls" />
         </p>
         <p class="text-body font-medium text-text">
             <Link :href="card.href" class="hover:underline" data-record-card-title>{{ card.title }}</Link>
         </p>
-        <template v-if="card.body && !isFolded">
+        <template v-if="card.body">
             <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
         </template>
     </article>

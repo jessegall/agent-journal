@@ -1,7 +1,9 @@
-const ICON_STATUSES = ["locked", "busy", "done", "failed", "ended"] as const;
+import type { IconMark } from "@/generated/types/core";
 
-/** Where the record or run an icon stands for is. */
-export type IconStatus = (typeof ICON_STATUSES)[number];
+const ICON_STATUSES: readonly IconMark[] = ["locked", "busy", "waiting", "done", "failed", "ended"];
+
+/** Where the record or run an icon stands for is, as the server names it. */
+export type IconStatus = IconMark;
 
 /** The status a mark a page sends names, or none when the mark is not one the icon draws. */
 export function iconStatusOf(mark: string | null): IconStatus | null {

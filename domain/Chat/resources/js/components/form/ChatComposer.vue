@@ -9,9 +9,9 @@ import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 
 /**
- * The box a chat message is written in. Its one button sends what is written or, with nothing written, stops the turn
- * that runs. Enter sends only when the button would, and never stops; Escape cancels the reply first and, pressed twice,
- * stops the turn.
+ * The box a chat message is written in, with the agent's status in its foot. Its one button sends what is written or,
+ * with nothing written, stops the turn that runs. Enter sends only when the button would, and never stops; Escape cancels
+ * the reply first and, pressed twice, stops the turn, its hint standing in the status's place while it shows.
  */
 
 // ----------[ Setup ]----------
@@ -195,12 +195,16 @@ defineExpose({
         <div class="-mx-1 mt-2 flex h-7 items-center gap-1.5">
             <IconButton icon="attach" size="lg" :label="ATTACH_LABEL" data-chat-attach @click.stop="pickFiles" />
             <Input ref="picker" file multiple class="hidden" data-chat-file-picker @files="addPicked" />
-            <span class="flex-1"></span>
-            <template v-if="isHintShown">
-                <span class="mr-1.5 text-small whitespace-nowrap text-text-3" role="status" data-chat-stop-hint>
-                    {{ STOP_HINT }}
-                </span>
-            </template>
+            <div class="flex min-w-0 flex-1 items-center" data-chat-composer-status>
+                <template v-if="isHintShown">
+                    <span class="min-w-0 truncate text-small text-text-3" role="status" data-chat-stop-hint>
+                        {{ STOP_HINT }}
+                    </span>
+                </template>
+                <template v-else>
+                    <slot name="status" />
+                </template>
+            </div>
             <IconButton
                 :icon="isStop ? 'stop-filled' : 'enter'"
                 size="lg"

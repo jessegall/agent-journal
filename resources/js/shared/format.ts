@@ -1,5 +1,9 @@
 import { translate } from "@shared/translate";
 
+const DAY = 86_400_000;
+
+const WEEKDAY_SPAN = 6;
+
 // The one place times are written for the screen, in the viewer's language and time zone.
 
 /**
@@ -37,4 +41,70 @@ export function duration(milliseconds: number): string {
         minutes: Math.floor(seconds / 60),
         seconds: seconds % 60,
     });
+}
+
+/**
+ * How long something ran in whole seconds, so a counting time never flickers: 41 s or 3 min 5 s.
+ */
+export function runTime(milliseconds: number): string {
+    const seconds = Math.floor(milliseconds / 1000);
+
+    if (seconds < 60) {
+        return `${seconds} s`;
+    }
+
+    return translate("core.frontend.shared.format.minutes", {
+        minutes: Math.floor(seconds / 60),
+        seconds: seconds % 60,
+    });
+}
+
+/**
+ * A moment's day and time in the viewer's zone: Today 09:12, Yesterday 17:48, Mon 22:31 within the week, 12 Dec 22:31,
+ * or 12 Dec 2025 22:31 in another year.
+ */
+export function dayTime(at: string, now: Date): string {
+    const moment = new Date(at);
+    const time = clockTime(at);
+    const daysBack = calendarDaysBetween(moment, now);
+
+    if (daysBack === 0) return translate("core.frontend.shared.format.today", { time });
+    if (daysBack === 1) return translate("core.frontend.shared.format.yesterday", { time });
+    if (daysBack <= WEEKDAY_SPAN) return `${weekdayOf(moment)} ${time}`;
+
+    return `${dateOf(moment, now)} ${time}`;
+}
+
+/**
+ * The time a message shows in its controls and its name: its time of day when it was written today, else its day and
+ * time.
+ */
+export function messageTime(at: string, now: Date): string {
+    const isToday = calendarDaysBetween(new Date(at), now) === 0;
+
+    return isToday ? clockTime(at) : dayTime(at, now);
+}
+
+/** How many days of the viewer's calendar lie from the earlier moment to the later one. */
+export function calendarDaysBetween(earlier: Date, later: Date): number {
+    const start = new Date(earlier.getFullYear(), earlier.getMonth(), earlier.getDate());
+    const end = new Date(later.getFullYear(), later.getMonth(), later.getDate());
+    const span = end.getTime() - start.getTime();
+
+    return Math.round(span / DAY);
+}
+
+/** The short name of the moment's day of the week, such as Mon. */
+function weekdayOf(moment: Date): string {
+    return moment.toLocaleDateString(undefined, { weekday: "short" });
+}
+
+/** The moment's day and month, such as 12 Dec, with its year only when that is not the year of now. */
+function dateOf(moment: Date, now: Date): string {
+    const isThisYear = moment.getFullYear() === now.getFullYear();
+    const options: Intl.DateTimeFormatOptions = isThisYear
+        ? { day: "numeric", month: "short" }
+        : { day: "numeric", month: "short", year: "numeric" };
+
+    return moment.toLocaleDateString(undefined, options);
 }

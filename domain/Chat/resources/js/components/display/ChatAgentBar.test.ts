@@ -48,7 +48,6 @@ const bar = {
             },
         ],
     },
-    menuLabel: "Agent menu",
     workingLabel: "Working",
     thinkingLabel: "Thinking",
     stop: { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false },
@@ -58,18 +57,12 @@ const bar = {
     waitingFor: null,
 };
 
-it("shows what the agent is doing and opens its menu with its own menu and its settings, no panels", async () => {
-    const page = mount(hosted(ChatAgentBar), { props: { bar }, attachTo: document.body });
-    const view = page.findComponent(ChatAgentBar);
+it("shows what the agent is doing, with no menu of its own", () => {
+    const view = mount(hosted(ChatAgentBar), { props: { bar } });
 
     expect(view.get("[data-running-command]").text()).toBe("Working");
-
-    await view.get("[data-agent-menu-trigger]").trigger("click");
-
-    expect(document.querySelector("[data-agent-setting='model']")?.textContent).toContain("sonnet");
-    expect(document.querySelector("[data-agent-open]")).toBeNull();
-    expect(document.querySelector("[data-agent-panel]")).toBeNull();
-    page.unmount();
+    expect(view.find("[data-agent-menu-trigger]").exists()).toBe(false);
+    view.unmount();
 });
 
 it("says in one quiet colour that the turn stops, with no command and nothing to click", () => {

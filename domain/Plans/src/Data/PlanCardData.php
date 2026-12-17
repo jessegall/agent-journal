@@ -7,12 +7,15 @@ namespace Domain\Plans\Data;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordCardData;
+use App\Http\Data\RecordCardValueData;
+use App\Http\Enums\IconMark;
 use App\Http\Enums\RecordCardStatus;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The card of a plan: its number, title and status with how many of its tasks are done.
+ * The card of a plan: its number, title and status, with how many of its tasks are done as its value.
  */
 #[TypeScript]
 final class PlanCardData extends RecordCardData
@@ -28,24 +31,34 @@ final class PlanCardData extends RecordCardData
     }
 
     /**
-     * The card of the plan, read with its task counts.
+     * The card of the plan, read with its task counts: its status as the badge, how many tasks are done as its value, and
+     * a mark once it ended.
      */
     public static function fromPlan(Plan $plan): self
     {
-        $badgeLabel = __('plans.card.from_plan.badge', [
-            'status' => $plan->status->label(),
-            'progress' => $plan->progressLine(),
-        ]);
-
-        $badge = ReaderStateData::from(['label' => $badgeLabel, 'tone' => $plan->status->tone()]);
+        $badge = ReaderStateData::from(['label' => $plan->status->label(), 'tone' => $plan->status->tone()]);
         $status = $plan->status->isEnded() ? RecordCardStatus::Ended : RecordCardStatus::Open;
 
-        return new self(
+        $card = new self(
             __('plans.card.from_plan.label', ['number' => $plan->number]),
             $plan->title,
             $badge,
             $status,
             route('plans.show', $plan->id),
         );
+
+        return self::markedOf($plan, $card->withValue(RecordCardValueData::text($plan->progressLine())));
+    }
+
+    /**
+     * The card with a tick once the plan was completed and an ended mark once it was cancelled.
+     */
+    private static function markedOf(Plan $plan, self $card): self
+    {
+        return match ($plan->status) {
+            PlanStatus::Completed => $card->withMark(IconMark::Done),
+            PlanStatus::Cancelled => $card->withMark(IconMark::Ended),
+            default => $card,
+        };
     }
 }

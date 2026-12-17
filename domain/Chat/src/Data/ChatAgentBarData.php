@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The bar under a chat's composer: what the agent is doing now, or that it is idle, and the agent its menu opens.
+ * The status in the foot of a chat's message box: what the agent is doing now, or that it is idle, and which agent it is.
  */
 #[TypeScript]
 final class ChatAgentBarData extends JournalData
@@ -20,7 +20,6 @@ final class ChatAgentBarData extends JournalData
      * @param  bool  $isWorking
      * @param  string  $restingLabel
      * @param  Option<ChatAgentData>  $agent  the chat's agent; none for a chat without one
-     * @param  string  $menuLabel
      * @param  string  $workingLabel
      * @param  string  $thinkingLabel
      * @param  Option<ChatStopData>  $stop  the way to stop the agent; none while it is idle
@@ -34,7 +33,6 @@ final class ChatAgentBarData extends JournalData
         public readonly string $restingLabel,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $agent,
-        public readonly string $menuLabel,
         public readonly string $workingLabel,
         public readonly string $thinkingLabel,
         #[WithCastAndTransformer(OptionCast::class)]

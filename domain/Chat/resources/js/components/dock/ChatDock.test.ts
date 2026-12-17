@@ -46,6 +46,7 @@ function item(key: string, isPinned = false): DockItemData {
             status: "open",
             href: `/tasks/${key}`,
             contextMenu: null,
+            mark: null,
         },
         pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),
@@ -53,9 +54,10 @@ function item(key: string, isPinned = false): DockItemData {
     };
 }
 
-function dock(items: DockItemData[]): ChatDockData {
+function dock(items: DockItemData[], chatKey = "chat-1"): ChatDockData {
     return {
         items,
+        chatKey,
         label: "Dock",
         foldLabel: "Fold the dock",
         unfoldLabel: "Unfold the dock",
@@ -88,18 +90,44 @@ describe("ChatDock", () => {
         expect(visit.mock.calls[0][0]).toBe("/actions/Pin");
     });
 
-    it("folds and remembers it in this browser", async () => {
+    it("folds with its cards kept out of reach, and stays folded in this browser", async () => {
         const shown = mount(hosted(ChatDock), { props: { dock: dock([item("1")]) } });
 
         await shown.get("[data-dock-fold]").trigger("click");
 
-        expect(shown.find("[data-docked-card]").exists()).toBe(false);
         expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("false");
+        expect(shown.get("[data-fold-region] > div").attributes("inert")).toBeDefined();
 
         const again = mount(hosted(ChatDock), { props: { dock: dock([item("1")]) } });
 
-        await flushPromises();
+        expect(again.get("[data-dock-fold]").attributes("aria-expanded")).toBe("false");
+    });
 
-        expect(again.find("[data-docked-card]").exists()).toBe(false);
+    it("opens again when a card arrives that it was folded without, and that card arrives open", async () => {
+        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("5")], "chat-2") } });
+
+        await shown.get("[data-dock-fold]").trigger("click");
+        await shown.setProps({ dock: dock([item("5"), item("6")], "chat-2") });
+
+        expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("true");
+        expect(shown.findAll("[data-dock-card-frame]")[1].classes()).toContain("dock-card-arrive");
+        expect(shown.findAll("[data-record-card-toggle]")[1].attributes("aria-expanded")).toBe("true");
+    });
+
+    it("folds one card alone, and remembers it", async () => {
+        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("7"), item("8")], "chat-3") } });
+
+        await shown.findAll("[data-record-card-toggle]")[0].trigger("click");
+
+        const toggles = shown.findAll("[data-record-card-toggle]");
+
+        expect([toggles[0].attributes("aria-expanded"), toggles[1].attributes("aria-expanded")]).toEqual([
+            "false",
+            "true",
+        ]);
+
+        const again = mount(hosted(ChatDock), { props: { dock: dock([item("7"), item("8")], "chat-3") } });
+
+        expect(again.findAll("[data-record-card-toggle]")[0].attributes("aria-expanded")).toBe("false");
     });
 });

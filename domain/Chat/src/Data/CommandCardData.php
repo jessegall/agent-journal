@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
@@ -13,8 +14,9 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordCardData;
+use App\Http\Data\RecordCardValueData;
 use App\Http\Enums\RecordCardStatus;
-use App\Http\Enums\StateTone;
+use Carbon\CarbonInterface;
 use Domain\Chat\Enums\ProcessOutcome;
 use PhpOption\None;
 use PhpOption\Option;
@@ -62,14 +64,19 @@ final class CommandCardData extends RecordCardData
     }
 
     /**
-     * The card of the command, with the end of its output and the address of the panel that shows it.
+     * The card of the command, with the end of its output, how long it ran, its outcome as the mark on its icon and the
+     * address of the panel that shows it.
      */
-    public static function ofProcess(ProcessResource $process, string $href): self
+    public static function ofObservation(ProcessObservation $observation, string $href, CarbonInterface $now): self
     {
-        return new self(
+        $process = $observation->process;
+        $outcome = ProcessOutcome::of($process);
+        $value = RecordCardValueData::elapsed($observation->elapsedMs($now), $observation->isRunning());
+
+        $card = new self(
             __('chat.command_card.label'),
             $process->name->getOrElse($process->command),
-            self::badgeOf($process),
+            ReaderStateData::from(['label' => $outcome->label(), 'tone' => $outcome->tone()]),
             self::cardStatusOf($process->status),
             $href,
             $process->output->getOrElse(''),
@@ -77,17 +84,8 @@ final class CommandCardData extends RecordCardData
             $process->status->is(ProcessStatus::Running),
             self::stopOf($process),
         );
-    }
 
-    /**
-     * The command's state, in words and a tone.
-     */
-    private static function badgeOf(ProcessResource $process): ReaderStateData
-    {
-        $label = self::badgeLabelOf($process->status);
-        $tone = self::toneOf($process);
-
-        return ReaderStateData::from(['label' => $label, 'tone' => $tone]);
+        return $card->withValue($value)->withMark($outcome->mark());
     }
 
     /**
@@ -100,18 +98,6 @@ final class CommandCardData extends RecordCardData
         }
 
         return RecordCardStatus::Ended;
-    }
-
-    /**
-     * The words for the command's state.
-     */
-    private static function badgeLabelOf(ProcessStatus $status): string
-    {
-        return match ($status) {
-            ProcessStatus::Running => __('chat.command_card.status.running'),
-            ProcessStatus::Finished => __('chat.command_card.status.finished'),
-            ProcessStatus::Stopped => __('chat.command_card.status.stopped'),
-        };
     }
 
     /**
@@ -143,13 +129,5 @@ final class CommandCardData extends RecordCardData
         }
 
         return new Some(PageActionData::ofCommand(__('chat.command_card.stop'), StopProcessCommand::class, $process->id));
-    }
-
-    /**
-     * The tone of the command's state, by the one rule of what became of a command.
-     */
-    private static function toneOf(ProcessResource $process): StateTone
-    {
-        return ProcessOutcome::of($process)->tone();
     }
 }

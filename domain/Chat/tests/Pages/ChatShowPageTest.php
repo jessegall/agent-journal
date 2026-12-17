@@ -690,6 +690,38 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.panel.openLabel', __('core.child_pages.panel.open_label')));
     }
 
+    public function test_a_chat_with_an_agent_offers_its_panels_in_the_agents_menu_and_heads_the_open_one_by_its_name(): void
+    {
+        $chat = $this->chatWithAgentOn(StreamJsonDriver::class)['chat'];
+        $activityHref = route('chats.activity', ['inbox' => $chat]);
+
+        $this->get(route('chats.show', $chat))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.agentMenu.agent.name', 'Ada')
+            ->where('layout.agentMenu.label', __('chat.agent_bar.menu_label'))
+            ->where('layout.agentMenu.panelsLabel', __('chat.agent_bar.panels_label'))
+            ->has('layout.agentMenu.panels', $this->panelTabCount())
+            ->where('layout.agentMenu.panels.0.key', ChatActivityPage::key())
+            ->where('layout.agentMenu.panels.0.href', $activityHref)
+            ->where('layout.agentMenu.panels.1.key', ChatTerminalPage::key())
+            ->has('layout.panel.tabs', 0)
+            ->missing('layout.panel.heading'));
+
+        $this->get($activityHref)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.panel.openKey', ChatActivityPage::key())
+            ->where('layout.panel.heading', ChatActivityPage::label())
+            ->has('layout.panel.tabs', 0));
+    }
+
+    public function test_a_chat_without_an_agent_keeps_its_panels_as_tabs_and_has_no_agents_menu(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+
+        $this->get(route('chats.show', $chat->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.agentMenu', null)
+            ->has('layout.panel.tabs', $this->panelTabCount()));
+    }
+
     public function test_a_chat_whose_agents_driver_needs_a_run_says_it_is_offline_until_a_run_is_active(): void
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);

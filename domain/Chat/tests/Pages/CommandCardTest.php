@@ -9,14 +9,18 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Enums\IconMark;
 use App\Http\Enums\RecordCardStatus;
 use App\Http\RecordCards\RecordCardReader;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Data\CommandCardData;
+use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -48,13 +52,43 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame("<b>ok</b>\n", $card->output);
         $this->assertSame(RecordCardStatus::Ended, $card->status);
         $this->assertSame(route(ChatTerminalPage::route(), ['inbox' => $chatId]), $card->href);
+        $this->assertSame([IconMark::Done, ProcessOutcome::Success->label()], [$card->mark, $card->badge->label]);
+        $this->assertFalse($card->value?->isCounting);
+    }
+
+    public function test_a_failed_command_says_failed_and_a_running_one_counts_its_time(): void
+    {
+        $chatId = $this->workingChat();
+        $run = $this->workInRun($this->current()->actor(), $chatId);
+        $failed = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
+        $running = $this->runShellCommand($run->id, ShellCall::requested('call-2', 'sleep 9'));
+
+        $this->dispatch(new FinishProcessCommand($failed->id, FinishProcessData::from([
+            'output' => '',
+            'exitCode' => 2,
+        ])));
+
+        $failedCard = $this->cardOfProcess($failed->id);
+        $runningCard = $this->cardOfProcess($running->id);
+
+        $this->assertSame([
+            IconMark::Failed,
+            ProcessOutcome::Failed->label(),
+        ], [
+            $failedCard->mark,
+            $failedCard->badge->label,
+        ]);
+
+        $this->assertSame(IconMark::Busy, $runningCard->mark);
+        $this->assertTrue($runningCard->value?->isCounting);
     }
 
     public function test_a_background_command_that_runs_offers_stop_and_one_waited_for_says_when_its_output_shows(): void
     {
-        $background = CommandCardData::ofProcess($this->process(ProcessStatus::Running, new Some('server')), '/chats');
-        $waited = CommandCardData::ofProcess($this->process(ProcessStatus::Running, None::create()), '/chats');
-        $stopped = CommandCardData::ofProcess($this->process(ProcessStatus::Stopped, new Some('server')), '/chats');
+        $now = CarbonImmutable::now();
+        $background = CommandCardData::ofObservation($this->process(ProcessStatus::Running, new Some('server')), '/chats', $now);
+        $waited = CommandCardData::ofObservation($this->process(ProcessStatus::Running, None::create()), '/chats', $now);
+        $stopped = CommandCardData::ofObservation($this->process(ProcessStatus::Stopped, new Some('server')), '/chats', $now);
 
         $this->assertSame('server', $background->title);
         $this->assertTrue($background->stop->isDefined());
@@ -62,18 +96,19 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(__('chat.command_card.output_when_ended'), $waited->emptyText);
         $this->assertTrue($stopped->stop->isEmpty());
         $this->assertSame(RecordCardStatus::Ended, $stopped->status);
+        $this->assertSame(IconMark::Ended, $stopped->mark);
     }
 
     /**
-     * A process in the given state, as a resource.
+     * A process in the given state, as a reader observes it, started a minute ago.
      *
      * @param  ProcessStatus  $status
      * @param  Some<string>|None  $name
-     * @return ProcessResource
+     * @return ProcessObservation
      */
-    private function process(ProcessStatus $status, Some|None $name): ProcessResource
+    private function process(ProcessStatus $status, Some|None $name): ProcessObservation
     {
-        return ProcessResource::from([
+        $resource = ProcessResource::from([
             'id' => (string) Str::ulid(),
             'actor_id' => (string) Str::ulid(),
             'run_id' => (string) Str::ulid(),
@@ -85,5 +120,22 @@ final class CommandCardTest extends EngineTestCase
             'working_folder' => None::create(),
             'driver' => StreamJsonDriver::class,
         ]);
+
+        $started = CarbonImmutable::now()->subMinute();
+
+        return new ProcessObservation($resource, $started, $started, 'call-1');
+    }
+
+    /**
+     * The card of the process as the record card reader gives it.
+     */
+    private function cardOfProcess(string $processId): CommandCardData
+    {
+        $reference = RecordReference::to(Process::class, $processId);
+        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+
+        $this->assertInstanceOf(CommandCardData::class, $card);
+
+        return $card;
     }
 }

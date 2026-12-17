@@ -6,7 +6,8 @@ import type { IconStatus } from "./iconStatus";
 
 /**
  * A round mark on the corner of an icon's tile, half the tile's width so it grows and shrinks with it, saying where
- * the record or run it stands for is: locked, busy, done (a white tick on green), failed (a white ! on red) or ended.
+ * the record or run it stands for is: locked, busy, waiting for somebody (three dots on amber), done (a white tick on
+ * green), failed (a white ! on red) or ended.
  */
 
 // ----------[ Setup ]----------
@@ -24,6 +25,7 @@ withDefaults(
 const FILLS: Record<IconStatus, string> = {
     locked: "bg-bg text-text-2",
     busy: "bg-bg",
+    waiting: "bg-tone-warn text-bg",
     done: "bg-tone-good text-white",
     failed: "bg-danger text-white",
     ended: "bg-bg",
@@ -48,6 +50,9 @@ const FILLS: Record<IconStatus, string> = {
             </template>
             <template #failed>
                 <span class="text-[75cqh] leading-none font-bold">!</span>
+            </template>
+            <template #waiting>
+                <span class="text-[60cqh] leading-none font-bold tracking-tighter">···</span>
             </template>
             <template #busy>
                 <Spinner class="size-[80cqh]!" />

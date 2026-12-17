@@ -15,6 +15,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: ChatMessage } = await import("./ChatMessage.vue");
+const { messageTime } = await import("@shared/format");
 const { hosted } = await import("@shared/testing/pageActionHost");
 const { provideMenuHost } = await import("@shared/useContextMenu");
 
@@ -74,22 +75,34 @@ const agentMessage: ChatEntryData = {
 };
 
 describe("ChatMessage", () => {
-    it("draws another's message under its author's head from its Markdown, and your own as typed without a head", () => {
-        const theirs = draw({ message: agentMessage, continuesRun: false });
-        const yours = draw({ message: { ...agentMessage, isByViewer: true }, continuesRun: false });
+    it("draws another's message as plain text from its Markdown, and your own as typed in its bubble", () => {
+        const theirs = draw({ message: agentMessage, showsName: false });
+        const yours = draw({ message: { ...agentMessage, isByViewer: true }, showsName: false });
 
-        expect(theirs.text()).toContain("Ada");
         expect(theirs.find("strong").text()).toBe("Done");
-        expect(theirs.classes()).toContain("bg-bubble-agent");
-        expect(yours.text()).not.toContain("Ada");
+        expect(theirs.classes()).not.toContain("bg-bubble");
+        expect(theirs.classes()).toContain("max-w-[640px]");
         expect(yours.text()).toContain("**Done**");
         expect(yours.classes()).toContain("bg-bubble");
     });
 
-    it("drops the head of a message that follows one of the same author's", () => {
-        const follows = draw({ message: agentMessage, continuesRun: true });
+    it("names its author only where the page asks for it", () => {
+        const named = draw({ message: agentMessage, showsName: true });
+        const unnamed = draw({ message: agentMessage, showsName: false });
 
-        expect(follows.text()).not.toContain("Ada");
+        expect(named.get("[data-chat-author]").text()).toContain("Ada");
+        expect(unnamed.find("[data-chat-author]").exists()).toBe(false);
+    });
+
+    it("shows its time first in its controls and in its name, never in its text", () => {
+        const message = draw({ message: agentMessage, showsName: true });
+        const time = messageTime(agentMessage.at, new Date());
+        const actions = message.get("[data-chat-message-actions]");
+
+        expect(actions.element.firstElementChild?.hasAttribute("data-chat-time")).toBe(true);
+        expect(actions.get("[data-chat-time]").text()).toBe(time);
+        expect(message.attributes("aria-label")).toContain(time);
+        expect(message.get("[data-chat-author]").text()).not.toContain(time);
     });
 
     it("shows the message it answers above its text, and asks to reply or quote from its actions", async () => {
@@ -97,7 +110,7 @@ describe("ChatMessage", () => {
             ...agentMessage,
             replyTo: { id: "01JCCCCCCCCCCCCCCCCCCCCCCC", authorName: "Grace", text: "Run the tests" },
         };
-        const message = draw({ message: reply, continuesRun: false });
+        const message = draw({ message: reply, showsName: false });
 
         expect(message.get("[data-chat-reply-to]").text()).toContain("Grace");
         expect(message.get("[data-chat-reply-to]").text()).toContain("Run the tests");
@@ -115,12 +128,12 @@ describe("ChatMessage", () => {
         ["delivered", "Delivered", 1],
         ["read", "Read", 2],
         ["replied", "Answered", 2],
-    ])("says how far your own message has come: %s", (state, label, signs) => {
+    ])("says in its controls how far your own message has come: %s", (state, label, signs) => {
         const message = draw({
             message: { ...agentMessage, isByViewer: true, delivery: { state, label, isRead: signs === 2 } },
-            continuesRun: false,
+            showsName: false,
         });
-        const delivery = message.get("[data-chat-delivery]");
+        const delivery = message.get("[data-chat-message-actions] [data-chat-delivery]");
 
         expect(delivery.attributes("data-chat-delivery")).toBe(state);
         expect(delivery.attributes("aria-label")).toBe(label);
@@ -135,7 +148,7 @@ describe("ChatMessage", () => {
             href: "/chats/c1/uploads/u1",
             contextMenu: "chat.file/01JDDDDDDDDDDDDDDDDDDDDDDD",
         };
-        const message = draw({ message: { ...agentMessage, attachments: [attachment] }, continuesRun: false });
+        const message = draw({ message: { ...agentMessage, attachments: [attachment] }, showsName: false });
         const link = message.get("[data-chat-attachment]");
 
         expect(link.text()).toContain("notes.txt");
@@ -148,7 +161,7 @@ describe("ChatMessage", () => {
 
     it("shows its reactions and asks to react from its picker", async () => {
         const reacted = { ...agentMessage, reactions: [{ reaction: "👍", count: 2, isViewers: true }] };
-        const message = draw({ message: reacted, continuesRun: false });
+        const message = draw({ message: reacted, showsName: false });
 
         expect(message.get("[data-chat-reaction='👍']").text()).toContain("2");
         await message.get("[data-chat-control='react']").trigger("click");
@@ -165,8 +178,8 @@ describe("ChatMessage", () => {
                 host = provideMenuHost();
 
                 return () => [
-                    h(ChatMessage, { message: agentMessage, continuesRun: false, controls: CONTROLS, id: "page" }),
-                    h(ChatMessage, { message: agentMessage, continuesRun: false, controls: CONTROLS, id: "panel" }),
+                    h(ChatMessage, { message: agentMessage, showsName: false, controls: CONTROLS, id: "page" }),
+                    h(ChatMessage, { message: agentMessage, showsName: false, controls: CONTROLS, id: "panel" }),
                 ];
             },
         });

@@ -87,6 +87,8 @@ return [
     'frontend.reader.pdf_preview.previous' => 'Previous page',
     'frontend.reader.record_close.close' => 'Close',
     'frontend.shared.format.minutes' => ':minutes min :seconds s',
+    'frontend.shared.format.today' => 'Today :time',
+    'frontend.shared.format.yesterday' => 'Yesterday :time',
     'frontend.shared.shortcuts.menus_and_lists' => 'Menus and lists',
     'frontend.shared.use_copy.could_not_copy_try' => 'Could not copy. Try again.',
     'frontend.shell.app_sidebar.sidebar' => 'Sidebar',

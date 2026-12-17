@@ -12,6 +12,8 @@ readonly version: number,
 export type CreateTerminalChatData = {
 readonly startCode: string,
 readonly tabChoices: Record<string, string>,
+readonly skipsPermissions: boolean,
+readonly canType: boolean,
 };
 export type RequestTerminalChatContinuationData = {
 readonly continueCode: string,

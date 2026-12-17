@@ -94,7 +94,12 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
      */
     private static function reply(): MenuItemData
     {
-        return MenuItemData::action('reply', __('chat.message_menu.reply'), ReplyToMessageMenuActionData::from([]), Icon::Reply);
+        return MenuItemData::action(
+            'reply',
+            __('chat.message_menu.reply'),
+            ReplyToMessageMenuActionData::from([]),
+            Icon::Reply,
+        );
     }
 
     /**
@@ -102,7 +107,12 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
      */
     private static function quote(): MenuItemData
     {
-        return MenuItemData::action('quote', __('chat.message_menu.quote'), QuoteMessageMenuActionData::from([]), Icon::Speech);
+        return MenuItemData::action(
+            'quote',
+            __('chat.message_menu.quote'),
+            QuoteMessageMenuActionData::from([]),
+            Icon::Speech,
+        );
     }
 
     /**
@@ -110,7 +120,12 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
      */
     private static function copy(): MenuItemData
     {
-        return MenuItemData::action('copy', __('chat.message_menu.copy_message'), CopyMessageMenuActionData::from([]), Icon::Copy);
+        return MenuItemData::action(
+            'copy',
+            __('chat.message_menu.copy_message'),
+            CopyMessageMenuActionData::from([]),
+            Icon::Copy,
+        );
     }
 
     /**

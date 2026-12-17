@@ -58,7 +58,7 @@ final class GitFolder extends JournalDto
      */
     public function writable(): self
     {
-        return clone($this, ['mounts' => array_map(self::writableMountOf(...), $this->mounts)]);
+        return clone ($this, ['mounts' => array_map(self::writableMountOf(...), $this->mounts)]);
     }
 
     /**

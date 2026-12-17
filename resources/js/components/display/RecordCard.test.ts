@@ -38,14 +38,22 @@ const card = {
     status: "open" as const,
     href: "/notes/7",
     contextMenu: "record/note:7",
+    mark: null,
 };
 
 describe("RecordCard", () => {
-    it("shows what the record is called, its title and its status, and leads to its page", () => {
-        const shown = mount(menuHosted(RecordCard), { props: { card } });
+    it("shows what the record is called, its title, its status as the mark on its icon and its value", () => {
+        const marked = {
+            ...card,
+            mark: "busy" as const,
+            value: { text: "3 of 5", elapsedMs: null, isCounting: false },
+        };
+        const shown = mount(menuHosted(RecordCard), { props: { card: marked } });
 
         expect(shown.text()).toContain("Write the tests");
-        expect(shown.get("[data-state-badge]").text()).toBe("Started");
+        expect(shown.get("[data-row-mark]").attributes("aria-label")).toBe("Started");
+        expect(shown.get("[data-record-card-value]").text()).toBe("3 of 5");
+        expect(shown.find("[data-state-badge]").exists()).toBe(false);
         expect(shown.get("a").attributes("href")).toBe("/notes/7");
         expect(shown.find("article > button").exists()).toBe(false);
     });
@@ -85,14 +93,5 @@ describe("RecordCard", () => {
 
         expect(host!.opened.value).toBeNull();
         view.unmount();
-    });
-
-    it("puts the buttons of the place that shows it beside its status", () => {
-        const shown = mount(menuHosted(RecordCard), {
-            props: { card },
-            slots: { controls: "<button data-own-control>Pin</button>" },
-        });
-
-        expect(shown.get("article > p").find("[data-own-control]").exists()).toBe(true);
     });
 });

@@ -10,7 +10,6 @@ return [
 
     // ----------[ Card ]----------
 
-    'card.from_plan.badge' => ':status · :progress',
     'card.from_plan.label' => 'Plan :number',
 
     // ----------[ Actions ]----------

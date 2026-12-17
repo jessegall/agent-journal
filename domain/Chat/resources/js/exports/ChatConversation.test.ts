@@ -32,9 +32,12 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: ChatConversation } = await import("./ChatConversation.vue");
+const { dayTime } = await import("@shared/format");
+const { clockTime } = await import("@shared/format");
 const { default: ChatComposer } = await import("../components/form/ChatComposer.vue");
 const { default: ChatRefusedMessage } = await import("../components/form/ChatRefusedMessage.vue");
 const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
+const { default: ChatDivider } = await import("../components/conversation/ChatDivider.vue");
 const { default: RecordCard } = await import("@components/display/RecordCard.vue");
 
 enableAutoUnmount(afterEach);
@@ -273,4 +276,65 @@ it("opens the mark chosen by its id with the dialog value of that mark, and clos
     await dialog.vm.$emit("close");
 
     expect(page.findComponent({ name: "ChatMarkDialog" }).exists()).toBe(false);
+});
+
+it("folds every mark between two messages into one turn", () => {
+    const entries = [
+        entry("m1", "message"),
+        entry("x1", "mark", { text: "Read", icon: "document" } as Partial<ChatEntryData>),
+        entry("x2", "mark", { text: "Ran", icon: "command" } as Partial<ChatEntryData>),
+        entry("m2", "message"),
+    ];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").marks.length);
+
+    expect(shown).toEqual([1, 2, 1]);
+});
+
+it("writes a quiet line of time before the first entry, after an hour's pause and on another day", () => {
+    const times = [
+        new Date(2026, 11, 11, 17, 48),
+        new Date(2026, 11, 11, 18, 10),
+        new Date(2026, 11, 11, 19, 30),
+        new Date(2026, 11, 12, 9, 12),
+    ].map((moment) => moment.toISOString());
+    const entries = times.map((at, index) => entry(`m${index}`, "message", { at }));
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    const shown = page.findAllComponents(ChatDivider).map((divider) => divider.props("text"));
+    const now = new Date();
+
+    expect(shown).toEqual([dayTime(times[0], now), clockTime(times[2]), dayTime(times[3], now)]);
+});
+
+it("names an author only where another than the last one speaks, and ends a run of one author at a line of time", () => {
+    const viewer = { actorId: "you", isByViewer: true } as Partial<ChatEntryData>;
+    const ada = { actorId: "ada", isByViewer: false } as Partial<ChatEntryData>;
+    const grace = { actorId: "grace", isByViewer: false } as Partial<ChatEntryData>;
+    const later = { ...ada, at: "2026-12-12T13:00:00Z" } as Partial<ChatEntryData>;
+    const entries = [
+        entry("y1", "message", viewer),
+        entry("a1", "message", ada),
+        entry("y2", "message", viewer),
+        entry("a2", "message", ada),
+        entry("g1", "message", grace),
+        entry("a3", "message", ada),
+        entry("a4", "message", later),
+    ];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    const turns = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn"));
+
+    expect(turns.map((turn) => turn.showsName)).toEqual([false, false, false, false, true, true, false]);
+    expect(turns[6]).toMatchObject({ continuesRun: false });
 });

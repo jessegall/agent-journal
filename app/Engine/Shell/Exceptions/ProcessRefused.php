@@ -16,7 +16,10 @@ final class ProcessRefused extends DomainRefusal
      */
     public static function finished(string $processId): self
     {
-        return new self('process.finished', __('core.engine.shell.process_refused.finished', ['process_id' => $processId]));
+        return new self(
+            'process.finished',
+            __('core.engine.shell.process_refused.finished', ['process_id' => $processId]),
+        );
     }
 
     /**

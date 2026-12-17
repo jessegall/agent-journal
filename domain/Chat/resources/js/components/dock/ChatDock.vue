@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, nextTick, useTemplateRef } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
+import FoldRegion from "@components/layout/FoldRegion.vue";
 import DockedCard from "./DockedCard.vue";
-import { useStoredChoice } from "@shared/useStoredChoice";
+import { useDockFolds } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
 import type { ChatDockData } from "@generated/types/chat";
 
 /**
- * The cards docked above a chat's message box, the newest nearest it; folded or open as this browser last left it.
+ * The cards docked above a chat's message box in one frame, the newest nearest it. Collapsed, it stays so until a card
+ * it was collapsed without arrives; a new card arrives open and is scrolled to.
  */
 
 // ----------[ Setup ]----------
@@ -20,27 +22,50 @@ const emit = defineEmits<{
     emptied: [];
 }>();
 
-const FOLD_CHOICES = ["open", "folded"] as const;
-
 // ----------[ State ]----------
 
 const list = useTemplateRef<HTMLElement>("list");
+const arrivedKeys = ref<string[]>([]);
 
 // ----------[ Composables ]----------
 
-const fold = useStoredChoice("chat.dock.fold", FOLD_CHOICES);
+const folds = useDockFolds();
 const { isFloating } = useFloatingDockItems();
 
 // ----------[ Computed ]----------
 
-const isOpen = computed(() => fold.value === "open");
+const itemKeys = computed(() => props.dock.items.map((item) => item.key));
 const dockedItems = computed(() => props.dock.items.filter((item) => !isFloating(item.key)));
+const isOpen = computed(() => !folds.isDockCollapsed(props.dock.chatKey, itemKeys.value));
 const foldLabel = computed(() => (isOpen.value ? props.dock.foldLabel : props.dock.unfoldLabel));
+
+// ----------[ Watchers ]----------
+
+watch(() => [props.dock.chatKey, itemKeys.value] as const, showArrivals);
 
 // ----------[ Methods ]----------
 
 function toggle(): void {
-    fold.value = isOpen.value ? "folded" : "open";
+    if (isOpen.value) return folds.collapseDock(props.dock.chatKey, itemKeys.value);
+
+    folds.openDock(props.dock.chatKey);
+}
+
+function showArrivals(
+    [chatKey, keys]: readonly [string, string[]],
+    [chatKeyBefore, keysBefore]: readonly [string, string[]],
+): void {
+    const isSameChat = chatKey === chatKeyBefore;
+
+    arrivedKeys.value = isSameChat ? keys.filter((key) => !keysBefore.includes(key)) : [];
+
+    if (arrivedKeys.value.length) void nextTick(scrollToNewest);
+}
+
+function scrollToNewest(): void {
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    list.value?.scrollTo({ top: list.value.scrollHeight, behavior: isStill ? "instant" : "smooth" });
 }
 
 function focusAfterClose(index: number): void {
@@ -70,13 +95,22 @@ function focusNext(index: number): void {
                     @click="toggle"
                 />
             </div>
-            <template v-if="isOpen">
-                <div ref="list" class="flex max-h-[33vh] flex-col gap-1.5 overflow-y-auto motion-safe:transition-all">
+            <FoldRegion :is-open="isOpen">
+                <div
+                    ref="list"
+                    class="@container flex max-h-[33vh] flex-col divide-y divide-line overflow-y-auto rounded-[10px] border border-line bg-bg-2"
+                    data-dock-list
+                >
                     <template v-for="(item, index) in dockedItems" :key="item.key">
-                        <DockedCard :item="item" :open-label="dock.openLabel" @closed="focusAfterClose(index)" />
+                        <DockedCard
+                            :class="arrivedKeys.includes(item.key) && 'dock-card-arrive'"
+                            :item="item"
+                            :open-label="dock.openLabel"
+                            @closed="focusAfterClose(index)"
+                        />
                     </template>
                 </div>
-            </template>
+            </FoldRegion>
         </section>
     </template>
 </template>

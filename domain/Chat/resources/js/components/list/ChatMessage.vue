@@ -2,12 +2,12 @@
 import { computed, shallowRef } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import IconButton from "@components/button/IconButton.vue";
-import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
-import { clockTime } from "@shared/format";
 import { useCopy } from "@shared/useCopy";
 import ChatAvatar from "../display/ChatAvatar.vue";
+import { messageTime } from "@shared/format";
+import MessageTicks from "../conversation/MessageTicks.vue";
 import MessageFiles from "./MessageFiles.vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
@@ -18,8 +18,8 @@ import { chatMessage } from "../../menuActions";
 
 /**
  * One message of a chat as the design draws it: your own on the right in its bubble, as you typed it; anyone else's on
- * the left in a fainter bubble, drawn from its Markdown, under a head of avatar, name and time unless it follows another
- * message of the same author.
+ * the left as plain text drawn from its Markdown, under its author's name where the page asks for it. Its time, and the
+ * ticks of your own, stand first in its controls.
  */
 
 // ----------[ Types ]----------
@@ -31,7 +31,7 @@ type MenuItemData = ChatConversationData["messageControls"][number];
 const props = withDefaults(
     defineProps<{
         message: ChatEntryData;
-        continuesRun: boolean;
+        showsName: boolean;
         controls: MenuItemData[];
         showsReplyTo?: boolean;
     }>(),
@@ -46,9 +46,8 @@ const emit = defineEmits<{
     react: [reaction: string];
 }>();
 
-const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
-const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent";
-const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";
+const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble px-3 py-2";
+const DIFFERENT_LOOK = "w-full max-w-[640px] self-start";
 const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 // ----------[ State ]----------
@@ -75,16 +74,8 @@ const messageTarget = useMenuTarget(() => ({
 
 // ----------[ Computed ]----------
 
-const time = computed(() => clockTime(props.message.at));
-const isWaiting = computed(() => props.message.delivery.state === "waiting");
-
-const look = computed(() => {
-    if (props.message.isByViewer) {
-        return BRAND_LOOK;
-    }
-
-    return props.continuesRun ? [DIFFERENT_LOOK, RUN_LOOK] : DIFFERENT_LOOK;
-});
+const time = computed(() => messageTime(props.message.at, new Date()));
+const look = computed(() => (props.message.isByViewer ? BRAND_LOOK : DIFFERENT_LOOK));
 
 // ----------[ Methods ]----------
 
@@ -113,16 +104,15 @@ function run(item: MenuItemData): void {
         :id="`message-${message.id}`"
         tabindex="0"
         :aria-label="`${message.author.name}, ${time}`"
-        class="group/message relative flex flex-col gap-0.5 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+        class="group/message relative flex flex-col gap-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
         :class="look"
         data-chat-message
         :data-context-menu="messageTarget.mark"
     >
-        <template v-if="!message.isByViewer && !continuesRun">
-            <span class="mb-0.5 flex items-center gap-[5px] text-badge text-text-3">
+        <template v-if="showsName">
+            <span class="mb-0.5 flex items-center gap-[5px] text-badge text-text-3" data-chat-author>
                 <ChatAvatar :author="message.author" />
                 <span class="font-medium text-text-2">{{ message.author.name }}</span>
-                <span>· {{ time }}</span>
             </span>
         </template>
         <span
@@ -143,6 +133,12 @@ function run(item: MenuItemData): void {
                 </template>
             </template>
             <template v-else>
+                <span class="px-1.5 text-meta whitespace-nowrap text-text-3 tabular-nums" data-chat-time>
+                    {{ time }}
+                </span>
+                <template v-if="message.isByViewer">
+                    <MessageTicks :delivery="message.delivery" />
+                </template>
                 <template v-for="control in controls" :key="control.key">
                     <IconButton
                         :icon="control.icon ?? 'dots-vertical'"
@@ -170,22 +166,6 @@ function run(item: MenuItemData): void {
         </template>
         <template v-if="message.isByViewer">
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="message.text" />
-            <span
-                class="flex items-center gap-0.5 self-end text-badge text-text-3"
-                :title="message.delivery.label"
-                :aria-label="message.delivery.label"
-                :data-chat-delivery="message.delivery.state"
-            >
-                <span>{{ time }}</span>
-                <Icon
-                    :name="isWaiting ? 'clock' : 'tick'"
-                    :size="12"
-                    :class="message.delivery.isRead && 'text-brand'"
-                />
-                <template v-if="message.delivery.isRead">
-                    <Icon name="tick" :size="12" class="-ml-2 text-brand" />
-                </template>
-            </span>
         </template>
         <template v-else-if="message.textBlocks.length > 0">
             <TextBlocks :blocks="message.textBlocks" />

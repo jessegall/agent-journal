@@ -73,7 +73,10 @@ final readonly class HereDocumentBodyReader
             }
 
             if ($cursor->isAtEnd()) {
-                $cursor->refuse($waiting->redirectPosition, __('core.engine.shell.parsing.lexing.here_document_body.skip_to_delimiter_line.refuse'));
+                $cursor->refuse(
+                    $waiting->redirectPosition,
+                    __('core.engine.shell.parsing.lexing.here_document_body.skip_to_delimiter_line.refuse'),
+                );
             }
 
             $cursor->advance();

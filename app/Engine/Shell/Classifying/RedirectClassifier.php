@@ -87,7 +87,11 @@ final readonly class RedirectClassifier
      */
     private function targetNamed(string $endpoint): RedirectTarget
     {
-        $isHarmless = in_array($endpoint, self::HARMLESS_ENDPOINTS, true) || preg_match('#^/dev/fd/[0-9]+$#', $endpoint) === 1;
+        $isHarmless = in_array(
+            $endpoint,
+            self::HARMLESS_ENDPOINTS,
+            true,
+        ) || preg_match('#^/dev/fd/[0-9]+$#', $endpoint) === 1;
 
         if ($isHarmless) {
             return RedirectTarget::Harmless;

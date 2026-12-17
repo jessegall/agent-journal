@@ -12,13 +12,16 @@ import ChatMarkDialog from "../components/dialog/ChatMarkDialog.vue";
 import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
+import ChatDivider from "../components/conversation/ChatDivider.vue";
+import { timeLineOf } from "../components/conversation/chatTimes";
 import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
- * The conversation of one chat: its messages and marks in order, following the newest, with the box to write in it and
- * the agent's line under that. It fills the page or the panel that holds it, and knows nothing of either. A message
- * that was not sent comes back into the box only while the box is as it was left; otherwise it waits beside it.
+ * The conversation of one chat: its messages and marks in order, a quiet line of time after a pause and the marks between
+ * two messages as one line, following the newest, with the box to write in it and the agent's line under that. It fills
+ * the page or the panel that holds it, and knows nothing of either. A message that was not sent comes back into the box
+ * only while the box is as it was left; otherwise it waits beside it.
  */
 
 // ----------[ Types ]----------
@@ -34,6 +37,8 @@ type Turn = {
     marks: ChatEntryData[];
     continuesRun: boolean;
     showsReplyTo: boolean;
+    showsName: boolean;
+    timeLine: string | null;
 };
 
 // ----------[ Setup ]----------
@@ -75,25 +80,32 @@ const { show: showAsRead } = useReadReceipts(() => props.conversation.key);
 
 const turns = computed(() => {
     const folded: Turn[] = [];
+    const now = new Date();
     let previous: ChatEntryData | undefined;
     let previousMessage: ChatEntryData | undefined;
+    let previousSpeaker: ChatEntryData | undefined;
 
     for (const entry of shownEntries.value) {
         const last = folded.at(-1);
 
-        if (last !== undefined && isSameTypeMark(last.entry, entry)) {
+        if (last !== undefined && isStepAfter(last.entry, entry)) {
             last.marks.push(entry);
         } else {
+            const timeLine = timeLineOf(entry.at, previous?.at, now);
+
             folded.push({
                 entry,
                 marks: [entry],
-                continuesRun: isSameAuthorMessage(previous, entry),
+                continuesRun: timeLine === null && isSameAuthorMessage(previous, entry),
                 showsReplyTo: !isReplyTo(previousMessage, entry),
+                showsName: isNewSpeaker(previousSpeaker, entry),
+                timeLine,
             });
         }
 
         previous = entry;
         if (entry.type === "message") previousMessage = entry;
+        if (isOthersMessage(entry)) previousSpeaker = entry;
     }
 
     return folded;
@@ -223,15 +235,16 @@ function quote(entry: ChatEntryData): void {
     void nextTick(() => composer.value?.focus());
 }
 
-function isSameTypeMark(previous: ChatEntryData, entry: ChatEntryData): boolean {
-    return (
-        previous.type === "mark" &&
-        entry.type === "mark" &&
-        !previous.isBoundary &&
-        !entry.isBoundary &&
-        previous.text === entry.text &&
-        previous.icon === entry.icon
-    );
+function isStepAfter(previous: ChatEntryData, entry: ChatEntryData): boolean {
+    return previous.type === "mark" && entry.type === "mark" && !previous.isBoundary && !entry.isBoundary;
+}
+
+function isOthersMessage(entry: ChatEntryData): boolean {
+    return entry.type === "message" && !entry.isByViewer;
+}
+
+function isNewSpeaker(previousSpeaker: ChatEntryData | undefined, entry: ChatEntryData): boolean {
+    return isOthersMessage(entry) && previousSpeaker !== undefined && previousSpeaker.actorId !== entry.actorId;
 }
 
 function forgetSelectedMark(): void {
@@ -310,6 +323,9 @@ async function openChat(): Promise<void> {
                     </div>
                 </template>
                 <template v-for="(turn, index) in turns" :key="turn.entry.id">
+                    <template v-if="turn.timeLine">
+                        <ChatDivider class="mb-6" :text="turn.timeLine" data-chat-time-line />
+                    </template>
                     <div
                         class="flex flex-col gap-2"
                         :class="[
@@ -334,7 +350,7 @@ async function openChat(): Promise<void> {
                 </template>
             </InfiniteScroll>
         </div>
-        <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
+        <div class="flex flex-col gap-1.5 pb-3.5" data-chat-footer>
             <template v-if="dock">
                 <ChatDock :dock="dock" @emptied="composer?.focus()" />
             </template>
@@ -356,10 +372,11 @@ async function openChat(): Promise<void> {
                 @send="writeMessage"
                 @cancel-reply="replyingTo = null"
                 @stop="stopTurn"
-            />
-            <template v-if="agentBar">
-                <ChatAgentBar :bar="agentBar" :activity="agentActivity" />
-            </template>
+            >
+                <template v-if="agentBar" #status>
+                    <ChatAgentBar :bar="agentBar" :activity="agentActivity" />
+                </template>
+            </ChatComposer>
         </div>
     </div>
     <template v-if="selectedMark">

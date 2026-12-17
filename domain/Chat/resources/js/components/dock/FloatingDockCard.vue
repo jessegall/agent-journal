@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from "vue";
+import { useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
-import RecordCard from "@components/display/RecordCard.vue";
+import CollapsibleRecordCard from "@components/display/CollapsibleRecordCard.vue";
 import Select from "@components/form/Select.vue";
 import FloatingWindow from "@components/layout/FloatingWindow.vue";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
@@ -10,6 +10,7 @@ import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
 import { dockWindow } from "../../menuActions";
+import { useDockCardOpen } from "../../composables/useDockFolds";
 import type { DockItemData, WindowMenuActionData } from "@generated/types/chat";
 
 /**
@@ -37,10 +38,11 @@ const RESIZE_LABEL = translate("chat.frontend.dock.resize");
 
 // ----------[ State ]----------
 
-const isFolded = ref(false);
 const window = useTemplateRef<InstanceType<typeof FloatingWindow>>("window");
 
 // ----------[ Composables ]----------
+
+const isOpen = useDockCardOpen(() => props.item.key);
 
 const windowTarget = useMenuTarget(() => ({
     key: "chat.floating-card",
@@ -48,8 +50,8 @@ const windowTarget = useMenuTarget(() => ({
     capabilities: [
         provideMenuCapability(dockWindow, { apply }),
         provideMenuCapability(expandable, {
-            isExpanded: !isFolded.value,
-            toggle: () => (isFolded.value = !isFolded.value),
+            isExpanded: isOpen.value,
+            toggle: () => (isOpen.value = !isOpen.value),
         }),
     ],
 }));
@@ -57,8 +59,8 @@ const windowTarget = useMenuTarget(() => ({
 // ----------[ Methods ]----------
 
 function apply(operation: WindowMenuActionData["operation"]): void {
-    if (operation === "fold") isFolded.value = true;
-    if (operation === "expand") isFolded.value = false;
+    if (operation === "fold") isOpen.value = false;
+    if (operation === "expand") isOpen.value = true;
     if (operation === "dock-back") emit("dockBack");
     if (operation === "move" || operation === "resize") focusTitle();
 }
@@ -98,6 +100,6 @@ defineExpose({
                 @click="emit('dockBack')"
             />
         </template>
-        <RecordCard :card="item.card" :is-folded="isFolded" />
+        <CollapsibleRecordCard v-model:open="isOpen" :card="item.card" />
     </FloatingWindow>
 </template>

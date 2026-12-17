@@ -16,7 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The panel beside a page that shows its child pages as tabs: the open one with the component that draws it, and the
- * address of the page without the panel when it can close. The key names the sort of page, whose panel keeps one width.
+ * address of the page without the panel when it can close. A panel without tabs is headed by the open one's name. The key
+ * names the sort of page, whose panel keeps one width.
  */
 #[TypeScript]
 final class PagePanelData extends JournalData
@@ -60,6 +61,7 @@ final class PagePanelData extends JournalData
      * @param  string|Optional  $openKey
      * @param  PageComponentData|Optional  $component
      * @param  string|Optional  $closeHref
+     * @param  string|Optional  $heading  the open panel's name, shown in place of the tabs of a panel that sends none
      */
     public function __construct(
         public readonly string $key,
@@ -69,6 +71,7 @@ final class PagePanelData extends JournalData
         public readonly string|Optional $openKey = new Optional(),
         public readonly PageComponentData|Optional $component = new Optional(),
         public readonly string|Optional $closeHref = new Optional(),
+        public readonly string|Optional $heading = new Optional(),
     ) {}
 
     /**

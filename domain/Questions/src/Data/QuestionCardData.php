@@ -55,13 +55,13 @@ final class QuestionCardData extends RecordCardData
     }
 
     /**
-     * The card of the question.
+     * The card of the question, its status as the mark on its icon.
      */
     public static function fromQuestion(Question $question): self
     {
         $badge = ReaderStateData::from(['label' => $question->status->label(), 'tone' => $question->status->tone()]);
 
-        return new self(
+        $card = new self(
             __('questions.card.from_question.label', ['number' => $question->number]),
             $question->title,
             $badge,
@@ -71,5 +71,7 @@ final class QuestionCardData extends RecordCardData
             $question->answer,
             ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id),
         );
+
+        return $card->withMark($question->status->mark());
     }
 }

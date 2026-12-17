@@ -18,7 +18,11 @@ use Override;
  */
 final readonly class ChatDockDataResolver implements PageResolver
 {
-    public function __construct(private ChatRequest $request, private DockItemCardReader $itemCards, private RecordCardRegistry $recordCards) {}
+    public function __construct(
+        private ChatRequest $request,
+        private DockItemCardReader $itemCards,
+        private RecordCardRegistry $recordCards,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -26,11 +30,19 @@ final readonly class ChatDockDataResolver implements PageResolver
     #[Override]
     public function resolve(): ChatDockData
     {
-        $openItems = DockItem::query()->openIn($this->request->recordId())->ofCardedTypes($this->recordCards->cardedTypes())->inShownOrder()->get()->values()->all();
+        $openItems = DockItem::query()
+            ->openIn($this->request->recordId())
+            ->ofCardedTypes($this->recordCards->cardedTypes())
+            ->inShownOrder()
+            ->get()
+            ->values()
+            ->all();
+
         $items = array_slice($openItems, -DockItem::MAX_OPEN);
         $shownItems = $this->itemCards->itemsOf($items);
 
         return ChatDockData::from([
+            'chatKey' => $this->request->recordId(),
             'items' => $shownItems,
             'label' => __('chat.dock.label'),
             'foldLabel' => __('chat.dock.fold_label'),

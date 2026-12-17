@@ -8,6 +8,7 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordCardData;
+use App\Http\Enums\IconMark;
 use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -47,7 +48,9 @@ final class ProjectCheckoutCardData extends RecordCardData
         $status = self::statusOf($checkout->status);
         $href = route('projects.show', $project->id);
 
-        return new self($label, $title, $badge, $status, $href);
+        $card = new self($label, $title, $badge, $status, $href);
+
+        return $card->withMark(self::markOf($checkout->status));
     }
 
     /**
@@ -75,6 +78,19 @@ final class ProjectCheckoutCardData extends RecordCardData
         }
 
         return $mode;
+    }
+
+    /**
+     * The mark on the card's icon for the checkout's status: busy while it is prepared.
+     */
+    private static function markOf(ProjectCheckoutStatus $status): IconMark
+    {
+        return match ($status) {
+            ProjectCheckoutStatus::Preparing => IconMark::Busy,
+            ProjectCheckoutStatus::Ready => IconMark::Done,
+            ProjectCheckoutStatus::Failed => IconMark::Failed,
+            ProjectCheckoutStatus::Ended => IconMark::Ended,
+        };
     }
 
     /**

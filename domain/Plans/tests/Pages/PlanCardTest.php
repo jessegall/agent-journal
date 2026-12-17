@@ -54,21 +54,23 @@ final class PlanCardTest extends EngineTestCase
             $this->dispatch(new AddPhaseTaskCommand($planId, $phaseId, $taskId));
         }
 
-        $before = $this->cardOf($planId)->badge->label;
+        $before = $this->cardOf($planId)->value?->text;
 
         $this->domain(TasksApi::class)->update($taskIds[0], UpdateTaskData::from(['status' => TaskStatus::Cancelled]));
 
-        $after = $this->cardOf($planId)->badge->label;
+        $after = $this->cardOf($planId)->value?->text;
 
-        $this->assertStringContainsString(__('plans.progress_line.of_tasks_done', [
+        $this->assertSame(__('plans.progress_line.of_tasks_done', [
             'finished_task_count' => 0,
             'task_count' => 2,
         ]), $before);
 
-        $this->assertStringContainsString(__('plans.progress_line.of_tasks_done', [
+        $this->assertSame(__('plans.progress_line.of_tasks_done', [
             'finished_task_count' => 1,
             'task_count' => 2,
         ]), $after);
+
+        $this->assertSame(PlanStatus::Draft->label(), $this->cardOf($planId)->badge->label);
     }
 
     public function test_an_ended_plan_is_an_ended_card_and_three_plans_are_read_at_once(): void

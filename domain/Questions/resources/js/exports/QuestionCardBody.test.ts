@@ -22,6 +22,7 @@ const card = {
     answer: null,
     answerUrl: "/actions/AnswerQuestionCommand/q1",
     contextMenu: "record/question:q1",
+    mark: null,
 };
 
 describe("QuestionCardBody", () => {
