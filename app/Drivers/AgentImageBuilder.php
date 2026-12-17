@@ -14,6 +14,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
+use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
@@ -38,11 +39,6 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
      * The image prefix.
      */
     private const string IMAGE_PREFIX = 'journal-agent-';
-
-    /**
-     * The folder agent images are written in, relative to the storage folder.
-     */
-    private const string IMAGES_FOLDER = 'app/agent-images';
 
     /**
      * A command name an export may have: letters, digits, dots, dashes, pluses and underscores.
@@ -70,6 +66,8 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         private AgentImageLockReader $locks,
         private LockedFileSource $lockedFiles,
         private ImageKeyCalculator $keys,
+        #[Config('journal.docker.agent_images_root')]
+        private string $imagesRoot,
     ) {}
 
     /**
@@ -81,7 +79,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         $platform = $this->docker->imageMachine()->platform();
         $contents = $this->contentsFor($provider, $platform);
         $key = $provider->key();
-        $folder = self::imagesFolder("{$key}/".self::digestOf($contents));
+        $folder = $this->imagesFolder("{$key}/".self::digestOf($contents));
 
         $this->writeFolder($folder, $contents);
 
@@ -290,13 +288,13 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
     {
         $this->assertDestinations($files);
 
-        $folder = self::imagesFolder('contexts/'.self::contextDigestOf($recipe, $files));
+        $folder = $this->imagesFolder('contexts/'.self::contextDigestOf($recipe, $files));
 
         if ($this->files->exists("{$folder}/Dockerfile")) {
             return $folder;
         }
 
-        $staging = self::imagesFolder('staging/'.Str::ulid());
+        $staging = $this->imagesFolder('staging/'.Str::ulid());
 
         try {
             $this->files->ensureDirectoryExists($staging, self::PRIVATE_FOLDER_MODE);
@@ -383,9 +381,9 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
     /**
      * A folder under the one agent images are written in.
      */
-    private static function imagesFolder(string $path): string
+    private function imagesFolder(string $path): string
     {
-        return storage_path(self::IMAGES_FOLDER."/{$path}");
+        return "{$this->imagesRoot}/{$path}";
     }
 
     /**

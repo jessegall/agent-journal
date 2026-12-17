@@ -14,6 +14,7 @@ use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -21,6 +22,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class AgentImageBuilderTest extends EngineTestCase
 {
     private SeenDocker $docker;
+
+    /**
+     * The folder this test's images are written in.
+     */
+    private string $imagesRoot;
 
     public function test_the_image_of_each_provider_holds_the_shared_files_and_those_of_the_provider(): void
     {
@@ -273,7 +279,7 @@ final class AgentImageBuilderTest extends EngineTestCase
         ];
 
         $this->assertThrows(fn () => $this->app->make(AgentImageBuilder::class)->installImage('journal-step-2', 'FROM scratch', $files), ImageContextRefused::class);
-        $this->assertSame([], File::directories(storage_path('app/agent-images/staging')));
+        $this->assertSame([], File::directories("{$this->imagesRoot}/staging"));
     }
 
     /**
@@ -363,8 +369,10 @@ final class AgentImageBuilderTest extends EngineTestCase
 
         $this->app->instance(DockerService::class, $this->docker);
 
-        File::deleteDirectory(storage_path('app/agent-images/contexts'));
+        $this->imagesRoot = storage_path('framework/testing/agent-images-'.Str::ulid());
 
-        File::ensureDirectoryExists(storage_path('app/agent-images/staging'));
+        config(['journal.docker.agent_images_root' => $this->imagesRoot]);
+        File::ensureDirectoryExists("{$this->imagesRoot}/staging");
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($this->imagesRoot));
     }
 }
