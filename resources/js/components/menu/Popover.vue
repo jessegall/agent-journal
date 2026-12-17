@@ -8,6 +8,7 @@ const openPopovers: symbol[] = [];
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from "vue";
 import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@/composables/fixedPosition";
+import { hideFromTopLayer, showInTopLayer } from "@/composables/overlayLayer";
 
 /**
  * The one panel that opens from a button or a point, kept inside the window. It closes on Escape, which gives the focus
@@ -88,6 +89,7 @@ watch(
         }
 
         forget();
+        hidePanel();
         emit("closed");
     },
     { flush: "post" },
@@ -114,6 +116,12 @@ onMounted(() => {
 onBeforeUnmount(forget);
 
 // ----------[ Methods ]----------
+
+function hidePanel(): void {
+    if (panel.value) {
+        hideFromTopLayer(panel.value);
+    }
+}
 
 function triggerElement(): HTMLElement | null {
     return props.invoker ?? (trigger.value?.firstElementChild as HTMLElement | null | undefined) ?? null;
@@ -150,6 +158,7 @@ async function showPanel(): Promise<void> {
         return;
     }
 
+    showInTopLayer(element);
     positionPanel(element);
     growth.observe(element);
 
@@ -280,8 +289,9 @@ defineExpose({
             ref="panel"
             :role="keepsFocus ? undefined : 'dialog'"
             tabindex="-1"
+            popover="manual"
             :aria-label="keepsFocus ? undefined : label"
-            class="fixed w-max max-w-[calc(100vw-12px)] overflow-y-auto rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
+            class="fixed inset-auto m-0 w-max max-w-[calc(100vw-12px)] overflow-y-auto rounded-menu border border-border-2 bg-raised p-0 text-text shadow-pop outline-none"
             :class="raised ? 'z-(--z-dialog-menu)' : 'z-(--z-menu)'"
             :style="{
                 ...panelStyle,

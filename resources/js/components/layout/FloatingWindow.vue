@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from "vue";
+import { showInTopLayer } from "@/composables/overlayLayer";
 
 /**
  * A window floating over every page, under dialogs and menus and with nothing greyed behind it: dragged by its title,
@@ -58,7 +59,13 @@ const style = computed(styleOfPosition);
 
 // ----------[ Lifecycle ]----------
 
-onMounted(() => (position.value = keptInView(position.value)));
+onMounted(() => {
+    position.value = keptInView(position.value);
+
+    if (root.value) {
+        showInTopLayer(root.value);
+    }
+});
 
 // ----------[ Methods ]----------
 
@@ -163,8 +170,9 @@ defineExpose({
     <section
         ref="root"
         role="region"
+        popover="manual"
         :aria-label="props.title"
-        class="fixed z-(--z-window) flex flex-col overflow-hidden border border-line bg-bg-2 shadow-(--shadow-window)"
+        class="fixed inset-auto m-0 flex flex-col overflow-hidden border border-line bg-bg-2 p-0 text-text shadow-(--shadow-window)"
         :class="{
             'select-none': gesture,
             'inset-x-0 bottom-0 max-h-[50dvh]': isAtBottom,

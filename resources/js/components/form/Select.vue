@@ -38,6 +38,7 @@ const props = withDefaults(
         searchLabel?: string;
         narrow?: boolean;
         hidesLine?: boolean;
+        size?: "normal" | "small";
     }>(),
     {
         placeholder: translate("core.frontend.form.select.choose_one"),
@@ -46,6 +47,7 @@ const props = withDefaults(
         searchLabel: "Search",
         narrow: false,
         hidesLine: false,
+        size: "normal",
     },
 );
 
@@ -56,6 +58,10 @@ defineOptions({
 const value = defineModel<Value | null>({ default: null });
 
 const SEARCH_FROM = 8;
+const SIZE_CLASSES = {
+    normal: "h-8 text-field",
+    small: "h-6.5 text-small",
+} as const;
 const LIST_ID = `select-${useId()}`;
 
 // ----------[ State ]----------
@@ -193,8 +199,9 @@ function passOrOpen(event: KeyboardEvent): void {
                     :aria-controls="panelId"
                     :aria-activedescendant="open ? (activeId ?? undefined) : undefined"
                     :aria-invalid="invalid || undefined"
-                    class="flex h-8 w-full min-w-0 items-center gap-2 rounded-field border bg-bg px-2.5 text-left text-field text-text outline-none transition-colors duration-(--duration-hover) hover:border-border-3 hover:bg-hover focus-visible:border-focus focus-visible:shadow-[inset_0_0_0_1px_var(--focus)] disabled:cursor-default disabled:opacity-45 disabled:hover:border-border-2 disabled:hover:bg-bg max-sm:h-11"
+                    class="flex w-full min-w-0 items-center gap-2 rounded-field border bg-bg px-2.5 text-left text-text outline-none transition-colors duration-(--duration-hover) hover:border-border-3 hover:bg-hover focus-visible:border-focus focus-visible:shadow-[inset_0_0_0_1px_var(--focus)] disabled:cursor-default disabled:opacity-45 disabled:hover:border-border-2 disabled:hover:bg-bg max-sm:h-11"
                     :class="[
+                        SIZE_CLASSES[size],
                         invalid ? 'border-danger hover:border-danger' : 'border-border-2',
                         { 'border-border-3 bg-hover': open && !invalid },
                     ]"

@@ -158,6 +158,7 @@ export const texts = {
     "scripts.frontend.reader.compilation_panel.what_runs_is_what": "The saved version is the one that runs.",
     "scripts.frontend.reader.compilation_panel.your_text_is_kept": "Select a problem to jump to its line.",
     "scripts.frontend.reader.ctrl_space_completes": "Ctrl Space completes",
+    "scripts.frontend.reader.editor": "Editor",
     "scripts.frontend.reader.empty.a_script_reacts_to": "A script reacts to what an agent does. It starts with ON and the moment, such as ON StopRequested AS hook, and ends with END.",
     "scripts.frontend.reader.empty.no_script_yet": "No script yet",
     "scripts.frontend.reader.empty.start_from_an_example": "Start from an example",

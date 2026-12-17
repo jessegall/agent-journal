@@ -6,7 +6,8 @@ import { EditorView } from "@codemirror/view";
 import { syntaxHighlighting } from "@codemirror/language";
 import { basicSetup } from "codemirror";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import ViewMenu from "@components/menu/ViewMenu.vue";
+import CaptionBar from "@components/layout/CaptionBar.vue";
+import Select from "@components/form/Select.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import { compile, format, update } from "@generated/routes/scripts";
 import { dropDrafts, keepDraft, newestDraft, retireDraft, type ScriptDraft } from "../../scriptDrafts";
@@ -101,9 +102,7 @@ const status = computed(() => {
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => PROPS.panel.openKey === "flow" && flowPosition.value === "large");
 
-const viewOptions = computed(() => [
-    { label: translate("scripts.frontend.reader.colours"), choices: scriptColorSchemes, chosen: schemeKey.value },
-]);
+const schemeChoices = scriptColorSchemes.map((choice) => ({ value: choice.key, label: choice.label }));
 
 const takenLines = computed(() => {
     if (taken.value === null) return "";
@@ -363,12 +362,6 @@ function writeExample(): void {
 <template>
     <RecordReader :reader="reader" fills>
         <template #actions>
-            <ViewMenu
-                icon="scheme"
-                :label="translate('scripts.frontend.reader.colours_of_the_editor')"
-                :options="viewOptions"
-                @choose="(_, key) => (schemeKey = key)"
-            />
             <span
                 class="inline-flex items-center gap-1.5 text-small"
                 :class="status.look"
@@ -415,6 +408,17 @@ function writeExample(): void {
                         </SecondaryButton>
                     </ScriptNotice>
                 </template>
+                <CaptionBar :caption="translate('scripts.frontend.reader.editor')" edge="top" data-script-editor-bar>
+                    <Select
+                        v-model="schemeKey"
+                        class="w-36"
+                        :options="schemeChoices"
+                        :aria-label="translate('scripts.frontend.reader.colours_of_the_editor')"
+                        narrow
+                        size="small"
+                        data-script-colours
+                    />
+                </CaptionBar>
                 <div
                     class="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-bg"
                     :style="scheme?.variables"

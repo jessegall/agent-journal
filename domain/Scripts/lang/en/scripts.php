@@ -172,6 +172,7 @@ return [
     'frontend.reader.checks_as_you_type' => 'Checks as you type',
     'frontend.reader.colours' => 'Colours',
     'frontend.reader.colours_of_the_editor' => 'Editor colours',
+    'frontend.reader.editor' => 'Editor',
     'frontend.reader.compilation_panel.check' => 'Check',
     'frontend.reader.compilation_panel.no_problems_found' => 'No problems found',
     'frontend.reader.compilation_panel.what_runs_is_what' => 'The saved version is the one that runs.',
