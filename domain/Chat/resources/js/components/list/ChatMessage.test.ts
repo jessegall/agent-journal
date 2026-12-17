@@ -75,13 +75,12 @@ const agentMessage: ChatEntryData = {
 };
 
 describe("ChatMessage", () => {
-    it("draws another's message as plain text from its Markdown, and your own as typed in its bubble", () => {
+    it("draws another's message in its card from its Markdown, and your own as typed in its bubble", () => {
         const theirs = draw({ message: agentMessage, showsName: false });
         const yours = draw({ message: { ...agentMessage, isByViewer: true }, showsName: false });
 
         expect(theirs.find("strong").text()).toBe("Done");
-        expect(theirs.classes()).not.toContain("bg-bubble");
-        expect(theirs.classes()).toContain("max-w-[640px]");
+        expect(theirs.classes()).toContain("bg-bubble-agent");
         expect(yours.text()).toContain("**Done**");
         expect(yours.classes()).toContain("bg-bubble");
     });

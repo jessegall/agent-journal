@@ -13,7 +13,6 @@ function contentOf(given: Partial<ProcessMarkData> = {}): ProcessMarkData {
         elapsedMs: 2000,
         exitCode: null,
         isRunning: true,
-        segments: [],
         ...given,
     };
 }

@@ -247,12 +247,6 @@ readonly id: string,
 readonly authorName: string,
 readonly text: string,
 };
-export type ChatShellSegmentData = {
-readonly text: string,
-readonly isRunning: boolean,
-readonly milliseconds: number | null,
-readonly exitCode: number | null,
-};
 export type ChatShowPage = {
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -559,7 +553,6 @@ readonly emptyText: string,
 readonly elapsedMs: number,
 readonly exitCode: number | null,
 readonly isRunning: boolean,
-readonly segments: ChatShellSegmentData[],
 };
 export type ProcessOutcome = 'running' | 'stopped' | 'finished' | 'success' | 'failed';
 export type QuoteMessageMenuActionData = {

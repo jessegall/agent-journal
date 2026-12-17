@@ -19,7 +19,7 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * Opens the mark of a command: the command line, how long it ran, the last lines it printed, its segments and what
+ * Opens the mark of a command: the command line, how long it ran, the last lines it printed and what
  * became of it, read again while it runs; the summary alone for a process that is gone or not of the mark's run.
  */
 final readonly class ProcessDialog implements MarkDialog
@@ -29,7 +29,7 @@ final readonly class ProcessDialog implements MarkDialog
      */
     private const string COMPONENT = 'exports/ProcessMark';
 
-    public function __construct(private ProcessReader $processes, private ShellSegmentCache $segments) {}
+    public function __construct(private ProcessReader $processes) {}
 
     /**
      * {@inheritDoc}
@@ -66,8 +66,7 @@ final readonly class ProcessDialog implements MarkDialog
     private function dialogOf(ChatMark $mark, ProcessObservation $seen): MarkDialogData
     {
         $outcome = ProcessOutcome::of($seen->process);
-        $segments = $this->segments->segmentsOf($seen->requestId);
-        $content = ProcessMarkData::fromObservation($seen, $segments, CarbonImmutable::now());
+        $content = ProcessMarkData::fromObservation($seen, CarbonImmutable::now());
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
 
         $dialog = MarkDialogData::content($mark, $component, $content, None::create());

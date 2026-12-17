@@ -73,11 +73,13 @@ function shapeOfItem(): "content" | "facts" {
     >
         <template #header="{ titleId }">
             <div class="flex min-w-0 flex-1 items-center gap-2" data-chat-mark-dialog-header>
-                <Icon v-if="mark.icon" :name="mark.icon" :size="22" class="shrink-0" />
-                <h2 :id="titleId" class="min-w-0 truncate text-title text-text">{{ mark.text }}</h2>
-                <span v-if="mark.details.length > 0" class="min-w-0 truncate text-small text-text-3">
-                    {{ mark.details[0].value }}
-                </span>
+                <template v-if="mark.icon">
+                    <Icon :name="mark.icon" :size="16" class="shrink-0" />
+                </template>
+                <h2 :id="titleId" class="min-w-0 truncate text-body font-semibold text-text">{{ mark.text }}</h2>
+                <template v-if="mark.details.length > 0">
+                    <span class="min-w-0 truncate text-small text-text-3">{{ mark.details[0].value }}</span>
+                </template>
             </div>
         </template>
         <div v-if="item" class="flex flex-col" data-chat-mark-dialog>

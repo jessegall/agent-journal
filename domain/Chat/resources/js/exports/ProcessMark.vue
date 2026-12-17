@@ -2,13 +2,12 @@
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import CommandOutput from "../components/display/CommandOutput.vue";
-import ChatShellSegments from "../components/list/ChatShellSegments.vue";
 import { runTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import type { ProcessMarkData } from "@generated/types/chat";
 
 /**
- * A command as its chat mark opens it: the command line, the last lines it printed, its segments, how long it ran,
+ * A command as its chat mark opens it: the command line, the last lines it printed, how long it ran,
  * counting on each second while it runs, and its exit code once known.
  */
 
@@ -60,9 +59,6 @@ function exitLine(code: number): string {
                 <CommandOutput dialog :text="content.output" :empty-text="content.emptyText" />
             </div>
         </TerminalScreen>
-        <template v-if="content.segments.length > 0">
-            <div class="px-4 py-2"><ChatShellSegments :segments="content.segments" /></div>
-        </template>
         <div class="flex items-center gap-3 px-4 py-2 text-small text-text-3">
             <span class="tabular-nums" data-process-elapsed>{{ runTime(elapsed) }}</span>
             <span v-if="content.exitCode !== null" data-process-exit>{{ exitLine(content.exitCode) }}</span>

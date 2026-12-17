@@ -18,7 +18,7 @@ import { chatMessage } from "../../menuActions";
 
 /**
  * One message of a chat as the design draws it: your own on the right in its bubble, as you typed it; anyone else's on
- * the left as plain text drawn from its Markdown, under its author's name where the page asks for it. Its time, and the
+ * the left in its card, drawn from its Markdown, under its author's name where the page asks for it. Its time, and the
  * ticks of your own, stand first in its controls.
  */
 
@@ -47,7 +47,7 @@ const emit = defineEmits<{
 }>();
 
 const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble px-3 py-2";
-const DIFFERENT_LOOK = "w-full max-w-[640px] self-start";
+const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent px-3 py-2";
 const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 // ----------[ State ]----------

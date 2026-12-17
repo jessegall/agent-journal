@@ -28,7 +28,6 @@ final class ProcessMarkData extends JournalData
      * @param  int  $elapsedMs
      * @param  Option<int>  $exitCode  none while it runs, and when its driver did not report one
      * @param  bool  $isRunning
-     * @param  array<int, ChatShellSegmentData>  $segments
      */
     public function __construct(
         public readonly string $command,
@@ -38,19 +37,16 @@ final class ProcessMarkData extends JournalData
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $exitCode,
         public readonly bool $isRunning,
-        #[DataCollectionOf(ChatShellSegmentData::class)]
-        public readonly array $segments,
     ) {}
 
     /**
      * The command as it stands now: timed until now while it runs, and until it last changed once it ended.
      *
      * @param  ProcessObservation  $observation
-     * @param  list<ShellSegmentTime>  $segments
      * @param  CarbonInterface  $now
      * @return self
      */
-    public static function fromObservation(ProcessObservation $observation, array $segments, CarbonInterface $now): self
+    public static function fromObservation(ProcessObservation $observation, CarbonInterface $now): self
     {
         $process = $observation->process;
 
@@ -61,7 +57,6 @@ final class ProcessMarkData extends JournalData
             $observation->elapsedMs($now),
             $process->exitCode,
             $observation->isRunning(),
-            ChatShellSegmentData::collect($segments),
         );
     }
 }
