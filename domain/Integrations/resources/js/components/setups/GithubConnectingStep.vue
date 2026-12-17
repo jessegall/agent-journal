@@ -38,7 +38,9 @@ defineOptions({
             <template v-if="importStatus === 'failed'">
                 <div class="flex flex-col items-center gap-3" data-github-failed>
                     <NoteBox tone="danger" role="alert">{{ progress.failedText }}</NoteBox>
-                    <SecondaryButton @click="router.visit(props.retryHref)">{{ progress.tryAgainLabel }}</SecondaryButton>
+                    <SecondaryButton @click="router.visit(props.retryHref)">
+                        {{ progress.tryAgainLabel }}
+                    </SecondaryButton>
                 </div>
             </template>
             <template v-if="importStatus === 'cloned'" #actions>

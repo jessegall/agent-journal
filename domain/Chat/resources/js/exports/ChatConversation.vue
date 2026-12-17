@@ -120,6 +120,7 @@ const shownMessageIds = computed(() =>
 );
 
 const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
+const newestOwnMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const selectedMark = computed(() => shownEntries.value.find((entry) => entry.id === selectedMarkId.value) ?? null);
 
 // ----------[ Watchers ]----------
@@ -136,6 +137,7 @@ watch(
 );
 
 watch(shownMessageIds, markRead);
+watch(newestOwnMessageId, forgetPendingText);
 
 // ----------[ Lifecycle ]----------
 
@@ -156,17 +158,23 @@ function writeMessage(): void {
         },
         onError: () => {
             isSettled = true;
+            pendingText.value = null;
             keepRefused(sent);
         },
         onFinish: () => {
-            pendingText.value = null;
-
-            if (!isSettled) refused.value = sent;
+            if (!isSettled) {
+                pendingText.value = null;
+                refused.value = sent;
+            }
         },
     });
     form.body = "";
     form.files = [];
     replyingTo.value = null;
+}
+
+function forgetPendingText(): void {
+    pendingText.value = null;
 }
 
 function keepRefused(sent: SentMessage): void {

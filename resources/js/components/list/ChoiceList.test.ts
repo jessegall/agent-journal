@@ -21,3 +21,13 @@ it("lists each choice and gives the key of the one chosen", async () => {
     ]);
     expect(list.emitted("choose")).toEqual([["octo/notes"]]);
 });
+
+it("shows shimmering rows in place of its choices while it loads", () => {
+    const list = mount(ChoiceList, {
+        props: { choices: [{ key: "octo/site", title: "octo/site", line: "Updated yesterday" }], isLoading: true },
+    });
+
+    expect(list.findAll("[data-choice-loading]").length).toBeGreaterThan(0);
+    expect(list.find("[data-choice]").exists()).toBe(false);
+    expect(list.get("[data-choice-list]").attributes("aria-busy")).toBe("true");
+});

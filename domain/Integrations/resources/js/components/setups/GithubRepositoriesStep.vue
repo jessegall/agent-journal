@@ -38,7 +38,7 @@ const query = ref("");
 // ----------[ Composables ]----------
 
 const importError = usePageError("repository");
-const { search } = useSearchReload("listing");
+const { search, isSearching } = useSearchReload("listing");
 
 // ----------[ Methods ]----------
 
@@ -64,7 +64,13 @@ function pick(repository: string): void {
             <template v-if="importError">
                 <FieldNote tone="error" role="alert">{{ importError }}</FieldNote>
             </template>
-            <RepositoryList :picker="picker" :listing="listing" @retry="retry" @pick="pick" />
+            <RepositoryList
+                :picker="picker"
+                :listing="listing"
+                :is-searching="isSearching"
+                @retry="retry"
+                @pick="pick"
+            />
         </SetupStepBody>
     </div>
 </template>

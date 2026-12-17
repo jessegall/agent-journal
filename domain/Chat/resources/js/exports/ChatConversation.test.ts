@@ -36,6 +36,7 @@ const { dayTime } = await import("@shared/format");
 const { clockTime } = await import("@shared/format");
 const { default: ChatComposer } = await import("../components/form/ChatComposer.vue");
 const { default: ChatRefusedMessage } = await import("../components/form/ChatRefusedMessage.vue");
+const { default: ChatPendingMessage } = await import("../components/list/ChatPendingMessage.vue");
 const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
 const { default: ChatDivider } = await import("../components/conversation/ChatDivider.vue");
 const { default: RecordCard } = await import("@components/display/RecordCard.vue");
@@ -351,4 +352,27 @@ it("draws the agent's menu at its top only when the page hands it one", () => {
 
     expect(handed.find("[data-chat-agent-head]").exists()).toBe(true);
     expect(plain.find("[data-chat-agent-head]").exists()).toBe(false);
+});
+
+it("shows a sent message as it rises until the chat holds it, without a gap after the post returns", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("m1", "message")]) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onSuccess();
+    submit.mock.calls[0][1].onFinish();
+    await nextTick();
+
+    expect(page.findComponent(ChatPendingMessage).props("text")).toBe("Hello");
+
+    const own = entry("m2", "message", { isByViewer: true, text: "Hello" } as Partial<ChatEntryData>);
+
+    await page.setProps({ newestEntries: list([entry("m1", "message"), own]) });
+
+    expect(page.findComponent(ChatPendingMessage).exists()).toBe(false);
 });

@@ -8,7 +8,8 @@ import ChoiceList from "@components/list/ChoiceList.vue";
 import type { RepositoryPickerData, GithubRepositoriesSetupPage } from "@generated/types/integrations";
 
 /**
- * The repositories of the connected account to choose from, in a place of one fixed height that scrolls, or why none show.
+ * The repositories of the connected account to choose from, in a place of one fixed height that scrolls, or why none show;
+ * shimmering rows stand in their place while a search is on its way.
  */
 
 // ----------[ Setup ]----------
@@ -16,6 +17,7 @@ import type { RepositoryPickerData, GithubRepositoriesSetupPage } from "@generat
 const props = defineProps<{
     picker: RepositoryPickerData;
     listing?: GithubRepositoriesSetupPage["listing"];
+    isSearching?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -34,6 +36,7 @@ const choices = computed(() =>
 );
 
 const outcome = computed(() => {
+    if (props.isSearching) return "repositories";
     if (props.listing === undefined) return "none";
     if (props.listing.failure !== null) return "failure";
 
@@ -59,7 +62,12 @@ const outcome = computed(() => {
                     <p class="text-small text-text-3">{{ picker.noMatchText }}</p>
                 </template>
                 <template #repositories>
-                    <ChoiceList :choices="choices" is-filling @choose="emit('pick', $event)" />
+                    <ChoiceList
+                        :choices="choices"
+                        is-filling
+                        :is-loading="isSearching"
+                        @choose="emit('pick', $event)"
+                    />
                 </template>
             </SwitchCase>
         </Deferred>
