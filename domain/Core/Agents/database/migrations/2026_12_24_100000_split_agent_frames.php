@@ -75,7 +75,7 @@ return new class extends Migration
      * @param  stdClass  $parent
      * @param  string  $type
      * @param  array<string, mixed>  $values
-     * @param  array<string, int>  $tops  the highest depth of each actor's stack, raised for each frame put on top
+     * @param  array<array-key, int>  $tops  the highest depth of each actor's stack, raised for each frame put on top
      * @return array<string, mixed>
      */
     private function childOf(stdClass $parent, string $type, array $values, array &$tops): array

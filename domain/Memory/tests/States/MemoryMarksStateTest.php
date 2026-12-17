@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Memory\Tests\States;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Settings\Settings;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\Testing\Attributes\StateTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Data\WeighMemoriesData;
+use Domain\Memory\MemoryApi;
+use Domain\Memory\Resources\MemoryResource;
+use Domain\Memory\States\MemoryMarksState;
+use Domain\Memory\States\MemoryRootState;
+use PhpOption\None;
+
+#[StateTest(MemoryMarksState::class)]
+final class MemoryMarksStateTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    /**
+     * The sample 55 full.
+     */
+    private const string SAMPLE_55_FULL = '55% full';
+
+    public function test_a_context_mark_requests_once_to_weigh_and_holds_the_stop_until_every_memory_is_weighed(): void
+    {
+        $agent = $this->agent();
+        $memory = $this->remember($agent, 'Keep the diff small.', 5);
+
+        $requested = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context;
+        $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
+        $held = $this->hook($agent, 'Stop')->decision;
+        $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
+
+        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 4]]))));
+
+        $afterWeighing = $this->hook($agent, 'Stop')->decision;
+
+        $this->assertStringContainsString(self::SAMPLE_55_FULL, $requested);
+        $this->assertSame('', $requestedAgain);
+        $this->assertSame(HookDecision::Deny, $held);
+        $this->assertNotSame(HookDecision::Deny, $passedOnce);
+        $this->assertNotSame(HookDecision::Deny, $afterWeighing);
+    }
+
+    public function test_a_compaction_lets_the_same_mark_ask_again(): void
+    {
+        $agent = $this->agent();
+
+        $this->remember($agent, 'Keep the diff small.', 5);
+        $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
+        $this->hook($agent, 'SessionStart', ['source' => 'compact']);
+
+        $askedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context;
+
+        $this->assertStringContainsString(self::SAMPLE_55_FULL, $askedAgain);
+    }
+
+    public function test_a_due_weighing_holds_the_stop_before_the_work_count_does(): void
+    {
+        $agent = $this->agent();
+
+        $this->remember($agent, 'Keep the diff small.', 5);
+
+        $required = $this->app->make(Settings::class)->numberOf(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED);
+
+        $this->useTools($agent, $required);
+        $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
+
+        $held = $this->hook($agent, 'Stop');
+
+        $this->assertSame(HookDecision::Deny, $held->decision);
+        $this->assertStringStartsWith(__('memory.states.weigh.hold_until_weighed'), $held->reason->get());
+    }
+
+    /**
+     * @return Actor
+     */
+    private function agent(): Actor
+    {
+        $this->actor();
+
+        return $this->agentActor();
+    }
+
+    /**
+     * @param  Actor  $agent
+     * @param  string  $text
+     * @param  int  $weight
+     * @return MemoryResource
+     */
+    private function remember(Actor $agent, string $text, int $weight): MemoryResource
+    {
+        return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
+            'text' => $text,
+            'weight' => $weight,
+        ])));
+    }
+
+    /**
+     * @param  Actor  $agent
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     * @return HookResponse
+     */
+    private function hook(Actor $agent, string $event, array $payload = []): HookResponse
+    {
+        $call = new HookCall($event, 'Bash', None::create(), $payload, ToolType::Shell, None::create());
+
+        return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+    }
+
+    /**
+     * @param  Actor  $agent
+     * @param  int  $count
+     * @return void
+     */
+    private function useTools(Actor $agent, int $count): void
+    {
+        for ($use = 0; $use < $count; $use++) {
+            $this->hook($agent, 'PostToolUse');
+        }
+    }
+}

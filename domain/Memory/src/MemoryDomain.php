@@ -36,7 +36,10 @@ use Domain\Memory\Mcp\Tools\IndexMemoriesTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\Models\Memory;
+use Domain\Memory\States\MemoryMarksState;
 use Domain\Memory\States\MemoryRootState;
+use Domain\Memory\States\MemoryWorkState;
+use Domain\Memory\States\WeighMemoriesState;
 use Override;
 
 /**
@@ -223,6 +226,9 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     {
         return [
             MemoryRootState::class,
+            MemoryMarksState::class,
+            MemoryWorkState::class,
+            WeighMemoriesState::class,
         ];
     }
 

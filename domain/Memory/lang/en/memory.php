@@ -81,10 +81,10 @@ return [
 
     // ----------[ States ]----------
 
-    'states.root.hold_until_kept' => 'Make a memory of what you must still know, or weigh the ones you have, before you stop.',
-    'states.root.hold_until_weighed' => 'Weigh every memory you hold with memory_weigh before you stop.',
+    'states.work.hold_until_kept' => 'Make a memory of what you must still know, or weigh the ones you have, before you stop.',
+    'states.weigh.hold_until_weighed' => 'Weigh every memory you hold with memory_weigh before you stop.',
     'states.root.line_of' => 'Memory :number (weight :weight): :memory',
-    'states.root.review_at_mark.text' => 'Your context is :percent% full. Weigh every memory you hold now with memory_weigh: a weight from 0 to 9 each, 0 for one you no longer need.',
+    'states.marks.review_at_mark.text' => 'Your context is :percent% full. Weigh every memory you hold now with memory_weigh: a weight from 0 to 9 each, 0 for one you no longer need.',
 
     // ----------[ Status ]----------
 

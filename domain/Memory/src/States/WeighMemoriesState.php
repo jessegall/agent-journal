@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Memory\States;
+
+use App\Engine\Drivers\HookCall;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\State;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Memory\Events\MemoriesWeighed;
+use Domain\Memory\Models\Memory;
+use Override;
+
+/**
+ * Holds an agent's stop until it weighed every memory it holds, once its context passed a mark; a compaction lets it go.
+ */
+#[State(AgentRecipient::class, 'memory.weigh', besideParent: true, uniqueBy: [])]
+final class WeighMemoriesState extends ActorState
+{
+    /**
+     * The memories the agent weighed since the mark.
+     *
+     * @var list<string>
+     */
+    public array $weighedIds = [];
+
+    /**
+     * Whether every memory was weighed, or a compaction ended the weighing.
+     */
+    public bool $isDone = false;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function combine(ActorState $incoming): void
+    {
+        $this->weighedIds = [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isFinished(): bool
+    {
+        return $this->isDone;
+    }
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Lets go of the weighing when the context was compacted.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::SessionStarted)]
+    public function onSessionStarted(HookCall $call): array
+    {
+        if ($call->isAfterCompaction()) {
+            $this->isDone = true;
+        }
+
+        return [];
+    }
+
+    /**
+     * Refuses the agent's stop until it weighed every memory, except right after a refused stop.
+     *
+     * @param  HookCall  $call
+     * @return list<StateResponse>
+     */
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(HookCall $call): array
+    {
+        if ($call->isAfterRefusedStop()) {
+            return [];
+        }
+
+        return [
+            StateResponse::refuseStop(__('memory.states.weigh.hold_until_weighed')),
+        ];
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Keeps the memories the agent weighed, and ends the weighing once none of its active memories is left.
+     *
+     * @param  MemoriesWeighed  $event
+     * @return list<never>
+     */
+    public function onMemoriesWeighed(MemoriesWeighed $event): array
+    {
+        if ($event->actorId === $this->actorId) {
+            $weighed = array_unique([...$this->weighedIds, ...$event->memoryIds]);
+
+            $this->weighedIds = array_values($weighed);
+            $unweighed = Memory::query()->ofActor($this->actorId)->active()->outsideIds($this->weighedIds);
+
+            $this->isDone = $unweighed->doesntExist();
+        }
+
+        return [];
+    }
+}

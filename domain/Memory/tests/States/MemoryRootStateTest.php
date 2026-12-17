@@ -11,12 +11,11 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
-use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
@@ -27,11 +26,6 @@ use PhpOption\None;
 final class MemoryRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;
-
-    /**
-     * The sample 55 full.
-     */
-    private const string SAMPLE_55_FULL = '55% full';
 
     public function test_a_session_start_shows_the_heaviest_memories_first_and_stops_at_the_limit(): void
     {
@@ -65,63 +59,6 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->assertSame(2, substr_count($lines, 'Memory '));
     }
 
-    public function test_a_stop_after_enough_work_is_refused_once_and_the_next_passes(): void
-    {
-        $agent = $this->agent();
-
-        $this->useTools($agent, 10);
-
-        $first = $this->hook($agent, 'Stop');
-        $second = $this->hook($agent, 'Stop');
-
-        $this->assertSame(HookDecision::Deny, $first->decision);
-        $this->assertTrue($first->reason->isDefined());
-        $this->assertNotSame(HookDecision::Deny, $second->decision);
-    }
-
-    public function test_a_stop_before_enough_work_passes(): void
-    {
-        $agent = $this->agent();
-
-        $this->useTools($agent, 9);
-
-        $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
-    }
-
-    public function test_making_a_memory_starts_the_count_again(): void
-    {
-        $agent = $this->agent();
-
-        $this->useTools($agent, 10);
-
-        $this->remember($agent, 'Keep the diff small.', 5);
-
-        $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
-    }
-
-    public function test_weighing_a_memory_starts_the_count_again(): void
-    {
-        $agent = $this->agent();
-        $memory = $this->remember($agent, 'Keep the diff small.', 5);
-
-        $this->useTools($agent, 10);
-
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 6]]))));
-
-        $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
-    }
-
-    public function test_another_actor_s_memory_does_not_reset_the_count(): void
-    {
-        $agent = $this->agent();
-
-        $this->useTools($agent, 10);
-
-        $this->remember($this->agent(), 'Keep the diff small.', 5);
-
-        $this->assertSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
-    }
-
     public function test_a_session_start_after_a_compaction_fades_the_memories_and_leaves_out_those_that_go(): void
     {
         $agent = $this->agent();
@@ -141,45 +78,29 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->assertSame(MemoryStatus::Faded, $store->findOrFail($gone->id)->status);
     }
 
-    public function test_a_context_mark_requests_once_to_weigh_and_holds_the_stop_until_every_memory_is_weighed(): void
+    public function test_a_stack_saved_before_the_split_holds_the_stop_for_a_due_weighing_as_before(): void
     {
         $agent = $this->agent();
-        $memory = $this->remember($agent, 'Keep the diff small.', 5);
 
-        $requested = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context;
-        $requestedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
-        $held = $this->hook($agent, 'Stop')->decision;
-        $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
+        $this->remember($agent, 'Keep the diff small.', 5);
 
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$memory->id], WeighMemoriesData::from(['weights' => [$memory->number => 4]]))));
+        ActorFrame::query()->ofActor($agent->getKey())->ofTypes(['memory.work', 'memory.marks'])->delete();
+        ActorFrame::query()->ofActor($agent->getKey())->ofTypes(['memory.root'])->update(['data' => json_encode([
+            'toolUses' => 0,
+            'wasStopRefused' => false,
+            'highestPercentPassed' => 55,
+            'isWeighingDue' => true,
+            'weighedIds' => [],
+        ])]);
 
-        $afterWeighing = $this->hook($agent, 'Stop')->decision;
+        $migration = require base_path('domain/Memory/database/migrations/2026_12_24_110000_split_memory_frames.php');
 
-        $this->assertStringContainsString(self::SAMPLE_55_FULL, $requested);
-        $this->assertSame('', $requestedAgain);
-        $this->assertSame(HookDecision::Deny, $held);
-        $this->assertNotSame(HookDecision::Deny, $passedOnce);
-        $this->assertNotSame(HookDecision::Deny, $afterWeighing);
-    }
+        $migration->up();
 
-    public function test_weighing_only_some_active_memories_keeps_the_hold_until_the_rest_are_weighed(): void
-    {
-        $agent = $this->agent();
-        $first = $this->remember($agent, 'First one.', 5);
-        $second = $this->remember($agent, 'Second one.', 5);
+        $held = $this->hook($agent, 'Stop');
 
-        $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
-
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$first->id], WeighMemoriesData::from(['weights' => [$first->number => 4]]))));
-
-        $afterPartial = $this->hook($agent, 'Stop')->decision;
-
-        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$second->id], WeighMemoriesData::from(['weights' => [$second->number => 4]]))));
-
-        $afterRest = $this->hook($agent, 'Stop')->decision;
-
-        $this->assertSame(HookDecision::Deny, $afterPartial);
-        $this->assertNotSame(HookDecision::Deny, $afterRest);
+        $this->assertSame(HookDecision::Deny, $held->decision);
+        $this->assertStringStartsWith(__('memory.states.weigh.hold_until_weighed'), $held->reason->get());
     }
 
     /**
@@ -204,18 +125,6 @@ final class MemoryRootStateTest extends EngineTestCase
             'text' => $text,
             'weight' => $weight,
         ])));
-    }
-
-    /**
-     * @param  Actor  $agent
-     * @param  int  $count
-     * @return void
-     */
-    private function useTools(Actor $agent, int $count): void
-    {
-        for ($use = 0; $use < $count; $use++) {
-            $this->hook($agent, 'PostToolUse');
-        }
     }
 
     /**
