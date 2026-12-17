@@ -23,6 +23,9 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
 - **Ask the object.** A class does not grow a set of small private questions about one value (`isAtEnd`, `tokenAt`,
   `refusesAssignment`). The value becomes an object that holds its own place and answers them, and that object is passed
   along or returns the next one.
+- A yes or no built from two or more conditions on the object's own state (`$this`), alone or with values the method has,
+  is a private method named after it, taking those values: `$isSameSource = ...` becomes
+  `isSameSource(MarkWrite $write, Actor $actor, Inbox $inbox): bool`.
 - A ! never stands before a comparison, an && or an ||: a comparison takes its opposite operator, and an && or || is
   written out with each side turned around (`is` and `isNot`, `isOneOf` and `isNotOneOf`, `===` and `!==`, a ! taken off
   or put on) and the operator swapped (`NegatedConditionScan`, `php tools/refactor negated-conditions --apply`).

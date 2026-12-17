@@ -9,8 +9,15 @@
   1. Removable: switched off or deleted, core and every domain that does not require it still boot and work; a domain that requires it goes off with it.
   2. One way in: it depends only on core and on the domains it declares as required in `dependencies()`.
   A domain uses no class of a domain its own `dependencies()` do not name (`DomainRequirementValidator`).
-  It holds no id of such a domain's records either, in a column, a property, a command or an event: holding the id is
-  crossing the boundary as much as naming the class (`DomainRequirementValidator` reads every id property and column).
+  An optional domain is used only by a class marked `#[RequiresOptionalDomain]` for it, such as a listener or a handler.
+  A model holds an id only of a record of its own domain, the engine, a core domain or a domain its domain lists as
+  required, never optional, in a column, a property, a command or an event: holding the id is crossing the boundary as
+  much as naming the class (`DomainRequirementValidator` reads every id property and column). Every id it may hold has
+  its relation declared, so the generated relation API reads and sets it.
+- An id a model may not hold is untangled by hand, never by loosening the rule. Check these questions in order and
+  stop at the first yes: does the link belong the other way around, so the domain that owns the subject keeps it? Does a
+  plain refactor remove it? Otherwise build an abstraction: a contract the needed side owns and the other domain fills
+  in, as `Dockable` for chat cards.
   A record of a core domain therefore never keeps the id of a record of another domain, and the engine none but a core
   domain's, which always runs; an engine contract a domain fills in may name the id it declares. The domain that owns the subject keeps the link: projects carry
   their agents, so the agents table holds no project and no folder, and the chat that starts an agent in a project raises
@@ -39,7 +46,7 @@
 - What a domain may use of one it names is what that domain offers: its API, its events to listen to, its contracts to fill
   in, the values its API takes and gives back, its models as the type of what the API gave, and the layout a child page
   extends. Its helpers, its commands, its statuses and the records below a record are its own: ask its API, or let it do the
-  work. A record of another domain is kept as an id, never as a relation (`ForeignUseValidator`). A state may listen to any
+  work. A record of a domain it requires is linked by its id and a declared relation; a record of any other domain is not held at all (`ForeignUseValidator`). A state may listen to any
   event of a domain it requires and answer it with that domain's commands.
 - A domain requires another one when it cannot do its work without it: a model, a command, a state or a page of its own navigation
   uses it. When only extras use it, such as a page beside another domain's page, a listener, a card or a tool, it is optional

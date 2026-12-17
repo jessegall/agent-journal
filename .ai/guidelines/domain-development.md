@@ -47,7 +47,8 @@ code. Read it before writing or changing a domain.
   `RecordReference` to any record, an `Option` of one, or a list the command names) and one Data, last (a Dto when
   its values never leave the server):
   `create(Inbox $inbox, Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data)`. Never an id, also not
-  an `Option` holding an id, and never a loose value such as a number, a text, a switch, an enum or a time: those are
+  an `Option` holding an id or an id under another name: a parameter is judged by its name and by what the method does
+  with it, written into an id column or compared with an id. Never a loose value such as a number, a text, a switch, an enum or a time: those are
   columns and stand in the Data (`ModelConstructorArgumentValidator`). This holds because a command's Data carries no id
   either: the handler receives the models the bus loaded from the command's ids and hands them to `create`. Only the
   row's own id, which a command gives as a parameter, may stand first. What a constructor needs to know from
@@ -62,8 +63,17 @@ code. Read it before writing or changing a domain.
 - The same holds for every method that changes a model (`updateWith`, a verb of its own): it takes the records it works on
   and the change's Data where one exists, never their ids and never loose values. `Project::moveStorageIntoVolume`
   takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). The handler finds a child through its root
-  (`$project->getStorage($command->storageId)`); an id of another domain's record, which the model keeps as a link, stays
-  an id.
+  (`$project->getStorage($command->storageId)`), and a record of a domain it requires through that domain's API. A value
+  from outside the database that is no record, such as a Docker container or the journal's own installation, is a value
+  object that says what it is and answers what the model asks of it, never a bare string named like an id.
+- A model sets an id column through its generated relation API, never by hand: `set<Link>($record)` fills the column
+  without saving, for a `create` that saves once at its end, and `assign<Link>($record)` fills it and saves, for a change
+  that only links. An `Option` link takes an `Option` of the record.
+- Only a handler of the model's own domain, or the model itself (a parent making its child), calls a model's `create`
+  and change methods. Every other class that needs a model's values, such as a service, a calculator or a formatter,
+  takes the model's Resource, so it cannot change the record.
+- Every model's Resource is generated whole from its columns and relations: a to-many relation as a collection of the
+  related resources, a single one as an optional related resource that is empty when the relation was not loaded.
 - A handler hands a model the whole record and the whole Data, never a value of one (`$data->mode`), an actor's id or an id
   of the command (`HandedPieceValidator`).
 - The Data knows what a value must look like, and the model only takes it. A value is cleaned by a cast on its property
@@ -189,6 +199,9 @@ code. Read it before writing or changing a domain.
   shows as a card, is a method of the interface, never a command of its own (`RecordCommandCopyValidator`).
 - A listener may queue a job itself, through Laravel's job dispatcher; a command a listener dispatches only to queue
   jobs goes (`QueueOnlyCommandValidator`). A command a page or a tool dispatches is its way in, and may only queue one.
+- Commands that are always sent together are one named command. Signs of it: the same commands sent by one method in
+  two or more places, a command that takes the result of the one sent just before it, or two commands about the same
+  record sent one after the other. Commands sent apart on purpose carry `#[SeparateCommands('<reason>')]`.
 - A listener, a job, a controller or an API method may dispatch several commands, each its own transaction. Changes
   that must always happen together are one action with a name of its own: one command named for it, such as
   `HandOverNote` where the note leaves one owner and goes to another, whose model does the whole change in one

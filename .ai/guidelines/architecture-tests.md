@@ -29,6 +29,8 @@ walked once and every rule's facts are kept per file and shared by every worker 
   own tests pass, and it proves itself (a fixture or a test). The suite runs on demand only, `composer test:architecture`,
   never in `composer test`.
 - A fixture keeps its faults: never run a fixer over `tests/Fixtures`.
+- When a new rule first runs on the project, its findings go to the owner, with a document of how each one is fixed,
+  before they are fixed. A finding is fixed at its source, by the rule's own steps, never by loosening the rule.
 - Never write a check of the code anywhere else: no script, detector, command or test that reads project files itself.
 
 ## A rule that knows its fix has a tool
