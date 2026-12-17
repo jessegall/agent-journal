@@ -53,4 +53,20 @@ final class AgentRefused extends DomainRefusal
     {
         return new self('agent.delivery_changed', __('agents.refused.delivery_changed'));
     }
+
+    /**
+     * Refuses to make an agent the subagent of itself, or of a second parent.
+     */
+    public static function invalidParent(): self
+    {
+        return new self('agent.invalid_parent', __('agents.refused.invalid_parent'));
+    }
+
+    /**
+     * Refuses a key used before for a request with other work.
+     */
+    public static function keyReused(): self
+    {
+        return new self('agent.key_reused', __('agents.refused.key_reused'));
+    }
 }

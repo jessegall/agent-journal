@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Commands\AssignSubagent;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\InternalCommand;
+use Domain\Core\Agents\Data\AssignmentData;
+
+/**
+ * Makes the child agent the journal subagent of the parent and keeps the receipt of the work; a repeated request gives
+ * back the first receipt.
+ */
+final readonly class AssignSubagentCommand extends Command implements InternalCommand
+{
+    public function __construct(
+        #[Target(Actor::class)]
+        public string $parentActorId,
+        #[Target(Actor::class)]
+        public string $childActorId,
+        public string $inboxId,
+        public string $messageId,
+        public AssignmentData $data,
+    ) {}
+}

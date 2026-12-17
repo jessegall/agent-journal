@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Models;
+
+use App\Engine\Domains\RootModel;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Resources\AgentAssignmentResource;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * The receipt of work a parent gave a journal subagent: the original pair, the subject, the digests of the request
+ * and the inbox and first message of the brief. It holds no work text and stays after either agent goes.
+ *
+ * @property string $id
+ * @property string $parent_id
+ * @property string $parent_actor_id
+ * @property string $child_id
+ * @property string $child_actor_id
+ * @property string $subject
+ * @property string $request_digest
+ * @property string $input_digest
+ * @property string $inbox_id
+ * @property string $message_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forRequest(string $requestDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofParent(Agent $parent)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('agent_assignments')]
+final class AgentAssignment extends RootModel
+{
+    // ----------[ Constructors ]----------
+
+    /**
+     * The receipt of the work the parent gave the child, in the inbox whose first message is the brief.
+     */
+    public static function create(
+        Agent $parent,
+        Agent $child,
+        Inbox $inbox,
+        Message $message,
+        AssignmentReceiptData $data,
+    ): self {
+        $assignment = new self();
+
+        $assignment->fillFromData($data);
+
+        $assignment->parent_id = $parent->id;
+        $assignment->parent_actor_id = $parent->actor_id;
+        $assignment->child_id = $child->id;
+        $assignment->child_actor_id = $child->actor_id;
+        $assignment->inbox_id = $inbox->id;
+        $assignment->message_id = $message->id;
+
+        $assignment->save();
+
+        return $assignment;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The receipt again for a repeated request, refused when its key now names other work.
+     */
+    public function recall(AssignmentReceiptData $request): self
+    {
+        $this->assertSameRequest($request);
+
+        return $this;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): AgentAssignmentResource
+    {
+        return AgentAssignmentResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a request whose key names other work than the first time.
+     */
+    private function assertSameRequest(AssignmentReceiptData $request): void
+    {
+        if (! hash_equals($this->input_digest, $request->inputDigest)) {
+            throw AgentRefused::keyReused();
+        }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the receipts of the parent agent.
+     *
+     * @param  Builder<self>  $query
+     * @param  Agent  $parent
+     */
+    #[Scope]
+    protected function ofParent(Builder $query, Agent $parent): void
+    {
+        $query->where('parent_id', $parent->id);
+    }
+
+    /**
+     * Limits the query to the receipt of the request.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $requestDigest
+     */
+    #[Scope]
+    protected function forRequest(Builder $query, string $requestDigest): void
+    {
+        $query->where('request_digest', $requestDigest);
+    }
+}

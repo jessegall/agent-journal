@@ -166,6 +166,8 @@ return [
 
     'refused.actor_already_used' => 'This actor is already an agent.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
+    'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
+    'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
     'refused.delivery_backward' => 'These messages were handed to the agent already.',
     'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',

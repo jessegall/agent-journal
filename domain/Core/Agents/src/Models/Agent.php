@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
@@ -37,10 +38,13 @@ use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Dto\FamilyLink;
+use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Agents\Events\SubagentLinked;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
@@ -52,6 +56,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The named, numbered profile of one actor: the root of the Agents domain.
@@ -66,6 +72,10 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
+ * @property Option<string> $parent_id
+ * @property Option<SubagentType> $subagent_type
+ * @property Option<string> $origin_subject
+ * @property Option<string> $native_key
  * @property-read Account $account
  * @property-read AgentPublication|null $publication
  *
@@ -102,6 +112,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column model \App\Engine\Drivers\Contracts\DriverModel
      * @column effort \App\Engine\Drivers\Contracts\DriverEffort
+     * @column subagent_type Option<\Domain\Core\Agents\Enums\SubagentType>
      *
      * @return array<string, string>
      */
@@ -112,6 +123,10 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
             'driver' => DriverCast::class,
             'model' => DriverModelCast::class,
             'effort' => DriverEffortCast::class,
+            'parent_id' => OptionCast::class,
+            'subagent_type' => OptionCast::class.':'.SubagentType::class,
+            'origin_subject' => OptionCast::class,
+            'native_key' => OptionCast::class,
         ];
     }
 
@@ -151,6 +166,23 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Makes the new agent the subagent of the parent, once, in the subject and way of starting the link gives.
+     */
+    public function linkTo(Agent $parent, FamilyLink $link): void
+    {
+        $this->assertLinkable($parent);
+
+        $this->parent_id = Some::create($parent->id);
+        $this->subagent_type = Some::create($link->type);
+        $this->origin_subject = Some::create($link->originSubject);
+        $this->native_key = $link->nativeKey;
+
+        $this->save();
+
+        $this->raise(new SubagentLinked($this->id, $this->actor_id, $this->number, $parent->actor_id, $link->type));
+    }
 
     /**
      * Changes the agent's name and raises the update.
@@ -327,6 +359,16 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a parent the agent cannot have: itself, or a second one.
+     */
+    private function assertLinkable(Agent $parent): void
+    {
+        if ($this->subagent_type->isDefined() || $this->is($parent)) {
+            throw AgentRefused::invalidParent();
+        }
+    }
 
     /**
      * Refuses an actor that is an agent already.

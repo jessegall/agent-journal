@@ -11,6 +11,7 @@ use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Drivers\Contracts\AgentNotice;
 use App\Engine\States\KnownFrameReader;
 use App\Http\Data\ReaderSettingData;
+use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
@@ -18,6 +19,7 @@ use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\AgentReaderData;
+use Domain\Core\Agents\Data\AssignmentData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\StartConversationData;
@@ -25,6 +27,7 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Database\Eloquent\Collection;
@@ -207,6 +210,22 @@ final readonly class AgentsApi implements DomainApi
         ]);
 
         $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
+    }
+
+    /**
+     * Makes the child agent the journal subagent of the parent for the work, and gives back the receipt; a repeated
+     * request gives back the first receipt.
+     */
+    public function assignSubagent(
+        string $parentActorId,
+        string $childActorId,
+        string $inboxId,
+        string $messageId,
+        AssignmentData $data,
+    ): AgentAssignmentResource {
+        $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $data);
+
+        return $this->commands->dispatch($command);
     }
 
     /**

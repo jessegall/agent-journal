@@ -27,6 +27,7 @@ use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
@@ -112,6 +113,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     public function commands(): array
     {
         return [
+            AssignSubagentCommand::class,
             CreateAgentCommand::class,
             StartConversationCommand::class,
             UpdateAgentCommand::class,
