@@ -61,7 +61,7 @@ final readonly class InstalledCatalogueReader
             $previous = ToolkitEntry::query()->withKeys([$shipped->key])->option();
 
             $unchanged = $previous->filter(
-                static fn (ToolkitEntry $entry): bool => $entry->holdsRelease($shipped->name, $definition),
+                static fn (ToolkitEntry $entry): bool => $entry->holdsRelease($definition, $shipped->name),
             );
 
             foreach ($unchanged as $entry) {

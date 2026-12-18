@@ -270,7 +270,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     /**
      * Whether the entry is offered with this name and definition as its newest revision.
      */
-    public function holdsRelease(string $name, EntryDefinitionData $definition): bool
+    public function holdsRelease(EntryDefinitionData $definition, string $name): bool
     {
         $digest = ToolkitDigest::of($definition->stored());
         $isAvailable = $this->archived_at->isEmpty();

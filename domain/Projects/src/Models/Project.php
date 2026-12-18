@@ -734,16 +734,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * @param  ProjectTransfer  $transfer
      * @param  Installation  $installation
      * @param  DiskSpace  $space
-     * @param  int  $neededBytes
      * @param  ApplyProjectTransferData  $data
+     * @param  int  $neededBytes
      * @return Option<ProjectTransfer>
      */
     public function startTransfer(
         ProjectTransfer $transfer,
         Installation $installation,
         DiskSpace $space,
-        int $neededBytes,
         ApplyProjectTransferData $data,
+        int $neededBytes,
     ): Option {
         if ($transfer->isApplied()) {
             return None::create();

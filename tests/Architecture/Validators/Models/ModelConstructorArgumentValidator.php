@@ -43,7 +43,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-constructor-arguments:9';
+        return 'model-constructor-arguments:11';
     }
 
     /**
@@ -135,7 +135,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
 
             if (isset($ids[$name])) {
                 $facts[] = self::fact('id', $name, "{$location}\t{$prefix} takes {$ids[$name]}");
-            } elseif (LooseValueReader::isLooseValue($parameter)) {
+            } elseif (LooseValueReader::isLooseValue($parameter, ParsedFile::extendsType(...))) {
                 $facts[] = self::fact('order', $name, "{$location}\t{$prefix} takes the loose value {$name}");
             }
 

@@ -6,15 +6,11 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
-use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Param;
@@ -27,6 +23,7 @@ use Tests\Architecture\Support\CallTargetReader;
 use Tests\Architecture\Validators\CodeStyle\NoneArgumentValidator;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tests\Support\ScanCache\NodeIndex;
+use Tools\Refactoring\PHP\Support\ArgumentReorderer;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -260,11 +257,9 @@ final class OptionDefaultWriter extends RefactorTool
         }
 
         if ($needsMove) {
-            $method->params = array_map(static fn (int $position): Param => $method->params[$position], $order);
+            ArgumentReorderer::reorder($method, $order, array_column($calls, 1));
 
-            foreach ($calls as [$callFile, $call]) {
-                self::reorderArguments($call, $method, $order);
-
+            foreach ($calls as [$callFile]) {
                 $callFile->markChanged();
             }
         }
@@ -325,13 +320,7 @@ final class OptionDefaultWriter extends RefactorTool
         $isFinal = $declaration instanceof Class_ && $declaration->isFinal();
         $isReachable = $method->isPrivate() || ($isFinal && ($method->isStatic() || $method->name->toString() === CallTargetReader::CONSTRUCTOR));
 
-        foreach ($calls as [, $call]) {
-            if ($call->isPartialFunctionApplication() || array_any($call->getArgs(), static fn (Arg $argument): bool => $argument->unpack)) {
-                return false;
-            }
-        }
-
-        return $isReachable;
+        return $isReachable && ArgumentReorderer::arePlain(array_column($calls, 1));
     }
 
     /**
@@ -349,79 +338,6 @@ final class OptionDefaultWriter extends RefactorTool
         }
 
         return $positions;
-    }
-
-    /**
-     * Puts the call's arguments in the new order: each given argument goes to its parameter's new place, and stays
-     * positional while every place before it is filled, else it is written as a named argument.
-     *
-     * @param  New_|StaticCall|MethodCall  $call
-     * @param  ClassMethod  $method
-     * @param  list<int>  $order
-     */
-    private static function reorderArguments(New_|StaticCall|MethodCall $call, ClassMethod $method, array $order): void
-    {
-        $arguments = $call->getArgs();
-        $positional = array_values(array_filter($arguments, static fn (Arg $argument): bool => $argument->name === null));
-        $named = array_values(array_filter($arguments, static fn (Arg $argument): bool => $argument->name !== null));
-        $placed = [];
-
-        foreach ($order as $new => $old) {
-            if (isset($positional[$old])) {
-                $placed[$new] = $positional[$old];
-            }
-        }
-
-        $call->args = [
-            ...self::placedArguments($placed, $method),
-            ...$named,
-        ];
-    }
-
-    /**
-     * The placed arguments in the order of their new places: positional up to the first place left empty, named after.
-     *
-     * @param  array<int, Arg>  $placed
-     * @param  ClassMethod  $method  with its parameters in their new order
-     * @return list<Arg>
-     */
-    private static function placedArguments(array $placed, ClassMethod $method): array
-    {
-        ksort($placed);
-
-        $arguments = [];
-        $isPositional = true;
-
-        foreach ($placed as $new => $argument) {
-            $isPositional = $isPositional && $new === count($arguments);
-
-            if (! $isPositional) {
-                foreach (self::nameOf($method->params[$new]) as $name) {
-                    $argument = new Arg($argument->value, name: new Identifier($name));
-                }
-            }
-
-            $arguments[] = $argument;
-        }
-
-        return $arguments;
-    }
-
-    /**
-     * The parameter's name without its dollar sign; none for a name the code works out.
-     *
-     * @param  Param  $parameter
-     * @return Option<string>
-     */
-    private static function nameOf(Param $parameter): Option
-    {
-        $variable = $parameter->var;
-
-        if ($variable instanceof Variable && is_string($variable->name)) {
-            return new Some($variable->name);
-        }
-
-        return new None();
     }
 
     // ----------[ Tests ]----------

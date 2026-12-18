@@ -239,6 +239,7 @@ use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
 use Tests\Architecture\Validators\Models\JoinedCastValidator;
 use Tests\Architecture\Validators\Models\LinkSetterValidator;
+use Tests\Architecture\Validators\Models\LooseValueOrderValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelAssignCallValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
@@ -495,6 +496,7 @@ final class CodeValidatorRegistry
         ChangeEventValidator::class,
         ModelConstructorArgumentValidator::class,
         ModelMutationArgumentValidator::class,
+        LooseValueOrderValidator::class,
         CheckedRecordsValidator::class,
         HandWrittenLinkTypeValidator::class,
         NamedIfScan::class,

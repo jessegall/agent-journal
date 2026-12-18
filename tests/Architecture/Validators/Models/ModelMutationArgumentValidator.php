@@ -4,35 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
-use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\IdParameterReader;
-use Tests\Architecture\Support\LooseValueReader;
+use Tests\Architecture\Support\ModelClassReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A model's method that changes it takes the records it works on and the change's Data, never an id of a record, by name
- * or by what it does with it, and no loose value beside a Data, which belongs in it. Each fault is "path:line<TAB>Class::method takes what".
+ * or by what it does with it. Each fault is "line<TAB>Class::method takes what".
  *
- * @phpstan-type Fact array{
- *     type: string,
- *     name: string,
- *     text: string,
- * }
- *
- * @extends CodeValidator<Fact>
+ * @extends CodeValidator<string>
  */
 final readonly class ModelMutationArgumentValidator extends CodeValidator
 {
@@ -55,7 +46,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-mutation-arguments:3';
+        return 'model-mutation-arguments:4';
     }
 
     /**
@@ -64,39 +55,13 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $relative = ltrim(substr($file->path, strlen(base_path())), '/');
-        $facts = [];
+        $faults = [];
 
-        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            $name = $class->namespacedName?->toString() ?? '';
-
-            if ($name === '' || ! ParsedFile::extendsType($name, Model::class)) {
-                continue;
-            }
-
-            foreach ($class->getMethods() as $method) {
-                if (self::isMutation($method)) {
-                    $facts = [
-                        ...$facts,
-                        ...self::factsOf($class, $method, $relative),
-                    ];
-                }
+        foreach (ModelClassReader::in($file) as $model) {
+            foreach (array_filter($model->getMethods(), self::isMutation(...)) as $method) {
+                array_push($faults, ...self::idsTakenBy($model, $method));
             }
         }
-
-        return $facts;
-    }
-
-    /**
-     * @param  array<string, list<Fact>>  $facts
-     * @return list<string>
-     */
-    #[Override]
-    public function validate(array $facts): array
-    {
-        $faults = array_column(array_merge([], ...array_values($facts)), 'text');
-
-        sort($faults);
 
         return $faults;
     }
@@ -147,84 +112,32 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     }
 
     /**
-     * What the method may take wrongly: each id with the name of what it names, and a loose value beside its Data.
+     * Each parameter of the method that takes an id, with what it names.
      *
-     * @param  Class_  $class
+     * @param  Class_  $model
      * @param  ClassMethod  $method
-     * @param  string  $relative
-     * @return list<Fact>
+     * @return list<string>
      */
-    private static function factsOf(Class_ $class, ClassMethod $method, string $relative): array
+    private static function idsTakenBy(Class_ $model, ClassMethod $method): array
     {
-        $prefix = ($class->name?->toString() ?? '').'::'.$method->name->toString();
         $ids = IdParameterReader::idsOf($method);
-        $facts = [];
+        $faults = [];
 
         foreach ($method->params as $parameter) {
             $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
-            $location = "{$relative}:{$parameter->getStartLine()}";
 
             if (isset($ids[$name])) {
-                $facts[] = self::fact('id', $name, "{$location}\t{$prefix} takes {$ids[$name]}");
-            } elseif (LooseValueReader::isLooseValue($parameter) && self::takesData($method)) {
-                $facts[] = self::fact('order', $name, "{$location}\t{$prefix} takes the loose value {$name} beside its Data");
+                $faults[] = "{$parameter->getStartLine()}\t{$model->name}::{$method->name} takes {$ids[$name]}";
             }
         }
 
-        return $facts;
-    }
-
-    /**
-     * Whether one of the method's parameters is the Data of the change.
-     */
-    private static function takesData(ClassMethod $method): bool
-    {
-        foreach ($method->params as $parameter) {
-            if (str_ends_with(self::typeOf($parameter), 'Data')) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @param  string  $type  id or order
-     * @param  string  $name
-     * @param  string  $text
-     * @return Fact
-     */
-    private static function fact(string $type, string $name, string $text): array
-    {
-        return [
-            'type' => $type,
-            'name' => $name,
-            'text' => $text,
-        ];
-    }
-
-    /**
-     * The short name of the parameter's type; empty when it has none or several.
-     */
-    private static function typeOf(Param $parameter): string
-    {
-        $type = $parameter->type;
-
-        if ($type instanceof Identifier) {
-            return $type->toString();
-        }
-
-        if ($type instanceof Name) {
-            return $type->getLast();
-        }
-
-        return '';
+        return $faults;
     }
 
     // ----------[ Tests ]----------
 
     /**
-     * A change taking an id or a loose value beside its Data is found.
+     * A change taking an id is found.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -239,15 +152,14 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a change taking an id, by name or as an Option it writes into an id column, or a loose value beside '
-                            .'its Data, is found; a model, a loose value alone and a read are kept',
+                        'a change taking an id, by name or as an Option it writes into an id column, is found; a model, a '
+                            .'loose value and a read are kept',
                         [
                             'tests/Fixtures/ModelMutationArgumentValidator',
                         ],
                         [
-                            "tests/Fixtures/ModelMutationArgumentValidator/Lamp.php:12\tLamp::moveTo takes the id roomId",
-                            "tests/Fixtures/ModelMutationArgumentValidator/Lamp.php:22\tLamp::rename takes the loose value label beside its Data",
-                            "tests/Fixtures/ModelMutationArgumentValidator/Lamp.php:40\tLamp::hang takes hook as hook_id",
+                            "12\tLamp::moveTo takes the id roomId",
+                            "40\tLamp::hang takes hook as hook_id",
                         ],
                     ),
                 ];

@@ -63,8 +63,11 @@ code. Read it before writing or changing a domain.
   and hands to that model's method is read in the method: `php tools/refactor handed-reads --apply` moves the read there
   when the method is handed every value it takes.
 - The same holds for every method that changes a model (`updateWith`, a verb of its own): it takes the records it works on
-  and the change's Data where one exists, never their ids and never loose values. `Project::moveStorageIntoVolume`
-  takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). The handler finds a child through its root
+  and the change's Data where one exists, never their ids. `Project::moveStorageIntoVolume`
+  takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). A loose value belongs in the Data, unless it
+  comes from neither the command nor the database, such as a number from the config; then it stands after the Data:
+  first the records, then the Data, then the loose values (`LooseValueOrderValidator`, `php tools/refactor
+  loose-values-after-data --apply`). The handler finds a child through its root
   (`$project->getStorage($command->storageId)`), and a record of a domain it requires through that domain's API. A value
   from outside the database that is no record, such as a Docker container or the journal's own installation, is a value
   object that says what it is and answers what the model asks of it, never a bare string named like an id.

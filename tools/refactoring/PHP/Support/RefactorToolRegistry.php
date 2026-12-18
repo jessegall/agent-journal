@@ -115,6 +115,7 @@ use Tools\Refactoring\PHP\Tools\Models\HandedReadMover;
 use Tools\Refactoring\PHP\Tools\Models\IdRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\LinkSetterWriter;
+use Tools\Refactoring\PHP\Tools\Models\LooseValueMover;
 use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
@@ -288,6 +289,7 @@ final class RefactorToolRegistry
         'one-value-makers' => OneValueMakerWriter::class,
         'api-or-fails' => ApiOrFailWriter::class,
         'constructor-orders' => ConstructorOrderWriter::class,
+        'loose-values-after-data' => LooseValueMover::class,
         'relation-scopes' => RelationScopeWriter::class,
         'handed-reads' => HandedReadMover::class,
         'option-cast-names' => OptionCastNameWriter::class,

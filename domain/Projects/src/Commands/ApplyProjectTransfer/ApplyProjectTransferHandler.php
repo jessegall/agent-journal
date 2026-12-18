@@ -43,7 +43,7 @@ final readonly class ApplyProjectTransferHandler extends CommandHandler
         $installation = Installation::of($this->installation);
         $space = $this->disk->space();
 
-        foreach ($project->startTransfer($transfer, $installation, $space, $this->neededBytes, $data) as $started) {
+        foreach ($project->startTransfer($transfer, $installation, $space, $data, $this->neededBytes) as $started) {
             yield from $started->direction->jobFor($project, $started);
         }
 
