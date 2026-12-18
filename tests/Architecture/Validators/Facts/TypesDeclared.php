@@ -6,6 +6,8 @@ namespace Tests\Architecture\Validators\Facts;
 
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use Override;
@@ -1696,7 +1698,7 @@ final readonly class TypesDeclared extends CodeValidator
 
                 foreach ($types as $index => $first) {
                     foreach (array_slice($types, $index + 1) as $second) {
-                        if (self::areInSeparateDomains($first, $second) || self::isCreateInputOf($first, $second)) {
+                        if (self::areInSeparateDomains($first, $second) || self::followTheirModels($first, $second, $resources)) {
                             continue;
                         }
 
@@ -1717,31 +1719,56 @@ final readonly class TypesDeclared extends CodeValidator
             }
 
             /**
-             * Whether one class is the values a model's create takes and the other that model's Resource: the values
-             * given to create are the model's columns, which its Resource reads back.
+             * Whether the two repeat a model's columns because they have to: two Resources written from their models, or a
+             * model's Resource and the values one of its methods takes.
+             *
+             * @param  class-string  $first
+             * @param  class-string  $second
+             * @param  array<string, string>  $resources
+             * @return bool
              */
-            private static function isCreateInputOf(string $first, string $second): bool
+            private static function followTheirModels(string $first, string $second, array $resources): bool
             {
-                $names = [
-                    class_basename($first),
-                    class_basename($second),
-                ];
-
-                foreach ([
-                    $names,
-                    array_reverse($names),
-                ] as [$input, $resource]) {
-                    $model = substr($resource, 0, -strlen('Resource'));
-
-                    $isPair = str_ends_with($resource, 'Resource')
-                        && in_array($input, ["Create{$model}", "Create{$model}Data"], true);
-
-                    if ($isPair) {
-                        return true;
-                    }
+                if (isset($resources[$first], $resources[$second])) {
+                    return true;
                 }
 
-                return false;
+                return self::isChangeOf($first, $second) || self::isChangeOf($second, $first);
+            }
+
+            /**
+             * Whether a method of the Resource's model takes the values.
+             *
+             * @param  class-string  $values
+             * @param  class-string  $resource
+             * @return bool
+             */
+            private static function isChangeOf(string $values, string $resource): bool
+            {
+                $model = str_replace('\\Resources\\', '\\Models\\', substr($resource, 0, -strlen('Resource')));
+
+                if (! class_exists($model)) {
+                    return false;
+                }
+
+                return array_any(Reflector::of($model)->methods(), static fn (ReflectedMethod $method): bool => self::takes($method, $values));
+            }
+
+            /**
+             * Whether the method has a parameter of the class.
+             *
+             * @param  ReflectedMethod  $method
+             * @param  class-string  $class
+             * @return bool
+             */
+            private static function takes(ReflectedMethod $method, string $class): bool
+            {
+                $isOfClass = static fn (DeclaredType $type): bool => $type->isNamedAs($class);
+
+                return array_any(
+                    $method->parameters(),
+                    static fn (ReflectedParameter $parameter): bool => $parameter->type()->filter($isOfClass)->isDefined(),
+                );
             }
 
             /**

@@ -231,8 +231,8 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $archive = ToolkitArchive::query()->sole();
 
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('archive.verification.status', ArchiveStatus::Checked->value)
-            ->where('archive.verification.url', $data->url)
+            ->where('archive.verification.archive.status', ArchiveStatus::Checked->value)
+            ->where('archive.verification.archive.url', $data->url)
             ->where('archive.verification.line', __('toolkits.archive.checked', ['commands' => 'duckdb'])));
 
         $this->post(ReaderActionAddress::of(ImportToolkitArchiveCommand::class, $archive->id))

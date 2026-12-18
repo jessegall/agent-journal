@@ -114,7 +114,7 @@ final class FolderDocker extends ChildModel
     {
         $this->writer_id = $writer->containerId;
 
-        $this->fillColumnsFrom($writer, 'actorId');
+        $this->actor_id = $writer->actorId;
 
         $this->used_at = CarbonImmutable::now();
         $this->grant_version++;

@@ -26,6 +26,7 @@ final readonly class TreeNodeIndex
      * @param  list<class-string<Node>>  $kinds
      * @return self
      */
+    #[ReadsEveryFile('the index holds every node of its kinds')]
     public static function of(CodebaseTree $tree, array $kinds): self
     {
         $nodes = array_fill_keys($kinds, []);

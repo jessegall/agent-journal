@@ -25,14 +25,9 @@ readonly firstBlockers: string[],
 };
 export type ArchiveStatus = 'checking' | 'checked' | 'refused' | 'saved';
 export type ArchiveVerificationData = {
-readonly status: ArchiveStatus,
+readonly archive: ToolkitArchiveResource,
 readonly line: string,
 readonly save: PageActionData,
-readonly name: string,
-readonly url: string,
-readonly sha256: string,
-readonly platform: string,
-readonly programs: ArchiveFileData[],
 };
 export type AttemptObservation = {
 readonly operation: AttemptOperation,

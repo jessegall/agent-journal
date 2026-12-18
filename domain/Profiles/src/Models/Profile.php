@@ -188,7 +188,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     {
         $profile = self::create($actor, $data->profile);
 
-        $profile->fillColumnsFrom($data, 'key');
+        $profile->key = $data->key;
 
         $profile->save();
 

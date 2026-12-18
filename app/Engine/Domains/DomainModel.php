@@ -106,20 +106,6 @@ abstract class DomainModel extends Model implements EventRaiser
     }
 
     /**
-     * Sets the named values of the Data or Resource on the columns of their names, as they are, for a method that takes
-     * only some of its values.
-     *
-     * @param  Data|Dto|resource  $data
-     * @param  string  ...$properties
-     */
-    protected function fillColumnsFrom(Data|Dto|Resource $data, string ...$properties): void
-    {
-        foreach ($properties as $property) {
-            $this->setAttribute(Str::snake($property), $data->{$property});
-        }
-    }
-
-    /**
      * The value itself, for a model that takes every value as it was given.
      */
     protected static function asGiven(mixed $value): mixed

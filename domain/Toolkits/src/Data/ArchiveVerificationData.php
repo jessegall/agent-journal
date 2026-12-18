@@ -9,8 +9,8 @@ use App\Http\Data\PageActionData;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Models\ToolkitArchive;
+use Domain\Toolkits\Resources\ToolkitArchiveResource;
 use Domain\Toolkits\Support\WordJoiner;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,25 +20,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ArchiveVerificationData extends JournalData
 {
     /**
-     * @param  ArchiveStatus  $status
+     * @param  ToolkitArchiveResource  $archive
      * @param  string  $line
      * @param  PageActionData  $save
-     * @param  string  $name
-     * @param  string  $url
-     * @param  string  $sha256
-     * @param  string  $platform
-     * @param  list<ArchiveFileData>  $programs
      */
     public function __construct(
-        public readonly ArchiveStatus $status,
+        public readonly ToolkitArchiveResource $archive,
         public readonly string $line,
         public readonly PageActionData $save,
-        public readonly string $name,
-        public readonly string $url,
-        public readonly string $sha256,
-        public readonly string $platform,
-        #[DataCollectionOf(ArchiveFileData::class)]
-        public readonly array $programs,
     ) {}
 
     /**
@@ -47,14 +36,9 @@ final class ArchiveVerificationData extends JournalData
     public static function fromArchive(ToolkitArchive $archive): self
     {
         return self::from([
-            'status' => $archive->status,
+            'archive' => $archive->asResource(),
             'line' => self::lineOf($archive),
             'save' => PageActionData::ofCommand(__('toolkits.archive.save'), ImportToolkitArchiveCommand::class, $archive->id),
-            'name' => $archive->name,
-            'url' => $archive->url,
-            'sha256' => $archive->sha256,
-            'platform' => $archive->platform,
-            'programs' => $archive->programList(),
         ]);
     }
 

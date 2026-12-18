@@ -38,6 +38,7 @@ use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\DocumentationComment;
 use Tools\Refactoring\PHP\Support\ForeignResourceNames;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\ResourceTypeMap;
@@ -94,6 +95,7 @@ final class ApiResourceWriter extends RefactorTool
      * Makes each question asked of a resource as its model's method, such as $upload->isShared(), read the property the
      * resource declares for it.
      */
+    #[ReadsEveryFile('any class may use a resource or a model of another domain')]
     private function writeResourceQuestions(CodebaseTree $tree): void
     {
         $resources = ResourceTypeMap::of($tree);
@@ -142,6 +144,7 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * Names each model as its resource in the types and doc comments of the code of another domain.
      */
+    #[ReadsEveryFile('any class may use a resource or a model of another domain')]
     private function writeForeignTypes(CodebaseTree $tree): void
     {
         $resources = ResourceTypeMap::of($tree);
@@ -324,6 +327,7 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * Makes each read of a column on a resource read the resource's property of the same name in camel case.
      */
+    #[ReadsEveryFile('any class may use a resource or a model of another domain')]
     private function writeResourceReads(CodebaseTree $tree): void
     {
         $resources = ResourceTypeMap::of($tree);

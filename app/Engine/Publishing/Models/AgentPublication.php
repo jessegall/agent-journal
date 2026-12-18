@@ -175,7 +175,7 @@ final class AgentPublication extends RootModel
             return;
         }
 
-        $this->fillColumnsFrom($data, 'deliveryFailure');
+        $this->delivery_failure = $data->deliveryFailure;
 
         $this->save();
 

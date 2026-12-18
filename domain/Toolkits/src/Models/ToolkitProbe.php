@@ -103,20 +103,16 @@ final class ToolkitProbe extends ChildModel
         $record->attempt_number = $attempt->number;
         $record->probe_key = $probe->key;
         $record->essential = $probe->isEssential;
-
-        $record->fillColumnsFrom(
-            $probe,
-            'tool',
-            'alias',
-            'expectedPath',
-            'resolvedPath',
-            'status',
-            'exitCode',
-            'elapsedMs',
-            'tail',
-            'droppedBytes',
-            'droppedLines',
-        );
+        $record->tool = $probe->tool;
+        $record->alias = $probe->alias;
+        $record->expected_path = $probe->expectedPath;
+        $record->resolved_path = $probe->resolvedPath;
+        $record->status = $probe->status;
+        $record->exit_code = $probe->exitCode;
+        $record->elapsed_ms = $probe->elapsedMs;
+        $record->tail = $probe->tail;
+        $record->dropped_bytes = $probe->droppedBytes;
+        $record->dropped_lines = $probe->droppedLines;
 
         $record->save();
 

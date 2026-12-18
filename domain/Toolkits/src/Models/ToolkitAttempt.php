@@ -132,7 +132,7 @@ final class ToolkitAttempt extends ChildModel
 
         $attempt->setToolkitBuild($build);
 
-        $attempt->fillColumnsFrom($claim, 'release');
+        $attempt->release = $claim->release;
 
         $attempt->lease_hash = $claim->secretHash();
         $attempt->lease_until = now()->addSeconds(self::LEASE_SECONDS)->toIso8601String();
@@ -184,7 +184,9 @@ final class ToolkitAttempt extends ChildModel
             $this->fillFromData($printed);
         }
 
-        $this->fillColumnsFrom($outcome, 'status', 'imageDigest', 'proofDigest');
+        $this->status = $outcome->status;
+        $this->image_digest = $outcome->imageDigest;
+        $this->proof_digest = $outcome->proofDigest;
 
         $this->ended_at = now();
 

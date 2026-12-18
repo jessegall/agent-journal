@@ -165,8 +165,8 @@ final class ProjectTransfer extends ChildModel
         $this->assertInPreview($data->paths);
 
         $this->chosen_paths = $data->paths;
-
-        $this->fillColumnsFrom($data, 'isSeparateCopy', 'includesHistory');
+        $this->is_separate_copy = $data->isSeparateCopy;
+        $this->includes_history = $data->includesHistory;
 
         $this->operation_id = $operation->map(self::idOf(...));
         $this->status = ProjectTransferStatus::Sending;

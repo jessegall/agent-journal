@@ -131,11 +131,11 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
 
         $entry->assertCreatable($review);
 
-        $entry->fillColumnsFrom($review, 'key');
+        $entry->key = $review->key;
 
         $entry->type = $review->definition->type;
 
-        $entry->fillColumnsFrom($review, 'origin');
+        $entry->origin = $review->origin;
 
         $entry->appendRevision($review);
 
@@ -529,11 +529,11 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      */
     private function appendRevision(EntryReview $review): void
     {
-        $this->fillColumnsFrom($review, 'name');
+        $this->name = $review->name;
 
         $this->words = implode(' ', [$this->key, $review->name, ...$review->commands]);
 
-        $this->fillColumnsFrom($review, 'definition');
+        $this->definition = $review->definition;
 
         $this->save();
 

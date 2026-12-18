@@ -42,14 +42,21 @@ const save: PageActionData = {
 };
 
 const checked: ArchiveVerificationData = {
-    status: "checked",
+    archive: {
+        id: "01archive",
+        actorId: "01actor",
+        status: "checked",
+        problem: null,
+        name: "DuckDB",
+        url: "https://releases.example/duckdb.zip",
+        sha256,
+        platform: "linux/arm64",
+        programs: [{ member: "duckdb", command: "duckdb", arguments: "--version", sha256: "b".repeat(64) }],
+        createdAt: "2026-12-18T09:00:00Z",
+        updatedAt: "2026-12-18T09:00:00Z",
+    },
     line: "duckdb can be saved.",
     save,
-    name: "DuckDB",
-    url: "https://releases.example/duckdb.zip",
-    sha256,
-    platform: "linux/arm64",
-    programs: [{ member: "duckdb", command: "duckdb", arguments: "--version", sha256: "b".repeat(64) }],
 };
 
 function archiveWith(verification: ArchiveVerificationData | undefined): ToolkitArchiveFormData {
@@ -74,7 +81,10 @@ describe("ToolkitArchiveDialog", () => {
     const button = (selector: string) => find(selector) as HTMLButtonElement;
 
     async function open(verification: ArchiveVerificationData | undefined): Promise<void> {
-        dialog = mount(hosted(ToolkitArchiveDialog), { attachTo: document.body, props: { archive: archiveWith(verification) } });
+        dialog = mount(hosted(ToolkitArchiveDialog), {
+            attachTo: document.body,
+            props: { archive: archiveWith(verification) },
+        });
         await dialog.vm.$nextTick();
     }
 
@@ -92,7 +102,7 @@ describe("ToolkitArchiveDialog", () => {
         expect(button("[data-archive-verification]").disabled).toBe(true);
 
         await fill("[data-archive-name]", " DuckDB ");
-        await fill("[data-archive-url]", checked.url);
+        await fill("[data-archive-url]", checked.archive.url);
         await fill("[data-archive-sha256]", `sha256:${sha256}`);
         await fill('[data-entry-column="member"]', "duckdb");
         await fill('[data-entry-column="command"]', "duckdb");
@@ -100,7 +110,7 @@ describe("ToolkitArchiveDialog", () => {
 
         expect(post).toHaveBeenCalledWith("/actions/check", {
             name: "DuckDB",
-            url: checked.url,
+            url: checked.archive.url,
             sha256,
             platform: "linux/arm64",
             programs: [{ member: "duckdb", command: "duckdb", arguments: "--version" }],
@@ -121,7 +131,11 @@ describe("ToolkitArchiveDialog", () => {
     });
 
     it("shows why an archive is refused", async () => {
-        await open({ ...checked, status: "refused", line: "duckdb is not in the archive." });
+        await open({
+            ...checked,
+            archive: { ...checked.archive, status: "refused" },
+            line: "duckdb is not in the archive.",
+        });
 
         expect(find("[data-archive-result]")?.textContent).toContain("duckdb is not in the archive.");
         expect(button("[data-archive-save]").disabled).toBe(true);

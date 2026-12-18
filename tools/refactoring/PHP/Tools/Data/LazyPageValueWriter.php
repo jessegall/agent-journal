@@ -21,6 +21,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\EagerPageValueReader;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ReadsEveryFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -46,6 +47,7 @@ final class LazyPageValueWriter extends RefactorTool
     /**
      * Gives each eager value with a one-line get hook the lazy type and the closure; any other value is left for a user.
      */
+    #[ReadsEveryFile('a page object is known by what it extends, not by a word')]
     private function writeLazyValues(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

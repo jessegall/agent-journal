@@ -24,10 +24,8 @@ use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
 
 /**
  * A method of a model that does more with a Data than take it: it changes a value by hand, asserts a value by itself, asks
- * whether one was left out, sets every value one by one where fillFromData does it, sets some value on the column of its
- * name by hand, or sets a column before fillFromData, which can then write over it. A value worked out from the Data,
- * such as Status::from($data->status), or set on a column of another name, is no set by hand. Each fault is
- * "line<TAB>what".
+ * whether one was left out, sets every value by hand where fillFromData does it, or sets a column before fillFromData,
+ * which can then write over it. A set of only some values is fine. Each fault is "line<TAB>what".
  *
  * @extends CodeValidator<string>
  */
@@ -46,7 +44,7 @@ final readonly class GivenDataValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'given-data:3';
+        return 'given-data:4';
     }
 
     /**
@@ -81,14 +79,8 @@ final readonly class GivenDataValidator extends CodeValidator
                 $faults[] = "{$late['call']->getStartLine()}\t{$method->name} sets columns before fillFromData";
             }
 
-            if (GivenDataReader::plainSetsOf($method, $variable, $data) !== []) {
-                $faults[] = "{$method->getStartLine()}\t{$method->name} sets every value of \${$variable} one by one";
-
-                continue;
-            }
-
-            foreach (GivenDataReader::handSetsOf($method, $variable) as ['line' => $line, 'value' => $value]) {
-                $faults[] = "{$line}\t{$method->name} sets \${$variable}->{$value} by hand";
+            if (GivenDataReader::fillableSetsOf($method, $variable, $data) !== null) {
+                $faults[] = "{$method->getStartLine()}\t{$method->name} sets every value of \${$variable} by hand";
             }
         }
 
@@ -191,8 +183,7 @@ final readonly class GivenDataValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A change by hand, an assert of one value, a question about a left out value, plain sets and each value set on its
-     * column by hand are found; a model that takes its Data with fillFromData, or works a value out of it, is not.
+     * A change by hand, an assert of one value, a question about a left out value, and sets of every value of the Data are found; a model that takes its Data with fillFromData, or works a value out of it, is not.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -212,22 +203,20 @@ final readonly class GivenDataValidator extends CodeValidator
                             'tests/Fixtures/GivenData/Shelf.php',
                         ],
                         [
-                            "14\tcreate sets every value of \$data one by one",
+                            "14\tcreate sets every value of \$data by hand",
                             "27\tasks whether \$data->title was left out",
                             "31\tasks whether \$data->note was left out",
-                            "25\tupdateWith sets every value of \$data one by one",
-                            "46\tannotate sets \$data->note by hand",
+                            "25\tupdateWith sets every value of \$data by hand",
                         ],
                         leftAfterTool: [],
                     ),
                     new FixtureCase(
-                        'a value set on its column by hand is found, beside values worked out; one fillFromData takes the place of the sets when the method sets the column of every value of the Data, and a set of only some values stays for a hand fix',
+                        'the sets of every value are found, beside values worked out, and become one call; a set of only some values is fine',
                         [
                             'tests/Fixtures/GivenData/Ledger.php',
                         ],
                         [
-                            "18\tcreate sets \$data->title by hand",
-                            "26\trename sets \$data->title by hand",
+                            "13\tcreate sets every value of \$data by hand",
                         ],
                         leftAfterTool: [],
                     ),

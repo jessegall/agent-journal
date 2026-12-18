@@ -115,14 +115,14 @@ final class ToolkitArchive extends RootModel
         }
 
         if ($findings->problem->isDefined()) {
-            $this->fillColumnsFrom($findings, 'problem');
+            $this->problem = $findings->problem;
 
             $this->changeStatus(ArchiveStatus::Refused);
 
             return;
         }
 
-        $this->fillColumnsFrom($findings, 'programs');
+        $this->programs = DataCollection::of(ArchiveFileData::class, $findings->programs);
 
         $this->changeStatus(ArchiveStatus::Checked);
     }

@@ -11,7 +11,7 @@ import Field from "@components/form/Field.vue";
 import Select from "@components/form/Select.vue";
 import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
-import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@generated/types/toolkits";
+import type { ToolkitArchiveFormData, ToolkitArchiveResource } from "@generated/types/toolkits";
 
 /**
  * Tools made of a release archive: its link and SHA-256, and the programs in it. The archive is checked first, and what
@@ -35,15 +35,27 @@ const emit = defineEmits<{
 const PLATFORMS = props.archive.platforms.map((platform) => ({ value: platform, label: platform }));
 
 const COLUMNS = [
-    { name: "member", label: translate("toolkits.frontend.archive.member"), placeholder: translate("toolkits.frontend.archive.member_placeholder") },
-    { name: "command", label: translate("toolkits.frontend.archive.command"), placeholder: translate("toolkits.frontend.archive.command_placeholder") },
-    { name: "arguments", label: translate("toolkits.frontend.archive.arguments"), placeholder: translate("toolkits.frontend.archive.arguments_placeholder") },
+    {
+        name: "member",
+        label: translate("toolkits.frontend.archive.member"),
+        placeholder: translate("toolkits.frontend.archive.member_placeholder"),
+    },
+    {
+        name: "command",
+        label: translate("toolkits.frontend.archive.command"),
+        placeholder: translate("toolkits.frontend.archive.command_placeholder"),
+    },
+    {
+        name: "arguments",
+        label: translate("toolkits.frontend.archive.arguments"),
+        placeholder: translate("toolkits.frontend.archive.arguments_placeholder"),
+    },
 ];
 
 // ----------[ State ]----------
 
 const isSending = ref(false);
-const form = reactive(valuesOf(props.archive.verification));
+const form = reactive(valuesOf(props.archive.verification?.archive));
 
 // ----------[ Composables ]----------
 
@@ -58,15 +70,15 @@ const programsError = computed(() => Object.entries(errors.value).find(([field])
 const verification = computed(() => {
     const checked = props.archive.verification;
 
-    return checked && JSON.stringify(valuesOf(checked)) === JSON.stringify(form) ? checked : null;
+    return checked && JSON.stringify(valuesOf(checked.archive)) === JSON.stringify(form) ? checked : null;
 });
 
-const isChecking = computed(() => verification.value?.status === "checking");
+const isChecking = computed(() => verification.value?.archive.status === "checking");
 const isFilled = computed(() => Boolean(form.name.trim() && form.url.trim() && form.sha256.trim()));
 
 // ----------[ Methods ]----------
 
-function valuesOf(checked: ArchiveVerificationData | null | undefined) {
+function valuesOf(checked?: ToolkitArchiveResource) {
     return {
         name: checked?.name ?? "",
         url: checked?.url ?? "",
@@ -107,7 +119,7 @@ function trimValues(): void {
 }
 
 function save(): void {
-    if (verification.value?.status !== "checked") return;
+    if (verification.value?.archive.status !== "checked") return;
 
     choose(verification.value.save);
     emit("close");
@@ -162,7 +174,7 @@ function save(): void {
             <template v-else>
                 <p
                     class="line-clamp-3 text-small"
-                    :class="verification.status === 'refused' ? 'text-danger' : 'text-text-2'"
+                    :class="verification.archive.status === 'refused' ? 'text-danger' : 'text-text-2'"
                     aria-live="polite"
                     data-archive-result
                 >
@@ -172,10 +184,14 @@ function save(): void {
         </template>
         <template #footer>
             <GhostButton @click="emit('close')">{{ translate("toolkits.frontend.archive.cancel") }}</GhostButton>
-            <SecondaryButton :disabled="!isFilled || isChecking || isSending" data-archive-verification @click="askVerification">
+            <SecondaryButton
+                :disabled="!isFilled || isChecking || isSending"
+                data-archive-verification
+                @click="askVerification"
+            >
                 {{ translate("toolkits.frontend.archive.verification") }}
             </SecondaryButton>
-            <PrimaryButton :disabled="verification?.status !== 'checked'" data-archive-save @click="save">
+            <PrimaryButton :disabled="verification?.archive.status !== 'checked'" data-archive-save @click="save">
                 {{ translate("toolkits.frontend.archive.save") }}
             </PrimaryButton>
         </template>

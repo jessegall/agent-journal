@@ -56,83 +56,6 @@ final readonly class GivenDataReader
     }
 
     /**
-     * The statements of the method that only set one value of the Data on the column of its name, when together they set
-     * every value of the Data; none when they leave one out.
-     *
-     * @param  ClassMethod  $method
-     * @param  string  $variable
-     * @param  class-string  $data
-     * @return list<Stmt>
-     */
-    public static function plainSetsOf(ClassMethod $method, string $variable, string $data): array
-    {
-        $sets = self::bodySetsOf($method, $variable);
-        $names = self::propertiesOf($data);
-        $isComplete = $names !== [] && array_diff($names, array_keys($sets)) === [];
-
-        if ($isComplete) {
-            return array_values($sets);
-        }
-
-        return [];
-    }
-
-    /**
-     * Each value of the Data the method sets on the column of its name by hand, anywhere in its body, with the line of
-     * the set: $shelf->title = $data->title. A value worked out from it, such as Status::from($data->status), is no such
-     * set.
-     *
-     * @param  ClassMethod  $method
-     * @param  string  $variable
-     * @return list<array{line: int, value: string}>
-     */
-    public static function handSetsOf(ClassMethod $method, string $variable): array
-    {
-        $sets = [];
-
-        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
-            $value = self::valueSetBy($assign, $variable);
-
-            if ($value !== null) {
-                $sets[] = [
-                    'line' => $assign->getStartLine(),
-                    'value' => $value,
-                ];
-            }
-        }
-
-        return $sets;
-    }
-
-    /**
-     * The statements of the method that set a value of the Data on the column of its name by hand, each with the object
-     * it sets and the value, in the lists of statements they stand in.
-     *
-     * @param  ClassMethod  $method
-     * @param  string  $variable
-     * @return list<array{statement: Expression, target: Expr, value: string}>
-     */
-    public static function handSetStatementsOf(ClassMethod $method, string $variable): array
-    {
-        $sets = [];
-
-        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expression::class) as $statement) {
-            $assign = $statement->expr;
-            $value = $assign instanceof Assign ? self::valueSetBy($assign, $variable) : null;
-
-            if ($value !== null && $assign->var instanceof PropertyFetch) {
-                $sets[] = [
-                    'statement' => $statement,
-                    'target' => $assign->var->var,
-                    'value' => $value,
-                ];
-            }
-        }
-
-        return $sets;
-    }
-
-    /**
      * The sets of the method's body that one fillFromData takes the place of, and the statement it stands before: when
      * the method calls none yet, and sets the column of every value of the Data on one model, some by hand and the others
      * worked out, at once or when the value was given. Null when one call cannot take their place.
@@ -297,19 +220,6 @@ final readonly class GivenDataReader
         }
 
         return $sets;
-    }
-
-    /**
-     * The names of the properties the Data class declares itself.
-     *
-     * @param  class-string  $data
-     * @return list<string>
-     */
-    private static function propertiesOf(string $data): array
-    {
-        $declared = ParsedFile::reflectionOf($data)->declaredProperties();
-
-        return array_map(static fn (ReflectedProperty $property): string => $property->name(), $declared);
     }
 
     /**

@@ -100,9 +100,10 @@ code. Read it before writing or changing a domain.
 - A method of a model that takes a Data never changes a value of it by hand (`trim($data->name)`), never asserts one by
   itself (blank, too long) and never asks whether one is `Optional`. The `casts()` of a model for its columns stay: they
   turn the value that is set into the enum or the `Option`. An `assert...` method is only for what depends on the record or
-  on others, such as a task that has ended or a name that is taken. `GivenDataValidator` finds each such place, and each
-  `$model->column = $data->column` set by hand, and `php tools/refactor given-data --apply` makes one `fillFromData` of
-  plain sets when the method sets the column of every value of the Data. A method that takes only some values of its Data names them in one `$this->fillColumnsFrom($data, 'folder', 'machine')`, never a hand set `$this->folder = $data->folder`; the same tool writes it.
+  on others, such as a task that has ended or a name that is taken. `GivenDataValidator` finds each such place, and
+  `php tools/refactor given-data --apply` makes one `fillFromData` of plain sets when the method sets the column of every
+  value of the Data. A method that takes only some values of its Data sets each one plainly, `$this->folder = $data->folder`,
+  so a rename and a type check reach it.
 - Every method that creates or changes a model (`create`, `updateWith`, `delete`, a verb of its own) sets its columns
   itself, however long it gets. A private method may set columns only when two such methods share it, and never calls
   `fillFromData` (`PrivateStepValidator`, `php tools/refactor private-steps --apply`). A private method that only calls

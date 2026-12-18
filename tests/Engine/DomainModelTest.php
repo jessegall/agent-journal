@@ -47,15 +47,6 @@ final class DomainModelTest extends TestDomainTestCase
         $this->assertSame('Summer', $box->label);
     }
 
-    public function test_named_values_are_set_on_their_columns(): void
-    {
-        $box = new Box();
-
-        $box->setLabelFrom(LabelBoxData::from(['label' => 'Summer']));
-
-        $this->assertSame('Summer', $box->label);
-    }
-
     public function test_the_closure_does_not_get_a_value_left_out(): void
     {
         $box = new Box();

@@ -62,12 +62,9 @@ final class ValueFlowTracer
     private const string CONSTRUCTOR = '__construct';
 
     /**
-     * The model methods that fill columns from a value by its property names.
+     * The model method that fills columns from a value by its property names.
      */
-    private const array FILL_METHODS = [
-        'fillFromData',
-        'fillColumnsFrom',
-    ];
+    private const string FILL_METHOD = 'fillFromData';
 
     /**
      * The followed methods, by the method as a call names it.
@@ -321,7 +318,7 @@ final class ValueFlowTracer
         $calls = [];
 
         foreach ($this->nodes->nodesOf(MethodCall::class) as [$file, $call]) {
-            $isFill = $call->name instanceof Identifier && in_array($call->name->toString(), self::FILL_METHODS, true);
+            $isFill = $call->name instanceof Identifier && $call->name->toString() === self::FILL_METHOD;
 
             if ($isFill && ! $call->isFirstClassCallable() && $call->args !== [] && ($this->isFollowedFile)($file)) {
                 $calls[] = [

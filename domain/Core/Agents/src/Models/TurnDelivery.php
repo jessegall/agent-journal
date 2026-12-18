@@ -144,7 +144,7 @@ final class TurnDelivery extends RootModel
     {
         $this->assertForward($observation);
 
-        $this->fillColumnsFrom($observation, 'status');
+        $this->status = $observation->status;
 
         $this->version++;
 

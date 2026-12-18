@@ -321,8 +321,9 @@ final class ProjectStorage extends ChildModel
         }
 
         $this->status = $this->isReplaced($data) ? ProjectStorageStatus::Changed : $data->status;
-
-        $this->fillColumnsFrom($data, 'freeBytes', 'totalBytes', 'note');
+        $this->free_bytes = $data->freeBytes;
+        $this->total_bytes = $data->totalBytes;
+        $this->note = $data->note;
 
         if ($this->isReplaced($data)) {
             $this->note = __('projects.folder_check.replaced');
