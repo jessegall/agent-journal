@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Models;
 
 use App\Engine\Actors\Contracts;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Events\SubagentAssigned;
@@ -171,6 +172,17 @@ final class AgentAssignment extends RootModel
     public function isBriefedIn(string $inboxId, string $writerId): bool
     {
         return $this->inbox_id === $inboxId && $this->parent_actor_id === $writerId;
+    }
+
+    /**
+     * Whether the child is still there as the subagent of the same parent; an agent deleted since leaves its actor, which
+     * another agent may have taken.
+     */
+    public function hasOriginalAgents(): bool
+    {
+        $parentId = $this->findChild()->flatMap(static fn (Agent $child): Option => $child->parent_id);
+
+        return $parentId->select($this->parent_id)->isDefined();
     }
 
     // ----------[ Getters ]----------

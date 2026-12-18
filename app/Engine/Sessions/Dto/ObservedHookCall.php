@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\States\Enums\HookType;
 
 /**
  * A hook call of a run with the response the states gave it, and whether it is about a tool whose input must never be
@@ -21,6 +22,14 @@ final class ObservedHookCall extends JournalDto
         public readonly HookResponse $response,
         public readonly bool $isSensitive = false,
     ) {}
+
+    /**
+     * Whether the program stopped and the journal let it.
+     */
+    public function isAcceptedStop(): bool
+    {
+        return $this->call->isOf(HookType::StopRequested) && $this->response->refusal()->isEmpty();
+    }
 
     /**
      * What the program sent with the call, as it may be kept: nothing for a sensitive call.

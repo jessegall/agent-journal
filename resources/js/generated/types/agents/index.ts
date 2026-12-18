@@ -236,6 +236,7 @@ readonly originSubject: string | null,
 readonly nativeKey: string | null,
 readonly account: AccountResource | null,
 readonly children: AgentResource[],
+readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly openRuns: DriverRunResource[],
 readonly parent: AgentResource | null,
 readonly publication: AgentPublicationResource | null,
@@ -352,18 +353,18 @@ readonly messageText: string,
 };
 export type NativeOccurrenceResource = {
 readonly id: string,
-readonly childActorId: string,
 readonly hostActorId: string,
 readonly driverRunId: string,
+readonly childId: string | null,
 readonly sessionDigest: string,
 readonly occurrence: string,
 readonly sequence: number,
 readonly status: NativeStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly childActor: ActorResource | null,
 readonly driverRun: DriverRunResource | null,
 readonly hostActor: ActorResource | null,
+readonly root: AgentResource | null,
 };
 export type NativeStatus = 'running' | 'finished' | 'interrupted';
 export type OccurrenceChange = {

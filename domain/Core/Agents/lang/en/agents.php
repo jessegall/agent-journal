@@ -178,6 +178,8 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',
+    'refused.observed_only' => ':name was started by its parent agent, which chose its name and settings. They cannot be changed here.',
     'refused.actor_already_used' => 'This actor is already an agent.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',

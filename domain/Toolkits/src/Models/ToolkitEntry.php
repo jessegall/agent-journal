@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
@@ -281,6 +282,17 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The catalogue entries that are not archived.
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public static function offeredQuery(): ModelQuery
+    {
+        return self::query()->available();
+    }
 
     /**
      * The revision of the number as a copy starts from; refused for an archived entry or a number it never had.

@@ -7,6 +7,7 @@ namespace App\Engine\Sessions\Models\Concerns\Api;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
+use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -102,8 +103,8 @@ trait DriverRunHookCallsApi
      *
      * @return DriverRunHookCall
      */
-    protected function createHookCall(CreateDriverRunHookCall $data): DriverRunHookCall
+    protected function createHookCall(ObservedHookCall $observed, CreateDriverRunHookCall $data): DriverRunHookCall
     {
-        return DriverRunHookCall::create($this, $data);
+        return DriverRunHookCall::create($this, $observed, $data);
     }
 }

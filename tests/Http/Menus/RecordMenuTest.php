@@ -63,7 +63,7 @@ final class RecordMenuTest extends EngineTestCase
         $this->assertTrue($this->open('inbox:01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
     }
 
-    public function test_a_profile_the_journal_uses_itself_gives_its_menu_too(): void
+    public function test_a_profile_the_journal_uses_itself_gives_no_menu(): void
     {
         $actor = $this->actor();
 
@@ -71,7 +71,7 @@ final class RecordMenuTest extends EngineTestCase
         $hidden = $profiles->createHidden('editor', ...$this->profileData('Editor'));
         $offered = $profiles->create(...$this->profileData('Worker'));
 
-        $this->assertTrue($this->open("profile:{$hidden->id}", $actor)->isDefined());
+        $this->assertTrue($this->open("profile:{$hidden->id}", $actor)->isEmpty());
         $this->assertTrue($this->open("profile:{$offered->id}", $actor)->isDefined());
     }
 

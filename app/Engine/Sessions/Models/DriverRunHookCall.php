@@ -13,7 +13,10 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
+use App\Engine\Sessions\Dto\ObservedHookCall;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
@@ -99,9 +102,9 @@ final class DriverRunHookCall extends ChildModel
 
     /**
      * Made only by its run, as the run's call after the ones it has, under the id the journal gave the call when it has
-     * one.
+     * one; its event carries what the program sent, as observed.
      */
-    public static function create(DriverRun $run, CreateDriverRunHookCall $data): self
+    public static function create(DriverRun $run, ObservedHookCall $observed, CreateDriverRunHookCall $data): self
     {
         $hookCall = new self();
 
@@ -109,6 +112,27 @@ final class DriverRunHookCall extends ChildModel
         $hookCall->fillFromData($data);
 
         $hookCall->save();
+
+        $call = $observed->call;
+
+        $hookCall->raise(new HookCalled(
+            $run->id,
+            $run->actor_id,
+            $run->subject,
+            $call->event,
+            toolName: $call->toolName,
+            shell: $call->shellCall,
+            detail: $call->toolSummary,
+            toolUseId: $call->toolUseId(),
+            response: $call->responseText(),
+            workingFolder: $run->working_folder,
+            hookId: $hookCall->id,
+            decision: $observed->response->decision,
+            wasStopped: $run->is_stop_requested,
+            isAfterCompaction: $call->isAfterCompaction(),
+            turnId: new Some($data->turnId),
+            nativeSubagent: $run->nativeReportOf($hookCall, $call->payload),
+        ));
 
         return $hookCall;
     }

@@ -14,6 +14,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 
 /**
@@ -47,6 +48,16 @@ trait RecordsNativeChildren
         $command = new CreateDriverRunCommand($hostActorId, '7', $token, $driver, DriverRunType::Terminal, workingFolder: $folder);
 
         return $this->dispatch($command)->id;
+    }
+
+    /**
+     * The one native child the host's Claude Code started in the run.
+     */
+    private function startedChildOf(AgentResource $host, string $runId): AgentResource
+    {
+        $this->play($runId, 'claude', 'subagent start');
+
+        return Agent::query()->findOrFail($host->id)->allChildren()->sole()->asResource();
     }
 
     /**

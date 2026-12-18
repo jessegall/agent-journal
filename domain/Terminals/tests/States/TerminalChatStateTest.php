@@ -52,8 +52,11 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $this->assertCount(1, $messages);
         $this->assertSame(self::SAMPLE_TYPED, $messages[0]->body);
-        $this->assertSame($chat->owner_id, $messages[0]->actor_id);
-        $this->assertTrue($messages[0]->isReadBy($this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id)));
+        $this->assertSame($chat->owner_id, $messages[0]->actorId);
+
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+
+        $this->assertSame([], $this->domain(InboxesApi::class)->unreadMessageIdsOf($chat->inbox_id, $agent));
     }
 
     public function test_the_line_the_journal_typed_to_wake_the_program_is_not_written(): void

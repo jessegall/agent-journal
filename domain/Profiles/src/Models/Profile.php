@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\SequentialRecord;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\ClearableOption;
@@ -298,6 +299,17 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The profiles a user can choose.
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public static function offeredQuery(): ModelQuery
+    {
+        return self::query()->offered();
+    }
 
     /**
      * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.

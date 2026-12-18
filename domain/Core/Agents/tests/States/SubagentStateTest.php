@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -112,6 +114,29 @@ final class SubagentStateTest extends EngineTestCase
             'inbox' => $inboxId,
             'number' => 1,
         ]), $this->sessionStartOf($child)->context->getOrElse(''));
+    }
+
+    public function test_a_new_agent_on_the_deleted_parents_actor_inherits_neither_the_work_nor_its_answers(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $agents = $this->domain(AgentsApi::class);
+        $triggers = $this->app->make(ReplyTriggerResolver::class);
+
+        $this->assertTrue($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
+        $this->assertSame([$briefId], array_column($triggers->triggersFor($child), 'messageId'));
+
+        $agents->delete($agents->forActor($parent)->get()->id);
+
+        $this->assertFalse($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
+        $this->assertSame([], $triggers->triggersFor($child));
+
+        $agents->create($parent, $this->codexAccount('New'), driver: AppServerDriver::class, model: 'gpt-6-luna', effort: 'low');
+
+        $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the pages.'));
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Done.'));
+
+        $this->assertSame([], $triggers->triggersFor($child));
+        $this->assertDatabaseMissing('actor_frames', ['type' => 'agents.subagent_results', 'actor_id' => $parent->getKey()]);
     }
 
     /**

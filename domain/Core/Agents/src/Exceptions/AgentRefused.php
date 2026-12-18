@@ -31,6 +31,22 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses deleting a native child that is still running in its host's run.
+     */
+    public static function runningInHost(string $name): self
+    {
+        return new self('agent.running_in_host', __('agents.refused.running_in_host', ['name' => $name]));
+    }
+
+    /**
+     * Refuses changing a native child, which its host's program started with settings of its own.
+     */
+    public static function observedOnly(string $name): self
+    {
+        return new self('agent.observed_only', __('agents.refused.observed_only', ['name' => $name]));
+    }
+
+    /**
      * Refuses an actor that is an agent already.
      */
     public static function actorAlreadyUsed(string $actorId): self

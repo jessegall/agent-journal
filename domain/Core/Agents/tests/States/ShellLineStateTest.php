@@ -94,6 +94,7 @@ final class ShellLineStateTest extends EngineTestCase
     public function test_a_tool_that_is_not_the_shell_is_left_as_requested(): void
     {
         $actorId = $this->claudeAgentId();
+
         $call = new HookCall(
             'PreToolUse',
             [],
@@ -112,6 +113,7 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $actorId = $this->claudeAgentId();
         $shell = ShellCall::requested('toolu_6', 'cat /work/app/notes.md');
+
         $call = new HookCall(
             'PreToolUse',
             ['cwd' => '/work/app'],
@@ -184,6 +186,7 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $shell = ShellCall::requested(self::REUSED_DRIVER_ID, $command);
         $payload = ['tool_use_id' => self::REUSED_DRIVER_ID];
+
         $call = new HookCall(
             'PreToolUse',
             $payload,
@@ -214,6 +217,7 @@ final class ShellLineStateTest extends EngineTestCase
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
+
         $call = new HookCall(
             'PreToolUse',
             [],

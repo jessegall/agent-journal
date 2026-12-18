@@ -15,12 +15,16 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Validation\ValidationException;
 
 #[CommandTest(UpdateAgentCommand::class)]
 final class UpdateAgentTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
+
     public function test_only_the_name_changes(): void
     {
         $agent = $this->agent();
@@ -42,11 +46,23 @@ final class UpdateAgentTest extends EngineTestCase
         $this->assertRaised(AgentUpdated::class);
     }
 
+    public function test_a_native_child_keeps_its_name(): void
+    {
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateAgentCommand($child->id, UpdateAgentData::from(['name' => 'Grace']))),
+            AgentRefused::class,
+        );
+    }
+
     public function test_the_agents_actor_goes_by_the_new_name(): void
     {
         $agent = $this->agent();
 
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Grace'])));
+
         $actor = Actor::query()->findOrFail($agent->actorId);
 
         $this->assertSame('Grace', $actor->name());

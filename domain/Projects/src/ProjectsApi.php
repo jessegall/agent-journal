@@ -272,7 +272,7 @@ final readonly class ProjectsApi implements DomainApi
         string $code,
         string $machine,
         string $folder,
-        Option $remote,
+        Option $remote = new None(),
     ): ProjectResource {
         $data = LinkProjectFolderData::from(
             ['code' => $code, 'machine' => $machine, 'folder' => $folder, 'remote' => $remote],

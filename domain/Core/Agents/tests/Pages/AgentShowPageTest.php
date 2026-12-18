@@ -135,6 +135,7 @@ final class AgentShowPageTest extends EngineTestCase
         );
 
         $token = DriverRun::hashOf('terminal-token');
+
         $run = new CreateDriverRunCommand(
             $participant->getKey(),
             'chat',

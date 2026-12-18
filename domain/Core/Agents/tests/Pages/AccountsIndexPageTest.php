@@ -81,7 +81,9 @@ final class AccountsIndexPageTest extends EngineTestCase
             DriverRunType::Turn,
             workingFolder: None::create(),
         );
+
         $runId = $this->dispatch($command)->id;
+
         $call = new HookCall(
             'PreToolUse',
             ['journal_context_percent' => 64],

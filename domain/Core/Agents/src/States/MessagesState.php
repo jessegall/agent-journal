@@ -16,13 +16,14 @@ use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\InboxesApi;
-use Generator;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Generator;
 
 /**
  * Takes in each message written in an agent's inboxes: a message for the turn it runs goes to that turn, a subagent's
@@ -37,6 +38,7 @@ final class MessagesState extends ActorState
         private readonly DriverRunStore $runs,
         private readonly InboxesApi $inboxes,
         private readonly ReplyTriggerResolver $triggers,
+        private readonly AssignmentReader $assignments,
         private readonly ActorNameReader $names,
     ) {}
 
@@ -186,11 +188,7 @@ final class MessagesState extends ActorState
      */
     private function assignmentAnsweredBy(MessageCreated $event): Option
     {
-        return AgentAssignment::query()
-            ->forInbox($event->inboxId)
-            ->forParentActor($this->actorId)
-            ->forChildActor($event->writerId)
-            ->option();
+        return $this->assignments->activeBetween($event->inboxId, $this->actorId, $event->writerId);
     }
 
     /**
@@ -201,11 +199,7 @@ final class MessagesState extends ActorState
      */
     private function assignmentBriefedBy(MessageCreated $event): Option
     {
-        return AgentAssignment::query()
-            ->forInbox($event->inboxId)
-            ->forChildActor($this->actorId)
-            ->forParentActor($event->writerId)
-            ->option();
+        return $this->assignments->activeBetween($event->inboxId, $event->writerId, $this->actorId);
     }
 
     /**

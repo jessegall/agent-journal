@@ -21,6 +21,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\NativeOccurrence;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -54,6 +55,7 @@ final class AgentResource extends JournalResource implements ActionNotice
      * @param  Option<string>  $nativeKey
      * @param  Option<AccountResource>  $account
      * @param  Collection<int, AgentResource>  $children
+     * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
      * @param  Collection<int, DriverRunResource>  $openRuns
      * @param  Option<AgentResource>  $parent
      * @param  Option<AgentPublicationResource>  $publication
@@ -82,6 +84,8 @@ final class AgentResource extends JournalResource implements ActionNotice
         #[RelatedResourceOf(Agent::class)]
         #[DataCollectionOf(AgentResource::class)]
         public readonly Collection $children,
+        #[RelatedResourceOf(NativeOccurrence::class)]
+        public readonly Option $nativeOccurrence,
         #[RelatedResourceOf(DriverRun::class)]
         #[DataCollectionOf(DriverRunResource::class)]
         public readonly Collection $openRuns,

@@ -23,14 +23,14 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(SwitchAgentAccountCommand::class)]
 final class SwitchAgentAccountTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use RecordsNativeChildren;
 
     /**
      * The colour.
@@ -89,6 +89,15 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
         $this->assertDatabaseHas('agents', ['id' => $agent->id, 'driver' => TerminalDriver::key()]);
+    }
+
+    public function test_a_native_child_is_refused_another_account(): void
+    {
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $command = new SwitchAgentAccountCommand($child->id, $this->codexAccount('Other'), self::luna());
+
+        $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
     }
 
     public function test_a_handover_moves_an_agent_in_a_terminal_to_the_journals_own_driver(): void

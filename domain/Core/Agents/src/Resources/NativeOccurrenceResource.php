@@ -13,6 +13,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Core\Agents\Enums\NativeStatus;
+use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -27,36 +28,36 @@ final class NativeOccurrenceResource extends JournalResource
 {
     /**
      * @param  string  $id
-     * @param  string  $childActorId
      * @param  string  $hostActorId
      * @param  string  $driverRunId
+     * @param  Option<string>  $childId
      * @param  string  $sessionDigest
      * @param  string  $occurrence
      * @param  int  $sequence
      * @param  NativeStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<ActorResource>  $childActor
      * @param  Option<DriverRunResource>  $driverRun
      * @param  Option<ActorResource>  $hostActor
+     * @param  Option<AgentResource>  $root
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $childActorId,
         public readonly string $hostActorId,
         public readonly string $driverRunId,
+        public readonly Option $childId,
         public readonly string $sessionDigest,
         public readonly string $occurrence,
         public readonly int $sequence,
         public readonly NativeStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(Actor::class)]
-        public readonly Option $childActor,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $driverRun,
         #[RelatedResourceOf(Actor::class)]
         public readonly Option $hostActor,
+        #[RelatedResourceOf(Agent::class)]
+        public readonly Option $root,
     ) {}
 }

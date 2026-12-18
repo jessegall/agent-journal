@@ -45,10 +45,12 @@ final class AssignSubagentTest extends EngineTestCase
         ]);
 
         $this->assertSame([$parent->actorId, $child->actorId], [$assignment->parentActorId, $assignment->childActorId]);
+
         $this->assertRaised(
             SubagentLinked::class,
             fn (SubagentLinked $event) => $event->parentActorId === $parent->actorId,
         );
+
         $this->assertRaised(
             SubagentAssigned::class,
             fn (SubagentAssigned $event) => $event->actorId === $child->actorId,

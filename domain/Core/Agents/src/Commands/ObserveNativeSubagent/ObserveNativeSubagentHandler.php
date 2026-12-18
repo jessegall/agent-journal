@@ -15,7 +15,6 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Models\NativeOccurrence;
 use Generator;
 
 #[Handles(ObserveNativeSubagentCommand::class)]
@@ -23,98 +22,100 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
 {
     use CreatesAgents;
 
+    /**
+     * The most children one command interrupts.
+     */
+    private const int INTERRUPTED_LIMIT = 50;
+
     public function __construct(private ActorsApi $actors) {}
 
     /**
      * Records the report on the child it names, creating the child at its first start, or interrupts the children still
-     * running in the run when there is no report.
+     * running in the run when there is no report, also when their host is gone.
      *
      * @param  ObserveNativeSubagentCommand  $command
      * @param  DriverRun  $run
-     * @return Generator<int, PushRootStatesCommand, mixed, void>
+     * @return Generator<int, PushRootStatesCommand|ObserveNativeSubagentCommand, mixed, void>
      */
     public function handle(ObserveNativeSubagentCommand $command, DriverRun $run): Generator
     {
-        $hosts = Agent::query()->forActorId($run->actor_id)->lockForUpdate()->get();
-
-        foreach ($hosts as $host) {
-            foreach ($command->report as $report) {
-                yield from $this->observe($host, $run, $report);
-
-                return;
-            }
-
-            $this->interruptRunningIn($run);
-        }
-    }
-
-    /**
-     * Records the start or stop on the child the report names; a stop of a child never seen starts nothing.
-     *
-     * @param  Agent  $host
-     * @param  DriverRun  $run
-     * @param  NativeSubagentData  $report
-     * @return Generator<int, PushRootStatesCommand, mixed, void>
-     */
-    private function observe(Agent $host, DriverRun $run, NativeSubagentData $report): Generator
-    {
-        $change = OccurrenceChange::of($report);
-        $known = Agent::query()->nativeChildOf($host, $report->key)->lockForUpdate()->option();
-
-        foreach ($known as $child) {
-            $this->recordOnKnownChild($child, $run, $report->occurrence, $change);
+        foreach ($command->report as $report) {
+            yield from $this->observe($run, $report);
 
             return;
         }
 
-        if ($report->started && ! $run->is_ended) {
-            $child = $this->createAgentWithActor($this->actors, $host->account, $this->settingsOf($host, $report));
+        yield from $this->interruptRunningIn($run);
+    }
 
-            $child->linkTo($host, FamilyLink::native($run, $report));
+    /**
+     * Records the start or stop on the child of the run's agent the report names; a stop of a child never seen and a
+     * late start of a deleted one start nothing.
+     *
+     * @param  DriverRun  $run
+     * @param  NativeSubagentData  $report
+     * @return Generator<int, PushRootStatesCommand, mixed, void>
+     */
+    private function observe(DriverRun $run, NativeSubagentData $report): Generator
+    {
+        $change = OccurrenceChange::of($report);
 
-            $childActor = $this->actors->findOrFail($child->actor_id);
-            $hostActor = $this->actors->findOrFail($host->actor_id);
+        foreach (Agent::query()->forActorId($run->actor_id)->lockForUpdate()->option() as $host) {
+            foreach (Agent::query()->nativeChildOf($host, $report->key)->lockForUpdate()->option() as $child) {
+                $child->recordNativeReport($run, $change);
 
-            NativeOccurrence::create($child, $childActor, $hostActor, $run, $change);
+                return;
+            }
 
-            yield new PushRootStatesCommand($child->actor_id);
+            if (! $run->is_ended && self::startsNewChild($host, $report, $change)) {
+                yield $this->start($host, $run, $report);
+            }
         }
     }
 
     /**
-     * Records the report on the entry of the child's run with the identity.
+     * Whether the report is the start of a child the host never had, also not one that was deleted.
      */
-    private function recordOnKnownChild(
-        Agent $child,
-        DriverRun $run,
-        string $occurrence,
-        OccurrenceChange $change,
-    ): void {
-        $entry = NativeOccurrence::query()->forChild($child, $occurrence)->lockForUpdate()->firstOrFail();
-
-        $entry->recordReport($child, $run, $change);
+    private static function startsNewChild(Agent $host, NativeSubagentData $report, OccurrenceChange $change): bool
+    {
+        return $report->started && ! $host->hasDeletedNativeChildren($change->sessionDigest, $change->occurrence);
     }
 
     /**
-     * Marks every child still running in the run as interrupted.
+     * Creates the child the report starts under its host, and gives the command that pushes its root states.
      */
-    private function interruptRunningIn(DriverRun $run): void
+    private function start(Agent $host, DriverRun $run, NativeSubagentData $report): PushRootStatesCommand
     {
-        $entries = NativeOccurrence::query()->runningIn($run->id)->lockForUpdate()->get();
-        $childActorIds = array_values($entries->map(self::childActorIdOf(...))->all());
-        $children = Agent::query()->forActorIds($childActorIds)->get();
+        $child = $this->createAgentWithActor($this->actors, $host->account, $this->settingsOf($host, $report));
+        $hostActor = $this->actors->findOrFail($host->actor_id);
 
-        foreach ($entries as $entry) {
-            $entry->interrupt($children->firstOrFail('actor_id', $entry->child_actor_id));
+        $child->linkTo($host, FamilyLink::native($run, $report));
+
+        $child->addNativeOccurrence($hostActor, $run, OccurrenceChange::of($report));
+
+        return new PushRootStatesCommand($child->actor_id);
+    }
+
+    /**
+     * Marks the children still running in the run as interrupted, and goes on in a next command after a full page.
+     *
+     * @param  DriverRun  $run
+     * @return Generator<int, ObserveNativeSubagentCommand, mixed, void>
+     */
+    private function interruptRunningIn(DriverRun $run): Generator
+    {
+        $children = Agent::query()
+            ->runningInHostRun($run->id)
+            ->newestNumberFirst()
+            ->limit(self::INTERRUPTED_LIMIT)
+            ->lockForUpdate()
+            ->get();
+
+        $children->each(static fn (Agent $child) => $child->interruptNativeOccurrence());
+
+        if ($children->count() === self::INTERRUPTED_LIMIT) {
+            yield new ObserveNativeSubagentCommand($run->id);
         }
-    }
-
-    /**
-     * The actor of the child the entry is about.
-     */
-    private static function childActorIdOf(NativeOccurrence $entry): string
-    {
-        return $entry->child_actor_id;
     }
 
     /**

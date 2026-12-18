@@ -69,6 +69,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
             ReplyToMessage::class,
             static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $inbox->id,
         );
+
         Queue::assertPushed(ReplyToMessage::class, 2);
     }
 

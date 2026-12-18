@@ -7,7 +7,9 @@ namespace Domain\Core\Agents\Tests\Commands;
 use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\InboxSubject;
@@ -123,6 +125,34 @@ final class ObserveNativeSubagentTest extends EngineTestCase
             'occurrence' => 'running',
             'status' => NativeStatus::Interrupted->value,
         ]);
+    }
+
+    public function test_a_run_with_many_running_children_leaves_none_of_them_running(): void
+    {
+        $runId = $this->runOf($this->host()->actorId, 'codex');
+
+        foreach (range(1, 51) as $number) {
+            $this->play($runId, 'codex', 'subagent start', "reviewer-{$number}");
+        }
+
+        $this->dispatch(new ObserveNativeSubagentCommand($runId));
+
+        $this->assertDatabaseCount('native_occurrences', 51);
+        $this->assertDatabaseMissing('native_occurrences', ['status' => NativeStatus::Running->value]);
+    }
+
+    public function test_a_late_start_of_a_deleted_child_starts_no_new_one(): void
+    {
+        $host = $this->host();
+        $runId = $this->runOf($host->actorId, 'claude');
+        $child = $this->startedChildOf($host, $runId);
+
+        $this->play($runId, 'claude', 'subagent stop');
+        $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::from([])));
+        $this->play($runId, 'claude', 'subagent start');
+
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('native_occurrences', 1);
     }
 
     public function test_a_new_start_in_the_same_session_brings_the_finished_child_back(): void

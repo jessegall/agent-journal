@@ -31,7 +31,6 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
-use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
@@ -208,54 +207,22 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Records one hook call of the run, after the ones it has, keeps the context fill it reports, and raises the event for
-     * it; a terminal's program that ends its session ends the run, and its next prompt lets go of a stop of the turn before.
+     * Records one hook call of the run, after the ones it has, and keeps the context fill it reports; a terminal's next
+     * prompt lets go of a stop of the turn before.
      */
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
         $call = $observed->call;
-        $response = $observed->response;
-
         $turnId = $this->turnIdFor($call);
-        $sighting = $this->nativeSubagentOf($call->payload);
-        $nativeSubagentKey = $sighting->map($this->nativeSubagentKeyOf(...));
-        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($observed, $turnId, $nativeSubagentKey));
-        $isTurnEnd = $call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
+        $nativeSubagentKey = $this->nativeSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
 
-        $this->current_turn_id = Some::create($turnId)->filterNot(static fn (): bool => $isTurnEnd);
+        $this->current_turn_id = Some::create($turnId)->filterNot($observed->isAcceptedStop(...));
         $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
         $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
 
         $this->save();
 
-        $report = $sighting->map(
-            fn (NativeSubagentSighting $seen): NativeSubagentData => $this->reportOf($seen, $hookCall),
-        );
-
-        $this->raise(new HookCalled(
-            $this->id,
-            $this->actor_id,
-            $this->subject,
-            $call->event,
-            toolName: $call->toolName,
-            shell: $call->shellCall,
-            detail: $call->toolSummary,
-            toolUseId: $call->toolUseId(),
-            response: $call->responseText(),
-            workingFolder: $this->working_folder,
-            hookId: $hookCall->id,
-            decision: $response->decision,
-            wasStopped: $this->is_stop_requested,
-            isAfterCompaction: $call->isAfterCompaction(),
-            turnId: new Some($turnId),
-            nativeSubagent: $report,
-        ));
-
-        if ($this->isTerminalEnd($call)) {
-            $this->end();
-        }
-
-        return $hookCall;
+        return $this->createHookCall($observed, CreateDriverRunHookCall::of($observed, $turnId, $nativeSubagentKey));
     }
 
     /**
@@ -476,6 +443,14 @@ final class DriverRun extends RootModel
         return $this->firstNewestHookCall()->map(self::isTurnCall(...))->getOrElse(false);
     }
 
+    /**
+     * Whether the call ends the run: a terminal's program that ends its session.
+     */
+    public function isEndedBy(HookCall $call): bool
+    {
+        return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -637,6 +612,20 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * What the hook call of the run reports about a native child; none for a payload that reports none.
+     *
+     * @param  DriverRunHookCall  $hookCall
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentData>
+     */
+    public function nativeReportOf(DriverRunHookCall $hookCall, array $payload): Option
+    {
+        return $this->nativeSubagentOf($payload)->map(
+            fn (NativeSubagentSighting $seen): NativeSubagentData => $this->reportOf($seen, $hookCall),
+        );
+    }
+
+    /**
      * The hash a run's token is stored as.
      */
     public static function hashOf(string $token): string
@@ -664,14 +653,6 @@ final class DriverRun extends RootModel
     private function isNewTerminalTurn(HookCall $call): bool
     {
         return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::PromptSubmitted);
-    }
-
-    /**
-     * Whether the call is a terminal's program ending its session.
-     */
-    private function isTerminalEnd(HookCall $call): bool
-    {
-        return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
     }
 
     /**

@@ -11,6 +11,9 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Models\Profile;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
 
@@ -21,13 +24,14 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $resource = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: new Some(''));
-        $task = $this->domain(TasksApi::class)->findOrFail($resource->id);
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: new Some(''));
         $types = $this->app->make(RecordTypeRegistry::class);
 
-        $this->assertSame('task', $types->typeOf($task));
+        $reference = RecordReference::to(Task::class, $task->id);
+
+        $this->assertSame('task', $types->typeOf($types->findRecord($reference)->get()));
         $this->assertSame(Task::class, $types->classOf('task'));
-        $this->assertSame("task:{$task->id}", RecordReference::of($task)->toText());
+        $this->assertSame("task:{$task->id}", $reference->toText());
     }
 
     public function test_a_record_is_found_by_its_number_and_by_its_id(): void
@@ -47,6 +51,24 @@ final class RecordTypeRegistryTest extends EngineTestCase
 
         $this->assertThrows(fn () => $types->referenceOf('task:9999999'), RecordNumberUnknown::class);
         $this->assertThrows(fn () => $types->referenceOf('inbox:1'), RecordNumberUnknown::class);
+    }
+
+    public function test_a_hidden_profile_is_found_neither_by_its_id_nor_by_its_number(): void
+    {
+        $this->actor();
+
+        $data = CreateProfileData::from([
+            'name' => 'Editor',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Edit the script.',
+        ]);
+
+        $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
+        $types = $this->app->make(RecordTypeRegistry::class);
+
+        $this->assertTrue($types->findRecord(RecordReference::to(Profile::class, $hidden->id))->isEmpty());
+        $this->assertThrows(fn () => $types->referenceOf("profile:{$hidden->number}"), RecordNumberUnknown::class);
     }
 
     public function test_an_unknown_word_is_refused(): void

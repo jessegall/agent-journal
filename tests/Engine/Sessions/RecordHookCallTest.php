@@ -18,6 +18,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
@@ -162,6 +163,19 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->assertTrue($next->isTurnOpen());
         $this->assertFalse($next->is_stop_requested);
+    }
+
+    public function test_a_terminal_that_ends_its_session_raises_the_call_and_the_end_of_its_run_once_each(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+
+        $this->recordEvents();
+
+        $this->record($runId, 'SessionEnd');
+
+        $this->assertTrue(DriverRun::query()->findOrFail($runId)->is_ended);
+        $this->assertRaisedTimes(HookCalled::class, 1);
+        $this->assertRaisedTimes(DriverRunEnded::class, 1);
     }
 
     public function test_a_recorded_native_child_is_reported_in_order_under_one_key_at_its_start_and_stop(): void

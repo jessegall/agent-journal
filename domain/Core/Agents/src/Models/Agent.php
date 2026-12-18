@@ -43,6 +43,7 @@ use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
+use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
@@ -88,6 +89,7 @@ use Override;
  * @property-read Account $account
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
+ * @property-read NativeOccurrence|null $nativeOccurrence
  * @property-read Collection<int, DriverRun> $openRuns
  * @property-read int|null $open_runs_count
  * @property-read Agent|null $parent
@@ -106,6 +108,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onDrivers(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningInHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -209,6 +212,8 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     public function updateWith(UpdateAgentData $data): void
     {
+        $this->assertNotNative();
+
         $this->fillFromData($data);
 
         if (! $this->isDirty()) {
@@ -226,6 +231,8 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
      */
     public function switchTo(Account $account, SwitchAgentAccountData $data): void
     {
+        $this->assertNotNative();
+
         $this->setAccount($account);
 
         $this->driver = $this->driverOn($account, $data);
@@ -248,10 +255,36 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     /**
-     * Removes the agent, refusing it while a run keeps it busy unless the delete is forced; its actor stays.
+     * Records the first start of the native child, as a run of its host reported it.
+     */
+    public function addNativeOccurrence(Actor $hostActor, DriverRun $run, OccurrenceChange $data): NativeOccurrence
+    {
+        return $this->createNativeOccurrence($hostActor, $run, $data);
+    }
+
+    /**
+     * Records a later report of the native child.
+     */
+    public function recordNativeReport(DriverRun $run, OccurrenceChange $data): void
+    {
+        $this->getNativeOccurrence()->recordReport($this, $run, $data);
+    }
+
+    /**
+     * Marks the native child interrupted, as its host's run ended first.
+     */
+    public function interruptNativeOccurrence(): void
+    {
+        $this->getNativeOccurrence()->interrupt($this);
+    }
+
+    /**
+     * Removes the agent, refusing it while a run keeps it busy unless the delete is forced, and always while it is a
+     * native child still running; its actor stays.
      */
     public function deleteWith(DeleteAgentData $data): void
     {
+        $this->assertNoNativeRun();
         $this->assertIdleUnlessForced($data);
 
         $this->delete();
@@ -308,6 +341,30 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     public function publication(): HasOne
     {
         return $this->hasOne(AgentPublication::class, 'actor_id', 'actor_id');
+    }
+
+    /**
+     * Where the native child stands in its host's run.
+     *
+     * @return HasOne<NativeOccurrence, $this>
+     */
+    public function nativeOccurrence(): HasOne
+    {
+        return $this->hasOne(NativeOccurrence::class, 'child_id');
+    }
+
+    /**
+     * What is kept of the agent's deleted native child with this identity, so a late report of it starts no new one.
+     *
+     * @param  string  $sessionDigest
+     * @param  string  $occurrence
+     * @return HasMany<NativeOccurrence, $this>
+     */
+    public function deletedNativeChildren(string $sessionDigest, string $occurrence): HasMany
+    {
+        return $this->hasMany(NativeOccurrence::class, 'host_actor_id', 'actor_id')
+            ->withoutChild()
+            ->withIdentity($sessionDigest, $occurrence);
     }
 
     /**
@@ -525,6 +582,28 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     /**
+     * Refuses a native child that is still running in its host's run.
+     */
+    private function assertNoNativeRun(): void
+    {
+        foreach ($this->findNativeOccurrence() as $occurrence) {
+            if ($occurrence->isRunning()) {
+                throw AgentRefused::runningInHost($this->name);
+            }
+        }
+    }
+
+    /**
+     * Refuses a change of a native child, whose settings the journal only observes.
+     */
+    private function assertNotNative(): void
+    {
+        if ($this->isNative()) {
+            throw AgentRefused::observedOnly($this->name);
+        }
+    }
+
+    /**
      * Refuses a parent the agent cannot have: itself, or a second one.
      */
     private function assertLinkable(Agent $parent): void
@@ -633,6 +712,18 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     protected function nativeChildOf(Builder $query, Agent $parent, string $nativeKey): void
     {
         $query->where('parent_id', $parent->id)->where('native_key', $nativeKey);
+    }
+
+    /**
+     * Limits the query to the native children still running in the host's run.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function runningInHostRun(Builder $query, string $runId): void
+    {
+        $query->whereHas('nativeOccurrence', static fn (Builder $occurrences): Builder => $occurrences->runningIn($runId));
     }
 
     /**

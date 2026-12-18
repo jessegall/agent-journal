@@ -19,11 +19,14 @@ use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 #[CommandTest(DeleteAgentCommand::class)]
 final class DeleteAgentTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
+
     public function test_the_agent_goes_and_its_actor_stays(): void
     {
         $actors = $this->domain(ActorsApi::class);
@@ -44,10 +47,12 @@ final class DeleteAgentTest extends EngineTestCase
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
         $this->assertTrue($this->domain(ActorsApi::class)->find($participant->getKey())->isDefined());
+
         $this->assertRaised(
             AgentDeleted::class,
             fn (AgentDeleted $event) => $event->actorId === $participant->getKey(),
         );
+
         $this->assertDatabaseHas('actor_frames', ['actor_id' => $participant->getKey()]);
     }
 
@@ -81,6 +86,21 @@ final class DeleteAgentTest extends EngineTestCase
         $this->assertDatabaseMissing('driver_runs', ['actor_id' => $agent->actorId, 'is_ended' => false]);
     }
 
+    public function test_a_native_child_that_still_runs_is_refused_also_with_force(): void
+    {
+        $host = $this->host();
+        $runId = $this->runOf($host->actorId, 'claude');
+        $child = $this->startedChildOf($host, $runId);
+        $delete = new DeleteAgentCommand($child->id, DeleteAgentData::from(['force' => true]));
+
+        $this->assertThrows(fn () => $this->dispatch($delete), AgentRefused::class);
+
+        $this->play($runId, 'claude', 'subagent stop');
+        $this->dispatch($delete);
+
+        $this->assertDatabaseMissing('agents', ['id' => $child->id]);
+    }
+
     /**
      * An agent on a terminal driver whose terminal run has not ended.
      */
@@ -99,6 +119,7 @@ final class DeleteAgentTest extends EngineTestCase
         );
 
         $token = DriverRun::hashOf('terminal-token');
+
         $run = new CreateDriverRunCommand(
             $participant->getKey(),
             'chat',

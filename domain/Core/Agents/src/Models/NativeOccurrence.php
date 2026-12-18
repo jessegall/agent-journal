@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Models;
 
 use App\Engine\Actors\Contracts;
-use App\Engine\Domains\RootModel;
+use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Dto\OccurrenceChange;
@@ -24,7 +26,6 @@ use Override;
  * One run of a native child in a run of its host: where it stands, and the order of the report that sent it.
  *
  * @property string $id
- * @property string $child_actor_id
  * @property string $host_actor_id
  * @property string $driver_run_id
  * @property string $session_digest
@@ -33,20 +34,23 @@ use Override;
  * @property NativeStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Actor $childActor
+ * @property-read ClearableOption<string> $child_id
+ * @property-write string|Option<string> $child_id
  * @property-read DriverRun $driverRun
  * @property-read Actor $hostActor
+ * @property-read Agent|null $root
  *
- * @method static \App\Engine\Domains\ModelQuery<static> forChild(Agent $child, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runningIn(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withIdentity(string $sessionDigest, string $occurrence)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutChild()
  *
  * @mixin \Eloquent
  */
 #[Table('native_occurrences')]
-final class NativeOccurrence extends RootModel
+final class NativeOccurrence extends ChildModel
 {
     use NativeOccurrenceRelationApi;
 
@@ -57,6 +61,7 @@ final class NativeOccurrence extends RootModel
     protected function casts(): array
     {
         return [
+            'child_id' => ClearableOption::class,
             'status' => NativeStatus::class,
         ];
     }
@@ -64,18 +69,17 @@ final class NativeOccurrence extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The first start of the child the host's run reported.
+     * The first start of the child the host's run reported, made only by the child.
      */
     public static function create(
         Agent $child,
-        Contracts\Actor $childActor,
         Contracts\Actor $hostActor,
         DriverRun $run,
         OccurrenceChange $data,
     ): self {
         $entry = new self();
 
-        $entry->setChildActor($childActor);
+        $entry->setAgent($child);
         $entry->setHostActor($hostActor);
         $entry->setDriverRun($run);
 
@@ -83,7 +87,7 @@ final class NativeOccurrence extends RootModel
 
         $entry->save();
 
-        $entry->raise(self::changeOf($child, $entry));
+        $entry->raiseChange($child);
 
         return $entry;
     }
@@ -104,7 +108,7 @@ final class NativeOccurrence extends RootModel
         $this->setDriverRun($run);
         $this->save();
 
-        $this->raise(self::changeOf($child, $this));
+        $this->raiseChange($child);
     }
 
     /**
@@ -116,19 +120,20 @@ final class NativeOccurrence extends RootModel
 
         $this->save();
 
-        $this->raise(self::changeOf($child, $this));
+        $this->raiseChange($child);
     }
 
     // ----------[ Relations ]----------
 
     /**
-     * The child actor of the native occurrence.
+     * The native child; none once its agent was deleted.
      *
-     * @return BelongsTo<Actor, $this>
+     * @return BelongsTo<Agent, $this>
      */
-    public function childActor(): BelongsTo
+    #[Override]
+    public function root(): BelongsTo
     {
-        return $this->belongsTo(Actor::class);
+        return $this->belongsTo(Agent::class, 'child_id');
     }
 
     /**
@@ -149,6 +154,16 @@ final class NativeOccurrence extends RootModel
     public function driverRun(): BelongsTo
     {
         return $this->belongsTo(DriverRun::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the child is running now.
+     */
+    public function isRunning(): bool
+    {
+        return $this->status->is(NativeStatus::Running);
     }
 
     // ----------[ Getters ]----------
@@ -192,35 +207,22 @@ final class NativeOccurrence extends RootModel
     }
 
     /**
-     * The event that says where the child of this entry stands now.
+     * Raises the event that says where the child of this entry stands now.
      */
-    private static function changeOf(Agent $child, self $entry): NativeOccurrenceChanged
+    private function raiseChange(Agent $child): void
     {
-        return new NativeOccurrenceChanged(
+        $this->raise(new NativeOccurrenceChanged(
             $child->id,
             $child->actor_id,
             $child->number,
-            $entry->host_actor_id,
-            $entry->driver_run_id,
-            $entry->occurrence,
-            $entry->status,
-        );
+            $this->host_actor_id,
+            $this->driver_run_id,
+            $this->occurrence,
+            $this->status,
+        ));
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to the entry of the child's run with the identity.
-     *
-     * @param  Builder<self>  $query
-     * @param  Agent  $child
-     * @param  string  $occurrence
-     */
-    #[Scope]
-    protected function forChild(Builder $query, Agent $child, string $occurrence): void
-    {
-        $query->where('child_actor_id', $child->actor_id)->where('occurrence', $occurrence);
-    }
 
     /**
      * Limits the query to the children still running in the host's run.
@@ -232,5 +234,29 @@ final class NativeOccurrence extends RootModel
     protected function runningIn(Builder $query, string $runId): void
     {
         $query->where('driver_run_id', $runId)->where('status', NativeStatus::Running);
+    }
+
+    /**
+     * Limits the query to the children whose agent was deleted.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutChild(Builder $query): void
+    {
+        $query->whereNull('child_id');
+    }
+
+    /**
+     * Limits the query to the child with this identity in the program's session.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $sessionDigest
+     * @param  string  $occurrence
+     */
+    #[Scope]
+    protected function withIdentity(Builder $query, string $sessionDigest, string $occurrence): void
+    {
+        $query->where('session_digest', $sessionDigest)->where('occurrence', $occurrence);
     }
 }

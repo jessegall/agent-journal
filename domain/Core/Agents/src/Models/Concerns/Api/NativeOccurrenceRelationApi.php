@@ -12,7 +12,7 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait NativeOccurrenceRelationApi
 {
-    use NativeOccurrenceChildActorApi;
+    use NativeOccurrenceRootApi;
     use NativeOccurrenceHostActorApi;
     use NativeOccurrenceDriverRunApi;
 }

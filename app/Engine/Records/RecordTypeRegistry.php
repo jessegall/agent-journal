@@ -62,7 +62,8 @@ final readonly class RecordTypeRegistry
     }
 
     /**
-     * The record the reference names; none for a type no domain offers or a record that is gone.
+     * The record the reference names; none for a type no domain offers, and for a record that is gone or that its domain
+     * does not offer.
      *
      * @param  RecordReference  $reference
      * @return Option<RootModel>
@@ -70,7 +71,7 @@ final readonly class RecordTypeRegistry
     public function findRecord(RecordReference $reference): Option
     {
         return $this->findClassOf($reference->type)->flatMap(
-            static fn (string $class): Option => $class::query()->whereKey($reference->id)->option(),
+            static fn (string $class): Option => $class::offeredQuery()->whereKey($reference->id)->option(),
         );
     }
 
@@ -142,7 +143,7 @@ final readonly class RecordTypeRegistry
             throw RecordNumberUnknown::withoutNumbers($type);
         }
 
-        $query = $class::query();
+        $query = $class::offeredQuery();
 
         $query->scopes([self::NUMBER_SCOPE => $number]);
 

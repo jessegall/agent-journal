@@ -22,21 +22,23 @@ final readonly class ReplyTriggerResolver
      */
     private const int PAGE_SIZE = 50;
 
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private AssignmentReader $assignments) {}
 
     /**
      * Whether a message of the writer in the inbox starts a reply of the reader: one no agent wrote, or the brief or a
-     * question of the reader's parent in the inbox of its assignment.
+     * question of the reader's parent in the inbox of its assignment while that work still stands.
      */
     public function isTriggeredBy(string $writerId, string $inboxId, string $readerId): bool
     {
-        $isFromParent = AgentAssignment::query()
+        $assignment = AgentAssignment::query()
             ->forChildActor($readerId)
             ->forInbox($inboxId)
             ->forParentActor($writerId)
-            ->exists();
+            ->option();
 
-        return $isFromParent || Agent::query()->forActorIds([$writerId])->doesntExist();
+        return $assignment
+            ->map($this->assignments->isActive(...))
+            ->getOrCall(static fn (): bool => Agent::query()->forActorIds([$writerId])->doesntExist());
     }
 
     /**
@@ -65,7 +67,7 @@ final readonly class ReplyTriggerResolver
 
     /**
      * The messages of one page that start a reply: those no agent wrote, and those of the reader's parent in the inbox
-     * of its assignment.
+     * of its assignment while that work still stands.
      *
      * @param  list<WaitingMessage>  $page
      * @param  string  $readerId
@@ -75,12 +77,16 @@ final readonly class ReplyTriggerResolver
     {
         $agentIds = $this->agentWriterIdsOf($page);
         $assignment = AgentAssignment::query()->forChildActor($readerId)->option();
+        $isActive = $assignment->filter($this->assignments->isActive(...))->isDefined();
         $triggers = [];
 
         foreach ($page as $message) {
             $isFromParent = $assignment->filter(self::briefedBy($message))->isDefined();
+            $isFromUser = ! in_array($message->writerId, $agentIds, true);
 
-            if ($isFromParent || ! in_array($message->writerId, $agentIds, true)) {
+            $isTrigger = $isFromParent ? $isActive : $isFromUser;
+
+            if ($isTrigger) {
                 $triggers[] = $message;
             }
         }

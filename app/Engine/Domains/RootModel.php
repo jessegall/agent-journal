@@ -15,6 +15,17 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 abstract class RootModel extends DomainModel
 {
     /**
+     * The records another part of the journal may open by their id or number: all of them, unless the model leaves some
+     * out.
+     *
+     * @return ModelQuery<static>
+     */
+    public static function offeredQuery(): ModelQuery
+    {
+        return static::query();
+    }
+
+    /**
      * The root with this id, locked for the running command; refused when there is none.
      */
     public static function findLockedOrFail(string $id): static
