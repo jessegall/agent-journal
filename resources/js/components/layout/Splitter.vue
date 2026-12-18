@@ -3,11 +3,9 @@ import { computed, ref } from "vue";
 import { translate } from "@shared/translate";
 
 /**
- * The shared edge between two panes: an 8 px hit strip with a 2 px line on hover, on focus and while dragged. The
- * ratio (0 to 1, the first pane's share) is clamped so each pane keeps 140 px of the span. The arrows along its
- * axis move it 5%, a double click resets it to 50%, and a pointer drag starts after 5 px and snaps to the middle within
- * 12 px of it, its line in the accent colour while it rests there. It stands at its ratio of the positioned parent it is
- * drawn in.
+ * The edge between two panes, dragged to change the ratio (0 to 1, the first pane's share); each pane keeps 140 px. The
+ * arrows move it 5%, a double click resets it to 50%, and a drag snaps to the middle within 12 px. It is placed in the
+ * nearest positioned parent.
  */
 
 // ----------[ Setup ]----------

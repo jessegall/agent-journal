@@ -10,10 +10,8 @@ import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData, StateTone } from "@/generated/types/core";
 
 /**
- * A record's card that folds to one line: its icon with its state as a mark, what it is called, its title while folded
- * and its one value, which together open and fold it. The place's own buttons stand beside them, `openControls` only
- * while it is open. A change of its record's state washes the card in the state's colour once. The place that shows
- * it draws its frame.
+ * A record's card that folds to one line with its icon, state, name and one value. The buttons given to it stand beside
+ * them, `openControls` only while it is open. A changed state colours the card once; its parent draws the frame.
  */
 
 // ----------[ Setup ]----------

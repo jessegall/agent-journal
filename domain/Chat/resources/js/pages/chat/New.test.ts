@@ -47,6 +47,7 @@ const form = {
     ],
     defaultProfile: "p1",
     projectLabel: "Project",
+    otherWaysLabel: "Other ways",
     noProjectLabel: "No project",
     noProjectLine: "Start without project files",
     projects: [],
@@ -118,7 +119,13 @@ function nameOf(view: VueWrapper): unknown {
 function page(changes: Partial<NewChatFormData> = {}) {
     const props = { title: "New chat", hasTopBar: true, form: { ...form, ...changes } };
 
-    return shallowMount(New, { props, global: { renderStubDefaultSlot: true } });
+    return shallowMount(New, {
+        props,
+        global: {
+            renderStubDefaultSlot: true,
+            stubs: { NewChatFolder: false, NewChatSettings: false, NewChatStart: false, NewChatWays: false },
+        },
+    });
 }
 
 beforeEach(() => {

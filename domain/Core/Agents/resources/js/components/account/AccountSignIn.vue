@@ -7,9 +7,8 @@ import { openSignInTab } from "./signInTab";
 import { onlyWayOf } from "./signInWays";
 import AccountLoginStep from "./AccountLoginStep.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import OutcomeNotice from "../feedback/OutcomeNotice.vue";
+import AccountConnected from "./AccountConnected.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
-import Field from "@components/form/Field.vue";
 import { sign_in as signInPageRoute } from "@generated/routes/accounts";
 import { cancel as cancelLoginRoute } from "@generated/routes/accounts/logins";
 import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
@@ -177,20 +176,14 @@ function cancelRunningLogin(): void {
         <div class="flex min-h-[420px] flex-1 flex-col">
             <SwitchCase :value="shownStep">
                 <template #connected>
-                    <div class="flex flex-1 flex-col px-4 py-3.5">
-                        <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
-                            <b class="font-medium [overflow-wrap:anywhere] text-text">{{ chosen?.mark.label }}</b>
-                            <template v-if="connectedAccount" #after>
-                                <form class="mt-3 w-full max-w-xs text-left" data-account-name @submit.prevent="finish">
-                                    <Field
-                                        v-model="nameForm.label"
-                                        :label="dialog.nameLabel"
-                                        :error="nameForm.errors.label"
-                                    />
-                                </form>
-                            </template>
-                        </OutcomeNotice>
-                    </div>
+                    <AccountConnected
+                        v-model="nameForm.label"
+                        :dialog="dialog"
+                        :provider-label="chosen?.mark.label"
+                        :is-named="connectedAccount !== null"
+                        :error="nameForm.errors.label"
+                        @finish="finish"
+                    />
                 </template>
                 <template #choose>
                     <div class="flex flex-1 flex-col gap-4 px-4 py-3.5">

@@ -23,7 +23,22 @@ final readonly class PagePollValidator extends CodeValidator
     /**
      * The poll.
      */
-    private const string POLL = '/\busePoll\b|\brouter\s*\.\s*poll\b/';
+    private const string POLL = '/\busePoll\s*\(|\brouter\s*\.\s*poll\b/';
+
+    /**
+     * A poll of one named value.
+     */
+    private const string POLL_OF_VALUE = '/^usePoll\(\w+, \{ only: \["(\w+)"\] \}/';
+
+    /**
+     * The page values no event announces, each with what writes it outside the journal.
+     */
+    private const array UNANNOUNCED_VALUES = [
+        'services' => 'Docker starts and stops the containers',
+        'serviceLog' => 'a container prints its log',
+        'updateLog' => 'the updater on the host prints its log',
+        'updateBar' => 'the updater on the host works on while the journal restarts',
+    ];
 
     /**
      * The timer.
@@ -61,7 +76,7 @@ final readonly class PagePollValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'page-polls:2';
+        return 'page-polls:3';
     }
 
     /**
@@ -118,7 +133,7 @@ final readonly class PagePollValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Let the server tell the page what changed instead of polling for it.';
+        return 'Let the server tell the page what changed instead of polling for it; a value no event can announce stands in UNANNOUNCED_VALUES.';
     }
 
     /**
@@ -175,7 +190,7 @@ final readonly class PagePollValidator extends CodeValidator
         self::regexMatchAll(self::TIMER, $code, $timers, PREG_OFFSET_CAPTURE);
 
         $offsets = [
-            ...array_column($polls[0], 1),
+            ...array_filter(array_column($polls[0], 1), static fn (int $offset): bool => ! self::pollsUnannounced(substr($script, $offset))),
             ...self::listenerOffsets($code, $script),
         ];
 
@@ -200,6 +215,14 @@ final readonly class PagePollValidator extends CodeValidator
         }
 
         return $offsets;
+    }
+
+    /**
+     * Whether the call polls a value that no event announces.
+     */
+    private static function pollsUnannounced(string $call): bool
+    {
+        return self::regexMatch(self::POLL_OF_VALUE, $call, $value) === 1 && isset(self::UNANNOUNCED_VALUES[$value[1]]);
     }
 
     /**
@@ -339,7 +362,7 @@ final readonly class PagePollValidator extends CodeValidator
                         [
                             '3',
                             '7',
-                            '1',
+                            '17',
                             '5',
                             '10',
                         ],
@@ -378,8 +401,8 @@ final readonly class PagePollValidator extends CodeValidator
                     [
                         'domain/Notes/resources/js/Notes.vue:3',
                         'domain/Notes/resources/js/Notes.vue:7',
-                        'resources/js/Refresh.ts:1',
                         'resources/js/Refresh.ts:10',
+                        'resources/js/Refresh.ts:17',
                         'resources/js/Refresh.ts:5',
                     ],
                     $this->findingsIn($root, [$root]),

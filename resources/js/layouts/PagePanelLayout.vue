@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from "vue";
-import MenuItem from "@components/menu/MenuItem.vue";
-import ViewMenu from "@components/menu/ViewMenu.vue";
 import { notePanelOpen, wasPanelClosed, wasPanelOpen } from "@shared/panelOpenState";
 import { providePanelViewOptions } from "@shared/panelViewOptions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import BesidePanel from "@components/layout/BesidePanel.vue";
+import PagePanelMenu from "@components/layout/PagePanelMenu.vue";
 import Splitter from "@components/layout/Splitter.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { useStoredNumber } from "@shared/useStoredNumber";
@@ -134,19 +133,7 @@ function visit(href: string | undefined): void {
                         </h2>
                     </template>
                     <template v-if="VIEW_OPTIONS.length > 0 || panel.closeHref">
-                        <ViewMenu
-                            icon="dots-vertical"
-                            :label="panel.label"
-                            :options="VIEW_OPTIONS"
-                            data-panel-menu
-                            @choose="(index, choice) => VIEW_OPTIONS[index]?.choose(choice)"
-                        >
-                            <template v-if="panel.closeHref">
-                                <MenuItem data-panel-close @click="visit(panel.closeHref)">
-                                    {{ panel.closeLabel }}
-                                </MenuItem>
-                            </template>
-                        </ViewMenu>
+                        <PagePanelMenu :panel="panel" :options="VIEW_OPTIONS" @close="visit(panel.closeHref)" />
                     </template>
                 </header>
                 <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto">

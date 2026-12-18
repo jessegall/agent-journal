@@ -38,7 +38,7 @@ const metaLine = computed(() => [props.meta, ...props.facts.slice(0, SHOWN_FACTS
 <template>
     <template v-if="isBar">
         <RecordHeaderBar :title="title" :meta="meta" :icon="icon">
-            <template v-if="$slots.actions" #actions><slot name="actions" /></template>
+            <template v-if="$slots.default" #actions><slot /></template>
         </RecordHeaderBar>
     </template>
     <template v-else>
@@ -62,9 +62,9 @@ const metaLine = computed(() => [props.meta, ...props.facts.slice(0, SHOWN_FACTS
                     </template>
                 </div>
             </div>
-            <template v-if="$slots.actions || navigation.close">
+            <template v-if="$slots.default || navigation.close">
                 <div class="flex flex-none flex-wrap items-center gap-2" data-reader-actions>
-                    <slot name="actions" />
+                    <slot />
                     <RecordClose class="@max-2xl:hidden" />
                 </div>
             </template>

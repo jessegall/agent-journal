@@ -9,10 +9,9 @@ import { dialogBackdrop, provideDialogPageClose } from "@shared/dialogPage";
 import type { DialogPageData, PageComponentData } from "@generated/types/core";
 
 /**
- * A dialog page: its body in a dialog over the page it was opened from. The spinner shows from the moment the dialog
- * opens until the body is ready; the body then fades in once the dialog has eased to its height, and moving to another
- * step fades the old body out first. Closing it opens that page again, or the dialog's own address
- * when it was opened on its own, with the values the dialog gives it.
+ * A dialog page: its body in a dialog over the page it was opened from, with a spinner until the body is ready and a fade
+ * between two steps. Closing it opens that page again with the dialog's values, or the dialog's close address when it was
+ * opened on its own.
  */
 
 // ----------[ Setup ]----------

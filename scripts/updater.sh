@@ -149,7 +149,7 @@ run_factory_reset() {
     (cd "$1" && exec sh ./scripts/factory-reset.sh) > "$2/reset.log" 2>&1 || :
 }
 
-# Tells the journal its update started, moved on a step or ended, so every open page shows it at once; a journal that
+# Notifies the journal that its update started, moved on a step or ended, so every open page shows it; a journal that
 # does not answer reads the status when its pages are next loaded.
 report_update() {
     (cd "$1" && docker compose exec -T app php artisan journal:update-reported) > /dev/null 2>&1 || :
@@ -240,7 +240,7 @@ write_status() {
         print_value started "${7:-}"
         print_value target "${8:-}"
         print_value finished "${9:-}"
-        # A running update writes this every second; a beat that stopped means the updater did.
+        # A running update writes this every second; a heartbeat that stopped means the updater did.
         print_value beat "$(date +%s)"
     } > "$1/status.new"
     mv -f "$1/status.new" "$1/status"

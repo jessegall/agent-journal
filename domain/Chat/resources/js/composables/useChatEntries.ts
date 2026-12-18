@@ -9,10 +9,9 @@ interface ChatEntryProps {
 }
 
 /**
- * The entries of one chat as they stand now. Inertia grows the pages as the reader scrolls, and can not keep a growing
- * list live; so the newest entries come beside them, read again by every event, and both are joined here by their place.
- * The generation goes up when a page replaced the others, so the scrolling starts again from that page. The arrived
- * ids are the entries others added below while the chat was open, which are shown arriving.
+ * The entries of one chat: the pages Inertia adds while the reader scrolls, joined by place with the newest entries, which
+ * every event reads again. The generation goes up when a page replaced the others; the arrived ids are the entries others
+ * added while the chat was open.
  */
 export function useChatEntries(props: ChatEntryProps): {
     entries: ShallowRef<ChatEntryData[]>;

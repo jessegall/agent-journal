@@ -107,6 +107,7 @@ return [
     'refused.not_linked' => 'No folder on your machine is linked yet.',
     'refused.worktree_not_removed' => 'This worktree has changed since it was checked. Look at it again before you delete it.',
     'refused.repository_not_started' => 'The Git repository of the new project could not be made. Try again.',
+    'refused.no_checkout' => 'A subagent works in your project folder, and this turn has none. Choose a project with project_checkouts_create, then dispatch in your next turn.',
 
     // ----------[ Running Storage Work ]----------
 
@@ -534,8 +535,4 @@ return [
     'docker.not_used' => 'Docker hasn’t run in this project yet. It starts when an agent uses it.',
     'docker.off' => 'Docker is off. Turn it on in this project.',
     'docker.deleted_too' => 'Its Docker images, containers and databases are deleted too. They cannot be restored.',
-
-    // ----------[ Dispatch ]----------
-
-    'dispatch.no_checkout' => 'A subagent works in your project folder, and this turn has none. Choose a project with project_checkouts_create, then dispatch in your next turn.',
 ];

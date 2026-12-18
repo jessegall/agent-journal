@@ -216,11 +216,11 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a dispatch of a subagent, with the reason and what to do.
+     * The refusal of a subagent whose agent has no project folder in this turn.
      */
-    public static function dispatch(string $reason): self
+    public static function noCheckout(): self
     {
-        return new self('project.dispatch.'.$reason, __('projects.dispatch.'.$reason));
+        return new self('project.no_checkout', __('projects.refused.no_checkout'));
     }
 
     /**

@@ -14,10 +14,9 @@ import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/gen
 import { translate } from "@shared/translate";
 
 /**
- * The dialog of a new record: the fields its form names, with the form's own texts, posted to the form's address. It
- * closes when the post is accepted; a refusal shows under the field it names. Each field starts with the value the form
- * gives it; mount the dialog anew each time it opens. A drafted dialog also takes a sentence an agent fills the fields
- * from.
+ * The dialog of a new record: the form's fields, posted to its address. It closes when the post is accepted and shows a
+ * refusal under its field. Mount it again each time it opens; a drafted dialog also takes a sentence for an agent to fill
+ * the fields from.
  */
 
 // ----------[ Setup ]----------

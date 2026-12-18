@@ -359,8 +359,9 @@ it("names an author only where another than the last one speaks, and ends a run 
 
 it("draws the agent's menu in the line below the message box only when the page hands it one", () => {
     const agentMenu = { label: "Agent", agent: { name: "Ada" } } as unknown as ChatAgentMenuData;
-    const handed = shallowMount(ChatConversation, { props: { conversation, entries: list(), agentMenu } });
-    const plain = shallowMount(ChatConversation, { props: { conversation, entries: list() } });
+    const global = { stubs: { ChatAgentLine: false } };
+    const handed = shallowMount(ChatConversation, { props: { conversation, entries: list(), agentMenu }, global });
+    const plain = shallowMount(ChatConversation, { props: { conversation, entries: list() }, global });
     const line = handed.get("[data-chat-agent-line]");
 
     expect(line.element.previousElementSibling).toBe(handed.findComponent(ChatComposer).element);

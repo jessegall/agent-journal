@@ -10,7 +10,10 @@ use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\InterpolatedStringPart;
+use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -26,7 +29,7 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
  * Finds a translation key that is looked up but stands in no language file, and one that stands in a language file but that no code
  * names.
  *
- * @phpstan-type KeyFact array{type: 'known'|'translated'|'named', key: string, position: string}
+ * @phpstan-type KeyFact array{type: 'known'|'translated'|'named'|'prefix'|'screen'|'parent'|'word', key: string, position: string}
  *
  * @extends CodeValidator<KeyFact>
  */
@@ -48,6 +51,36 @@ final readonly class TranslationKeyValidator extends CodeValidator
     private const string NAMED = 'named';
 
     /**
+     * The start of a key whose end is worked out, such as integrations.readiness followed by a status.
+     */
+    private const string PREFIX = 'prefix';
+
+    /**
+     * The prefix a terminal screen looks its texts up under, with the class of the screen.
+     */
+    private const string SCREEN = 'screen';
+
+    /**
+     * The class a terminal screen extends, with the class of the screen.
+     */
+    private const string PARENT = 'parent';
+
+    /**
+     * A word a terminal screen may look a text up by, with the class of the screen.
+     */
+    private const string WORD = 'word';
+
+    /**
+     * The folder of terminal screens.
+     */
+    private const string SCREEN_FOLDER = '/TerminalMenus/';
+
+    /**
+     * The shape of a key's start, with its last dot.
+     */
+    private const string KEY_START = '/^[a-z_]+(\.[a-z0-9_]+)*\.$/';
+
+    /**
      * The shape of a key.
      */
     private const string KEY = '/^[a-z_]+(\.[a-z0-9_]+)+$/';
@@ -59,6 +92,11 @@ final readonly class TranslationKeyValidator extends CodeValidator
      * A script's look-up of a text by its key, which stands under terminal_texts in the core language file.
      */
     private const string SCRIPT_TRANSLATION = '/\btext_of ([a-z][a-z0-9_.]*)/';
+
+    /**
+     * The start of a key a script ends with a value, such as text_of "install.cluster_step_$stage".
+     */
+    private const string SCRIPT_KEY_START = '/\btext_of "([a-z][a-z0-9_.]*)\$/';
 
     /**
      * The frontend translation.
@@ -83,7 +121,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'translation-keys:3';
+        return 'translation-keys:4';
     }
 
     /**
@@ -135,7 +173,12 @@ final readonly class TranslationKeyValidator extends CodeValidator
         if (str_ends_with($path, '.sh')) {
             preg_match_all(self::SCRIPT_TRANSLATION, $file->code, $translations);
 
-            return array_map(static fn (string $key): array => self::factOf(self::TRANSLATED, "core.terminal_texts.{$key}", $path), $translations[1]);
+            preg_match_all(self::SCRIPT_KEY_START, $file->code, $starts);
+
+            return [
+                ...array_map(static fn (string $key): array => self::factOf(self::TRANSLATED, "core.terminal_texts.{$key}", $path), $translations[1]),
+                ...array_map(static fn (string $start): array => self::factOf(self::PREFIX, "core.terminal_texts.{$start}", $path), $starts[1]),
+            ];
         }
 
         if (! str_ends_with($path, '.php')) {
@@ -151,7 +194,11 @@ final readonly class TranslationKeyValidator extends CodeValidator
             return array_map(static fn (string $key): array => self::factOf(self::KNOWN, "{$owner}.{$key}", $path), $keys);
         }
 
-        $facts = self::screenTextsOf($file, $path);
+        $facts = [
+            ...self::screenTextsOf($file, $path),
+            ...self::screenWordsOf($file),
+            ...self::keyStartsOf($file, $path),
+        ];
 
         foreach (NodeIndex::findInstanceOf($file->statements, String_::class) as $string) {
             if (preg_match(self::KEY, $string->value) === 1) {
@@ -177,10 +224,25 @@ final readonly class TranslationKeyValidator extends CodeValidator
             self::KNOWN => [],
             self::TRANSLATED => [],
             self::NAMED => [],
+            self::PREFIX => [],
+            self::SCREEN => [],
+            self::PARENT => [],
         ];
+        $words = [];
 
         foreach (array_merge(...array_values($facts)) as ['type' => $type, 'key' => $key, 'position' => $position]) {
-            $positions[$type][$key] = $position;
+            if ($type === self::WORD) {
+                $words[$position][] = $key;
+            } else {
+                $positions[$type][$key] = $position;
+            }
+        }
+
+        foreach ($positions[self::SCREEN] as $prefix => $screen) {
+            foreach (self::inheritedWordsOf($screen, $positions[self::PARENT], $words) as $word) {
+                $positions[self::NAMED]["{$prefix}.{$word}"] = $screen;
+                $positions[self::NAMED]["{$prefix}.{$word}_line"] = $screen;
+            }
         }
 
         $findings = [];
@@ -192,12 +254,97 @@ final readonly class TranslationKeyValidator extends CodeValidator
         }
 
         foreach (array_diff_key($positions[self::KNOWN], $positions[self::TRANSLATED], $positions[self::NAMED]) as $key => $position) {
-            $findings[] = "{$position}: no code looks {$key} up";
+            $isUnderPrefix = array_any(array_keys($positions[self::PREFIX]), static fn (string $start): bool => str_starts_with($key, $start));
+
+            if (! $isUnderPrefix) {
+                $findings[] = "{$position}: no code looks {$key} up";
+            }
         }
 
         sort($findings);
 
         return $findings;
+    }
+
+    /**
+     * The words of a screen and of every screen it inherits from.
+     *
+     * @param  string  $screen
+     * @param  array<string, string>  $parents
+     * @param  array<string, list<string>>  $words
+     * @return list<string>
+     */
+    private static function inheritedWordsOf(string $screen, array $parents, array $words): array
+    {
+        $found = [];
+        $class = $screen;
+
+        while ($class !== null) {
+            array_push($found, ...($words[$class] ?? []));
+            $class = $parents[$class] ?? null;
+        }
+
+        return $found;
+    }
+
+    /**
+     * The starts of keys in texts whose end is worked out, such as "integrations.readiness.{$this->value}".
+     *
+     * @param  ParsedFile  $file
+     * @param  string  $path
+     * @return list<KeyFact>
+     */
+    private static function keyStartsOf(ParsedFile $file, string $path): array
+    {
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, InterpolatedString::class) as $text) {
+            $start = $text->parts[0];
+
+            if ($start instanceof InterpolatedStringPart && preg_match(self::KEY_START, $start->value) === 1) {
+                $facts[] = self::factOf(self::PREFIX, $start->value, $path);
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * What a terminal screen says that the screens inheriting from it need: its prefix, the class it extends and its words.
+     *
+     * @param  ParsedFile  $file
+     * @return list<KeyFact>
+     */
+    private static function screenWordsOf(ParsedFile $file): array
+    {
+        $class = NodeIndex::findInstanceOf($file->statements, Class_::class)[0] ?? null;
+
+        if (! str_contains($file->path, self::SCREEN_FOLDER) || $class?->name === null) {
+            return [];
+        }
+
+        $screen = $class->name->toString();
+        $facts = [];
+
+        if ($class->extends !== null) {
+            $facts[] = self::factOf(self::PARENT, $screen, $class->extends->getLast());
+        }
+
+        foreach (NodeIndex::findInstanceOf([$class], MethodCall::class) as $call) {
+            if (self::screenTextNameOf($call) === 'line') {
+                $facts[] = self::factOf(self::WORD, 'line', $screen);
+            }
+        }
+
+        foreach (NodeIndex::findInstanceOf([$class], String_::class) as $text) {
+            $isPrefix = $text->getAttribute('parent') instanceof Return_ && preg_match(self::KEY, $text->value) === 1;
+
+            $facts[] = $isPrefix
+                ? self::factOf(self::SCREEN, $text->value, $screen)
+                : self::factOf(self::WORD, $text->value, $screen);
+        }
+
+        return $facts;
     }
 
     /**
@@ -276,7 +423,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     /**
      * One key with what the file does with it.
      *
-     * @param  'known'|'translated'|'named'  $type
+     * @param  'known'|'translated'|'named'|'prefix'|'screen'|'parent'|'word'  $type
      * @param  string  $key
      * @param  string  $position
      * @return KeyFact
@@ -330,6 +477,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
                             'tests/Fixtures/TranslationKeys/Notes.php:16: notes.missing stands in no language file',
                             'tests/Fixtures/TranslationKeys/NotesScreen.php:31: notes.screen.gone stands in no language file',
                             'tests/Fixtures/TranslationKeys/lang/en/notes.php: no code looks notes.left_over up',
+                            'tests/Fixtures/TranslationKeys/lang/en/notes.php: no code looks notes.pick.oldest up',
                         ],
                     ),
                 ];

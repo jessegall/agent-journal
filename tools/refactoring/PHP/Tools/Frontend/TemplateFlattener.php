@@ -409,6 +409,13 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
                             self::FOLDER.'/Left/resources/js/pages/notes/Create.vue',
                         ],
                     ),
+                    new ToolFixtureCase(
+                        'A piece that asks which slots its file was given is left.',
+                        new TemplateFlattener(),
+                        [
+                            self::FOLDER.'/Left/resources/js/pages/notes/Head.vue',
+                        ],
+                    ),
                 ];
             }
         };

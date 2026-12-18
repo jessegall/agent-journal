@@ -228,6 +228,7 @@ final class PieceDrafter
         }
 
         throw_if(str_contains($attribute->value, '$attrs'), MarkupLeft::because('it takes the attributes of its file'));
+        throw_if(str_contains($attribute->value, '$slots'), MarkupLeft::because('it asks which slots its file was given'));
 
         match (true) {
             $attribute->isListener() => $this->readListener($attribute),

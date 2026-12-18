@@ -13,3 +13,6 @@ function readAgain() {
 function searchAfterTyping() {
     setTimeout(() => load(search, {}), 250);
 }
+
+usePoll(1000, { only: ["notes"] });
+usePoll(1000, { only: ["services"] });

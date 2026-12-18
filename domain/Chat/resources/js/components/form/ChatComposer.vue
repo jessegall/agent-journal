@@ -9,10 +9,8 @@ import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 
 /**
- * The box a chat message is written in: one slim line until the text needs more room, then the text above its buttons
- * until it is emptied. Its one button sends what is written or, with nothing written, stops the turn that runs, and shows
- * only while it can. Enter sends only when the button would, and never stops; Escape cancels the reply first and, pressed
- * twice, stops the turn, its hint showing above the text while it shows.
+ * The box a chat message is written in, one line high until the text needs more. Its button sends the text or, without
+ * text, stops the running turn; Enter only sends. Escape cancels the reply first and, pressed twice, stops the turn.
  */
 
 // ----------[ Setup ]----------

@@ -114,7 +114,7 @@ is_linked_worktree() {
     [ "$own" != "$common" ]
 }
 
-# Runs the command as the agents' own user, so what Git writes is theirs.
+# Runs the command as the agents' own user, so that user owns what Git writes.
 as_agent() {
     HOME=/tmp setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$@"
 }

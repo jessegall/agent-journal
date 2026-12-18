@@ -4,8 +4,7 @@ import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useReadReceipts } from "../composables/useReadReceipts";
-import ChatAgentBar from "../components/display/ChatAgentBar.vue";
-import ChatAgentMenu from "../components/display/ChatAgentMenu.vue";
+import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
 import ChatComposer from "../components/form/ChatComposer.vue";
 import ChatRefusedMessage from "../components/form/ChatRefusedMessage.vue";
@@ -18,11 +17,9 @@ import { reactions as reactToMessage, store as writeChatMessage } from "@generat
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
- * The conversation of one chat: its messages and marks in order, a quiet line of time after a pause and the marks between
- * two messages as one line, following the newest, with the box to write in it and the agent's line under that. It fills
- * the page or the panel that holds it, and knows nothing of either; the agent's menu stands at its top when the page
- * hands it one. A message that was not sent comes back into the box
- * only while the box is as it was left; otherwise it waits beside it.
+ * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
+ * composer and the agent's line under them. A message that was not sent returns to the composer when that is still
+ * untouched, and waits beside it otherwise.
  */
 
 // ----------[ Types ]----------
@@ -418,16 +415,7 @@ async function openChat(): Promise<void> {
                 @stop="stopTurn"
             />
             <template v-if="agentBar || agentMenu">
-                <div class="flex h-7 min-w-0 items-center gap-3 px-1" data-chat-agent-line>
-                    <template v-if="agentBar">
-                        <ChatAgentBar :bar="agentBar" :activity="agentActivity" />
-                    </template>
-                    <template v-if="agentMenu">
-                        <span class="ml-auto flex flex-none" data-chat-agent-menu>
-                            <ChatAgentMenu :menu="agentMenu" />
-                        </span>
-                    </template>
-                </div>
+                <ChatAgentLine :bar="agentBar" :activity="agentActivity" :menu="agentMenu" />
             </template>
         </div>
     </div>

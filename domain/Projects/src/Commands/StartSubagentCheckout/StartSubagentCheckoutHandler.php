@@ -61,7 +61,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
             ->forRun($run)
             ->lockForUpdate()
             ->option()
-            ->getOrThrow(ProjectRefused::dispatch('no_checkout'));
+            ->getOrThrow(ProjectRefused::noCheckout());
 
         if ($data->mode->is(DispatchMode::Direct)) {
             return ProjectCheckout::createShare($childActor, $owner, CheckoutPlacement::reader($command->inboxId));

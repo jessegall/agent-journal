@@ -5,7 +5,7 @@ import { translate } from "@shared/translate";
 import type { ToastTone } from "@shared/toasts";
 
 /**
- * A notice card in the frame's corner: an icon in its tone, its text and Close, with a line along its foot that runs
+ * A notice card in the frame's corner: an icon in its tone, its text and Close, with a line along its bottom that runs
  * down while it waits to leave and stops while the pointer rests on it.
  */
 

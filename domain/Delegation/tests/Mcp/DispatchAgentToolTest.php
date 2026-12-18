@@ -212,7 +212,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $runId = $this->runOf($host->actorId, 'claude', None::create());
 
         $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK])
-            ->assertHasErrors([ProjectRefused::dispatch('no_checkout')->getMessage()]);
+            ->assertHasErrors([ProjectRefused::noCheckout()->getMessage()]);
 
         $this->assertDatabaseCount('agents', 1);
     }

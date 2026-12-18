@@ -10,10 +10,9 @@ import { optionIdIn } from "@components/list/optionIds";
 import { translate } from "@shared/translate";
 
 /**
- * A choice of one value: a field opening a panel as wide as itself with a list that scrolls, and a search field once it
- * holds more than SEARCH_FROM options, which finds names and lines. An option may carry an icon and a line, shown in a
- * taller row; the closed field shows the chosen option's icon, name and line. One row is highlighted at a time, moved
- * alike by the pointer and the keys: the arrows wrap, Home and End jump, Enter chooses, and Escape closes.
+ * A choice of one value: a field that opens a list as wide as itself, with a search field above more than SEARCH_FROM
+ * options. The pointer and the keys move one highlight: the arrows wrap, Home and End jump, Enter chooses and Escape
+ * closes.
  */
 
 // ----------[ Types ]----------

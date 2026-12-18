@@ -133,7 +133,7 @@ function restore(kept: ImageSaveData): void {
             :facts="[]"
             :is-bar="false"
         >
-            <template #actions><HeaderActions :actions="image.actions" /></template>
+            <HeaderActions :actions="image.actions" />
         </RecordHeader>
         <ReaderColumns class="flex-1" side-width="half" is-side-hidden-when-narrow>
             <div class="min-h-0 flex-1 overflow-y-auto">

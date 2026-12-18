@@ -2,7 +2,7 @@ import { ref } from "vue";
 
 // The toasts the frame's corner shows: any part of the app shows a short notice through them.
 
-/** What a toast tells: that something went well, that it went wrong, or only news. */
+/** The meaning of a toast: something went well, something went wrong, or only news. */
 export type ToastTone = "good" | "danger" | "info";
 
 /** One toast on screen. */

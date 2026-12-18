@@ -53,16 +53,11 @@ provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
                 :facts="reader.facts"
                 :is-bar="isBar"
             >
-                <template #actions>
-                    <template v-if="$slots.headerActions">
-                        <slot name="headerActions" />
-                    </template>
-                    <template v-else>
-                        <RecordActions :reader="reader" :has-page-primary="hasPagePrimary">
-                            <slot name="actions" />
-                        </RecordActions>
-                    </template>
-                </template>
+                <slot name="headerActions">
+                    <RecordActions :reader="reader" :has-page-primary="hasPagePrimary">
+                        <slot name="actions" />
+                    </RecordActions>
+                </slot>
             </RecordHeader>
         </template>
         <template v-if="hasContent || $slots.main">

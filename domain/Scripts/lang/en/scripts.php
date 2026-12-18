@@ -170,7 +170,6 @@ return [
     'frontend.flow.no' => 'no',
     'frontend.flow.yes' => 'yes',
     'frontend.reader.checks_as_you_type' => 'Checks as you type',
-    'frontend.reader.colours' => 'Colours',
     'frontend.reader.colours_of_the_editor' => 'Editor colours',
     'frontend.reader.editor' => 'Editor',
     'frontend.reader.compilation_panel.check' => 'Check',

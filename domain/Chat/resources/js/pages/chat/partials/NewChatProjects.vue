@@ -1,31 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import ListBox from "@components/list/ListBox.vue";
-import ListItemIcon from "@components/list/ListItemIcon.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
-import Icon from "@components/icon/Icon.vue";
-import type { IconName } from "@components/icon/Icon.vue";
+import NewChatProjectItem, { type ProjectItem } from "./NewChatProjectItem.vue";
 
 /**
  * The first step of a new chat: every project to start in, or none, until one is chosen; then the chosen one alone,
  * which opens the list again when pressed, with what the page puts under it.
  */
 
-// ----------[ Types ]----------
-
-type ProjectRow = {
-    value: string;
-    label: string;
-    line: string;
-    icon: IconName;
-    disabled?: boolean;
-};
-
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     label: string;
-    rows: ProjectRow[];
+    rows: ProjectItem[];
     chosen: string | null;
 }>();
 
@@ -41,11 +28,11 @@ const shownRows = computed(() => (isOpen.value ? props.rows : props.rows.filter(
 
 // ----------[ Methods ]----------
 
-function isChosen(row: ProjectRow): boolean {
+function isChosen(row: ProjectItem): boolean {
     return row.value === props.chosen;
 }
 
-function press(row: ProjectRow): void {
+function press(row: ProjectItem): void {
     if (!isOpen.value) {
         isOpen.value = true;
 
@@ -57,27 +44,20 @@ function press(row: ProjectRow): void {
 </script>
 
 <template>
-    <div class="rounded-card border border-border-2 bg-bg" data-new-chat-projects>
-        <ListBox size="bare" :label="label" class="p-1">
-            <template v-for="row in shownRows" :key="row.value">
-                <MenuItem
-                    option
-                    :checked="isOpen && isChosen(row)"
-                    :disabled="row.disabled"
-                    :data-new-chat-project="row.value"
-                    @click="press(row)"
-                >
-                    <template #leading>
-                        <ListItemIcon :name="row.icon" />
-                    </template>
-                    <span class="text-text">{{ row.label }}</span>
-                    <span class="text-meta text-text-3">{{ row.line }}</span>
-                    <template v-if="!isOpen" #trailing>
-                        <Icon name="chevron-down" :size="12" class="text-text-3" />
-                    </template>
-                </MenuItem>
-            </template>
-        </ListBox>
-        <slot />
+    <div class="flex flex-col gap-1.5" data-new-chat-row="project">
+        <span class="text-small text-text-3">{{ label }}</span>
+        <div class="rounded-card border border-border-2 bg-bg" data-new-chat-projects>
+            <ListBox size="bare" :label="label" class="p-1">
+                <template v-for="row in shownRows" :key="row.value">
+                    <NewChatProjectItem
+                        :project="row"
+                        :is-checked="isOpen && isChosen(row)"
+                        :is-alone="!isOpen"
+                        @click="press(row)"
+                    />
+                </template>
+            </ListBox>
+            <slot />
+        </div>
     </div>
 </template>
