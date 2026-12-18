@@ -558,12 +558,12 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     /**
      * Gives back every folder of the project the actor writes in.
      *
-     * @param  string  $actorId
+     * @param  Actor  $actor
      * @return list<StorageLock>
      */
-    public function releaseLocksOf(string $actorId): array
+    public function releaseLocksOf(Actor $actor): array
     {
-        $locks = $this->getStorageLocksOfActor($actorId)->values()->all();
+        $locks = $this->getStorageLocksOfActor($actor->getKey())->values()->all();
 
         foreach ($locks as $lock) {
             $lock->delete();
@@ -1263,6 +1263,22 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function dockerFoldersOf(ProjectStorage $storage): array
     {
         return $this->dockerStores->where('storage_id', $storage->id)->map->folder()->values()->all();
+    }
+
+    /**
+     * The project's name with what its files at the location are; none when it has no files there.
+     *
+     * @param  string  $location
+     * @return Option<string>
+     */
+    public function filesLabelAt(string $location): Option
+    {
+        return Option::fromValue($this->storages->firstWhere('location', $location))->map(
+            fn (ProjectStorage $storage): string => __('projects.unknown_volume.label', [
+                'project' => $this->name,
+                'files' => $storage->label(),
+            ]),
+        );
     }
 
     /**

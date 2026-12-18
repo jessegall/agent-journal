@@ -460,16 +460,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     /**
-     * The agent's parent while it is there; none for an agent without one or whose parent was deleted.
-     *
-     * @return Option<Agent>
-     */
-    public function findParent(): Option
-    {
-        return $this->parent_id->flatMap(self::agentWithId(...));
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -656,17 +646,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
 
         return $this->driver::driverOn($account)
             ->getOrThrow(AgentRefused::accountUnusable($this->name, $account->label));
-    }
-
-    /**
-     * The agent with the id, while it is there.
-     *
-     * @param  string  $agentId
-     * @return Option<Agent>
-     */
-    private static function agentWithId(string $agentId): Option
-    {
-        return self::query()->whereKey($agentId)->option();
     }
 
     /**

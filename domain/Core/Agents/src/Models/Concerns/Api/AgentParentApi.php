@@ -25,6 +25,16 @@ trait AgentParentApi
     }
 
     /**
+     * The record's parent; none when it has none.
+     *
+     * @return Option<Agent>
+     */
+    public function findParent(): Option
+    {
+        return $this->parent()->option();
+    }
+
+    /**
      * Links the record's parent, without saving.
      *
      * @param  Agent|Option<Agent>  $agent

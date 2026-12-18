@@ -10,6 +10,7 @@ use App\Engine\Domains\Concerns\AssignsSequenceNumbers;
 use App\Engine\Domains\Concerns\ClearsOptions;
 use Closure;
 use Illuminate\Container\Container;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -60,6 +61,15 @@ abstract class DomainModel extends Model implements EventRaiser
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function newBelongsTo(Builder $query, Model $child, $foreignKey, $ownerKey, $relation)
+    {
+        return new OptionBelongsTo($query, $child, $foreignKey, $ownerKey, $relation);
+    }
 
     /**
      * Sets each value the Data was given on the column of its name. The closure gets every given value with the name of its

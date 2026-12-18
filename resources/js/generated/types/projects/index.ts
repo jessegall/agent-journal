@@ -806,7 +806,6 @@ readonly inspection: VolumeInspectionData | null,
 readonly agentName: string | null,
 readonly project: ProjectResource | null,
 readonly scratchVolume: ScratchVolumeResource | null,
-readonly storage: ProjectStorageResource | null,
 };
 export type UpdateProjectData = {
 readonly name?: string,

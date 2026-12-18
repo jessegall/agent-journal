@@ -12,6 +12,7 @@ use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DeletionData;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -25,6 +26,7 @@ use Domain\Projects\Http\Filters\UnusedFilesFilter;
 use Domain\Projects\Http\Resolvers\DeletedAgentFilesResolver;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\UnusedVolume;
+use Illuminate\Database\Eloquent\Collection;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -61,6 +63,20 @@ final class UnusedFilesPage extends ListPageLayout
     protected function query(): ListQuery
     {
         return new ListQuery(UnusedVolume::query()->notDeleted()->byName());
+    }
+
+    /**
+     * The items with the projects their labels name, read at once for the whole page.
+     *
+     * @param  list<UnusedVolume>  $records
+     * @return list<ListPageItemData>
+     */
+    #[Override]
+    protected function itemsOf(array $records): array
+    {
+        new Collection($records)->load('project.storages');
+
+        return parent::itemsOf($records);
     }
 
     /**

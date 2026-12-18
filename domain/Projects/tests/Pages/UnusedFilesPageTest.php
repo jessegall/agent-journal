@@ -19,8 +19,10 @@ use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 
@@ -126,6 +128,40 @@ final class UnusedFilesPageTest extends EngineTestCase
         }
     }
 
+    public function test_volumes_made_for_a_project_are_named_after_it_with_one_read_of_its_files(): void
+    {
+        $this->actor();
+        $this->agentsDocker();
+
+        $project = $this->projectIn('');
+        $volumes = [
+            $this->volumeStorage($project),
+            $this->volumeStorage($project),
+        ];
+
+        $data = RecordUnusedVolumesData::from([
+            'volumes' => array_map(self::leftVolumeOf(...), $volumes),
+        ]);
+
+        $this->dispatch(new RecordUnusedVolumesCommand($data));
+
+        DB::enableQueryLog();
+
+        $label = __('projects.unknown_volume.label', ['project' => $project->name, 'files' => $volumes[0]->label()]);
+
+        $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('results.items.0.label', $label)
+            ->where('results.items.1.label', $label)
+            ->where('results.items.0.href', route('projects.show', $project->id)));
+
+        $reads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'from "project_storages"'),
+        );
+
+        $this->assertCount(1, $reads);
+    }
+
     public function test_the_files_of_a_deleted_agent_show_what_is_in_them_before_their_delete_and_go_with_it(): void
     {
         $docker = new SeenDocker();
@@ -168,5 +204,20 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->has('results.items', 0));
+    }
+
+    /**
+     * The volume of the storage as the inspection writes it down, left after work.
+     *
+     * @return array<string, mixed>
+     */
+    private static function leftVolumeOf(ProjectStorage $storage): array
+    {
+        return [
+            'name' => $storage->location,
+            'fault' => VolumeFault::LeftAfterWork,
+            'madeAt' => '2026-12-09T09:24:16Z',
+            'projectId' => $storage->project_id,
+        ];
     }
 }

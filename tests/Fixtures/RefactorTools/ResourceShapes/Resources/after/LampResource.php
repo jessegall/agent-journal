@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\ResourceShapes\Resources;
 
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Tests\Fixtures\RefactorTools\ResourceShapes\Models\Bulb;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Tests\Fixtures\RefactorTools\ResourceShapes\Models\Bulb;
-use App\Engine\Data\Attributes\RelatedResourceOf;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use App\Engine\Attributes\Generated;
 

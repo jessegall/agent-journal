@@ -81,7 +81,7 @@ final readonly class UnusedVolumeFinder
     }
 
     /**
-     * The volume as the inspection writes it down when it is unused, with the project whose copy it is.
+     * The volume as the inspection writes it down when it is unused, with the project whose files it was made for.
      *
      * @param  VolumeInspection  $volume
      * @param  Option<ProjectStorage>  $storage
@@ -90,9 +90,7 @@ final readonly class UnusedVolumeFinder
     private static function unusedOf(VolumeInspection $volume, Option $storage = new None()): Option
     {
         foreach (self::faultOf($volume, $storage) as $fault) {
-            $copy = $storage->filter(static fn (): bool => $fault->is(VolumeFault::NotCurrent));
-
-            return new Some(UnusedVolumeData::of($volume, $fault, $copy->map(self::projectIdOf(...))));
+            return new Some(UnusedVolumeData::of($volume, $fault, $storage->map(self::projectIdOf(...))));
         }
 
         return None::create();

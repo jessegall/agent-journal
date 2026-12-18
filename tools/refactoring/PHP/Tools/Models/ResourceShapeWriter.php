@@ -35,8 +35,9 @@ use Tools\Refactoring\PHP\Tools\CodeGenerator;
 /**
  * Fixes what ResourceShapeValidator finds: writes every model's Resource, marked #[Generated], from the model: the id and
  * every other id first, then each other column the model does not hide, then each relation marked #[RelatedResourceOf],
- * a to-many one a collection of the related Resources and a single one an Option of the related Resource. A property that
- * is no column or relation is kept last, for a person to look at. Takes no arguments.
+ * a to-many one a collection of the related Resources and a single one an Option of the related Resource. A relation the
+ * model no longer has goes; any other property that is no column or relation is kept last, for a person to look at. Takes
+ * no arguments.
  */
 final class ResourceShapeWriter extends CodeGenerator
 {
@@ -209,7 +210,8 @@ final class ResourceShapeWriter extends CodeGenerator
         }
 
         $expectedNames = array_map(static fn (ResourceProperty $property): string => $property->name, $properties);
-        $extras = array_values(array_diff_key($existing, array_flip($expectedNames)));
+        $unknown = array_diff_key($existing, array_flip($expectedNames));
+        $extras = array_values(array_filter($unknown, self::isKept(...)));
         $columns = [];
         $relations = [];
 
@@ -286,6 +288,16 @@ final class ResourceShapeWriter extends CodeGenerator
     private static function isOwnAttribute(AttributeGroup $group): bool
     {
         return ! in_array($group->attrs[0]->name->getLast(), self::WRITTEN_ATTRIBUTES, true);
+    }
+
+    /**
+     * Whether a parameter the model gives no property for stays: one a person declared, never a relation the tool wrote.
+     */
+    private static function isKept(Param $parameter): bool
+    {
+        $ownGroups = array_filter($parameter->attrGroups, self::isOwnAttribute(...));
+
+        return count($ownGroups) === count($parameter->attrGroups);
     }
 
     /**
@@ -431,7 +443,7 @@ final class ResourceShapeWriter extends CodeGenerator
             {
                 return [
                     new ToolFixtureCase(
-                        'A Resource is given every column of its model and every relation, an Option of a related Resource or a collection of them; its own attributes and a property that is no column stay.',
+                        'A Resource is given every column of its model and every relation, an Option of a related Resource or a collection of them; its own attributes and a property that is no column stay, and a relation its model no longer has goes.',
                         new ResourceShapeWriter(),
                         [
                             'tests/Fixtures/RefactorTools/ResourceShapes/Models/Lamp.php',

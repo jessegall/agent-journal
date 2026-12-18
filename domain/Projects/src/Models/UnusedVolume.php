@@ -24,7 +24,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -47,7 +46,6 @@ use Override;
  * @property-write string|Option<string> $agent_name
  * @property-read Project|null $project
  * @property-read ScratchVolume|null $scratchVolume
- * @property-read ProjectStorage|null $storage
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byName()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
@@ -116,16 +114,6 @@ final class UnusedVolume extends RootModel implements ListedRecord
     // ----------[ Relations ]----------
 
     /**
-     * The files of a project the volume holds.
-     *
-     * @return HasOne<ProjectStorage, $this>
-     */
-    public function storage(): HasOne
-    {
-        return $this->hasOne(ProjectStorage::class, 'location', 'name');
-    }
-
-    /**
      * The record of the own folder of the deleted agent whose files the volume holds.
      *
      * @return BelongsTo<ScratchVolume, $this>
@@ -157,7 +145,9 @@ final class UnusedVolume extends RootModel implements ListedRecord
             return __('projects.unknown_volume.agent_label', ['name' => $agentName]);
         }
 
-        return $this->findStorage()->map(self::labelOf(...))->getOrElse($this->name);
+        return Option::fromValue($this->project)
+            ->flatMap(fn (Project $project): Option => $project->filesLabelAt($this->name))
+            ->getOrElse($this->name);
     }
 
     /**
@@ -176,16 +166,6 @@ final class UnusedVolume extends RootModel implements ListedRecord
     public function toListItem(): ListPageItemData
     {
         return UnusedVolumeListItemData::from($this);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * The project's name with what its files are.
-     */
-    private static function labelOf(ProjectStorage $storage): string
-    {
-        return __('projects.unknown_volume.label', ['project' => $storage->root->name, 'files' => $storage->label()]);
     }
 
     // ----------[ Scopes ]----------

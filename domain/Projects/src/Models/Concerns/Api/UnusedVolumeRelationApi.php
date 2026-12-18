@@ -12,7 +12,6 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait UnusedVolumeRelationApi
 {
-    use UnusedVolumeStorageApi;
     use UnusedVolumeScratchVolumeApi;
     use UnusedVolumeProjectApi;
 }

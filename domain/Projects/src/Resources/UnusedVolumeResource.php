@@ -13,7 +13,6 @@ use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -36,7 +35,6 @@ final class UnusedVolumeResource extends JournalResource
      * @param  Option<string>  $agentName
      * @param  Option<ProjectResource>  $project
      * @param  Option<ScratchVolumeResource>  $scratchVolume
-     * @param  Option<ProjectStorageResource>  $storage
      */
     public function __construct(
         #[Ulid]
@@ -54,7 +52,5 @@ final class UnusedVolumeResource extends JournalResource
         public readonly Option $project,
         #[RelatedResourceOf(ScratchVolume::class)]
         public readonly Option $scratchVolume,
-        #[RelatedResourceOf(ProjectStorage::class)]
-        public readonly Option $storage,
     ) {}
 }
