@@ -10,6 +10,7 @@ use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RecordToolkitAttempt\RecordToolkitAttemptCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ProbeStatus;
+use Domain\Toolkits\Events\ToolkitBuildStepFinished;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
@@ -72,6 +73,17 @@ final class RecordToolkitAttemptTest extends EngineTestCase
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Ready));
         $this->assertSame(['fd', 'rg'], $this->build->publishedTools());
+    }
+
+    public function test_a_finished_install_step_is_kept_and_told_while_the_build_goes_on(): void
+    {
+        $this->claim($this->build, 'secret-1');
+        $this->recordEvents();
+
+        $this->finishStep($this->build, 1, 'secret-1', 'step-1');
+
+        $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Building));
+        $this->assertRaisedTimes(ToolkitBuildStepFinished::class, 1);
     }
 
     public function test_missing_evidence_interrupts_and_a_failed_install_or_required_probe_fails(): void

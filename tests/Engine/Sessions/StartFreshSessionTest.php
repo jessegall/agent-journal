@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Data\SessionVersionData;
+use App\Engine\Sessions\Events\AgentSessionForgotten;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -26,10 +27,12 @@ final class StartFreshSessionTest extends EngineTestCase
 
         $this->recordSession($agent, ExecDriver::class, 'codex-1', None::create());
         $this->endOpenRuns();
+        $this->recordEvents();
 
         $this->dispatch(new StartFreshSessionCommand($agent->getKey(), $claude->id, SessionVersionData::from(['version' => 1])));
 
         $this->assertSame(['codex-1'], AgentSession::query()->pluck('provider_session_id')->all());
+        $this->assertRaised(AgentSessionForgotten::class);
     }
 
     public function test_a_session_that_changed_since_it_was_shown_is_kept(): void

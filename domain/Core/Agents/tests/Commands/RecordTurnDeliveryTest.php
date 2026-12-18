@@ -9,6 +9,9 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Events\TurnDeliveryDeleted;
+use Domain\Core\Agents\Events\TurnDeliveryMoved;
+use Domain\Core\Agents\Events\TurnDeliveryReduced;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\InboxesApi;
@@ -26,11 +29,15 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
 
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)));
+
+        $this->recordEvents();
+
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Accepted)));
 
         $delivery = TurnDelivery::query()->sole();
 
         $this->assertSame([TurnDeliveryStatus::Accepted, 2], [$delivery->status, $delivery->version]);
+        $this->assertRaisedTimes(TurnDeliveryMoved::class, 1);
     }
 
     public function test_a_delivery_never_goes_back(): void
@@ -63,6 +70,9 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $takenObservation = $this->observedOf(['message-2', 'message-3'], TurnDeliveryStatus::Accepted);
 
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $waitingObservation));
+
+        $this->recordEvents();
+
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $takenObservation));
 
         $left = TurnDelivery::query()->forCause($waitingObservation->causeKey)->sole();
@@ -78,6 +88,8 @@ final class RecordTurnDeliveryTest extends EngineTestCase
             $left->status,
             $left->version,
         ]);
+
+        $this->assertRaised(TurnDeliveryReduced::class);
     }
 
     public function test_a_batch_that_took_every_waiting_message_ends_the_wait(): void
@@ -87,10 +99,14 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $takenObservation = $this->observedOf(['message-1', 'message-2'], TurnDeliveryStatus::Accepted);
 
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $waitingObservation));
+
+        $this->recordEvents();
+
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $takenObservation));
 
         $this->assertSame(1, TurnDelivery::query()->count());
         $this->assertTrue(TurnDelivery::query()->forCause($waitingObservation->causeKey)->option()->isEmpty());
+        $this->assertRaised(TurnDeliveryDeleted::class);
     }
 
     /**

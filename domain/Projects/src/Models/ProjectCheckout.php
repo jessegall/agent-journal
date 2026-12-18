@@ -19,6 +19,7 @@ use Domain\Projects\Dto\CheckoutPlacement;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Events\ProjectCheckoutAssigned;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCheckoutEnded;
@@ -252,6 +253,8 @@ final class ProjectCheckout extends RootModel
         $this->start_commit = $start->commit;
 
         $this->save();
+
+        $this->raise(new ProjectCheckoutAssigned($this->project_id, $this->project->number, $this->id));
     }
 
     // ----------[ Relations ]----------

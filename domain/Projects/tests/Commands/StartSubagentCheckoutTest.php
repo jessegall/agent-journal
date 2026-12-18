@@ -23,6 +23,7 @@ use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Events\ProjectCheckoutAssigned;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\ProjectCheckout;
@@ -81,6 +82,8 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
 
+        $this->recordEvents();
+
         $this->createCheckout($runId, $child, $inboxId, DispatchMode::Worktree);
 
         $this->assertDatabaseHas('project_checkouts', [
@@ -93,6 +96,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseMissing('project_checkouts', ['shared_from_id' => $checkout->id]);
+        $this->assertRaisedTimes(ProjectCheckoutAssigned::class, 1);
         Queue::assertPushed(PrepareProjectCheckout::class);
     }
 

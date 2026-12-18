@@ -16,6 +16,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Dto\AgentActivity;
 use App\Engine\Sessions\Dto\RecordAgentSession;
+use App\Engine\Sessions\Events\AgentSessionForgotten;
 use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
 use App\Engine\Sessions\Resources\AgentSessionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -120,6 +121,8 @@ final class AgentSession extends RootModel
         $this->assertIdle($activity);
 
         $this->delete();
+
+        $this->raise(new AgentSessionForgotten($this->id, $this->actor_id));
     }
 
     // ----------[ Getters ]----------

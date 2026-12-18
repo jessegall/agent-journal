@@ -27,6 +27,7 @@ use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitBuildChanged;
+use Domain\Toolkits\Events\ToolkitBuildStepFinished;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitBuildRelationApi;
 use Domain\Toolkits\Resources\ToolkitBuildResource;
@@ -493,6 +494,8 @@ final class ToolkitBuild extends RootModel
     {
         foreach ($observed->step as $step) {
             $attempt->recordStep(RecordAttemptStepData::from(['step' => $step]));
+
+            $this->raise(new ToolkitBuildStepFinished($this->id, $this->version, $this->status));
         }
 
         foreach ($observed->probe as $probe) {

@@ -10,6 +10,10 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Enums\ProgramImageStatus;
+use App\Engine\Sessions\Events\ProgramImageHeld;
+use App\Engine\Sessions\Events\ProgramImagePublished;
+use App\Engine\Sessions\Events\ProgramImageRemoved;
+use App\Engine\Sessions\Events\ProgramImageRetired;
 use App\Engine\Sessions\Exceptions\ProgramImageRefused;
 use App\Engine\Sessions\Models\Concerns\Api\ProgramImageRelationApi;
 use App\Engine\Sessions\Resources\ProgramImageResource;
@@ -121,6 +125,8 @@ final class ProgramImage extends RootModel
 
         $this->save();
 
+        $this->raise(new ProgramImagePublished($this->id));
+
         return $this;
     }
 
@@ -138,17 +144,21 @@ final class ProgramImage extends RootModel
 
         $useKey = $change->useKey->getOrThrow(ProgramImageRefused::missing($change->tag->get()));
 
-        foreach ($this->firstUseOfKey($useKey) as $use) {
-            $use->renew($change);
+        $held = $this->firstUseOfKey($useKey);
 
-            return $this;
+        foreach ($held as $use) {
+            $use->renew($change);
         }
 
-        $this->createUse($change);
+        if ($held->isEmpty()) {
+            $this->createUse($change);
 
-        $this->last_used_at = now();
+            $this->last_used_at = now();
 
-        $this->save();
+            $this->save();
+        }
+
+        $this->raise(new ProgramImageHeld($this->id));
 
         return $this;
     }
@@ -176,6 +186,8 @@ final class ProgramImage extends RootModel
 
         $this->save();
 
+        $this->raise(new ProgramImageRetired($this->id));
+
         return $this;
     }
 
@@ -188,6 +200,8 @@ final class ProgramImage extends RootModel
         $this->removed_at = now();
 
         $this->save();
+
+        $this->raise(new ProgramImageRemoved($this->id));
 
         return $this;
     }

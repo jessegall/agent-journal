@@ -12,6 +12,10 @@ use App\Engine\Sessions\Commands\RecordProgramImage\RecordProgramImageCommand;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Enums\ProgramImageStatus;
+use App\Engine\Sessions\Events\ProgramImageHeld;
+use App\Engine\Sessions\Events\ProgramImagePublished;
+use App\Engine\Sessions\Events\ProgramImageRemoved;
+use App\Engine\Sessions\Events\ProgramImageRetired;
 use App\Engine\Sessions\Exceptions\ProgramImageRefused;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\ProgramImage;
@@ -34,6 +38,8 @@ final class RecordProgramImageTest extends EngineTestCase
         $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
         $this->record(ImageOperation::Reserve, 'journal-image-2', 'owner-2');
 
+        $this->recordEvents();
+
         $first = $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1');
         $second = $this->record(ImageOperation::Publish, 'journal-image-2', 'owner-2');
 
@@ -41,6 +47,8 @@ final class RecordProgramImageTest extends EngineTestCase
 
         $this->assertSame($first->id, $second->id);
         $this->assertSame(['journal-image-1' => 'published', 'journal-image-2' => 'retired'], $statuses);
+        $this->assertRaisedTimes(ProgramImagePublished::class, 1);
+        $this->assertRaisedTimes(ProgramImageRetired::class, 1);
     }
 
     public function test_another_owner_is_refused(): void
@@ -70,11 +78,15 @@ final class RecordProgramImageTest extends EngineTestCase
     {
         $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
         $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1');
+
+        $this->recordEvents();
+
         $this->record(ImageOperation::Hold, 'journal-image-1', 'owner-1', useKey: 'run-1');
 
         $image = $this->record(ImageOperation::Hold, 'journal-image-1', 'owner-1', useKey: 'run-1');
 
         $this->assertSame(1, $image->countUses());
+        $this->assertRaised(ProgramImageHeld::class);
 
         $released = $this->record(ImageOperation::Release, 'journal-image-1', 'owner-1', useKey: 'run-1');
 
@@ -86,10 +98,13 @@ final class RecordProgramImageTest extends EngineTestCase
         $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
         $this->record(ImageOperation::Retire, 'journal-image-1', 'owner-1');
 
+        $this->recordEvents();
+
         $image = $this->record(ImageOperation::StampRemoval, 'journal-image-1', 'owner-1');
 
         $this->assertSame(ProgramImageStatus::Removed, $image->status);
         $this->assertTrue($image->removed_at->isDefined());
+        $this->assertRaised(ProgramImageRemoved::class);
     }
 
     public function test_a_session_keeps_its_image_receipt_through_the_database(): void

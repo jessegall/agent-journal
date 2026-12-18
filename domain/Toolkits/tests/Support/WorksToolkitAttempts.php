@@ -38,6 +38,14 @@ trait WorksToolkitAttempts
     }
 
     /**
+     * Reports that the attempt finished the install step.
+     */
+    protected function finishStep(ToolkitBuild $build, int $number, string $secret, string $step): void
+    {
+        $this->sendObservation($build, 'checkpoint', 0, $number, $secret, false, step: new Some($step));
+    }
+
+    /**
      * Reports the check of one program of the tool in the attempt.
      */
     protected function probe(
@@ -83,6 +91,7 @@ trait WorksToolkitAttempts
      * @param  string  $secret
      * @param  Option<ProgramProbeData>  $probe
      * @param  bool  $hasFailedInstall
+     * @param  Option<string>  $step
      * @return void
      */
     private function sendObservation(
@@ -93,6 +102,7 @@ trait WorksToolkitAttempts
         string $secret,
         bool $hasFailedInstall,
         Option $probe = new None(),
+        Option $step = new None(),
     ): void {
         $observation = AttemptObservation::from([
             'operation' => $operation,
@@ -100,7 +110,7 @@ trait WorksToolkitAttempts
             'number' => $number,
             'secret' => $secret,
             'release' => $this->app->make(InstalledCatalogueReader::class)->digest(),
-            'step' => None::create(),
+            'step' => $step,
             'probe' => $probe,
             'imageDigest' => new Some('sha256:'.str_repeat('f', 64)),
             'hasFailedInstall' => $hasFailedInstall,

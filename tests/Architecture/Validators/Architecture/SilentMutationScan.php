@@ -45,6 +45,16 @@ final readonly class SilentMutationScan extends CodeValidator
      */
     private const string RAISE = 'raise';
 
+    /**
+     * The base of a model reached only through its root, whose change raises the event.
+     */
+    private const string CHILD_MODEL = 'ChildModel';
+
+    /**
+     * The call that makes a child, which raises its own event.
+     */
+    private const string CHILD_CREATION = '/^create[A-Z]/';
+
     // ----------[ Rule ]----------
 
     /**
@@ -53,7 +63,7 @@ final readonly class SilentMutationScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'silent-mutations-2';
+        return 'silent-mutations-3';
     }
 
     /**
@@ -66,6 +76,10 @@ final readonly class SilentMutationScan extends CodeValidator
         $sections = ModelSectionScan::of($file->code);
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            if ($class->extends?->getLast() === self::CHILD_MODEL) {
+                continue;
+            }
+
             $methods = $this->methodsOf($class);
 
             foreach ($methods as $name => $method) {
@@ -162,7 +176,9 @@ final readonly class SilentMutationScan extends CodeValidator
      */
     private function raises(Node $call): bool
     {
-        return $this->calledName($call) === self::RAISE;
+        $name = $this->calledName($call);
+
+        return $name === self::RAISE || preg_match(self::CHILD_CREATION, $name) === 1;
     }
 
     /**
@@ -182,7 +198,8 @@ final readonly class SilentMutationScan extends CodeValidator
 
     /**
      * Every method of a model's Mutations section that writes the model's row raises a named event of its own, even when
-     * nothing listens to it yet; a model on the list in SilentModels.php is written by the framework outside any unit.
+     * nothing listens to it yet. A child model's change belongs to the change of its root, and one that makes a child is
+     * told by the child's event; a model on the list in SilentModels.php is written by the framework outside any unit.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase

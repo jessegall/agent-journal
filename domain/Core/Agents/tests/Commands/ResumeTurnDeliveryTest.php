@@ -11,6 +11,7 @@ use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Events\TurnDeliveryResumed;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
@@ -33,9 +34,13 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         $delivery = $this->waitingDelivery();
         $data = DeliveryVersionData::from(['version' => 1]);
 
+        $this->recordEvents();
+
         $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $data));
 
         $this->assertThrows(fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, $data)), AgentRefused::class);
+
+        $this->assertRaisedTimes(TurnDeliveryResumed::class, 1);
 
         Queue::assertPushed(ReplyToMessage::class, 1);
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2');

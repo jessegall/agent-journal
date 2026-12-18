@@ -12,6 +12,10 @@ use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Events\TurnDeliveryDeleted;
+use Domain\Core\Agents\Events\TurnDeliveryMoved;
+use Domain\Core\Agents\Events\TurnDeliveryReduced;
+use Domain\Core\Agents\Events\TurnDeliveryResumed;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Concerns\Api\TurnDeliveryRelationApi;
@@ -145,6 +149,8 @@ final class TurnDelivery extends RootModel
         $this->version++;
 
         $this->save();
+
+        $this->raise(new TurnDeliveryMoved($this->id, $this->actor_id, $this->inbox_id));
     }
 
     /**
@@ -164,6 +170,8 @@ final class TurnDelivery extends RootModel
 
         $this->save();
 
+        $this->raise(new TurnDeliveryResumed($this->id, $this->actor_id, $this->inbox_id));
+
         return new ReplyToMessage($this->actor_id, $this->inbox_id, (string) array_last($this->message_ids));
     }
 
@@ -182,6 +190,8 @@ final class TurnDelivery extends RootModel
         if ($left === []) {
             $this->delete();
 
+            $this->raise(new TurnDeliveryDeleted($this->id, $this->actor_id, $this->inbox_id));
+
             return;
         }
 
@@ -190,6 +200,8 @@ final class TurnDelivery extends RootModel
             $this->version++;
 
             $this->save();
+
+            $this->raise(new TurnDeliveryReduced($this->id, $this->actor_id, $this->inbox_id));
         }
     }
 
