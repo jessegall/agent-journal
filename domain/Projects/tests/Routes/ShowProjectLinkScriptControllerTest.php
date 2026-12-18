@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\MockServer;
@@ -145,7 +148,8 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $commit = $this->releaseIn($home);
         $linkAddress = $journal->address().'/link';
 
-        $script = $this->scriptFor($linkAddress, 'http://journal.test', "file://{$home}/repository", $commit);
+        $release = new Some($commit);
+        $script = $this->scriptFor($linkAddress, 'http://journal.test', "file://{$home}/repository", $release);
 
         File::put("{$home}/link.sh", $script);
 
@@ -438,7 +442,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         string $linkAddress,
         string $journalAddress,
         string $repository = 'file:///nowhere',
-        string $commit = '',
+        Option $commit = new None(),
     ): string {
         $view = base_path('domain/Projects/resources/views/project-link-script.blade.php');
 

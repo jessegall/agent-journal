@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
+use App\Engine\Options\Option;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\ViewerChannel;
@@ -81,7 +82,7 @@ final readonly class DataResolver implements InjectsPropertyValue
         array $properties,
         CreationContext $creationContext,
     ): mixed {
-        $read = $this->read(...);
+        $read = $this->sentValue(...);
 
         return match ($this->propertyTypeOf($dataProperty)) {
             ClosureLazy::class => Lazy::closure($read),
@@ -91,7 +92,7 @@ final readonly class DataResolver implements InjectsPropertyValue
             AlwaysProp::class => new AlwaysProp($read),
             LiveProp::class => $this->liveProperty($read),
             ScrollProp::class => new ScrollProp($read, self::SCROLLED_ITEMS, self::scrollOf(...)),
-            default => $read(),
+            default => $this->read(),
         };
     }
 
@@ -147,6 +148,20 @@ final readonly class DataResolver implements InjectsPropertyValue
     private static function broadcastNameOf(string $group): string
     {
         return '.'.LiveGroup::nameOf($group);
+    }
+
+    /**
+     * The value as the page is sent it: what an Option holds, or null for none; any other value as it is.
+     */
+    private function sentValue(): mixed
+    {
+        $value = $this->read();
+
+        if ($value instanceof Option) {
+            return $value->getOrElse(null);
+        }
+
+        return $value;
     }
 
     /**

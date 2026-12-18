@@ -28,7 +28,7 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const SECTION_PROPS = ["section", "changedSettings"];
+const SECTION_PROPS = ["section", "danger"];
 const SEARCH_PROPS = ["searchSections"];
 
 // ----------[ State ]----------
@@ -84,7 +84,11 @@ function clearSearch(): void {
                 </template>
             </PageHeader>
             <div class="flex min-h-0 flex-1">
-                <aside class="w-75 flex-none overflow-y-auto border-r border-line pb-4" scroll-region data-settings-sidebar>
+                <aside
+                    class="w-75 flex-none overflow-y-auto border-r border-line pb-4"
+                    scroll-region
+                    data-settings-sidebar
+                >
                     <SectionNavigation :groups="sectionGroups" :label="title" />
                 </aside>
                 <div class="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -99,16 +103,12 @@ function clearSearch(): void {
                         />
                     </template>
                     <template v-else>
-                        <SectionHeader
-                            :section="section"
-                            :changed-settings="changedSettings"
-                            :tabs="panel.tabs"
-                            :open-tab="panel.openKey"
-                        />
+                        <SectionHeader :section="section" :tabs="panel.tabs" :open-tab="panel.openKey" />
                         <SectionContent
                             v-bind="$attrs"
                             :section="section"
                             :section-component="sectionComponent"
+                            :section-footer-component="sectionFooterComponent"
                             :empty-text="emptyText"
                         />
                     </template>

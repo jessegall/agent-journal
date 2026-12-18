@@ -85,10 +85,27 @@ final readonly class UpdateFolder
     }
 
     /**
+     * Requests that the updater put the journal back to a bare new installation the next time it looks; refused while an
+     * update runs.
+     */
+    public function requestFactoryReset(CarbonImmutable $now): void
+    {
+        $this->writeRequest('factory-reset', $now);
+    }
+
+    /**
      * Requests that the updater install the newest version of the branch the next time it looks; refused while an
      * update runs.
      */
     public function requestUpdate(CarbonImmutable $now): void
+    {
+        $this->writeRequest('request', $now);
+    }
+
+    /**
+     * Writes the updater's request file of that name; refused while an update runs.
+     */
+    private function writeRequest(string $file, CarbonImmutable $now): void
     {
         if ($this->status()->isUpdating($now)) {
             throw UpdateRefused::alreadyRunning();
@@ -96,7 +113,7 @@ final readonly class UpdateFolder
 
         $this->files->ensureDirectoryExists($this->folder);
 
-        $this->files->put($this->folder.'/request', 'yes'.PHP_EOL);
+        $this->files->put("{$this->folder}/{$file}", 'yes'.PHP_EOL);
     }
 
     /**

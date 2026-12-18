@@ -1,4 +1,4 @@
-import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, ChangedSettingsData, SettingSearchSectionData } from '../core';
+import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
 import { AddAccountDialogData } from '../agents';
 import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
@@ -710,7 +710,7 @@ title: string,
 section?: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
-changedSettings?: ChangedSettingsData | null,
+sectionFooterComponent: PageComponentData | null,
 changedLabel: string,
 savingLabel: string,
 savedLabel: string,

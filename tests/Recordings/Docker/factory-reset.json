@@ -1,0 +1,66 @@
+[
+  {
+    "arguments": [
+      "compose",
+      "down",
+      "--volumes",
+      "--remove-orphans"
+    ],
+    "output": "",
+    "error": " Container journal-fake-web-1  Stopping\n Container journal-fake-web-1  Removed\n Network journal-fake_default  Removed\n",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "exec",
+      "-T",
+      "app",
+      "php",
+      "artisan",
+      "agent-images:build"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "exec",
+      "-T",
+      "app",
+      "php",
+      "artisan",
+      "migrate",
+      "--force"
+    ],
+    "output": "\n   INFO  Preparing database.  \n\n  Creating migration table ...................................... 16.41ms DONE\n\n   INFO  Running migrations.  \n\n  2026_12_10_100000_create_record_links_table .................... 4.06ms DONE\n  2026_12_10_100100_create_agent_sessions_table .................. 1.75ms DONE\n  2026_12_10_100110_create_driver_runs_table ..................... 2.17ms DONE\n  2026_12_10_100120_create_driver_run_hook_calls_table ........... 5.61ms DONE\n  2026_12_10_100200_create_accounts_table ........................ 1.56ms DONE\n  2026_12_10_100300_create_setting_values_table .................. 2.51ms DONE\n  2026_12_10_100400_create_processes_table ....................... 2.44ms DONE\n  2026_12_10_100500_create_actor_frames_table ................... 11.97ms DONE\n  2026_12_10_200000_create_actors_table .......................... 1.62ms DONE\n  2026_12_10_210000_create_agents_table .......................... 3.60ms DONE\n  2026_12_10_300000_create_inboxes_table ......................... 1.47ms DONE\n  2026_12_10_300001_create_inbox_members_table ................... 2.18ms DONE\n  2026_12_10_300002_create_messages_table ........................ 2.64ms DONE\n  2026_12_10_300003_create_message_readers_table ................. 2.18ms DONE\n  2026_12_10_300004_create_uploads_table ......................... 3.02ms DONE\n  2026_12_10_400000_create_tasks_table ........................... 2.27ms DONE\n  2026_12_10_400001_create_task_logs_table ....................... 3.34ms DONE\n  2026_12_10_500000_create_plans_table ........................... 5.28ms DONE\n  2026_12_10_600000_create_rules_table ........................... 2.26ms DONE\n  2026_12_10_610000_create_memories_table ........................ 2.14ms DONE\n  2026_12_10_620000_create_questions_table ....................... 2.32ms DONE\n  2026_12_10_630000_create_documents_table ....................... 2.37ms DONE\n  2026_12_10_640000_create_profiles_table ........................ 2.23ms DONE\n  2026_12_10_650000_create_skills_table .......................... 2.09ms DONE\n  2026_12_10_650001_create_skill_readers_table ................... 2.50ms DONE\n  2026_12_10_660000_create_reminders_table ....................... 1.94ms DONE\n  2026_12_10_670000_create_comments_table ........................ 1.83ms DONE\n  2026_12_10_680000_create_projects_table ........................ 1.70ms DONE\n  2026_12_10_690000_create_notifications_table ................... 2.00ms DONE\n  2026_12_10_700000_create_integration_accounts_table ............ 2.37ms DONE\n  2026_12_10_700000_create_users_table ........................... 1.54ms DONE\n  2026_12_10_700100_create_repository_imports_table .............. 2.43ms DONE\n  2026_12_10_710000_create_chat_marks_table ...................... 1.45ms DONE\n  2026_12_10_720000_create_scripts_table ......................... 1.38ms DONE\n  2026_12_11_060000_add_tool_columns_to_driver_run_hook_calls_table  1.08ms DONE\n  2026_12_11_100000_add_answers_comment_id_to_comments_table ..... 0.72ms DONE\n  2026_12_11_100000_add_is_required_to_skills_table .............. 0.86ms DONE\n  2026_12_11_110000_create_document_revisions_table .............. 2.26ms DONE\n  2026_12_11_110000_create_project_links_table ................... 2.13ms DONE\n  2026_12_11_120000_add_is_coordinator_to_profiles_table ......... 2.70ms DONE\n  2026_12_11_120000_add_key_digest_to_project_links_table ........ 0.87ms DONE\n  2026_12_11_130000_add_effort_and_project_to_agents_table ....... 0.75ms DONE\n  2026_12_11_140000_add_is_ended_to_driver_runs_table ............ 0.83ms DONE\n  2026_12_11_150000_create_account_logins_table .................. 1.42ms DONE\n  2026_12_11_160000_add_icon_and_details_to_chat_marks_table ..... 1.09ms DONE\n  2026_12_11_200000_create_driver_run_file_changes_table ......... 2.35ms DONE\n  2026_12_11_200010_add_driver_to_driver_runs_table .............. 1.08ms DONE\n  2026_12_11_230000_add_actor_to_accounts_table .................. 0.99ms DONE\n  2026_12_11_230010_require_account_on_agents_table .............. 2.18ms DONE\n  2026_12_11_300005_create_message_reactions_table ............... 1.81ms DONE\n  2026_12_11_300006_add_is_hidden_to_inbox_members_table ......... 0.84ms DONE\n  2026_12_12_100000_require_driver_on_driver_runs_table .......... 1.49ms DONE\n  2026_12_12_110000_require_effort_on_agents_table ............... 1.07ms DONE\n  2026_12_12_130000_rename_answers_comment_id_on_comments_table .. 0.75ms DONE\n  2026_12_12_130000_rename_answers_message_id_on_messages_table .. 0.73ms DONE\n  2026_12_12_140000_rename_rows_on_driver_run_file_changes_table . 0.73ms DONE\n  2026_12_12_150000_rename_items_to_entries_on_driver_run_file_changes_table  1.02ms DONE\n  2026_12_12_160000_rename_is_coordinator_on_profiles_table ...... 0.90ms DONE\n  2026_12_12_170000_rename_state_to_status_on_processes_table .... 0.82ms DONE\n  2026_12_12_210000_add_tool_call_id_to_chat_marks_table ......... 0.81ms DONE\n  2026_12_12_220000_create_shell_classification_schema .......... 19.97ms DONE\n  2026_12_12_700000_create_drafts_table .......................... 2.08ms DONE\n  2026_12_12_800000_add_working_copy_and_revisions_to_scripts .... 2.54ms DONE\n  2026_12_12_900000_add_refusal_to_driver_run_hook_calls_table ... 0.77ms DONE\n  2026_12_12_910000_add_name_to_processes_table .................. 0.83ms DONE\n  2026_12_12_920000_add_type_to_driver_runs_table ................ 0.87ms DONE\n  2026_12_12_930000_create_script_test_runs_table ................ 1.91ms DONE\n  2026_12_12_940000_give_every_script_a_revision_of_its_source ... 0.83ms DONE\n  2026_12_13_100000_create_actor_presences_table ................. 1.49ms DONE\n  2026_12_13_100000_name_the_record_of_chat_marks ................ 0.45ms DONE\n  2026_12_13_110000_add_first_and_last_name_to_users_table ....... 1.00ms DONE\n  2026_12_13_120000_add_two_factor_columns_to_users_table ........ 0.93ms DONE\n  2026_12_13_120000_create_chat_dock_items_table ................. 2.41ms DONE\n  2026_12_13_140000_add_answer_message_id_to_chat_marks_table .... 0.78ms DONE\n  2026_12_13_200000_refuse_waiting_drafts ........................ 0.28ms DONE\n  2026_12_13_210000_add_parent_to_actor_frames ................... 0.70ms DONE\n  2026_12_13_220000_store_installation_id ........................ 4.22ms DONE\n  2026_12_13_230000_create_project_storage_table ................. 3.13ms DONE\n  2026_12_14_100000_create_setup_runs_table ...................... 1.48ms DONE\n  2026_12_14_100000_create_storage_operations_table .............. 2.27ms DONE\n  2026_12_14_110000_add_report_to_project_links_table ............ 1.08ms DONE\n  2026_12_14_110000_drop_label_from_account_logins_table ......... 0.82ms DONE\n  2026_12_14_120000_add_name_to_actors_table ..................... 1.10ms DONE\n  2026_12_14_120000_add_note_to_project_storage_table ............ 1.18ms DONE\n  2026_12_14_120100_copy_agent_names_to_actors ................... 0.22ms DONE\n  2026_12_14_120200_move_message_frames_to_agents ................ 0.25ms DONE\n  2026_12_14_130000_add_identity_to_project_storage_table ........ 0.88ms DONE\n  2026_12_14_130000_create_agent_profiles_table .................. 2.12ms DONE\n  2026_12_14_140000_add_machine_to_project_links_table ........... 1.08ms DONE\n  2026_12_14_140000_add_working_folder_to_driver_runs_table ...... 1.14ms DONE\n  2026_12_14_140100_add_access_to_profiles_table ................. 0.93ms DONE\n  2026_12_14_140200_add_requirements_to_profiles_table ........... 1.04ms DONE\n  2026_12_14_140300_add_is_stop_requested_to_driver_runs_table ... 0.78ms DONE\n  2026_12_14_140400_add_key_to_profiles_table .................... 0.93ms DONE\n  2026_12_14_150000_add_text_to_profiles_table ................... 1.69ms DONE\n  2026_12_14_150000_add_text_to_skills_table ..................... 1.00ms DONE\n  2026_12_14_150100_add_effort_to_profiles_table ................. 1.00ms DONE\n  2026_12_14_160000_create_user_instructions_table ............... 1.56ms DONE\n  2026_12_14_170000_add_excluded_instructions_to_profiles_table .. 0.93ms DONE\n\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "up",
+      "-d",
+      "--no-build"
+    ],
+    "output": "",
+    "error": " Container journal-fake-postgres-1 Running \n Container journal-fake-app-1 Creating \n Container journal-fake-app-1 Created \n Container journal-fake-postgres-1 Waiting \n Container journal-fake-postgres-1 Healthy \n Container journal-fake-app-1 Starting \n Container journal-fake-app-1 Started ",
+    "exit": 0,
+    "serves": true
+  },
+  {
+    "arguments": [
+      "compose",
+      "up",
+      "-d",
+      "--wait",
+      "postgres"
+    ],
+    "output": "",
+    "error": " Network journal-fake_default Creating \n Network journal-fake_default Creating \n Network journal-fake_default Created \n Network journal-fake_default Created \n Container journal-fake-postgres-1 Creating \n Container journal-fake-postgres-1 Created \n Container journal-fake-postgres-1 Starting \n Container journal-fake-postgres-1 Started \n Container journal-fake-postgres-1 Waiting \n Container journal-fake-postgres-1 Healthy ",
+    "exit": 0
+  }
+]

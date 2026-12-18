@@ -18,6 +18,9 @@ use App\Http\Screens\Attributes\Route;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -48,15 +51,46 @@ final class SettingsPage extends SettingGroupPageLayout
     #[DataResolver(SetupsDataResolver::class, reloadSignals: [SetupRunEvent::class])]
     public LiveProp|SetupsData $setups;
 
+    /**
+     * The actions at the end of the page that cannot be undone: Reset all settings and Factory reset.
+     */
+    #[Computed]
+    public ClosureLazy|DangerSectionData $danger {
+        get => Lazy::closure($this->dangerOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function section(): SettingGroup
     {
         return SettingGroup::System;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function sectionContent(): Option
     {
         return Some::create(PageComponentData::ofPage(self::class, 'pages/settings/partials/SystemSummary'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function sectionFooter(): Option
+    {
+        return Some::create(PageComponentData::ofPage(self::class, 'pages/settings/partials/SystemDanger'));
+    }
+
+    /**
+     * The Danger section for the journal's settings as they are now.
+     */
+    private function dangerOf(): DangerSectionData
+    {
+        return DangerSectionData::ofSettings($this->settings->all());
     }
 }

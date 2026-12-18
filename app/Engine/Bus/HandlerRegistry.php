@@ -62,6 +62,7 @@ use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
+use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 
 /**
@@ -124,6 +125,7 @@ final class HandlerRegistry
         ListenEventCommand::class,
         PushRootStatesCommand::class,
         NotifyUpdateChangeCommand::class,
+        RequestFactoryResetCommand::class,
         RequestUpdateCommand::class,
     ];
 

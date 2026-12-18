@@ -10,10 +10,11 @@ use Override;
 use Spatie\LaravelData\DataPipes\DataPipe;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataClass;
+use Spatie\LaravelData\Support\DataProperty;
 
 /**
- * Gives None to each Option property a value class is handed null for or not handed at all, so an Option property needs
- * no default.
+ * Gives None to each Option property a value class is handed null for, and to each one that takes only an Option and
+ * was not handed at all, so such a property needs no default.
  */
 final class NullOptionDataPipe implements DataPipe
 {
@@ -30,13 +31,30 @@ final class NullOptionDataPipe implements DataPipe
     public function handle(mixed $payload, DataClass $class, array $properties, CreationContext $creationContext): array
     {
         foreach ($class->properties as $name => $property) {
-            $isMissing = ! isset($properties[$name]);
-
-            if ($isMissing && ! $property->type->isNullable && $property->type->acceptsType(Option::class)) {
+            if (self::isEmptyOption($property, $properties)) {
                 $properties[$name] = None::create();
             }
         }
 
         return $properties;
+    }
+
+    /**
+     * Whether the property takes an Option and was handed null, or takes only an Option and was handed nothing; a
+     * property that also takes a page prop is left for its resolver.
+     *
+     * @param  DataProperty  $property
+     * @param  array<array-key, mixed>  $properties
+     * @return bool
+     */
+    private static function isEmptyOption(DataProperty $property, array $properties): bool
+    {
+        $type = $property->type;
+        $isGivenNull = array_key_exists($property->name, $properties) && $properties[$property->name] === null;
+        $isMissing = ! array_key_exists($property->name, $properties);
+        $takesOnlyOption = count($type->getAcceptedTypes()) === 1;
+        $takesOption = ! $type->isNullable && $type->acceptsType(Option::class);
+
+        return $takesOption && ($isGivenNull || ($isMissing && $takesOnlyOption));
     }
 }

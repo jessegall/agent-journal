@@ -9,6 +9,7 @@ use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Models\SettingValue;
+use App\Engine\Settings\Settings;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
@@ -48,7 +49,12 @@ final class SettingsPageTest extends EngineTestCase
             ->where('section.settings', self::holdsOnlySystem(...))
             ->where('section.settingsLabel', null)
             ->where('sectionComponent.path', 'pages/settings/partials/SystemSummary')
-            ->where('changedSettings', null)
+            ->where('sectionFooterComponent.path', 'pages/settings/partials/SystemDanger')
+            ->where('danger.title', __('core.pages.settings.danger.title'))
+            ->where('danger.actions.0.title', __('core.pages.settings.danger.reset_settings.title'))
+            ->where('danger.actions.1.title', __('core.pages.settings.danger.factory_reset.title'))
+            ->where('danger.actions.1.action.isDangerous', true)
+            ->where('danger.actions.1.action.confirm', __('core.pages.settings.danger.factory_reset.confirm'))
             ->where('searchLabel', __('core.pages.settings.search_label'))
             ->where('panel.tabs', [])
             ->missing('searchSections')
@@ -173,7 +179,7 @@ final class SettingsPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_a_changed_setting_is_counted_and_reset_all_confirms_first_and_resets_it(): void
+    public function test_reset_all_settings_confirms_first_and_puts_every_changed_setting_back(): void
     {
         config(['journal.updates.folder' => sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4))]);
 
@@ -181,12 +187,12 @@ final class SettingsPageTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(UpdateFolder::AUTOMATIC, true));
 
-        $notice = trans_choice('core.pages.settings.reset_all.notice', 1, ['count' => 1]);
+        $notice = __('core.pages.settings.danger.reset_settings.notice');
+
+        $keys = array_column($this->app->make(Settings::class)->all(), 'key');
 
         $values = [
-            'keys' => [
-                UpdateFolder::AUTOMATIC,
-            ],
+            'keys' => $keys,
             'notice' => $notice,
         ];
 
@@ -196,10 +202,9 @@ final class SettingsPageTest extends EngineTestCase
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('section.settings.0.isChanged', true)
             ->where('section.settings.0.resetLabel', __('core.engine.settings.data.reset_label', ['default' => $off]))
-            ->where('changedSettings.text', trans_choice('core.pages.settings.changed_count', 1, ['count' => 1]))
-            ->where('changedSettings.resetAll.href', $href)
-            ->where('changedSettings.resetAll.method', 'post')
-            ->where('changedSettings.resetAll.confirm', trans_choice('core.pages.settings.reset_all.confirm', 1, ['count' => 1]))
+            ->where('danger.actions.0.action.href', $href)
+            ->where('danger.actions.0.action.method', 'post')
+            ->where('danger.actions.0.action.confirm', __('core.pages.settings.danger.reset_settings.confirm'))
             ->etc());
 
         $this->post($href)->assertRedirect();

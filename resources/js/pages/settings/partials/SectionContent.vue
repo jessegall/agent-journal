@@ -4,8 +4,8 @@ import SectionSettings from "./SectionSettings.vue";
 import type { PageComponentData, SettingGroupData } from "@/generated/types/core";
 
 /**
- * The open section's scrolling content: what the section shows above its settings, and the settings with their
- * controls.
+ * The open section's scrolling content: what the section shows above its settings, the settings with their controls,
+ * and what it shows below them.
  */
 
 // ----------[ Setup ]----------
@@ -13,6 +13,7 @@ import type { PageComponentData, SettingGroupData } from "@/generated/types/core
 defineProps<{
     section: SettingGroupData;
     sectionComponent: PageComponentData | null;
+    sectionFooterComponent: PageComponentData | null;
     emptyText: string;
 }>();
 
@@ -28,6 +29,9 @@ defineOptions({
         </template>
         <template v-if="section.settings.length > 0 || !sectionComponent || section.settingsLabel">
             <SectionSettings :section="section" :empty-text="emptyText" />
+        </template>
+        <template v-if="sectionFooterComponent">
+            <component :is="pageComponent(sectionFooterComponent)" v-bind="$attrs" />
         </template>
     </div>
 </template>

@@ -138,6 +138,32 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertContains('builder prune -af', $this->docker->calls());
     }
 
+    public function test_a_factory_reset_removes_the_services_with_their_data_and_starts_them_anew_on_an_empty_database(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/factory-reset.json');
+
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/updates";
+
+        touch("{$updates}/factory-reset");
+        touch("{$updates}/request");
+
+        $run = $this->round();
+
+        $calls = $this->docker->calls();
+        $removed = array_search('compose down --volumes --remove-orphans', $calls, true);
+        $migrated = array_search('compose exec -T app php artisan migrate --force', $calls, true);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertIsInt($removed);
+        $this->assertIsInt($migrated);
+        $this->assertLessThan($migrated, $removed);
+        $this->assertContains('compose up -d --no-build', $calls);
+        $this->assertFileDoesNotExist("{$updates}/factory-reset");
+        $this->assertFileDoesNotExist("{$updates}/request");
+        $this->assertFileDoesNotExist("{$folder}/ran");
+    }
+
     public function test_a_newer_commit_is_installed_by_itself_when_updating_automatically_is_on(): void
     {
         $folder = $this->installation();
@@ -235,6 +261,9 @@ final class UpdaterScriptTest extends EngineTestCase
         mkdir("{$folder}/storage/installation/updates", 0777, true);
 
         copy(dirname(__DIR__, 2).'/scripts/updater.sh', "{$folder}/scripts/updater.sh");
+        copy(dirname(__DIR__, 2).'/scripts/factory-reset.sh', "{$folder}/scripts/factory-reset.sh");
+        mkdir("{$folder}/scripts/lib");
+        copy(dirname(__DIR__, 2).'/scripts/lib/installation.sh', "{$folder}/scripts/lib/installation.sh");
 
         file_put_contents("{$folder}/.installed-commit", self::INSTALLED."\n");
         file_put_contents("{$folder}/update.sh", ": > ran\necho ".self::NEWEST." > .installed-commit\n");

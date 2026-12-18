@@ -8,7 +8,6 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Settings;
 use App\Http\Attributes\DataResolver;
@@ -16,7 +15,6 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\SectionLinkData;
 use App\Http\Data\SectionLinkGroupData;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\Settings\ChangedSettingsData;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Pages\Settings\SettingSearchSectionData;
 use App\Http\Pages\Settings\SettingSearchSectionsResolver;
@@ -101,12 +99,11 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * How many settings of the open section differ from their default, with the action that resets them all; none while
-     * every setting has its default.
+     * What the open section shows below its settings; none for a section without it.
      */
     #[Computed]
-    public ClosureLazy|ChangedSettingsData|null $changedSettings {
-        get => Lazy::closure($this->changedSettingsOf(...));
+    public PageComponentData|null $sectionFooterComponent {
+        get => $this->sectionFooter()->getOrElse(null);
     }
 
     /**
@@ -212,6 +209,16 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The component the open section shows below its settings; none by default.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function sectionFooter(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The panel the page has open; none for the section alone.
      *
      * @return Option<class-string<PanelScreen>>
@@ -299,28 +306,6 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         $closeHref = $this->openHref();
 
         return PagePanelData::ofChildScreens('settings', __('core.pages.settings.panel_label'), $tabs, $open, $closeHref);
-    }
-
-    /**
-     * How many settings of the open section differ from their default, with Reset all; none while none differs.
-     */
-    private function changedSettingsOf(): ChangedSettingsData|null
-    {
-        $changed = array_values(array_filter($this->openSection()->settings, self::isChanged(...)));
-
-        if ($changed === []) {
-            return null;
-        }
-
-        return ChangedSettingsData::ofSettings($changed);
-    }
-
-    /**
-     * Whether a user changed the setting from its default.
-     */
-    private static function isChanged(SettingData $setting): bool
-    {
-        return $setting->isChanged;
     }
 
     /**

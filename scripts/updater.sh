@@ -25,8 +25,8 @@ restart_when_replaced() {
     [ "$(cksum < "$1/scripts/updater.sh")" = "$2" ] || exec sh "$1/scripts/updater.sh"
 }
 
-# One round: looks for a newer commit when an hour passed or an update was asked for, then updates when asked, or when
-# updating automatically is on and a newer commit exists.
+# One round: looks for a newer commit when an hour passed or an update was asked for, then runs a factory reset when
+# asked, else updates when asked, or when updating automatically is on and a newer commit exists.
 run_round() {
     local folder=$1 updates=$2 installed newest requested=no
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf 'unknown')
@@ -35,6 +35,11 @@ run_round() {
     write_status "$updates" "$installed" "$newest" no "$(read_status_value "$updates" result)" "$(read_status_value "$updates" step)" \
         "$(read_status_value "$updates" started)" "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
     write_services "$folder" "$updates"
+    if [ -f "$updates/factory-reset" ]; then
+        rm -f -- "$updates/factory-reset" "$updates/request"
+        run_factory_reset "$folder" "$updates"
+        return
+    fi
     if [ "$requested" = yes ]; then
         rm -f -- "$updates/request"
         run_update "$folder" "$updates" "$installed" "$newest"
@@ -105,6 +110,11 @@ run_update() {
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
     report_update "$folder"
+}
+
+# Puts the journal back to a bare new installation, with what it prints kept beside the update's log.
+run_factory_reset() {
+    (cd "$1" && exec sh ./scripts/factory-reset.sh) > "$2/reset.log" 2>&1 || :
 }
 
 # Tells the journal its update started, moved on a step or ended, so every open page shows it at once; a journal that

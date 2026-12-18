@@ -218,3 +218,14 @@ allow_live_origins() {
     [ "$(read_setting JOURNAL_ON_SERVER)" = yes ] || return 0
     set_setting REVERB_ALLOWED_ORIGINS '*'
 }
+
+# Gives a fresh database its tables.
+prepare_database() {
+    docker compose exec -T app php artisan migrate --force
+}
+
+# Builds the agent images in the background, so a first sign-in finds them ready; a failed start only means it builds
+# then.
+build_agent_images() {
+    docker compose exec -T app php artisan agent-images:build || :
+}
