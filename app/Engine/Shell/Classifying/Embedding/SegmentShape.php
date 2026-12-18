@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\Embedding;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
@@ -134,7 +135,7 @@ final readonly class SegmentShape
      */
     private function isPlainWord(string $text): bool
     {
-        $digits = strlen((string) preg_replace('/\D/', '', $text));
+        $digits = strlen(MatchRemover::remove('/\D/', $text));
 
         return preg_match(self::PLAIN_WORD, $text) === 1 && $digits <= self::WORD_DIGIT_LIMIT;
     }

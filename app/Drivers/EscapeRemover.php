@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Parsing\MatchRemover;
+
 /**
  * Takes the colours and the cursor moves out of what a program printed in a terminal, so its words can be searched.
  */
@@ -26,6 +28,6 @@ final class EscapeRemover
     {
         $spaced = (string) preg_replace(self::GAPS, ' ', $output);
 
-        return (string) preg_replace(self::ESCAPES, '', $spaced);
+        return MatchRemover::remove(self::ESCAPES, $spaced);
     }
 }

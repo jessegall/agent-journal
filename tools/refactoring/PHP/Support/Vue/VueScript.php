@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Parsing\MatchRemover;
+
 /**
  * Says what each name of a Vue file's script stands for, with its type as far as the script writes it.
  */
@@ -243,8 +245,8 @@ final readonly class VueScript
             return $this->type($declared[1]);
         }
 
-        $returned = trim((string) preg_replace('/^\(\) =>\s*/', '', $function));
-        $path = (string) preg_replace('/\.value\b/', '', $returned);
+        $returned = trim(MatchRemover::remove('/^\(\) =>\s*/', $function));
+        $path = MatchRemover::remove('/\.value\b/', $returned);
 
         if ($this->isQuestion($returned)) {
             return $this->type('boolean');
@@ -260,7 +262,7 @@ final readonly class VueScript
     {
         do {
             $outer = $code;
-            $code = (string) preg_replace('/\([^()]*\)|\{[^{}]*\}/', '', $outer);
+            $code = MatchRemover::remove('/\([^()]*\)|\{[^{}]*\}/', $outer);
         } while ($code !== $outer);
 
         return ! str_contains($code, ' ? ') && preg_match('/^!|[=!]==|\s[<>]=?\s/', $code) === 1;

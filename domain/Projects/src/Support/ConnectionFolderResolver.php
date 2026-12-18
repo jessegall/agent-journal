@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 
 /**
  * Gives the name of the folder under .journal where a linked project keeps the journal's address and key.
@@ -23,7 +24,7 @@ final readonly class ConnectionFolderResolver
     {
         $host = (string) parse_url($journalAddress, PHP_URL_HOST);
         $lowerHost = strtolower($host);
-        $name = (string) preg_replace('/[^a-z0-9.-]/', '', $lowerHost);
+        $name = MatchRemover::remove('/[^a-z0-9.-]/', $lowerHost);
 
         if (Option::fromText($name)->isEmpty()) {
             return self::DEFAULT_FOLDER_NAME;

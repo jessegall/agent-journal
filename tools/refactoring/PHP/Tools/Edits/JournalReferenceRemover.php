@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use Override;
 use ReflectionMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -90,7 +91,7 @@ final class JournalReferenceRemover extends RefactorTool
     private static function bracketWithoutReferences(array $match): string
     {
         $inside = trim($match[1], " \t\n,;");
-        $remaining = trim((string) preg_replace(self::REFERENCE, '', $match[1]), " \t\n,;");
+        $remaining = trim(MatchRemover::remove(self::REFERENCE, $match[1]), " \t\n,;");
 
         if (preg_match(self::EXAMPLE, $match[1]) === 1 || $remaining === $inside) {
             return $match[0];

@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Frontend;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Parsing\MatchRemover;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -79,7 +80,7 @@ final class DerivedPropertyMover extends RefactorTool
         $files->write($path, self::withValue($child->get(), $property));
 
         $withoutStatement = Str::remove($property->statement->code."\n", $parent->code);
-        $withoutProperty = (string) preg_replace('/\s+'.preg_quote($attribute, '/').'/', '', $withoutStatement);
+        $withoutProperty = MatchRemover::remove('/\s+'.preg_quote($attribute, '/').'/', $withoutStatement);
 
         $files->write($parent->path, ComponentScript::tidied($withoutProperty));
     }

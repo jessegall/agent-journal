@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus\Attributes\Concerns;
 
 use App\Engine\Bus\Command;
+use App\Engine\Parsing\MatchRemover;
 use App\Engine\Reflection\ReflectedProperty;
 
 /**
@@ -37,7 +38,7 @@ trait AccessesCommandProperty
     {
         $name = (string) preg_replace('/Ids$/', 's', $this->property->name());
 
-        return (string) preg_replace('/Id$/', '', $name);
+        return MatchRemover::remove('/Id$/', $name);
     }
 
     /**

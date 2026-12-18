@@ -35,6 +35,14 @@ final class Gate
     }
 
     /**
+     * The visitor's name without its digits.
+     */
+    public function lettersOf(string $name): string
+    {
+        return (string) preg_replace('/\d/', '', $name);
+    }
+
+    /**
      * The answer to a visitor who may not pass.
      */
     public function refusal(): Response

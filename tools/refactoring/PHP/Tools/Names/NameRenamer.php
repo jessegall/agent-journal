@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Names;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -210,9 +211,9 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      */
     private function planPhpName(DeclaredName $declared, array &$types, array &$members): void
     {
-        $shortName = ltrim((string) preg_replace('/^.*::|\(\)$/', '', $declared->name), '$');
+        $shortName = ltrim(MatchRemover::remove('/^.*::|\(\)$/', $declared->name), '$');
         $renamed = $this->replacedWord($shortName);
-        $location = (string) preg_replace('/:\d+$/', '', $declared->location);
+        $location = MatchRemover::remove('/:\d+$/', $declared->location);
         $file = str_starts_with($location, $this->root.'/') ? substr($location, strlen($this->root) + 1) : $location;
         $isType = in_array($declared->declarationType, self::TYPE_TYPES, true);
         $movedTo = ClassNameText::namespaceOf($declared->owner).'\\'.$renamed;
@@ -249,7 +250,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      */
     private function frontendLine(DeclaredName $declared): string
     {
-        $shortName = (string) preg_replace('/^.*::/', '', $declared->name);
+        $shortName = MatchRemover::remove('/^.*::/', $declared->name);
 
         return "{$declared->location} {$shortName} ".$this->replacedWord($shortName);
     }

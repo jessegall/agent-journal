@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
@@ -102,7 +103,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
 
             $text = $document->getText();
             $quoted = preg_quote($this->tag, '/');
-            $stripped = (string) preg_replace('/(\n \*)?\n \* '.$quoted.'[^\n]*/', '', $text);
+            $stripped = MatchRemover::remove('/(\n \*)?\n \* '.$quoted.'[^\n]*/', $text);
 
             if ($stripped === $text) {
                 continue;

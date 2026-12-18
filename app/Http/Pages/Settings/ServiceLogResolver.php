@@ -6,6 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Parsing\MatchRemover;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Data\LogLineData;
 use App\Http\Data\ServiceLogData;
@@ -90,7 +91,7 @@ final readonly class ServiceLogResolver implements PageResolver
      */
     private static function lineOf(string $printed): LogLineData
     {
-        $line = (string) preg_replace(self::COLOUR_CODE, '', $printed);
+        $line = MatchRemover::remove(self::COLOUR_CODE, $printed);
         $fields = explode(' ', $line, 2);
         $hasTime = count($fields) === 2 && preg_match('/^\d{4}-\d{2}-\d{2}T/', $fields[0]) === 1;
 

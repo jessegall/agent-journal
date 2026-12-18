@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support\Vue;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use Closure;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\StyleClassReader;
@@ -441,7 +442,7 @@ final readonly class ComponentDrafter
             $given[] = $matching;
         }
 
-        $property = self::camel((string) preg_replace('/^aria-/', '', $name));
+        $property = self::camel(MatchRemover::remove('/^aria-/', $name));
         $word = self::wordOf($elements[0]);
         $isNamed = $property === 'name' && $elements[0]->isComponent();
 
@@ -721,7 +722,7 @@ final readonly class ComponentDrafter
         foreach (array_merge(...$filled) as $node) {
             $isComponent = $node instanceof VueElement && $node->isComponent();
 
-            $names[] = $isComponent ? strtolower((string) preg_replace('/^.*(?=[A-Z])/', '', $node->tag)) : null;
+            $names[] = $isComponent ? strtolower(MatchRemover::remove('/^.*(?=[A-Z])/', $node->tag)) : null;
         }
 
         $shared = array_values(array_unique($names));
@@ -883,8 +884,8 @@ final readonly class ComponentDrafter
             return true;
         }
 
-        $withoutTexts = (string) preg_replace('/\'[^\']*\'|"[^"]*"/', '', $attribute->value ?? '');
-        $withoutKeys = (string) preg_replace('/(?<=[{,])\s*[\w$]+\s*:|\b(?:true|false|null|undefined)\b/', '', $withoutTexts);
+        $withoutTexts = MatchRemover::remove('/\'[^\']*\'|"[^"]*"/', $attribute->value ?? '');
+        $withoutKeys = MatchRemover::remove('/(?<=[{,])\s*[\w$]+\s*:|\b(?:true|false|null|undefined)\b/', $withoutTexts);
 
         return ! $attribute->isDirective() && $attribute->value !== null && preg_match('/[A-Za-z_$`]/', $withoutKeys) !== 1;
     }
@@ -944,7 +945,7 @@ final readonly class ComponentDrafter
             preg_match('/^h[1-6]$/', $element->tag) === 1 => 'title',
             $element->tag === 'p' => 'text',
             $element->tag === 'span' => 'label',
-            $element->isComponent() => lcfirst((string) preg_replace('/^.*(?=[A-Z])/', '', $element->tag)),
+            $element->isComponent() => lcfirst(MatchRemover::remove('/^.*(?=[A-Z])/', $element->tag)),
             default => 'content',
         };
     }

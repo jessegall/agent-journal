@@ -7,6 +7,7 @@ namespace App\Engine\Instructions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Exceptions\InstructionRefused;
+use App\Engine\Parsing\MatchRemover;
 
 /**
  * Fills the placeholders of a text for an actor: a line whose placeholder has no value goes, and a word nobody fills is
@@ -127,7 +128,7 @@ final readonly class PlaceholderFiller
             return [];
         }
 
-        $outsideCode = (string) preg_replace(self::CODE_SPAN, '', $line);
+        $outsideCode = MatchRemover::remove(self::CODE_SPAN, $line);
 
         preg_match_all(self::PLACEHOLDER, $outsideCode, $found);
 

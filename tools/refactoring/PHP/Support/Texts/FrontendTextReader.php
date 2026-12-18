@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use App\Engine\Parsing\MatchRemover;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\FrontendTextScan;
 
@@ -198,7 +199,7 @@ final class FrontendTextReader
      */
     private function saysSomething(string $words): bool
     {
-        $withoutArguments = (string) preg_replace('/:[a-z_]+/', '', $words);
+        $withoutArguments = MatchRemover::remove('/:[a-z_]+/', $words);
         $hasWord = preg_match(FrontendTextScan::WHOLE_WORD, $withoutArguments) === 1;
         $isStyle = preg_match('/^[^\p{Lu}]*\b[a-z]+-[a-z0-9\[]+/u', $withoutArguments) === 1;
         $isCode = preg_match('/\w extends \w|\w\.\w+\(|^#|^\p{Lu}+$/u', $words) === 1;

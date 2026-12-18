@@ -7,6 +7,7 @@ namespace Domain\Projects\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
@@ -267,10 +268,10 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private static function repositoryOf(string $remote): string
     {
-        $withoutScheme = (string) preg_replace('#^[a-z+]+://#i', '', $remote);
-        $withoutUser = (string) preg_replace('#^[^@/]+@#', '', $withoutScheme);
+        $withoutScheme = MatchRemover::remove('#^[a-z+]+://#i', $remote);
+        $withoutUser = MatchRemover::remove('#^[^@/]+@#', $withoutScheme);
         $withSlash = (string) preg_replace('#^([^/:]+):(?!\d)#', '$1/', $withoutUser);
-        $address = (string) preg_replace('#(\.git)?/*$#', '', $withSlash);
+        $address = MatchRemover::remove('#(\.git)?/*$#', $withSlash);
         $familiarPrefix = self::FAMILIAR_HOST.'/';
 
         if (str_starts_with($address, $familiarPrefix)) {

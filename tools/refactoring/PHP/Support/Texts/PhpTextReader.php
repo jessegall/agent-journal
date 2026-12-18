@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Parsing\MatchRemover;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -318,7 +319,7 @@ final readonly class PhpTextReader
      */
     private function isDockerfile(string $words): bool
     {
-        $withoutPlaceholders = (string) preg_replace('/:[a-z_]+/', '', $words);
+        $withoutPlaceholders = MatchRemover::remove('/:[a-z_]+/', $words);
 
         return preg_match(self::DOCKERFILE_LINE, $withoutPlaceholders) === 1;
     }
@@ -569,7 +570,7 @@ final readonly class PhpTextReader
      */
     private function hasWords(string $words): bool
     {
-        $withoutArguments = (string) preg_replace('/:[a-z_]+/', '', $words);
+        $withoutArguments = MatchRemover::remove('/:[a-z_]+/', $words);
 
         return preg_match('/\p{L}{2,}/u', $withoutArguments) === 1;
     }

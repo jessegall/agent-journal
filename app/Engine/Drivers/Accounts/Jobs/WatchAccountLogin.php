@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Parsing\MatchRemover;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -136,7 +137,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
             return __('core.engine.drivers.accounts.jobs.watch_login.timed_out');
         }
 
-        $plain = (string) preg_replace('/\x1b\[[0-9;?]*[A-Za-z]/', '', $output);
+        $plain = MatchRemover::remove('/\x1b\[[0-9;?]*[A-Za-z]/', $output);
         $rawLines = preg_split('/\R/', $plain) ?: [];
         $lines = array_values(array_filter(array_map(trim(...), $rawLines)));
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -84,7 +85,7 @@ final class SectionDividerWriter extends RefactorTool
         $lines = explode("\n", $code);
 
         foreach ($rewrites as $number => $divider) {
-            $indent = (string) preg_replace('/\S.*$/', '', $lines[$number - 1]);
+            $indent = MatchRemover::remove('/\S.*$/', $lines[$number - 1]);
 
             $lines[$number - 1] = $indent.$divider;
         }

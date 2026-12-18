@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 
 /**
  * Takes folders out of a text, so its paths read as written inside them.
@@ -47,7 +48,7 @@ final readonly class FolderRemover
     private static function withoutFolder(string $text, string $name): string
     {
         $folder = preg_quote($name, '~');
-        $relative = (string) preg_replace("~(?<![\\w./-]){$folder}/(?=[\\w.*-])~", '', $text);
+        $relative = MatchRemover::remove("~(?<![\\w./-]){$folder}/(?=[\\w.*-])~", $text);
 
         return (string) preg_replace("~(?<![\\w./-]){$folder}/?(?![\\w./-])~", '.', $relative);
     }

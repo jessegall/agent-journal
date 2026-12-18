@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
@@ -129,7 +130,7 @@ final readonly class MarkPreviewFilter
      */
     private static function cleaned(string $text): string
     {
-        return (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $text);
+        return MatchRemover::remove('/[\x00-\x1F\x7F]/u', $text);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -138,7 +139,7 @@ final class MethodExtraction
     {
         $lineStart = (int) strrpos(substr($code, 0, $position), "\n") + 1;
 
-        return (string) preg_replace('/\S.*$/s', '', substr($code, $lineStart, $position - $lineStart));
+        return MatchRemover::remove('/\S.*$/s', substr($code, $lineStart, $position - $lineStart));
     }
 
     /**
@@ -183,7 +184,7 @@ final class MethodExtraction
         // A method's template type, such as TModel of Model (method ...), is written as its bound.
         $described = (string) preg_replace('/\b[A-Z]\w* of ([\w\\\\]+) \((?:[^()]|\(\))*\)/', '$1', $described);
         // A subtracted type, such as mixed~false, is no type a doc comment can write: its base stands for it.
-        $described = (string) preg_replace('/~(\([^()]*(?:\([^()]*\)[^()]*)*\)|[\w\\\\]+)/', '', $described);
+        $described = MatchRemover::remove('/~(\([^()]*(?:\([^()]*\)[^()]*)*\)|[\w\\\\]+)/', $described);
         $natives = [];
 
         preg_match_all('/\\\\?[A-Z][A-Za-z0-9_]*(?:\\\\[A-Za-z0-9_]+)+/', $described, $named);
@@ -192,7 +193,7 @@ final class MethodExtraction
 
         foreach (self::unionPieces($described) as $piece) {
             $piece = (string) preg_replace('/^(static|\$this)\((.+)\)$/', '$2', $piece);
-            $base = (string) preg_replace('/[<{(].*$/s', '', $piece);
+            $base = MatchRemover::remove('/[<{(].*$/s', $piece);
 
             $native = match (true) {
                 $piece === 'null' => 'null',
@@ -265,7 +266,7 @@ final class MethodExtraction
      */
     private static function scalarTypeOf(string $piece): string|null
     {
-        $base = (string) preg_replace('/<.*$/s', '', $piece);
+        $base = MatchRemover::remove('/<.*$/s', $piece);
 
         return match (true) {
             preg_match('/^(int|positive-int|negative-int|non-negative-int|non-positive-int)$/', $base) === 1 => 'int',

@@ -7,6 +7,7 @@ namespace Tools\Refactoring\PHP\Tools\Data;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Parsing\MatchRemover;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Comment\Doc;
@@ -19,6 +20,7 @@ use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\BooleanNot;
+use PhpParser\Node\Expr\Cast;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\ConstFetch;
@@ -182,6 +184,7 @@ final class BlankStringWriter extends RefactorTool
             $this->writeTextRemovals(...),
             $this->writeTextOptions(...),
             $this->writeSameValueQuestions(...),
+            $this->writeMatchRemovals(...),
             $this->dropBlankResponseBodies(...),
             $this->dropJoinGlue(...),
             $this->listHandFixes(...),
@@ -1007,6 +1010,50 @@ final class BlankStringWriter extends RefactorTool
         self::replace($file, new NodeReplacement($comparison, $answer));
 
         $file->import(Option::class);
+    }
+
+    /**
+     * Makes every text cast of preg_replace() with a blank replacement MatchRemover::remove(), which gives the same text.
+     */
+    private function writeMatchRemovals(CodebaseTree $tree): void
+    {
+        foreach ($tree->files(['preg_replace(']) as $file) {
+            if (! BlankStringReader::isJudged($file->path, $tree->root())) {
+                continue;
+            }
+
+            foreach ($file->findInstances(Cast\String_::class, self::isBlankPatternReplace(...)) as $cast) {
+                /** @var FuncCall $call */
+                $call = $cast->expr;
+                $arguments = $call->getArgs();
+                $removal = new StaticCall(new Name('MatchRemover'), 'remove', [
+                    $arguments[0],
+                    $arguments[2],
+                ]);
+
+                self::replace($file, new NodeReplacement($cast, $removal));
+
+                $file->import(MatchRemover::class);
+            }
+        }
+    }
+
+    /**
+     * Whether the cast reads preg_replace() of three plain arguments as a text, the replacement a blank string.
+     */
+    private static function isBlankPatternReplace(Cast\String_ $cast): bool
+    {
+        $call = $cast->expr;
+        $isReplace = $call instanceof FuncCall && $call->name instanceof Name
+            && $call->name->toLowerString() === 'preg_replace' && ! $call->isPartialFunctionApplication();
+
+        if (! $isReplace || count($call->args) !== 3) {
+            return false;
+        }
+
+        $arguments = $call->getArgs();
+
+        return array_all($arguments, self::isPlainArgument(...)) && BlankStringReader::isBlank($arguments[1]->value);
     }
 
     /**

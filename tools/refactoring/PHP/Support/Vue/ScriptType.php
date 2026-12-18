@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Parsing\MatchRemover;
+
 /**
  * A TypeScript type as it is written in one file, whose imports and declarations give its names.
  */
@@ -35,7 +37,7 @@ final readonly class ScriptType
      */
     public function names(): array
     {
-        $withoutTexts = (string) preg_replace('/"[^"]*"|\'[^\']*\'|[\w$]+\??(?=\s*:)/', '', $this->written);
+        $withoutTexts = MatchRemover::remove('/"[^"]*"|\'[^\']*\'|[\w$]+\??(?=\s*:)/', $this->written);
 
         preg_match_all('/(?<![\w.$])[A-Z]\w*/', $withoutTexts, $names);
 

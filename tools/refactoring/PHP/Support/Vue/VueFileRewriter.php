@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Vue;
 
+use App\Engine\Parsing\MatchRemover;
 use Tools\Refactoring\PHP\Support\SourceEdit;
 
 /**
@@ -60,7 +61,7 @@ final readonly class VueFileRewriter
 
         $statement = substr($file->code, $import->start, $import->end - $import->start);
         $rest = substr_replace($file->code, '', $import->start, $import->end - $import->start);
-        $isUsed = preg_match("/\\b{$name}\\b/", (string) preg_replace(self::COMMENT, '', $rest)) === 1;
+        $isUsed = preg_match("/\\b{$name}\\b/", MatchRemover::remove(self::COMMENT, $rest)) === 1;
 
         if ($isUsed) {
             return $file->code;

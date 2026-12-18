@@ -6,6 +6,7 @@ namespace Tests\Fixtures\RefactorTools\BlankStrings;
 
 use App\Engine\Options\Option;
 use Illuminate\Http\Response;
+use App\Engine\Parsing\MatchRemover;
 
 /**
  * A gate that reads a name a visitor may leave out and answers without a body.
@@ -32,6 +33,14 @@ final class Gate
     public function isGuest(Option $visitor, Option $guest, string $host): bool
     {
         return $visitor->isSameAs($guest) && !$visitor->isSameAs(Option::fromText($host));
+    }
+
+    /**
+     * The visitor's name without its digits.
+     */
+    public function lettersOf(string $name): string
+    {
+        return MatchRemover::remove('/\d/', $name);
     }
 
     /**
