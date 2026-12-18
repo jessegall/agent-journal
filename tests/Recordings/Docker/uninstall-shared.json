@@ -1,0 +1,35 @@
+[
+  {
+    "arguments": [
+      "ps",
+      "-a",
+      "--format",
+      "{{.Label \"com.docker.compose.project\"}}"
+    ],
+    "output": "journal-fake\nother-app\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "volume",
+      "ls",
+      "--format",
+      "{{.Label \"com.docker.compose.project\"}}"
+    ],
+    "output": "journal-fake\n\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "down",
+      "--volumes",
+      "--remove-orphans"
+    ],
+    "output": "",
+    "error": " Container journal-fake-web-1  Stopping\n Container journal-fake-web-1  Removed\n Network journal-fake_default  Removed\n",
+    "exit": 0
+  }
+]

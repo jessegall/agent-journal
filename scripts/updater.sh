@@ -25,8 +25,8 @@ restart_when_replaced() {
     [ "$(cksum < "$1/scripts/updater.sh")" = "$2" ] || exec sh "$1/scripts/updater.sh"
 }
 
-# One round: looks for a newer commit when an hour passed or an update was asked for, then runs a factory reset when
-# asked, else updates when asked, or when updating automatically is on and a newer commit exists.
+# One round: looks for a newer commit when an hour passed or an update was asked for, then runs an uninstall or a factory
+# reset when asked, else updates when asked, or when updating automatically is on and a newer commit exists.
 run_round() {
     local folder=$1 updates=$2 installed newest requested=no
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf 'unknown')
@@ -35,6 +35,10 @@ run_round() {
     write_status "$updates" "$installed" "$newest" no "$(read_status_value "$updates" result)" "$(read_status_value "$updates" step)" \
         "$(read_status_value "$updates" started)" "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
     write_services "$folder" "$updates"
+    write_docker_alone "$folder" "$updates"
+    if [ -f "$updates/uninstall" ]; then
+        run_uninstall "$folder" "$updates"
+    fi
     if [ -f "$updates/factory-reset" ]; then
         rm -f -- "$updates/factory-reset" "$updates/request"
         run_factory_reset "$folder" "$updates"
@@ -110,6 +114,34 @@ run_update() {
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
     report_update "$folder"
+}
+
+# Removes the journal from the machine, and Docker when the request asks for it; the updater ends with it.
+run_uninstall() {
+    local removes_docker
+    removes_docker=$(cat "$2/uninstall")
+    # Docker goes only while it still holds nothing but this journal, as written this round.
+    [ "$(cat "$2/docker-alone")" = yes ] || removes_docker=no
+    rm -f -- "$2/uninstall" "$2/request" "$2/factory-reset"
+    exec sh "$1/scripts/uninstall.sh" "$removes_docker" > /dev/null 2>&1
+}
+
+# Writes whether Docker holds nothing but this journal's containers and volumes and can be removed without a password,
+# so the uninstall offers to remove it too.
+write_docker_alone() {
+    local project alone=no
+    project=$(read_installation_setting "$1" COMPOSE_PROJECT_NAME "")
+    if holds_only_project "$project" && (cd "$1" && . ./scripts/lib/docker-removal.sh && can_remove_docker); then
+        alone=yes
+    fi
+    printf '%s\n' "$alone" > "$2/docker-alone"
+}
+
+# Whether every container and volume Docker holds belongs to the Compose project.
+holds_only_project() {
+    local labels
+    labels=$({ docker ps -a --format '{{.Label "com.docker.compose.project"}}' && docker volume ls --format '{{.Label "com.docker.compose.project"}}'; } 2> /dev/null) || return 1
+    [ "$(printf '%s\n' "$labels" | grep -cvx -- "$1")" -eq 0 ]
 }
 
 # Puts the journal back to a bare new installation, with what it prints kept beside the update's log.

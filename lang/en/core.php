@@ -185,6 +185,7 @@ return [
 
     'controllers.publishing.published' => 'Publishing. Each agent gets the changes from its next turn.',
     'controllers.settings.request_update' => 'The update starts within a minute. The journal restarts briefly.',
+    'controllers.settings.request_uninstall' => 'The journal is being uninstalled.',
     'controllers.setup.confirm_two_step.wrong_code' => 'That code didn\'t work. Try the newest one from the app.',
     'controllers.sign_in.confirm_code.wrong_code' => 'That code didn\'t work. Please try again.',
 
@@ -508,6 +509,14 @@ return [
     'pages.settings.danger.reset_settings.notice' => 'All settings are back to their defaults.',
     'pages.settings.danger.reset_settings.title' => 'Reset all settings',
     'pages.settings.danger.title' => 'Danger',
+    'pages.settings.danger.uninstall.confirm' => 'Uninstall :name?',
+    'pages.settings.danger.uninstall.docker_hint' => 'Docker holds nothing else, so it can go too.',
+    'pages.settings.danger.uninstall.docker_label' => 'Also uninstall Docker',
+    'pages.settings.danger.uninstall.label' => 'Uninstall',
+    'pages.settings.danger.uninstall.line' => 'Removes the journal from this machine: its data, its containers and volumes, and its folder.',
+    'pages.settings.danger.uninstall.name_label' => 'Type :name to confirm',
+    'pages.settings.danger.uninstall.title' => 'Uninstall journal',
+    'pages.settings.danger.uninstall.uninstalling' => 'Uninstalling. The journal stops when it is done.',
     'pages.settings.clear_search_label' => 'Clear search',
     'pages.settings.domain.settings_label' => 'Settings',
     'pages.settings.domain_switch.always_on' => 'The journal cannot run without this domain.',
@@ -677,6 +686,7 @@ return [
     'requests.login.confirm_sign_in_code.messages.code.required_without' => 'That code didn\'t work. Please try again.',
     'requests.setup.confirm_two_step.messages.code.required' => 'That code didn\'t work. Try the newest one from the app.',
     'requests.setup.save_email.messages.email.email' => 'That doesn\'t look like an email address.',
+    'requests.uninstall_journal.wrong_name' => 'Type the journal\'s name as it is shown.',
     'requests.setup.save_email.messages.email.required' => 'That doesn\'t look like an email address.',
     'requests.setup.save_name.messages.first_name.required' => 'Please enter your first name.',
 

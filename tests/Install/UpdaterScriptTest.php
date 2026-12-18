@@ -164,6 +164,57 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$folder}/ran");
     }
 
+    public function test_an_uninstall_removes_the_services_with_their_data_and_the_folder_and_keeps_docker(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/uninstall-shared.json');
+
+        $folder = $this->installation();
+        $apt = $this->dockerPackages();
+
+        file_put_contents("{$folder}/storage/installation/updates/uninstall", "no\n");
+
+        $this->round();
+
+        $this->assertContains('compose down --volumes --remove-orphans', $this->docker->calls());
+        $this->assertDirectoryDoesNotExist($folder);
+        $this->assertFileDoesNotExist($apt);
+    }
+
+    public function test_an_uninstall_with_docker_removes_docker_when_it_holds_nothing_but_the_journal(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/uninstall-alone.json');
+
+        $folder = $this->installation();
+        $apt = $this->dockerPackages();
+
+        file_put_contents("{$folder}/storage/installation/updates/uninstall", "yes\n");
+
+        $this->round();
+
+        $this->assertDirectoryDoesNotExist($folder);
+        $this->assertStringContainsString('purge -y docker-ce', (string) file_get_contents($apt));
+    }
+
+    public function test_docker_is_kept_and_not_offered_while_it_holds_more_than_the_journal(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/uninstall-shared.json');
+
+        $folder = $this->installation();
+        $apt = $this->dockerPackages();
+        $updates = "{$folder}/storage/installation/updates";
+
+        $this->round();
+
+        $this->assertSame("no\n", file_get_contents("{$updates}/docker-alone"));
+
+        file_put_contents("{$updates}/uninstall", "yes\n");
+
+        $this->round();
+
+        $this->assertDirectoryDoesNotExist($folder);
+        $this->assertFileDoesNotExist($apt);
+    }
+
     public function test_a_newer_commit_is_installed_by_itself_when_updating_automatically_is_on(): void
     {
         $folder = $this->installation();
@@ -264,11 +315,33 @@ final class UpdaterScriptTest extends EngineTestCase
         copy(dirname(__DIR__, 2).'/scripts/factory-reset.sh', "{$folder}/scripts/factory-reset.sh");
         mkdir("{$folder}/scripts/lib");
         copy(dirname(__DIR__, 2).'/scripts/lib/installation.sh', "{$folder}/scripts/lib/installation.sh");
+        copy(dirname(__DIR__, 2).'/scripts/uninstall.sh', "{$folder}/scripts/uninstall.sh");
+        copy(dirname(__DIR__, 2).'/scripts/lib/settings.sh', "{$folder}/scripts/lib/settings.sh");
+        copy(dirname(__DIR__, 2).'/scripts/lib/docker-removal.sh', "{$folder}/scripts/lib/docker-removal.sh");
+
+        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-fake\n");
+        file_put_contents("{$folder}/compose.yaml", "services: {}\n");
 
         file_put_contents("{$folder}/.installed-commit", self::INSTALLED."\n");
         file_put_contents("{$folder}/update.sh", ": > ran\necho ".self::NEWEST." > .installed-commit\n");
 
         return $folder;
+    }
+
+    /**
+     * A machine whose Docker came from apt and whose administrator rights need no password; gives the file each call of
+     * apt-get is noted in.
+     */
+    private function dockerPackages(): string
+    {
+        $world = $this->world();
+        $calls = "{$world->home}/apt-calls";
+
+        $world->addProgram('dpkg', "#!/bin/sh\nexit 0\n");
+        $world->addProgram('sudo', "#!/bin/sh\n[ \"\$1\" != -n ] || shift\nexec \"\$@\"\n");
+        $world->addProgram('apt-get', "#!/bin/sh\necho \"\$*\" >> {$calls}\n");
+
+        return $calls;
     }
 
     /**

@@ -2,21 +2,28 @@
 import PageActionButton from "@components/button/PageActionButton.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingItem from "@components/display/SettingItem.vue";
+import { provideActionScope } from "@/composables/usePageActions";
 import type { DangerSectionData } from "@/generated/types/core";
 
 /**
  * The Danger section at the end of the System page: each action that cannot be undone, with the line that says what it
- * does and its button, which asks first.
+ * does and its button, which asks first or opens its dialog.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     danger: DangerSectionData;
 }>();
 
 defineOptions({
     inheritAttrs: false,
+});
+
+// ----------[ Lifecycle ]----------
+
+provideActionScope({
+    forms: () => props.danger.forms,
 });
 </script>
 

@@ -212,6 +212,54 @@ final class SettingsPageTest extends EngineTestCase
         $this->assertFalse(SettingValue::query()->withKey(UpdateFolder::AUTOMATIC)->exists());
     }
 
+    public function test_uninstall_opens_a_dialog_that_asks_for_the_journals_name_and_offers_docker_only_while_it_holds_nothing_else(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('danger.actions.2.title', __('core.pages.settings.danger.uninstall.title'))
+            ->where('danger.actions.2.action.dialog', 'settings.uninstall')
+            ->where('danger.actions.2.action.isDangerous', true)
+            ->where('danger.forms.0.dialog', 'settings.uninstall')
+            ->where('danger.forms.0.url', route('settings.uninstall'))
+            ->where('danger.forms.0.fields.0.name', 'name')
+            ->has('danger.forms.0.fields', 1)
+            ->etc());
+
+        mkdir($folder, 0777, true);
+        file_put_contents("{$folder}/docker-alone", "yes\n");
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('danger.forms.0.fields.1.name', 'docker')
+            ->etc());
+    }
+
+    public function test_uninstall_is_refused_for_a_wrong_name_and_asked_of_the_updater_for_the_journals_own(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->post(route('settings.uninstall'), ['name' => 'Another'])->assertSessionHasErrors('name');
+
+        $this->assertFileDoesNotExist("{$folder}/uninstall");
+
+        $this->post(route('settings.uninstall'), ['name' => config('app.name'), 'docker' => '1'])->assertRedirect();
+
+        $this->assertSame("no\n", file_get_contents("{$folder}/uninstall"));
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('danger.actions.2.line', __('core.pages.settings.danger.uninstall.uninstalling'))
+            ->etc());
+    }
+
     public function test_the_search_reads_every_section_with_its_settings_and_each_domain_with_its_switch(): void
     {
         $this->actor();

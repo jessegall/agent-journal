@@ -228,36 +228,6 @@ remove_installed_docker() {
         text_of docker.removal_failed reason "$(last_lines_of "$INSTALL_WORK/removal.log")"
 }
 
-# Waits for a package step still running, such as the install that Esc left, to let go of its lock first.
-remove_apt_docker() {
-    as_admin apt-get -o DPkg::Lock::Timeout=600 purge -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-        docker-ce-rootless-extras &&
-        remove_docker_files /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc
-}
-
-remove_dnf_docker() {
-    as_admin dnf remove -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-        docker-ce-rootless-extras &&
-        remove_docker_files /etc/yum.repos.d/docker-ce.repo
-}
-
-remove_apt_compose_docker() {
-    as_admin apt-get -o DPkg::Lock::Timeout=600 purge -y docker-compose-plugin
-}
-
-remove_dnf_compose_docker() {
-    as_admin dnf remove -y docker-compose-plugin
-}
-
-remove_mac_docker() {
-    [ ! -x /Applications/Docker.app/Contents/MacOS/uninstall ] || as_admin /Applications/Docker.app/Contents/MacOS/uninstall
-    remove_docker_files /Applications/Docker.app
-}
-
-remove_docker_files() {
-    as_admin rm -rf -- "$@"
-}
-
 # The command that removes what this run installed of Docker, for a person to run.
 docker_removal_command() {
     case "$1" in
@@ -300,15 +270,6 @@ ask_permission() {
     folder=$(docker_work_folder) || return 1
     values=$(docker_values "$folder/permission.json" permission_step "$2")
     ask_screen "$1/installer/menus/install-permission.json" "$values"
-}
-
-# Runs a command with administrator rights: as it is for root, through sudo, which asks for the password, otherwise.
-as_admin() {
-    if [ "$(id -u)" -eq 0 ]; then
-        "$@"
-    else
-        sudo "$@"
-    fi
 }
 
 add_apt_docker_source() {

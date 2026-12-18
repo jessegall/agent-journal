@@ -3,6 +3,37 @@ import requestLog127614 from './request-log'
 import services11ad26 from './services'
 import domains from './domains'
 /**
+* @see \App\Http\Controllers\Settings\RequestUninstallController::__invoke
+* @route '/settings/uninstall'
+*/
+export const uninstall = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: uninstall.url(options),
+    method: 'post',
+})
+
+uninstall.definition = {
+    methods: ["post"],
+    url: '/settings/uninstall',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Settings\RequestUninstallController::__invoke
+* @route '/settings/uninstall'
+*/
+uninstall.url = (options?: RouteQueryOptions) => {
+    return uninstall.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Settings\RequestUninstallController::__invoke
+* @route '/settings/uninstall'
+*/
+uninstall.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: uninstall.url(options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
 * @route '/settings/{setting}'
 */

@@ -90,7 +90,7 @@ final readonly class UpdateFolder
      */
     public function requestFactoryReset(CarbonImmutable $now): void
     {
-        $this->writeRequest('factory-reset', $now);
+        $this->writeRequest('factory-reset', 'yes', $now);
     }
 
     /**
@@ -99,13 +99,40 @@ final readonly class UpdateFolder
      */
     public function requestUpdate(CarbonImmutable $now): void
     {
-        $this->writeRequest('request', $now);
+        $this->writeRequest('request', 'yes', $now);
     }
 
     /**
-     * Writes the updater's request file of that name; refused while an update runs.
+     * Requests that the updater remove the journal from the machine, and Docker too when asked while it holds nothing
+     * else; refused while an update runs.
      */
-    private function writeRequest(string $file, CarbonImmutable $now): void
+    public function requestUninstall(bool $removesDocker, CarbonImmutable $now): void
+    {
+        $answer = $removesDocker && $this->isDockerAlone() ? 'yes' : 'no';
+
+        $this->writeRequest('uninstall', $answer, $now);
+    }
+
+    /**
+     * Whether Docker holds nothing but this journal and the updater can remove it, as it last wrote.
+     */
+    public function isDockerAlone(): bool
+    {
+        return $this->fileText('docker-alone')->map(trim(...))->select('yes')->isDefined();
+    }
+
+    /**
+     * Whether an uninstall was asked for that the updater has not taken yet.
+     */
+    public function isUninstalling(): bool
+    {
+        return $this->files->exists("{$this->folder}/uninstall");
+    }
+
+    /**
+     * Writes the updater's request file of that name with its answer; refused while an update runs.
+     */
+    private function writeRequest(string $file, string $answer, CarbonImmutable $now): void
     {
         if ($this->status()->isUpdating($now)) {
             throw UpdateRefused::alreadyRunning();
@@ -113,7 +140,7 @@ final readonly class UpdateFolder
 
         $this->files->ensureDirectoryExists($this->folder);
 
-        $this->files->put("{$this->folder}/{$file}", 'yes'.PHP_EOL);
+        $this->files->put("{$this->folder}/{$file}", $answer.PHP_EOL);
     }
 
     /**

@@ -63,6 +63,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
+use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 
 /**
@@ -126,6 +127,7 @@ final class HandlerRegistry
         PushRootStatesCommand::class,
         NotifyUpdateChangeCommand::class,
         RequestFactoryResetCommand::class,
+        RequestUninstallCommand::class,
         RequestUpdateCommand::class,
     ];
 

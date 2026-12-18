@@ -440,6 +440,7 @@ readonly action: PageActionData,
 export type DangerSectionData = {
 readonly title: string,
 readonly actions: DangerActionData[],
+readonly forms: CreationFormData[],
 };
 export type DefaultAccountLabel = {
 readonly base: string,
