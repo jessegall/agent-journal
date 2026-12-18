@@ -12,6 +12,8 @@ use Override;
 
 /**
  * Signs a box as the user that runs it; no other type of actor may.
+ *
+ * @extends Command<string>
  */
 final readonly class SignBoxAsUserCommand extends Command implements AuthenticatedCommand, ScopedAuthenticatedCommand
 {

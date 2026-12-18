@@ -8,5 +8,9 @@ use App\Engine\Bus\Command;
 
 /**
  * The base of every command of a terminal.
+ *
+ * @template TReturn = mixed
+ *
+ * @extends Command<TReturn>
  */
 abstract readonly class TerminalCommand extends Command {}

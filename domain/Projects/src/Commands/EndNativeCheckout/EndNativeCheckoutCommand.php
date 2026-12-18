@@ -9,6 +9,8 @@ use Domain\Projects\Commands\ProjectCommand;
 
 /**
  * Ends the share a native child held for one of its runs once that run finished or was interrupted.
+ *
+ * @extends ProjectCommand<null>
  */
 final readonly class EndNativeCheckoutCommand extends ProjectCommand implements InternalCommand
 {

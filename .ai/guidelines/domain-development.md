@@ -208,6 +208,11 @@ code. Read it before writing or changing a domain.
   `attributes(X)->first()` (`php tools/refactor find-attribute --apply`). A handler only calls models, checks nothing itself, and uses only idempotent classes. It calls no `assert...` method of a model: the model asserts its own rules inside the constructor or change it offers (`HandlerAssertValidator`).
 - A handler gives back the record it created or changed (the model, or the resource another command answered), never
   its id; the caller reads the id (`HandlerReturnsRecordValidator`).
+- A command says what dispatching it gives back with `@extends Command<T>` (or its base, `@extends TaskCommand<T>`):
+  what the bus hands back for its handler's result, a model as its resource, an Option or a list item by item, a
+  Generator's returned value, and `null` for none. `dispatch()` takes `Command<TReturn>` and returns `TReturn`, so every
+  caller gets the type without a cast, and an abstract command base passes it on with `@template TReturn`
+  (owner 88794, `CommandReturnValidator`, `php tools/refactor command-returns --apply`).
 - When `handle()` takes the command it handles, the command is its first parameter (`HandlerCommandFirstValidator`, `php tools/refactor handler-command-first --apply`).
 - There are as few commands as possible, as the model does nearly everything itself. A command is right when a person, an
   agent or an event from outside causes exactly that. A step of something larger that has a command, a note of how far a

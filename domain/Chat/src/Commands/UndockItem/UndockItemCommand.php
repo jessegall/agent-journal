@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Resources\DockItemResource;
 
 /**
  * Closes a docked card in one chat, unless it changed since the page showed it.
+ *
+ * @extends ChatCommand<DockItemResource>
  */
 final readonly class UndockItemCommand extends ChatCommand
 {

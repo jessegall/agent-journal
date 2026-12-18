@@ -10,9 +10,12 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\AgentSessionResource;
 
 /**
  * Stores the provider session an actor's last run on a driver reported, so the next message resumes it.
+ *
+ * @extends Command<AgentSessionResource>
  */
 final readonly class RecordAgentSessionCommand extends Command implements InternalCommand
 {

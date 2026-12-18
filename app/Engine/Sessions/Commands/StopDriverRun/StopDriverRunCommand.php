@@ -10,6 +10,8 @@ use App\Engine\Sessions\Models\DriverRun;
 
 /**
  * Requests that a run's program stop its turn at its next hook call.
+ *
+ * @extends Command<null>
  */
 final readonly class StopDriverRunCommand extends Command
 {

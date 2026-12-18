@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
 use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Resources\ToolkitBuildResource;
 
 /**
  * Queues a build again after it failed, was interrupted or left tools out, or joins the attempt already under way.
+ *
+ * @extends Command<ToolkitBuildResource>
  */
 final readonly class RetryToolkitBuildCommand extends Command
 {

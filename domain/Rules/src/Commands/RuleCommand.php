@@ -8,5 +8,9 @@ use App\Engine\Bus\Command;
 
 /**
  * The base of every command on a rule.
+ *
+ * @template TReturn = mixed
+ *
+ * @extends Command<TReturn>
  */
 abstract readonly class RuleCommand extends Command {}

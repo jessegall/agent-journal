@@ -9,9 +9,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\ProjectLeftover;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Restores the newest backup of a deleted project as a new project with its own ids; its folders are connected anew.
+ *
+ * @extends ProjectCommand<ProjectResource>
  */
 final readonly class RestoreProjectLeftoverCommand extends ProjectCommand implements AuthenticatedCommand
 {

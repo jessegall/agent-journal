@@ -9,6 +9,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Puts a label on a box.
+ *
+ * @extends Command<BoxResource>
  */
 final readonly class LabelBoxCommand extends Command
 {

@@ -10,6 +10,8 @@ use App\Engine\Records\Models\Link;
 
 /**
  * Unlinks two records.
+ *
+ * @extends LinkCommand<null>
  */
 final readonly class DeleteLinkCommand extends LinkCommand
 {

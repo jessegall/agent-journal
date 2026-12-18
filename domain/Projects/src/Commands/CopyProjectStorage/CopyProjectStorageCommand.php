@@ -7,9 +7,12 @@ namespace Domain\Projects\Commands\CopyProjectStorage;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\StorageOperationResource;
 
 /**
  * Copies the project's current files into a new volume and compares both; the project switches to it only when requested.
+ *
+ * @extends ProjectCommand<StorageOperationResource>
  */
 final readonly class CopyProjectStorageCommand extends ProjectCommand
 {

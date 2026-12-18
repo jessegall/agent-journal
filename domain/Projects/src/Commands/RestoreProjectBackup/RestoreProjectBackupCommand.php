@@ -7,9 +7,12 @@ namespace Domain\Projects\Commands\RestoreProjectBackup;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\StorageOperationResource;
 
 /**
  * Restores a backup into a new volume beside the project's current files, for the owner to look at.
+ *
+ * @extends ProjectCommand<StorageOperationResource>
  */
 final readonly class RestoreProjectBackupCommand extends ProjectCommand
 {

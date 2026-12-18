@@ -10,6 +10,8 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 
 /**
  * Signs a box as the actor that runs it.
+ *
+ * @extends Command<string>
  */
 final readonly class SignBoxCommand extends Command implements AuthenticatedCommand
 {

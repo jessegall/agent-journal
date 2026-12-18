@@ -12,9 +12,12 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Writes a message in an inbox, as the actor the command names.
+ *
+ * @extends MessageCommand<MessageResource>
  */
 final readonly class CreateMessageCommand extends MessageCommand implements AuthenticatedCommand
 {

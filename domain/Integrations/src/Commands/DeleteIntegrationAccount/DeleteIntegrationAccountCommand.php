@@ -11,6 +11,8 @@ use Domain\Integrations\Models\IntegrationAccount;
 
 /**
  * Deletes an account, fails the project folders its unfinished clones were filling, and erases its sealed token.
+ *
+ * @extends IntegrationAccountCommand<null>
  */
 #[Atomic]
 final readonly class DeleteIntegrationAccountCommand extends IntegrationAccountCommand

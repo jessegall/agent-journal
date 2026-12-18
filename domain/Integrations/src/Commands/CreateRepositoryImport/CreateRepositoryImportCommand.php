@@ -11,9 +11,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Integrations\Commands\RepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resources\RepositoryImportResource;
 
 /**
  * Creates a waiting import of a repository the account can read, and starts its clone.
+ *
+ * @extends RepositoryImportCommand<RepositoryImportResource>
  */
 #[Atomic]
 final readonly class CreateRepositoryImportCommand extends RepositoryImportCommand implements AuthenticatedCommand

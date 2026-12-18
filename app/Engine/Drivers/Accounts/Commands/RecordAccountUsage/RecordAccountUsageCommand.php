@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Resources\AccountResource;
 
 /**
  * Adds the tokens a turn used to its account's week.
+ *
+ * @extends Command<AccountResource>
  */
 final readonly class RecordAccountUsageCommand extends Command
 {

@@ -8,9 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Adds an actor to an inbox.
+ *
+ * @extends InboxCommand<InboxResource>
  */
 final readonly class AddInboxMemberCommand extends InboxCommand
 {

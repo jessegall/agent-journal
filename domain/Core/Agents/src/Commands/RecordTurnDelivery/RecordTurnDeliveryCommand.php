@@ -9,9 +9,12 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Resources\TurnDeliveryResource;
 
 /**
  * Records where the delivery of a batch of an agent's waiting messages stands; only the agent's turn sends it.
+ *
+ * @extends Command<TurnDeliveryResource>
  */
 final readonly class RecordTurnDeliveryCommand extends Command implements InternalCommand
 {

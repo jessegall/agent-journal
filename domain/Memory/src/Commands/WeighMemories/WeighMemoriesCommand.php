@@ -13,6 +13,8 @@ use Domain\Memory\Models\Memory;
 
 /**
  * Gives several memories of the actor a new weight each.
+ *
+ * @extends MemoryCommand<void>
  */
 final readonly class WeighMemoriesCommand extends MemoryCommand implements AuthenticatedCommand
 {

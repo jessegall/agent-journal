@@ -8,9 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Publishing\Enums\PublicationMode;
+use App\Engine\Publishing\Resources\AgentPublicationResource;
 
 /**
  * Requests that the newest files be delivered to each of the agents, their publication made the first time.
+ *
+ * @extends Command<list<AgentPublicationResource>>
  */
 final readonly class PublishAgentFilesCommand extends Command
 {

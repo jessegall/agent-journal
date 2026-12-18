@@ -69,6 +69,7 @@ use Tools\Refactoring\PHP\Tools\Domains\ApiOrFailWriter;
 use Tools\Refactoring\PHP\Tools\Domains\AuthenticatedActorMover;
 use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
+use Tools\Refactoring\PHP\Tools\Domains\CommandReturnWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DeleteActionWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
@@ -242,6 +243,7 @@ final class RefactorToolRegistry
         'hook-attributes' => HookAttributeWriter::class,
         'page-routes' => PageRouteMover::class,
         'handler-command-first' => HandlerCommandFirst::class,
+        'command-returns' => CommandReturnWriter::class,
         'command-id-reads' => CommandIdReadWriter::class,
         'tool-data' => ToolDataWriter::class,
         'reload-signals' => ReloadSignalWriter::class,

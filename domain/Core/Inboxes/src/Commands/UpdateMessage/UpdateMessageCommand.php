@@ -10,9 +10,12 @@ use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Changes a message's body, by its writer.
+ *
+ * @extends MessageCommand<MessageResource>
  */
 final readonly class UpdateMessageCommand extends MessageCommand
 {

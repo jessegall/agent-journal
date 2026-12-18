@@ -8,5 +8,9 @@ use App\Engine\Bus\Command;
 
 /**
  * The base of every command on an integration account.
+ *
+ * @template TReturn = mixed
+ *
+ * @extends Command<TReturn>
  */
 abstract readonly class IntegrationAccountCommand extends Command {}

@@ -8,5 +8,9 @@ use App\Engine\Bus\Command;
 
 /**
  * The base of every command that starts a subagent.
+ *
+ * @template TReturn = mixed
+ *
+ * @extends Command<TReturn>
  */
 abstract readonly class DispatchCommand extends Command {}

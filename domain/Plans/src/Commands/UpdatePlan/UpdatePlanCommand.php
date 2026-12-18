@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Plans\Commands\PlanCommand;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resources\PlanResource;
 
 /**
  * Changes a plan's title, brief or status.
+ *
+ * @extends PlanCommand<PlanResource>
  */
 final readonly class UpdatePlanCommand extends PlanCommand
 {

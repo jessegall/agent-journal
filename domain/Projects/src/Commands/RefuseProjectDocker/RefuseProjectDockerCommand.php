@@ -7,9 +7,12 @@ namespace Domain\Projects\Commands\RefuseProjectDocker;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\FolderDockerResource;
 
 /**
  * Records that a folder's own Docker did not start because the folder holds a journal link key its Docker could reach.
+ *
+ * @extends Command<FolderDockerResource>
  */
 final readonly class RefuseProjectDockerCommand extends Command
 {

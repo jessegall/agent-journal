@@ -12,6 +12,8 @@ use Domain\Core\Inboxes\Models\Upload;
 
 /**
  * Deletes a file given in a chat, with its stored copy.
+ *
+ * @extends MessageCommand<null>
  */
 final readonly class DeleteUploadCommand extends MessageCommand
 {

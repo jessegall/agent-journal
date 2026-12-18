@@ -10,10 +10,13 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\CreateSubagentCheckoutData;
+use Domain\Projects\Resources\ProjectCheckoutResource;
 
 /**
  * Gives a subagent the folder it works in: a share of the checkout its parent's run mounted, or a copy of that
  * project on a branch of its own.
+ *
+ * @extends ProjectCommand<ProjectCheckoutResource>
  */
 final readonly class CreateSubagentCheckoutCommand extends ProjectCommand implements InternalCommand
 {

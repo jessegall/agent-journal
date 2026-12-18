@@ -8,5 +8,9 @@ use App\Engine\Bus\Command;
 
 /**
  * The base of every command on a comment.
+ *
+ * @template TReturn = mixed
+ *
+ * @extends Command<TReturn>
  */
 abstract readonly class CommentCommand extends Command {}

@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Changes an inbox's label.
+ *
+ * @extends InboxCommand<InboxResource>
  */
 final readonly class UpdateInboxCommand extends InboxCommand
 {

@@ -7,10 +7,13 @@ namespace Domain\Plans\Commands\RemovePlanTask;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Plans\Commands\PlanCommand;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Models\Task;
 
 /**
  * Takes a task out of a plan.
+ *
+ * @extends PlanCommand<PlanResource>
  */
 final readonly class RemovePlanTaskCommand extends PlanCommand
 {

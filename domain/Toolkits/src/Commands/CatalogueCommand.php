@@ -10,6 +10,10 @@ use Override;
 
 /**
  * A change to the catalogue, run one at a time with every other change to it.
+ *
+ * @template TReturn = mixed
+ *
+ * @extends Command<TReturn>
  */
 abstract readonly class CatalogueCommand extends Command implements SerializedCommand
 {

@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Takes a project's folder again after it went missing or changed, at the same path or a new one.
+ *
+ * @extends ProjectCommand<ProjectResource>
  */
 final readonly class ReconnectProjectStorageCommand extends ProjectCommand
 {

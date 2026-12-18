@@ -7,9 +7,12 @@ namespace Domain\Projects\Commands\CreateProjectStorage;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Makes a place for a project's files: a volume of its own, written down before Docker is sent the request for it.
+ *
+ * @extends ProjectCommand<ProjectResource>
  */
 final readonly class CreateProjectStorageCommand extends ProjectCommand
 {

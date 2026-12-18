@@ -10,6 +10,8 @@ use Domain\Memory\Models\Memory;
 
 /**
  * Deletes a memory.
+ *
+ * @extends MemoryCommand<null>
  */
 final readonly class DeleteMemoryCommand extends MemoryCommand
 {

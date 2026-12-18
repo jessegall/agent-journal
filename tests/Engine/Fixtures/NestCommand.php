@@ -8,5 +8,7 @@ use App\Engine\Bus\Command;
 
 /**
  * Dispatches another command from inside its handler, which the bus refuses.
+ *
+ * @extends Command<null>
  */
 final readonly class NestCommand extends Command {}

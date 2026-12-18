@@ -9,9 +9,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Profiles\Commands\ProfileCommand;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * Creates a copy of a profile, with the next profile number, to start another profile from.
+ *
+ * @extends ProfileCommand<ProfileResource>
  */
 final readonly class DuplicateProfileCommand extends ProfileCommand implements AuthenticatedCommand
 {

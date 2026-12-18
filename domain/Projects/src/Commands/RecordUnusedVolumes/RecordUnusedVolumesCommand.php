@@ -9,6 +9,8 @@ use Domain\Projects\Data\RecordUnusedVolumesData;
 
 /**
  * Records which volumes of the installation need a look.
+ *
+ * @extends ProjectCommand<null>
  */
 final readonly class RecordUnusedVolumesCommand extends ProjectCommand
 {

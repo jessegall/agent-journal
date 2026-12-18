@@ -9,10 +9,13 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
  * Takes one hook call of a run: the states of its actor give their response, and the call is recorded on the run.
+ *
+ * @extends Command<HookResponse>
  */
 #[Atomic]
 final readonly class ReceiveHookCallCommand extends Command implements InternalCommand

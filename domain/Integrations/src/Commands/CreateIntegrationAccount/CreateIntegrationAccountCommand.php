@@ -9,9 +9,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
+use Domain\Integrations\Resources\IntegrationAccountResource;
 
 /**
  * Creates an account that waits for its token behind a one-time code.
+ *
+ * @extends IntegrationAccountCommand<IntegrationAccountResource>
  */
 final readonly class CreateIntegrationAccountCommand extends IntegrationAccountCommand implements AuthenticatedCommand, InternalCommand
 {

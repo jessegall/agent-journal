@@ -11,9 +11,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Moves the actor's tab of an inbox between the tabs of two other inboxes.
+ *
+ * @extends InboxCommand<InboxResource>
  */
 final readonly class MoveInboxMemberCommand extends InboxCommand implements AuthenticatedCommand
 {

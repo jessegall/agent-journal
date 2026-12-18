@@ -260,6 +260,22 @@ final class TreeFile
     }
 
     /**
+     * The full name a class name written in the file stands for, such as one in a doc comment: written in full with
+     * its leading backslash, imported, or else in the file's namespace.
+     */
+    public function fullNameOf(string $name): string
+    {
+        if ($name[0] === '\\') {
+            return substr($name, 1);
+        }
+
+        $imported = $this->imports()[strtolower($name)] ?? null;
+        $inNamespace = $this->namespaceName()->map(static fn (string $namespace): string => "{$namespace}\\{$name}");
+
+        return $imported ?? $inNamespace->getOrElse($name);
+    }
+
+    /**
      * Whether the class stands in the file's namespace, or both stand in none.
      */
     public function sharesNamespaceWith(string $class): bool

@@ -253,6 +253,11 @@ abstract class EngineTestCase extends TestCase
 
     /**
      * Runs the command on the engine bus and gives back what it gives back.
+     *
+     * @template TReturn
+     *
+     * @param  Command<TReturn>  $command
+     * @return TReturn
      */
     protected function dispatch(Command $command): mixed
     {

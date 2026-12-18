@@ -6,9 +6,12 @@ namespace Domain\Toolkits\Commands\ArrangeToolkitSelection;
 
 use App\Engine\Bus\Command;
 use Domain\Toolkits\Data\ArrangeToolkitSelectionData;
+use Domain\Toolkits\Resources\ToolkitSelectionResource;
 
 /**
  * Keeps the order a user gave the toolkits of a profile's image, which changes nothing for agents.
+ *
+ * @extends Command<ToolkitSelectionResource>
  */
 final readonly class ArrangeToolkitSelectionCommand extends Command
 {

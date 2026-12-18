@@ -11,9 +11,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Opens a message: records the actor as its reader and gives the message back.
+ *
+ * @extends MessageCommand<MessageResource>
  */
 final readonly class ReadMessageCommand extends MessageCommand implements AuthenticatedCommand
 {

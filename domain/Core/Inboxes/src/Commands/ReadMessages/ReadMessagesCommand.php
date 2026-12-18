@@ -9,9 +9,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Records the actor as a reader of these messages of the inbox, and of no other.
+ *
+ * @extends InboxCommand<InboxResource>
  */
 final readonly class ReadMessagesCommand extends InboxCommand implements AuthenticatedCommand
 {

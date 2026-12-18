@@ -9,5 +9,7 @@ use Domain\Projects\Commands\ProjectCommand;
 /**
  * Deletes every unused volume the last inspection found, but the files of deleted agents, which have a Delete of
  * their own that shows what is in them first.
+ *
+ * @extends ProjectCommand<null>
  */
 final readonly class DeleteUnusedVolumesCommand extends ProjectCommand {}

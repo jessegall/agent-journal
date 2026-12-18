@@ -8,9 +8,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Plans\Commands\PlanCommand;
 use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Resources\PlanResource;
 
 /**
  * Creates a draft plan with the next plan number.
+ *
+ * @extends PlanCommand<PlanResource>
  */
 final readonly class CreatePlanCommand extends PlanCommand implements AuthenticatedCommand
 {

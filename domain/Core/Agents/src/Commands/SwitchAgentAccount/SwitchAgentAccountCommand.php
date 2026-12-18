@@ -9,9 +9,12 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Lets an agent go on with another account and its program, from its next turn on.
+ *
+ * @extends AgentCommand<AgentResource>
  */
 final readonly class SwitchAgentAccountCommand extends AgentCommand
 {

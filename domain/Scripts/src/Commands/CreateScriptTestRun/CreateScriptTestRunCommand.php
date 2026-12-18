@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Resources\ScriptTestRunResource;
 
 /**
  * Runs the script's working copy on the cases of a test and keeps what came of them; refused while it does not compile.
+ *
+ * @extends ScriptCommand<ScriptTestRunResource>
  */
 final readonly class CreateScriptTestRunCommand extends ScriptCommand implements AuthenticatedCommand
 {

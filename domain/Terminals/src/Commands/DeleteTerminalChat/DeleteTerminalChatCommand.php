@@ -11,6 +11,8 @@ use Domain\Terminals\Models\TerminalChat;
 
 /**
  * Takes a chat out of its terminal, so its agent goes on in the journal's containers.
+ *
+ * @extends TerminalCommand<null>
  */
 #[Atomic]
 final readonly class DeleteTerminalChatCommand extends TerminalCommand

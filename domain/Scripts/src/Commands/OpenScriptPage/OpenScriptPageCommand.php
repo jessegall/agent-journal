@@ -9,6 +9,8 @@ use Domain\Scripts\Data\OpenScriptPageData;
 
 /**
  * Moves the page the user has open to the address a script's REDIRECT chose; nothing happens while no page is open.
+ *
+ * @extends UserAuthenticatedCommand<null>
  */
 final readonly class OpenScriptPageCommand extends UserAuthenticatedCommand
 {

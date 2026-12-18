@@ -9,9 +9,12 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 
 /**
  * Records on the run's request of a journal tool that the tool refused it, and why.
+ *
+ * @extends Command<DriverRunResource>
  */
 final readonly class RecordToolRefusalCommand extends Command implements InternalCommand
 {

@@ -10,6 +10,8 @@ use Domain\Plans\Models\Plan;
 
 /**
  * Deletes a plan with its phases.
+ *
+ * @extends PlanCommand<null>
  */
 final readonly class DeletePlanCommand extends PlanCommand
 {

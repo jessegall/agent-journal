@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Changes the actor's own membership of an inbox.
+ *
+ * @extends InboxCommand<InboxResource>
  */
 final readonly class UpdateInboxMemberCommand extends InboxCommand implements AuthenticatedCommand
 {

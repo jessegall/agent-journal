@@ -11,6 +11,8 @@ use App\Engine\Shell\Models\Process;
 
 /**
  * Finishes a process with what its command printed and the code it ended with.
+ *
+ * @extends Command<null>
  */
 final readonly class FinishProcessCommand extends Command
 {

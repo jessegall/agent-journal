@@ -8,6 +8,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Takes offline every online actor that gave no sign for the minutes given.
+ *
+ * @extends Command<null>
  */
 final readonly class UpdateStaleActorPresencesCommand extends Command
 {

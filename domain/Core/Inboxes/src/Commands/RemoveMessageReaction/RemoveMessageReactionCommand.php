@@ -12,9 +12,12 @@ use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Takes the actor's reaction from a message; a reaction the actor never gave changes nothing.
+ *
+ * @extends MessageCommand<MessageResource>
  */
 final readonly class RemoveMessageReactionCommand extends MessageCommand implements AuthenticatedCommand
 {

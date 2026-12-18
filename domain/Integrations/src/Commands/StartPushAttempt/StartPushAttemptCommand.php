@@ -9,9 +9,12 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Integrations\Commands\RepositoryPublicationCommand;
 use Domain\Integrations\Data\StartPushAttemptData;
 use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Integrations\Resources\RepositoryPublicationResource;
 
 /**
  * Starts one more push of a publication, with the digest of its one-time token.
+ *
+ * @extends RepositoryPublicationCommand<RepositoryPublicationResource>
  */
 final readonly class StartPushAttemptCommand extends RepositoryPublicationCommand implements InternalCommand
 {

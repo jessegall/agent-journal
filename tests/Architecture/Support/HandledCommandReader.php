@@ -18,6 +18,15 @@ final readonly class HandledCommandReader
      */
     public static function commandOf(Class_ $class): string|null
     {
+        return self::commandNameOf($class)?->getLast();
+    }
+
+    /**
+     * The name of the command the #[Handles] attribute names, in full where the names of the tree are resolved; none for
+     * a class without it.
+     */
+    public static function commandNameOf(Class_ $class): Name|null
+    {
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
                 $argument = $attribute->args[0]->value ?? null;
@@ -27,7 +36,7 @@ final readonly class HandledCommandReader
                     && $argument->class instanceof Name;
 
                 if ($isHandles) {
-                    return $argument->class->getLast();
+                    return $argument->class;
                 }
             }
         }

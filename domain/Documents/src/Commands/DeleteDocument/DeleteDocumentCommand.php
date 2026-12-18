@@ -10,6 +10,8 @@ use Domain\Documents\Models\Document;
 
 /**
  * Deletes a document.
+ *
+ * @extends DocumentCommand<null>
  */
 final readonly class DeleteDocumentCommand extends DocumentCommand
 {

@@ -12,10 +12,13 @@ use App\Engine\Options\Option;
 use Domain\Autofill\Commands\DraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Data\DrafterChatData;
+use Domain\Autofill\Resources\DraftResource;
 
 /**
  * Creates a draft of a creation dialog and writes its drafter the fields and the sentence, in the drafter's chat, made
  * first when the actor has none; a draft with neither a chat nor an account to start one on is refused.
+ *
+ * @extends DraftCommand<DraftResource>
  */
 #[Atomic]
 final readonly class CreateDraftCommand extends DraftCommand implements AuthenticatedCommand

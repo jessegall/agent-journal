@@ -10,6 +10,8 @@ use App\Engine\Sessions\Models\DriverRun;
 
 /**
  * Ends a run: its token names nothing after, and its hook calls stay.
+ *
+ * @extends Command<null>
  */
 final readonly class EndDriverRunCommand extends Command
 {

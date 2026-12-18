@@ -9,9 +9,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Resources\ScriptResource;
 
 /**
  * Compiles a script again with the words the journal holds now, and notifies its writer once when it stops running.
+ *
+ * @extends ScriptCommand<ScriptResource>
  */
 final readonly class CompileScriptCommand extends ScriptCommand
 {

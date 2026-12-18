@@ -9,10 +9,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Dto\TargetObservation;
+use Domain\Toolkits\Resources\ToolkitSelectionResource;
 
 /**
  * Brings a profile's selection in line with its profile and its target: retires it for a profile that is gone, and
  * requests the build its applied choice needs on the profile's driver.
+ *
+ * @extends CatalogueCommand<list<ToolkitSelectionResource>>
  */
 final readonly class ReconcileToolkitSelectionCommand extends CatalogueCommand implements InternalCommand
 {

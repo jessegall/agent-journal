@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\StorageOperationResource;
 
 /**
  * Deletes a separate copy or volume of a project, with exactly the contents its owner saw and agreed to lose.
+ *
+ * @extends ProjectCommand<StorageOperationResource>
  */
 final readonly class DeleteProjectStorageCommand extends ProjectCommand
 {

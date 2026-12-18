@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Resources\ToolkitEntryResource;
 
 /**
  * Archives a local entry nothing uses any more.
+ *
+ * @extends CatalogueCommand<ToolkitEntryResource>
  */
 final readonly class ArchiveToolkitEntryCommand extends CatalogueCommand
 {

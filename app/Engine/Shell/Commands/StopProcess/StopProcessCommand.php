@@ -7,9 +7,12 @@ namespace App\Engine\Shell\Commands\StopProcess;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Resources\ProcessResource;
 
 /**
  * Stops a background process that still runs.
+ *
+ * @extends Command<ProcessResource>
  */
 final readonly class StopProcessCommand extends Command
 {

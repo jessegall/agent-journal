@@ -8,6 +8,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Removes a setting's value, so its default answers again.
+ *
+ * @extends Command<null>
  */
 final readonly class ResetSettingCommand extends Command
 {

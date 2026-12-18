@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Confirms the folder a project's link reported, keeps its files, or cancels the report.
+ *
+ * @extends ProjectCommand<ProjectResource>
  */
 final readonly class UpdateProjectLinkCommand extends ProjectCommand
 {

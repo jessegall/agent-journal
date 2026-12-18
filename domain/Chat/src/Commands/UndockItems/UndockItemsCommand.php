@@ -6,9 +6,12 @@ namespace Domain\Chat\Commands\UndockItems;
 
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\UndockItemsData;
+use Domain\Chat\Resources\DockItemResource;
 
 /**
  * Closes the card of a record that ended or is gone, in every chat, also when it is pinned.
+ *
+ * @extends ChatCommand<list<DockItemResource>>
  */
 final readonly class UndockItemsCommand extends ChatCommand
 {

@@ -11,6 +11,8 @@ use Domain\Core\Agents\Models\Agent;
 
 /**
  * Deletes an agent; its actor stays.
+ *
+ * @extends AgentCommand<null>
  */
 final readonly class DeleteAgentCommand extends AgentCommand
 {

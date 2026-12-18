@@ -10,6 +10,8 @@ use Domain\Scripts\Models\ScriptStoreValue;
 
 /**
  * Deletes the value a store keeps, so it starts at its first value again.
+ *
+ * @extends ScriptCommand<null>
  */
 final readonly class DeleteScriptStoreValueCommand extends ScriptCommand
 {

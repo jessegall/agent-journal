@@ -10,6 +10,8 @@ use Domain\Reminders\Models\Reminder;
 
 /**
  * Deletes a reminder.
+ *
+ * @extends ReminderCommand<null>
  */
 final readonly class DeleteReminderCommand extends ReminderCommand
 {

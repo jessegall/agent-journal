@@ -9,10 +9,13 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Core\Agents\Data\AssignmentData;
+use Domain\Core\Agents\Resources\AgentAssignmentResource;
 
 /**
  * Makes the child agent the journal subagent of the parent and keeps the receipt of the work; a repeated request gives
  * back the first receipt.
+ *
+ * @extends Command<AgentAssignmentResource>
  */
 final readonly class AssignSubagentCommand extends Command implements InternalCommand
 {

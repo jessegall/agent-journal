@@ -9,6 +9,8 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 
 /**
  * Records that a wrapped segment started or stopped.
+ *
+ * @extends Command<null>
  */
 final readonly class RecordShellSegmentSignalCommand extends Command
 {

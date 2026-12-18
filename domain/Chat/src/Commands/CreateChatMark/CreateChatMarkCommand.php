@@ -16,9 +16,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Resources\ChatMarkResource;
 
 /**
  * Draws a mark in a chat about what the actor is doing.
+ *
+ * @extends ChatCommand<ChatMarkResource>
  */
 final readonly class CreateChatMarkCommand extends ChatCommand implements AuthenticatedCommand, InternalCommand
 {

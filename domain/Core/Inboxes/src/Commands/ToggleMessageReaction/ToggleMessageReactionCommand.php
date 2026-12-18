@@ -12,9 +12,12 @@ use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Gives a message the actor's reaction, or takes it back when the actor gave it before.
+ *
+ * @extends MessageCommand<MessageResource>
  */
 final readonly class ToggleMessageReactionCommand extends MessageCommand implements AuthenticatedCommand
 {

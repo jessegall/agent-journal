@@ -12,6 +12,8 @@ use Override;
 
 /**
  * Signs a box as the robot that runs it; a user may not.
+ *
+ * @extends Command<string>
  */
 final readonly class SignBoxAsRobotCommand extends Command implements AuthenticatedCommand, ScopedAuthenticatedCommand
 {

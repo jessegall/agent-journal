@@ -9,9 +9,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Changes an agent's name.
+ *
+ * @extends AgentCommand<AgentResource>
  */
 #[Atomic]
 final readonly class UpdateAgentCommand extends AgentCommand

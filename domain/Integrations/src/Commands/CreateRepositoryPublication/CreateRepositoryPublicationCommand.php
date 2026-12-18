@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Integrations\Commands\RepositoryPublicationCommand;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resources\RepositoryPublicationResource;
 
 /**
  * Publishes a project to a new repository of a connected account.
+ *
+ * @extends RepositoryPublicationCommand<RepositoryPublicationResource>
  */
 final readonly class CreateRepositoryPublicationCommand extends RepositoryPublicationCommand implements AuthenticatedCommand
 {

@@ -7,9 +7,12 @@ namespace Domain\Projects\Commands\UnlinkProjectStorage;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Ends the journal's access to a project's folder without touching the files in it.
+ *
+ * @extends ProjectCommand<ProjectResource>
  */
 final readonly class UnlinkProjectStorageCommand extends ProjectCommand
 {

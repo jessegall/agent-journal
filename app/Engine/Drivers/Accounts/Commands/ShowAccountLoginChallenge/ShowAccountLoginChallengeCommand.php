@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 
 /**
  * Shows what a running login needs the user to do.
+ *
+ * @extends Command<AccountLoginResource>
  */
 final readonly class ShowAccountLoginChallengeCommand extends Command
 {

@@ -10,6 +10,8 @@ use Override;
 
 /**
  * Stocks a box while no other command of the box lock runs.
+ *
+ * @extends Command<BoxResource>
  */
 final readonly class StockBoxAloneCommand extends Command implements SerializedCommand
 {

@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Integrations\Commands\RepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Resources\RepositoryImportResource;
 
 /**
  * Marks an import cloned or failed.
+ *
+ * @extends RepositoryImportCommand<RepositoryImportResource>
  */
 #[Atomic]
 final readonly class UpdateRepositoryImportCommand extends RepositoryImportCommand implements InternalCommand

@@ -8,9 +8,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Profiles\Commands\ProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * Creates a profile with the next profile number.
+ *
+ * @extends ProfileCommand<ProfileResource>
  */
 final readonly class CreateProfileCommand extends ProfileCommand implements AuthenticatedCommand
 {

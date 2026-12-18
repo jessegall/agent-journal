@@ -10,6 +10,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Records that the acting actor gave a sign now, bringing it online.
+ *
+ * @extends Command<null>
  */
 final readonly class RecordActorPresenceCommand extends Command
 {

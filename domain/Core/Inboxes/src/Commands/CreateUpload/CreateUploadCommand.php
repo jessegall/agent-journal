@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * Stores a file in an inbox, for the message it will be given to.
+ *
+ * @extends MessageCommand<UploadResource>
  */
 final readonly class CreateUploadCommand extends MessageCommand implements AuthenticatedCommand
 {

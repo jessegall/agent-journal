@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Autofill\Commands\DraftCommand;
 use Domain\Autofill\Data\UpdateDraftData;
 use Domain\Autofill\Models\Draft;
+use Domain\Autofill\Resources\DraftResource;
 
 /**
  * Gives the fields of a waiting draft the values its drafter wrote.
+ *
+ * @extends DraftCommand<DraftResource>
  */
 final readonly class UpdateDraftCommand extends DraftCommand
 {

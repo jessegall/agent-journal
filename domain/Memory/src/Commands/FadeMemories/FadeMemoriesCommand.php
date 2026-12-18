@@ -10,6 +10,8 @@ use Domain\Memory\Commands\MemoryCommand;
 
 /**
  * Takes one weight from every active memory of the actor, and fades the ones already at weight 0.
+ *
+ * @extends MemoryCommand<null>
  */
 final readonly class FadeMemoriesCommand extends MemoryCommand
 {

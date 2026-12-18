@@ -10,6 +10,8 @@ use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Removes an inbox with everything in it.
+ *
+ * @extends InboxCommand<null>
  */
 final readonly class DeleteInboxCommand extends InboxCommand
 {

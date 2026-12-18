@@ -7,11 +7,14 @@ namespace App\Engine\Drivers\Accounts\Commands\FinishAccountLogin;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
  * Ends a login whose program exited: it connects the account its folder now holds, or fails with the reason.
+ *
+ * @extends Command<AccountLoginResource>
  */
 final readonly class FinishAccountLoginCommand extends Command
 {

@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Resources\ToolkitEntryResource;
 
 /**
  * Saves the next revision of a local entry.
+ *
+ * @extends CatalogueCommand<ToolkitEntryResource>
  */
 final readonly class UpdateToolkitEntryCommand extends CatalogueCommand
 {

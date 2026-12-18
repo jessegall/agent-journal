@@ -10,6 +10,8 @@ use Domain\Rules\Models\Rule;
 
 /**
  * Deletes a rule.
+ *
+ * @extends RuleCommand<null>
  */
 final readonly class DeleteRuleCommand extends RuleCommand
 {

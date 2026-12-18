@@ -7,9 +7,12 @@ namespace Domain\Projects\Commands\SwitchProjectStorage;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectStorageResource;
 
 /**
  * Makes a moved or restored volume the project's current files; the place it used before stays until it is deleted.
+ *
+ * @extends ProjectCommand<ProjectStorageResource>
  */
 final readonly class SwitchProjectStorageCommand extends ProjectCommand
 {

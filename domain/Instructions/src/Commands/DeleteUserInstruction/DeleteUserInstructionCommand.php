@@ -11,6 +11,8 @@ use Domain\Instructions\Models\UserInstruction;
 
 /**
  * Deletes a piece of instructions.
+ *
+ * @extends UserInstructionCommand<null>
  */
 #[Atomic]
 final readonly class DeleteUserInstructionCommand extends UserInstructionCommand

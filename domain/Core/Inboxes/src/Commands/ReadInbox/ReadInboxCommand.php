@@ -9,9 +9,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * Opens an inbox: the actor has read every message in it, and it stands among the actor's open chats again.
+ *
+ * @extends InboxCommand<InboxResource>
  */
 final readonly class ReadInboxCommand extends InboxCommand implements AuthenticatedCommand
 {

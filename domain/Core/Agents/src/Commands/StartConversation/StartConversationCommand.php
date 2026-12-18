@@ -11,9 +11,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Data\StartConversationData;
+use Domain\Core\Agents\Data\StartedConversationData;
 
 /**
  * Starts a conversation with a new agent on the account: its actor, the agent and an inbox of the two.
+ *
+ * @extends AgentCommand<StartedConversationData>
  */
 #[Atomic]
 final readonly class StartConversationCommand extends AgentCommand implements AuthenticatedCommand

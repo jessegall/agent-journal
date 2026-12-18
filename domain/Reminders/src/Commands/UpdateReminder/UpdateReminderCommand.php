@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Reminders\Commands\ReminderCommand;
 use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Models\Reminder;
+use Domain\Reminders\Resources\ReminderResource;
 
 /**
  * Changes a reminder.
+ *
+ * @extends ReminderCommand<ReminderResource>
  */
 final readonly class UpdateReminderCommand extends ReminderCommand
 {

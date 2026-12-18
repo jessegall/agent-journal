@@ -12,6 +12,8 @@ use Domain\Skills\Dto\SkillReading;
 
 /**
  * Records one delivered read of a skill for the chat of the run that read it.
+ *
+ * @extends SkillCommand<void>
  */
 final readonly class RecordSkillReadingCommand extends SkillCommand implements DisplayOnly, InternalCommand
 {

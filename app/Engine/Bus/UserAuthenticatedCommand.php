@@ -11,6 +11,10 @@ use Override;
 
 /**
  * A command only a user runs, as themselves: the bus refuses it for an agent or any other actor.
+ *
+ * @template TReturn = mixed
+ *
+ * @extends Command<TReturn>
  */
 abstract readonly class UserAuthenticatedCommand extends Command implements ScopedAuthenticatedCommand
 {

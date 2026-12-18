@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Questions\Commands\QuestionCommand;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Resources\QuestionResource;
 
 /**
  * Changes a question.
+ *
+ * @extends QuestionCommand<QuestionResource>
  */
 final readonly class UpdateQuestionCommand extends QuestionCommand
 {

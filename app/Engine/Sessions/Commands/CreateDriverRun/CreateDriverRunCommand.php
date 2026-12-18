@@ -13,9 +13,12 @@ use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Resources\DriverRunResource;
 
 /**
  * Opens a run of an actor's program, named by the hash of the token its hooks call with.
+ *
+ * @extends Command<DriverRunResource>
  */
 final readonly class CreateDriverRunCommand extends Command implements InternalCommand
 {

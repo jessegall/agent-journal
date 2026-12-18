@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Rules\Commands\RuleCommand;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resources\RuleResource;
 
 /**
  * Changes a rule.
+ *
+ * @extends RuleCommand<RuleResource>
  */
 final readonly class UpdateRuleCommand extends RuleCommand
 {

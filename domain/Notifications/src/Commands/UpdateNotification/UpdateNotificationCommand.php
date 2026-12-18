@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Notifications\Commands\NotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Models\Notification;
+use Domain\Notifications\Resources\NotificationResource;
 
 /**
  * Changes a notification.
+ *
+ * @extends NotificationCommand<list<NotificationResource>>
  */
 final readonly class UpdateNotificationCommand extends NotificationCommand
 {

@@ -11,6 +11,8 @@ use Domain\Scripts\Commands\ScriptCommand;
 /**
  * Deletes every value scripts keep for the actor, so their actor stores start again for it; the values of every other
  * actor stay.
+ *
+ * @extends ScriptCommand<null>
  */
 final readonly class DeleteActorScriptStoreValuesCommand extends ScriptCommand
 {

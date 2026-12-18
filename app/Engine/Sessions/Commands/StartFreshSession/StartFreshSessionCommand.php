@@ -12,6 +12,8 @@ use App\Engine\Sessions\Data\SessionVersionData;
 /**
  * Forgets an agent's saved session on one driver, so its next turn begins a new one; its conversations, files and its sessions
  * on other drivers stay.
+ *
+ * @extends Command<null>
  */
 final readonly class StartFreshSessionCommand extends Command
 {

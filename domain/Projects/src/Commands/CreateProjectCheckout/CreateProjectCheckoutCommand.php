@@ -12,10 +12,13 @@ use App\Engine\Options\Option;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectCheckoutResource;
 
 /**
  * Gives the actor the project's own folder or a separate copy to work in, and ends the checkout it had on the project;
  * its card goes to the chat given, or else to the chat the actor works in now.
+ *
+ * @extends ProjectCommand<ProjectCheckoutResource>
  */
 final readonly class CreateProjectCheckoutCommand extends ProjectCommand implements AuthenticatedCommand
 {

@@ -9,9 +9,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\StorageLockResource;
 
 /**
  * Lets the actor write in a project's folder, refused while another actor writes in it or in a folder around or inside it.
+ *
+ * @extends ProjectCommand<StorageLockResource>
  */
 final readonly class CreateStorageLockCommand extends ProjectCommand
 {

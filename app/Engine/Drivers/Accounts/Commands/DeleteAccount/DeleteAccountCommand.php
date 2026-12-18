@@ -10,6 +10,8 @@ use App\Engine\Drivers\Accounts\Models\Account;
 
 /**
  * Deletes an account and the login the journal holds for it.
+ *
+ * @extends Command<null>
  */
 final readonly class DeleteAccountCommand extends Command
 {

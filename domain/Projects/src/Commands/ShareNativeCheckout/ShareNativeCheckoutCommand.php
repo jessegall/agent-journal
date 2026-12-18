@@ -7,10 +7,14 @@ namespace Domain\Projects\Commands\ShareNativeCheckout;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\InternalCommand;
+use App\Engine\Options\Option;
 use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Resources\ProjectCheckoutResource;
 
 /**
  * Gives a native child that started in its host's run a share of the checkout that run mounted.
+ *
+ * @extends ProjectCommand<Option<ProjectCheckoutResource>>
  */
 final readonly class ShareNativeCheckoutCommand extends ProjectCommand implements InternalCommand
 {

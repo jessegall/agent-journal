@@ -10,6 +10,8 @@ use Domain\Questions\Models\Question;
 
 /**
  * Deletes a question.
+ *
+ * @extends QuestionCommand<null>
  */
 final readonly class DeleteQuestionCommand extends QuestionCommand
 {

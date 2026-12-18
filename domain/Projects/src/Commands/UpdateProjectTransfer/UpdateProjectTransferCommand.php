@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectTransferResource;
 
 /**
  * Keeps how far a transfer of files is and what its preview found.
+ *
+ * @extends ProjectCommand<ProjectTransferResource>
  */
 final readonly class UpdateProjectTransferCommand extends ProjectCommand
 {

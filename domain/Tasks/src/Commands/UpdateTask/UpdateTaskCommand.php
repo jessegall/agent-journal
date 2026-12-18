@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Tasks\Commands\TaskCommand;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
 
 /**
  * Changes a task's title, brief, status or outcome.
+ *
+ * @extends TaskCommand<TaskResource>
  */
 final readonly class UpdateTaskCommand extends TaskCommand
 {

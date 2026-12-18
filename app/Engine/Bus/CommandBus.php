@@ -76,6 +76,11 @@ final class CommandBus implements Contracts\CommandBus
     /**
      * What the handler gives back: a model as its resource, anything else as it is. Inside a command marked Atomic the
      * command runs at once in the same transaction.
+     *
+     * @template TReturn
+     *
+     * @param  Command<TReturn>  $command
+     * @return TReturn
      */
     #[Override]
     public function dispatch(Command $command): mixed

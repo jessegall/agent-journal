@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectLeftoverResource;
 
 /**
  * Deletes a project, keeping its backups and writing down what is left of it to clean up.
+ *
+ * @extends ProjectCommand<ProjectLeftoverResource>
  */
 final readonly class DeleteProjectCommand extends ProjectCommand implements AuthenticatedCommand
 {

@@ -11,6 +11,8 @@ use Domain\Core\Agents\Data\HoldAgentNoticeData;
 
 /**
  * Keeps work that waits for an agent running in a place of its own, which its program is sent at its next hook.
+ *
+ * @extends Command<null>
  */
 final readonly class HoldAgentNoticeCommand extends Command
 {

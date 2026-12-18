@@ -11,6 +11,8 @@ use Domain\Core\Agents\Data\StartAgentWaitData;
 
 /**
  * Records that the acting agent waits for one of its running commands, so it may stop until the command ends.
+ *
+ * @extends AgentAuthenticatedCommand<null>
  */
 final readonly class StartAgentWaitCommand extends AgentAuthenticatedCommand
 {

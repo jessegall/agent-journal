@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
@@ -18,6 +19,8 @@ use Domain\Terminals\Data\CreateTerminalChatData;
  * Creates the chat of a terminal on the user's machine: its agent on the account chosen for its program, or else on the
  * user's local account, working in a project, the inbox of the user and the agent, and the driver run it reports to. The
  * local account is made with the given id when the user has none yet; the same start code gives back the chat made before.
+ *
+ * @extends TerminalCommand<(DriverRunResource | DriverRunResource)>
  */
 #[Atomic]
 final readonly class StartTerminalSessionCommand extends TerminalCommand implements AuthenticatedCommand

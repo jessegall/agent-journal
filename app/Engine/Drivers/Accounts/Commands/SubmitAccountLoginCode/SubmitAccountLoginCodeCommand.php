@@ -7,9 +7,12 @@ namespace App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 
 /**
  * Hands a waiting login the code the user pasted back.
+ *
+ * @extends Command<AccountLoginResource>
  */
 final readonly class SubmitAccountLoginCodeCommand extends Command
 {

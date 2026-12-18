@@ -10,6 +10,8 @@ use Domain\Profiles\Models\Profile;
 
 /**
  * Deletes a profile.
+ *
+ * @extends ProfileCommand<null>
  */
 final readonly class DeleteProfileCommand extends ProfileCommand
 {

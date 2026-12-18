@@ -8,9 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 
 /**
  * Walks the actor's stack for one hook call and returns what the stack decided.
+ *
+ * @extends Command<HookResponse>
  */
 final readonly class ListenHookCommand extends Command
 {

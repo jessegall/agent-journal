@@ -11,10 +11,13 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Records that the agent was shown these messages of the inbox in its run's turn, as a read of each; a message that
  * is gone by now is left out.
+ *
+ * @extends MessageCommand<list<MessageResource>>
  */
 final readonly class PresentMessagesCommand extends MessageCommand implements AuthenticatedCommand, InternalCommand
 {

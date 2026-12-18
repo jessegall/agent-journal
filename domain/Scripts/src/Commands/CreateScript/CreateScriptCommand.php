@@ -9,9 +9,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Options\Option;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Resources\ScriptResource;
 
 /**
  * Saves a script.
+ *
+ * @extends ScriptCommand<ScriptResource>
  */
 final readonly class CreateScriptCommand extends ScriptCommand implements AuthenticatedCommand
 {

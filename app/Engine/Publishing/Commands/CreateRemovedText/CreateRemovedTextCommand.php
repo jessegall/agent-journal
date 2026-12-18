@@ -8,9 +8,12 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Publishing\Data\CreateRemovedTextData;
+use App\Engine\Publishing\Resources\RemovedTextResource;
 
 /**
  * Keeps that the actor removed a text agents get, in the transaction that removes it.
+ *
+ * @extends Command<RemovedTextResource>
  */
 final readonly class CreateRemovedTextCommand extends Command implements AuthenticatedCommand
 {

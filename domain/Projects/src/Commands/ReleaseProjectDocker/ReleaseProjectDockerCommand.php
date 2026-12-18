@@ -9,6 +9,8 @@ use Domain\Projects\Data\ReleaseProjectDockerData;
 
 /**
  * Lets go of the project folder's Docker the container held, before the container is removed.
+ *
+ * @extends Command<null>
  */
 final readonly class ReleaseProjectDockerCommand extends Command
 {

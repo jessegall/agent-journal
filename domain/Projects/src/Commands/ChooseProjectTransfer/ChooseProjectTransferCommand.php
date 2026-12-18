@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectTransferResource;
 
 /**
  * Moves one file of a transfer's preview, or leaves it out; the machine's script moves the chosen files.
+ *
+ * @extends ProjectCommand<ProjectTransferResource>
  */
 final readonly class ChooseProjectTransferCommand extends ProjectCommand
 {

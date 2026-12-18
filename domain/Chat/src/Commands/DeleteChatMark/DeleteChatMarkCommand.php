@@ -10,6 +10,8 @@ use Domain\Chat\Models\ChatMark;
 
 /**
  * Takes a mark away from its chat.
+ *
+ * @extends ChatCommand<null>
  */
 final readonly class DeleteChatMarkCommand extends ChatCommand
 {

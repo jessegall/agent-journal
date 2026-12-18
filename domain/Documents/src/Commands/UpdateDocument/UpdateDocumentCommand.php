@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Resources\DocumentResource;
 
 /**
  * Changes a document.
+ *
+ * @extends DocumentCommand<DocumentResource>
  */
 final readonly class UpdateDocumentCommand extends DocumentCommand implements AuthenticatedCommand
 {

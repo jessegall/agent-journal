@@ -133,6 +133,7 @@ use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
 use Tests\Architecture\Validators\Domains\CommandHandlerPairValidator;
 use Tests\Architecture\Validators\Domains\CommandIdReadValidator;
 use Tests\Architecture\Validators\Domains\CommandIdScan;
+use Tests\Architecture\Validators\Domains\CommandReturnValidator;
 use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainApiValidator;
@@ -616,6 +617,7 @@ final class CodeValidatorRegistry
         RequiredDomainUseValidator::class,
         StoreContractValidator::class,
         HandlerCommandFirstValidator::class,
+        CommandReturnValidator::class,
         HandlerReturnsRecordValidator::class,
         CommandDataIdsValidator::class,
         UnusedCommandPropertyValidator::class,

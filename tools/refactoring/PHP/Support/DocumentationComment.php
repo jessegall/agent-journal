@@ -85,6 +85,86 @@ final class DocumentationComment
     }
 
     /**
+     * The comment with its line of the tag set to the value, such as @extends Command<null>, in place of any it had, or a
+     * comment of that line alone when there is none.
+     *
+     * @param  Option<string>  $comment
+     * @param  string  $name  the tag, such as @extends
+     * @param  string  $value
+     * @return string
+     */
+    public static function withTag(Option $comment, string $name, string $value): string
+    {
+        $tag = new PhpDocTagNode($name, new GenericTagValueNode($value));
+
+        if ($comment->isEmpty()) {
+            return new Printer()->print(new PhpDocNode([$tag]));
+        }
+
+        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $tokens = new TokenIterator(new Lexer($config)->tokenize($comment->get()));
+        $constants = new ConstExprParser($config);
+        $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
+
+        $traverser = new NodeTraverser([new CloningVisitor()]);
+        /** @var PhpDocNode $changed */
+        [$changed] = $traverser->traverse([$original]);
+
+        $kept = array_values(array_filter(
+            $changed->children,
+            static fn (PhpDocChildNode $child): bool => ! self::isTagNamed($child, $name),
+        ));
+        $last = $kept === [] ? null : $kept[array_key_last($kept)];
+
+        if ($last instanceof PhpDocTextNode && $changed->getTags() === []) {
+            $last->text .= PHP_EOL;
+        }
+
+        $changed->children = [
+            ...$kept,
+            $tag,
+        ];
+
+        return new Printer()->printFormatPreserving($changed, $original, $tokens);
+    }
+
+    /**
+     * The comment's sentences without its tags.
+     */
+    public static function textOf(string $comment): string
+    {
+        $texts = [];
+
+        foreach (self::parse($comment)->children as $child) {
+            if ($child instanceof PhpDocTextNode) {
+                $texts[] = trim($child->text);
+            }
+        }
+
+        return trim(implode(PHP_EOL, $texts));
+    }
+
+    /**
+     * The value of the comment's first line of the tag, such as TReturn for @template TReturn; none without one.
+     */
+    public static function tagValueOf(string $comment, string $name): string|null
+    {
+        $tags = array_values(self::parse($comment)->getTagsByName($name));
+
+        return $tags === [] ? null : (string) $tags[0]->value;
+    }
+
+    /**
+     * The type the comment's @extends line gives, none when it has no such line.
+     */
+    public static function extendedTypeOf(string $comment): TypeNode|null
+    {
+        $extended = self::parse($comment)->getExtendsTagValues();
+
+        return $extended === [] ? null : $extended[0]->type;
+    }
+
+    /**
      * The type the comment's @return line gives, none when it has no such line.
      */
     public static function returnTypeOf(string $comment): TypeNode|null
@@ -173,6 +253,22 @@ final class DocumentationComment
     private static function isNoReturnTag(PhpDocChildNode $child): bool
     {
         return ! $child instanceof PhpDocTagNode || $child->name !== '@return';
+    }
+
+    /**
+     * Whether the child is a line of the tag.
+     */
+    private static function isTagNamed(PhpDocChildNode $child, string $name): bool
+    {
+        return $child instanceof PhpDocTagNode && $child->name === $name;
+    }
+
+    /**
+     * Whether the comment has a line of the tag.
+     */
+    public static function hasTag(string $comment, string $name): bool
+    {
+        return self::parse($comment)->getTagsByName($name) !== [];
     }
 
     /**

@@ -10,6 +10,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Reads a book through its box.
+ *
+ * @extends Command<BoxResource>
  */
 final readonly class FindBookCommand extends Command
 {

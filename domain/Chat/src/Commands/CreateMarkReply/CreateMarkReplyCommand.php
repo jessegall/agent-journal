@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateMarkReplyData;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 
 /**
  * Writes a reply once in the chat of a record's mark, as the acting actor.
+ *
+ * @extends ChatCommand<ChatMarkResource>
  */
 #[Atomic]
 final readonly class CreateMarkReplyCommand extends ChatCommand implements InternalCommand

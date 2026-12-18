@@ -9,9 +9,12 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resources\IntegrationAccountResource;
 
 /**
  * Connects a waiting account with the token its one-time code comes with.
+ *
+ * @extends IntegrationAccountCommand<IntegrationAccountResource>
  */
 final readonly class UpdateIntegrationAccountCommand extends IntegrationAccountCommand implements InternalCommand
 {

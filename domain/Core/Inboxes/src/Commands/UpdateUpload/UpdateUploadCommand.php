@@ -9,9 +9,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Upload;
+use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * Moves a file given in a chat to the shared folder, where every agent finds it.
+ *
+ * @extends MessageCommand<UploadResource>
  */
 final readonly class UpdateUploadCommand extends MessageCommand
 {

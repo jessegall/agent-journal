@@ -10,6 +10,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Hands back the ids of the actors it names.
+ *
+ * @extends Command<list<string>>
  */
 final readonly class NameReadersCommand extends Command
 {

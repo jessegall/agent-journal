@@ -11,9 +11,12 @@ use App\Engine\Options\Option;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Resources\ScriptResource;
 
 /**
  * Changes a script.
+ *
+ * @extends ScriptCommand<ScriptResource>
  */
 final readonly class UpdateScriptCommand extends ScriptCommand implements AuthenticatedCommand
 {

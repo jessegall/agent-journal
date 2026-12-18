@@ -17,10 +17,13 @@ use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Writes the reply an agent's turn ended with in the inbox the turn worked in, as the journal itself does after the
  * turn; nothing else posts it by name.
+ *
+ * @extends MessageCommand<Option<MessageResource>>
  */
 final readonly class CreateTurnReplyCommand extends MessageCommand implements AuthenticatedCommand, InternalCommand
 {

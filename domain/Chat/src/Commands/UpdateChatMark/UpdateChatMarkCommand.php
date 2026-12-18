@@ -9,9 +9,12 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 
 /**
  * Adds a detail to a chat mark, or gives a detail it has a new value.
+ *
+ * @extends ChatCommand<ChatMarkResource>
  */
 final readonly class UpdateChatMarkCommand extends ChatCommand implements InternalCommand
 {

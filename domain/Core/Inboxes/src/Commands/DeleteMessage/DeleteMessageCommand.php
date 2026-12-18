@@ -12,6 +12,8 @@ use Domain\Core\Inboxes\Models\Message;
 
 /**
  * Removes a message with its readers and uploads.
+ *
+ * @extends MessageCommand<null>
  */
 final readonly class DeleteMessageCommand extends MessageCommand
 {

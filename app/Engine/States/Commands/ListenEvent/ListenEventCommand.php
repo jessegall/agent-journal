@@ -11,6 +11,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 
 /**
  * Walks the actor's stack for one event its states handle.
+ *
+ * @extends Command<null>
  */
 final readonly class ListenEventCommand extends Command
 {

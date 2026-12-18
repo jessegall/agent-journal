@@ -153,7 +153,9 @@ final readonly class InboxTurnRunner
         $reading = $this->readingOf($inboxId, $messageIds);
 
         return new PromptDelivery(
-            fn () => $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $sendingObservation)),
+            function () use ($actorId, $inboxId, $sendingObservation): void {
+                $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $sendingObservation));
+            },
             function () use ($actorId, $inboxId, $acceptedObservation, $reading): void {
                 $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $acceptedObservation));
 

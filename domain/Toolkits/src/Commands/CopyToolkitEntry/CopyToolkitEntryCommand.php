@@ -8,9 +8,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Resources\ToolkitEntryResource;
 
 /**
  * Copies one revision of an entry into a new local entry.
+ *
+ * @extends CatalogueCommand<ToolkitEntryResource>
  */
 final readonly class CopyToolkitEntryCommand extends CatalogueCommand
 {

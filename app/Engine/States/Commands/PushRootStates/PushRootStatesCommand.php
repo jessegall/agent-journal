@@ -10,6 +10,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Puts the roots of the actor's type at the bottom of its stack, when the actor is made.
+ *
+ * @extends Command<null>
  */
 final readonly class PushRootStatesCommand extends Command
 {

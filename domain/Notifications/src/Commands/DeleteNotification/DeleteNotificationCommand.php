@@ -10,6 +10,8 @@ use Domain\Notifications\Models\Notification;
 
 /**
  * Deletes a notification.
+ *
+ * @extends NotificationCommand<null>
  */
 final readonly class DeleteNotificationCommand extends NotificationCommand
 {

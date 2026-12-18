@@ -12,6 +12,8 @@ use Domain\Plans\Models\Plan;
 
 /**
  * Deletes a phase; its tasks leave the plan.
+ *
+ * @extends PlanCommand<null>
  */
 final readonly class DeletePhaseCommand extends PlanCommand
 {

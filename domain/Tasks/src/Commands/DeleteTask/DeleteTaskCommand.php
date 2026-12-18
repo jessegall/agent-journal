@@ -10,6 +10,8 @@ use Domain\Tasks\Models\Task;
 
 /**
  * Deletes a task with its log.
+ *
+ * @extends TaskCommand<null>
  */
 final readonly class DeleteTaskCommand extends TaskCommand
 {

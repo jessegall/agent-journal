@@ -6,11 +6,14 @@ namespace Domain\Terminals\Commands\CreateTerminalMessage;
 
 use App\Engine\Bus\Attributes\Atomic;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Terminals\Commands\TerminalCommand;
 
 /**
  * Writes what was typed in a terminal chat's program in its inbox, as the one who typed it, and has the others who were
  * present read it.
+ *
+ * @extends TerminalCommand<MessageResource>
  */
 #[Atomic]
 final readonly class CreateTerminalMessageCommand extends TerminalCommand

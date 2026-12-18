@@ -9,9 +9,12 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Dto\MarkWrite;
+use Domain\Chat\Resources\ChatMarkResource;
 
 /**
  * Writes the mark of one occurrence of an action in the chat its run works in, once.
+ *
+ * @extends ChatCommand<ChatMarkResource>
  */
 final readonly class WriteChatMarkCommand extends ChatCommand implements InternalCommand
 {

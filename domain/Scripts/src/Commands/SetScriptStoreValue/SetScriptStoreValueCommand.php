@@ -11,9 +11,12 @@ use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
+use Domain\Scripts\Resources\ScriptStoreValueResource;
 
 /**
  * Gives a store of a script a value: the one it has, or a first one.
+ *
+ * @extends ScriptCommand<ScriptStoreValueResource>
  */
 final readonly class SetScriptStoreValueCommand extends ScriptCommand
 {

@@ -8,6 +8,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Makes a box.
+ *
+ * @extends Command<BoxResource>
  */
 final readonly class StockBoxCommand extends Command
 {

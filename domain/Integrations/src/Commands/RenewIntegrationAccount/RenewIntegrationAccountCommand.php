@@ -9,9 +9,12 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resources\IntegrationAccountResource;
 
 /**
  * Approves the reads of a connected account with a fresh token of the same identity.
+ *
+ * @extends IntegrationAccountCommand<IntegrationAccountResource>
  */
 final readonly class RenewIntegrationAccountCommand extends IntegrationAccountCommand implements InternalCommand
 {

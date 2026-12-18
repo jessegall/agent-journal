@@ -13,7 +13,6 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\IntegrationTokenRequest;
 use Domain\Integrations\Http\Requests\StoreIntegrationTokenRequest;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -61,10 +60,6 @@ final readonly class StoreIntegrationTokenController
             'approval' => $request->approval(),
         ]);
 
-        $account = $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
-
-        assert($account instanceof IntegrationAccountResource);
-
-        return $account->id;
+        return $this->commands->dispatch(new CreateIntegrationAccountCommand($data))->id;
     }
 }

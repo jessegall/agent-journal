@@ -11,6 +11,8 @@ use Domain\Skills\Models\Skill;
 
 /**
  * Deletes a skill.
+ *
+ * @extends SkillCommand<null>
  */
 #[Atomic]
 final readonly class DeleteSkillCommand extends SkillCommand

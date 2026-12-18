@@ -10,6 +10,8 @@ use Domain\Scripts\Models\Script;
 
 /**
  * Deletes a script.
+ *
+ * @extends ScriptCommand<void>
  */
 final readonly class DeleteScriptCommand extends ScriptCommand
 {

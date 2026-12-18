@@ -12,9 +12,12 @@ use App\Engine\Options\Option;
 use Domain\Comments\Commands\CommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Resources\CommentResource;
 
 /**
  * Creates a comment with the next comment number.
+ *
+ * @extends CommentCommand<CommentResource>
  */
 final readonly class CreateCommentCommand extends CommentCommand implements AuthenticatedCommand
 {

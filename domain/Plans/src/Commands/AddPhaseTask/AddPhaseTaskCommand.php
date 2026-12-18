@@ -9,9 +9,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Plans\Commands\PlanCommand;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resources\PhaseTaskResource;
 
 /**
  * Adds a task at a phase's end.
+ *
+ * @extends PlanCommand<PhaseTaskResource>
  */
 final readonly class AddPhaseTaskCommand extends PlanCommand
 {

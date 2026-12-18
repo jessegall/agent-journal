@@ -7,9 +7,12 @@ namespace Domain\Projects\Commands\CancelFolderAccess;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Forgets a folder that still waits for access, and drops its request.
+ *
+ * @extends ProjectCommand<ProjectResource>
  */
 final readonly class CancelFolderAccessCommand extends ProjectCommand
 {

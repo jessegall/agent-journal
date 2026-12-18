@@ -10,9 +10,12 @@ use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 
 /**
  * Records one hook call of a run.
+ *
+ * @extends Command<DriverRunHookCallResource>
  */
 final readonly class RecordHookCallCommand extends Command implements InternalCommand
 {

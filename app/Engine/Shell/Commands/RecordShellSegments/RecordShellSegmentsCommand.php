@@ -12,6 +12,8 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 /**
  * Keeps the wrapped segments of an actor's shell tool call and the line its command was rewritten to, so the line can
  * be run and the segments' times recorded.
+ *
+ * @extends Command<null>
  */
 final readonly class RecordShellSegmentsCommand extends Command
 {

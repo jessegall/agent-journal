@@ -8,9 +8,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Questions\Commands\QuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Resources\QuestionResource;
 
 /**
  * Creates a question with the next question number.
+ *
+ * @extends QuestionCommand<QuestionResource>
  */
 final readonly class CreateQuestionCommand extends QuestionCommand implements AuthenticatedCommand
 {

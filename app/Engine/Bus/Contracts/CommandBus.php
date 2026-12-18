@@ -14,6 +14,11 @@ interface CommandBus
 {
     /**
      * Runs the command and gives back what its handler returns.
+     *
+     * @template TReturn
+     *
+     * @param  Command<TReturn>  $command
+     * @return TReturn
      */
     public function dispatch(Command $command): mixed;
 

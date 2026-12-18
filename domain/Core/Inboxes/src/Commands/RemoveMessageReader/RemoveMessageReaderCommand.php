@@ -11,9 +11,12 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Makes a message unread again for the actor the command names.
+ *
+ * @extends MessageCommand<MessageResource>
  */
 final readonly class RemoveMessageReaderCommand extends MessageCommand implements AuthenticatedCommand
 {

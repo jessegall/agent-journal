@@ -7,9 +7,12 @@ namespace Domain\Projects\Commands\DeleteStorageLocks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Resources\StorageLockResource;
 
 /**
  * Gives back every folder the actor wrote in, once its turns and commands really ended.
+ *
+ * @extends ProjectCommand<array<int, StorageLockResource>>
  */
 final readonly class DeleteStorageLocksCommand extends ProjectCommand
 {

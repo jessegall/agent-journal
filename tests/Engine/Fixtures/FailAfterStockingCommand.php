@@ -8,6 +8,8 @@ use App\Engine\Bus\Command;
 
 /**
  * Makes a box, then fails.
+ *
+ * @extends Command<never>
  */
 final readonly class FailAfterStockingCommand extends Command
 {

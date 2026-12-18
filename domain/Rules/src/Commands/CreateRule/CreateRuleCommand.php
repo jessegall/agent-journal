@@ -8,9 +8,12 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Rules\Commands\RuleCommand;
 use Domain\Rules\Data\CreateRuleData;
+use Domain\Rules\Resources\RuleResource;
 
 /**
  * Creates a rule with the next rule number.
+ *
+ * @extends RuleCommand<RuleResource>
  */
 final readonly class CreateRuleCommand extends RuleCommand implements AuthenticatedCommand
 {
