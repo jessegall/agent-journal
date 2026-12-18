@@ -21,6 +21,9 @@ class LinkedFolderRequest extends FormRequest
     {
         $digest = ProjectLink::digestOf((string) $this->bearerToken());
 
-        return Project::query()->linkedByKeyDigest($digest)->option()->getOrThrow(new UnauthorizedHttpException('Bearer'));
+        return Project::query()
+            ->linkedByKeyDigest($digest)
+            ->option()
+            ->getOrThrow(new UnauthorizedHttpException('Bearer'));
     }
 }

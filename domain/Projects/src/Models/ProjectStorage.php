@@ -187,8 +187,10 @@ final class ProjectStorage extends ChildModel
     public function moveTo(Project $project, MoveProjectStorageData $data): void
     {
         $this->fillFromData($data);
+
         $this->generation = Str::lower((string) Str::ulid());
         $this->status = ProjectStorageStatus::NotChecked;
+
         $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at, $this->identity, $this->note);
 
         $this->save();
@@ -318,6 +320,7 @@ final class ProjectStorage extends ChildModel
         }
 
         $this->status = $this->isReplaced($data) ? ProjectStorageStatus::Changed : $data->status;
+
         $this->fillColumnsFrom($data, 'freeBytes', 'totalBytes', 'note');
 
         if ($this->isReplaced($data)) {

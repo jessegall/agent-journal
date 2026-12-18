@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Support;
 
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * Reads the messages written in an inbox through the Inboxes API.
@@ -21,7 +21,7 @@ trait ResolvesMessages
      * The messages written in the inbox, the last first.
      *
      * @param  string  $inboxId
-     * @return list<Message>
+     * @return list<MessageResource>
      */
     protected function messagesIn(string $inboxId): array
     {
@@ -33,11 +33,11 @@ trait ResolvesMessages
      *
      * @param  string  $inboxId
      * @param  string  $actorId
-     * @return list<Message>
+     * @return list<MessageResource>
      */
     protected function messagesWrittenBy(string $inboxId, string $actorId): array
     {
-        return array_values(array_filter($this->messagesIn($inboxId), static fn (Message $message): bool => $message->actor_id === $actorId));
+        return array_values(array_filter($this->messagesIn($inboxId), static fn (MessageResource $message): bool => $message->actorId === $actorId));
     }
 
     /**
@@ -49,6 +49,6 @@ trait ResolvesMessages
      */
     protected function bodiesWrittenBy(string $inboxId, string $actorId): array
     {
-        return array_map(static fn (Message $message): string => $message->body, $this->messagesWrittenBy($inboxId, $actorId));
+        return array_map(static fn (MessageResource $message): string => $message->body, $this->messagesWrittenBy($inboxId, $actorId));
     }
 }

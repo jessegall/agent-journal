@@ -109,9 +109,13 @@ final class ProgramImage extends RootModel
         }
 
         $this->state = ProgramImageStatus::Published;
+
         $this->fillColumnsFrom($change, 'imageDigest');
+
         $this->last_used_at = now();
+
         $this->owner_hash->clear();
+
         $this->expires_at = null;
 
         $this->save();
@@ -308,10 +312,14 @@ final class ProgramImage extends RootModel
         }
 
         $image = new self();
+
         $image->fillColumnsFrom($change, 'installation', 'machine', 'platform');
+
         $image->content_key = $change->key;
         $image->private_tag = $change->tag->get();
+
         $image->fillColumnsFrom($change, 'generation', 'ownerHash', 'expiresAt');
+
         $image->state = ProgramImageStatus::Reserved;
 
         $image->save();
@@ -377,7 +385,9 @@ final class ProgramImage extends RootModel
 
         $query->where('state', '!=', ProgramImageStatus::Removed)
             ->whereRaw('coalesce(last_used_at, created_at) < ?', [$time])
-            ->where(static fn (Builder $reserved): Builder => $reserved->whereNull('expires_at')->orWhere('expires_at', '<', $now))
+            ->where(
+                static fn (Builder $reserved): Builder => $reserved->whereNull('expires_at')->orWhere('expires_at', '<', $now),
+            )
             ->whereDoesntHave('uses', static fn (Builder $uses): Builder => $uses->where('expires_at', '>', $now));
     }
 

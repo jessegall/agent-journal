@@ -104,6 +104,7 @@ final readonly class ToolkitEditorResolver implements PageResolver
     private function picksBeside(array $held, Option $toolkitKey = new None()): array
     {
         $heldKeys = array_map(static fn (EntryReferenceData $pin): string => $pin->key, array_values($held));
+
         $takenKeys = [
             ...$heldKeys,
             ...iterator_to_array($toolkitKey, false),

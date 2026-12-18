@@ -56,7 +56,9 @@ final class ImageContextRefused extends RuntimeException
      */
     public static function exportName(string $alias): self
     {
-        return new self("{$alias} cannot be a command name: use letters, digits, dots, dashes and underscores, not journal-.");
+        return new self(
+            "{$alias} cannot be a command name: use letters, digits, dots, dashes and underscores, not journal-.",
+        );
     }
 
     /**

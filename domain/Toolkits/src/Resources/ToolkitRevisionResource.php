@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\EntryDefinitionData;
+use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -16,6 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A revision of a catalogue entry as it is sent out: its number, its name and the digest of its definition.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ToolkitRevisionResource extends JournalResource
 {
@@ -42,6 +45,7 @@ final class ToolkitRevisionResource extends JournalResource
         public readonly array $reachableKeys,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $root = new None(),
+        #[RelatedResourceOf(ToolkitEntry::class)]
+        public readonly Option $root,
     ) {}
 }

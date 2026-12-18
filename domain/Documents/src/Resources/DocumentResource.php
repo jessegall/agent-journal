@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Documents\Enums\DocumentStatus;
+use Domain\Documents\Models\DocumentRevision;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -21,6 +23,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A document as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class DocumentResource extends JournalResource implements ActionNotice, CreatedNotice
 {
@@ -29,11 +32,11 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
      * @param  string  $actorId
      * @param  int  $number
      * @param  string  $title
+     * @param  Option<string>  $abstract
+     * @param  Option<string>  $body
      * @param  DocumentStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<string>  $abstract
-     * @param  Option<string>  $body
      * @param  Collection<int, DocumentRevisionResource>  $newestRevisions
      * @param  Collection<int, DocumentRevisionResource>  $revisions
      */
@@ -44,15 +47,17 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,
+        public readonly Option $abstract,
+        public readonly Option $body,
         public readonly DocumentStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $abstract = new None(),
-        public readonly Option $body = new None(),
+        #[RelatedResourceOf(DocumentRevision::class)]
         #[DataCollectionOf(DocumentRevisionResource::class)]
-        public readonly Collection $newestRevisions = new Collection(),
+        public readonly Collection $newestRevisions,
+        #[RelatedResourceOf(DocumentRevision::class)]
         #[DataCollectionOf(DocumentRevisionResource::class)]
-        public readonly Collection $revisions = new Collection(),
+        public readonly Collection $revisions,
     ) {}
 
     /**

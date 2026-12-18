@@ -26,11 +26,11 @@ use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartNotice;
 use Illuminate\Container\Attributes\Config;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Reads the start screen of a linked folder's project and the lists its items are chosen from: the programs the providers
@@ -151,8 +151,12 @@ final readonly class StartMenuReader
     /**
      * The choices after the item took the value; what depends on a new program goes back to that program's first options.
      */
-    public function chosen(ProjectResource $project, StartSelection $selection, string $item, string $value): StartSelection
-    {
+    public function chosen(
+        ProjectResource $project,
+        StartSelection $selection,
+        string $item,
+        string $value,
+    ): StartSelection {
         $changed = $selection->with($item, $value);
 
         return $this->resolved($project, $changed);
@@ -176,7 +180,10 @@ final readonly class StartMenuReader
     public function revisionOf(ProjectResource $project, StartSelection $selection): string
     {
         $resolved = $this->resolved($project, $selection);
-        $keys = array_map(fn (string $item): array => array_column($this->optionsOf($project, $resolved, $item), 'key'), self::CHOSEN_ITEMS);
+        $keys = array_map(
+            fn (string $item): array => array_column($this->optionsOf($project, $resolved, $item), 'key'),
+            self::CHOSEN_ITEMS,
+        );
         $listed = json_encode($keys, JSON_THROW_ON_ERROR);
 
         return hash('sha256', $listed);
@@ -272,7 +279,12 @@ final readonly class StartMenuReader
         $deliveryMethod = $this->deliveryMethodFor($project, $selection);
         $choice = new PostChoice($address, $screen, 'wake');
 
-        return TerminalMenuItemData::choosing('wake', __('terminals.menus.start.wake'), $deliveryMethod->label(), $choice);
+        return TerminalMenuItemData::choosing(
+            'wake',
+            __('terminals.menus.start.wake'),
+            $deliveryMethod->label(),
+            $choice,
+        );
     }
 
     /**
@@ -284,8 +296,12 @@ final readonly class StartMenuReader
      * @param  string  $screen  The name of the screen the rows stand on.
      * @return list<TerminalMenuItemData>
      */
-    public function choiceItemsOf(ProjectResource $project, StartSelection $resolved, string $address, string $screen): array
-    {
+    public function choiceItemsOf(
+        ProjectResource $project,
+        StartSelection $resolved,
+        string $address,
+        string $screen,
+    ): array {
         $provider = $this->providerOf($resolved->program);
         $accounts = $this->accountOptionsOf($project, $provider);
         $programChoice = new PostChoice($address, $screen, 'program');
@@ -294,13 +310,23 @@ final readonly class StartMenuReader
         $effortChoice = new PostChoice($address, $screen, 'effort');
 
         $items = [
-            TerminalMenuItemData::choosing('program', __('terminals.menus.start.program'), $provider->label(), $programChoice),
+            TerminalMenuItemData::choosing(
+                'program',
+                __('terminals.menus.start.program'),
+                $provider->label(),
+                $programChoice,
+            ),
         ];
 
         foreach ($resolved->account as $accountId) {
             $account = self::labelOfKey($accounts, $accountId);
 
-            $items[] = TerminalMenuItemData::choosing('account', __('terminals.menus.start.account'), $account, $accountChoice);
+            $items[] = TerminalMenuItemData::choosing(
+                'account',
+                __('terminals.menus.start.account'),
+                $account,
+                $accountChoice,
+            );
         }
 
         foreach ($resolved->model as $model) {
@@ -308,7 +334,12 @@ final readonly class StartMenuReader
         }
 
         foreach ($resolved->effort as $effort) {
-            $items[] = TerminalMenuItemData::choosing('effort', __('terminals.menus.start.effort'), $effort, $effortChoice);
+            $items[] = TerminalMenuItemData::choosing(
+                'effort',
+                __('terminals.menus.start.effort'),
+                $effort,
+                $effortChoice,
+            );
         }
 
         return $items;
@@ -435,7 +466,10 @@ final readonly class StartMenuReader
             'program' => array_map(self::programOption(...), $this->providers->all()),
             'account' => array_map(self::accountOption(...), $this->accountOptionsOf($project, $provider)),
             'model' => array_map(self::modelOption(...), $provider->models()),
-            'wake' => array_map(self::deliveryMethodOption(...), self::deliveryMethodsOf($provider, $resolved->canType)),
+            'wake' => array_map(
+                self::deliveryMethodOption(...),
+                self::deliveryMethodsOf($provider, $resolved->canType),
+            ),
             'skip' => array_map(self::skipOption(...), self::SKIP_CHOICES),
             'folder' => array_map(self::folderOption(...), self::folderKeysOf($resolved->isGitRepository)),
             default => array_map(self::effortOption(...), $provider->efforts()),
@@ -517,8 +551,11 @@ final readonly class StartMenuReader
      * The way to reach the program: the one chosen when it is offered, else the one the owner's local account keeps, else
      * the program's default.
      */
-    private function deliveryMethodOf(ProjectResource $project, AccountProvider $provider, StartSelection $selection): string
-    {
+    private function deliveryMethodOf(
+        ProjectResource $project,
+        AccountProvider $provider,
+        StartSelection $selection,
+    ): string {
         $deliveryMethods = self::deliveryMethodsOf($provider, $selection->canType);
         $offered = array_map(static fn (DeliveryMethod $method): string => $method->value, $deliveryMethods);
         $local = Account::query()->localOf($project->actorId, $provider)->option();
@@ -577,7 +614,9 @@ final readonly class StartMenuReader
      */
     private static function offeredOr(Option $value, array $offered, string $fallback): string
     {
-        return $value->filter(static fn (string $choice): bool => in_array($choice, $offered, true))->getOrElse($fallback);
+        return $value->filter(
+            static fn (string $choice): bool => in_array($choice, $offered, true),
+        )->getOrElse($fallback);
     }
 
     /**

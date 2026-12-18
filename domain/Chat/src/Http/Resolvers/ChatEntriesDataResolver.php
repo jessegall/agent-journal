@@ -11,8 +11,9 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Override;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
+use Override;
 
 /**
  * One page of the chat the address names: the one its cursor names, else the one with the first message the viewer has
@@ -49,8 +50,16 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     private function firstPageOf(InboxResource $inbox): ChatEntryPage
     {
         return $this->request->firstUnreadMessage()
-            ->map(ChronologicalPosition::of(...))
+            ->map(self::positionOf(...))
             ->map($this->pager->around($inbox, ?))
             ->getOrCall(fn (): ChatEntryPage => $this->pager->newest($inbox));
+    }
+
+    /**
+     * The place in time of a message.
+     */
+    private static function positionOf(MessageResource $message): ChronologicalPosition
+    {
+        return ChronologicalPosition::at($message->createdAt, $message->id);
     }
 }

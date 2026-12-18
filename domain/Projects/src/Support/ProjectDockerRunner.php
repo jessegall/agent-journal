@@ -111,7 +111,9 @@ final readonly class ProjectDockerRunner implements ProjectDocker
             $this->daemons->stop($this->storeFolderOf($store));
         }
 
-        $this->commands->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from(['container' => $containerId])));
+        $this->commands->dispatch(
+            new ReleaseProjectDockerCommand(ReleaseProjectDockerData::from(['container' => $containerId])),
+        );
     }
 
     /**

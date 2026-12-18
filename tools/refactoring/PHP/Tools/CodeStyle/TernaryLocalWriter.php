@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use Override;
-use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Expr\YieldFrom;
-use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\StandaloneTernaryValidator;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\LocalWriter;
 use Tools\Refactoring\PHP\Support\NamedLocationList;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -83,7 +82,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
             }
 
             $name = $this->nameOf($file, $expression);
-            $statement = self::statementOf($expression);
+            $statement = LocalWriter::statementOf($expression);
 
             $reason = match (true) {
                 $name === null => 'no name: give it one in the --list file as <file>:<line> <name>',
@@ -97,7 +96,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
                 continue;
             }
 
-            self::writeLocal($statement, $expression, $name);
+            LocalWriter::writeLocal($statement, $expression, $name);
 
             $file->markChanged();
         }
@@ -113,63 +112,6 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
 
             if (str_ends_with($file->path, $path) && (int) $line === $expression->getStartLine()) {
                 return $name;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Puts `$name = <expression>;` before the statement and the local in the expression's place.
-     */
-    private static function writeLocal(Stmt $statement, Expr $expression, string $name): void
-    {
-        $holder = $expression->getAttribute('parent');
-        $assignment = new Expr\Assign(new Expr\Variable($name), $expression);
-        $assigned = new Stmt\Expression($assignment);
-        $container = $statement->getAttribute('parent');
-        $local = new Expr\Variable($name);
-
-        $local->setAttribute('parent', $holder);
-
-        foreach ($holder->getSubNodeNames() as $property) {
-            if ($expression === $holder->$property) {
-                $holder->$property = $local;
-            }
-        }
-
-        // Printed afresh, the node drops the brackets that held the expression, such as ($greeting)->phrase().
-        $holder->setAttribute('origNode', null);
-
-        $expression->setAttribute('parent', $assignment);
-        $assignment->setAttribute('parent', $assigned);
-        $assigned->setAttribute('parent', $container);
-
-        foreach ($container->getSubNodeNames() as $property) {
-            $statements = is_array($container->$property) ? array_values($container->$property) : [];
-            $position = array_search($statement, $statements, true);
-
-            if ($position !== false) {
-                array_splice($container->$property, $position, 0, [$assigned]);
-
-                return;
-            }
-        }
-    }
-
-    /**
-     * The statement the expression stands in, directly in a list of statements; none inside an arrow function or a
-     * closure's expression, which have no statement to stand before.
-     */
-    private static function statementOf(Node $node): Stmt|null
-    {
-        for ($child = $node, $parent = $node->getAttribute('parent'); $parent instanceof Node; $child = $parent, $parent = $parent->getAttribute('parent')) {
-            if ($parent instanceof Expr\ArrowFunction) {
-                return null;
-            }
-
-            if ($child instanceof Stmt && ($parent instanceof Stmt || $parent instanceof FunctionLike)) {
-                return $child;
             }
         }
 

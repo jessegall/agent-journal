@@ -51,8 +51,8 @@ final class ReplyToNoticeTest extends EngineTestCase
         $messages = $this->messagesIn($inbox->id);
 
         $this->assertCount(1, $messages);
-        $this->assertSame($agent->getKey(), $messages[0]->actor_id);
+        $this->assertSame($agent->getKey(), $messages[0]->actorId);
         $this->assertSame('apple', $messages[0]->body);
-        $this->assertTrue($messages[0]->replies_to_message_id->isEmpty());
+        $this->assertTrue($messages[0]->repliesToMessageId->isEmpty());
     }
 }

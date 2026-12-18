@@ -78,10 +78,12 @@ code. Read it before writing or changing a domain.
 - Only a handler of the model's own domain, or the model itself (a parent making its child), calls a model's `create`
   and change methods. Every other class that needs a model's values, such as a service, a calculator or a formatter,
   takes the model's Resource, so it cannot change the record.
-- Every model's Resource is generated whole from its columns, accessors and relations: a to-many relation as a
-  collection of the related Resources, a single one as an Option of the related Resource, both empty when the relation
-  was not loaded; a value a scope only selects is left out (`ResourceShapeValidator`, `php tools/refactor resource-shapes
-  --apply`).
+- Every model's Resource is generated whole and marked `#[Generated('resource-shapes')]`: the id and every other id
+  first, then its other columns and accessors, then its relations, each marked `#[RelatedResourceOf(Model::class)]`, a
+  to-many one a collection of the related Resources and a single one an Option of the related Resource, both empty when
+  the relation was not loaded. A count a scope selects is an Option of the count; an Option takes no default, as a value
+  not given is None. A property declared by hand is a question of the model, a public method without arguments, filled
+  from it (`ResourceShapeValidator`, `php tools/refactor resource-shapes --apply`).
 - A handler hands a model the whole record and the whole Data, never a value of one (`$data->mode`), an actor's id or an id
   of the command (`HandedPieceValidator`).
 - The Data knows what a value must look like, and the model only takes it. A value is cleaned by a cast on its property
@@ -274,8 +276,10 @@ code. Read it before writing or changing a domain.
   Nothing is discovered.
 - Each domain has exactly one API, `<Name>Api` (`TasksApi`), also when it is still empty. Its domain class declares it
   in `api()` (`DomainApiValidator`). It is for access from outside the domain only:
-  another domain, or core, reads and writes the domain through it and nothing else. Its reads return the domain's own
-  models or an `Option`, never null; its writes dispatch the domain's own commands and give back their result.
+  another domain, or core, reads and writes the domain through it and nothing else. Its reads return the Resources of the domain's
+  own models or an `Option` of one, never a model and never null; outside its domain a model is only named as its
+  Resource (`ApiModelReturnValidator`, `php tools/refactor api-resources --apply`); its writes dispatch the domain's
+  own commands and give back their result.
 - The domain is the only place that queries its own models: code outside it (core, another domain, a
   page or listener of another domain) never calls a static read, a scope or a query on them, and reads and writes the
   domain only through its API.

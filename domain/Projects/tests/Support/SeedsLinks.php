@@ -26,12 +26,40 @@ trait SeedsLinks
      */
     private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array
     {
-        $projects = $this->domain(ProjectsApi::class);
-
-        $created = $this->asActor($actor, fn () => $projects->create(CreateProjectData::from([
+        $data = CreateProjectData::from([
             'name' => 'Journal',
             'folder' => $folder,
-        ])));
+        ]);
+
+        return $this->waitingProjectOf($actor, $data);
+    }
+
+    /**
+     * A project of the actor without a folder whose link waits, with the code it waits on.
+     *
+     * @param  Actor  $actor
+     * @return array{0: Project, 1: string}
+     */
+    private function waitingProjectWithoutFolder(Actor $actor): array
+    {
+        $data = CreateProjectData::from([
+            'name' => 'Journal',
+        ]);
+
+        return $this->waitingProjectOf($actor, $data);
+    }
+
+    /**
+     * The project made of the values, whose link waits, with the code it waits on.
+     *
+     * @param  Actor  $actor
+     * @param  CreateProjectData  $data
+     * @return array{0: Project, 1: string}
+     */
+    private function waitingProjectOf(Actor $actor, CreateProjectData $data): array
+    {
+        $projects = $this->domain(ProjectsApi::class);
+        $created = $this->asActor($actor, fn () => $projects->create($data));
 
         $projects->createLink($created->id);
 

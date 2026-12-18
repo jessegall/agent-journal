@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -19,27 +21,28 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * An integration account as it is sent out; the sealed token's reference is never part of it. While the account waits
  * it carries the line that connects it.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class IntegrationAccountResource extends JournalResource
 {
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $remoteId
      * @param  int  $number
      * @param  string  $provider
      * @param  IntegrationAccountStatus  $status
+     * @param  Option<string>  $codeDigest
      * @param  Carbon  $codeExpiresAt
+     * @param  Option<string>  $login
+     * @param  Option<string>  $secretRef
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  string  $recipientName
-     * @param  string  $serviceName
-     * @param  Option<string>  $codeDigest
-     * @param  Option<string>  $login
-     * @param  Option<string>  $remoteId
-     * @param  Option<string>  $secretRef
      * @param  Option<string>  $connectionHash
      * @param  Option<string>  $readsHash
      * @param  Option<string>  $connectCommand
+     * @param  string  $recipientName
+     * @param  string  $serviceName
      * @param  Collection<int, RepositoryImportResource>  $imports
      * @param  Collection<int, RepositoryImportResource>  $newestImports
      * @param  Collection<int, RepositoryImportResource>  $waitingImports
@@ -49,27 +52,30 @@ final class IntegrationAccountResource extends JournalResource
         public readonly string $id,
         #[Ulid]
         public readonly string $actorId,
+        public readonly Option $remoteId,
         public readonly int $number,
         public readonly string $provider,
         public readonly IntegrationAccountStatus $status,
+        public readonly Option $codeDigest,
         public readonly Carbon $codeExpiresAt,
+        public readonly Option $login,
+        public readonly Option $secretRef,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $connectionHash,
+        public readonly Option $readsHash,
+        public readonly Option $connectCommand,
         public readonly string $recipientName,
         public readonly string $serviceName,
-        public readonly Option $codeDigest = new None(),
-        public readonly Option $login = new None(),
-        public readonly Option $remoteId = new None(),
-        public readonly Option $secretRef = new None(),
-        public readonly Option $connectionHash = new None(),
-        public readonly Option $readsHash = new None(),
-        public readonly Option $connectCommand = new None(),
+        #[RelatedResourceOf(RepositoryImport::class)]
         #[DataCollectionOf(RepositoryImportResource::class)]
-        public readonly Collection $imports = new Collection(),
+        public readonly Collection $imports,
+        #[RelatedResourceOf(RepositoryImport::class)]
         #[DataCollectionOf(RepositoryImportResource::class)]
-        public readonly Collection $newestImports = new Collection(),
+        public readonly Collection $newestImports,
+        #[RelatedResourceOf(RepositoryImport::class)]
         #[DataCollectionOf(RepositoryImportResource::class)]
-        public readonly Collection $waitingImports = new Collection(),
+        public readonly Collection $waitingImports,
     ) {}
 
     /**

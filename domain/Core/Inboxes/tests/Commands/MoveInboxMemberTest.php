@@ -14,6 +14,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Events\InboxMemberMoved;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[CommandTest(MoveInboxMemberCommand::class)]
 final class MoveInboxMemberTest extends EngineTestCase
@@ -70,6 +71,14 @@ final class MoveInboxMemberTest extends EngineTestCase
     {
         $tabs = $this->domain(InboxesApi::class)->lastOpenedWithUnreadCounts($actor, $openInboxId, 12);
 
-        return array_values($tabs->sortBy('tab_position')->modelKeys());
+        return $tabs->sortBy(self::tabPositionOf(...))->pluck('id')->values()->all();
+    }
+
+    /**
+     * Where the actor's tab of the inbox stands.
+     */
+    private static function tabPositionOf(InboxResource $inbox): float
+    {
+        return $inbox->tabPosition->getOrElse(INF);
     }
 }

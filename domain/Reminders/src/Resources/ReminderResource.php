@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
@@ -15,6 +16,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A reminder as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ReminderResource extends JournalResource
 {

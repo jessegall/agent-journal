@@ -15,8 +15,11 @@ final readonly class UpdateStorageOperationHandler extends CommandHandler
     /**
      * Records the work's progress on the project.
      */
-    public function handle(UpdateStorageOperationCommand $command, Project $project, UpdateStorageOperationData $data): Project
-    {
+    public function handle(
+        UpdateStorageOperationCommand $command,
+        Project $project,
+        UpdateStorageOperationData $data,
+    ): Project {
         $operation = $project->getOperation($command->operationId);
 
         $project->updateOperation($operation, $data);

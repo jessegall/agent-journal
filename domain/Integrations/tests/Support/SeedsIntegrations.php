@@ -162,7 +162,7 @@ trait SeedsIntegrations
 
         $created = $this->domain(ProjectsApi::class)->create(CreateProjectData::newRepository('Garden planner'));
 
-        return $this->domain(ProjectsApi::class)->findOrFail($created->id)->asResource();
+        return $this->domain(ProjectsApi::class)->findOrFail($created->id);
     }
 
     /**
@@ -285,6 +285,8 @@ trait SeedsIntegrations
      */
     protected function codeOf(string $accountId): string
     {
-        return $this->domain(IntegrationsApi::class)->findOrFail($accountId)->oneTimeCode()->get();
+        $integrationAccount = IntegrationAccount::query()->findOrFail($accountId);
+
+        return $integrationAccount->oneTimeCode()->get();
     }
 }

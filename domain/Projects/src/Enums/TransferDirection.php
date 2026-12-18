@@ -33,7 +33,9 @@ enum TransferDirection: string
     public function jobFor(Project $project, ProjectTransfer $transfer): Option
     {
         return match ($this) {
-            self::Send => $transfer->operation_id->flatMap(static fn (string $operationId): Option => $project->getOperation($operationId)->jobOf($project)),
+            self::Send => $transfer->operation_id->flatMap(
+                static fn (string $operationId): Option => $project->getOperation($operationId)->jobOf($project),
+            ),
             self::Get => new Some(new PackProjectTransfer($project->id, $transfer->id)),
         };
     }

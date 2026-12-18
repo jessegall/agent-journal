@@ -42,6 +42,7 @@ use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Support\PlanProgressReader;
 use Domain\Tasks\Dto\TaskSummary;
 use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -50,7 +51,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Tasks\Resources\TaskResource;
 
 /**
  * A goal with phases in order, each holding tasks in order: the root of the Plans domain.
@@ -152,6 +152,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         $previousStatus = $this->status;
 
         $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
+
         $this->save();
 
         $event = $this->isCompletedNow($previousStatus)

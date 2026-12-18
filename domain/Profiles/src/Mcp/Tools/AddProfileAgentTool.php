@@ -24,7 +24,9 @@ final class AddProfileAgentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'profile' => $schema->string()->description(__('profiles.mcp.tools.add_agent.profile.description'))->required(),
+            'profile' => $schema->string()
+                ->description(__('profiles.mcp.tools.add_agent.profile.description'))
+                ->required(),
             'actor' => $schema->string()->description(__('profiles.mcp.tools.add_agent.actor.description'))->required(),
         ];
     }

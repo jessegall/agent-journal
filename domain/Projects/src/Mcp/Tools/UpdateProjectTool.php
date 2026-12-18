@@ -24,7 +24,9 @@ final class UpdateProjectTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'project' => $schema->string()->description(__('projects.mcp.tools.update.project.description'))->required(),
+            'project' => $schema->string()
+                ->description(__('projects.mcp.tools.update.project.description'))
+                ->required(),
             'name' => $schema->string()->description(__('projects.mcp.tools.update.name.description')),
             'folder' => $schema->string()->description(__('projects.mcp.tools.update.folder.description')),
         ];

@@ -43,8 +43,8 @@ final class DuplicateProfileTest extends EngineTestCase
         $this->assertSame($profile->brief, $copied->brief);
         $this->assertSame($profile->model, $copied->model);
         $this->assertSame($profile->access->toArray(), $copied->access->toArray());
-        $this->assertSame(['shell'], $copied->excluded_instructions);
-        $this->assertSame([], $copied->agentActorIds());
+        $this->assertSame(['shell'], $copied->excludedInstructions);
+        $this->assertSame([], $this->domain(ProfilesApi::class)->agentActorIdsOf($copied->id));
         $this->assertRaised(ProfileCreated::class, fn (ProfileCreated $event): bool => $event->profileId === $copy->id);
     }
 

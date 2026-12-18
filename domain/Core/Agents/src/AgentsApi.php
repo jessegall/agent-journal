@@ -35,8 +35,8 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
-use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 /**
  * The reads and writes of the Agents domain.
@@ -83,7 +83,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Agent::findById($id)->map(static fn(Agent $agent): AgentResource => $agent->asResource());
+        return Agent::findById($id)->map(static fn (Agent $agent): AgentResource => $agent->asResource());
     }
 
     /**
@@ -91,7 +91,9 @@ final readonly class AgentsApi implements DomainApi
      */
     public function isLocal(string $agentId): bool
     {
-        return Agent::query()->findOrFail($agentId)->isLocal();
+        $agent = Agent::query()->findOrFail($agentId);
+
+        return $agent->isLocal();
     }
 
     /**
@@ -110,7 +112,10 @@ final readonly class AgentsApi implements DomainApi
      */
     public function forActor(Actor $actor): Option
     {
-        return Agent::query()->forActor($actor)->option()->map(static fn(Agent $agent): AgentResource => $agent->asResource());
+        return Agent::query()
+            ->forActor($actor)
+            ->option()
+            ->map(static fn (Agent $agent): AgentResource => $agent->asResource());
     }
 
     /**
@@ -129,7 +134,11 @@ final readonly class AgentsApi implements DomainApi
      */
     public function newestOfActorIds(array $actorIds): Option
     {
-        return Agent::query()->forActorIds($actorIds)->newestNumberFirst()->option()->map(static fn(Agent $agent): AgentResource => $agent->asResource());
+        return Agent::query()
+            ->forActorIds($actorIds)
+            ->newestNumberFirst()
+            ->option()
+            ->map(static fn (Agent $agent): AgentResource => $agent->asResource());
     }
 
     /**
@@ -140,7 +149,11 @@ final readonly class AgentsApi implements DomainApi
      */
     public function forActorIds(array $actorIds): Collection
     {
-        return Agent::query()->forActorIds($actorIds)->get()->load('account')->map(static fn(Agent $agent): AgentResource => $agent->asResource());
+        return Agent::query()
+            ->forActorIds($actorIds)
+            ->get()
+            ->load('account')
+            ->map(static fn (Agent $agent): AgentResource => $agent->asResource());
     }
 
     /**

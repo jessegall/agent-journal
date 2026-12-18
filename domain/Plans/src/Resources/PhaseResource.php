@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Plans\Models\PhaseTask;
+use Domain\Plans\Models\Plan;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -15,6 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 /**
  * A phase as it is sent out, with the ids of its tasks in order.
  */
+#[Generated('resource-shapes')]
 final class PhaseResource extends JournalResource
 {
     /**
@@ -40,12 +44,16 @@ final class PhaseResource extends JournalResource
         public readonly string $goal,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(PhaseTask::class)]
         #[DataCollectionOf(PhaseTaskResource::class)]
-        public readonly Collection $phaseTasks = new Collection(),
+        public readonly Collection $phaseTasks,
+        #[RelatedResourceOf(PhaseTask::class)]
         #[DataCollectionOf(PhaseTaskResource::class)]
-        public readonly Collection $phaseTasksFromLast = new Collection(),
+        public readonly Collection $phaseTasksFromLast,
+        #[RelatedResourceOf(PhaseTask::class)]
         #[DataCollectionOf(PhaseTaskResource::class)]
-        public readonly Collection $phaseTasksInOrder = new Collection(),
-        public readonly Option $root = new None(),
+        public readonly Collection $phaseTasksInOrder,
+        #[RelatedResourceOf(Plan::class)]
+        public readonly Option $root,
     ) {}
 }

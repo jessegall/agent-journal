@@ -16,9 +16,9 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Support\Number;
 use Override;
-use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * The file the address names as its preview's header shows it: its kind and name, its size, who uploaded it, where it
@@ -44,10 +44,11 @@ final readonly class FileReaderDataResolver implements PageResolver
     {
         $upload = $this->request->record();
         $mark = FileMenu::markOf($upload->id);
+        $file = $this->request->previewableFile();
 
         return RecordReaderData::titled($upload->name)
             ->withIcon(Icon::File)
-            ->withMeta(FilePreviewType::labelOf($upload))
+            ->withMeta(FilePreviewType::labelOf($file))
             ->withField(__('chat.files.reader.size'), Number::fileSize($upload->size))
             ->withField(__('chat.files.reader.uploaded_by'), $this->uploaderOf($upload))
             ->withField(__('chat.files.reader.used_in'), $this->locationOf($upload))

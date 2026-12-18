@@ -72,7 +72,10 @@ final class SettingsMenu extends TerminalMenu
         $sections = [Menu::header($this->title(), $this->line)];
 
         if ($this->isWorking) {
-            $sections[] = Menu::spinner('working', __('terminals.menus.settings.working', ['program' => $this->program]));
+            $sections[] = Menu::spinner(
+                'working',
+                __('terminals.menus.settings.working', ['program' => $this->program]),
+            );
         }
 
         return [

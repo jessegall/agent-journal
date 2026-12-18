@@ -26,7 +26,8 @@ final readonly class FilePreviewDataResolver implements PageResolver
     {
         $upload = $this->request->record();
         $contentHref = route('files.content', $upload->id);
+        $file = $this->request->previewableFile();
 
-        return FilePreviewData::of($upload, $contentHref);
+        return FilePreviewData::of($file, $contentHref);
     }
 }

@@ -34,6 +34,7 @@ final class BuildLineReader
 
         while (! $this->body->eof()) {
             $pieces[] = $this->body->read(self::CHUNK_BYTES);
+
             $pending = implode($pieces);
 
             while (($end = strpos($pending, "\n")) !== false) {

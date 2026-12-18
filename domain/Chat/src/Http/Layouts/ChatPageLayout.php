@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\PresenceReader;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
@@ -33,16 +34,17 @@ use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
@@ -212,13 +214,16 @@ abstract class ChatPageLayout extends PageObject implements Screen
     {
         $place = $this->agentBars->agent()->flatMap($this->placeOfAgent(...));
         $onToolbar = array_filter($this->childScreens->childrenOf(ChatPanelPageLayout::class), self::isOnToolbar(...));
-        $panels = array_map(static fn (string $page): ChildScreenTabData => ChildScreenTabData::ofPage($page, ['inbox' => $inbox->id]), array_values($onToolbar));
+        $panels = array_map(
+            static fn (string $page): ChildScreenTabData => ChildScreenTabData::ofPage($page, ['inbox' => $inbox->id]),
+            array_values($onToolbar),
+        );
 
         return ChatToolbarData::from([
             'label' => __('chat.toolbar.label'),
             'panels' => $panels,
             'place' => $place,
-            'contextMenu' => RecordMenu::markOf($inbox),
+            'contextMenu' => RecordMenu::markOfReference(RecordReference::to(Inbox::class, $inbox->id)),
             'menuSubject' => __('chat.toolbar.menu_subject'),
         ]);
     }
@@ -287,18 +292,20 @@ abstract class ChatPageLayout extends PageObject implements Screen
         /**
          * @var list<string> $inboxIds
          */
-        $inboxIds = $inboxes->modelKeys();
+        $inboxIds = $inboxes->pluck('id')->all();
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
         $workingSubjects = $this->runs->workingSubjectsOf($subjects);
         $memberIdsByInbox = $this->inboxes->memberIdsByInbox($inboxIds);
         $memberIds = array_values(array_unique(array_merge(...array_values($memberIdsByInbox))));
-        $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actor_id')->all();
+        $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actorId')->all();
         $onlineActorIds = $this->presence->onlineAmong($memberIds);
         $tabs = [];
 
-        foreach ($inboxes->sortBy('tab_position')->all() as $inbox) {
+        foreach ($inboxes->sortBy(self::tabPositionOf(...))->all() as $inbox) {
             $agent = self::agentOf($memberIdsByInbox[$inbox->id], $agentsByActorId);
-            $mark = $agent->map(fn (AgentResource $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver));
+            $mark = $agent->map(
+                fn (AgentResource $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver),
+            );
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
             $isOnline = self::isOnlineAmong($onlineActorIds, $agent);
             $isLocal = $agent->filter(self::isLocalAgent(...))->isDefined();
@@ -323,7 +330,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $subject = InboxSubject::of($inboxId);
 
         foreach (Option::fromValue($agent) as $chatAgent) {
-            $isActive = $this->runs->hasActiveRunIn($chatAgent->actor_id, $subject);
+            $isActive = $this->runs->hasActiveRunIn($chatAgent->actorId, $subject);
 
             return $this->drivers->offlineNoticeOf($chatAgent->driver)->filter(static fn (): bool => ! $isActive);
         }
@@ -341,7 +348,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private static function isOnlineAmong(array $actorIds, Option $agent = new None()): bool
     {
         foreach ($agent as $chatAgent) {
-            return in_array($chatAgent->actor_id, $actorIds, true);
+            return in_array($chatAgent->actorId, $actorIds, true);
         }
 
         return false;
@@ -353,6 +360,14 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private static function isLocalAgent(AgentResource $agent): bool
     {
         return ! $agent->driver::worksInAgentContainer();
+    }
+
+    /**
+     * Where the viewer's tab of the inbox stands; last for an inbox read without its position.
+     */
+    private static function tabPositionOf(InboxResource $inbox): float
+    {
+        return $inbox->tabPosition->getOrElse(INF);
     }
 
     /**

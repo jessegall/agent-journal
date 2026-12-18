@@ -150,7 +150,10 @@ final readonly class InstructionComposer
      */
     public function placeholderDescriptions(): array
     {
-        return array_map(static fn (InstructionPlaceholder $placeholder): string => $placeholder->description(), $this->placeholders());
+        return array_map(
+            static fn (InstructionPlaceholder $placeholder): string => $placeholder->description(),
+            $this->placeholders(),
+        );
     }
 
     /**
@@ -161,7 +164,10 @@ final readonly class InstructionComposer
      */
     private function piecesFor(Actor $actor): array
     {
-        $sources = $this->domains->classesOf(InstructionSourceProvider::class, static fn (InstructionSourceProvider $domain): array => $domain->instructionSources());
+        $sources = $this->domains->classesOf(
+            InstructionSourceProvider::class,
+            static fn (InstructionSourceProvider $domain): array => $domain->instructionSources(),
+        );
         $pieces = [];
 
         foreach ([
@@ -186,7 +192,11 @@ final readonly class InstructionComposer
     {
         $refusedKeys = $this->refusedKeysFor($actor);
 
-        return $this->sortedPiecesFor($actor, static fn (Instruction $piece): bool => ! (self::isSwitchable($piece) && in_array($piece->key, $refusedKeys, true)));
+        return $this->sortedPiecesFor(
+            $actor,
+            static fn (Instruction $piece): bool => ! self::isSwitchable($piece)
+                || ! in_array($piece->key, $refusedKeys, true),
+        );
     }
 
     /**
@@ -230,7 +240,10 @@ final readonly class InstructionComposer
      */
     private function refusedKeysFor(Actor $actor): array
     {
-        $classes = $this->domains->classesOf(InstructionFilterProvider::class, static fn (InstructionFilterProvider $domain): array => $domain->instructionFilters());
+        $classes = $this->domains->classesOf(
+            InstructionFilterProvider::class,
+            static fn (InstructionFilterProvider $domain): array => $domain->instructionFilters(),
+        );
         $keys = [];
 
         foreach ($classes as $class) {
@@ -258,7 +271,10 @@ final readonly class InstructionComposer
      */
     private function placeholders(): array
     {
-        $classes = $this->domains->classesOf(InstructionPlaceholderProvider::class, static fn (InstructionPlaceholderProvider $domain): array => $domain->instructionPlaceholders());
+        $classes = $this->domains->classesOf(
+            InstructionPlaceholderProvider::class,
+            static fn (InstructionPlaceholderProvider $domain): array => $domain->instructionPlaceholders(),
+        );
         $placeholders = [];
 
         foreach ([

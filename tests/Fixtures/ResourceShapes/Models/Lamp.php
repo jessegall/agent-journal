@@ -21,6 +21,7 @@ use Tests\Fixtures\ResourceShapes\Resources\LampResource;
  * @property Carbon|null $created_at
  * @property-read Collection<int, Bulb> $bulbs
  * @property-read int|null $bulbs_count
+ * @property-read int $glow_count
  */
 final class Lamp extends RootModel
 {
@@ -31,6 +32,11 @@ final class Lamp extends RootModel
     public function bulbs(): HasMany
     {
         return $this->hasMany(Bulb::class);
+    }
+
+    public function isLit(): bool
+    {
+        return true;
     }
 
     public function asResource(): LampResource

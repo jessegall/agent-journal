@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Presence\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
@@ -14,6 +15,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * Whether an actor counts as online, as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ActorPresenceResource extends JournalResource
 {

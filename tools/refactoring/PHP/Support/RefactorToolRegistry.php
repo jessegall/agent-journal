@@ -45,6 +45,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\PositiveQuestionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\PublicMethodWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\RowReadHoister;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\StandaloneAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\StatementSpacer;
@@ -208,6 +209,7 @@ final class RefactorToolRegistry
         'name-closures' => ClosureNamer::class,
         'name-ternaries' => TernaryNamer::class,
         'ternary-locals' => TernaryLocalWriter::class,
+        'row-read-locals' => RowReadHoister::class,
         'filled-options' => FilledOptionWriter::class,
         'object-parameters' => ObjectParameterWriter::class,
         'hoist-arguments' => ArgumentHoister::class,

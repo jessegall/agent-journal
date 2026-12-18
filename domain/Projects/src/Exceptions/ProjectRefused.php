@@ -52,7 +52,10 @@ final class ProjectRefused extends DomainRefusal
      */
     public static function diskFull(int $missingBytes): self
     {
-        return new self('project.disk_full', __('projects.refused.disk_full', ['missing' => Number::fileSize($missingBytes)]));
+        return new self(
+            'project.disk_full',
+            __('projects.refused.disk_full', ['missing' => Number::fileSize($missingBytes)]),
+        );
     }
 
     /**
@@ -134,7 +137,10 @@ final class ProjectRefused extends DomainRefusal
     {
         $missing = Number::fileSize($missingBytes);
 
-        return new self('project.backup_no_capacity', __('projects.refused.backup_no_capacity', ['missing' => $missing]));
+        return new self(
+            'project.backup_no_capacity',
+            __('projects.refused.backup_no_capacity', ['missing' => $missing]),
+        );
     }
 
     /**
@@ -340,7 +346,10 @@ final class ProjectRefused extends DomainRefusal
      */
     public static function transferPathUnknown(string $path): self
     {
-        return new self('project.transfer_path_unknown', __('projects.refused.transfer_path_unknown', ['path' => $path]));
+        return new self(
+            'project.transfer_path_unknown',
+            __('projects.refused.transfer_path_unknown', ['path' => $path]),
+        );
     }
 
     /**
@@ -356,7 +365,10 @@ final class ProjectRefused extends DomainRefusal
      */
     public static function transferFilesDiffer(string $path): self
     {
-        return new self('project.transfer_files_differ', __('projects.refused.transfer_files_differ', ['path' => $path]));
+        return new self(
+            'project.transfer_files_differ',
+            __('projects.refused.transfer_files_differ', ['path' => $path]),
+        );
     }
 
     /**

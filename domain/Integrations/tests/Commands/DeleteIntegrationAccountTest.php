@@ -51,7 +51,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
+        $fill = $this->domain(ProjectsApi::class)->operationsOf($project->id)->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
         $this->assertSame(__('integrations.clone.disconnected'), $fill->outcome->get());

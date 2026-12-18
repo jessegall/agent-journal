@@ -221,7 +221,10 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function signIns(): array
     {
         return [
-            AccountSignInData::byLogin(__('core.drivers.claude.account.sign_ins.title.sign_in_with'), __('core.drivers.claude.account.sign_ins.line.sign_in_on')),
+            AccountSignInData::byLogin(
+                __('core.drivers.claude.account.sign_ins.title.sign_in_with'),
+                __('core.drivers.claude.account.sign_ins.line.sign_in_on'),
+            ),
         ];
     }
 

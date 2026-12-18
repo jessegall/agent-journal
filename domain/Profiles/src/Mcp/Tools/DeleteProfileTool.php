@@ -24,7 +24,9 @@ final class DeleteProfileTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'profile' => $schema->string()->description(__('profiles.mcp.tools.delete.profile.description'))->required(),
+            'profile' => $schema->string()
+                ->description(__('profiles.mcp.tools.delete.profile.description'))
+                ->required(),
         ];
     }
 }

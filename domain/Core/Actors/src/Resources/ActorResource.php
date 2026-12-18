@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Actors\Resources;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
 use Override;
@@ -17,6 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * An actor as it is sent out: its id.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ActorResource extends JournalResource implements Actor
 {
@@ -28,7 +29,10 @@ final class ActorResource extends JournalResource implements Actor
      */
     public function __construct(
         #[Ulid]
-        public readonly string $id, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $name = new None(),
+        public readonly string $id,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $name,
     ) {}
 
     /**

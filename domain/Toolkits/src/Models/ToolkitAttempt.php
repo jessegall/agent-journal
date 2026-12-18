@@ -129,6 +129,7 @@ final class ToolkitAttempt extends ChildModel
         $attempt->setToolkitBuild($build);
 
         $attempt->fillColumnsFrom($claim, 'release');
+
         $attempt->lease_hash = $claim->secretHash();
         $attempt->lease_until = now()->addSeconds(self::LEASE_SECONDS)->toIso8601String();
         $attempt->started_at = now();
@@ -180,6 +181,7 @@ final class ToolkitAttempt extends ChildModel
         }
 
         $this->fillColumnsFrom($outcome, 'status', 'imageDigest', 'proofDigest');
+
         $this->ended_at = now();
 
         $this->lease_until->clear();
@@ -209,6 +211,7 @@ final class ToolkitAttempt extends ChildModel
         $isOpen = $this->ended_at->isEmpty();
         $isLeased = $this->lease_until->filter(static fn (string $until): bool => now()->lt($until))->isDefined();
         $secretHash = $observation->secretHash();
+
         $isHolder = $this->lease_hash
             ->filter(hash_equals(?, $secretHash))
             ->isDefined();

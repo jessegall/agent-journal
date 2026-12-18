@@ -32,7 +32,7 @@ final class StartConversationTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing([$user->getKey(), $conversation->agentActorId], $members);
         $this->assertTrue($this->domain(AgentsApi::class)->isAgent($conversation->agentActorId));
-        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($conversation->agentActorId)->name);
+        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($conversation->agentActorId)->name());
     }
 
     public function test_an_agent_without_a_name_is_named_by_its_number_and_a_local_one_says_so(): void
@@ -56,8 +56,8 @@ final class StartConversationTest extends EngineTestCase
             ],
         );
 
-        $this->assertTrue($localAgent->isLocal());
-        $this->assertFalse($heldAgent->isLocal());
+        $this->assertTrue($this->domain(AgentsApi::class)->isLocal($localAgent->id));
+        $this->assertFalse($this->domain(AgentsApi::class)->isLocal($heldAgent->id));
     }
 
     public function test_an_unknown_account_is_refused_and_starts_nothing(): void

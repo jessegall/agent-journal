@@ -57,8 +57,12 @@ final class ReadUploadTool extends JournalTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.read_upload.inbox.description'))->required(),
-            'upload' => $schema->string()->description(__('inboxes.mcp.tools.read_upload.upload.description'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.read_upload.inbox.description'))
+                ->required(),
+            'upload' => $schema->string()
+                ->description(__('inboxes.mcp.tools.read_upload.upload.description'))
+                ->required(),
         ];
     }
 

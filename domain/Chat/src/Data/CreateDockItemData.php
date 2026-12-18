@@ -45,7 +45,9 @@ final class CreateDockItemData extends JournalData
     #[Override]
     public static function fromTool(Request $request): static
     {
-        $record = Container::getInstance()->make(RecordTypeRegistry::class)->referenceOf($request->string('record')->toString());
+        $record = Container::getInstance()
+            ->make(RecordTypeRegistry::class)
+            ->referenceOf($request->string('record')->toString());
 
         return self::validateAndCreate(['record' => $record->toText()]);
     }

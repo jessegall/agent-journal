@@ -21,6 +21,7 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Jobs\PrepareProjectVolume;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Process\ProcessResult;
@@ -110,9 +111,9 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
 
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
+        $fill = $this->domain(ProjectsApi::class)->operationsOf($project->id)->firstWhere('type', StorageOperationType::Fill);
 
-        $this->assertSame(ProjectStorageStatus::Ready, $project->allVolumeStorages()->sole()->status);
+        $this->assertSame(ProjectStorageStatus::Ready, Project::query()->findOrFail($project->id)->allVolumeStorages()->sole()->status);
         $this->assertSame(StorageOperationStatus::Done, $fill->status);
     }
 
@@ -123,11 +124,11 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
 
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
+        $fill = $this->domain(ProjectsApi::class)->operationsOf($project->id)->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
         $this->assertSame(__('integrations.clone.commit_gone'), $fill->outcome->get());
-        $this->assertSame(ProjectStorageStatus::WaitingForFiles, $project->allVolumeStorages()->sole()->status);
+        $this->assertSame(ProjectStorageStatus::WaitingForFiles, Project::query()->findOrFail($project->id)->allVolumeStorages()->sole()->status);
     }
 
     public function test_an_import_whose_volume_is_still_being_made_waits_and_starts_no_clone(): void
@@ -144,7 +145,7 @@ final class CloneRepositoryTest extends EngineTestCase
     {
         $import = $this->importBeforeItsVolume(exitCode: 0);
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $preparing = $project->allOperations()->firstWhere('type', StorageOperationType::PrepareVolume);
+        $preparing = $this->domain(ProjectsApi::class)->operationsOf($project->id)->firstWhere('type', StorageOperationType::PrepareVolume);
         $reason = __('integrations.clone.failed');
         $data = UpdateStorageOperationData::failedWith(new Some($reason));
 
@@ -163,7 +164,7 @@ final class CloneRepositoryTest extends EngineTestCase
         new CloneRepository($import->id)->failed();
 
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
+        $fill = $this->domain(ProjectsApi::class)->operationsOf($project->id)->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertDatabaseHas('repository_imports', [
             'id' => $import->id,
@@ -184,7 +185,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
         $project = $this->domain(ProjectsApi::class)->findOrFail($again->projectId->get());
-        $preparing = $project->allOperations()->where('type', StorageOperationType::PrepareVolume)->sortByDesc('id')->first();
+        $preparing = $this->domain(ProjectsApi::class)->operationsOf($project->id)->where('type', StorageOperationType::PrepareVolume)->sortByDesc('id')->first();
 
         $this->app->make(Dispatcher::class)->dispatchSync(new PrepareProjectVolume($project->id, $preparing->id));
 
@@ -194,7 +195,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($again);
 
-        $volumes = $this->domain(ProjectsApi::class)->findOrFail($project->id)->allVolumeStorages()->sortBy('id')->values();
+        $volumes = Project::query()->findOrFail($project->id)->allVolumeStorages()->sortBy('id')->values();
 
         $this->assertCount(2, $volumes);
         $this->assertSame($volumes[1]->location, $this->docker->startedContainers[0]->mounts[0]->source->get());
@@ -208,7 +209,8 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
 
         $start = $this->docker->startedContainers[0];
-        $volume = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get())->allVolumeStorages()->sole()->location;
+        $project = Project::query()->findOrFail($import->projectId->get());
+        $volume = $project->allVolumeStorages()->sole()->location;
 
         $this->assertSame("journal-clone-{$import->id}-1", $start->name);
         $this->assertSame($volume, $start->mounts[0]->source->get());
@@ -281,9 +283,10 @@ final class CloneRepositoryTest extends EngineTestCase
     private function waitingImport(int $exitCode, bool $hasLeftAttempt = false): RepositoryImportResource
     {
         $import = $this->importBeforeItsVolume($exitCode);
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $operation = $project->allOperations()->firstWhere('type', StorageOperationType::PrepareVolume);
-        $preparing = new PrepareProjectVolume($project->id, $operation->id);
+        $projectId = $import->projectId->get();
+        $operations = $this->domain(ProjectsApi::class)->operationsOf($projectId);
+        $operation = $operations->firstWhere('type', StorageOperationType::PrepareVolume);
+        $preparing = new PrepareProjectVolume($projectId, $operation->id);
 
         $this->agentsDisk();
 

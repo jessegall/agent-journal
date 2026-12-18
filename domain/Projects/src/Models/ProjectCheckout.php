@@ -11,6 +11,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Dto\CheckoutPlacement;
@@ -28,7 +29,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
  * What one actor works in for a project: the project's own folder or a separate copy, the commit it started from and its
@@ -159,6 +159,7 @@ final class ProjectCheckout extends RootModel
         $checkout->setActor($child);
 
         $checkout->fillFromData($placement);
+
         $checkout->shared_from_id = $owner->id;
         $checkout->mode = $owner->mode;
         $checkout->status = $owner->status;
@@ -190,7 +191,9 @@ final class ProjectCheckout extends RootModel
         }
 
         $this->start_commit = $data->commit;
+
         $this->fillColumnsFrom($data, 'branch');
+
         $this->status = ProjectCheckoutStatus::Ready;
 
         $this->save();

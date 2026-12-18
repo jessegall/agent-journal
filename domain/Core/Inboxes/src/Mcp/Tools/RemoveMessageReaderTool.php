@@ -24,8 +24,12 @@ final class RemoveMessageReaderTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.remove_message_reader.inbox.description'))->required(),
-            'message' => $schema->string()->description(__('inboxes.mcp.tools.remove_message_reader.description.the_id_of'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.remove_message_reader.inbox.description'))
+                ->required(),
+            'message' => $schema->string()
+                ->description(__('inboxes.mcp.tools.remove_message_reader.description.the_id_of'))
+                ->required(),
         ];
     }
 }

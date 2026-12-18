@@ -158,7 +158,9 @@ final class CheckChangesState extends ActorState
      */
     private function noticeFor(Profile $profile, array $due): CreateNotificationData
     {
-        $agentName = $this->names->namesOf([$this->actorId])[$this->actorId] ?? __('profiles.states.check_changes.notice_for.agent_name');
+        $agentName = $this->names->namesOf(
+            [$this->actorId],
+        )[$this->actorId] ?? __('profiles.states.check_changes.notice_for.agent_name');
 
         return FailedRequirementsNotice::of($profile, $agentName, array_column($due, 'name'));
     }
@@ -208,7 +210,10 @@ final class CheckChangesState extends ActorState
      */
     private static function refusalFor(array $due): string
     {
-        $lines = array_map(static fn (ProfileRequirementData $requirement): string => "- {$requirement->name}: `{$requirement->command}`", $due);
+        $lines = array_map(
+            static fn (ProfileRequirementData $requirement): string => "- {$requirement->name}: `{$requirement->command}`",
+            $due,
+        );
 
         return implode("\n", [__('profiles.states.check_changes.requirements_notice'), ...$lines]);
     }

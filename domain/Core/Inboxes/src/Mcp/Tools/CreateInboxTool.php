@@ -24,8 +24,12 @@ final class CreateInboxTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'label' => $schema->string()->description(__('inboxes.mcp.tools.create_inbox.label.description'))->required(),
-            'members' => $schema->array()->items($schema->string())->description(__('inboxes.mcp.tools.create_inbox.members.description')),
+            'label' => $schema->string()
+                ->description(__('inboxes.mcp.tools.create_inbox.label.description'))
+                ->required(),
+            'members' => $schema->array()
+                ->items($schema->string())
+                ->description(__('inboxes.mcp.tools.create_inbox.members.description')),
         ];
     }
 }

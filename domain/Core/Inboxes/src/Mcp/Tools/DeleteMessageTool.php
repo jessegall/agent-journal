@@ -24,8 +24,12 @@ final class DeleteMessageTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.delete_message.inbox.description'))->required(),
-            'message' => $schema->string()->description(__('inboxes.mcp.tools.delete_message.description.the_id_of'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.delete_message.inbox.description'))
+                ->required(),
+            'message' => $schema->string()
+                ->description(__('inboxes.mcp.tools.delete_message.description.the_id_of'))
+                ->required(),
         ];
     }
 }

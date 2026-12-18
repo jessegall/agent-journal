@@ -24,8 +24,12 @@ final class UpdateUploadTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.update_upload.inbox.description'))->required(),
-            'upload' => $schema->string()->description(__('inboxes.mcp.tools.update_upload.upload.description'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.update_upload.inbox.description'))
+                ->required(),
+            'upload' => $schema->string()
+                ->description(__('inboxes.mcp.tools.update_upload.upload.description'))
+                ->required(),
         ];
     }
 }

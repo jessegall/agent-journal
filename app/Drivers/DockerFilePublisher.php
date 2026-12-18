@@ -144,7 +144,9 @@ final readonly class DockerFilePublisher implements FilePublisher
      */
     private function isLinkTo(string $link, string $target): bool
     {
-        $pointsAtTarget = $this->files->linkTarget($link)->filter(static fn (string $found): bool => $found === $target);
+        $pointsAtTarget = $this->files->linkTarget($link)->filter(
+            static fn (string $found): bool => $found === $target,
+        );
 
         return $pointsAtTarget->isDefined();
     }

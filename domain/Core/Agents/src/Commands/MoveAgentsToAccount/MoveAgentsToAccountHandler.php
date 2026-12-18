@@ -26,7 +26,10 @@ final readonly class MoveAgentsToAccountHandler extends CommandHandler
     public function handle(MoveAgentsToAccountCommand $command, Account $account): Collection
     {
         $accountIds = Account::query()->pluck('id')->values()->all();
-        $agents = Agent::query()->outsideAccounts($accountIds)->get()->filter(static fn (Agent $agent): bool => $agent->runsOn($account));
+        $agents = Agent::query()
+            ->outsideAccounts($accountIds)
+            ->get()
+            ->filter(static fn (Agent $agent): bool => $agent->runsOn($account));
 
         foreach ($agents->pluck('account_id')->unique() as $previousId) {
             $this->logins->copySessions($previousId, $command->accountId);

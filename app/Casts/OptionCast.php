@@ -95,7 +95,9 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
             return $option->map($this->dataClass::from(...));
         }
 
-        return $option->map(fn (string $stored): mixed => new DataEloquentCast($this->dataClass)->get($model, $key, $stored, $attributes));
+        $dataCast = new DataEloquentCast($this->dataClass);
+
+        return $option->map(fn (string $stored): mixed => $dataCast->get($model, $key, $stored, $attributes));
     }
 
     /**
@@ -132,7 +134,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): Option
     {
         if ($value instanceof Option) {
-            return $value;
+            return $value->map(self::sentValueOf(...));
         }
 
         return Option::fromValue($value)->map(self::sentValueOf(...));

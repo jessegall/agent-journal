@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Filters\Contracts\ListFilter;
+use App\Http\Pages\Contracts\PreviewableFile;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
@@ -47,8 +48,8 @@ use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\UploadResource;
-use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -67,7 +68,7 @@ final readonly class InboxesApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Inbox::findById($id)->map(static fn(Inbox $inbox): InboxResource => $inbox->asResource());
+        return Inbox::findById($id)->map(static fn (Inbox $inbox): InboxResource => $inbox->asResource());
     }
 
     /**
@@ -108,7 +109,11 @@ final readonly class InboxesApi implements DomainApi
      */
     public function memberInboxOf(Actor $member, string $id): Option
     {
-        return Inbox::query()->withMember($member)->whereKey($id)->option()->map(static fn(Inbox $inbox): InboxResource => $inbox->asResource());
+        return Inbox::query()
+            ->withMember($member)
+            ->whereKey($id)
+            ->option()
+            ->map(static fn (Inbox $inbox): InboxResource => $inbox->asResource());
     }
 
     /**
@@ -127,7 +132,11 @@ final readonly class InboxesApi implements DomainApi
      */
     public function forActor(Actor $actor): Collection
     {
-        return Inbox::query()->withMember($actor)->newestFirst()->get()->map(static fn(Inbox $inbox): InboxResource => $inbox->asResource());
+        return Inbox::query()
+            ->withMember($actor)
+            ->newestFirst()
+            ->get()
+            ->map(static fn (Inbox $inbox): InboxResource => $inbox->asResource());
     }
 
     /**
@@ -139,7 +148,12 @@ final readonly class InboxesApi implements DomainApi
      */
     public function newestOf(array $ids, Actor $member): Option
     {
-        return Inbox::query()->withMember($member)->whereKey($ids)->newestFirst()->option()->map(static fn(Inbox $inbox): InboxResource => $inbox->asResource());
+        return Inbox::query()
+            ->withMember($member)
+            ->whereKey($ids)
+            ->newestFirst()
+            ->option()
+            ->map(static fn (Inbox $inbox): InboxResource => $inbox->asResource());
     }
 
     /**
@@ -161,9 +175,9 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The actor's inboxes it has not hidden that it opened last, at most the limit, and the open inbox when the actor is
-     * its member, hidden or not: the open inbox first, then the one opened last; each with its members, how many of its
-     * messages the actor has not read and where the actor's tab of it stands.
+     * The actor's inboxes it has not hidden that it opened last, at most the limit, and the open inbox when the actor
+     * is its member, hidden or not: the open inbox first, then the one opened last; each with its members, how many of
+     * its messages the actor has not read and where the actor's tab of it stands.
      *
      * @param  Actor  $actor
      * @param  string  $openInboxId
@@ -188,7 +202,9 @@ final readonly class InboxesApi implements DomainApi
             ->limit($limit - 1)
             ->get();
 
-        return $open->concat($others)->load('members')->map(static fn(Inbox $inbox): InboxResource => $inbox->asResource());
+        return $open->concat($others)
+            ->load('members')
+            ->map(static fn (Inbox $inbox): InboxResource => $inbox->asResource());
     }
 
     /**
@@ -236,8 +252,8 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The last messages of the inbox the reader wrote or has read, the oldest first: those after the time, or of the whole
-     * inbox without one.
+     * The last messages of the inbox the reader wrote or has read, the oldest first: those after the time, or of the
+     * whole inbox without one.
      *
      * @param  string  $inboxId
      * @param  Actor  $reader
@@ -250,10 +266,16 @@ final readonly class InboxesApi implements DomainApi
         $inbox = Inbox::query()->findOrFail($inboxId);
 
         foreach ($since as $time) {
-            return $inbox->getMessagesReadBySince($reader, $time, $limit)->reverse()->values()->map(static fn(Message $message): MessageResource => $message->asResource());
+            return $inbox->getMessagesReadBySince($reader, $time, $limit)
+                ->reverse()
+                ->values()
+                ->map(static fn (Message $message): MessageResource => $message->asResource());
         }
 
-        return $inbox->getMessagesReadBy($reader, $limit)->reverse()->values()->map(static fn(Message $message): MessageResource => $message->asResource());
+        return $inbox->getMessagesReadBy($reader, $limit)
+            ->reverse()
+            ->values()
+            ->map(static fn (Message $message): MessageResource => $message->asResource());
     }
 
     /**
@@ -275,8 +297,8 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The ids of the messages that wait for the member: written by another actor since it joined the inbox, and not read
-     * by it, oldest first; none once the inbox is deleted or the actor left it.
+     * The ids of the messages that wait for the member: written by another actor since it joined the inbox, and not
+     * read by it, oldest first; none once the inbox is deleted or the actor left it.
      *
      * @param  string  $inboxId
      * @param  Actor  $actor
@@ -378,10 +400,9 @@ final readonly class InboxesApi implements DomainApi
         $inbox = Inbox::query()->findOrFail($inboxId);
         $messages = $inbox->getMessages($messageIds)->keyBy('id');
         $inOrder = array_map($messages->get(...), $messageIds);
-
         $found = array_filter($inOrder);
 
-        return array_values($found);
+        return array_values(array_map(static fn (Message $message): MessageResource => $message->asResource(), $found));
     }
 
     /**
@@ -403,7 +424,11 @@ final readonly class InboxesApi implements DomainApi
      */
     public function uploadsOfMessage(string $inboxId, string $messageId): Collection
     {
-        return Inbox::query()->findOrFail($inboxId)->getMessage($messageId)->allUploads()->map(static fn(Upload $upload): UploadResource => $upload->asResource());
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getMessage($messageId)
+            ->allUploads()
+            ->map(static fn (Upload $upload): UploadResource => $upload->asResource());
     }
 
     /**
@@ -415,7 +440,11 @@ final readonly class InboxesApi implements DomainApi
      */
     public function repliedMessageOf(string $inboxId, string $messageId): Option
     {
-        return Inbox::query()->findOrFail($inboxId)->getMessage($messageId)->repliedMessage()->map(static fn(Message $message): MessageResource => $message->asResource());
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getMessage($messageId)
+            ->repliedMessage()
+            ->map(static fn (Message $message): MessageResource => $message->asResource());
     }
 
     /**
@@ -428,7 +457,9 @@ final readonly class InboxesApi implements DomainApi
     {
         $inbox = Inbox::query()->holdingUpload($uploadId)->option();
 
-        return $inbox->map(static fn (Inbox $found): Upload => $found->getUpload($uploadId))->map(static fn(Upload $upload): UploadResource => $upload->asResource());
+        return $inbox->map(static fn (Inbox $found): Upload => $found->getUpload($uploadId))->map(
+            static fn (Upload $upload): UploadResource => $upload->asResource(),
+        );
     }
 
     /**
@@ -441,7 +472,9 @@ final readonly class InboxesApi implements DomainApi
     {
         $inbox = Inbox::query()->holdingMessage($messageId)->option();
 
-        return $inbox->map(static fn (Inbox $found): Message => $found->getMessage($messageId))->map(static fn(Message $message): MessageResource => $message->asResource());
+        return $inbox->map(static fn (Inbox $found): Message => $found->getMessage($messageId))->map(
+            static fn (Message $message): MessageResource => $message->asResource(),
+        );
     }
 
     /**
@@ -449,7 +482,9 @@ final readonly class InboxesApi implements DomainApi
      */
     public function uploadOf(string $inboxId, string $uploadId): UploadResource
     {
-        return Inbox::query()->findOrFail($inboxId)->getUpload($uploadId)->asResource();
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getUpload($uploadId)->asResource();
     }
 
     /**
@@ -461,7 +496,19 @@ final readonly class InboxesApi implements DomainApi
      */
     public function readableTextOf(string $inboxId, string $uploadId): Option
     {
-        return Inbox::query()->findOrFail($inboxId)->getUpload($uploadId)->readableText();
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getUpload($uploadId)->readableText();
+    }
+
+    /**
+     * An upload of the inbox as a file a page can preview.
+     */
+    public function previewableFileOf(string $inboxId, string $uploadId): PreviewableFile
+    {
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getUpload($uploadId);
     }
 
     /**
@@ -469,7 +516,19 @@ final readonly class InboxesApi implements DomainApi
      */
     public function downloadOf(string $inboxId, string $uploadId): StreamedResponse
     {
-        return Inbox::query()->findOrFail($inboxId)->getUpload($uploadId)->download();
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getUpload($uploadId)->download();
+    }
+
+    /**
+     * An upload of the inbox shown in the browser, or downloaded when its file cannot be shown.
+     */
+    public function showOf(string $inboxId, string $uploadId): StreamedResponse
+    {
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getUpload($uploadId)->show();
     }
 
     /**
@@ -485,10 +544,14 @@ final readonly class InboxesApi implements DomainApi
         $inbox = Inbox::query()->findOrFail($inboxId);
 
         foreach ($position as $before) {
-            return $inbox->getMessagesBefore($before, $limit)->map(static fn(Message $message): MessageResource => $message->asResource());
+            return $inbox->getMessagesBefore($before, $limit)->map(
+                static fn (Message $message): MessageResource => $message->asResource(),
+            );
         }
 
-        return $inbox->getLastMessages($limit)->map(static fn(Message $message): MessageResource => $message->asResource());
+        return $inbox->getLastMessages($limit)->map(
+            static fn (Message $message): MessageResource => $message->asResource(),
+        );
     }
 
     /**
@@ -504,10 +567,14 @@ final readonly class InboxesApi implements DomainApi
         $inbox = Inbox::query()->findOrFail($inboxId);
 
         foreach ($position as $after) {
-            return $inbox->getMessagesAfter($after, $limit)->map(static fn(Message $message): MessageResource => $message->asResource());
+            return $inbox->getMessagesAfter($after, $limit)->map(
+                static fn (Message $message): MessageResource => $message->asResource(),
+            );
         }
 
-        return $inbox->getFirstMessages($limit)->map(static fn(Message $message): MessageResource => $message->asResource());
+        return $inbox->getFirstMessages($limit)->map(
+            static fn (Message $message): MessageResource => $message->asResource(),
+        );
     }
 
     /**
@@ -515,14 +582,14 @@ final readonly class InboxesApi implements DomainApi
      *
      * @param  string  $inboxId
      * @param  Actor  $viewer
-     * @param  list<Message>  $messages
+     * @param  list<string>  $messageIds
      * @return MessageWindow
      */
-    public function windowOf(string $inboxId, Actor $viewer, array $messages): MessageWindow
+    public function windowOf(string $inboxId, Actor $viewer, array $messageIds): MessageWindow
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
-        return MessageWindow::ofInbox($inbox, $viewer, $messages);
+        return MessageWindow::ofInbox($inbox, $viewer, $messageIds);
     }
 
     /**
@@ -536,7 +603,9 @@ final readonly class InboxesApi implements DomainApi
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
-        return $inbox->firstUnreadMessage($actor)->map(static fn(Message $message): MessageResource => $message->asResource());
+        return $inbox->firstUnreadMessage($actor)->map(
+            static fn (Message $message): MessageResource => $message->asResource(),
+        );
     }
 
     /**
@@ -650,8 +719,8 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * Writes the reply that ended the run's turn, once per turn, as the answer to the questions the turn was shown; none
-     * when it must answer a question and the turn was shown none.
+     * Writes the reply that ended the run's turn, once per turn, as the answer to the questions the turn was shown;
+     * none when it must answer a question and the turn was shown none.
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin

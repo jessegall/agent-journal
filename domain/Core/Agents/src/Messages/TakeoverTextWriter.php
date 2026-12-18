@@ -10,8 +10,8 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\AgentSessionReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
-use Illuminate\Support\Collection;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Illuminate\Support\Collection;
 
 /**
  * Writes what an agent missed in a chat while it worked with another program, for the first turn it is back.
@@ -71,7 +71,7 @@ final readonly class TakeoverTextWriter
      */
     private function textOf(Collection $messages): string
     {
-        $writerIds = $messages->pluck('actor_id')->unique()->values()->all();
+        $writerIds = $messages->pluck('actorId')->unique()->values()->all();
         $names = $this->names->namesOf($writerIds);
 
         $lines = $messages->map(

@@ -33,7 +33,13 @@ final readonly class ProfileForm
         $access = ProfileAccessData::from([]);
         $fields = self::fieldsOf($start, $access, []);
 
-        return CreationFormData::of('profiles.create', __('profiles.form.for_new.title'), $fields, __('profiles.form.for_new.submit'), route('profiles.store'));
+        return CreationFormData::of(
+            'profiles.create',
+            __('profiles.form.for_new.title'),
+            $fields,
+            __('profiles.form.for_new.submit'),
+            route('profiles.store'),
+        );
     }
 
     /**
@@ -94,11 +100,22 @@ final readonly class ProfileForm
     private static function requirementsField(array $requirements): CreationFieldData
     {
         $columns = [
-            CreationFieldData::text('name', __('profiles.form.requirements_field.label.name'), __('profiles.form.requirements_field.placeholder.tests')),
-            CreationFieldData::text('command', __('profiles.form.requirements_field.label.command'), __('profiles.form.requirements_field.placeholder.composer_test')),
+            CreationFieldData::text(
+                'name',
+                __('profiles.form.requirements_field.label.name'),
+                __('profiles.form.requirements_field.placeholder.tests'),
+            ),
+            CreationFieldData::text(
+                'command',
+                __('profiles.form.requirements_field.label.command'),
+                __('profiles.form.requirements_field.placeholder.composer_test'),
+            ),
         ];
 
-        $entries = array_map(static fn (ProfileRequirementData $requirement): array => $requirement->toArray(), $requirements);
+        $entries = array_map(
+            static fn (ProfileRequirementData $requirement): array => $requirement->toArray(),
+            $requirements,
+        );
 
         return CreationFieldData::entries(
             'requirements',
@@ -122,9 +139,20 @@ final readonly class ProfileForm
     private static function startFields(ProfileStartFieldFactory $start, Option $name, Option $brief): array
     {
         return [
-            CreationFieldData::text('name', __('profiles.form.start_fields.label.name'), __('profiles.form.start_fields.placeholder.reviewer'), $name),
+            CreationFieldData::text(
+                'name',
+                __('profiles.form.start_fields.label.name'),
+                __('profiles.form.start_fields.placeholder.reviewer'),
+                $name,
+            ),
             ...$start->fields(),
-            CreationFieldData::markdown('brief', __('profiles.form.start_fields.label.brief'), __('profiles.form.start_fields.placeholder.how_an_agent'), $brief, placeholders: ProfileInstructionReader::placeholders()),
+            CreationFieldData::markdown(
+                'brief',
+                __('profiles.form.start_fields.label.brief'),
+                __('profiles.form.start_fields.placeholder.how_an_agent'),
+                $brief,
+                placeholders: ProfileInstructionReader::placeholders(),
+            ),
         ];
     }
 
@@ -138,7 +166,13 @@ final readonly class ProfileForm
     {
         $options = ProfileInstructionReader::switchablePieces();
 
-        return CreationFieldData::choices('excludedInstructions', __('profiles.form.switches.label'), __('profiles.form.switches.placeholder'), $options, $excluded);
+        return CreationFieldData::choices(
+            'excludedInstructions',
+            __('profiles.form.switches.label'),
+            __('profiles.form.switches.placeholder'),
+            $options,
+            $excluded,
+        );
     }
 
     /**
@@ -152,7 +186,13 @@ final readonly class ProfileForm
         $tools = array_column($access->tools, 'value');
 
         return [
-            CreationFieldData::choices('tools', __('profiles.form.access_fields.label.tools'), __('profiles.form.every_tool'), self::toolOptions(), $tools),
+            CreationFieldData::choices(
+                'tools',
+                __('profiles.form.access_fields.label.tools'),
+                __('profiles.form.every_tool'),
+                self::toolOptions(),
+                $tools,
+            ),
             CreationFieldData::choices(
                 'journalTools',
                 __('profiles.form.access_fields.label.journal_tools'),

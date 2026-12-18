@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\ProgramImageData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRunFileChange;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -20,12 +23,14 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A driver run as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class DriverRunResource extends JournalResource
 {
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $currentTurnId
      * @param  string  $subject
      * @param  string  $tokenHash
      * @param  Carbon  $createdAt
@@ -33,10 +38,9 @@ final class DriverRunResource extends JournalResource
      * @param  bool  $isEnded
      * @param  class-string<Driver>  $driver
      * @param  DriverRunType  $type
-     * @param  bool  $isStopRequested
      * @param  Option<string>  $workingFolder
+     * @param  bool  $isStopRequested
      * @param  Option<ProgramImageData>  $programImage
-     * @param  Option<string>  $currentTurnId
      * @param  Option<int>  $contextPercent
      * @param  Collection<int, DriverRunFileChangeResource>  $fileChanges
      * @param  Collection<int, DriverRunFileChangeResource>  $fileChangesInOrder
@@ -50,6 +54,7 @@ final class DriverRunResource extends JournalResource
         public readonly string $id,
         #[Ulid]
         public readonly string $actorId,
+        public readonly Option $currentTurnId,
         public readonly string $subject,
         public readonly string $tokenHash,
         public readonly Carbon $createdAt,
@@ -57,22 +62,27 @@ final class DriverRunResource extends JournalResource
         public readonly bool $isEnded,
         public readonly string $driver,
         public readonly DriverRunType $type,
+        public readonly Option $workingFolder,
         public readonly bool $isStopRequested,
-        public readonly Option $workingFolder = new None(),
-        public readonly Option $programImage = new None(),
-        public readonly Option $currentTurnId = new None(),
-        public readonly Option $contextPercent = new None(),
+        public readonly Option $programImage,
+        public readonly Option $contextPercent,
+        #[RelatedResourceOf(DriverRunFileChange::class)]
         #[DataCollectionOf(DriverRunFileChangeResource::class)]
-        public readonly Collection $fileChanges = new Collection(),
+        public readonly Collection $fileChanges,
+        #[RelatedResourceOf(DriverRunFileChange::class)]
         #[DataCollectionOf(DriverRunFileChangeResource::class)]
-        public readonly Collection $fileChangesInOrder = new Collection(),
+        public readonly Collection $fileChangesInOrder,
+        #[RelatedResourceOf(DriverRunHookCall::class)]
         #[DataCollectionOf(DriverRunHookCallResource::class)]
-        public readonly Collection $hookCalls = new Collection(),
+        public readonly Collection $hookCalls,
+        #[RelatedResourceOf(DriverRunHookCall::class)]
         #[DataCollectionOf(DriverRunHookCallResource::class)]
-        public readonly Collection $newestHookCalls = new Collection(),
+        public readonly Collection $newestHookCalls,
+        #[RelatedResourceOf(DriverRunHookCall::class)]
         #[DataCollectionOf(DriverRunHookCallResource::class)]
-        public readonly Collection $newestTurnBounds = new Collection(),
+        public readonly Collection $newestTurnBounds,
+        #[RelatedResourceOf(DriverRunHookCall::class)]
         #[DataCollectionOf(DriverRunHookCallResource::class)]
-        public readonly Collection $refusedStops = new Collection(),
+        public readonly Collection $refusedStops,
     ) {}
 }

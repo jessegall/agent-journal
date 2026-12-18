@@ -72,7 +72,10 @@ final class AgentActionsData extends RecordActionsData
             'force' => 1,
         ]);
 
-        return static fn (string $reason): PageActionData => PageActionData::post(__('agents.actions.force_delete'), $address)
+        return static fn (string $reason): PageActionData => PageActionData::post(
+            __('agents.actions.force_delete'),
+            $address,
+        )
             ->withConfirm(__('agents.actions.delete_busy_question', ['name' => $agent->name, 'reason' => $reason]));
     }
 

@@ -87,6 +87,7 @@ return new class extends Migration
             $table->string('lease_hash', 64)->nullable();
             $table->timestampTz('lease_until')->nullable();
             $table->string('release', 64);
+
             $table->jsonb('observed_target')->nullable();
 
             $table->jsonb('steps')->default('[]');

@@ -22,6 +22,8 @@ final readonly class HiddenProfileAgentSource implements InternalAgentSource
     {
         $profiles = Profile::query()->hidden()->get()->load('agents');
 
-        return $profiles->flatMap(static fn (Profile $profile): Collection => $profile->agents->pluck('actor_id'))->values()->all();
+        return $profiles->flatMap(static fn (Profile $profile): Collection => $profile->agents->pluck('actor_id'))
+            ->values()
+            ->all();
     }
 }

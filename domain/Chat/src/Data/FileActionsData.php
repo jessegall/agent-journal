@@ -23,7 +23,7 @@ final class FileActionsData extends RecordActionsData
         $chat = PageActionData::visit(__('chat.file_actions.open_chat'), $chatHref);
         $actions = self::of(self::sharingOf($upload))->withDeleteAction(self::deleteOf($upload));
 
-        if (! $upload->isStored()) {
+        if (! $upload->isStored) {
             return $actions->withPrimaryAction($chat);
         }
 

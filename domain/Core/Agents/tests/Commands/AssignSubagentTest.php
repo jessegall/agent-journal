@@ -41,9 +41,9 @@ final class AssignSubagentTest extends EngineTestCase
         $linked = $this->domain(AgentsApi::class)->findOrFail($child->id);
 
         $this->assertSame([$parent->id, SubagentType::Journal, self::SUBJECT], [
-            $linked->parent_id->get(),
-            $linked->subagent_type->get(),
-            $linked->origin_subject->get(),
+            $linked->parentId->get(),
+            $linked->subagentType->get(),
+            $linked->originSubject->get(),
         ]);
 
         $this->assertSame([$parent->actorId, $child->actorId], [$assignment->parentActorId, $assignment->childActorId]);

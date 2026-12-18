@@ -46,7 +46,9 @@ final class AgentReaderData extends RecordReaderData
         $publication = $agent->findPublication();
         $numberInUse = $publication->flatMap(self::numberInUseOf(...));
         $inUse = $numberInUse->map(self::versionLabelOf(...));
-        $waiting = $publication->flatMap(static fn (AgentPublication $publication): Option => $publication->waitingNumber($numberInUse))->map(self::versionLabelOf(...));
+        $waiting = $publication->flatMap(
+            static fn (AgentPublication $publication): Option => $publication->waitingNumber($numberInUse),
+        )->map(self::versionLabelOf(...));
         $failure = $publication->flatMap(self::deliveryFailureOf(...))->map(self::failureLabel(...));
 
         $reader = self::titled($agent->name)
@@ -67,13 +69,19 @@ final class AgentReaderData extends RecordReaderData
         $deliveries = TurnDelivery::query()->forActorId($agent->actor_id)->unsettled()->get();
 
         if ($deliveries->isNotEmpty()) {
-            $reader = $reader->withSection(__('agents.reader.waiting'), $deliveries->map(self::deliveryLineOf(...))->values()->all());
+            $reader = $reader->withSection(
+                __('agents.reader.waiting'),
+                $deliveries->map(self::deliveryLineOf(...))->values()->all(),
+            );
         }
 
         $sessions = AgentSession::query()->forActorId($agent->actor_id)->lastUsedFirst()->get();
 
         if ($sessions->isNotEmpty()) {
-            $reader = $reader->withSection(__('agents.reader.sessions'), $sessions->map(self::sessionLineOf(...))->values()->all());
+            $reader = $reader->withSection(
+                __('agents.reader.sessions'),
+                $sessions->map(self::sessionLineOf(...))->values()->all(),
+            );
         }
 
         foreach (ScratchVolume::query()->forActorId($agent->actor_id)->option() as $scratch) {
@@ -162,7 +170,12 @@ final class AgentReaderData extends RecordReaderData
         }
 
         $reason = $delivery->reason->getOrElse(__('agents.reader.waiting_reason'));
-        $action = PageActionData::ofCommand(__('agents.reader.resume'), ResumeTurnDeliveryCommand::class, $delivery->id, ['version' => $delivery->version]);
+        $action = PageActionData::ofCommand(
+            __('agents.reader.resume'),
+            ResumeTurnDeliveryCommand::class,
+            $delivery->id,
+            ['version' => $delivery->version],
+        );
 
         return ReaderLineData::withAction($label, $reason, $action);
     }
@@ -190,7 +203,12 @@ final class AgentReaderData extends RecordReaderData
             'version' => $session->version,
         ];
 
-        $action = PageActionData::ofCommand(__('agents.reader.start_fresh'), StartFreshSessionCommand::class, $session->actor_id, $values)
+        $action = PageActionData::ofCommand(
+            __('agents.reader.start_fresh'),
+            StartFreshSessionCommand::class,
+            $session->actor_id,
+            $values,
+        )
             ->withConfirm(__('agents.reader.start_fresh_confirm', ['program' => $program]));
 
         return ReaderLineData::withAction($program, $note, $action);
@@ -262,7 +280,11 @@ final class AgentReaderData extends RecordReaderData
         $lines = [];
 
         foreach ($agent->findParent() as $parent) {
-            $lines[] = ReaderLineData::linkingTo($parent->familyLabel(), __('agents.reader.parent'), $parent->address());
+            $lines[] = ReaderLineData::linkingTo(
+                $parent->familyLabel(),
+                __('agents.reader.parent'),
+                $parent->address(),
+            );
         }
 
         $isOrphan = $agent->subagent_type->isDefined() && $agent->findParent()->isEmpty();
@@ -281,6 +303,7 @@ final class AgentReaderData extends RecordReaderData
 
         if ($more > 0) {
             $text = trans_choice('agents.reader.more_children', $more, ['count' => $more]);
+
             $lines[] = ReaderLineData::from(['text' => $text]);
         }
 

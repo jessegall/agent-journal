@@ -41,7 +41,8 @@ final class IntegrationTokenPageTest extends EngineTestCase
         $account = IntegrationAccount::query()->forActor($actor->getKey())->forProvider('linear')->firstOrFail();
 
         $this->assertSame(self::LINEAR_LOGIN, $account->login->get());
-        $this->assertSame(IntegrationReadiness::Ready, $account->readiness());
+        $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
+        $this->assertSame(IntegrationReadiness::Ready, $integrationAccount->readiness());
     }
 
     public function test_the_account_an_agent_asked_for_is_connected_by_a_person_on_its_page(): void
@@ -67,8 +68,9 @@ final class IntegrationTokenPageTest extends EngineTestCase
 
         $account = $this->domain(IntegrationsApi::class)->findOrFail($waiting->id);
 
-        $this->assertSame($agent->getKey(), $account->actor_id);
-        $this->assertSame(IntegrationReadiness::Ready, $account->readiness());
+        $this->assertSame($agent->getKey(), $account->actorId);
+        $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
+        $this->assertSame(IntegrationReadiness::Ready, $integrationAccount->readiness());
 
         $this->withExceptionHandling()->get($address)->assertNotFound();
     }

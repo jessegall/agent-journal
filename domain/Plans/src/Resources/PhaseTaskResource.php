@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Plans\Models\Phase;
+use Domain\Plans\Models\Plan;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -16,6 +20,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A task's place in a phase, as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class PhaseTaskResource extends JournalResource
 {
@@ -42,8 +47,11 @@ final class PhaseTaskResource extends JournalResource
         public readonly int $position,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $phase = new None(),
-        public readonly Option $root = new None(),
-        public readonly Option $task = new None(),
+        #[RelatedResourceOf(Phase::class)]
+        public readonly Option $phase,
+        #[RelatedResourceOf(Plan::class)]
+        public readonly Option $root,
+        #[RelatedResourceOf(Task::class)]
+        public readonly Option $task,
     ) {}
 }

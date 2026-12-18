@@ -14,7 +14,6 @@ use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
@@ -57,8 +56,9 @@ final class CreateProjectTest extends EngineTestCase
             'name' => self::SAMPLE_AGENT_JOURNAL,
             'folder' => '/srv/work/atlas',
         ])));
+        $project = Project::query()->findOrFail($created->id);
 
-        $storage = $this->domain(ProjectsApi::class)->findOrFail($created->id)->allStorages()->sole();
+        $storage = $project->allStorages()->sole();
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->status);
 

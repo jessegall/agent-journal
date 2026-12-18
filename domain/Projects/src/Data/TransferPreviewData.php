@@ -95,8 +95,14 @@ final class TransferPreviewData extends JournalData
      */
     public function printedLines(): array
     {
-        $sending = array_map(static fn (TransferChangeData $change): string => $change->printedLine('send'), $this->sending);
-        $getting = array_map(static fn (TransferChangeData $change): string => $change->printedLine('get'), $this->getting);
+        $sending = array_map(
+            static fn (TransferChangeData $change): string => $change->printedLine('send'),
+            $this->sending,
+        );
+        $getting = array_map(
+            static fn (TransferChangeData $change): string => $change->printedLine('get'),
+            $this->getting,
+        );
         $unsupported = array_map(static fn (string $path): string => "unsupported\t{$path}", $this->unsupported);
 
         return [

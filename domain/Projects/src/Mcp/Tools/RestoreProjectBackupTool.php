@@ -24,8 +24,12 @@ final class RestoreProjectBackupTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'project' => $schema->string()->description(__('projects.mcp.tools.backups_create.project.description'))->required(),
-            'backup' => $schema->string()->description(__('projects.mcp.tools.backups_restore.backup.description'))->required(),
+            'project' => $schema->string()
+                ->description(__('projects.mcp.tools.backups_create.project.description'))
+                ->required(),
+            'backup' => $schema->string()
+                ->description(__('projects.mcp.tools.backups_restore.backup.description'))
+                ->required(),
         ];
     }
 }

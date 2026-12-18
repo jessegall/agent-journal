@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Engine\Options\None;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -101,6 +101,16 @@ final readonly class ResourceShapeReader
     ];
 
     /**
+     * The types of a value a scope selects onto a record, such as a count or a position.
+     */
+    private const array SELECTED_TYPES = [
+        'int',
+        'float',
+        'string',
+        'bool',
+    ];
+
+    /**
      * The model bases a concrete model of a domain extends.
      */
     private const array MODEL_BASES = [
@@ -138,7 +148,7 @@ final readonly class ResourceShapeReader
     }
 
     /**
-     * The properties the model's Resource holds, in the order of the model's doc block: the columns, then the relations.
+     * The properties the model's Resource holds: the id and every other id first, then the other columns, then the relations.
      *
      * @param  list<Node>  $statements  the statements of the model's file
      * @return list<ResourceProperty>
@@ -161,10 +171,45 @@ final readonly class ResourceShapeReader
                 array_push($related, ...self::relationPropertyOf($name, $type, $relations[$name], $names));
             } elseif ($isShown && $isColumn) {
                 $columns[] = self::columnPropertyOf($name, $type, $names);
+            } elseif ($isShown && self::isSelectedValue($name, $type, $relations)) {
+                $valueType = self::shortTypeOf($type);
+                $columns[] = new ResourceProperty(Str::camel($name), 'Option', "Option<{$valueType}>", [Option::class]);
             }
         }
 
-        return [...$columns, ...$related];
+        [$ids, $others] = new Collection($columns)->partition(self::isId(...));
+
+        return [
+            ...$ids->values()->all(),
+            ...$others->values()->all(),
+            ...$related,
+        ];
+    }
+
+    /**
+     * Whether a read-only property is a value a scope of the model selects, such as unread_count or tab_position: a plain
+     * number, text or yes or no that is no count of a relation. The Resource holds it as an Option, filled when the scope
+     * selected it.
+     *
+     * @param  string  $name
+     * @param  TypeNode  $type
+     * @param  array<string, string>  $relations
+     * @return bool
+     */
+    private static function isSelectedValue(string $name, TypeNode $type, array $relations): bool
+    {
+        $counted = Str::camel(Str::beforeLast($name, '_count'));
+        $isRelationCount = str_ends_with($name, '_count') && isset($relations[$counted]);
+
+        return ! $isRelationCount && in_array(self::shortTypeOf($type), self::SELECTED_TYPES, true);
+    }
+
+    /**
+     * Whether the property holds an id: the record's own or the id of another.
+     */
+    public static function isId(ResourceProperty $property): bool
+    {
+        return $property->name === 'id' || str_ends_with($property->name, 'Id');
     }
 
     /**
@@ -216,11 +261,10 @@ final readonly class ResourceShapeReader
         if ($option !== null || $isNullable) {
             $optionClasses = [
                 Option::class,
-                None::class,
                 ...$classes,
             ];
 
-            return new ResourceProperty($name, 'Option', "Option<{$valueType}>", $optionClasses, default: 'new None()');
+            return new ResourceProperty($name, 'Option', "Option<{$valueType}>", $optionClasses);
         }
 
         $declared = implode('|', array_unique(array_map(self::declaredTypeOf(...), $values)));
@@ -351,13 +395,27 @@ final readonly class ResourceShapeReader
         }
 
         if ($isMany) {
+            $imports = [
+                Collection::class,
+                $resource,
+                $model,
+                RelatedResourceOf::class,
+            ];
+
             return [
-                new ResourceProperty($name, 'Collection', "Collection<int, {$resourceName}>", [Collection::class, $resource], $resourceName, 'new Collection()'),
+                new ResourceProperty($name, 'Collection', "Collection<int, {$resourceName}>", $imports, $resourceName, $model),
             ];
         }
 
+        $imports = [
+            Option::class,
+            $resource,
+            $model,
+            RelatedResourceOf::class,
+        ];
+
         return [
-            new ResourceProperty($name, 'Option', "Option<{$resourceName}>", [Option::class, None::class, $resource], default: 'new None()'),
+            new ResourceProperty($name, 'Option', "Option<{$resourceName}>", $imports, relatedModel: $model),
         ];
     }
 

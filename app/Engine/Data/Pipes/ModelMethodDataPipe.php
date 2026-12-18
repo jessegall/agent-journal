@@ -64,7 +64,9 @@ final class ModelMethodDataPipe implements DataPipe
             return false;
         }
 
-        return $method->returnType()->filter(fn (DeclaredType $type): bool => $this->holdsEvery($type, $property))->isDefined();
+        return $method->returnType()
+            ->filter(fn (DeclaredType $type): bool => $this->holdsEvery($type, $property))
+            ->isDefined();
     }
 
     /**

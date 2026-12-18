@@ -165,6 +165,7 @@ final class StorageOperation extends ChildModel
         $hasTriesLeft = $this->failed_tries < self::FAILED_TRY_LIMIT;
 
         $this->status = $hasTriesLeft ? StorageOperationStatus::Running : StorageOperationStatus::Failed;
+
         $this->outcome = $hasTriesLeft
             ? __('projects.storage_job.trying_again')
             : __('projects.storage_job.gave_up', ['error' => $data->error]);

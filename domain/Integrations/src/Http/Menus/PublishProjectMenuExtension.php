@@ -22,9 +22,9 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
+use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Str;
 use Override;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Adds Publish to GitHub to the menu of a project the journal keeps that has no repository elsewhere yet.
@@ -79,15 +79,28 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     private static function formOf(ProjectResource $project, array $accounts): CreationFormData
     {
         $label = __('integrations.publish_form.label');
-        $url = ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]);
+        $url = ReaderActionAddress::withoutRecord(
+            CreateRepositoryPublicationCommand::class,
+            ['project' => $project->id],
+        );
         $accountOptions = array_map(self::accountOptionOf(...), $accounts);
         $visibilityOptions = array_map(self::visibilityOptionOf(...), RepositoryVisibility::cases());
         $name = Str::slug($project->name);
 
         $fields = [
-            CreationFieldData::choice('account', __('integrations.publish_form.account_label'), $accountOptions, Option::fromText($accounts[0]->id)),
+            CreationFieldData::choice(
+                'account',
+                __('integrations.publish_form.account_label'),
+                $accountOptions,
+                Option::fromText($accounts[0]->id),
+            ),
             CreationFieldData::text('name', __('integrations.publish_form.name_label'), $name, Option::fromText($name)),
-            CreationFieldData::choice('visibility', __('integrations.publish_form.visibility_label'), $visibilityOptions, Option::fromText(RepositoryVisibility::Private->value)),
+            CreationFieldData::choice(
+                'visibility',
+                __('integrations.publish_form.visibility_label'),
+                $visibilityOptions,
+                Option::fromText(RepositoryVisibility::Private->value),
+            ),
         ];
 
         return CreationFormData::of(self::DIALOG, $label, $fields, __('integrations.publish_form.submit_label'), $url);
@@ -154,6 +167,6 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private static function isPublishable(ProjectResource $project): bool
     {
-        return $project->isPublishable() && RepositoryPublication::query()->goingOnFor($project->id)->doesntExist();
+        return $project->isPublishable && RepositoryPublication::query()->goingOnFor($project->id)->doesntExist();
     }
 }

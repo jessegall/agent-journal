@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Carbon;
@@ -18,6 +22,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * The receipt of a subagent's work as it is sent out: the pair, the subject and the conversation, never its digests.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class AgentAssignmentResource extends JournalResource
 {
@@ -27,11 +32,11 @@ final class AgentAssignmentResource extends JournalResource
      * @param  string  $parentActorId
      * @param  string  $childId
      * @param  string  $childActorId
+     * @param  string  $inboxId
+     * @param  string  $messageId
      * @param  string  $subject
      * @param  string  $requestDigest
      * @param  string  $inputDigest
-     * @param  string  $inboxId
-     * @param  string  $messageId
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<ActorResource>  $childActor
@@ -46,16 +51,20 @@ final class AgentAssignmentResource extends JournalResource
         public readonly string $parentActorId,
         public readonly string $childId,
         public readonly string $childActorId,
+        public readonly string $inboxId,
+        public readonly string $messageId,
         public readonly string $subject,
         public readonly string $requestDigest,
         public readonly string $inputDigest,
-        public readonly string $inboxId,
-        public readonly string $messageId,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $childActor = new None(),
-        public readonly Option $inbox = new None(),
-        public readonly Option $message = new None(),
-        public readonly Option $parentActor = new None(),
+        #[RelatedResourceOf(Actor::class)]
+        public readonly Option $childActor,
+        #[RelatedResourceOf(Inbox::class)]
+        public readonly Option $inbox,
+        #[RelatedResourceOf(Message::class)]
+        public readonly Option $message,
+        #[RelatedResourceOf(Actor::class)]
+        public readonly Option $parentActor,
     ) {}
 }

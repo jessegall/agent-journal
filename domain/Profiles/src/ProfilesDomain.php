@@ -186,7 +186,9 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('profiles.index', __('profiles.navigation.label'), Icon::IdCard, section: NavigationSection::Main, position: 40));
+        return Navigation::of(
+            new NavigationItem('profiles.index', __('profiles.navigation.label'), Icon::IdCard, section: NavigationSection::Main, position: 40),
+        );
     }
 
     #[Override]

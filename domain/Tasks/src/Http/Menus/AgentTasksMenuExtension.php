@@ -40,7 +40,7 @@ final readonly class AgentTasksMenuExtension implements MenuExtension
         $record = RecordReference::findInText($request->subject)->filter(self::isAgent(...));
 
         foreach ($record->flatMap(fn (RecordReference $reference) => $this->agents->find($reference->id)) as $agent) {
-            $action = PageActionData::visit(__('tasks.agent_tasks.show_tasks'), route('tasks.actor', $agent->actor_id));
+            $action = PageActionData::visit(__('tasks.agent_tasks.show_tasks'), route('tasks.actor', $agent->actorId));
 
             return $menu->withGroup(MenuGroupData::ofActions('tasks', [$action]));
         }

@@ -31,6 +31,11 @@ final class ProfileActionsData extends RecordActionsData
 
         return self::of([$preview, $duplicate, $agents])
             ->withPrimaryForm(__('profiles.form.edit_label'), $edit)
-            ->withDelete(DeleteProfileCommand::class, $profile->id, __('profiles.actions.delete_question'), __('profiles.actions.deleted'));
+            ->withDelete(
+                DeleteProfileCommand::class,
+                $profile->id,
+                __('profiles.actions.delete_question'),
+                __('profiles.actions.deleted'),
+            );
     }
 }

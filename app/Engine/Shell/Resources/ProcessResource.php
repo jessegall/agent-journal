@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Enums\ProcessStatus;
 use Illuminate\Support\Carbon;
@@ -19,6 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A process as it is sent out: its output left out until it finished.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ProcessResource extends JournalResource
 {
@@ -28,14 +29,14 @@ final class ProcessResource extends JournalResource
      * @param  string  $runId
      * @param  string  $toolCallId
      * @param  string  $command
+     * @param  Option<string>  $output
      * @param  ProcessStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  class-string<Driver>  $driver
-     * @param  Option<string>  $output
      * @param  Option<string>  $name
      * @param  Option<int>  $exitCode
      * @param  Option<string>  $workingFolder
+     * @param  class-string<Driver>  $driver
      */
     public function __construct(
         #[Ulid]
@@ -46,15 +47,15 @@ final class ProcessResource extends JournalResource
         public readonly string $runId,
         public readonly string $toolCallId,
         public readonly string $command,
+        public readonly Option $output,
         public readonly ProcessStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $name,
+        public readonly Option $exitCode,
+        public readonly Option $workingFolder,
         #[WithTransformer(DriverKeyTransformer::class)]
         public readonly string $driver,
-        public readonly Option $output = new None(),
-        public readonly Option $name = new None(),
-        public readonly Option $exitCode = new None(),
-        public readonly Option $workingFolder = new None(),
     ) {}
 
     /**

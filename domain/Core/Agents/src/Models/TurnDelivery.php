@@ -114,6 +114,7 @@ final class TurnDelivery extends RootModel
         $delivery = new self();
 
         $delivery->setActor($actor);
+
         $delivery->fillFromData($observation);
 
         $delivery->inbox_id = $inboxId;
@@ -137,6 +138,7 @@ final class TurnDelivery extends RootModel
         $this->assertForward($observation);
 
         $this->fillColumnsFrom($observation, 'status');
+
         $this->version++;
 
         $this->save();

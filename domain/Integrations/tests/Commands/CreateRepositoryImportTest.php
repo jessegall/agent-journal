@@ -14,6 +14,7 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
@@ -44,8 +45,8 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->assertSame(RepositoryImportStatus::Waiting, $import->status);
         $this->assertSame(self::READABLE_COMMIT, $import->commit);
         $this->assertSame('hello', $project->name);
-        $this->assertSame(1, $project->countVolumeStorages());
-        $this->assertFalse($project->hasLink());
+        $this->assertSame(1, Project::query()->findOrFail($project->id)->countVolumeStorages());
+        $this->assertFalse(Project::query()->findOrFail($project->id)->hasLink());
         $this->assertSame('https://github.com/'.self::READABLE_REPOSITORY.'.git', $project->remote->get());
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page

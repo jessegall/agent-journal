@@ -44,7 +44,10 @@ final readonly class SwitchProjectCheckoutController
 
         $this->assertIdle($checkout);
 
-        $this->current->actingAs($checkout->actor_id, fn (): ProjectCheckoutResource => $this->createOpposite($checkout));
+        $this->current->actingAs(
+            $checkout->actor_id,
+            fn (): ProjectCheckoutResource => $this->createOpposite($checkout),
+        );
 
         $this->inertia->flash(self::NOTICE, __('projects.checkout_menu.switched'));
 

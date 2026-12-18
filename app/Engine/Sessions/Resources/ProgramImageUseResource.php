@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\ProgramImage;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -16,6 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A hold on a built image, as the server reads it.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ProgramImageUseResource extends JournalResource
 {
@@ -37,6 +40,7 @@ final class ProgramImageUseResource extends JournalResource
         public readonly CarbonImmutable $expiresAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $root = new None(),
+        #[RelatedResourceOf(ProgramImage::class)]
+        public readonly Option $root,
     ) {}
 }

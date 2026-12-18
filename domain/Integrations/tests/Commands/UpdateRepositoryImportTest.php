@@ -53,8 +53,8 @@ final class UpdateRepositoryImportTest extends EngineTestCase
 
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::failed($note)));
 
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
+        $operations = $this->domain(ProjectsApi::class)->operationsOf($import->projectId->get());
+        $fill = $operations->firstWhere('type', StorageOperationType::Fill);
 
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
         $this->assertSame($note, $fill->outcome->get());

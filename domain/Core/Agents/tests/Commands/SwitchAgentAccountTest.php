@@ -146,7 +146,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->recordSession($actor, StreamJsonDriver::class, 'claude-1', None::create());
 
-        $accountId = $this->domain(AgentsApi::class)->findOrFail($agent->id)->account_id;
+        $accountId = $this->domain(AgentsApi::class)->findOrFail($agent->id)->accountId;
 
         $this->dispatch(new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), self::luna()));
 

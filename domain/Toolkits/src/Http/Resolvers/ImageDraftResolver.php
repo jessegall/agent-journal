@@ -65,7 +65,9 @@ final readonly class ImageDraftResolver implements PageResolver
         }
 
         $save = SaveToolkitSelectionData::from([
-            'version' => Option::fromValue($selection)->map(static fn (ToolkitSelection $found): int => $found->version)->getOrElse(0),
+            'version' => Option::fromValue($selection)
+                ->map(static fn (ToolkitSelection $found): int => $found->version)
+                ->getOrElse(0),
             'mode' => SelectionMode::Save,
             'chosen' => $pins,
         ]);
@@ -93,6 +95,8 @@ final readonly class ImageDraftResolver implements PageResolver
             return new None();
         }
 
-        return new Some(trans_choice('toolkits.image.clash', count($commands), ['commands' => WordJoiner::of($commands)]));
+        return new Some(
+            trans_choice('toolkits.image.clash', count($commands), ['commands' => WordJoiner::of($commands)]),
+        );
     }
 }

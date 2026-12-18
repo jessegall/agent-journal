@@ -46,8 +46,10 @@ final readonly class InstructionFileSource implements AgentFileSource
 
         if ($request->isAutomatic()) {
             $textInUse = $this->published->read($request->actor->getKey(), $path);
+
             $fileInUse = $textInUse->map(PublishedInstructionFile::fromText(...))
                 ->getOrElse(PublishedInstructionFile::empty());
+
             $pieces = $this->withoutAgentEdits($pieces, $fileInUse);
         }
 

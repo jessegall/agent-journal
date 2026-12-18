@@ -30,7 +30,6 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Queue\QueueManager;
@@ -154,7 +153,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->assertCount(1, $replies);
         $this->assertSame('apple', $replies[0]->body);
-        $this->assertSame($question->id, $replies[0]->replies_to_message_id->get());
+        $this->assertSame($question->id, $replies[0]->repliesToMessageId->get());
 
         $this->assertDatabaseHas('agent_sessions', [
             'actor_id' => $agentActor->getKey(),
@@ -251,7 +250,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertCount(1, $launcher->starts);
         $this->assertSame([], $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
 
-        $replyTargets = array_map(static fn (Message $message): string => $message->replies_to_message_id->getOrElse(''), $this->messagesWrittenBy($inboxId, $agent->getKey()));
+        $replyTargets = array_map(static fn (MessageResource $message): string => $message->repliesToMessageId->getOrElse(''), $this->messagesWrittenBy($inboxId, $agent->getKey()));
 
         $this->assertContains($messageIds[1], $replyTargets);
 

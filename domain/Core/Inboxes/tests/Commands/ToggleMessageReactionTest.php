@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 
 #[CommandTest(ToggleMessageReactionCommand::class)]
 final class ToggleMessageReactionTest extends EngineTestCase
@@ -25,12 +26,13 @@ final class ToggleMessageReactionTest extends EngineTestCase
         $command = new ToggleMessageReactionCommand($chat->id, $message->id, MessageReactionData::from(Reaction::Party));
 
         $this->dispatch($command);
+        $inbox = Inbox::query()->findOrFail($chat->id);
 
-        $isGiven = $inboxes->messageOf($chat->id, $message->id)->hasReactionFrom($actor, Reaction::Party);
+        $isGiven = $inbox->getMessage($message->id)->hasReactionFrom($actor, Reaction::Party);
 
         $this->dispatch($command);
 
         $this->assertTrue($isGiven);
-        $this->assertFalse($inboxes->messageOf($chat->id, $message->id)->hasReactionFrom($actor, Reaction::Party));
+        $this->assertFalse(Inbox::query()->findOrFail($chat->id)->getMessage($message->id)->hasReactionFrom($actor, Reaction::Party));
     }
 }

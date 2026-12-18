@@ -49,7 +49,9 @@ final class ProfileReaderData extends RecordReaderData
             return __('profiles.no_requirements');
         }
 
-        return $requirements->map(static fn (ProfileRequirementData $requirement): string => "{$requirement->name}: {$requirement->command}")->implode(', ');
+        return $requirements->map(
+            static fn (ProfileRequirementData $requirement): string => "{$requirement->name}: {$requirement->command}",
+        )->implode(', ');
     }
 
     /**

@@ -6,12 +6,15 @@ namespace Tests\Architecture\Validators\Models;
 
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -24,28 +27,23 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Models\ResourceShapeWriter;
 
 /**
- * A model's Resource that does not hold what its model holds: a column the model does not hide, or a relation, that
- * the Resource leaves out or types otherwise, and a property that is no column or relation of the model. Each fault is
- * "Resource<TAB>what is wrong".
+ * A model's Resource that does not hold what its model holds: a column the model does not hide, or a relation marked
+ * #[RelatedResourceOf], that it leaves out or types otherwise; a property that is no column, relation or question of the
+ * model; an id below another value; an Option or relation with a default; and a Resource not marked #[Generated]. Each
+ * fault is "Resource<TAB>what is wrong".
  *
- * @extends CodeValidator<array{models: array<string, list<string>>, resources: array<string, list<string>>}>
+ * @extends CodeValidator<array{models: array<string, array{properties: list<string>, ids: list<string>, questions: list<string>}>, resources: array<string, array{parameters: list<array{text: string, name: string, hasDefault: bool}>, isGenerated: bool}>}>
  */
 final readonly class ResourceShapeValidator extends CodeValidator
 {
     // ----------[ Rule ]----------
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function key(): string
     {
-        return 'resource-shape:1';
+        return 'resource-shape:2';
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -54,17 +52,19 @@ final readonly class ResourceShapeValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString();
+            $constructor = $class->getMethod('__construct');
 
             if ($name === null) {
                 continue;
             }
 
             if (ResourceShapeReader::isModel($class)) {
-                $properties = ResourceShapeReader::propertiesOf($class, $file->statements);
-
-                $models[$name] = array_map(self::propertyText(...), $properties);
-            } elseif (str_ends_with($name, 'Resource') && $class->getMethod('__construct') !== null) {
-                $resources[$name] = array_values(array_map(self::parameterText(...), $class->getMethod('__construct')->params));
+                $models[$name] = self::modelFactsOf($class, $file->statements);
+            } elseif (str_ends_with($name, 'Resource') && $constructor !== null) {
+                $resources[$name] = [
+                    'parameters' => array_values(array_map(self::parameterFactsOf(...), $constructor->params)),
+                    'isGenerated' => self::isGenerated($class),
+                ];
             }
         }
 
@@ -76,9 +76,6 @@ final readonly class ResourceShapeValidator extends CodeValidator
         ];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -96,42 +93,24 @@ final readonly class ResourceShapeValidator extends CodeValidator
         foreach ($models as $model => $expected) {
             $resource = ResourceShapeReader::resourceOf($model);
 
-            if (! isset($resources[$resource])) {
-                continue;
-            }
-
-            $short = substr($resource, (int) strrpos($resource, '\\') + 1);
-
-            foreach (array_diff($expected, $resources[$resource]) as $missing) {
-                $faults[] = "{$short}\tholds no {$missing}";
-            }
-
-            $expectedNames = array_map(self::nameIn(...), $expected);
-
-            foreach ($resources[$resource] as $actual) {
-                if (! in_array(self::nameIn($actual), $expectedNames, true)) {
-                    $faults[] = "{$short}\t{$actual} is no column or relation of its model";
-                }
+            if (isset($resources[$resource])) {
+                array_push($faults, ...self::faultsOf($resource, $expected, $resources[$resource]));
             }
         }
 
         return $faults;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function message(): string
     {
-        return 'A Resource holds every column its model does not hide and every relation, a to-many one as a collection of '
-            .'the related Resources and a single one as an Option of the related Resource. Write them with '
-            .'php tools/refactor resource-shapes --apply; a property that is no column or relation goes by hand.';
+        return 'A Resource is generated from its model: marked #[Generated], the id and every other id first, then every '
+            .'column the model does not hide, then every relation marked #[RelatedResourceOf], a to-many one a collection '
+            .'of the related Resources and a single one an Option of the related Resource. An Option takes no default. A '
+            .'property that is no column or relation is a question of the model. Write them with '
+            .'php tools/refactor resource-shapes --apply.';
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function fixingTool(): RefactorTool
     {
@@ -139,26 +118,169 @@ final readonly class ResourceShapeValidator extends CodeValidator
     }
 
     /**
-     * A property as its type and name.
+     * The faults of one Resource against what its model gives it.
+     *
+     * @param  string  $resource
+     * @param  array{properties: list<string>, ids: list<string>, questions: list<string>}  $expected
+     * @param  array{parameters: list<array{text: string, name: string, hasDefault: bool}>, isGenerated: bool}  $actual
+     * @return list<string>
+     */
+    private static function faultsOf(string $resource, array $expected, array $actual): array
+    {
+        $short = substr($resource, (int) strrpos($resource, '\\') + 1);
+        $texts = array_column($actual['parameters'], 'text');
+        $names = array_column($actual['parameters'], 'name');
+        $expectedNames = array_map(self::nameIn(...), $expected['properties']);
+        $faults = [];
+
+        if (! $actual['isGenerated']) {
+            $faults[] = "{$short}\tcarries no #[Generated('resource-shapes')]";
+        }
+
+        foreach (array_diff($expected['properties'], $texts) as $missing) {
+            $faults[] = "{$short}\tholds no {$missing}";
+        }
+
+        foreach ($actual['parameters'] as $parameter) {
+            $isOwn = in_array($parameter['name'], $expectedNames, true);
+
+            if (! $isOwn && ! in_array($parameter['name'], $expected['questions'], true)) {
+                $faults[] = "{$short}\t{$parameter['text']} is no column, relation or question of its model";
+            } elseif ($isOwn && $parameter['hasDefault']) {
+                $faults[] = "{$short}\t\${$parameter['name']} takes no default";
+            }
+        }
+
+        $topNames = array_slice($names, 0, count($expected['ids']));
+
+        if (array_diff($expected['ids'], $topNames) !== []) {
+            $faults[] = "{$short}\tan id stands below another value";
+        }
+
+        return $faults;
+    }
+
+    /**
+     * What the model gives its Resource: the text of each property, the names of its ids and of its questions.
+     *
+     * @param  Class_  $model
+     * @param  list<Node>  $statements
+     * @return array{properties: list<string>, ids: list<string>, questions: list<string>}
+     */
+    private static function modelFactsOf(Class_ $model, array $statements): array
+    {
+        $properties = ResourceShapeReader::propertiesOf($model, $statements);
+        $ids = array_filter($properties, ResourceShapeReader::isId(...));
+        $questions = array_filter($model->getMethods(), self::isQuestion(...));
+
+        return [
+            'properties' => array_map(self::propertyText(...), $properties),
+            'ids' => array_values(array_map(self::propertyName(...), $ids)),
+            'questions' => array_values(array_map(self::methodName(...), $questions)),
+        ];
+    }
+
+    /**
+     * Whether a method of the model is one a Resource may carry as a property: public, of the record, without
+     * arguments.
+     */
+    private static function isQuestion(ClassMethod $method): bool
+    {
+        $required = array_filter($method->params, self::isRequired(...));
+
+        return $method->isPublic() && ! $method->isStatic() && $required === [];
+    }
+
+    /**
+     * Whether a parameter must be given.
+     */
+    private static function isRequired(Param $parameter): bool
+    {
+        return $parameter->default === null && ! $parameter->variadic;
+    }
+
+    /**
+     * The name of a method.
+     */
+    private static function methodName(ClassMethod $method): string
+    {
+        return $method->name->toString();
+    }
+
+    /**
+     * The name of a property.
+     */
+    private static function propertyName(ResourceProperty $property): string
+    {
+        return $property->name;
+    }
+
+    /**
+     * The text of a property as the rule compares it.
      */
     private static function propertyText(ResourceProperty $property): string
     {
-        return "{$property->type} \${$property->name}";
+        $related = $property->relatedModel === null ? '' : "#[RelatedResourceOf({$property->relatedModelName()})] ";
+
+        return "{$related}{$property->type} \${$property->name}";
     }
 
     /**
-     * A constructor parameter as its type and name.
+     * The facts of one parameter of a Resource's constructor.
+     *
+     * @return array{text: string, name: string, hasDefault: bool}
      */
-    private static function parameterText(Param $parameter): string
+    private static function parameterFactsOf(Param $parameter): array
     {
         $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : 'parameter';
+        $related = self::relatedModelOf($parameter);
+        $prefix = $related === null ? '' : "#[RelatedResourceOf({$related})] ";
 
-        return self::typeText($parameter->type)." \${$name}";
+        return [
+            'text' => $prefix.self::typeText($parameter->type)." \${$name}",
+            'name' => $name,
+            'hasDefault' => $parameter->default !== null,
+        ];
     }
 
     /**
-     * A type as the short names it is written with.
+     * The short name of the model a parameter's #[RelatedResourceOf] names; none for a parameter without it.
      */
+    private static function relatedModelOf(Param $parameter): string|null
+    {
+        foreach ($parameter->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $value = $attribute->args[0]->value ?? null;
+                $isRelated = $attribute->name->getLast() === 'RelatedResourceOf';
+
+                if ($isRelated && $value instanceof ClassConstFetch && $value->class instanceof Name) {
+                    return $value->class->getLast();
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the class carries #[Generated] with the resource generator's key.
+     */
+    private static function isGenerated(Class_ $class): bool
+    {
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $value = $attribute->args[0]->value ?? null;
+                $isGenerated = $attribute->name->getLast() === 'Generated';
+
+                if ($isGenerated && $value instanceof String_ && $value->value === ResourceShapeWriter::key()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static function typeText(Node|null $type): string
     {
         return match (true) {
@@ -170,9 +292,6 @@ final readonly class ResourceShapeValidator extends CodeValidator
         };
     }
 
-    /**
-     * The name in a "type $name" text.
-     */
     private static function nameIn(string $text): string
     {
         return substr($text, (int) strrpos($text, '$') + 1);
@@ -196,17 +315,19 @@ final readonly class ResourceShapeValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a Resource that leaves out a column or a relation, or holds what its model has not, is found; a hidden column is not asked for',
+                        'a Resource that leaves out a column or a relation, holds what is no column, relation or question of its model, puts an id below another value, gives an Option a default or is not marked generated is found; a hidden column is not asked for',
                         [
                             'tests/Fixtures/ResourceShapes',
                         ],
                         [
-                            "BulbResource\tholds no int \$watts",
-                            "BulbResource\tholds no Option \$lamp",
-                            "LampResource\tholds no Option \$label",
+                            "BulbResource\tholds no #[RelatedResourceOf(Lamp)] Option \$lamp",
+                            "BulbResource\tan id stands below another value",
+                            "LampResource\tcarries no #[Generated('resource-shapes')]",
                             "LampResource\tholds no Carbon \$createdAt",
-                            "LampResource\tholds no Collection \$bulbs",
-                            "LampResource\tstring \$shownName is no column or relation of its model",
+                            "LampResource\tholds no Option \$glowCount",
+                            "LampResource\tholds no #[RelatedResourceOf(Bulb)] Collection \$bulbs",
+                            "LampResource\tstring \$shownName is no column, relation or question of its model",
+                            "LampResource\t\$label takes no default",
                         ],
                     ),
                 ];

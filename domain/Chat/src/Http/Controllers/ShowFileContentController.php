@@ -18,6 +18,6 @@ final readonly class ShowFileContentController
      */
     public function __invoke(UploadRequest $request): StreamedResponse
     {
-        return $request->record()->show();
+        return $request->shownFile();
     }
 }

@@ -12,15 +12,15 @@ readonly label: string,
 export type DraftResource = {
 readonly id: string,
 readonly actorId: string,
+readonly inboxId: string | null,
 readonly dialog: string,
 readonly fields: DraftFieldData[],
 readonly sentence: string,
 readonly status: DialogDraftStatus,
 readonly values: DraftValueData[],
+readonly refusal: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly refusal: string | null,
-readonly inboxId: string | null,
 readonly inbox: InboxResource | null,
 };
 export type DraftValueData = {

@@ -32,6 +32,7 @@ use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
+use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
@@ -53,7 +54,7 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Project::findById($id)->map(static fn(Project $project): ProjectResource => $project->asResource());
+        return Project::findById($id)->map(static fn (Project $project): ProjectResource => $project->asResource());
     }
 
     /**
@@ -65,13 +66,46 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
+     * The address of the project's remote repository: its link's when it has one, else its own; none without one.
+     *
+     * @param  string  $projectId
+     * @return Option<string>
+     */
+    public function remoteAddressOf(string $projectId): Option
+    {
+        $project = Project::query()->findOrFail($projectId);
+
+        return $project->remoteAddress();
+    }
+
+    /**
+     * Every storage operation of the project, such as filling a folder from an import.
+     *
+     * @param  string  $projectId
+     * @return Collection<int, StorageOperationResource>
+     */
+    public function operationsOf(string $projectId): Collection
+    {
+        $project = Project::query()->findOrFail($projectId);
+        $operations = $project->allOperations();
+
+        return $operations->map(
+            static fn (StorageOperation $operation): StorageOperationResource => $operation->asResource(),
+        );
+    }
+
+    /**
      * Every project, in the list's order.
      *
      * @return Collection<int, ProjectResource>
      */
     public function all(): Collection
     {
-        return Project::query()->newestNumberFirst()->listable()->get()->map(static fn(Project $project): ProjectResource => $project->asResource());
+        return Project::query()
+            ->newestNumberFirst()
+            ->listable()
+            ->get()
+            ->map(static fn (Project $project): ProjectResource => $project->asResource());
     }
 
     /**
@@ -86,7 +120,9 @@ final readonly class ProjectsApi implements DomainApi
 
         $project = Project::query()->linkedByKeyDigest($digest)->option();
 
-        return $project->map(static fn (Project $linked): Project => $linked->holdingProject())->map(static fn(Project $project): ProjectResource => $project->asResource());
+        return $project->map(static fn (Project $linked): Project => $linked->holdingProject())->map(
+            static fn (Project $project): ProjectResource => $project->asResource(),
+        );
     }
 
     /**
@@ -107,7 +143,9 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function importDestinationOf(string $projectId, string $operationId): ImportDestination
     {
-        return Project::query()->findOrFail($projectId)->importDestination($operationId);
+        $project = Project::query()->findOrFail($projectId);
+
+        return $project->importDestination($operationId);
     }
 
     /**
@@ -224,7 +262,10 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function subagentCheckout(string $inboxId): Option
     {
-        return ProjectCheckout::query()->forAssignment($inboxId)->option()->map(static fn(ProjectCheckout $projectCheckout): ProjectCheckoutResource => $projectCheckout->asResource());
+        return ProjectCheckout::query()
+            ->forAssignment($inboxId)
+            ->option()
+            ->map(static fn (ProjectCheckout $checkout): ProjectCheckoutResource => $checkout->asResource());
     }
 
     /**

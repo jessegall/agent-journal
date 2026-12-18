@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Pages\IntegrationApprovePage;
 use Domain\Integrations\IntegrationRegistry;
-use Domain\Integrations\IntegrationsApi;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
 
@@ -33,8 +33,9 @@ final class IntegrationApprovePageTest extends EngineTestCase
 
         $this->post($approval['storeHref'], ['token' => 'fake-token-for-tests'])
             ->assertRedirect(route('integrations.show', $account->id));
+        $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
 
-        $readiness = $this->domain(IntegrationsApi::class)->findOrFail($account->id)->readiness();
+        $readiness = $integrationAccount->readiness();
 
         $this->assertSame(IntegrationReadiness::Ready, $readiness);
 
@@ -55,8 +56,9 @@ final class IntegrationApprovePageTest extends EngineTestCase
         ]);
 
         $this->withExceptionHandling()->post($address, ['token' => 'fake-token-for-tests'])->assertForbidden();
+        $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);
 
-        $readiness = $this->domain(IntegrationsApi::class)->findOrFail($account->id)->readiness();
+        $readiness = $integrationAccount->readiness();
 
         $this->assertSame(IntegrationReadiness::ApprovalNeeded, $readiness);
     }

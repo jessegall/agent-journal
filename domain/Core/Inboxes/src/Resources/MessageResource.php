@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Models\MessageReaction;
+use Domain\Core\Inboxes\Models\MessageReader;
+use Domain\Core\Inboxes\Models\MessageReceipt;
+use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -19,6 +26,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A message as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class MessageResource extends JournalResource implements ActionNotice
 {
@@ -26,13 +34,13 @@ final class MessageResource extends JournalResource implements ActionNotice
      * @param  string  $id
      * @param  string  $inboxId
      * @param  string  $actorId
+     * @param  Option<string>  $repliesToMessageId
+     * @param  Option<string>  $turnId
+     * @param  Option<string>  $closingHookId
      * @param  int  $number
      * @param  string  $body
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<string>  $repliesToMessageId
-     * @param  Option<string>  $turnId
-     * @param  Option<string>  $closingHookId
      * @param  Collection<int, MessageReactionResource>  $reactions
      * @param  Collection<int, MessageReaderResource>  $readers
      * @param  Collection<int, MessageReceiptResource>  $receipts
@@ -47,23 +55,29 @@ final class MessageResource extends JournalResource implements ActionNotice
         public readonly string $inboxId,
         #[Ulid]
         public readonly string $actorId,
+        public readonly Option $repliesToMessageId,
+        public readonly Option $turnId,
+        public readonly Option $closingHookId,
         public readonly int $number,
         public readonly string $body,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $repliesToMessageId = new None(),
-        public readonly Option $turnId = new None(),
-        public readonly Option $closingHookId = new None(),
+        #[RelatedResourceOf(MessageReaction::class)]
         #[DataCollectionOf(MessageReactionResource::class)]
-        public readonly Collection $reactions = new Collection(),
+        public readonly Collection $reactions,
+        #[RelatedResourceOf(MessageReader::class)]
         #[DataCollectionOf(MessageReaderResource::class)]
-        public readonly Collection $readers = new Collection(),
+        public readonly Collection $readers,
+        #[RelatedResourceOf(MessageReceipt::class)]
         #[DataCollectionOf(MessageReceiptResource::class)]
-        public readonly Collection $receipts = new Collection(),
-        public readonly Option $repliesToMessage = new None(),
-        public readonly Option $root = new None(),
+        public readonly Collection $receipts,
+        #[RelatedResourceOf(Message::class)]
+        public readonly Option $repliesToMessage,
+        #[RelatedResourceOf(Inbox::class)]
+        public readonly Option $root,
+        #[RelatedResourceOf(Upload::class)]
         #[DataCollectionOf(UploadResource::class)]
-        public readonly Collection $uploads = new Collection(),
+        public readonly Collection $uploads,
     ) {}
 
     /**

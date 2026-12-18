@@ -12,8 +12,8 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Dto\DockItemActionPair;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A card docked above a chat's message box: its record's card, whether it is pinned, and its pin and close actions.
@@ -73,7 +73,12 @@ final class DockItemData extends JournalData
         ];
 
         $pin = PageActionData::ofCommand($pinLabel, UpdateDockItemCommand::class, $item->inbox_id, $pinValues);
-        $close = PageActionData::ofCommand(__('chat.dock.close_label'), UndockItemCommand::class, $item->inbox_id, $closeValues);
+        $close = PageActionData::ofCommand(
+            __('chat.dock.close_label'),
+            UndockItemCommand::class,
+            $item->inbox_id,
+            $closeValues,
+        );
 
         return DockItemActionPair::from(['pin' => $pin, 'close' => $close]);
     }

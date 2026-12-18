@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Data\PublishedFileData;
+use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -17,6 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One version of the files an agent gets: its number and the digest of its file list.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class PublicationVersionResource extends JournalResource
 {
@@ -40,6 +43,7 @@ final class PublicationVersionResource extends JournalResource
         public readonly array $files,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $root = new None(),
+        #[RelatedResourceOf(AgentPublication::class)]
+        public readonly Option $root,
     ) {}
 }

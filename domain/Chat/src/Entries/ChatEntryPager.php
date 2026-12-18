@@ -12,9 +12,9 @@ use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Enums\ChatEntryDirection;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\InboxesApi;
-use Illuminate\Support\Collection;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Illuminate\Support\Collection;
 
 /**
  * Reads a chat a page at a time, its messages and marks as one row in the order they happened; a mark is read without
@@ -62,7 +62,7 @@ final readonly class ChatEntryPager
     public function around(InboxResource $inbox, ChronologicalPosition $position): ChatEntryPage
     {
         $above = $this->olderThan($inbox, self::ENTRIES_ABOVE, position: new Some($position), hasNewer: true);
-        $last = Option::fromValue($above->records->last())->map(ChronologicalPosition::of(...));
+        $last = Option::fromValue($above->records->last())->map(self::chronologicalPositionOf(...));
         $below = $this->newerThan($inbox, $last);
 
         return ChatEntryPage::from([
@@ -81,15 +81,19 @@ final readonly class ChatEntryPager
      * @param  bool  $hasNewer
      * @return ChatEntryPage
      */
-    private function olderThan(InboxResource $inbox, int $size, bool $hasNewer, Option $position = new None()): ChatEntryPage
-    {
+    private function olderThan(
+        InboxResource $inbox,
+        int $size,
+        bool $hasNewer,
+        Option $position = new None(),
+    ): ChatEntryPage {
         $messages = $this->inboxes->messagesBefore($inbox->id, $size + 1, $position);
         $marks = self::marksBefore($inbox, $size + 1, $position);
         $nearest = self::inOrder($messages, $marks)->reverse()->values();
 
         return ChatEntryPage::from([
             'records' => $nearest->take($size)->reverse()->values(),
-            'previous' => Option::fromValue($nearest->get($size))->map(ChronologicalPosition::of(...)),
+            'previous' => Option::fromValue($nearest->get($size))->map(self::chronologicalPositionOf(...)),
             'hasNewer' => $hasNewer,
         ]);
     }
@@ -169,6 +173,18 @@ final readonly class ChatEntryPager
      */
     private static function positionOf(MessageResource|ChatMark $record): string
     {
-        return ChronologicalPosition::of($record)->toText();
+        return self::chronologicalPositionOf($record)->toText();
+    }
+
+    /**
+     * The place in time of a message or a mark.
+     */
+    private static function chronologicalPositionOf(MessageResource|ChatMark $record): ChronologicalPosition
+    {
+        if ($record instanceof ChatMark) {
+            return ChronologicalPosition::of($record);
+        }
+
+        return ChronologicalPosition::at($record->createdAt, $record->id);
     }
 }

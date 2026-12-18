@@ -99,7 +99,11 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
      */
     private static function renameFormOf(Account $account): CreationFormData
     {
-        $url = ReaderActionAddress::of(UpdateAccountCommand::class, $account->id, ['notice' => __('agents.account.renamed')]);
+        $url = ReaderActionAddress::of(
+            UpdateAccountCommand::class,
+            $account->id,
+            ['notice' => __('agents.account.renamed')],
+        );
         $label = __('agents.account.rename');
         $nameLabel = __('agents.account.name_label');
         $placeholder = __('agents.account.name_placeholder');
@@ -113,8 +117,14 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
      */
     private static function removalOf(Account $account): PageActionData
     {
-        $href = ReaderActionAddress::of(DeleteAccountCommand::class, $account->id, ['notice' => __('agents.account.removed')]);
+        $href = ReaderActionAddress::of(
+            DeleteAccountCommand::class,
+            $account->id,
+            ['notice' => __('agents.account.removed')],
+        );
 
-        return PageActionData::post(__('agents.account.remove'), $href)->withConfirm(__('agents.account.removal_of.with_confirm', ['label' => $account->label]));
+        return PageActionData::post(__('agents.account.remove'), $href)->withConfirm(
+            __('agents.account.removal_of.with_confirm', ['label' => $account->label]),
+        );
     }
 }

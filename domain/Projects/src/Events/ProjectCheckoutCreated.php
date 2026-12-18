@@ -9,5 +9,10 @@ namespace Domain\Projects\Events;
  */
 final readonly class ProjectCheckoutCreated implements ProjectEvent
 {
-    public function __construct(public string $projectId, public int $number, public string $checkoutId, public string $actorId) {}
+    public function __construct(
+        public string $projectId,
+        public int $number,
+        public string $checkoutId,
+        public string $actorId,
+    ) {}
 }

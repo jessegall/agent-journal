@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Models\Phase;
+use Domain\Plans\Models\PhaseTask;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -22,6 +25,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A plan as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class PlanResource extends JournalResource implements ActionNotice, CreatedAddress, CreatedNotice
 {
@@ -30,10 +34,12 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
      * @param  string  $actorId
      * @param  int  $number
      * @param  string  $title
+     * @param  Option<string>  $brief
      * @param  PlanStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<string>  $brief
+     * @param  Option<int>  $taskCount
+     * @param  Option<int>  $finishedTaskCount
      * @param  Collection<int, PhaseTaskResource>  $phaseTasks
      * @param  Collection<int, PhaseResource>  $phases
      */
@@ -44,14 +50,18 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,
+        public readonly Option $brief,
         public readonly PlanStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $brief = new None(),
+        public readonly Option $taskCount,
+        public readonly Option $finishedTaskCount,
+        #[RelatedResourceOf(PhaseTask::class)]
         #[DataCollectionOf(PhaseTaskResource::class)]
-        public readonly Collection $phaseTasks = new Collection(),
+        public readonly Collection $phaseTasks,
+        #[RelatedResourceOf(Phase::class)]
         #[DataCollectionOf(PhaseResource::class)]
-        public readonly Collection $phases = new Collection(),
+        public readonly Collection $phases,
     ) {}
 
     /**

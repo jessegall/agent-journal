@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\PresenceReader;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\UsageData;
@@ -22,10 +23,11 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
-use Override;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Override;
 
 /**
  * The status at the bottom of the chat's message box: what its agent is doing, and the agent as its menu shows it.
@@ -98,7 +100,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         );
 
         $isWorking = $stop->isDefined();
-        $restingLabel = self::restingLabelOf($this->isStarting($inbox, $foundAgent), $this->isOffline($inbox, $foundAgent));
+        $restingLabel = self::restingLabelOf(
+            $this->isStarting($inbox, $foundAgent),
+            $this->isOffline($inbox, $foundAgent),
+        );
 
         return new ChatAgentBarData(
             $isWorking,
@@ -249,7 +254,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             'line' => $line,
             'href' => $href,
             'settings' => $settings,
-            'contextMenu' => RecordMenu::markOf($agent),
+            'contextMenu' => RecordMenu::markOfReference(RecordReference::to(Agent::class, $agent->id)),
             'settingsNote' => $agent->driver::settingsNote(),
             'context' => $context,
         ]);

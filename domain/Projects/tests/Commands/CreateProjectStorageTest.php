@@ -147,6 +147,6 @@ final class CreateProjectStorageTest extends EngineTestCase
         $projects = $this->domain(ProjectsApi::class);
         $created = $projects->create(CreateProjectData::from(['name' => 'Atlas']));
 
-        return $projects->findOrFail($created->id);
+        return Project::query()->findOrFail($created->id);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Memory\Enums\MemoryStatus;
@@ -16,6 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A memory as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class MemoryResource extends JournalResource implements CreatedNotice
 {

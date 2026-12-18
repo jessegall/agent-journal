@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -15,6 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A member of an inbox as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class InboxMemberResource extends JournalResource
 {
@@ -39,6 +42,7 @@ final class InboxMemberResource extends JournalResource
         public readonly bool $isHidden,
         public readonly Carbon $openedAt,
         public readonly float $tabPosition,
-        public readonly Option $root = new None(),
+        #[RelatedResourceOf(Inbox::class)]
+        public readonly Option $root,
     ) {}
 }

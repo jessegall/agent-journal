@@ -62,8 +62,8 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->actor_id)->get()->id);
-        $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->actorId)->get()->id);
+        $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actorId], $this->domain(InboxesApi::class)->memberIdsOf($chat->id));
 
         $this->assertSame([
             new CodexAccountProvider()->agentDriver(),

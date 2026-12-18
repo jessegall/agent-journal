@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Skills\Models\Skill;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -15,6 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A reader of a skill as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class SkillReaderResource extends JournalResource
 {
@@ -33,6 +36,7 @@ final class SkillReaderResource extends JournalResource
         #[Ulid]
         public readonly string $actorId,
         public readonly Carbon $readAt,
-        public readonly Option $root = new None(),
+        #[RelatedResourceOf(Skill::class)]
+        public readonly Option $root,
     ) {}
 }

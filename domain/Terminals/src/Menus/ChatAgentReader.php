@@ -6,9 +6,9 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Reads the agent of a terminal conversation and what it runs on: its program, account, model and effort.
@@ -37,7 +37,7 @@ final readonly class ChatAgentReader
         $unique = array_unique($chatActorIds);
         $actorIds = array_values($unique);
 
-        return $this->agents->forActorIds($actorIds)->keyBy('actor_id')->all();
+        return $this->agents->forActorIds($actorIds)->keyBy('actorId')->all();
     }
 
     /**

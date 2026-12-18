@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Tasks\Models\Task;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -15,6 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A task's log line as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class TaskLogResource extends JournalResource
 {
@@ -41,6 +44,7 @@ final class TaskLogResource extends JournalResource
         public readonly bool $isImportant,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $root = new None(),
+        #[RelatedResourceOf(Task::class)]
+        public readonly Option $root,
     ) {}
 }

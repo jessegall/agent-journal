@@ -145,7 +145,11 @@ final class AccountsSetupPage extends SetupStepPageLayout
      */
     private function buildConnectedLayout(): SetupStepLayoutData
     {
-        return SetupStepLayoutData::ofHeading(__('agents.pages.setups.accounts.build_connected_layout.title'), __('agents.pages.setups.accounts.build_connected_layout.line'), false);
+        return SetupStepLayoutData::ofHeading(
+            __('agents.pages.setups.accounts.build_connected_layout.title'),
+            __('agents.pages.setups.accounts.build_connected_layout.line'),
+            false,
+        );
     }
 
     /**

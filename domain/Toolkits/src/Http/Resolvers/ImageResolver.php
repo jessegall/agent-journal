@@ -13,6 +13,7 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageMenuData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Toolkits\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
@@ -30,7 +31,6 @@ use Domain\Toolkits\Models\ToolkitChoice;
 use Domain\Toolkits\Models\ToolkitSelection;
 use Override;
 use Spatie\LaravelData\Optional;
-use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * The image of the profile the address names.
@@ -175,7 +175,9 @@ final readonly class ImageResolver implements PageResolver
 
             $confirm = __('toolkits.image.delete_confirm', ['name' => $profile->name]);
 
-            $actions[] = PageActionData::post(__('toolkits.image.delete'), $address)->withConfirm($confirm)->asDangerous();
+            $actions[] = PageActionData::post(__('toolkits.image.delete'), $address)
+                ->withConfirm($confirm)
+                ->asDangerous();
         }
 
         $menu = PageMenuData::from([

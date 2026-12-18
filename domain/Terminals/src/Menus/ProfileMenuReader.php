@@ -12,9 +12,9 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
-use Domain\Terminals\Dto\StartSelection;
-use Domain\Projects\Resources\ProjectResource;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Projects\Resources\ProjectResource;
+use Domain\Terminals\Dto\StartSelection;
 
 /**
  * Reads the profiles tab of the start screen: the profiles the Profiles page offers, each with the start screen it leads
@@ -54,7 +54,11 @@ final readonly class ProfileMenuReader
         $address = $this->tabs->startAddressOf($withoutProfile);
         $start = new FetchMenu($address, MenuTarget::First);
 
-        return TerminalMenuItemData::withoutAddress(self::NO_PROFILE, __('terminals.menus.profile.none'), Icon::IdCard)->onSelect($start);
+        return TerminalMenuItemData::withoutAddress(
+            self::NO_PROFILE,
+            __('terminals.menus.profile.none'),
+            Icon::IdCard,
+        )->onSelect($start);
     }
 
     /**

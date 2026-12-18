@@ -246,7 +246,9 @@ final class CreateTurnReplyTest extends EngineTestCase
      */
     private function messageOf(string $inboxId, string $messageId): Message
     {
-        return Inbox::query()->findOrFail($inboxId)->getMessage($messageId);
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getMessage($messageId);
     }
 
     /**

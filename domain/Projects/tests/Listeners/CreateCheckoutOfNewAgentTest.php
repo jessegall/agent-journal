@@ -66,7 +66,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $written = $inboxes->messagesBefore($inboxId, 1)->sole();
 
         $this->assertSame(ProjectRefused::folderLockedBy('Ada')->getMessage(), $written->body);
-        $this->assertSame($agent->getKey(), $written->actor_id);
+        $this->assertSame($agent->getKey(), $written->actorId);
         $this->assertSame(0, $project->countCheckouts());
     }
 

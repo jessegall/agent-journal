@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Toolkits\Enums\ArchiveStatus;
@@ -16,6 +16,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 /**
  * A release archive as other code reads it.
  */
+#[Generated('resource-shapes')]
 final class ToolkitArchiveResource extends JournalResource implements ActionNotice
 {
     /**
@@ -27,9 +28,9 @@ final class ToolkitArchiveResource extends JournalResource implements ActionNoti
      * @param  string  $platform
      * @param  array<array-key, mixed>  $programs
      * @param  ArchiveStatus  $status
+     * @param  Option<string>  $problem
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<string>  $problem
      */
     public function __construct(
         #[Ulid]
@@ -41,9 +42,9 @@ final class ToolkitArchiveResource extends JournalResource implements ActionNoti
         public readonly string $platform,
         public readonly array $programs,
         public readonly ArchiveStatus $status,
+        public readonly Option $problem,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $problem = new None(),
     ) {}
 
     /**

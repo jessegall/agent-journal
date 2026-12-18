@@ -8,11 +8,11 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Projects\ProjectsApi;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Projects\Resources\ProjectResource;
-use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Reads the settings of the conversation a run belongs to: its agent's account, model and effort, offered from the same
@@ -52,8 +52,13 @@ final readonly class SettingsMenuReader
     /**
      * The settings screen of the project and agent for the selection.
      */
-    private function menuOf(ProjectResource $project, AgentResource $agent, StartSelection $selection, string $switchKey, bool $isWorking): SettingsMenu
-    {
+    private function menuOf(
+        ProjectResource $project,
+        AgentResource $agent,
+        StartSelection $selection,
+        string $switchKey,
+        bool $isWorking,
+    ): SettingsMenu {
         $items = $this->settingsItemsOf($project, $selection);
         $program = $this->start->providerOf($selection->program)->label();
         $line = "{$project->name} · {$agent->name}";

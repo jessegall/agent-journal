@@ -28,7 +28,9 @@ final class UpdateProfileTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'profile' => $schema->string()->description(__('profiles.mcp.tools.update.profile.description'))->required(),
+            'profile' => $schema->string()
+                ->description(__('profiles.mcp.tools.update.profile.description'))
+                ->required(),
             'name' => $schema->string()->description(__('profiles.mcp.tools.update.name.description')),
             ...ProfileSchema::start($schema, $this->providers),
             'brief' => $schema->string()->description(__('profiles.mcp.tools.update.brief.description')),

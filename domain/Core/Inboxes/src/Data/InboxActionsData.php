@@ -23,6 +23,11 @@ final class InboxActionsData extends RecordActionsData
 
         return self::of([])
             ->withForm(InboxFormFactory::RENAME, InboxFormFactory::renameForm($resource))
-            ->withDelete(DeleteInboxCommand::class, $inbox->id, __('inboxes.inbox_actions.delete_question'), __('inboxes.inbox_actions.deleted'));
+            ->withDelete(
+                DeleteInboxCommand::class,
+                $inbox->id,
+                __('inboxes.inbox_actions.delete_question'),
+                __('inboxes.inbox_actions.deleted'),
+            );
     }
 }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\DeliveryMethod;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -18,32 +18,33 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * An account as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[TypeScript]
 #[MapInputName(SnakeCaseMapper::class)]
 final class AccountResource extends JournalResource
 {
     /**
      * @param  string  $id
+     * @param  Option<string>  $actorId
      * @param  AccountProvider  $provider
      * @param  string  $label
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  int  $usedTokens
-     * @param  Option<string>  $actorId
      * @param  Option<DeliveryMethod>  $deliveryMethod
      * @param  Option<string>  $usageWeek
+     * @param  int  $usedTokens
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly Option $actorId,
         public readonly AccountProvider $provider,
         public readonly string $label,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $deliveryMethod,
+        public readonly Option $usageWeek,
         public readonly int $usedTokens,
-        public readonly Option $actorId = new None(),
-        public readonly Option $deliveryMethod = new None(),
-        public readonly Option $usageWeek = new None(),
     ) {}
 
     /**

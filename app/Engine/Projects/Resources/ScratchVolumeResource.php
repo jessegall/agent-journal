@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Projects\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -11,6 +12,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 /**
  * The lasting volume of an actor without a project.
  */
+#[Generated('resource-shapes')]
 final class ScratchVolumeResource extends JournalResource
 {
     /**

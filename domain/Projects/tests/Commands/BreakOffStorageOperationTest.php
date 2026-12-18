@@ -33,6 +33,7 @@ final class BreakOffStorageOperationTest extends EngineTestCase
         [$project, $operationId] = $this->runningOperation();
 
         $this->recordEvents();
+
         $this->breakOff($project, $operationId);
 
         $operation = $this->operationOf($project, $operationId);

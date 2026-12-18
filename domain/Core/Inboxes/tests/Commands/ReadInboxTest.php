@@ -91,7 +91,7 @@ final class ReadInboxTest extends EngineTestCase
 
         $lastOpened = $inboxes->lastOpenedWithUnreadCounts($reader, $third->id, 3);
 
-        $this->assertSame([$third->id, $first->id, $second->id], $lastOpened->modelKeys());
+        $this->assertSame([$third->id, $first->id, $second->id], $lastOpened->pluck('id')->all());
     }
 
     public function test_an_inbox_the_actor_is_no_member_of_is_read_without_a_tab(): void

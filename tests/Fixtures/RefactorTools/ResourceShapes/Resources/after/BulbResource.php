@@ -6,8 +6,11 @@ namespace Tests\Fixtures\RefactorTools\ResourceShapes\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use App\Engine\Options\None;
+use Tests\Fixtures\RefactorTools\ResourceShapes\Models\Lamp;
+use App\Engine\Data\Attributes\RelatedResourceOf;
+use App\Engine\Attributes\Generated;
 
+#[Generated('resource-shapes')]
 final class BulbResource extends JournalResource
 {
     /**
@@ -20,6 +23,7 @@ final class BulbResource extends JournalResource
         public readonly string $id,
         public readonly string $lampId,
         public readonly int $watts,
-        public readonly Option $lamp = new None(),
+        #[RelatedResourceOf(Lamp::class)]
+        public readonly Option $lamp,
     ) {}
 }

@@ -33,7 +33,7 @@ final class StartRepositoryReimportTest extends EngineTestCase
         $this->assertSame($failed->projectId->get(), $again->projectId->get());
         $this->assertSame(RepositoryImportStatus::Waiting, $again->status);
 
-        $fills = $project->allOperations()->where('type', StorageOperationType::Fill);
+        $fills = $this->domain(ProjectsApi::class)->operationsOf($project->id)->where('type', StorageOperationType::Fill);
 
         $this->assertCount(2, $fills);
         $this->assertCount(1, $this->domain(ProjectsApi::class)->all());

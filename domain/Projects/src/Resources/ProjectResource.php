@@ -4,10 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Domain\Projects\Models\FolderDocker;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectLink;
+use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Models\StorageOperation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -19,18 +28,19 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A project as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ProjectResource extends JournalResource implements CreatedNotice
 {
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $joinedProjectId
      * @param  int  $number
      * @param  string  $name
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  bool  $dockerAllowed
-     * @param  Option<string>  $joinedProjectId
      * @param  Option<string>  $remote
      * @param  Collection<int, ProjectBackupResource>  $backups
      * @param  Collection<int, ProjectCheckoutResource>  $checkouts
@@ -53,53 +63,75 @@ final class ProjectResource extends JournalResource implements CreatedNotice
      * @param  Collection<int, ProjectStorageResource>  $volumeStorages
      * @param  Collection<int, ProjectCheckoutResource>  $workingCheckouts
      * @param  Collection<int, ProjectBackupResource>  $writtenBackups
+     * @param  bool  $isPublishable
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
         #[Ulid]
         public readonly string $actorId,
+        public readonly Option $joinedProjectId,
         public readonly int $number,
         public readonly string $name,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly bool $dockerAllowed,
-        public readonly Option $joinedProjectId = new None(),
-        public readonly Option $remote = new None(),
+        public readonly Option $remote,
+        #[RelatedResourceOf(ProjectBackup::class)]
         #[DataCollectionOf(ProjectBackupResource::class)]
-        public readonly Collection $backups = new Collection(),
+        public readonly Collection $backups,
+        #[RelatedResourceOf(ProjectCheckout::class)]
         #[DataCollectionOf(ProjectCheckoutResource::class)]
-        public readonly Collection $checkouts = new Collection(),
+        public readonly Collection $checkouts,
+        #[RelatedResourceOf(FolderDocker::class)]
         #[DataCollectionOf(FolderDockerResource::class)]
-        public readonly Collection $dockerStores = new Collection(),
-        public readonly Option $folderStorage = new None(),
+        public readonly Collection $dockerStores,
+        #[RelatedResourceOf(ProjectStorage::class)]
+        public readonly Option $folderStorage,
+        #[RelatedResourceOf(ProjectStorage::class)]
         #[DataCollectionOf(ProjectStorageResource::class)]
-        public readonly Collection $folderStorages = new Collection(),
+        public readonly Collection $folderStorages,
+        #[RelatedResourceOf(ProjectStorage::class)]
         #[DataCollectionOf(ProjectStorageResource::class)]
-        public readonly Collection $foldersAwaitingAccess = new Collection(),
-        public readonly Option $joinedProject = new None(),
-        public readonly Option $lastBackup = new None(),
-        public readonly Option $lastOperation = new None(),
-        public readonly Option $link = new None(),
-        public readonly Option $newestVolumeStorage = new None(),
+        public readonly Collection $foldersAwaitingAccess,
+        #[RelatedResourceOf(Project::class)]
+        public readonly Option $joinedProject,
+        #[RelatedResourceOf(ProjectBackup::class)]
+        public readonly Option $lastBackup,
+        #[RelatedResourceOf(StorageOperation::class)]
+        public readonly Option $lastOperation,
+        #[RelatedResourceOf(ProjectLink::class)]
+        public readonly Option $link,
+        #[RelatedResourceOf(ProjectStorage::class)]
+        public readonly Option $newestVolumeStorage,
+        #[RelatedResourceOf(StorageOperation::class)]
         #[DataCollectionOf(StorageOperationResource::class)]
-        public readonly Collection $operations = new Collection(),
-        public readonly Option $preparingOperation = new None(),
+        public readonly Collection $operations,
+        #[RelatedResourceOf(StorageOperation::class)]
+        public readonly Option $preparingOperation,
+        #[RelatedResourceOf(ProjectStorage::class)]
         #[DataCollectionOf(ProjectStorageResource::class)]
-        public readonly Collection $readySources = new Collection(),
-        public readonly Option $runningBackup = new None(),
+        public readonly Collection $readySources,
+        #[RelatedResourceOf(StorageOperation::class)]
+        public readonly Option $runningBackup,
+        #[RelatedResourceOf(StorageOperation::class)]
         #[DataCollectionOf(StorageOperationResource::class)]
-        public readonly Collection $runningOperations = new Collection(),
+        public readonly Collection $runningOperations,
+        #[RelatedResourceOf(ProjectStorage::class)]
         #[DataCollectionOf(ProjectStorageResource::class)]
-        public readonly Collection $storages = new Collection(),
+        public readonly Collection $storages,
+        #[RelatedResourceOf(ProjectTransfer::class)]
         #[DataCollectionOf(ProjectTransferResource::class)]
-        public readonly Collection $transfers = new Collection(),
+        public readonly Collection $transfers,
+        #[RelatedResourceOf(ProjectStorage::class)]
         #[DataCollectionOf(ProjectStorageResource::class)]
-        public readonly Collection $volumeStorages = new Collection(),
+        public readonly Collection $volumeStorages,
+        #[RelatedResourceOf(ProjectCheckout::class)]
         #[DataCollectionOf(ProjectCheckoutResource::class)]
-        public readonly Collection $workingCheckouts = new Collection(),
+        public readonly Collection $workingCheckouts,
+        #[RelatedResourceOf(ProjectBackup::class)]
         #[DataCollectionOf(ProjectBackupResource::class)]
-        public readonly Collection $writtenBackups = new Collection(),
+        public readonly Collection $writtenBackups,
         public readonly bool $isPublishable = false,
     ) {}
 

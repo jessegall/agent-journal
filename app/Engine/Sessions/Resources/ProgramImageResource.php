@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Enums\ProgramImageStatus;
+use App\Engine\Sessions\Models\ProgramImageUse;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -19,6 +21,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A built image of the inventory, as the server reads it; never sent to a page.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ProgramImageResource extends JournalResource
 {
@@ -30,14 +33,14 @@ final class ProgramImageResource extends JournalResource
      * @param  string  $contentKey
      * @param  string  $privateTag
      * @param  int  $generation
-     * @param  ProgramImageStatus  $state
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
      * @param  Option<string>  $ownerHash
      * @param  Option<CarbonImmutable>  $expiresAt
+     * @param  ProgramImageStatus  $state
      * @param  Option<string>  $imageDigest
      * @param  Option<string>  $lastUsedAt
      * @param  Option<string>  $removedAt
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  Collection<int, ProgramImageUseResource>  $uses
      */
     public function __construct(
@@ -49,15 +52,16 @@ final class ProgramImageResource extends JournalResource
         public readonly string $contentKey,
         public readonly string $privateTag,
         public readonly int $generation,
+        public readonly Option $ownerHash,
+        public readonly Option $expiresAt,
         public readonly ProgramImageStatus $state,
+        public readonly Option $imageDigest,
+        public readonly Option $lastUsedAt,
+        public readonly Option $removedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $ownerHash = new None(),
-        public readonly Option $expiresAt = new None(),
-        public readonly Option $imageDigest = new None(),
-        public readonly Option $lastUsedAt = new None(),
-        public readonly Option $removedAt = new None(),
+        #[RelatedResourceOf(ProgramImageUse::class)]
         #[DataCollectionOf(ProgramImageUseResource::class)]
-        public readonly Collection $uses = new Collection(),
+        public readonly Collection $uses,
     ) {}
 }

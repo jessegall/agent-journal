@@ -48,8 +48,9 @@ final class UpdateAgentTest extends EngineTestCase
         $agent = $this->agent();
 
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Grace'])));
+        $actor = Actor::query()->findOrFail($agent->actorId);
 
-        $this->assertSame('Grace', Actor::query()->findOrFail($agent->actorId)->name());
+        $this->assertSame('Grace', $actor->name());
     }
 
     public function test_the_model_and_effort_change_for_the_next_run(): void

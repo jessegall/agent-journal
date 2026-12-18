@@ -12,14 +12,14 @@ use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Menus\StartMenuReader;
 use Illuminate\Support\Arr;
-use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Takes a choice on a running conversation's settings: an item opens its list, and an option of a list is kept for the
@@ -120,6 +120,7 @@ final readonly class ChooseSettingsMenuController
             'model',
             'effort',
         ]);
+
         $newAccount = $chosen->account->filter(self::isAccountSwitch($agent, ?));
 
         foreach ($newAccount as $accountId) {

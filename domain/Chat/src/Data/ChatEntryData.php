@@ -18,11 +18,11 @@ use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * One entry of a chat as the chat page draws it: a message or a mark, who wrote it, whether the viewer did, its text
@@ -114,7 +114,7 @@ final class ChatEntryData extends JournalData implements Contextual
         $html = SafeMarkdown::htmlOf($message->body);
         $textBlocks = TextBlockData::listOf($message->body, $message->id);
         $at = $message->createdAt->toIso8601String();
-        $position = ChronologicalPosition::of($message)->toText();
+        $position = ChronologicalPosition::at($message->createdAt, $message->id)->toText();
 
         return new self(
             $message->id,

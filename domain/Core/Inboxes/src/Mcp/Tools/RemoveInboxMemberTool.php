@@ -24,8 +24,12 @@ final class RemoveInboxMemberTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.remove_inbox_member.inbox.description'))->required(),
-            'member' => $schema->string()->description(__('inboxes.mcp.tools.remove_inbox_member.member.description'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.remove_inbox_member.inbox.description'))
+                ->required(),
+            'member' => $schema->string()
+                ->description(__('inboxes.mcp.tools.remove_inbox_member.member.description'))
+                ->required(),
         ];
     }
 }

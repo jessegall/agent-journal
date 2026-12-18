@@ -17,10 +17,11 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
-use Illuminate\Support\Collection;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageReactionResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\UploadResource;
+use Illuminate\Support\Collection;
 
 /**
  * Makes the entries of a page of a chat as the viewer sees them, reading what belongs to that page alone: its authors, the
@@ -58,9 +59,9 @@ final readonly class ChatEntryReader
         $viewer = $this->current->actor();
         $messages = $page->messages();
         $marks = $page->marks();
-        $window = $this->inboxes->windowOf($inbox->id, $viewer, $messages->values()->all());
+        $window = $this->inboxes->windowOf($inbox->id, $viewer, $messages->pluck('id')->values()->all());
         $replied = $window->repliedMessages;
-        $actorIds = $page->records->concat($replied)->pluck('actor_id')->unique()->values()->all();
+        $actorIds = $page->records->concat($replied)->map(self::actorIdOf(...))->unique()->values()->all();
         $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record()])->values()->all();
 
         $authorsByActorId = $this->authorsOf($actorIds);
@@ -106,6 +107,14 @@ final readonly class ChatEntryReader
     }
 
     /**
+     * The actor who wrote a message or whose work a mark records.
+     */
+    private static function actorIdOf(MessageResource|ChatMark $record): string
+    {
+        return $record instanceof ChatMark ? $record->actor_id : $record->actorId;
+    }
+
+    /**
      * The reactions, by the message each was given to.
      *
      * @param  Collection<int, MessageReactionResource>  $reactions
@@ -116,7 +125,7 @@ final readonly class ChatEntryReader
         $reactionsByMessage = [];
 
         foreach ($reactions as $reaction) {
-            $reactionsByMessage[$reaction->message_id][] = $reaction;
+            $reactionsByMessage[$reaction->messageId][] = $reaction;
         }
 
         return $reactionsByMessage;
@@ -133,7 +142,7 @@ final readonly class ChatEntryReader
         $uploadsByMessage = [];
 
         foreach ($uploads as $upload) {
-            foreach ($upload->message_id as $messageId) {
+            foreach ($upload->messageId as $messageId) {
                 $uploadsByMessage[$messageId][] = $upload;
             }
         }

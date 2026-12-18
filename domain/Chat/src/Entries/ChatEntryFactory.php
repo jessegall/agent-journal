@@ -18,9 +18,8 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\MessageReactionResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
@@ -60,7 +59,7 @@ final readonly class ChatEntryFactory
      */
     public function entryOf(MessageResource|ChatMark $record): ChatEntryData
     {
-        if ($record instanceof Message) {
+        if ($record instanceof MessageResource) {
             return $this->entryOfMessage($record);
         }
 
@@ -235,8 +234,14 @@ final readonly class ChatEntryFactory
         $reactions = [];
 
         foreach (Reaction::cases() as $reaction) {
-            $givers = array_filter($given, static fn (MessageReactionResource $one): bool => $one->reaction === $reaction);
-            $isViewers = array_any($givers, fn (MessageReactionResource $one): bool => $one->actorId === $this->viewerId);
+            $givers = array_filter(
+                $given,
+                static fn (MessageReactionResource $one): bool => $one->reaction === $reaction,
+            );
+            $isViewers = array_any(
+                $givers,
+                fn (MessageReactionResource $one): bool => $one->actorId === $this->viewerId,
+            );
 
             if ($givers !== []) {
                 $reactions[] = ChatReactionData::from([

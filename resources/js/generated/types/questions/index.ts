@@ -73,14 +73,14 @@ readonly foldedFacts?: string,
 export type QuestionResource = {
 readonly id: string,
 readonly actorId: string,
+readonly inboxId: string | null,
 readonly number: number,
 readonly title: string,
 readonly context: string,
+readonly answer: string | null,
 readonly status: QuestionStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly answer: string | null,
-readonly inboxId: string | null,
 readonly inbox: InboxResource | null,
 };
 export type QuestionShowPage = {

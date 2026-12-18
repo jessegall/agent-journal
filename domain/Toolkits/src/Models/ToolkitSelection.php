@@ -166,6 +166,7 @@ final class ToolkitSelection extends RootModel
         if ($review->mode->isApplying()) {
             $this->applied_version = $this->version;
             $this->applied_keys = $review->manifest->keys();
+
             $this->fillColumnsFrom($review, 'arrangement');
         }
 

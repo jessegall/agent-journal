@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\RequestLog\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -13,6 +14,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A request the journal served, as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class RequestLogEntryResource extends JournalResource
 {

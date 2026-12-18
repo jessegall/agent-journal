@@ -169,6 +169,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
         foreach ($sources as $index => $source) {
             $stages[] = "FROM {$source->reference} AS part{$index}\n";
+
             $copies[] = "COPY --from=part{$index} {$source->folder}/ {$source->folder}/\n";
         }
 
@@ -235,7 +236,10 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
         foreach ($exports as $alias => $absolute) {
             $alias = (string) $alias;
-            $isPlainName = preg_match(self::COMMAND_NAME, $alias) === 1 && ! str_starts_with($alias, self::RESERVED_PREFIX);
+            $isPlainName = preg_match(self::COMMAND_NAME, $alias) === 1 && ! str_starts_with(
+                $alias,
+                self::RESERVED_PREFIX,
+            );
 
             if (! $isPlainName) {
                 throw ImageContextRefused::exportName($alias);
@@ -510,7 +514,11 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
     {
         ksort($contents);
 
-        $lines = array_map(static fn (string $name, string $text): string => $name.' '.hash('sha256', $text), array_keys($contents), $contents);
+        $lines = array_map(
+            static fn (string $name, string $text): string => $name.' '.hash('sha256', $text),
+            array_keys($contents),
+            $contents,
+        );
 
         return substr(hash('sha256', implode("\n", $lines)), 0, 16);
     }

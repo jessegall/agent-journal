@@ -30,8 +30,11 @@ final readonly class ReconnectProjectStorageHandler extends CommandHandler
      * @param  ReconnectProjectStorageData  $data
      * @return Generator<int, BusMessage, mixed, Project>
      */
-    public function handle(ReconnectProjectStorageCommand $command, Project $project, ReconnectProjectStorageData $data): Generator
-    {
+    public function handle(
+        ReconnectProjectStorageCommand $command,
+        Project $project,
+        ReconnectProjectStorageData $data,
+    ): Generator {
         $storage = $project->getStorage($command->storageId);
 
         $project->reconnectStorage($storage, $this->sharedFolder->availability(), $data);

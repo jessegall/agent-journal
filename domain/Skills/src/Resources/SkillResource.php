@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
+use Domain\Skills\Models\SkillReader;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -21,12 +24,14 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A skill as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class SkillResource extends JournalResource implements ActionNotice, CreatedNotice
 {
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $textActorId
      * @param  int  $number
      * @param  string  $name
      * @param  string  $description
@@ -34,9 +39,8 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  bool  $isRequired
-     * @param  string  $folderName
      * @param  Option<string>  $textDigest
-     * @param  Option<string>  $textActorId
+     * @param  string  $folderName
      * @param  Collection<int, SkillReaderResource>  $readers
      * @param  Option<ActorResource>  $textActor
      */
@@ -45,6 +49,7 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
         public readonly string $id,
         #[Ulid]
         public readonly string $actorId,
+        public readonly Option $textActorId,
         public readonly int $number,
         public readonly string $name,
         public readonly string $description,
@@ -52,12 +57,13 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly bool $isRequired,
+        public readonly Option $textDigest,
         public readonly string $folderName,
-        public readonly Option $textDigest = new None(),
-        public readonly Option $textActorId = new None(),
+        #[RelatedResourceOf(SkillReader::class)]
         #[DataCollectionOf(SkillReaderResource::class)]
-        public readonly Collection $readers = new Collection(),
-        public readonly Option $textActor = new None(),
+        public readonly Collection $readers,
+        #[RelatedResourceOf(Actor::class)]
+        public readonly Option $textActor,
     ) {}
 
     /**

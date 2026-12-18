@@ -27,8 +27,13 @@ final class CreateProjectCheckoutTool extends CommandTool
         $modes = array_column(FolderMode::chosen(), 'value');
 
         return [
-            'project' => $schema->string()->description(__('projects.mcp.tools.checkouts_create.project.description'))->required(),
-            'mode' => $schema->string()->enum($modes)->description(__('projects.mcp.tools.checkouts_create.mode.description'))->required(),
+            'project' => $schema->string()
+                ->description(__('projects.mcp.tools.checkouts_create.project.description'))
+                ->required(),
+            'mode' => $schema->string()
+                ->enum($modes)
+                ->description(__('projects.mcp.tools.checkouts_create.mode.description'))
+                ->required(),
         ];
     }
 }

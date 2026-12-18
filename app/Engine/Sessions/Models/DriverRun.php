@@ -228,7 +228,9 @@ final class DriverRun extends RootModel
 
         $this->save();
 
-        $report = $sighting->map(fn (NativeSubagentSighting $seen): NativeSubagentData => $this->reportOf($seen, $hookCall));
+        $report = $sighting->map(
+            fn (NativeSubagentSighting $seen): NativeSubagentData => $this->reportOf($seen, $hookCall),
+        );
 
         $this->raise(new HookCalled(
             $this->id,

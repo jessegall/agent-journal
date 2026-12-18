@@ -28,9 +28,15 @@ final class CreateMessageTool extends CommandTool implements LabelledTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.create_message.inbox.description'))->required(),
-            'body' => $schema->string()->description(__('inboxes.mcp.tools.create_message.body.description'))->required(),
-            'repliesToMessage' => $schema->string()->description(__('inboxes.mcp.tools.create_message.replies_to_message.description')),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.create_message.inbox.description'))
+                ->required(),
+            'body' => $schema->string()
+                ->description(__('inboxes.mcp.tools.create_message.body.description'))
+                ->required(),
+            'repliesToMessage' => $schema->string()->description(
+                __('inboxes.mcp.tools.create_message.replies_to_message.description'),
+            ),
         ];
     }
 }

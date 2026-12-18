@@ -29,7 +29,7 @@ final class UpdateRepositoryPublicationTest extends EngineTestCase
 
         $updated = $this->dispatch(new UpdateRepositoryPublicationCommand($publicationId, UpdateRepositoryPublicationData::made('octo-test/garden-planner')));
 
-        $remote = $this->domain(ProjectsApi::class)->findOrFail($projectId)->remoteAddress();
+        $remote = $this->domain(ProjectsApi::class)->remoteAddressOf($projectId);
 
         $this->assertSame(RepositoryPublicationStatus::Pushing, $updated->status);
         $this->assertSame('https://github.com/octo-test/garden-planner.git', $remote->get());

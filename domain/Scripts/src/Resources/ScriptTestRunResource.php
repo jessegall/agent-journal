@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Scripts\Data\ScriptTestResultData;
+use Domain\Scripts\Models\Script;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -18,6 +20,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A test run of a script as other code and an agent read it.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ScriptTestRunResource extends JournalResource
 {
@@ -50,7 +53,8 @@ final class ScriptTestRunResource extends JournalResource
         public readonly array $results,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $root = new None(),
+        #[RelatedResourceOf(Script::class)]
+        public readonly Option $root,
     ) {
         $outcomes = array_column($results, 'hasPassed');
         $passed = array_filter($outcomes);

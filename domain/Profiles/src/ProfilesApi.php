@@ -36,7 +36,11 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function find(string $id): Option
     {
-        return Profile::query()->offered()->whereKey($id)->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
+        return Profile::query()
+            ->offered()
+            ->whereKey($id)
+            ->option()
+            ->map(static fn (Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
@@ -55,7 +59,9 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function agentActorIdsOf(string $profileId): array
     {
-        return Profile::query()->findOrFail($profileId)->agentActorIds();
+        $profile = Profile::query()->findOrFail($profileId);
+
+        return $profile->agentActorIds();
     }
 
     /**
@@ -65,7 +71,11 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function shippedDefault(): Option
     {
-        return Profile::query()->offered()->named(Profile::DEFAULT_NAME)->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
+        return Profile::query()
+            ->offered()
+            ->named(Profile::DEFAULT_NAME)
+            ->option()
+            ->map(static fn (Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
@@ -75,7 +85,12 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function all(): Collection
     {
-        return Profile::query()->offered()->mainAgentFirst()->newestNumberFirst()->get()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
+        return Profile::query()
+            ->offered()
+            ->mainAgentFirst()
+            ->newestNumberFirst()
+            ->get()
+            ->map(static fn (Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
@@ -86,7 +101,10 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function forAgent(string $actorId): Option
     {
-        return Profile::query()->forAgent($actorId)->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
+        return Profile::query()
+            ->forAgent($actorId)
+            ->option()
+            ->map(static fn (Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
@@ -97,7 +115,11 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function offeredForAgent(string $actorId): Option
     {
-        return Profile::query()->offered()->forAgent($actorId)->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
+        return Profile::query()
+            ->offered()
+            ->forAgent($actorId)
+            ->option()
+            ->map(static fn (Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**
@@ -128,7 +150,12 @@ final readonly class ProfilesApi implements DomainApi
      */
     public function lockedOffered(string $id): Option
     {
-        return Profile::query()->offered()->whereKey($id)->lockForUpdate()->option()->map(static fn(Profile $profile): ProfileResource => $profile->asResource());
+        return Profile::query()
+            ->offered()
+            ->whereKey($id)
+            ->lockForUpdate()
+            ->option()
+            ->map(static fn (Profile $profile): ProfileResource => $profile->asResource());
     }
 
     /**

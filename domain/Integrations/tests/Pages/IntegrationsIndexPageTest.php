@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
-use Domain\Integrations\IntegrationsApi;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
 
@@ -26,7 +26,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $model = $this->domain(IntegrationsApi::class)->findOrFail($account->id);
+        $model = IntegrationAccount::query()->findOrFail($account->id);
 
         $line = __('integrations.account_list_item.line', [
             'recipient' => $this->app->make(ActorNameReader::class)->nameOf($actor->getKey()),

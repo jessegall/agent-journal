@@ -54,7 +54,9 @@ final readonly class DockerLogText
             }
 
             $length = $lengths[1];
+
             $frames[] = substr($body, $offset + self::HEADER_BYTES, $length);
+
             $offset += self::HEADER_BYTES + $length;
         }
 

@@ -21,13 +21,13 @@ use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Models\Concerns\Api\RepositoryPublicationRelationApi;
 use Domain\Integrations\Resources\RepositoryPublicationResource;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * One project being published to a new repository of a connected account: the repository is made, the project's
@@ -111,7 +111,7 @@ final class RepositoryPublication extends RootModel
     ): self {
         $account->assertCanClone();
 
-        if (! $project->isPublishable()) {
+        if (! $project->isPublishable) {
             throw RepositoryPublicationRefused::notPublishable();
         }
 
@@ -222,7 +222,9 @@ final class RepositoryPublication extends RootModel
      */
     public function remoteAddress(): Option
     {
-        return $this->repository->map(static fn (string $repository): string => self::GITHUB_ADDRESS."{$repository}.git");
+        return $this->repository->map(
+            static fn (string $repository): string => self::GITHUB_ADDRESS."{$repository}.git",
+        );
     }
 
     // ----------[ Asserts ]----------

@@ -68,7 +68,9 @@ final class ApplyProjectTransferRequest extends LinkedFolderRequest
      */
     public function history(): Option
     {
-        return Option::fromValue($this->file('history'))->filter(static fn (mixed $file): bool => $file instanceof UploadedFile);
+        return Option::fromValue($this->file('history'))->filter(
+            static fn (mixed $file): bool => $file instanceof UploadedFile,
+        );
     }
 
     /**
@@ -92,6 +94,8 @@ final class ApplyProjectTransferRequest extends LinkedFolderRequest
      */
     public function archive(): Option
     {
-        return Option::fromValue($this->file('files'))->filter(static fn (mixed $file): bool => $file instanceof UploadedFile);
+        return Option::fromValue($this->file('files'))->filter(
+            static fn (mixed $file): bool => $file instanceof UploadedFile,
+        );
     }
 }

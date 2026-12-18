@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Resources;
 
+use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
@@ -17,6 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A rule as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class RuleResource extends JournalResource implements ActionNotice, CreatedNotice
 {

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\TaskLog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -21,6 +23,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A task as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class TaskResource extends JournalResource implements ActionNotice, CreatedNotice
 {
@@ -29,11 +32,11 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  string  $actorId
      * @param  int  $number
      * @param  string  $title
+     * @param  Option<string>  $brief
      * @param  TaskStatus  $status
+     * @param  Option<string>  $outcome
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<string>  $brief
-     * @param  Option<string>  $outcome
      * @param  Option<TaskLogResource>  $lastLog
      * @param  Collection<int, TaskLogResource>  $logs
      */
@@ -44,14 +47,16 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,
+        public readonly Option $brief,
         public readonly TaskStatus $status,
+        public readonly Option $outcome,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $brief = new None(),
-        public readonly Option $outcome = new None(),
-        public readonly Option $lastLog = new None(),
+        #[RelatedResourceOf(TaskLog::class)]
+        public readonly Option $lastLog,
+        #[RelatedResourceOf(TaskLog::class)]
         #[DataCollectionOf(TaskLogResource::class)]
-        public readonly Collection $logs = new Collection(),
+        public readonly Collection $logs,
     ) {}
 
     /**

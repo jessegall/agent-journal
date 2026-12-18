@@ -38,7 +38,9 @@ final class ProfileSchema
         $effortText = __('profiles.mcp.schema.start.effort_text', ['value' => implode('. ', $efforts)]);
 
         return [
-            'program' => $schema->string()->enum($providers->keys())->description(__('profiles.mcp.schema.start.program.description')),
+            'program' => $schema->string()
+                ->enum($providers->keys())
+                ->description(__('profiles.mcp.schema.start.program.description')),
             'model' => $schema->string()->description($modelText),
             'effort' => $schema->string()->description($effortText),
         ];
@@ -61,8 +63,12 @@ final class ProfileSchema
             'folders' => $schema->array()
                 ->items($schema->string())
                 ->description(__('profiles.mcp.schema.access.folders.description')),
-            'canDispatchSubagents' => $schema->boolean()->description(__('profiles.mcp.schema.access.journal_dispatch.description')),
-            'canDispatchNativeSubagents' => $schema->boolean()->description(__('profiles.mcp.schema.access.native_dispatch.description')),
+            'canDispatchSubagents' => $schema->boolean()->description(
+                __('profiles.mcp.schema.access.journal_dispatch.description'),
+            ),
+            'canDispatchNativeSubagents' => $schema->boolean()->description(
+                __('profiles.mcp.schema.access.native_dispatch.description'),
+            ),
         ])->description(__('profiles.mcp.schema.access.description'));
     }
 
@@ -72,8 +78,12 @@ final class ProfileSchema
     public static function requirements(JsonSchema $schema): ArrayType
     {
         $requirement = $schema->object([
-            'name' => $schema->string()->description(__('profiles.mcp.schema.requirements.name.description'))->required(),
-            'command' => $schema->string()->description(__('profiles.mcp.schema.requirements.command.description'))->required(),
+            'name' => $schema->string()
+                ->description(__('profiles.mcp.schema.requirements.name.description'))
+                ->required(),
+            'command' => $schema->string()
+                ->description(__('profiles.mcp.schema.requirements.command.description'))
+                ->required(),
         ]);
 
         return $schema->array()

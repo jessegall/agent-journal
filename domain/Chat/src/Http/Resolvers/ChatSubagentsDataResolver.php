@@ -10,8 +10,8 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Models\Agent;
 use Override;
-use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Reads one page of the subagents started in the chat.
@@ -42,7 +42,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     /**
      * The subagent as the panel lists it.
      */
-    private static function itemOf(AgentResource $agent): ListPageItemData
+    private static function itemOf(Agent $agent): ListPageItemData
     {
         return $agent->toListItem();
     }

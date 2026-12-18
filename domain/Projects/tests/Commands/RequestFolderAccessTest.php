@@ -78,7 +78,7 @@ final class RequestFolderAccessTest extends EngineTestCase
 
     public function test_the_folder_linked_on_the_users_machine_is_refused_as_linked(): void
     {
-        [$project, $code] = $this->waitingProject($this->actor(), '');
+        [$project, $code] = $this->waitingProjectWithoutFolder($this->actor());
 
         $this->sendReport($project, $code, self::FOLDER);
 

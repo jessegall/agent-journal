@@ -12,11 +12,11 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
 use PhpParser\Node\Expr\ClassConstFetch;
-use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\UnionType;
@@ -26,18 +26,19 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\ResourceProperty;
 use Tests\Architecture\Support\ResourceShapeReader;
+use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Tools\CodeGenerator;
 
 /**
- * Fixes what ResourceShapeValidator finds: writes the constructor of every model's Resource from the model, each column
- * the model does not hide and each relation, a to-many one as a collection of the related Resources and a single one
- * as an Option of the related Resource, both empty when the relation was not loaded. A property that is no column or
- * relation is kept, before the relations, for a person to look at. Takes no arguments.
+ * Fixes what ResourceShapeValidator finds: writes every model's Resource, marked #[Generated], from the model: the id and
+ * every other id first, then each other column the model does not hide, then each relation marked #[RelatedResourceOf],
+ * a to-many one a collection of the related Resources and a single one an Option of the related Resource. A property that
+ * is no column or relation is kept last, for a person to look at. Takes no arguments.
  */
-final class ResourceShapeWriter extends RefactorTool
+final class ResourceShapeWriter extends CodeGenerator
 {
     /**
      * The PHP types a parameter names as they are, never as a class.
@@ -56,6 +57,58 @@ final class ResourceShapeWriter extends RefactorTool
         'false',
     ];
 
+    /**
+     * The short names of the model bases, which every model's file names.
+     */
+    private const array MODEL_BASE_NAMES = [
+        'RootModel',
+        'ChildModel',
+    ];
+
+    /**
+     * The attributes the tool writes on a parameter itself, by their short names.
+     */
+    private const array WRITTEN_ATTRIBUTES = [
+        'DataCollectionOf',
+        'RelatedResourceOf',
+    ];
+
+    /**
+     * The file of every Resource the steps wrote, for the generator to hand back.
+     *
+     * @var list<TreeFile>
+     */
+    private array $resourceFiles = [];
+
+    // ----------[ Generator ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function key(): string
+    {
+        return 'resource-shapes';
+    }
+
+    /**
+     * Gives every Resource of a model with the code the steps before wrote for it.
+     *
+     * @param  CodebaseTree  $tree
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function generate(CodebaseTree $tree): array
+    {
+        $files = [];
+
+        foreach ($this->resourceFiles as $file) {
+            $files[$file->path] = $file->committedCode();
+        }
+
+        return $files;
+    }
+
     // ----------[ Steps ]----------
 
     /**
@@ -66,17 +119,35 @@ final class ResourceShapeWriter extends RefactorTool
     {
         return [
             $this->writeResources(...),
+            UnusedImportDropper::class,
+            $this->writeGenerated(...),
         ];
     }
 
     /**
-     * Writes the constructor of each model's Resource from the model.
+     * Writes each model's Resource from the model and marks it generated.
      */
     private function writeResources(CodebaseTree $tree): void
     {
-        $models = new RelationApiWriter($tree);
+        foreach ($this->resourcesOf($tree) as [$resourceFile, $resource, $resourceName, $properties]) {
+            $this->resourceFiles[] = $resourceFile;
 
-        foreach ($tree->nodesOf(Class_::class, 'extends') as [$file, $model]) {
+            $this->writeConstructor($resourceFile, $resource, $resourceName, $properties);
+            $this->markGenerated($resourceFile, $resource);
+        }
+    }
+
+    /**
+     * Every model's Resource: its file, its class, its name and the properties the model gives it.
+     *
+     * @return list<array{TreeFile, ClassLike, string, list<ResourceProperty>}>
+     */
+    private function resourcesOf(CodebaseTree $tree): array
+    {
+        $models = new RelationApiWriter($tree);
+        $resources = [];
+
+        foreach ($tree->nodesOf(Class_::class, self::MODEL_BASE_NAMES) as [$file, $model]) {
             $modelName = $model->namespacedName?->toString();
 
             if ($modelName === null || ! $models->isModel($model)) {
@@ -89,10 +160,30 @@ final class ResourceShapeWriter extends RefactorTool
 
             if ($resourceFile instanceof TreeFile && $resource instanceof ClassLike) {
                 $properties = ResourceShapeReader::propertiesOf($model, $file->statements);
-
-                $this->writeConstructor($resourceFile, $resource, $resourceName, $properties);
+                $resources[] = [$resourceFile, $resource, $resourceName, $properties];
             }
         }
+
+        return $resources;
+    }
+
+    /**
+     * Puts #[Generated] with the generator's key first on the Resource, when it does not carry it yet.
+     */
+    private function markGenerated(TreeFile $file, ClassLike $resource): void
+    {
+        foreach ($resource->attrGroups as $group) {
+            if ($group->attrs[0]->name->getLast() === 'Generated') {
+                return;
+            }
+        }
+
+        $key = new Arg(new String_(self::key()));
+
+        array_unshift($resource->attrGroups, new AttributeGroup([new Attribute(new Name('Generated'), [$key])]));
+
+        $file->import(self::ATTRIBUTE);
+        $file->markChanged();
     }
 
     /**
@@ -125,14 +216,14 @@ final class ResourceShapeWriter extends RefactorTool
         foreach ($properties as $property) {
             $parameter = self::parameterOf($property, $existing[$property->name] ?? null);
 
-            if ($property->default === null) {
+            if ($property->relatedModel === null) {
                 $columns[] = $parameter;
             } else {
                 $relations[] = $parameter;
             }
         }
 
-        $parameters = [...$columns, ...$extras, ...$relations];
+        $parameters = [...$columns, ...$relations, ...$extras];
         $documentation = self::documentationOf($parameters, $properties, $constructor->getDocComment()?->getText());
         $isChanged = self::printed($parameters) !== self::printed(array_values($constructor->params))
             || $documentation !== $constructor->getDocComment()?->getText();
@@ -157,17 +248,20 @@ final class ResourceShapeWriter extends RefactorTool
     private static function parameterOf(ResourceProperty $property, Param|null $existing): Param
     {
         $type = self::typeNodeOf($property->type);
-        $default = $property->default === null ? null : new New_(new Name(self::madeClassOf($property->default)));
         $groups = array_values(array_filter($existing->attrGroups ?? [], self::isOwnAttribute(...)));
 
         if ($property->collectionOf !== null) {
-            $resourceClass = new ClassConstFetch(new Name($property->collectionOf), 'class');
-            $attribute = new Attribute(new Name('DataCollectionOf'), [new Arg($resourceClass)]);
-
-            array_unshift($groups, new AttributeGroup([$attribute]));
+            array_unshift($groups, self::attributeOf('DataCollectionOf', $property->collectionOf));
         }
 
-        $parameter = new Param(new Variable($property->name), $default, $type, flags: Modifiers::PUBLIC | Modifiers::READONLY, attrGroups: $groups);
+        if ($property->relatedModel !== null) {
+            $modelName = new Name($property->relatedModel)->getLast();
+
+            array_unshift($groups, self::attributeOf('RelatedResourceOf', $modelName));
+        }
+
+        $flags = Modifiers::PUBLIC | Modifiers::READONLY;
+        $parameter = new Param(new Variable($property->name), null, $type, flags: $flags, attrGroups: $groups);
 
         if ($existing instanceof Param && self::printed([$existing]) === self::printed([$parameter])) {
             return $existing;
@@ -177,19 +271,21 @@ final class ResourceShapeWriter extends RefactorTool
     }
 
     /**
-     * The class a default such as new None() makes.
+     * The attribute group of an attribute that names one class, such as #[DataCollectionOf(TaskResource::class)].
      */
-    private static function madeClassOf(string $default): string
+    private static function attributeOf(string $attribute, string $class): AttributeGroup
     {
-        return trim(str_replace('new ', ' ', $default), ' ()');
+        $classConstant = new ClassConstFetch(new Name($class), 'class');
+
+        return new AttributeGroup([new Attribute(new Name($attribute), [new Arg($classConstant)])]);
     }
 
     /**
-     * Whether an attribute group of a parameter is one a person gave it, not the collection attribute the tool writes.
+     * Whether an attribute group of a parameter is one a person gave it, not an attribute the tool writes.
      */
     private static function isOwnAttribute(AttributeGroup $group): bool
     {
-        return $group->attrs[0]->name->getLast() !== 'DataCollectionOf';
+        return ! in_array($group->attrs[0]->name->getLast(), self::WRITTEN_ATTRIBUTES, true);
     }
 
     /**

@@ -161,6 +161,8 @@ final readonly class ImportExpander
             throw InstructionRefused::importRefused($chain, $refusal->getMessage(), $refusal);
         }
 
-        return $read->getOrThrow(InstructionRefused::importRefused($chain, __('core.instructions.import_reason.missing')));
+        return $read->getOrThrow(
+            InstructionRefused::importRefused($chain, __('core.instructions.import_reason.missing')),
+        );
     }
 }

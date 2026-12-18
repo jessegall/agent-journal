@@ -63,7 +63,7 @@ trait SeedsStorage
 
         $created = $projects->create(CreateProjectData::from($values));
 
-        return $projects->findOrFail($created->id);
+        return Project::query()->findOrFail($created->id);
     }
 
     /**

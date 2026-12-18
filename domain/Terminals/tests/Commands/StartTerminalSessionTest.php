@@ -108,7 +108,7 @@ final class StartTerminalSessionTest extends EngineTestCase
             $created->model,
         ]);
 
-        $this->assertSame(self::LOCAL_ACCOUNT, $created->account_id);
+        $this->assertSame(self::LOCAL_ACCOUNT, $created->accountId);
 
         $this->assertDatabaseHas('accounts', [
             'id' => self::LOCAL_ACCOUNT,
@@ -213,7 +213,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $agent = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))->get();
 
-        $this->assertSame($chosen, $agent->account_id);
+        $this->assertSame($chosen, $agent->accountId);
         $this->assertDatabaseHas('accounts', ['id' => self::LOCAL_ACCOUNT]);
     }
 

@@ -13,10 +13,10 @@ use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Override;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of a page about one chat, the chat of the inbox the address names.
@@ -58,7 +58,7 @@ final class ChatRequest extends RecordRequest
      * The inbox the chat is; not found when it does not exist.
      */
     #[Override]
-    public function record(): Inbox
+    public function record(): InboxResource
     {
         return $this->inbox()->getOrThrow(new NotFoundHttpException());
     }

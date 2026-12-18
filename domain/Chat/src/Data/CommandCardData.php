@@ -125,6 +125,8 @@ final class CommandCardData extends RecordCardData
             return None::create();
         }
 
-        return new Some(PageActionData::ofCommand(__('chat.command_card.stop'), StopProcessCommand::class, $process->id));
+        return new Some(
+            PageActionData::ofCommand(__('chat.command_card.stop'), StopProcessCommand::class, $process->id),
+        );
     }
 }

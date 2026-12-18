@@ -23,9 +23,16 @@ abstract class MessageReactionTool extends CommandTool
         $reactions = array_column(Reaction::cases(), 'value');
 
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.message_reaction.inbox.description'))->required(),
-            'message' => $schema->string()->description(__('inboxes.mcp.tools.message_reaction.description'))->required(),
-            'reaction' => $schema->string()->enum($reactions)->description(__('inboxes.mcp.tools.message_reaction.reaction.description'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.message_reaction.inbox.description'))
+                ->required(),
+            'message' => $schema->string()
+                ->description(__('inboxes.mcp.tools.message_reaction.description'))
+                ->required(),
+            'reaction' => $schema->string()
+                ->enum($reactions)
+                ->description(__('inboxes.mcp.tools.message_reaction.reaction.description'))
+                ->required(),
         ];
     }
 }

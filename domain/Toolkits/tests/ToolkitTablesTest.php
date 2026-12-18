@@ -34,7 +34,7 @@ final class ToolkitTablesTest extends EngineTestCase
         $choice = $this->domain(ToolkitsApi::class)->choiceOfProof(str_repeat('e', 64));
 
         $this->assertTrue($choice->isDefined());
-        $this->assertSame('Profile profile-1', $choice->get()->profile_name);
+        $this->assertSame('Profile profile-1', $choice->get()->profileName);
         $this->assertTrue($this->domain(ToolkitsApi::class)->choiceOfProof(str_repeat('f', 64))->isEmpty());
     }
 

@@ -352,7 +352,9 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('projects.index', __('projects.navigation.label'), Icon::Project, section: NavigationSection::Projects, position: 10));
+        return Navigation::of(
+            new NavigationItem('projects.index', __('projects.navigation.label'), Icon::Project, section: NavigationSection::Projects, position: 10),
+        );
     }
 
     #[Override]

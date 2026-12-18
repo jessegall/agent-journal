@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Data\Attributes;
+
+use App\Engine\Domains\DomainModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Override;
+use Spatie\LaravelData\Attributes\InjectsPropertyValue;
+use Spatie\LaravelData\Support\Creation\CreationContext;
+use Spatie\LaravelData\Support\DataProperty;
+use Spatie\LaravelData\Support\Skipped;
+
+/**
+ * Marks a Resource's property as the relation of its name: an Option of the related model's resource for one record,
+ * and for many the related models, which the property's #[DataCollectionOf] makes resources of; filled when the model
+ * was given with the relation loaded and empty when it was not.
+ */
+#[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
+final readonly class RelatedResourceOf implements InjectsPropertyValue
+{
+    /**
+     * @param  class-string<DomainModel>  $model
+     */
+    public function __construct(public string $model) {}
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param  DataProperty  $dataProperty
+     * @param  mixed  $payload
+     * @param  array<array-key, mixed>  $properties
+     * @param  CreationContext<*>  $creationContext
+     * @return mixed
+     */
+    #[Override]
+    public function resolve(
+        DataProperty $dataProperty,
+        mixed $payload,
+        array $properties,
+        CreationContext $creationContext,
+    ): mixed {
+        $isGiven = array_key_exists($dataProperty->name, $properties);
+
+        if (! $payload instanceof Model && $isGiven) {
+            return Skipped::create();
+        }
+
+        if (! self::isLoadedRelation($payload, $dataProperty)) {
+            return self::emptyOf($dataProperty);
+        }
+
+        $related = $payload->getRelation($dataProperty->name);
+
+        if ($related instanceof DomainModel) {
+            return new Some($related->asResource());
+        }
+
+        if ($related instanceof Collection) {
+            return $related->values();
+        }
+
+        return self::emptyOf($dataProperty);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shouldBeReplacedWhenPresentInPayload(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Whether the payload is a model that holds the property's relation loaded.
+     *
+     * @param  mixed  $payload
+     * @param  DataProperty  $property
+     * @return bool
+     *
+     * @phpstan-assert-if-true Model $payload
+     */
+    private static function isLoadedRelation(mixed $payload, DataProperty $property): bool
+    {
+        return $payload instanceof Model && $payload->relationLoaded($property->name);
+    }
+
+    /**
+     * The value of the property when there is no related record: none for one record, an empty collection for many.
+     *
+     * @return Option<never>|Collection<int, never>
+     */
+    private static function emptyOf(DataProperty $property): Option|Collection
+    {
+        if ($property->type->acceptsType(Option::class)) {
+            return None::create();
+        }
+
+        return new Collection();
+    }
+}

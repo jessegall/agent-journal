@@ -60,7 +60,13 @@ final class ProjectActionsData extends RecordActionsData
     public static function fromProject(Project $project): self
     {
         $url = route('projects.link', $project->id);
-        $link = CreationFormData::of(self::LINK_DIALOG, __('projects.actions.link'), [], __('projects.actions.link_submit'), $url);
+        $link = CreationFormData::of(
+            self::LINK_DIALOG,
+            __('projects.actions.link'),
+            [],
+            __('projects.actions.link_submit'),
+            $url,
+        );
 
         $inspection = PageActionData::ofCommand(__('projects.actions.check_files'), StartStorageInspectionCommand::class, $project->id, [
             'notice' => __('projects.actions.checking_files'),
@@ -147,9 +153,19 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.folder_connected'),
         ]);
 
-        $field = CreationFieldData::folder('folder', __('projects.actions.folder_label'), __('projects.actions.folder_placeholder'));
+        $field = CreationFieldData::folder(
+            'folder',
+            __('projects.actions.folder_label'),
+            __('projects.actions.folder_placeholder'),
+        );
 
-        return CreationFormData::of(self::CONNECT_DIALOG, __('projects.actions.connect'), [$field], __('projects.actions.connect_submit'), $url);
+        return CreationFormData::of(
+            self::CONNECT_DIALOG,
+            __('projects.actions.connect'),
+            [$field],
+            __('projects.actions.connect_submit'),
+            $url,
+        );
     }
 
     /**
@@ -208,7 +224,12 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.unlinking'),
         ];
 
-        return PageActionData::ofCommand($label, UnlinkProjectStorageCommand::class, $project->id, $values)->withConfirm(__('projects.actions.unlink_question'));
+        return PageActionData::ofCommand(
+            $label,
+            UnlinkProjectStorageCommand::class,
+            $project->id,
+            $values,
+        )->withConfirm(__('projects.actions.unlink_question'));
     }
 
     /**
@@ -277,7 +298,12 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.restoring'),
         ];
 
-        $restore = PageActionData::ofCommand(__('projects.actions.restore'), RestoreProjectBackupCommand::class, $backup->project_id, $values);
+        $restore = PageActionData::ofCommand(
+            __('projects.actions.restore'),
+            RestoreProjectBackupCommand::class,
+            $backup->project_id,
+            $values,
+        );
 
         return $restore->withConfirm(__('projects.actions.restore_question'));
     }
@@ -300,10 +326,21 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.folder_reconnected'),
         ]);
 
-        $field = CreationFieldData::folder('folder', __('projects.actions.folder_label'), $storage->location, Option::fromText($storage->location));
+        $field = CreationFieldData::folder(
+            'folder',
+            __('projects.actions.folder_label'),
+            $storage->location,
+            Option::fromText($storage->location),
+        );
         $dialog = self::RECONNECT_DIALOG.$storage->id;
 
-        return CreationFormData::of($dialog, __('projects.actions.reconnect'), [$field], __('projects.actions.reconnect_submit'), $url);
+        return CreationFormData::of(
+            $dialog,
+            __('projects.actions.reconnect'),
+            [$field],
+            __('projects.actions.reconnect_submit'),
+            $url,
+        );
     }
 
     /**
@@ -332,7 +369,12 @@ final class ProjectActionsData extends RecordActionsData
         if ($isLinkedHere) {
             return [
                 $inspection,
-                self::linkChoiceOf($project, ProjectLinkChoice::KeepFiles, __('projects.actions.keep_files'), __('projects.actions.files_kept')),
+                self::linkChoiceOf(
+                    $project,
+                    ProjectLinkChoice::KeepFiles,
+                    __('projects.actions.keep_files'),
+                    __('projects.actions.files_kept'),
+                ),
             ];
         }
 

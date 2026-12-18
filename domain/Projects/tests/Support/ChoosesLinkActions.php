@@ -19,7 +19,8 @@ trait ChoosesLinkActions
      */
     protected function linkChoice(string $projectId, ProjectLinkChoice $choice): UpdateProjectLinkCommand
     {
-        $shown = Project::query()->findOrFail($projectId)->linkCodeExpiresAt();
+        $project = Project::query()->findOrFail($projectId);
+        $shown = $project->linkCodeExpiresAt();
         $data = UpdateProjectLinkData::from(['choice' => $choice, 'codeExpiresAt' => $shown]);
 
         return new UpdateProjectLinkCommand($projectId, $data);

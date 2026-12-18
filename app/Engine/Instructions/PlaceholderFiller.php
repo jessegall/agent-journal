@@ -164,7 +164,10 @@ final readonly class PlaceholderFiller
     private function filledLine(string $line, Actor $actor, array $placeholders): string|null
     {
         foreach (self::placeholdersIn($line, false) as $key) {
-            $placeholder = $placeholders[$key] ?? throw InstructionRefused::unknownPlaceholder($key, array_keys($placeholders));
+            $placeholder = $placeholders[$key] ?? throw InstructionRefused::unknownPlaceholder(
+                $key,
+                array_keys($placeholders),
+            );
             $value = $placeholder->valueFor($actor);
 
             if ($value->isEmpty()) {

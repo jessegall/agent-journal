@@ -24,7 +24,9 @@ final class DeleteProjectTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'project' => $schema->string()->description(__('projects.mcp.tools.delete.project.description'))->required(),
+            'project' => $schema->string()
+                ->description(__('projects.mcp.tools.delete.project.description'))
+                ->required(),
         ];
     }
 }

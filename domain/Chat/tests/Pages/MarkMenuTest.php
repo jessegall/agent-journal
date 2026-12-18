@@ -41,7 +41,8 @@ final class MarkMenuTest extends EngineTestCase
         $copy = $this->open($mark->id, $actor)->get()->toArray()['groups'][0]['items'][0];
 
         $this->assertSame('copy-text', $copy['action']['type']);
-        $this->assertSame(ChatMark::query()->findOrFail($mark->id)->text(), $copy['action']['text']);
+        $chatMark = ChatMark::query()->findOrFail($mark->id);
+        $this->assertSame($chatMark->text(), $copy['action']['text']);
     }
 
     public function test_an_old_mark_of_a_known_tool_reads_and_copies_as_the_tool_s_words(): void

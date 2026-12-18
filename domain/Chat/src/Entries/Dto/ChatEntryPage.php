@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries\Dto;
 
+use App\Engine\Data\Attributes\AsGiven;
 use App\Engine\Data\JournalDto;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Models\Message;
-use Illuminate\Support\Collection;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Illuminate\Support\Collection;
 
 /**
  * One page of a chat: its messages and marks in their order, the entry just before it, and whether there are newer ones.
@@ -23,6 +23,7 @@ final class ChatEntryPage extends JournalDto
      * @param  bool  $hasNewer
      */
     public function __construct(
+        #[AsGiven]
         public readonly Collection $records,
         public readonly Option $previous,
         public readonly bool $hasNewer,
@@ -35,7 +36,7 @@ final class ChatEntryPage extends JournalDto
      */
     public function messages(): Collection
     {
-        return $this->records->whereInstanceOf(Message::class)->values();
+        return $this->records->whereInstanceOf(MessageResource::class)->values();
     }
 
     /**

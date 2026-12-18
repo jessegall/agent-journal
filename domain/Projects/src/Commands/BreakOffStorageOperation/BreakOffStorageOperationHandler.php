@@ -15,8 +15,11 @@ final readonly class BreakOffStorageOperationHandler extends CommandHandler
     /**
      * Records the broken-off try on the project's storage work, which ends as failed after too many.
      */
-    public function handle(BreakOffStorageOperationCommand $command, Project $project, BreakOffStorageOperationData $data): Project
-    {
+    public function handle(
+        BreakOffStorageOperationCommand $command,
+        Project $project,
+        BreakOffStorageOperationData $data,
+    ): Project {
         $operation = $project->getOperation($command->operationId);
 
         $project->breakOffOperation($operation, $data);

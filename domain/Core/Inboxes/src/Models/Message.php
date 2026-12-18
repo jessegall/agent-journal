@@ -566,7 +566,10 @@ final class Message extends ChildModel
     #[Scope]
     protected function unansweredShownIn(Builder $query, Actor $actor, TurnPresentation $presentation): void
     {
-        $query->whereHas('receipts', static fn (Builder $receipts) => $receipts->forActor($actor)->unansweredShownIn($presentation));
+        $query->whereHas(
+            'receipts',
+            static fn (Builder $receipts) => $receipts->forActor($actor)->unansweredShownIn($presentation),
+        );
     }
 
     /**

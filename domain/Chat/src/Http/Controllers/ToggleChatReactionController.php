@@ -30,7 +30,8 @@ final readonly class ToggleChatReactionController
         $this->inboxes->toggleReaction($request->inboxId(), $request->messageId(), $request->reaction());
 
         $message = $this->inboxes->messageOf($request->inboxId(), $request->messageId());
-        $cursor = ChatEntryCursor::around(ChronologicalPosition::of($message));
+        $position = ChronologicalPosition::at($message->createdAt, $message->id);
+        $cursor = ChatEntryCursor::around($position);
         $address = Uri::of($this->urls->previous())->withQuery([ChatEntryListData::PAGE_NAME => $cursor]);
 
         return $this->redirect->to($address->value());

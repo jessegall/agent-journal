@@ -24,8 +24,12 @@ final class AddInboxMemberTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.add_inbox_member.inbox.description'))->required(),
-            'member' => $schema->string()->description(__('inboxes.mcp.tools.add_inbox_member.member.description'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.add_inbox_member.inbox.description'))
+                ->required(),
+            'member' => $schema->string()
+                ->description(__('inboxes.mcp.tools.add_inbox_member.member.description'))
+                ->required(),
         ];
     }
 }

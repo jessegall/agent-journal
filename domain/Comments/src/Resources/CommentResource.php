@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Comments\Models\Comment;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -19,18 +21,19 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A comment as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class CommentResource extends JournalResource implements ActionNotice
 {
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $repliesToCommentId
      * @param  int  $number
      * @param  string  $text
      * @param  string  $record
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<string>  $repliesToCommentId
      * @param  Collection<int, CommentResource>  $replies
      * @param  Option<CommentResource>  $repliesToComment
      */
@@ -39,15 +42,17 @@ final class CommentResource extends JournalResource implements ActionNotice
         public readonly string $id,
         #[Ulid]
         public readonly string $actorId,
+        public readonly Option $repliesToCommentId,
         public readonly int $number,
         public readonly string $text,
         public readonly string $record,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $repliesToCommentId = new None(),
+        #[RelatedResourceOf(Comment::class)]
         #[DataCollectionOf(CommentResource::class)]
-        public readonly Collection $replies = new Collection(),
-        public readonly Option $repliesToComment = new None(),
+        public readonly Collection $replies,
+        #[RelatedResourceOf(Comment::class)]
+        public readonly Option $repliesToComment,
     ) {}
 
     /**

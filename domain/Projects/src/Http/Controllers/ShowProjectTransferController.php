@@ -51,7 +51,10 @@ final readonly class ShowProjectTransferController
         }
 
         if ($transfer->status->is(ProjectTransferStatus::Previewed)) {
-            array_push($lines, ...array_map(static fn (string $path): string => "chosen\t{$path}", $transfer->chosenPaths()));
+            array_push(
+                $lines,
+                ...array_map(static fn (string $path): string => "chosen\t{$path}", $transfer->chosenPaths()),
+            );
         }
 
         if ($transfer->status->is(ProjectTransferStatus::Ready)) {

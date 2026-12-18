@@ -24,9 +24,15 @@ final class UpdateMessageTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.update_message.inbox.description'))->required(),
-            'message' => $schema->string()->description(__('inboxes.mcp.tools.update_message.description.the_id_of'))->required(),
-            'body' => $schema->string()->description(__('inboxes.mcp.tools.update_message.body.description'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.update_message.inbox.description'))
+                ->required(),
+            'message' => $schema->string()
+                ->description(__('inboxes.mcp.tools.update_message.description.the_id_of'))
+                ->required(),
+            'body' => $schema->string()
+                ->description(__('inboxes.mcp.tools.update_message.body.description'))
+                ->required(),
         ];
     }
 }

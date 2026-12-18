@@ -15,7 +15,7 @@ final readonly class ResourceProperty
      * @param  string  $documentedType  the type its @param line gives, when it says more than the declared type
      * @param  list<string>  $imports  the full names of the classes its types and attributes name
      * @param  string|null  $collectionOf  the short name of the Resource a to-many relation holds
-     * @param  string|null  $default  the code of its default, for a relation the model may not have loaded
+     * @param  string|null  $relatedModel  the full name of the model a relation holds, none for a column
      */
     public function __construct(
         public string $name,
@@ -23,6 +23,14 @@ final readonly class ResourceProperty
         public string $documentedType,
         public array $imports,
         public string|null $collectionOf = null,
-        public string|null $default = null,
+        public string|null $relatedModel = null,
     ) {}
+
+    /**
+     * The short name of the model a relation holds; none for a column.
+     */
+    public function relatedModelName(): string|null
+    {
+        return $this->relatedModel === null ? null : class_basename($this->relatedModel);
+    }
 }

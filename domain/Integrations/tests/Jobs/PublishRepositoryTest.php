@@ -44,7 +44,7 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $pushes = $this->pushes();
         $volume = $this->domain(ProjectsApi::class)->repositoryVolumeOf($project->id)->get();
-        $remote = $this->domain(ProjectsApi::class)->findOrFail($project->id)->remoteAddress();
+        $remote = $this->domain(ProjectsApi::class)->remoteAddressOf($project->id);
 
         $this->assertSame(RepositoryPublicationStatus::Published, $publication->fresh()->status);
         $this->assertSame('https://github.com/'.self::MADE_REPOSITORY.'.git', $remote->get());
@@ -66,7 +66,7 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertSame(RepositoryPublicationStatus::Failed, $stored->status);
         $this->assertSame(RepositoryPublicationRefused::nameTaken(self::TAKEN_NAME)->getMessage(), $stored->note->get());
         $this->assertSame([], $this->pushes());
-        $this->assertTrue($this->domain(ProjectsApi::class)->findOrFail($project->id)->remoteAddress()->isEmpty());
+        $this->assertTrue($this->domain(ProjectsApi::class)->remoteAddressOf($project->id)->isEmpty());
     }
 
     public function test_a_push_that_fails_fails_the_publication_and_keeps_the_made_repository(): void

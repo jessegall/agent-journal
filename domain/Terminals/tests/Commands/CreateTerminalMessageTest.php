@@ -32,7 +32,10 @@ final class CreateTerminalMessageTest extends EngineTestCase
         $this->assertCount(1, $stored);
         $this->assertSame($message->id, $stored[0]->id);
         $this->assertSame(self::SAMPLE_TEXT, $stored[0]->body);
-        $this->assertSame($chat->owner_id, $stored[0]->actor_id);
-        $this->assertTrue($stored[0]->isReadBy($this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id)));
+        $this->assertSame($chat->owner_id, $stored[0]->actorId);
+
+        $agentActor = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+
+        $this->assertNotContains($message->id, $this->domain(InboxesApi::class)->unreadMessageIdsOf($chat->inbox_id, $agentActor));
     }
 }

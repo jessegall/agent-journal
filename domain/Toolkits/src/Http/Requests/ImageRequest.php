@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Http\Requests;
 use App\Http\Requests\RecordRequest;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Resources\ProfileResource;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -19,7 +20,7 @@ final class ImageRequest extends RecordRequest
      * The profile the address names; not found when it does not exist or no user can choose it.
      */
     #[Override]
-    public function record(): Profile
+    public function record(): ProfileResource
     {
         return $this->makeApi(ProfilesApi::class)->find($this->recordId())->getOrThrow(new NotFoundHttpException());
     }

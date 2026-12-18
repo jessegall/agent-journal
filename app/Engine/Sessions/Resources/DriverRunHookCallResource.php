@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -17,6 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A hook call of a driver run as it is read back: its number in the run, its event, its payload and the tool it is about.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class DriverRunHookCallResource extends JournalResource
 {
@@ -33,18 +36,18 @@ final class DriverRunHookCallResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $driverRunId
+     * @param  Option<string>  $driverCallId
+     * @param  Option<string>  $turnId
      * @param  int  $number
      * @param  string  $event
      * @param  array<array-key, mixed>  $payload
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  ToolType  $toolType
      * @param  Option<string>  $toolName
+     * @param  ToolType  $toolType
      * @param  Option<string>  $detail
      * @param  Option<string>  $refusal
-     * @param  Option<string>  $driverCallId
      * @param  Option<HookDecision>  $decision
-     * @param  Option<string>  $turnId
      * @param  Option<string>  $nativeSubagentKey
      * @param  Option<DriverRunResource>  $root
      */
@@ -52,20 +55,21 @@ final class DriverRunHookCallResource extends JournalResource
         #[Ulid]
         public readonly string $id,
         public readonly string $driverRunId,
+        public readonly Option $driverCallId,
+        public readonly Option $turnId,
         public readonly int $number,
         public readonly string $event,
         public readonly array $payload,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $toolName,
         public readonly ToolType $toolType,
-        public readonly Option $toolName = new None(),
-        public readonly Option $detail = new None(),
-        public readonly Option $refusal = new None(),
-        public readonly Option $driverCallId = new None(),
-        public readonly Option $decision = new None(),
-        public readonly Option $turnId = new None(),
-        public readonly Option $nativeSubagentKey = new None(),
-        public readonly Option $root = new None(),
+        public readonly Option $detail,
+        public readonly Option $refusal,
+        public readonly Option $decision,
+        public readonly Option $nativeSubagentKey,
+        #[RelatedResourceOf(DriverRun::class)]
+        public readonly Option $root,
     ) {}
 
     /**

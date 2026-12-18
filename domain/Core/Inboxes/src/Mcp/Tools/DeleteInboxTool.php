@@ -24,7 +24,9 @@ final class DeleteInboxTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.delete_inbox.inbox.description'))->required(),
+            'inbox' => $schema->string()
+                ->description(__('inboxes.mcp.tools.delete_inbox.inbox.description'))
+                ->required(),
         ];
     }
 }

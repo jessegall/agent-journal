@@ -80,7 +80,9 @@ final readonly class AgentImageLockReader
     {
         $packages = [];
 
-        foreach ($this->lockLines($this->sharedFolder($platform).'/packages.lock') as [$name, $version, $file, $digest, $url]) {
+        foreach ($this->lockLines(
+            $this->sharedFolder($platform).'/packages.lock',
+        ) as [$name, $version, $file, $digest, $url]) {
             $packages[] = LockedFile::of($url, "debs/{$file}", 'sha256', $digest);
         }
 
@@ -112,7 +114,10 @@ final readonly class AgentImageLockReader
         $packages = [];
 
         foreach ($lock['packages'] as $key => $package) {
-            $installs = Option::fromText($key)->isDefined() && self::runsOn($package, $cpu) && ! str_ends_with($key, '-musl');
+            $installs = Option::fromText($key)->isDefined() && self::runsOn(
+                $package,
+                $cpu,
+            ) && ! str_ends_with($key, '-musl');
 
             if ($installs) {
                 $packages[] = self::npmFileOf($package);

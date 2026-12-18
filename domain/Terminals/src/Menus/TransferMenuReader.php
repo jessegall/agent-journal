@@ -23,9 +23,9 @@ use Domain\Projects\Data\TransferChoiceData;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Menus\Actions\RunTransfer;
 use Illuminate\Container\Attributes\Config;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Reads the screen of a transfer of files at the step it is at. The files chosen are kept with the transfer, as the
@@ -46,8 +46,11 @@ final readonly class TransferMenuReader
     /**
      * The transfer's screen, sending the history along or not.
      */
-    public function transferMenuOf(ProjectResource $project, TransferState $transfer, bool $includesHistory): TransferMenu
-    {
+    public function transferMenuOf(
+        ProjectResource $project,
+        TransferState $transfer,
+        bool $includesHistory,
+    ): TransferMenu {
         $heading = self::headingOf($transfer->direction);
         $line = "{$this->journalName} · {$project->name}";
         $steps = self::stepsOf($transfer, $includesHistory);
@@ -165,7 +168,11 @@ final readonly class TransferMenuReader
             return [];
         }
 
-        $notice = PageNoticeData::of(Icon::Terminal, __('terminals.menus.transfer.unsupported'), implode(', ', $unsupported));
+        $notice = PageNoticeData::of(
+            Icon::Terminal,
+            __('terminals.menus.transfer.unsupported'),
+            implode(', ', $unsupported),
+        );
 
         return [
             Menu::notice($notice, MenuRole::Warning),
@@ -201,10 +208,16 @@ final readonly class TransferMenuReader
         $key = self::keyOf($choice);
 
         if ($choice->isChosen) {
-            return self::toggleItemOf($key, $choice->path, $address)->withMark('ticked', "{$choice->change} · {$choice->size}");
+            return self::toggleItemOf($key, $choice->path, $address)->withMark(
+                'ticked',
+                "{$choice->change} · {$choice->size}",
+            );
         }
 
-        return self::toggleItemOf($key, $choice->path, $address)->withMark('unticked', __('terminals.menus.transfer.left_out'));
+        return self::toggleItemOf($key, $choice->path, $address)->withMark(
+            'unticked',
+            __('terminals.menus.transfer.left_out'),
+        );
     }
 
     /**
@@ -223,10 +236,16 @@ final readonly class TransferMenuReader
         $label = __('terminals.menus.transfer.history.label');
 
         if ($includesHistory) {
-            return self::toggleItemOf(self::HISTORY, $label, $address)->withMark('ticked', __('terminals.menus.transfer.history.yes'));
+            return self::toggleItemOf(self::HISTORY, $label, $address)->withMark(
+                'ticked',
+                __('terminals.menus.transfer.history.yes'),
+            );
         }
 
-        return self::toggleItemOf(self::HISTORY, $label, $address)->withMark('unticked', __('terminals.menus.transfer.history.no'));
+        return self::toggleItemOf(self::HISTORY, $label, $address)->withMark(
+            'unticked',
+            __('terminals.menus.transfer.history.no'),
+        );
     }
 
     /**
@@ -245,7 +264,11 @@ final readonly class TransferMenuReader
     private static function againList(): MenuListData
     {
         return Menu::list('more', [
-            TerminalMenuItemData::withoutAddress('again', __('terminals.menus.transfer.again'), Icon::Terminal)->onSelect(new GoOn()),
+            TerminalMenuItemData::withoutAddress(
+                'again',
+                __('terminals.menus.transfer.again'),
+                Icon::Terminal,
+            )->onSelect(new GoOn()),
         ]);
     }
 
@@ -285,7 +308,10 @@ final readonly class TransferMenuReader
             TransferDirection::Get => __('terminals.menus.transfer.nothing.get'),
         };
 
-        return Menu::notice(PageNoticeData::of(Icon::Terminal, __('terminals.menus.transfer.nothing.title'), $text), MenuRole::Good);
+        return Menu::notice(
+            PageNoticeData::of(Icon::Terminal, __('terminals.menus.transfer.nothing.title'), $text),
+            MenuRole::Good,
+        );
     }
 
     /**

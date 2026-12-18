@@ -55,7 +55,7 @@ final class CreateChatTest extends EngineTestCase
         $agent = Agent::query()->firstOrFail();
 
         $this->assertSame(self::LABEL, $chat->label);
-        $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $chat->memberActorIds());
+        $this->assertEqualsCanonicalizing([$viewer->getKey(), $agent->actor_id], $this->domain(InboxesApi::class)->memberIdsOf($chat->id));
 
         $this->assertSame([
             new CodexAccountProvider()->agentDriver(),
@@ -202,7 +202,7 @@ final class CreateChatTest extends EngineTestCase
 
         $created = $this->dispatch($this->subjectChat($task->id));
 
-        $message = $this->domain(InboxesApi::class)->findOrFail($created->id)->messages()->sole();
+        $message = $this->domain(InboxesApi::class)->messagesBefore($created->id, 1)->sole();
         $read = $this->app->make(MessageTextWriter::class)->textOf($message, $this->actor());
 
         $agentActorIds = $this->domain(AgentsApi::class)->actorIds();

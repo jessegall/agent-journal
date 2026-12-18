@@ -41,7 +41,7 @@ final class UnlinkProjectStorageTest extends EngineTestCase
     {
         Bus::fake([UnlinkProjectFolder::class]);
 
-        [$project, $code] = $this->waitingProject($this->actor(), '');
+        [$project, $code] = $this->waitingProjectWithoutFolder($this->actor());
 
         $this->sendReport($project, $code, '/Users/someone/site');
 

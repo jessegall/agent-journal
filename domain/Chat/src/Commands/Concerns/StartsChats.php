@@ -61,7 +61,7 @@ trait StartsChats
         Option $projectId = new None(),
         Option $subject = new None(),
     ): Generator {
-        $inbox = $this->inboxes->findOrFail($conversation->inboxId)->asResource();
+        $inbox = $this->inboxes->findOrFail($conversation->inboxId);
 
         foreach ($projectId as $projectId) {
             yield new ChatStartedInProject($inbox->id, $conversation->agentActorId, $projectId, $data->folderMode);

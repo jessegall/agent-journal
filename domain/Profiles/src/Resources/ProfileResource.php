@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resources;
 
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
+use Domain\Profiles\Models\AgentProfile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -23,12 +26,14 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A profile as it is sent out.
  */
+#[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
 final class ProfileResource extends JournalResource implements ActionNotice
 {
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $textActorId
      * @param  int  $number
      * @param  string  $name
      * @param  AccountProvider  $program
@@ -39,11 +44,10 @@ final class ProfileResource extends JournalResource implements ActionNotice
      * @param  bool  $isMainAgent
      * @param  ProfileAccessData  $access
      * @param  list<ProfileRequirementData>  $requirements
-     * @param  string  $effort
-     * @param  list<string>  $excludedInstructions
      * @param  Option<string>  $key
      * @param  Option<string>  $textDigest
-     * @param  Option<string>  $textActorId
+     * @param  string  $effort
+     * @param  list<string>  $excludedInstructions
      * @param  Collection<int, AgentProfileResource>  $agents
      * @param  Option<ActorResource>  $textActor
      */
@@ -52,6 +56,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly string $id,
         #[Ulid]
         public readonly string $actorId,
+        public readonly Option $textActorId,
         public readonly int $number,
         public readonly string $name,
         public readonly AccountProvider $program,
@@ -63,14 +68,15 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly ProfileAccessData $access,
         #[DataCollectionOf(ProfileRequirementData::class)]
         public readonly array $requirements,
+        public readonly Option $key,
+        public readonly Option $textDigest,
         public readonly string $effort,
         public readonly array $excludedInstructions,
-        public readonly Option $key = new None(),
-        public readonly Option $textDigest = new None(),
-        public readonly Option $textActorId = new None(),
+        #[RelatedResourceOf(AgentProfile::class)]
         #[DataCollectionOf(AgentProfileResource::class)]
-        public readonly Collection $agents = new Collection(),
-        public readonly Option $textActor = new None(),
+        public readonly Collection $agents,
+        #[RelatedResourceOf(Actor::class)]
+        public readonly Option $textActor,
     ) {}
 
     /**
