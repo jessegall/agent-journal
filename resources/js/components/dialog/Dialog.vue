@@ -66,15 +66,12 @@ const emit = defineEmits<{
         :suspended="suspended"
         @close="emit('close')"
     >
-        <Scrim
-            class="starting:opacity-0 transition duration-(--duration-pop) motion-reduce:transition-none"
-            @close="emit('close')"
-        />
+        <Scrim @close="emit('close')" />
         <DialogContent
             :title="title"
             :size="size"
             :header="header"
-            class="mx-4 transition duration-(--duration-pop) ease-journal starting:translate-y-1 starting:opacity-0 motion-reduce:transition-none"
+            class="mx-4"
             :class="{
                 'max-[759px]:mx-0 max-[759px]:w-full max-[759px]:rounded-b-none max-[759px]:pb-[env(safe-area-inset-bottom)]':
                     mobileSheet,

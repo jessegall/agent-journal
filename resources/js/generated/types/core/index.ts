@@ -277,7 +277,7 @@ export type ContainerStart = {
 readonly image: string,
 readonly name: string,
 readonly command: string[],
-readonly environment: Record<string, string>,
+readonly environment: EnvironmentVariableBag,
 readonly hosts: Record<string, string>,
 readonly mounts: Mount[],
 readonly labels: Record<string, string>,
@@ -660,6 +660,7 @@ readonly health: string | null,
 readonly cpu: string | null,
 readonly memory: string | null,
 };
+export type EnvironmentVariableBag = object;
 export type ExecConfigData = {
 readonly Cmd: string[],
 readonly AttachStdout: boolean,
@@ -670,7 +671,7 @@ readonly WorkingDir: string | null,
 };
 export type ExecStart = {
 readonly command: string[],
-readonly environment: Record<string, string>,
+readonly environment: EnvironmentVariableBag,
 readonly user: string | null,
 readonly workingFolder: string | null,
 };

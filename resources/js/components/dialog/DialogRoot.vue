@@ -140,8 +140,15 @@ function keepFocusInside(event: KeyboardEvent): void {
 
 <template>
     <Teleport :to="overlayTarget()" :disabled="position === 'pane'">
-        <template v-if="open">
+        <Transition
+            appear
+            enter-active-class="transition-opacity duration-(--duration-pop) ease-journal [&>[aria-modal]]:transition-transform [&>[aria-modal]]:duration-(--duration-pop) [&>[aria-modal]]:ease-journal"
+            enter-from-class="opacity-0 [&>[aria-modal]]:translate-y-2 motion-reduce:[&>[aria-modal]]:translate-y-0"
+            leave-active-class="transition-opacity duration-(--duration-pop) ease-journal [&>[aria-modal]]:transition-transform [&>[aria-modal]]:duration-(--duration-pop) [&>[aria-modal]]:ease-journal"
+            leave-to-class="opacity-0 [&>[aria-modal]]:translate-y-2 motion-reduce:[&>[aria-modal]]:translate-y-0"
+        >
             <div
+                v-if="open"
                 class="inset-0 flex justify-center"
                 :class="[
                     {
@@ -162,6 +169,6 @@ function keepFocusInside(event: KeyboardEvent): void {
             >
                 <slot />
             </div>
-        </template>
+        </Transition>
     </Teleport>
 </template>

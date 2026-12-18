@@ -216,8 +216,10 @@ hasTopBar: boolean,
 };
 export type GitFolder = {
 readonly mounts: Mount[],
-readonly environment: Record<string, string>,
 readonly readMode: string,
+readonly source: string,
+readonly branch: string | null,
+readonly lockReason: string | null,
 };
 export type HostFolderAvailability = {
 readonly isAvailable: boolean,

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { router, useProp } from "@inertiajs/vue3";
-import { computed, onUnmounted, ref } from "vue";
+import { computed, onUnmounted, ref, watch } from "vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
 import Icon from "@components/icon/Icon.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import DangerButton from "@components/button/DangerButton.vue";
 import { providePageActions } from "@/composables/usePageActions";
-import type { DialogDraftData } from "@/generated/types/core";
+import type { DialogDraftData, PageActionData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
 /**
@@ -18,6 +18,7 @@ import { translate } from "@shared/translate";
 // ----------[ State ]----------
 
 const shownPath = ref(window.location.pathname);
+const shownAction = ref<PageActionData | null>(null);
 
 // ----------[ Composables ]----------
 
@@ -29,11 +30,19 @@ const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
 const pendingAction = computed(() => pending.value?.action ?? null);
 const shownDraft = computed(() => dialogDraft.value.value ?? null);
 
+// ----------[ Watchers ]----------
+
+watch(pendingAction, keepShownAction);
+
 // ----------[ Lifecycle ]----------
 
 onUnmounted(router.on("navigate", closeOnNewPath));
 
 // ----------[ Methods ]----------
+
+function keepShownAction(action: PageActionData | null): void {
+    if (action) shownAction.value = action;
+}
 
 function closeOnNewPath(): void {
     const path = window.location.pathname;
@@ -56,10 +65,10 @@ function closeOnNewPath(): void {
             @close="closeForm"
         />
     </template>
-    <template v-if="pendingAction">
+    <template v-if="shownAction">
         <AlertDialog
-            :open="true"
-            :title="pendingAction.confirm ?? pendingAction.label"
+            :open="pendingAction !== null"
+            :title="shownAction.confirm ?? shownAction.label"
             initial-focus="[data-action-cancel]"
             data-action-confirm
             @close="cancel"
@@ -69,7 +78,7 @@ function closeOnNewPath(): void {
                 <GhostButton data-action-cancel @click="cancel">
                     {{ translate("core.frontend.dialog.page_action_host.cancel") }}
                 </GhostButton>
-                <DangerButton data-action-confirm @click="confirm">{{ pendingAction.label }}</DangerButton>
+                <DangerButton data-action-confirm @click="confirm">{{ shownAction.label }}</DangerButton>
             </template>
         </AlertDialog>
     </template>
