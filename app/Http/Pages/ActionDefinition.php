@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Http\Pages\Contracts\ActionMark;
 use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\JournalTool;
-use Override;
 
 /**
  * One kind of action a domain declares: its key, its moment, its line, and the tools it covers; the default covers
  * every tool of the domain no other action names. An action whose line a class of the domain writes names that class
  * as its producer, and the dialog that opens what the line stands behind, with the version of what that dialog reads.
  */
-final readonly class ActionDefinition implements ActionMark
+final readonly class ActionDefinition
 {
     /**
      * @param  string  $name
@@ -37,33 +35,6 @@ final readonly class ActionDefinition implements ActionMark
         public string|null $dialog = null,
         public int $version = 1,
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function key(): string
-    {
-        return $this->name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function step(): MarkStep
-    {
-        return $this->when;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function preview(): MarkPreview
-    {
-        return $this->line;
-    }
 
     /**
      * Each of the definition's own tools, claimed by it.

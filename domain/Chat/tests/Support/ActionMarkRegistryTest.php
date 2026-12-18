@@ -26,22 +26,22 @@ final class ActionMarkRegistryTest extends EngineTestCase
     {
         $action = $this->app->make(ActionMarkRegistry::class)->actionOf('mcp__journal__tasks_create')->get();
 
-        $this->assertSame(MarkStep::Request, $action->step());
-        $this->assertSame(__('tasks.mark.request'), $action->preview()->title);
+        $this->assertSame(MarkStep::Request, $action->when);
+        $this->assertSame(__('tasks.mark.request'), $action->line->title);
     }
 
     public function test_asking_a_question_shows_its_card_and_no_request_line(): void
     {
         $action = $this->app->make(ActionMarkRegistry::class)->actionOf('mcp__journal__questions_create')->get();
 
-        $this->assertSame(MarkStep::Record, $action->step());
+        $this->assertSame(MarkStep::Record, $action->when);
     }
 
     public function test_starting_a_process_shows_its_process_and_an_unknown_tool_has_no_action(): void
     {
         $registry = $this->app->make(ActionMarkRegistry::class);
 
-        $this->assertSame(MarkStep::Process, $registry->actions()[StartProcessTool::class]->step());
+        $this->assertSame(MarkStep::Process, $registry->actions()[StartProcessTool::class]->when);
         $this->assertTrue($registry->actionOf('mcp__journal__no_such_tool')->isEmpty());
         $this->assertTrue($registry->actionOf('Read')->isEmpty());
     }

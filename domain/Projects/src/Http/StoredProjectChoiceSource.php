@@ -17,6 +17,7 @@ use App\Http\Data\ProjectChoiceData;
 use App\Http\Data\ProjectPlaceData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
 use Domain\Projects\Data\SetupProjectData;
+use Domain\Projects\Enums\ProjectSourceType;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
@@ -146,7 +147,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $isUnavailable = ! $isFolderOffered && ! $isCopyOffered;
         $sourceLine = self::lineOf($project, $link, $remote);
         $line = self::shownLineOf($sourceLine, $isUnavailable);
-        $icon = self::iconOf($project, $link, $remote);
+        $icon = self::sourceTypeOf($project, $link, $remote)->icon();
 
         $option = self::optionOf($project, $line, $isUnavailable, $icon);
 
@@ -205,28 +206,31 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * The icon of where the project's files are.
+     * Where the project's files come from.
      *
      * @param  Project  $project
      * @param  Option<ProjectLink>  $link
      * @param  Option<string>  $remote
-     * @return Icon
+     * @return ProjectSourceType
      */
-    private static function iconOf(Project $project, Option $link = new None(), Option $remote = new None()): Icon
-    {
+    private static function sourceTypeOf(
+        Project $project,
+        Option $link = new None(),
+        Option $remote = new None(),
+    ): ProjectSourceType {
         if ($remote->isDefined()) {
-            return Icon::Branch;
+            return ProjectSourceType::Repository;
         }
 
         if ($link->flatMap(self::folderOf(...))->isDefined()) {
-            return Icon::Laptop;
+            return ProjectSourceType::Machine;
         }
 
         if ($project->firstReadySource()->filter(self::isServerFolder(...))->isDefined()) {
-            return Icon::Project;
+            return ProjectSourceType::Server;
         }
 
-        return Icon::Journal;
+        return ProjectSourceType::Journal;
     }
 
     /**

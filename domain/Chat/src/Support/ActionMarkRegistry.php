@@ -9,7 +9,6 @@ use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Pages\ActionDefinition;
-use App\Http\Pages\Contracts\ActionMark;
 use App\Http\Pages\Contracts\ActionMarkProvider;
 use App\Http\Pages\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
@@ -130,7 +129,7 @@ final class ActionMarkRegistry
      */
     private function keep(string $owner, ActionDefinition $definition): void
     {
-        $key = $definition->key();
+        $key = $definition->name;
         $previous = $this->owners[$key] ?? null;
 
         if ($previous !== null) {
@@ -159,7 +158,7 @@ final class ActionMarkRegistry
         $previous = $defaults[$owner] ?? null;
 
         if ($previous !== null) {
-            throw ActionMarkConflict::twoActions($owner, $previous->key(), $definition->key());
+            throw ActionMarkConflict::twoActions($owner, $previous->name, $definition->name);
         }
 
         return [
@@ -179,9 +178,7 @@ final class ActionMarkRegistry
         $provided = [];
 
         foreach ($domains->providing(ActionMarkProvider::class) as $domain) {
-            $definitions = array_map(self::definitionOf(...), $domain->actionMarks());
-
-            $provided[$domain::class] = array_values(array_filter($definitions));
+            $provided[$domain::class] = $domain->actionMarks();
         }
 
         return $provided;
@@ -214,18 +211,6 @@ final class ActionMarkRegistry
     }
 
     /**
-     * The action as the definition the registry reads; null for an action of another kind, which is left out.
-     */
-    private static function definitionOf(ActionMark $action): ActionDefinition|null
-    {
-        if ($action instanceof ActionDefinition) {
-            return $action;
-        }
-
-        return null;
-    }
-
-    /**
      * The tools already claimed with the new claims added; refused for a tool claimed twice.
      *
      * @param  array<class-string, ActionDefinition>  $named
@@ -235,7 +220,7 @@ final class ActionMarkRegistry
     private static function claimedIn(array $named, array $claims): array
     {
         foreach (array_intersect_key($claims, $named) as $tool => $claim) {
-            throw ActionMarkConflict::twoActions($tool, $named[$tool]->key(), $claim->key());
+            throw ActionMarkConflict::twoActions($tool, $named[$tool]->name, $claim->name);
         }
 
         return [

@@ -118,10 +118,10 @@ final readonly class MarkRegistry
     private static function isSourceOf(ActionDefinition $definition, MarkSource $source): bool
     {
         $isAction = in_array($source->action, $definition->tools, true)
-            || ($definition->tools === [] && $source->action === $definition->key());
+            || ($definition->tools === [] && $source->action === $definition->name);
 
         return $definition->writer === $source->writer
-            && $definition->step()->is($source->step)
+            && $definition->when->is($source->step)
             && $isAction;
     }
 
@@ -134,7 +134,7 @@ final readonly class MarkRegistry
         string $inboxId,
         MarkContent $content,
     ): MarkWrite {
-        $key = $definition->key();
+        $key = $definition->name;
         $owner = $this->actions->ownerOfKey($key)->get();
         $occurrence = self::occurrenceOf($definition, $source);
         $origin = $source->origin;
@@ -151,7 +151,7 @@ final readonly class MarkRegistry
 
         $snapshot = $this->snapshotOf($binding, $content);
         $preview = $content->preview->map($this->previews->subject(...));
-        $data = CreateChatMarkData::ofAction($definition->preview());
+        $data = CreateChatMarkData::ofAction($definition->line);
 
         return new MarkWrite(
             $origin,
@@ -178,7 +178,7 @@ final readonly class MarkRegistry
             MarkStep::Completed, MarkStep::Manual => 'action',
             MarkStep::Record => 'record',
             MarkStep::Process => 'process',
-            MarkStep::Lifecycle => $definition->key(),
+            MarkStep::Lifecycle => $definition->name,
         };
 
         return "{$prefix}/{$source->id}";

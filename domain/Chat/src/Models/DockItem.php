@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Spatie\LaravelData\Optional;
 
 /**
  * A record docked above a chat's message box, as a card: a root of the Chat domain beside the chat marks.
@@ -196,9 +197,7 @@ final class DockItem extends RootModel
     {
         $this->assertIn($inbox);
 
-        $isStale = $this->version !== $data->version;
-
-        if ($isStale) {
+        if ($this->changedSince($data->version)) {
             return;
         }
 
@@ -220,9 +219,7 @@ final class DockItem extends RootModel
     ): void {
         $this->assertIn($inbox);
 
-        $isStale = is_int($data->version) && $this->version !== $data->version;
-
-        if ($isStale) {
+        if ($this->changedSince($data->version)) {
             return;
         }
 
@@ -326,6 +323,14 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the card changed since the version; never when none is given.
+     */
+    private function changedSince(int|Optional $version): bool
+    {
+        return is_int($version) && $this->version !== $version;
+    }
 
     /**
      * Whether a later close leaves the card: it is pinned, or it changed since the version the close was requested at.

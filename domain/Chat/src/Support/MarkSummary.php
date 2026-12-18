@@ -91,7 +91,7 @@ final readonly class MarkSummary
      */
     private static function titleOf(ActionDefinition $action): string
     {
-        return $action->preview()->title;
+        return $action->line->title;
     }
 
     /**

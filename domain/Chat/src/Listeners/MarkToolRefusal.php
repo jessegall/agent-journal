@@ -47,6 +47,6 @@ final readonly class MarkToolRefusal implements DisplayOnly
      */
     private static function isRequest(ActionDefinition $action): bool
     {
-        return $action->step()->is(MarkStep::Request);
+        return $action->when->is(MarkStep::Request);
     }
 }

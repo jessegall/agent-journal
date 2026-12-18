@@ -141,7 +141,7 @@ final readonly class MarkToolUse implements DisplayOnly
      */
     private static function stepOf(ActionDefinition $action): MarkStep
     {
-        return $action->step();
+        return $action->when;
     }
 
     /**
@@ -149,7 +149,7 @@ final readonly class MarkToolUse implements DisplayOnly
      */
     private static function iconOf(ActionDefinition $action): Icon
     {
-        return $action->preview()->icon;
+        return $action->line->icon;
     }
 
     /**
